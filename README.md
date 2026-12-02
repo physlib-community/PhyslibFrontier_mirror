@@ -1,4 +1,4 @@
-# PhyslibFrontier_mirror
+# PhyslibFrontier
 
 This project is currently experimental. 
 
