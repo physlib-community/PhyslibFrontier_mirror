@@ -2,8 +2,9 @@
 
 `Challenge.lean` states the goal in Lean, and the library has the definitions the statement needs. Part 1,
 `PolynomialCCRAlgebraExists`, and part 4, `SchrodingerCCR`, are proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
-Schrödinger Weyl operators are proved, so its first clause holds (see "What is proved" below). Part 5's
-other clauses and parts 2, 3, 6 and 7 are open, so `challenge` as a whole is not proved and there is no
+Schrödinger Weyl operators and the regularity of the Schrödinger representation are proved, so its first
+two clauses hold (see "What is proved" below). Part 5's last two clauses (irreducibility, and the
+generator being A̅_S) and parts 2, 3, 6 and 7 are open, so `challenge` as a whole is not proved and there is no
 `Solution.lean`.
 
 ## What the challenge states
@@ -201,11 +202,29 @@ These are the three fields of a `WeylSystem`, so `WeylSystem.schrodingerRepresen
 L²(ℝⁿ) whose operators are W_S(x), by `rfl` (`schrodingerRepresentation_apply`). So it witnesses the
 existential of `SchrodingerWeyl` together with its first clause, W x = W_S(x) for all x.
 
+**Part 5, `SchrodingerWeyl`: regularity.** `WeylSystem.schrodingerRepresentation_isRegular n` states
+`(schrodingerRepresentation n).IsRegular`, the second clause of part 5, for every n with no extra
+assumptions: for all x ∈ ℝ²ⁿ and ψ ∈ L²(ℝⁿ), t ↦ W_S(t x)ψ is continuous in the L² norm. The proof has
+three steps:
+- by the Weyl relations, W_S(t(q, p)) = e^{iΠ((0, tp), (tq, 0))/2} W_S(0, tp) W_S(tq, 0): a phase
+  continuous in t, times a shift by tp, applied after multiplication by the plane wave e^{itq·r};
+- the matrix elements ⟨φ, W_S(tq, 0)ψ⟩ = ∫ φ(r)* e^{itq·r} ψ(r) dr are continuous in t by dominated
+  convergence (`continuous_inner_weylOperator_smul_zero`). Since W_S(tq, 0) is unitary this gives strong
+  continuity, as ‖W(tx)ψ − W(sx)ψ‖² = 2‖ψ‖² − 2 Re⟨W(sx)ψ, W(tx)ψ⟩
+  (`WeylSystem.continuous_apply_smul_apply_of_continuous_inner`, for any Weyl system with antisymmetric
+  form);
+- shifts are continuous in L²: if ψ(t) is continuous in t, so is W_S(0, tp)ψ(t)
+  (`continuous_weylOperator_zero_smul_apply`, from Mathlib's continuity of composition with
+  measure-preserving maps).
+
+Physically, regularity says the field operators Φ(x) = −i d/dt W_S(t x)|_{t=0} exist as self-adjoint
+generators (by Stone's theorem), so the Weyl representation comes from a representation of the CCR.
+
 ## What is not shown
 
-Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs three more clauses for
-`schrodingerRepresentation n`: it is regular, it is irreducible, and its generator is the closure of
-A_S(x). Apart from these, only these supporting facts are proved:
+Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs two more clauses for
+`schrodingerRepresentation n`: it is irreducible, and its generator is the closure of A_S(x). Apart from
+these, only these supporting facts are proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - the generator is a well-defined operator;
 - B(x)² = g(x, x)·1 in a CAR system;
@@ -259,10 +278,19 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   (`weylOperator_mem_unitary`), and built the Weyl system `WeylSystem.schrodingerRepresentation`. For part 5 the witness is `WeylSystem.schrodingerRepresentation n`, and the
   first clause is `fun x => schrodingerRepresentation_apply x`. The adjoint was found without a change of
   variables in the integral: W_S(x) is an isometry with right inverse W_S(−x), so its adjoint is W_S(−x).
-- This change: proved part 1, `PolynomialCCRAlgebraExists`, by constructing `PolynomialCCRAlgebra ω` with
+- Earlier change: proved part 1, `PolynomialCCRAlgebraExists`, by constructing `PolynomialCCRAlgebra ω` with
   its field operators `ccrSystem ω` and the universal property `existsUnique_lift` (see "What is proved";
   the term proving part 1 is given there and goes into `Solution.lean`).
   `CCRSystem.lean` moved to `CCRSystem/Basic.lean`, unchanged apart from a pointer to the new file.
+- This change: proved that the Schrödinger representation is regular,
+  `WeylSystem.schrodingerRepresentation_isRegular`, the second clause of part 5 (see "What is proved").
+  Along the way: `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` (for unitary Weyl operators,
+  continuous matrix elements give strong continuity), `continuous_weylOperator_zero_smul_apply` (shifts are
+  continuous in L², from Mathlib's `Continuous.compMeasurePreservingLp`) and
+  `continuous_inner_weylOperator_smul_zero` (plane-wave matrix elements, by dominated convergence).
+  In `Solution.lean` the second clause of part 5 is `WeylSystem.schrodingerRepresentation_isRegular n`.
+  Learned: dominated convergence does not apply directly to ⟨φ, W_S(t x)ψ⟩, because ψ(r + tp) need not
+  converge pointwise as t varies for ψ only in L². Hence the split into a shift and a plane wave.
 
 **Tried and didn't work.**
 - Writing e^{itΦ} directly is not possible: Physlib has no functional calculus for unbounded self-adjoint
@@ -282,13 +310,12 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   Physlib's `Commutation.lean`. The statement keeps the ordinary bracket, which agrees with that instance.
 
 **Next steps**, roughly in order of difficulty:
-1. Regularity of `schrodingerRepresentation`: continuity of translations in L² and dominated convergence
-   for the phase.
-2. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
-   they are a core.
-3. Stone's theorem for strongly continuous unitary groups (part 6). Irreducibility of W_S. Stone–von
+1. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
+   they are a core. The decomposition W_S(t(q, p)) = phase · shift · plane wave used for regularity
+   should help here too.
+2. Stone's theorem for strongly continuous unitary groups (part 6). Irreducibility of W_S. Stone–von
    Neumann (part 7), for example by von Neumann's proof with the projection
    P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
-4. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then
+3. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then
    the Weyl algebra (part 3): existence via the regular representation on ℓ²(V), and uniqueness via the
    uniqueness theorem of [1], Section 4.2.

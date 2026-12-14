@@ -25,10 +25,13 @@ operators.
 
 - `WeylSystem.IsRegular` : the condition that each one-parameter group `t ↦ W(t x)` on a Hilbert
   space is strongly continuous.
+- `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` : for unitary Weyl operators,
+  continuity of the matrix elements `⟨φ, W(t x) ψ⟩` in `t` already gives strong continuity.
 
 ## iii. Table of contents
 
 - A. Regularity
+- B. Regularity from continuous matrix elements
 
 ## iv. References
 
@@ -42,6 +45,8 @@ operators.
 namespace QuantumMechanics
 
 namespace WeylSystem
+
+open scoped InnerProductSpace
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm ℝ V}
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -57,6 +62,35 @@ state `ψ`, the vector `W(t x) ψ` depends continuously on the real parameter `t
 one-parameter group `t ↦ W(t x)` is strongly continuous. -/
 def IsRegular (W : WeylSystem ω (H →L[ℂ] H)) : Prop :=
   ∀ (x : V) (ψ : H), Continuous fun t : ℝ => W (t • x) ψ
+
+/-!
+
+## B. Regularity from continuous matrix elements
+
+-/
+
+open Filter Topology in
+/-- For an antisymmetric form, if every matrix element `⟨φ, W(t x) ψ⟩` depends continuously on
+`t`, then so does the state `W(t x) ψ` itself. Since `W(t x)` is unitary,
+`‖W(t x) ψ - W(s x) ψ‖² = 2‖ψ‖² - 2 Re ⟨W(s x) ψ, W(t x) ψ⟩`, which tends to `0` as `t → s`.
+So to show that a Weyl system is regular it is enough to check its matrix elements, which are
+often easier to compute. -/
+lemma continuous_apply_smul_apply_of_continuous_inner (W : WeylSystem ω (H →L[ℂ] H))
+    (hω : ω.IsAlt) (x : V) (ψ : H) (h : ∀ φ, Continuous fun t : ℝ => ⟪φ, W (t • x) ψ⟫_ℂ) :
+    Continuous fun t : ℝ => W (t • x) ψ := by
+  have hnorm (t : ℝ) : ‖W (t • x) ψ‖ = ‖ψ‖ :=
+    ContinuousLinearMap.norm_map_of_mem_unitary (W.mem_unitary hω _) ψ
+  refine continuous_iff_continuousAt.2 fun s => tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have hsq : Tendsto (fun t : ℝ => ‖W (t • x) ψ - W (s • x) ψ‖ ^ 2) (𝓝 s) (𝓝 0) := by
+    have hre : Continuous fun t : ℝ => RCLike.re ⟪W (t • x) ψ, W (s • x) ψ⟫_ℂ := by
+      refine (RCLike.continuous_re.comp (h (W (s • x) ψ))).congr fun t => ?_
+      rw [Function.comp_apply, ← inner_conj_symm, RCLike.conj_re]
+    have := (hre.tendsto s).const_mul 2 |>.const_sub (‖ψ‖ ^ 2) |>.add_const (‖ψ‖ ^ 2)
+    simp only [inner_self_eq_norm_sq, hnorm] at this
+    simp only [@norm_sub_sq ℂ, hnorm]
+    convert this using 2
+    ring
+  simpa [Real.sqrt_sq (norm_nonneg _)] using hsq.sqrt
 
 end WeylSystem
 

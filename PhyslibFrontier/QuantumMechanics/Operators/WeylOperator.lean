@@ -8,6 +8,7 @@ module
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
 public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 /-!
 
 # The Weyl operators of the Schrödinger representation
@@ -28,9 +29,12 @@ a bounded operator on the whole Hilbert space `L²(ℝⁿ)`, unlike the field op
 
 The Weyl relations, `W_S(0) = 1`, `W_S(x)* = W_S(-x)` and
 `W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`, are proved in Section C by computing on
-wavefunctions. They make `W_S` a Weyl system, `WeylSystem.schrodingerRepresentation`. That
-`W_S(t x)` really is the exponential `e^{it A̅_S(x)}` of the closed field operator is not proved
-here.
+wavefunctions. They make `W_S` a Weyl system, `WeylSystem.schrodingerRepresentation`.
+
+Section D shows that pure shifts `W_S(0, t p)` and the matrix elements of pure plane waves
+`W_S(t q, 0)` depend continuously on `t`; this gives the regularity of the Schrödinger
+representation. That `W_S(t x)` really is the exponential `e^{it A̅_S(x)}` of the closed field
+operator is not proved here.
 
 ## ii. Key results
 
@@ -41,12 +45,16 @@ here.
 - `weylOperator_mul_weylOperator` : `W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`.
 - `star_weylOperator` : the adjoint of `W_S(x)` is `W_S(-x)`.
 - `weylOperator_mem_unitary` : `W_S(x)` is unitary.
+- `continuous_weylOperator_zero_smul_apply` : shifts `W_S(0, t p)` are continuous in `t`.
+- `continuous_inner_weylOperator_smul_zero` : the matrix elements of plane waves `W_S(t q, 0)` are
+  continuous in `t`.
 
 ## iii. Table of contents
 
 - A. The Weyl operator
 - B. The action on wavefunctions
 - C. The Weyl relations
+- D. Continuity of pure shifts and pure plane waves
 
 ## iv. References
 
@@ -193,6 +201,52 @@ lemma weylOperator_mem_unitary (x : Space n × Space n) :
   rw [Unitary.mem_iff, star_weylOperator]
   refine ⟨?_, weylOperator_mul_weylOperator_neg x⟩
   simpa using weylOperator_mul_weylOperator_neg (-x)
+
+/-!
+
+## D. Continuity of pure shifts and pure plane waves
+
+The Weyl operator `W_S(0, p)` only shifts a wavefunction by `p`, and `W_S(q, 0)` only multiplies it
+by the plane wave `e^{iq·r}`. Both act continuously as `p` or `q` is varied along a line.
+
+-/
+
+/-- Shifting a wavefunction by `t p` depends continuously on `t`: if the state `ψ(t)` depends
+continuously on `t`, so does `W_S(0, t p) ψ(t)`, the state shifted by `t p`. This is the continuity
+of translations in `L²(ℝⁿ)`. -/
+lemma continuous_weylOperator_zero_smul_apply (p : Space n) {ψ : ℝ → SpaceDHilbertSpace n}
+    (hψ : Continuous ψ) : Continuous fun t : ℝ => weylOperator ((0 : Space n), t • p) (ψ t) := by
+  let T : C(ℝ, C(Space n, Space n)) :=
+    ContinuousMap.curry ⟨fun tr : ℝ × Space n => tr.2 + tr.1 • p, by fun_prop⟩
+  have hT (t : ℝ) : MeasurePreserving (T t) volume volume :=
+    measurePreserving_add_right volume (t • p)
+  refine (hψ.compMeasurePreservingLp T.continuous hT ENNReal.ofNat_ne_top).congr fun t => ?_
+  rw [ext_iff]
+  filter_upwards [Lp.coeFn_compMeasurePreserving (ψ t) (hT t),
+    weylOperator_apply_ae ((0 : Space n), t • p) (ψ t)] with r h1 h2
+  rw [h1, h2]
+  simp [T]
+
+/-- The matrix elements `⟨φ, W_S(t q, 0) ψ⟩ = ∫ φ(r)* e^{itq·r} ψ(r) dr` of the plane-wave
+multiplication depend continuously on `t`, by dominated convergence with the integrable bound
+`|φ(r)| |ψ(r)|`. -/
+lemma continuous_inner_weylOperator_smul_zero (q : Space n) (φ ψ : SpaceDHilbertSpace n) :
+    Continuous fun t : ℝ => ⟪φ, weylOperator (t • q, (0 : Space n)) ψ⟫_ℂ := by
+  have h (t : ℝ) : ⟪φ, weylOperator (t • q, (0 : Space n)) ψ⟫_ℂ =
+      ∫ r, starRingEnd ℂ (φ r) * (cexp ((t * ⟪q, r⟫_ℝ : ℝ) * I) * ψ r) := by
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [weylOperator_apply_ae (t • q, (0 : Space n)) ψ] with r hr
+    simp only [hr, smul_zero, add_zero, real_inner_smul_left, RCLike.inner_apply]
+    ring
+  simp only [h]
+  refine continuous_of_dominated (bound := fun r => ‖φ r‖ * ‖ψ r‖) (fun t => ?_)
+    (fun t => Filter.Eventually.of_forall fun r => ?_) ?_
+    (Filter.Eventually.of_forall fun r => by fun_prop)
+  · exact (Lp.aestronglyMeasurable φ).star.mul
+      ((Continuous.aestronglyMeasurable (by fun_prop)).mul (Lp.aestronglyMeasurable ψ))
+  · simp [Complex.norm_exp]
+  · simpa [mul_comm] using (L2.integrable_inner (𝕜 := ℂ) φ ψ).norm
 
 end
 
