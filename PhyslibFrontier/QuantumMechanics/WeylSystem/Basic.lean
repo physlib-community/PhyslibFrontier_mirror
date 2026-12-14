@@ -18,7 +18,7 @@ The canonical commutation relation `[Q, P] = i` of quantum mechanics has no solu
 operators, which makes position and momentum awkward to handle directly. Weyl's remedy is to work
 with the unitary operators `W(q, p) = e^{i(q·Q + p·P)}` instead. These are bounded, and the
 commutation relations turn into the Weyl relations
-`W(x) W(y) = e^{-iΠ(x, y)/2} W(x + y)`.
+`W(x) W(y) = e^{-iΠ(x, y)/2} W(x + y)` (Hall, Section 14.2).
 
 Here `x` and `y` run over a real vector space `V`, the classical phase space (or, in field theory,
 the space of test functions), and `Π` is an antisymmetric bilinear form on it, the symplectic form.
@@ -49,7 +49,8 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 
 ## iv. References
 
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
+* B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the Weyl relations).
+  [ref: hall2013quantum]
 
 -/
 

@@ -49,7 +49,7 @@ unbounded, and why the CCR are usually studied through the bounded Weyl operator
 ## iv. References
 
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the canonical commutation relations,
-  and why they have no solution in bounded operators) and Chapter 14 (the Weyl relations).
+  and why they have no solution in bounded operators) and Section 14.2 (the Weyl relations).
   [ref: hall2013quantum]
 
 -/

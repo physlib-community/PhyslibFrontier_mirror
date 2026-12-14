@@ -32,7 +32,7 @@ canonical commutation relations, for instance the Schrödinger representation of
 
 ## iv. References
 
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14 (the Weyl relations).
+* B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the Weyl relations).
   [ref: hall2013quantum]
 
 -/
