@@ -5,8 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Physlib.QuantumMechanics.Operators.Position
-public import Physlib.QuantumMechanics.Operators.Momentum
+public import Physlib.QuantumMechanics.Operators.Commutation
+public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 /-!
 
 # The field operators `q·Q + p·P` of the Schrödinger representation
@@ -17,7 +17,7 @@ A particle in `n` dimensions has position operators `Q_j` and momentum operators
 them with a phase-space vector `x = (q, p) ∈ ℝ²ⁿ` gives the field operator
 `A_S(q, p) = q·Q + p·P`. The canonical commutation relations `[Q_j, P_k] = i δ_jk` then take the
 form `[A_S(x), A_S(y)] = iΠ(x, y)`, with `Π` the standard symplectic form of
-`Space.symplecticForm`; this is not yet proved here.
+`Space.symplecticForm`.
 
 In the Schrödinger representation the Hilbert space is `L²(ℝⁿ)`, here `SpaceDHilbertSpace n`. The
 operator `Q_j` multiplies a wavefunction by `r_j`, and `P_j = -i∂_j`. These operators are unbounded,
@@ -26,19 +26,29 @@ so they act on a common dense subspace that they map into itself: the Schwartz f
 We use units with `ℏ = 1`, as is usual for the canonical commutation relations, so `P_j` is
 Physlib's momentum operator `𝐩 j` divided by `ℏ`. The phase space `ℝ²ⁿ` is `Space n × Space n`.
 
+The field operators are real-linear in `x`, symmetric, and satisfy the canonical commutation
+relations on the Schwartz functions. So they form a Hilbert space representation of the CCR:
+a real-linear map from phase space to symmetric operators on a common dense subspace mapped into
+itself, with `[A(x), A(y)] = iΠ(x, y)` there. Each of these facts follows from the corresponding
+fact for Physlib's `𝐱 j` and `𝐩 j`.
+
 ## ii. Key results
 
 - `schrodingerRepresentationFieldCLM` : `A_S(q, p) = q·Q + p·P` acting on Schwartz functions.
 - `schrodingerRepresentationFieldCLM_apply` :
   `(A_S(q, p) ψ)(r) = Σ_j (q_j r_j ψ(r) - i p_j ∂_j ψ(r))`.
+- `schrodingerRepresentationFieldCLM_smul_add_smul` : `A_S(r x + s y) = r A_S(x) + s A_S(y)`.
 - `schrodingerRepresentationFieldOperator` : `A_S(q, p)` as an operator on `L²(ℝⁿ)` with the
   Schwartz functions as its domain.
 - `schrodingerRepresentationFieldOperator_hasDenseDomain` : this domain is dense.
+- `schrodingerRepresentationFieldOperator_isSymmetric` : `⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩`.
+- `schrodingerRepresentationFieldCLM_commutation` : `[A_S(x), A_S(y)] = iΠ(x, y)`.
 
 ## iii. Table of contents
 
 - A. The field operator on Schwartz functions
 - B. The field operator on the Hilbert space
+- C. The canonical commutation relations
 
 ## iv. References
 
@@ -52,9 +62,9 @@ namespace QuantumMechanics
 
 noncomputable section
 
-open Complex Constants Space MeasureTheory
+open Complex Constants Space MeasureTheory KroneckerDelta
 open SpaceDHilbertSpace SchwartzSubmodule
-open scoped SchwartzMap
+open scoped SchwartzMap InnerProductSpace
 
 /-!
 
@@ -83,6 +93,35 @@ lemma schrodingerRepresentationFieldCLM_apply {n : ℕ} (x : Space n × Space n)
   field_simp
   ring
 
+/-- The field operator is real-linear in the phase-space vector:
+`A_S(r x + s y) = r A_S(x) + s A_S(y)`. -/
+lemma schrodingerRepresentationFieldCLM_smul_add_smul {n : ℕ} (r s : ℝ)
+    (x y : Space n × Space n) :
+    schrodingerRepresentationFieldCLM (r • x + s • y) =
+      (r : ℂ) • schrodingerRepresentationFieldCLM x +
+        (s : ℂ) • schrodingerRepresentationFieldCLM y := by
+  ext ψ q
+  simp only [schrodingerRepresentationFieldCLM_apply, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
+    Prod.smul_snd, Space.add_apply, Space.smul_apply, _root_.add_apply, _root_.smul_apply,
+    smul_eq_mul, mul_sub, Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  push_cast
+  ring
+
+/-- The field operator is symmetric on Schwartz functions, with the `L²` inner product:
+`⟨A_S(x) f, g⟩ = ⟨f, A_S(x) g⟩`. It is a real combination of the symmetric operators
+`Q_j` and `P_j`. -/
+lemma schrodingerRepresentationFieldCLM_inner {n : ℕ} (x : Space n × Space n)
+    (f g : 𝓢(Space n, ℂ)) :
+    ⟪(schwartzEquiv volume (schrodingerRepresentationFieldCLM x f) : SpaceDHilbertSpace n),
+      schwartzEquiv volume g⟫_ℂ =
+      ⟪(schwartzEquiv volume f : SpaceDHilbertSpace n),
+        schwartzEquiv volume (schrodingerRepresentationFieldCLM x g)⟫_ℂ := by
+  simp only [schrodingerRepresentationFieldCLM, _root_.sum_apply, _root_.add_apply,
+    _root_.smul_apply, map_sum, map_add, map_smul, Submodule.coe_sum, Submodule.coe_add,
+    Submodule.coe_smul, sum_inner, inner_sum, inner_add_left, inner_add_right, inner_smul_left,
+    inner_smul_right, positionCLM_inner, momentumCLM_inner, map_div₀, Complex.conj_ofReal]
+
 /-!
 
 ## B. The field operator on the Hilbert space
@@ -110,6 +149,48 @@ lemma schrodingerRepresentationFieldOperator_apply {n : ℕ} (x : Space n × Spa
 lemma schrodingerRepresentationFieldOperator_hasDenseDomain {n : ℕ} (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator x).HasDenseDomain :=
   SchwartzSubmodule.dense n _
+
+/-- The field operator is a symmetric operator on `L²(ℝⁿ)`: `⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩` for
+all Schwartz functions `u` and `v`. -/
+lemma schrodingerRepresentationFieldOperator_isSymmetric {n : ℕ} (x : Space n × Space n) :
+    (schrodingerRepresentationFieldOperator x).IsSymmetric := by
+  intro ψ φ
+  have h := schrodingerRepresentationFieldCLM_inner x ((schwartzEquiv volume).symm ψ)
+    ((schwartzEquiv volume).symm φ)
+  have hψ : schwartzEquiv volume ((schwartzEquiv volume).symm ψ) = ψ :=
+    LinearEquiv.apply_symm_apply _ _
+  have hφ : schwartzEquiv volume ((schwartzEquiv volume).symm φ) = φ :=
+    LinearEquiv.apply_symm_apply _ _
+  rw [hψ, hφ] at h
+  exact h
+
+/-!
+
+## C. The canonical commutation relations
+
+-/
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+/-- The canonical commutation relations for the field operators,
+`[A_S(x), A_S(y)] = iΠ(x, y)` on Schwartz functions, with `Π` the standard symplectic form.
+They follow from `[Q_j, P_k] = i δ_jk` and the commuting of the `Q_j`, and of the `P_j`. -/
+lemma schrodingerRepresentationFieldCLM_commutation {n : ℕ} (x y : Space n × Space n) :
+    ⁅schrodingerRepresentationFieldCLM x, schrodingerRepresentationFieldCLM y⁆ =
+      (I * symplecticForm n x y) • ContinuousLinearMap.id ℂ 𝓢(Space n, ℂ) := by
+  simp only [schrodingerRepresentationFieldCLM, sum_lie, lie_sum, add_lie, lie_add, smul_lie,
+    lie_smul, position_commutation_position, momentum_commutation_momentum,
+    position_commutation_momentum, ← lie_skew (𝐩 _) (𝐱 _)]
+  simp only [kroneckerDelta, ite_smul, one_smul, zero_smul, smul_ite, smul_zero, zero_add,
+    add_zero, Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.mem_univ, ite_true, smul_neg,
+    Finset.sum_neg_distrib, symplecticForm_apply, Space.inner_eq_sum, smul_smul, ← neg_smul,
+    ← add_smul, ← Finset.sum_smul]
+  congr 1
+  push_cast
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  field_simp [ℏ_ofReal_ne_zero]
+  ring
 
 end
 

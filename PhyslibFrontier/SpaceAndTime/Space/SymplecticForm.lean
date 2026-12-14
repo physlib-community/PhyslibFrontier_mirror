@@ -17,7 +17,8 @@ The canonical commutation relations of a particle in `n` dimensions,
 bilinear form on the phase space `ℝ²ⁿ = ℝⁿ × ℝⁿ`, the standard symplectic form
 `Π((q, p), (q', p')) = q·p' - p·q'`. For the field operators `A_S(q, p) = q·Q + p·P` they read
 `[A_S(x), A_S(y)] = iΠ(x, y)`, and for the Weyl operators
-`W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`; neither is proved here yet.
+`W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`. The first is
+`QuantumMechanics.schrodingerRepresentationFieldCLM_commutation`; the second is not proved yet.
 
 We write the phase space as `Space n × Space n`, with elements `x = (q, p)`. Here `q` is the
 coefficient of the position operators `Q` and `p` that of the momentum operators `P`.
