@@ -4,8 +4,10 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.QuantumMechanics.CARSystem
-import PhyslibFrontier.QuantumMechanics.CCRSystem
+import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
+import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.Operators.SchrodingerRepresentationField
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
