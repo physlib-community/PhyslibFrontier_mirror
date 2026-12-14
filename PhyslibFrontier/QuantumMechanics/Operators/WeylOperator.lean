@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.SpaceD.Basic
+public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 /-!
 
 # The Weyl operators of the Schrödinger representation
@@ -22,8 +24,13 @@ The phase `e^{iq·p/2}` is what makes the Weyl relations
 
 Translating a wavefunction and multiplying it by a phase do not change its norm, so `W_S(q, p)` is
 a bounded operator on the whole Hilbert space `L²(ℝⁿ)`, unlike the field operator
-`A_S(q, p) = q·Q + p·P`. That `W_S(t x)` really is the exponential `e^{it A̅_S(x)}` of the closed
-field operator, and that the Weyl relations hold, are not proved here.
+`A_S(q, p) = q·Q + p·P`.
+
+The Weyl relations, `W_S(0) = 1`, `W_S(x)* = W_S(-x)` and
+`W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`, are proved in Section C by computing on
+wavefunctions. They make `W_S` a Weyl system, `WeylSystem.schrodingerRepresentation`. That
+`W_S(t x)` really is the exponential `e^{it A̅_S(x)}` of the closed field operator is not proved
+here.
 
 ## ii. Key results
 
@@ -31,14 +38,21 @@ field operator, and that the Weyl relations hold, are not proved here.
 - `weylOperator_apply_ae` :
   `(W_S(q, p) ψ)(r) = e^{iq·(r + p/2)} ψ(r + p)` for almost every `r`.
 - `norm_weylOperator_apply` : `W_S(q, p)` preserves the norm.
+- `weylOperator_mul_weylOperator` : `W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`.
+- `star_weylOperator` : the adjoint of `W_S(x)` is `W_S(-x)`.
+- `weylOperator_mem_unitary` : `W_S(x)` is unitary.
 
 ## iii. Table of contents
 
 - A. The Weyl operator
 - B. The action on wavefunctions
+- C. The Weyl relations
 
 ## iv. References
 
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.2 (the Schrödinger representation),
+  https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
 
 -/
@@ -117,6 +131,68 @@ lemma weylOperator_apply_ae (x : Space n × Space n) (ψ : SpaceDHilbertSpace n)
 lemma norm_weylOperator_apply (x : Space n × Space n) (ψ : SpaceDHilbertSpace n) :
     ‖weylOperator x ψ‖ = ‖ψ‖ := by
   rw [weylOperator, LinearIsometry.coe_toContinuousLinearMap, LinearIsometry.norm_map]
+
+/-!
+
+## C. The Weyl relations
+
+-/
+
+/-- The Weyl operator of the origin of phase space is the identity: no shift and no phase. -/
+@[simp]
+lemma weylOperator_zero : weylOperator (0 : Space n × Space n) = 1 := by
+  ext1 ψ
+  rw [one_apply_eq_self, ext_iff]
+  filter_upwards [weylOperator_apply_ae 0 ψ] with r h
+  simp [h]
+
+/-- The Weyl relations of the Schrödinger representation,
+`W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`. Applying `W_S(q', p')` and then `W_S(q, p)` shifts
+a wavefunction by `p + p'` and multiplies it by the plane wave of `W_S(x + y)`, up to the constant
+phase `e^{i(q'·p - q·p')/2} = e^{-iΠ(x, y)/2}`. -/
+lemma weylOperator_mul_weylOperator (x y : Space n × Space n) :
+    weylOperator x * weylOperator y =
+      cexp (-(I * Space.symplecticForm n x y) / 2) • weylOperator (x + y) := by
+  ext1 ψ
+  rw [mul_apply_eq_comp, _root_.smul_apply, ext_iff]
+  filter_upwards [weylOperator_apply_ae x (weylOperator y ψ),
+    (measurePreserving_add_right volume x.2).quasiMeasurePreserving.ae_eq_comp
+      (weylOperator_apply_ae y ψ), coeFn_smul (cexp (-(I * Space.symplecticForm n x y) / 2))
+      (weylOperator (x + y) ψ), weylOperator_apply_ae (x + y) ψ] with r h1 h2 h3 h4
+  simp only [Function.comp_apply] at h2
+  rw [h1, h2, h3, Pi.smul_apply, h4, smul_eq_mul, ← mul_assoc, ← mul_assoc, ← exp_add,
+    ← exp_add, Prod.fst_add, Prod.snd_add]
+  congr 2
+  swap
+  · rw [add_assoc]
+  simp only [Space.symplecticForm_apply, inner_add_left, inner_add_right, inner_smul_right,
+    real_inner_comm x.2 y.1]
+  push_cast
+  ring
+
+/-- Shifting by `p` and then back by `-p` undoes the shift, and the phases cancel:
+`W_S(x) W_S(-x) = 1`. -/
+lemma weylOperator_mul_weylOperator_neg (x : Space n × Space n) :
+    weylOperator x * weylOperator (-x) = 1 := by
+  rw [weylOperator_mul_weylOperator, map_neg, Space.symplecticForm_isAlt n x, add_neg_cancel,
+    weylOperator_zero]
+  simp
+
+/-- The adjoint of the Weyl operator `W_S(x)` is `W_S(-x)`. Since `W_S(x)` preserves norms,
+`W_S(x)* W_S(x) = 1`, and by the Weyl relations `W_S(-x)` is a right inverse of `W_S(x)`. -/
+lemma star_weylOperator (x : Space n × Space n) :
+    star (weylOperator x) = weylOperator (-x) := by
+  have hiso : star (weylOperator x) * weylOperator x = 1 :=
+    (ContinuousLinearMap.norm_map_iff_adjoint_comp_self _).1 (norm_weylOperator_apply x)
+  rw [← mul_one (star _), ← weylOperator_mul_weylOperator_neg x, ← mul_assoc, hiso, one_mul]
+
+/-- Each Weyl operator `W_S(x)` is unitary, with inverse `W_S(-x)`, so the Schrödinger
+representation maps phase space into the unitary operators on `L²(ℝⁿ)`. -/
+lemma weylOperator_mem_unitary (x : Space n × Space n) :
+    weylOperator x ∈ unitary (SpaceDHilbertSpace n →L[ℂ] SpaceDHilbertSpace n) := by
+  rw [Unitary.mem_iff, star_weylOperator]
+  refine ⟨?_, weylOperator_mul_weylOperator_neg x⟩
+  simpa using weylOperator_mul_weylOperator_neg (-x)
 
 end
 

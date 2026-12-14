@@ -1,8 +1,10 @@
 # CCR, CAR and Weyl algebras: evidence
 
 `Challenge.lean` states the goal in Lean, and the library has the definitions the statement needs. Part 4,
-`SchrodingerCCR`, is now proved by library lemmas (see "What is proved" below). The other six parts are
-open, so `challenge` as a whole is not proved and there is no `Solution.lean`.
+`SchrodingerCCR`, is proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
+Schrödinger Weyl operators are proved, so its first clause holds (see "What is proved" below). Part 5's
+other clauses and the other five parts are open, so `challenge` as a whole is not proved and there is no
+`Solution.lean`.
 
 ## What the challenge states
 
@@ -87,6 +89,7 @@ algebras and Hilbert spaces quantified over are in `Type`.
 | `Space.symplecticForm` | `SpaceAndTime/Space/SymplecticForm.lean` | Π((q,p),(q',p')) = q·p' − p·q' on ℝⁿ × ℝⁿ |
 | `schrodingerRepresentationFieldCLM`, `schrodingerRepresentationFieldOperator` | `QuantumMechanics/Operators/SchrodingerRepresentationField.lean` | A_S(q,p) on 𝓢(ℝⁿ), and on L²(ℝⁿ) with domain 𝓢(ℝⁿ) |
 | `weylOperator` | `QuantumMechanics/Operators/WeylOperator.lean` | (W_S(q,p)ψ)(r) = e^{iq·(r+p/2)}ψ(r+p), norm-preserving on L²(ℝⁿ) |
+| `WeylSystem.schrodingerRepresentation` | `QuantumMechanics/WeylSystem/SchrodingerRepresentation.lean` | The Weyl system x ↦ W_S(x) for Π on L²(ℝⁿ) |
 
 None of these structures has a claim of the challenge as a field. `CCRSystem`, `CARSystem` and `WeylSystem`
 hold only the defining relations. These are hypotheses wherever the challenge quantifies over systems.
@@ -156,9 +159,29 @@ There are no extra assumptions. Physically this is the statement that A_S is a H
 the CCR on the domain 𝓢(ℝⁿ), as in the goal's §1 and §4. Together with the density of 𝓢(ℝⁿ) proved earlier,
 this gives everything §4 says about A_S except its relation to W_S, which is part 5.
 
+**Part 5, `SchrodingerWeyl`: the Weyl relations.** The Schrödinger Weyl operators
+(W_S(q, p)ψ)(r) = e^{iq·(r + p/2)} ψ(r + p) satisfy the Weyl relations of the goal's §§3–4. For all n and
+all x, y ∈ ℝ²ⁿ, with no extra assumptions, these lemmas in
+`PhyslibFrontier/QuantumMechanics/Operators/WeylOperator.lean` hold:
+- `weylOperator_zero`: W_S(0) = 1;
+- `weylOperator_mul_weylOperator`: W_S(x) W_S(y) = e^{−iΠ(x, y)/2} W_S(x + y). It is proved by computing
+  both sides on a wavefunction: both shift it by p + p′, and their phases differ by
+  e^{i(q′·p − q·p′)/2} = e^{−iΠ(x, y)/2};
+- `weylOperator_mul_weylOperator_neg`: W_S(x) W_S(−x) = 1, from the Weyl relations, as Π(x, −x) = 0;
+- `star_weylOperator`: W_S(x)* = W_S(−x). Since W_S(x) preserves norms, W_S(x)* W_S(x) = 1, and
+  W_S(−x) is a right inverse of W_S(x), so W_S(x)* = W_S(−x);
+- `weylOperator_mem_unitary`: each W_S(x) is unitary, as in "W_S : V → 𝒰(ℋ)".
+
+These are the three fields of a `WeylSystem`, so `WeylSystem.schrodingerRepresentation n`, in
+`PhyslibFrontier/QuantumMechanics/WeylSystem/SchrodingerRepresentation.lean`, is a Weyl system for Π on
+L²(ℝⁿ) whose operators are W_S(x), by `rfl` (`schrodingerRepresentation_apply`). So it witnesses the
+existential of `SchrodingerWeyl` together with its first clause, W x = W_S(x) for all x.
+
 ## What is not shown
 
-Parts 1–3 and 5–7 of `challenge` are open. Apart from part 4, only these supporting facts are proved:
+Parts 1–3, 6 and 7 of `challenge` are open. Part 5 needs three more clauses for
+`schrodingerRepresentation n`: it is regular, it is irreducible, and its generator is the closure of
+A_S(x). Apart from these, only these supporting facts are proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - the generator is a well-defined operator;
 - B(x)² = g(x, x)·1 in a CAR system;
@@ -202,11 +225,16 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   Proved their basic properties: unitarity and the one-parameter group property for Weyl systems; that
   the generator's graph is a graph; B(x)² = g(x, x) for CAR systems; the action of W_S and A_S on
   wavefunctions, that W_S preserves norms, and that A_S has a dense domain.
-- This change: proved part 4, `SchrodingerCCR`, with the three lemmas listed under "What is proved". It
+- Earlier change: proved part 4, `SchrodingerCCR`, with the three lemmas listed under "What is proved". It
   was checked that `⟨fun _ r s x y => schrodingerRepresentationFieldCLM_smul_add_smul r s x y,
   fun _ x => schrodingerRepresentationFieldOperator_isSymmetric x,
   fun _ x y => schrodingerRepresentationFieldCLM_commutation x y⟩` has type `SchrodingerCCR`. That term
   goes into `Solution.lean` once the other parts are proved.
+- This change: proved the Weyl relations for W_S (`weylOperator_zero`, `weylOperator_mul_weylOperator`,
+  `weylOperator_mul_weylOperator_neg`, `star_weylOperator`) and the unitarity of W_S(x)
+  (`weylOperator_mem_unitary`), and built the Weyl system `WeylSystem.schrodingerRepresentation`. For part 5 the witness is `WeylSystem.schrodingerRepresentation n`, and the
+  first clause is `fun x => schrodingerRepresentation_apply x`. The adjoint was found without a change of
+  variables in the integral: W_S(x) is an isometry with right inverse W_S(−x), so its adjoint is W_S(−x).
 
 **Tried and didn't work.**
 - Writing e^{itΦ} directly is not possible: Physlib has no functional calculus for unbounded self-adjoint
@@ -214,22 +242,20 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   formulation.
 - Stating CAR uniqueness as "any two generated C*-algebras are isomorphic" is false in odd finite
   dimension (see above). Hence the universal property.
-- Learned in this change: Mathlib's `sum_lie`, `lie_sum`, `smul_lie` and `lie_smul` do not apply to
+- Learned while proving part 4: Mathlib's `sum_lie`, `lie_sum`, `smul_lie` and `lie_smul` do not apply to
   commutators of operators on 𝓢(ℝⁿ) unless `LieRing.ofAssociativeRing` is made a local instance, as in
   Physlib's `Commutation.lean`. The statement keeps the ordinary bracket, which agrees with that instance.
 
 **Next steps**, roughly in order of difficulty:
-1. The Weyl relations for `weylOperator`: compute pointwise with `weylOperator_apply_ae`. The adjoint
-   W_S(x)* = W_S(−x) follows by changing variables r ↦ r − p in the L² inner product. With these, build the
-   `WeylSystem` for part 5.
+1. Regularity of `schrodingerRepresentation`: continuity of translations in L² and dominated convergence
+   for the phase.
 2. `PolynomialCCRAlgebraExists`: build the algebra as a `RingQuot` of `FreeAlgebra ℂ V` with the star that
    fixes the generators, and lift maps with `FreeAlgebra.lift` and `RingQuot.liftAlgHom`.
-3. Regularity of W_S: continuity of translations in L² and dominated convergence for the phase.
-4. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
+3. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
    they are a core.
-5. Stone's theorem for strongly continuous unitary groups (part 6). Irreducibility of W_S. Stone–von
+4. Stone's theorem for strongly continuous unitary groups (part 6). Irreducibility of W_S. Stone–von
    Neumann (part 7), for example by von Neumann's proof with the projection
    P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
-6. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then
+5. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then
    the Weyl algebra (part 3): existence via the regular representation on ℓ²(V), and uniqueness via the
    uniqueness theorem of [1], Section 4.2.

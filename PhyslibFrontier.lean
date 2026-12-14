@@ -13,4 +13,5 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
+import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
