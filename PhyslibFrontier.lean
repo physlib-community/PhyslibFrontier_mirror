@@ -4,7 +4,8 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
-import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.QuantumMechanics.CARSystem
@@ -18,4 +19,5 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
+import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm

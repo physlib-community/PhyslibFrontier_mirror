@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Electromagnetism.Vacuum.IsPlaneWave
+public import PhyslibFrontier.SpaceAndTime.Space.Direction
 /-!
 
 # Plane mirrors
@@ -29,8 +30,8 @@ field therefore has no component along the mirror, which is the boundary conditi
 perfect conductor. For the plane waves of `ElectromagneticPotential.IsPlaneWave` this is
 `PlaneMirror.inner_electricField_add_reflectedPlaneWave_eq_zero`.
 
-We do not yet show that this reflected wave is the only one meeting the boundary
-condition.
+The converse, that the boundary condition determines the reflected wave, is shown in
+`PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition`.
 
 ## ii. Key results
 
@@ -121,6 +122,16 @@ lemma inner_reflect_of_inner_normal_eq_zero {v : Space d}
 lemma reflect_reflect (x : Space d) : M.reflect (M.reflect x) = x :=
   Submodule.reflection_reflection _ x
 
+/-- Two points whose components along the mirror agree differ only along its normal. -/
+lemma sub_eq_inner_smul_normal {x y : Space d}
+    (h : ∀ v : Space d, ⟪v, M.normal.unit⟫_ℝ = 0 → ⟪v, x⟫_ℝ = ⟪v, y⟫_ℝ) :
+    x - y = ⟪x - y, M.normal.unit⟫_ℝ • M.normal.unit := by
+  have hxy : x - y ∈ (ℝ ∙ M.normal.unit)ᗮᗮ := fun v hv => by
+    rw [inner_sub_right, h v (Submodule.mem_orthogonal_singleton_iff_inner_left.mp hv), sub_self]
+  rw [Submodule.orthogonal_orthogonal] at hxy
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hxy
+  rw [← ha, real_inner_smul_left, real_inner_self_eq_norm_sq, M.normal.norm, one_pow, mul_one]
+
 /-!
 
 ## C. The law of reflection
@@ -153,13 +164,30 @@ lemma reflectDirection_sub_inner_normal (s : Direction d) :
 /-- The law of reflection. The component of the reflected direction along the normal is
 reversed, and its component along the mirror is kept. So the angle of reflection equals the
 angle of incidence, and the reflected direction lies in the plane of incidence. Jackson,
-section 7.3, derives it from the matching of phases on the surface, as in
-`planeWave_reflectDirection_of_inner_normal_eq_zero`. -/
+section 7.3, derives it from the matching of phases on the surface. That derivation is carried
+out in `SatisfiesBoundaryCondition.eq_reflectDirection`. -/
 lemma law_of_reflection (s : Direction d) :
     ⟪(M.reflectDirection s).unit, M.normal.unit⟫_ℝ = -⟪s.unit, M.normal.unit⟫_ℝ ∧
     (M.reflectDirection s).unit - ⟪(M.reflectDirection s).unit, M.normal.unit⟫_ℝ •
       M.normal.unit = s.unit - ⟪s.unit, M.normal.unit⟫_ℝ • M.normal.unit :=
   ⟨M.inner_reflectDirection_normal s, M.reflectDirection_sub_inner_normal s⟩
+
+/-- Two directions whose components along the mirror agree are either equal or mirror images of
+each other. -/
+lemma eq_or_eq_reflectDirection {s s' : Direction d}
+    (h : ∀ x : Space d, ⟪x, M.normal.unit⟫_ℝ = 0 → ⟪x, s'.unit⟫_ℝ = ⟪x, s.unit⟫_ℝ) :
+    s' = s ∨ s' = M.reflectDirection s := by
+  have hd := M.sub_eq_inner_smul_normal h
+  set a := ⟪s'.unit - s.unit, M.normal.unit⟫_ℝ
+  have hs' : s'.unit = s.unit + a • M.normal.unit := by rw [← hd, add_sub_cancel]
+  have hn := norm_add_sq_real s.unit (a • M.normal.unit)
+  rw [← hs', s'.norm, s.norm, norm_smul, M.normal.norm, real_inner_smul_right, mul_one,
+    Real.norm_eq_abs, sq_abs] at hn
+  have ha : a * (a + 2 * ⟪s.unit, M.normal.unit⟫_ℝ) = 0 := by linarith
+  refine (mul_eq_zero.mp ha).imp (fun h0 => Direction.ext ?_) (fun h0 => Direction.ext ?_)
+  · rw [hs', h0, zero_smul, add_zero]
+  · rw [hs', eq_neg_of_add_eq_zero_left h0, reflectDirection_unit, reflect_apply, neg_smul,
+      sub_eq_add_neg]
 
 /-- On the mirror, a plane wave travelling in the reflected direction has the same phase as
 one travelling in the incident direction. -/
