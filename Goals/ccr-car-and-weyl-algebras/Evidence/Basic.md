@@ -232,8 +232,16 @@ steps of the standard proof of Stone's theorem (Reed–Simon, Section VIII.4; Ha
 - `WeylSystem.hasDerivAt_apply_smul_apply`: for antisymmetric ω and ψ in the domain of Φ(x),
   t ↦ W(t x)ψ is differentiable with d/dt W(t x)ψ = i W(t x) Φ(x)ψ.
 
-Self-adjointness, Φ(x)† = Φ(x), needs two more facts, both using regularity: the domain is dense, and
-Φ(x)† ⊆ Φ(x).
+If in addition W is regular and ω is antisymmetric:
+- `WeylSystem.integral_mem_graph_generator`: for every state ψ and every τ ∈ ℝ, the time integral
+  ∫₀^τ W(s x)ψ ds (an ℋ-valued integral) lies in the domain of Φ(x), with
+  Φ(x) ∫₀^τ W(s x)ψ ds = (W(τ x)ψ − ψ)/i. The proof: W(t x) ∫₀^τ W(s x)ψ ds = ∫_t^{t+τ} W(s x)ψ ds,
+  and then the fundamental theorem of calculus for the continuous curve s ↦ W(s x)ψ;
+- `WeylSystem.dense_domain_generator`: the domain of Φ(x) is dense in ℋ, because
+  τ⁻¹ ∫₀^τ W(s x)ψ ds → ψ as τ → 0;
+- `WeylSystem.generator_le_adjoint_of_isRegular`: Φ(x) ⊆ Φ(x)†.
+
+Self-adjointness, Φ(x)† = Φ(x), needs one more fact: Φ(x)† ⊆ Φ(x).
 
 ## What is not shown
 
@@ -242,8 +250,8 @@ Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs two more clauses for
 these, only these supporting facts are proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - the generator is a well-defined operator;
-- the generator is symmetric, commutes with the W(t x), and gives d/dt W(t x)ψ = i W(t x) Φ(x)ψ (see
-  "Towards part 6" above);
+- the generator is symmetric, commutes with the W(t x), and gives d/dt W(t x)ψ = i W(t x) Φ(x)ψ. For a
+  regular Weyl system its domain is dense, so Φ(x) ⊆ Φ(x)† (see "Towards part 6" above);
 - B(x)² = g(x, x)·1 in a CAR system;
 - W_S(x) preserves norms and acts by the formula above;
 - A_S acts by the formula above, and its domain is dense.
@@ -308,12 +316,20 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   In `Solution.lean` the second clause of part 5 is `WeylSystem.schrodingerRepresentation_isRegular n`.
   Learned: dominated convergence does not apply directly to ⟨φ, W_S(t x)ψ⟩, because ψ(r + tp) need not
   converge pointwise as t varies for ψ only in L². Hence the split into a shift and a plane wave.
-- This change: first steps towards part 6, in `WeylSystem/Generator.lean`: the generator is symmetric
+- Earlier change: first steps towards part 6, in `WeylSystem/Generator.lean`: the generator is symmetric
   (`generator_isFormalAdjoint`, and `generator_le_adjoint` for a dense domain), W(s x) preserves its
   domain and commutes with it (`apply_smul_mem_graph_generator`), and
   d/dt W(t x)ψ = i W(t x) Φ(x)ψ (`hasDerivAt_apply_smul_apply`). None of these needs regularity.
   Learned: symmetry needs no assumption on ω, only W(y)* = W(−y); the derivative and invariance use that
   ω is antisymmetric, so that the W(t x) commute.
+- This change: the domain of the generator of a regular Weyl system is dense
+  (`WeylSystem.dense_domain_generator`), via the time integrals ∫₀^τ W(s x)ψ ds, which lie in the domain
+  with Φ(x) ∫₀^τ W(s x)ψ ds = (W(τ x)ψ − ψ)/i (`WeylSystem.integral_mem_graph_generator`). Hence
+  Φ(x) ⊆ Φ(x)† without a density hypothesis (`WeylSystem.generator_le_adjoint_of_isRegular`).
+  `Generator.lean` now imports `IsRegular.lean`. Learned: no smooth cut-off f(t) is needed for density;
+  the plain average over [0, τ] already lies in the domain, by the fundamental theorem of calculus for
+  interval integrals (Mathlib's `Continuous.integral_hasStrictDerivAt`), and W(t x) passes inside the
+  integral by `ContinuousLinearMap.intervalIntegral_comp_comm`.
 
 **Tried and didn't work.**
 - Writing e^{itΦ} directly is not possible: Physlib has no functional calculus for unbounded self-adjoint
@@ -336,10 +352,13 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
 1. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
    they are a core. The decomposition W_S(t(q, p)) = phase · shift · plane wave used for regularity
    should help here too.
-2. Stone's theorem (part 6). What remains: for a regular W, the domain of Φ(x) is dense (the vectors
-   ∫ f(t) W(t x)ψ dt with f smooth of compact support lie in it and approximate ψ), and Φ(x)† ⊆ Φ(x)
-   (if Φ(x)†χ = ±iχ, then t ↦ ⟨W(t x)ψ, χ⟩ solves f′ = ±f by `hasDerivAt_apply_smul_apply`, and is
-   bounded, so χ = 0). Then irreducibility of W_S. Stone–von
+2. Stone's theorem (part 6). What remains is Φ(x)† ⊆ Φ(x). One direct route: for χ in the domain of
+   Φ(x)† with Φ(x)†χ = η, show W(t x)χ − χ = i ∫₀^t W(s x)η ds. Pair both sides with ψ in the (now
+   dense) domain of Φ(x) and use `hasDerivAt_apply_smul_apply`, then extend to all ψ by density. The
+   difference quotient then tends to η by regularity, so (χ, η) is in the graph of Φ(x). Another route:
+   show ker(Φ(x)† ∓ i) = 0 (t ↦ ⟨W(t x)ψ, χ⟩ solves f′ = ±f and is bounded) together with the closedness
+   of Φ(x), but Mathlib has no deficiency-index criterion for self-adjointness, so the first route
+   looks shorter. Then irreducibility of W_S. Stone–von
    Neumann (part 7), for example by von Neumann's proof with the projection
    P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
 3. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then

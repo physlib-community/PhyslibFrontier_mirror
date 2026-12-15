@@ -5,8 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 /-!
 
@@ -30,8 +31,11 @@ The first steps towards Stone's theorem need no continuity. For every Weyl syste
 should be. For an antisymmetric form the `W(t x)` form a one-parameter group, so they commute with
 each other: they map the domain of `Φ(x)` into itself and commute with `Φ(x)`, and on that domain
 `t ↦ W(t x) ψ` solves the Schrödinger-type equation
-`d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`. What is left for Stone's theorem is
-that the domain is dense and that `Φ(x)` is not just symmetric but self-adjoint.
+`d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`.
+
+For a regular Weyl system the domain of `Φ(x)` is dense: the time average
+`τ⁻¹ ∫₀^τ W(s x) ψ ds` of any state lies in the domain and tends to `ψ` as `τ → 0`. What is left
+for Stone's theorem is that `Φ(x)` is not just symmetric but self-adjoint.
 
 ## ii. Key results
 
@@ -46,6 +50,10 @@ that the domain is dense and that `Φ(x)` is not just symmetric but self-adjoint
   commutes with `Φ(x)`.
 - `WeylSystem.hasDerivAt_apply_smul_apply` : `d/dt W(t x) ψ = i W(t x) Φ(x) ψ` for `ψ` in the
   domain of `Φ(x)`.
+- `WeylSystem.integral_mem_graph_generator` : for a regular Weyl system,
+  `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`.
+- `WeylSystem.dense_domain_generator` : for a regular Weyl system, the generator has a dense
+  domain.
 
 ## iii. Table of contents
 
@@ -53,6 +61,7 @@ that the domain is dense and that `Φ(x)` is not just symmetric but self-adjoint
 - B. The generator
 - C. Symmetry of the generator
 - D. The generator commutes with the Weyl operators along its direction
+- E. The domain of the generator of a regular Weyl system is dense
 
 ## iv. References
 
@@ -191,6 +200,60 @@ lemma hasDerivAt_apply_smul_apply (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
   rw [smul_smul, ← mul_apply_eq_comp, W.apply_smul_mul_apply_smul hω, add_comm t s,
     mul_inv, mul_comm I, mul_assoc, inv_mul_cancel₀ I_ne_zero, mul_one, ← ofReal_inv,
     coe_smul]
+
+/-!
+
+## E. The domain of the generator of a regular Weyl system is dense
+
+-/
+
+/-- For a regular Weyl system and an antisymmetric form, the time integral
+`∫₀^τ W(s x) ψ ds` of a state `ψ` along the one-parameter group lies in the domain of the
+generator, with `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`. This is the integrated form of
+`d/ds W(s x) ψ = i Φ(x) W(s x) ψ`, and it holds for every state `ψ`, whether or not `ψ` is itself
+in the domain. -/
+lemma integral_mem_graph_generator (hω : ω.IsAlt) (hW : W.IsRegular) (ψ : H) (τ : ℝ) :
+    (∫ s in (0 : ℝ)..τ, W (s • x) ψ, I⁻¹ • (W (τ • x) ψ - ψ)) ∈ (W.generator x).graph := by
+  have hc := hW x ψ
+  have hF (u : ℝ) := (hc.integral_hasStrictDerivAt 0 u).hasDerivAt
+  have hint (a b : ℝ) := hc.intervalIntegrable (μ := MeasureTheory.volume) a b
+  have hshift (t : ℝ) : W (t • x) (∫ s in (0 : ℝ)..τ, W (s • x) ψ) =
+      (∫ s in (0 : ℝ)..τ + t, W (s • x) ψ) - ∫ s in (0 : ℝ)..0 + t, W (s • x) ψ := by
+    rw [← (W (t • x)).intervalIntegral_comp_comm (hint 0 τ),
+      intervalIntegral.integral_interval_sub_left (hint 0 (τ + t)) (hint 0 (0 + t))]
+    simp_rw [← mul_apply_eq_comp, W.apply_smul_mul_apply_smul hω]
+    rw [intervalIntegral.integral_comp_add_left (fun s => W (s • x) ψ) t]
+    simp [add_comm]
+  rw [mem_graph_generator_iff]
+  have hlim := (((hasDerivAt_iff_tendsto_slope_zero.1 (hF τ)).sub
+    (hasDerivAt_iff_tendsto_slope_zero.1 (hF 0))).const_smul I⁻¹)
+  simp only [zero_smul, apply_zero, one_apply_eq_self] at hlim
+  refine hlim.congr fun t => ?_
+  rw [hshift t, mul_inv, mul_smul, ← smul_sub, ← ofReal_inv, coe_smul]
+  simp only [zero_add, intervalIntegral.integral_same, sub_zero]
+  rw [smul_comm I⁻¹ t⁻¹]
+  abel_nf
+
+/-- For a regular Weyl system and an antisymmetric form, the domain of the generator `Φ(x)` is
+dense: every state `ψ` is the limit, as `τ → 0`, of its time averages
+`τ⁻¹ ∫₀^τ W(s x) ψ ds`, which lie in the domain by `integral_mem_graph_generator`. A dense
+domain is the first condition for `Φ(x)` to be self-adjoint, as Stone's theorem asserts. -/
+lemma dense_domain_generator (hω : ω.IsAlt) (hW : W.IsRegular) :
+    Dense ((W.generator x).domain : Set H) := by
+  intro ψ
+  have h := hasDerivAt_iff_tendsto_slope_zero.1
+    ((hW x ψ).integral_hasStrictDerivAt 0 0).hasDerivAt
+  simp only [zero_add, intervalIntegral.integral_same, sub_zero, zero_smul, apply_zero,
+    one_apply_eq_self] at h
+  refine mem_closure_of_tendsto h (Eventually.of_forall fun τ => ?_)
+  exact Submodule.smul_of_tower_mem _ τ⁻¹
+    ((W.generator x).mem_domain_of_mem_graph (W.integral_mem_graph_generator x hω hW ψ τ))
+
+/-- For a regular Weyl system and an antisymmetric form, the generator is contained in its
+adjoint, `Φ(x) ⊆ Φ(x)†`. -/
+lemma generator_le_adjoint_of_isRegular (hω : ω.IsAlt) (hW : W.IsRegular) :
+    W.generator x ≤ (W.generator x).adjoint :=
+  W.generator_le_adjoint x (W.dense_domain_generator x hω hW)
 
 end WeylSystem
 
