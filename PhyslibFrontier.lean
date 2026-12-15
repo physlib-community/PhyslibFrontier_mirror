@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.QuantumMechanics.CARSystem
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
