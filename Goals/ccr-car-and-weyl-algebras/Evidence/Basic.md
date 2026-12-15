@@ -220,6 +220,21 @@ three steps:
 Physically, regularity says the field operators Φ(x) = −i d/dt W_S(t x)|_{t=0} exist as self-adjoint
 generators (by Stone's theorem), so the Weyl representation comes from a representation of the CCR.
 
+**Towards part 6, `StoneTheorem`: first properties of the generator.** Part 6 is not proved, but these
+steps of the standard proof of Stone's theorem (Reed–Simon, Section VIII.4; Hall, Chapter 10) hold, in
+`PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`. Let W be any Weyl system on a Hilbert space ℋ
+(regular or not), x ∈ V, and Φ(x) its generator:
+- `WeylSystem.generator_isFormalAdjoint`: Φ(x) is symmetric, ⟨Φ(x)ψ, φ⟩ = ⟨ψ, Φ(x)φ⟩ for all ψ, φ in its
+  domain. No assumption on ω is needed: it follows from W(t x)* = W(−t x) by pairing difference quotients;
+- `WeylSystem.generator_le_adjoint`: if the domain of Φ(x) is dense, then Φ(x) ⊆ Φ(x)†;
+- `WeylSystem.apply_smul_mem_graph_generator`: for antisymmetric ω, each W(s x) maps the domain of Φ(x)
+  into itself, with Φ(x) W(s x)ψ = W(s x) Φ(x)ψ;
+- `WeylSystem.hasDerivAt_apply_smul_apply`: for antisymmetric ω and ψ in the domain of Φ(x),
+  t ↦ W(t x)ψ is differentiable with d/dt W(t x)ψ = i W(t x) Φ(x)ψ.
+
+Self-adjointness, Φ(x)† = Φ(x), needs two more facts, both using regularity: the domain is dense, and
+Φ(x)† ⊆ Φ(x).
+
 ## What is not shown
 
 Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs two more clauses for
@@ -227,6 +242,8 @@ Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs two more clauses for
 these, only these supporting facts are proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - the generator is a well-defined operator;
+- the generator is symmetric, commutes with the W(t x), and gives d/dt W(t x)ψ = i W(t x) Φ(x)ψ (see
+  "Towards part 6" above);
 - B(x)² = g(x, x)·1 in a CAR system;
 - W_S(x) preserves norms and acts by the formula above;
 - A_S acts by the formula above, and its domain is dense.
@@ -282,7 +299,7 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   its field operators `ccrSystem ω` and the universal property `existsUnique_lift` (see "What is proved";
   the term proving part 1 is given there and goes into `Solution.lean`).
   `CCRSystem.lean` moved to `CCRSystem/Basic.lean`, unchanged apart from a pointer to the new file.
-- This change: proved that the Schrödinger representation is regular,
+- Earlier change: proved that the Schrödinger representation is regular,
   `WeylSystem.schrodingerRepresentation_isRegular`, the second clause of part 5 (see "What is proved").
   Along the way: `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` (for unitary Weyl operators,
   continuous matrix elements give strong continuity), `continuous_weylOperator_zero_smul_apply` (shifts are
@@ -291,6 +308,12 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   In `Solution.lean` the second clause of part 5 is `WeylSystem.schrodingerRepresentation_isRegular n`.
   Learned: dominated convergence does not apply directly to ⟨φ, W_S(t x)ψ⟩, because ψ(r + tp) need not
   converge pointwise as t varies for ψ only in L². Hence the split into a shift and a plane wave.
+- This change: first steps towards part 6, in `WeylSystem/Generator.lean`: the generator is symmetric
+  (`generator_isFormalAdjoint`, and `generator_le_adjoint` for a dense domain), W(s x) preserves its
+  domain and commutes with it (`apply_smul_mem_graph_generator`), and
+  d/dt W(t x)ψ = i W(t x) Φ(x)ψ (`hasDerivAt_apply_smul_apply`). None of these needs regularity.
+  Learned: symmetry needs no assumption on ω, only W(y)* = W(−y); the derivative and invariance use that
+  ω is antisymmetric, so that the W(t x) commute.
 
 **Tried and didn't work.**
 - Writing e^{itΦ} directly is not possible: Physlib has no functional calculus for unbounded self-adjoint
@@ -313,7 +336,10 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
 1. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
    they are a core. The decomposition W_S(t(q, p)) = phase · shift · plane wave used for regularity
    should help here too.
-2. Stone's theorem for strongly continuous unitary groups (part 6). Irreducibility of W_S. Stone–von
+2. Stone's theorem (part 6). What remains: for a regular W, the domain of Φ(x) is dense (the vectors
+   ∫ f(t) W(t x)ψ dt with f smooth of compact support lie in it and approximate ψ), and Φ(x)† ⊆ Φ(x)
+   (if Φ(x)†χ = ±iχ, then t ↦ ⟨W(t x)ψ, χ⟩ solves f′ = ±f by `hasDerivAt_apply_smul_apply`, and is
+   bounded, so χ = 0). Then irreducibility of W_S. Stone–von
    Neumann (part 7), for example by von Neumann's proof with the projection
    P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
 3. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then

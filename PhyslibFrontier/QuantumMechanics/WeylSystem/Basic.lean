@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 /-!
@@ -41,11 +42,13 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.mem_unitary` : for an antisymmetric form every Weyl operator is unitary.
 - `WeylSystem.apply_smul_mul_apply_smul` : the operators `W(t x)` along a line through the origin
   form a one-parameter group.
+- `WeylSystem.inner_apply_eq_inner_apply_neg` : on a Hilbert space, `⟨W(y) ψ, φ⟩ = ⟨ψ, W(-y) φ⟩`.
 
 ## iii. Table of contents
 
 - A. Weyl systems
 - B. Unitarity and one-parameter groups
+- C. Weyl systems on a Hilbert space
 
 ## iv. References
 
@@ -118,6 +121,20 @@ lemma mem_unitary (hω : ω.IsAlt) (x : V) : W x ∈ unitary A := by
   constructor
   · simpa using W.apply_smul_mul_apply_smul hω x (-1) 1
   · simpa using W.apply_smul_mul_apply_smul hω x 1 (-1)
+
+/-!
+
+## C. Weyl systems on a Hilbert space
+
+-/
+
+/-- On a Hilbert space, a Weyl operator moves across the inner product as
+`⟨W(y) ψ, φ⟩ = ⟨ψ, W(-y) φ⟩`, since its adjoint is `W(-y)`. -/
+lemma inner_apply_eq_inner_apply_neg {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (W : WeylSystem ω (H →L[ℂ] H)) (y : V) (ψ φ : H) :
+    inner ℂ (W y ψ) φ = inner ℂ ψ (W (-y) φ) := by
+  rw [← star_apply, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right]
 
 end WeylSystem
 

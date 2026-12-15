@@ -6,7 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 /-!
 
 # The generator of a Weyl system
@@ -24,17 +25,34 @@ system and needs no functional calculus for unbounded operators, which Physlib d
 In the Schrödinger representation `Φ(q, p)` should be the closure of `q·Q + p·P`; this is not
 proved yet.
 
+The first steps towards Stone's theorem need no continuity. For every Weyl system, since
+`W(t x)* = W(-t x)`, the generator is symmetric, `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩`, as an observable
+should be. For an antisymmetric form the `W(t x)` form a one-parameter group, so they commute with
+each other: they map the domain of `Φ(x)` into itself and commute with `Φ(x)`, and on that domain
+`t ↦ W(t x) ψ` solves the Schrödinger-type equation
+`d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`. What is left for Stone's theorem is
+that the domain is dense and that `Φ(x)` is not just symmetric but self-adjoint.
+
 ## ii. Key results
 
 - `WeylSystem.generatorGraph` : the pairs `(ψ, φ)` with `(W(t x) ψ - ψ) / (i t) → φ`.
 - `WeylSystem.generator` : the generator `Φ(x)` of the one-parameter group `t ↦ W(t x)`.
 - `WeylSystem.mem_graph_generator_iff` : `Φ(x) ψ = φ` exactly when
   `(W(t x) ψ - ψ) / (i t) → φ` as `t → 0`.
+- `WeylSystem.generator_isFormalAdjoint` : the generator is symmetric.
+- `WeylSystem.generator_le_adjoint` : if its domain is dense, the generator is contained in its
+  adjoint.
+- `WeylSystem.apply_smul_mem_graph_generator` : `W(s x)` maps the domain of `Φ(x)` into itself and
+  commutes with `Φ(x)`.
+- `WeylSystem.hasDerivAt_apply_smul_apply` : `d/dt W(t x) ψ = i W(t x) Φ(x) ψ` for `ψ` in the
+  domain of `Φ(x)`.
 
 ## iii. Table of contents
 
 - A. The graph of the generator
 - B. The generator
+- C. Symmetry of the generator
+- D. The generator commutes with the Weyl operators along its direction
 
 ## iv. References
 
@@ -113,6 +131,66 @@ as `t → 0`. -/
 lemma mem_graph_generator_iff (ψ φ : H) : (ψ, φ) ∈ (W.generator x).graph ↔
     Tendsto (fun t : ℝ => ((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ)) (𝓝[≠] 0) (𝓝 φ) := by
   rw [graph_generator, mem_generatorGraph_iff]
+
+/-!
+
+## C. Symmetry of the generator
+
+-/
+
+/-- The generator is symmetric: `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩` for all states `ψ`, `φ` in its
+domain. This is the infinitesimal form of `W(t x)* = W(-t x)`: the difference quotient of `ψ` at
+`t`, paired with `φ`, equals `ψ` paired with the difference quotient of `φ` at `-t`. -/
+lemma generator_isFormalAdjoint : (W.generator x).IsFormalAdjoint (W.generator x) := by
+  intro ψ φ
+  have hψ := (W.mem_graph_generator_iff x ψ _).1 ((W.generator x).mem_graph ψ)
+  have hφ := (W.mem_graph_generator_iff x φ _).1 ((W.generator x).mem_graph φ)
+  have hneg : Tendsto (fun t : ℝ => -t) (𝓝[≠] 0) (𝓝[≠] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨by simpa using
+      (continuous_neg.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds,
+      eventually_nhdsWithin_of_forall fun t ht => neg_ne_zero.2 ht⟩
+  refine tendsto_nhds_unique (hψ.inner tendsto_const_nhds)
+    ((tendsto_const_nhds.inner (hφ.comp hneg)).congr fun t => ?_)
+  simp [inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right,
+    inner_apply_eq_inner_apply_neg]
+
+/-- If the generator has a dense domain, it is contained in its adjoint, `Φ(x) ⊆ Φ(x)†`. Stone's
+theorem says that for a regular Weyl system the two are equal. -/
+lemma generator_le_adjoint (hd : Dense ((W.generator x).domain : Set H)) :
+    W.generator x ≤ (W.generator x).adjoint :=
+  (W.generator_isFormalAdjoint x).le_adjoint hd
+
+/-!
+
+## D. The generator commutes with the Weyl operators along its direction
+
+-/
+
+/-- For an antisymmetric form, `W(s x)` maps the domain of the generator `Φ(x)` into itself and
+commutes with it: if `Φ(x) ψ = φ` then `Φ(x) W(s x) ψ = W(s x) φ`. This holds because `W(s x)`
+commutes with every `W(t x)` and is continuous. -/
+lemma apply_smul_mem_graph_generator (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
+    (h : (ψ, φ) ∈ (W.generator x).graph) :
+    (W (s • x) ψ, W (s • x) φ) ∈ (W.generator x).graph := by
+  rw [mem_graph_generator_iff] at h ⊢
+  refine (((W (s • x)).continuous.tendsto φ).comp h).congr fun t => ?_
+  simp only [Function.comp_apply, map_smul, map_sub]
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
+    W.apply_smul_mul_apply_smul hω, W.apply_smul_mul_apply_smul hω, add_comm]
+
+/-- For an antisymmetric form and a state `ψ` in the domain of the generator, with
+`Φ(x) ψ = φ`, the curve `t ↦ W(t x) ψ` is differentiable with
+`d/dt W(t x) ψ = i W(t x) φ`. For `W(t x) = e^{itΦ(x)}` this is the equation of motion
+`d/dt ψ(t) = i Φ(x) ψ(t)`, the Schrödinger equation with `-Φ(x)` in the role of the Hamiltonian. -/
+lemma hasDerivAt_apply_smul_apply (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
+    (h : (ψ, φ) ∈ (W.generator x).graph) :
+    HasDerivAt (fun t : ℝ => W (t • x) ψ) (I • W (s • x) φ) s := by
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  have h' := (W.mem_graph_generator_iff x _ _).1 (W.apply_smul_mem_graph_generator x hω s h)
+  refine (h'.const_smul I).congr' (eventually_nhdsWithin_of_forall fun t _ => ?_)
+  rw [smul_smul, ← mul_apply_eq_comp, W.apply_smul_mul_apply_smul hω, add_comm t s,
+    mul_inv, mul_comm I, mul_assoc, inv_mul_cancel₀ I_ne_zero, mul_one, ← ofReal_inv,
+    coe_smul]
 
 end WeylSystem
 
