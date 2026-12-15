@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 
 # Regular Weyl systems
@@ -27,11 +28,16 @@ operators.
   space is strongly continuous.
 - `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` : for unitary Weyl operators,
   continuity of the matrix elements `⟨φ, W(t x) ψ⟩` in `t` already gives strong continuity.
+- `WeylSystem.tendsto_inv_smul_integral_apply_smul` : the time averages `τ⁻¹ ∫₀^τ W(s x) ψ ds` of a
+  state `ψ` tend to `ψ` as `τ → 0`.
+- `WeylSystem.inner_integral_apply_smul` : time integrals of the Weyl operators move across the
+  inner product with time reversed.
 
 ## iii. Table of contents
 
 - A. Regularity
 - B. Regularity from continuous matrix elements
+- C. Time integrals of the Weyl operators
 
 ## iv. References
 
@@ -91,6 +97,46 @@ lemma continuous_apply_smul_apply_of_continuous_inner (W : WeylSystem ω (H →L
     convert this using 2
     ring
   simpa [Real.sqrt_sq (norm_nonneg _)] using hsq.sqrt
+
+/-!
+
+## C. Time integrals of the Weyl operators
+
+For a regular Weyl system the curve `s ↦ W(s x) ψ` is continuous, so it can be integrated over a
+time interval.
+
+-/
+
+open Filter Topology in
+/-- For a regular Weyl system, the time averages of a state `ψ` tend to `ψ` itself: for every
+phase-space vector `x`, `τ⁻¹ ∫₀^τ W(s x) ψ ds → ψ` as the averaging time `τ` tends to `0`. -/
+lemma tendsto_inv_smul_integral_apply_smul (W : WeylSystem ω (H →L[ℂ] H)) (hW : W.IsRegular)
+    (x : V) (ψ : H) :
+    Tendsto (fun τ : ℝ => τ⁻¹ • ∫ s in (0 : ℝ)..τ, W (s • x) ψ) (𝓝[≠] 0) (𝓝 ψ) := by
+  simpa using hasDerivAt_iff_tendsto_slope_zero.1
+    ((hW x ψ).integral_hasStrictDerivAt 0 0).hasDerivAt
+
+/-- For a regular Weyl system, the time integral of the Weyl operators moves across the inner
+product with the direction of time reversed. For all states `ψ` and `φ`, every phase-space vector
+`x` and every time `τ`, `⟨ψ, ∫₀^τ W(s x) φ ds⟩ = -⟨∫₀^{-τ} W(s x) ψ ds, φ⟩`. This is the integrated
+form of `W(s x)* = W(-s x)`. -/
+lemma inner_integral_apply_smul (W : WeylSystem ω (H →L[ℂ] H)) (hW : W.IsRegular) (x : V)
+    (ψ φ : H) (τ : ℝ) :
+    ⟪ψ, ∫ s in (0 : ℝ)..τ, W (s • x) φ⟫_ℂ = -⟪∫ s in (0 : ℝ)..-τ, W (s • x) ψ, φ⟫_ℂ := by
+  have hflip : ∫ s in (0 : ℝ)..-τ, W (s • x) ψ = -∫ s in (0 : ℝ)..τ, W (-(s • x)) ψ := by
+    simp_rw [← neg_smul]
+    rw [intervalIntegral.integral_comp_neg (fun s => W (s • x) ψ), neg_zero,
+      intervalIntegral.integral_symm]
+  have hφ := (innerSL ℂ ψ).intervalIntegral_comp_comm
+    ((hW x φ).intervalIntegrable (μ := MeasureTheory.volume) 0 τ)
+  have hψ := (innerSL ℂ φ).intervalIntegral_comp_comm (f := fun s : ℝ => W (-(s • x)) ψ)
+    (by simpa using (hW (-x) ψ).intervalIntegrable (μ := MeasureTheory.volume) 0 τ)
+  simp only [innerSL_apply_apply] at hφ hψ
+  rw [hflip, inner_neg_left, neg_neg, ← inner_conj_symm (∫ s in (0 : ℝ)..τ, W (-(s • x)) ψ),
+    ← hφ, ← hψ, ← intervalIntegral.intervalIntegral_conj]
+  refine intervalIntegral.integral_congr fun s _ => ?_
+  simp only [inner_conj_symm]
+  rw [inner_apply_eq_inner_apply_neg, neg_neg]
 
 end WeylSystem
 

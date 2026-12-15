@@ -1,10 +1,10 @@
 # CCR, CAR and Weyl algebras: evidence
 
 `Challenge.lean` states the goal in Lean, and the library has the definitions the statement needs. Part 1,
-`PolynomialCCRAlgebraExists`, and part 4, `SchrodingerCCR`, are proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
+`PolynomialCCRAlgebraExists`, part 4, `SchrodingerCCR`, and part 6, `StoneTheorem`, are proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
 Schrödinger Weyl operators and the regularity of the Schrödinger representation are proved, so its first
 two clauses hold (see "What is proved" below). Part 5's last two clauses (irreducibility, and the
-generator being A̅_S) and parts 2, 3, 6 and 7 are open, so `challenge` as a whole is not proved and there is no
+generator being A̅_S) and parts 2, 3 and 7 are open, so `challenge` as a whole is not proved and there is no
 `Solution.lean`.
 
 ## What the challenge states
@@ -217,41 +217,61 @@ three steps:
   (`continuous_weylOperator_zero_smul_apply`, from Mathlib's continuity of composition with
   measure-preserving maps).
 
-Physically, regularity says the field operators Φ(x) = −i d/dt W_S(t x)|_{t=0} exist as self-adjoint
-generators (by Stone's theorem), so the Weyl representation comes from a representation of the CCR.
+Physically, regularity says that the field operators Φ(x) = −i d/dt W_S(t x)|_{t=0} exist as self-adjoint
+generators, by part 6 below.
 
-**Towards part 6, `StoneTheorem`: first properties of the generator.** Part 6 is not proved, but these
-steps of the standard proof of Stone's theorem (Reed–Simon, Section VIII.4; Hall, Chapter 10) hold, in
-`PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`. Let W be any Weyl system on a Hilbert space ℋ
-(regular or not), x ∈ V, and Φ(x) its generator:
+**Part 6, `StoneTheorem`**, holds. Its content is `WeylSystem.isSelfAdjoint_generator`, in
+`PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`: for every real vector space V with an
+antisymmetric form ω, every regular Weyl system W on a complex Hilbert space ℋ and every x ∈ V, the
+generator Φ(x) of t ↦ W(t x) is self-adjoint, Φ(x)† = Φ(x). The term
+`fun _ _ _ _ hω _ _ _ _ W hW x => W.isSelfAdjoint_generator x hω hW` was checked to have type
+`StoneTheorem`. There are no extra assumptions.
+
+The steps are lemmas of the same file, except two facts about regular Weyl systems that are in
+`PhyslibFrontier/QuantumMechanics/WeylSystem/IsRegular.lean`. The first two hold for any Weyl system on ℋ, regular or not and for
+any form ω:
 - `WeylSystem.generator_isFormalAdjoint`: Φ(x) is symmetric, ⟨Φ(x)ψ, φ⟩ = ⟨ψ, Φ(x)φ⟩ for all ψ, φ in its
-  domain. No assumption on ω is needed: it follows from W(t x)* = W(−t x) by pairing difference quotients;
-- `WeylSystem.generator_le_adjoint`: if the domain of Φ(x) is dense, then Φ(x) ⊆ Φ(x)†;
-- `WeylSystem.apply_smul_mem_graph_generator`: for antisymmetric ω, each W(s x) maps the domain of Φ(x)
-  into itself, with Φ(x) W(s x)ψ = W(s x) Φ(x)ψ;
-- `WeylSystem.hasDerivAt_apply_smul_apply`: for antisymmetric ω and ψ in the domain of Φ(x),
-  t ↦ W(t x)ψ is differentiable with d/dt W(t x)ψ = i W(t x) Φ(x)ψ.
+  domain. It follows from W(t x)* = W(−t x) by pairing difference quotients;
+- `WeylSystem.generator_le_adjoint`: if the domain of Φ(x) is dense, then Φ(x) ⊆ Φ(x)†.
 
-If in addition W is regular and ω is antisymmetric:
+Two facts in `IsRegular.lean` need W regular, for any form ω:
+- `WeylSystem.tendsto_inv_smul_integral_apply_smul`: τ⁻¹ ∫₀^τ W(s x)ψ ds → ψ as τ → 0, for every ψ;
+- `WeylSystem.inner_integral_apply_smul`: ⟨ψ, ∫₀^τ W(s x)φ ds⟩ = −⟨∫₀^{−τ} W(s x)ψ ds, φ⟩.
+
+The next two need W regular and ω antisymmetric:
 - `WeylSystem.integral_mem_graph_generator`: for every state ψ and every τ ∈ ℝ, the time integral
   ∫₀^τ W(s x)ψ ds (an ℋ-valued integral) lies in the domain of Φ(x), with
-  Φ(x) ∫₀^τ W(s x)ψ ds = (W(τ x)ψ − ψ)/i. The proof: W(t x) ∫₀^τ W(s x)ψ ds = ∫_t^{t+τ} W(s x)ψ ds,
-  and then the fundamental theorem of calculus for the continuous curve s ↦ W(s x)ψ;
-- `WeylSystem.dense_domain_generator`: the domain of Φ(x) is dense in ℋ, because
-  τ⁻¹ ∫₀^τ W(s x)ψ ds → ψ as τ → 0;
-- `WeylSystem.generator_le_adjoint_of_isRegular`: Φ(x) ⊆ Φ(x)†.
+  Φ(x) ∫₀^τ W(s x)ψ ds = (W(τ x)ψ − ψ)/i;
+- `WeylSystem.dense_domain_generator`: the domain of Φ(x) is dense in ℋ, because these time
+  integrals lie in it and their averages tend to ψ. So Φ(x) ⊆ Φ(x)†
+  (`WeylSystem.generator_le_adjoint_of_isRegular`).
 
-Self-adjointness, Φ(x)† = Φ(x), needs one more fact: Φ(x)† ⊆ Φ(x).
+For Φ(x)† ⊆ Φ(x), let χ be in the domain of Φ(x)†, with W regular and ω antisymmetric. Pairing χ with
+Φ(x) ∫₀^{−τ} W(s x)ψ ds = (W(−τ x)ψ − ψ)/i for every ψ gives
+- `WeylSystem.integral_apply_smul_adjoint_generator`: ∫₀^τ W(s x) Φ(x)†χ ds = (W(τ x)χ − χ)/i.
+
+Dividing by τ and letting τ → 0, the left side tends to Φ(x)†χ by regularity, so χ is in the domain of Φ(x) and
+Φ(x)χ = Φ(x)†χ.
+
+Uniqueness of the field operator is `WeylSystem.eq_generator_of_isSelfAdjoint_of_le`: for any Weyl system
+on ℋ, a self-adjoint operator T with Tψ = lim_{t→0} (W(t x)ψ − ψ)/(it) for all ψ in its domain equals Φ(x).
+
+Two further lemmas, for antisymmetric ω, show that Φ(x) generates the group in the expected way:
+- `WeylSystem.apply_smul_mem_graph_generator`: each W(s x) maps the domain of Φ(x) into itself, with
+  Φ(x) W(s x)ψ = W(s x) Φ(x)ψ;
+- `WeylSystem.hasDerivAt_apply_smul_apply`: for ψ in the domain of Φ(x), t ↦ W(t x)ψ is differentiable
+  with d/dt W(t x)ψ = i W(t x) Φ(x)ψ.
+
+Physically, every regular Weyl system with an antisymmetric form has a self-adjoint field operator Φ(x), an observable, for each
+phase-space vector x. The identity W(t x) = e^{itΦ(x)} is shown only in this generator form: the operator
+exponential itself is not defined in Lean.
 
 ## What is not shown
 
-Parts 2, 3, 6 and 7 of `challenge` are open. Part 5 needs two more clauses for
-`schrodingerRepresentation n`: it is irreducible, and its generator is the closure of A_S(x). Apart from
-these, only these supporting facts are proved:
+Parts 2, 3 and 7 of `challenge` are open. Part 5 needs two more clauses for
+`schrodingerRepresentation n`: it is irreducible, and its generator is the closure of A_S(x). Besides parts
+1, 4 and 6 and the first two clauses of part 5, only these supporting facts are proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
-- the generator is a well-defined operator;
-- the generator is symmetric, commutes with the W(t x), and gives d/dt W(t x)ψ = i W(t x) Φ(x)ψ. For a
-  regular Weyl system its domain is dense, so Φ(x) ⊆ Φ(x)† (see "Towards part 6" above);
 - B(x)² = g(x, x)·1 in a CAR system;
 - W_S(x) preserves norms and acts by the formula above;
 - A_S acts by the formula above, and its domain is dense.
@@ -279,88 +299,3 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
   Chapter 14 (Stone–von Neumann).
 - M. Reed, B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, Academic Press
   (1972), Section VIII.4 (Stone's theorem).
-
-## Status
-
-**Done.**
-- Earlier change: stated `challenge` in `Challenge.lean`, as the seven parts above. Added the library
-  definitions it uses:
-  - `CCRSystem` and `CARSystem`;
-  - `WeylSystem`, with `IsCCRAlgebra`, `IsRegular`, `IsIrreducible`, `generator`;
-  - `Space.symplecticForm`, `schrodingerRepresentationFieldCLM`, `schrodingerRepresentationFieldOperator`
-    and `weylOperator`.
-
-  Proved their basic properties: unitarity and the one-parameter group property for Weyl systems; that
-  the generator's graph is a graph; B(x)² = g(x, x) for CAR systems; the action of W_S and A_S on
-  wavefunctions, that W_S preserves norms, and that A_S has a dense domain.
-- Earlier change: proved part 4, `SchrodingerCCR`, with the three lemmas listed under "What is proved". It
-  was checked that `⟨fun _ r s x y => schrodingerRepresentationFieldCLM_smul_add_smul r s x y,
-  fun _ x => schrodingerRepresentationFieldOperator_isSymmetric x,
-  fun _ x y => schrodingerRepresentationFieldCLM_commutation x y⟩` has type `SchrodingerCCR`. That term
-  goes into `Solution.lean` once the other parts are proved.
-- Earlier change: proved the Weyl relations for W_S (`weylOperator_zero`, `weylOperator_mul_weylOperator`,
-  `weylOperator_mul_weylOperator_neg`, `star_weylOperator`) and the unitarity of W_S(x)
-  (`weylOperator_mem_unitary`), and built the Weyl system `WeylSystem.schrodingerRepresentation`. For part 5 the witness is `WeylSystem.schrodingerRepresentation n`, and the
-  first clause is `fun x => schrodingerRepresentation_apply x`. The adjoint was found without a change of
-  variables in the integral: W_S(x) is an isometry with right inverse W_S(−x), so its adjoint is W_S(−x).
-- Earlier change: proved part 1, `PolynomialCCRAlgebraExists`, by constructing `PolynomialCCRAlgebra ω` with
-  its field operators `ccrSystem ω` and the universal property `existsUnique_lift` (see "What is proved";
-  the term proving part 1 is given there and goes into `Solution.lean`).
-  `CCRSystem.lean` moved to `CCRSystem/Basic.lean`, unchanged apart from a pointer to the new file.
-- Earlier change: proved that the Schrödinger representation is regular,
-  `WeylSystem.schrodingerRepresentation_isRegular`, the second clause of part 5 (see "What is proved").
-  Along the way: `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` (for unitary Weyl operators,
-  continuous matrix elements give strong continuity), `continuous_weylOperator_zero_smul_apply` (shifts are
-  continuous in L², from Mathlib's `Continuous.compMeasurePreservingLp`) and
-  `continuous_inner_weylOperator_smul_zero` (plane-wave matrix elements, by dominated convergence).
-  In `Solution.lean` the second clause of part 5 is `WeylSystem.schrodingerRepresentation_isRegular n`.
-  Learned: dominated convergence does not apply directly to ⟨φ, W_S(t x)ψ⟩, because ψ(r + tp) need not
-  converge pointwise as t varies for ψ only in L². Hence the split into a shift and a plane wave.
-- Earlier change: first steps towards part 6, in `WeylSystem/Generator.lean`: the generator is symmetric
-  (`generator_isFormalAdjoint`, and `generator_le_adjoint` for a dense domain), W(s x) preserves its
-  domain and commutes with it (`apply_smul_mem_graph_generator`), and
-  d/dt W(t x)ψ = i W(t x) Φ(x)ψ (`hasDerivAt_apply_smul_apply`). None of these needs regularity.
-  Learned: symmetry needs no assumption on ω, only W(y)* = W(−y); the derivative and invariance use that
-  ω is antisymmetric, so that the W(t x) commute.
-- This change: the domain of the generator of a regular Weyl system is dense
-  (`WeylSystem.dense_domain_generator`), via the time integrals ∫₀^τ W(s x)ψ ds, which lie in the domain
-  with Φ(x) ∫₀^τ W(s x)ψ ds = (W(τ x)ψ − ψ)/i (`WeylSystem.integral_mem_graph_generator`). Hence
-  Φ(x) ⊆ Φ(x)† without a density hypothesis (`WeylSystem.generator_le_adjoint_of_isRegular`).
-  `Generator.lean` now imports `IsRegular.lean`. Learned: no smooth cut-off f(t) is needed for density;
-  the plain average over [0, τ] already lies in the domain, by the fundamental theorem of calculus for
-  interval integrals (Mathlib's `Continuous.integral_hasStrictDerivAt`), and W(t x) passes inside the
-  integral by `ContinuousLinearMap.intervalIntegral_comp_comm`.
-
-**Tried and didn't work.**
-- Writing e^{itΦ} directly is not possible: Physlib has no functional calculus for unbounded self-adjoint
-  operators, and its `UnitaryOneParameterGroup` covers only norm-continuous groups. Hence the generator
-  formulation.
-- Stating CAR uniqueness as "any two generated C*-algebras are isomorphic" is false in odd finite
-  dimension (see above). Hence the universal property.
-- Learned while proving part 1: Mathlib's star on `FreeAlgebra ℂ V` is complex-linear, not
-  conjugate-linear, so it cannot be used for a *-algebra over ℂ, and Mathlib has no star on
-  `MonoidAlgebra`. The adjoint `FreeAlgebra.conjStar` (in
-  `PhyslibFrontier/Mathematics/ForMathlib/FreeAlgebra/ConjStar.lean`) is instead built with
-  `FreeAlgebra.lift` into the opposite ring with ℂ acting by conjugates. Mathlib's `RingQuot.starRing` also has no lemma for
-  the star of a class, so the star on the quotient is defined with `RingQuot.lift`. Imposing the adjoint of
-  the commutator relation as a separate relation makes the construction work for every form Π.
-- Learned while proving part 4: Mathlib's `sum_lie`, `lie_sum`, `smul_lie` and `lie_smul` do not apply to
-  commutators of operators on 𝓢(ℝⁿ) unless `LieRing.ofAssociativeRing` is made a local instance, as in
-  Physlib's `Commutation.lean`. The statement keeps the ordinary bracket, which agrees with that instance.
-
-**Next steps**, roughly in order of difficulty:
-1. The generator of W_S: show that the Schwartz functions lie in its domain with Φ = A_S there, and that
-   they are a core. The decomposition W_S(t(q, p)) = phase · shift · plane wave used for regularity
-   should help here too.
-2. Stone's theorem (part 6). What remains is Φ(x)† ⊆ Φ(x). One direct route: for χ in the domain of
-   Φ(x)† with Φ(x)†χ = η, show W(t x)χ − χ = i ∫₀^t W(s x)η ds. Pair both sides with ψ in the (now
-   dense) domain of Φ(x) and use `hasDerivAt_apply_smul_apply`, then extend to all ψ by density. The
-   difference quotient then tends to η by regularity, so (χ, η) is in the graph of Φ(x). Another route:
-   show ker(Φ(x)† ∓ i) = 0 (t ↦ ⟨W(t x)ψ, χ⟩ solves f′ = ±f and is bounded) together with the closedness
-   of Φ(x), but Mathlib has no deficiency-index criterion for self-adjointness, so the first route
-   looks shorter. Then irreducibility of W_S. Stone–von
-   Neumann (part 7), for example by von Neumann's proof with the projection
-   P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
-3. The CAR algebra and its Fock representation (part 2), starting from Mathlib's `CliffordAlgebra`. Then
-   the Weyl algebra (part 3): existence via the regular representation on ℓ²(V), and uniqueness via the
-   uniqueness theorem of [1], Section 4.2.

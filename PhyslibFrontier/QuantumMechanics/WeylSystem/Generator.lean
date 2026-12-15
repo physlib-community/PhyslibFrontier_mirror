@@ -7,7 +7,6 @@ module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 /-!
 
@@ -16,9 +15,9 @@ public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 ## i. Overview
 
 For a regular Weyl system on a Hilbert space and a phase-space vector `x`, the operators `W(t x)`
-form a strongly continuous one-parameter unitary group. Stone's theorem, not yet proved here, says
-that such a group is `W(t x) = e^{itΦ(x)}` for a unique self-adjoint operator `Φ(x)`, the field
-operator of `x`, and that `Φ(x)` is recovered by differentiating at `t = 0`:
+form a strongly continuous one-parameter unitary group. Stone's theorem says that such a group is
+`W(t x) = e^{itΦ(x)}` for a unique self-adjoint operator `Φ(x)`, the field operator of `x`, and
+that `Φ(x)` is recovered by differentiating at `t = 0`:
 `Φ(x) ψ = lim_{t → 0} (W(t x) ψ - ψ) / (i t)`, on the states `ψ` for which this limit exists.
 
 We take this limit as the definition of `WeylSystem.generator`. It makes sense for every Weyl
@@ -26,16 +25,22 @@ system and needs no functional calculus for unbounded operators, which Physlib d
 In the Schrödinger representation `Φ(q, p)` should be the closure of `q·Q + p·P`; this is not
 proved yet.
 
-The first steps towards Stone's theorem need no continuity. For every Weyl system, since
-`W(t x)* = W(-t x)`, the generator is symmetric, `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩`, as an observable
-should be. For an antisymmetric form the `W(t x)` form a one-parameter group, so they commute with
-each other: they map the domain of `Φ(x)` into itself and commute with `Φ(x)`, and on that domain
-`t ↦ W(t x) ψ` solves the Schrödinger-type equation
-`d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`.
+We prove Stone's theorem in this form: the generator of a regular Weyl system is self-adjoint.
+
+The first steps need no continuity. For every Weyl system, since `W(t x)* = W(-t x)`, the
+generator is symmetric, `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩`, as an observable should be. For an
+antisymmetric form the `W(t x)` form a one-parameter group, so they commute with each other. They
+map the domain of `Φ(x)` into itself and commute with `Φ(x)`. On that domain `t ↦ W(t x) ψ` solves
+the Schrödinger-type equation `d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`.
 
 For a regular Weyl system the domain of `Φ(x)` is dense: the time average
-`τ⁻¹ ∫₀^τ W(s x) ψ ds` of any state lies in the domain and tends to `ψ` as `τ → 0`. What is left
-for Stone's theorem is that `Φ(x)` is not just symmetric but self-adjoint.
+`τ⁻¹ ∫₀^τ W(s x) ψ ds` of any state lies in the domain and tends to `ψ` as `τ → 0`.
+
+The same time integrals show that `Φ(x)` is not just symmetric but self-adjoint. Let `χ` be a
+state in the domain of the adjoint `Φ(x)†`. Then `∫₀^τ W(s x) Φ(x)† χ ds = (W(τ x) χ - χ) / i`.
+Dividing by `τ` and letting `τ → 0` shows that `χ` is already in the domain of `Φ(x)`.
+
+Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above on its domain.
 
 ## ii. Key results
 
@@ -54,6 +59,10 @@ for Stone's theorem is that `Φ(x)` is not just symmetric but self-adjoint.
   `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`.
 - `WeylSystem.dense_domain_generator` : for a regular Weyl system, the generator has a dense
   domain.
+- `WeylSystem.isSelfAdjoint_generator` : Stone's theorem, for a regular Weyl system the generator
+  is self-adjoint.
+- `WeylSystem.eq_generator_of_isSelfAdjoint_of_le` : the generator is the only self-adjoint operator
+  given by the limit `(W(t x) ψ - ψ) / (i t)` on its domain.
 
 ## iii. Table of contents
 
@@ -62,6 +71,7 @@ for Stone's theorem is that `Φ(x)` is not just symmetric but self-adjoint.
 - C. Symmetry of the generator
 - D. The generator commutes with the Weyl operators along its direction
 - E. The domain of the generator of a regular Weyl system is dense
+- F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
 
 ## iv. References
 
@@ -135,8 +145,8 @@ noncomputable def generator : H →ₗ.[ℂ] H :=
 lemma graph_generator : (W.generator x).graph = W.generatorGraph x :=
   Submodule.toLinearPMap_graph_eq _ fun u hu h0 => W.eq_zero_of_mem_generatorGraph x u hu h0
 
-/-- The generator sends `ψ` to `φ` exactly when `(W(t x) ψ - ψ) / (i t)` tends to `φ`
-as `t → 0`. -/
+/-- The generator of the Weyl operators `t ↦ W(t x)` along a phase-space vector `x` sends a state
+`ψ` to a state `φ` exactly when `(W(t x) ψ - ψ) / (i t)` tends to `φ` as `t → 0`. -/
 lemma mem_graph_generator_iff (ψ φ : H) : (ψ, φ) ∈ (W.generator x).graph ↔
     Tendsto (fun t : ℝ => ((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ)) (𝓝[≠] 0) (𝓝 φ) := by
   rw [graph_generator, mem_generatorGraph_iff]
@@ -147,9 +157,10 @@ lemma mem_graph_generator_iff (ψ φ : H) : (ψ, φ) ∈ (W.generator x).graph �
 
 -/
 
-/-- The generator is symmetric: `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩` for all states `ψ`, `φ` in its
-domain. This is the infinitesimal form of `W(t x)* = W(-t x)`: the difference quotient of `ψ` at
-`t`, paired with `φ`, equals `ψ` paired with the difference quotient of `φ` at `-t`. -/
+/-- The generator `Φ(x)` of the Weyl operators `t ↦ W(t x)` along a phase-space vector `x` is
+symmetric: `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩` for all states `ψ`, `φ` in its domain. This is the
+infinitesimal form of `W(t x)* = W(-t x)`: the difference quotient of `ψ` at `t`, paired with `φ`,
+equals `ψ` paired with the difference quotient of `φ` at `-t`. -/
 lemma generator_isFormalAdjoint : (W.generator x).IsFormalAdjoint (W.generator x) := by
   intro ψ φ
   have hψ := (W.mem_graph_generator_iff x ψ _).1 ((W.generator x).mem_graph ψ)
@@ -163,8 +174,9 @@ lemma generator_isFormalAdjoint : (W.generator x).IsFormalAdjoint (W.generator x
   simp [inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right,
     inner_apply_eq_inner_apply_neg]
 
-/-- If the generator has a dense domain, it is contained in its adjoint, `Φ(x) ⊆ Φ(x)†`. Stone's
-theorem says that for a regular Weyl system the two are equal. -/
+/-- Let `Φ(x)` be the generator of the Weyl operators `t ↦ W(t x)` along a phase-space vector `x`.
+If its domain is dense, it is contained in its adjoint, `Φ(x) ⊆ Φ(x)†`. Stone's
+theorem, `isSelfAdjoint_generator`, says that for a regular Weyl system the two are equal. -/
 lemma generator_le_adjoint (hd : Dense ((W.generator x).domain : Set H)) :
     W.generator x ≤ (W.generator x).adjoint :=
   (W.generator_isFormalAdjoint x).le_adjoint hd
@@ -175,8 +187,9 @@ lemma generator_le_adjoint (hd : Dense ((W.generator x).domain : Set H)) :
 
 -/
 
-/-- For an antisymmetric form, `W(s x)` maps the domain of the generator `Φ(x)` into itself and
-commutes with it: if `Φ(x) ψ = φ` then `Φ(x) W(s x) ψ = W(s x) φ`. This holds because `W(s x)`
+/-- For an antisymmetric form, a phase-space vector `x` and a real time `s`, the Weyl operator
+`W(s x)` maps the domain of the generator `Φ(x)` of `t ↦ W(t x)` into itself and commutes with
+`Φ(x)`: if `Φ(x) ψ = φ` then `Φ(x) W(s x) ψ = W(s x) φ`. This holds because `W(s x)`
 commutes with every `W(t x)` and is continuous. -/
 lemma apply_smul_mem_graph_generator (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
     (h : (ψ, φ) ∈ (W.generator x).graph) :
@@ -187,10 +200,11 @@ lemma apply_smul_mem_graph_generator (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
   rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
     W.apply_smul_mul_apply_smul hω, W.apply_smul_mul_apply_smul hω, add_comm]
 
-/-- For an antisymmetric form and a state `ψ` in the domain of the generator, with
-`Φ(x) ψ = φ`, the curve `t ↦ W(t x) ψ` is differentiable with
-`d/dt W(t x) ψ = i W(t x) φ`. For `W(t x) = e^{itΦ(x)}` this is the equation of motion
-`d/dt ψ(t) = i Φ(x) ψ(t)`, the Schrödinger equation with `-Φ(x)` in the role of the Hamiltonian. -/
+/-- Consider an antisymmetric form, a phase-space vector `x`, and a state `ψ` in the domain of the
+generator `Φ(x)` of `t ↦ W(t x)`, with `Φ(x) ψ = φ`. Then the curve `t ↦ W(t x) ψ` is
+differentiable with `d/dt W(t x) ψ = i W(t x) φ`. For `W(t x) = e^{itΦ(x)}` this is the equation of
+motion `d/dt ψ(t) = i Φ(x) ψ(t)`, the Schrödinger equation with `-Φ(x)` in the role of the
+Hamiltonian. -/
 lemma hasDerivAt_apply_smul_apply (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
     (h : (ψ, φ) ∈ (W.generator x).graph) :
     HasDerivAt (fun t : ℝ => W (t • x) ψ) (I • W (s • x) φ) s := by
@@ -207,9 +221,9 @@ lemma hasDerivAt_apply_smul_apply (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
 
 -/
 
-/-- For a regular Weyl system and an antisymmetric form, the time integral
-`∫₀^τ W(s x) ψ ds` of a state `ψ` along the one-parameter group lies in the domain of the
-generator, with `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`. This is the integrated form of
+/-- For a regular Weyl system with an antisymmetric form, a phase-space vector `x` and a real time
+`τ`, the time integral `∫₀^τ W(s x) ψ ds` of a state `ψ` lies in the domain of the generator `Φ(x)`
+of `t ↦ W(t x)`, with `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`. This is the integrated form of
 `d/ds W(s x) ψ = i Φ(x) W(s x) ψ`, and it holds for every state `ψ`, whether or not `ψ` is itself
 in the domain. -/
 lemma integral_mem_graph_generator (hω : ω.IsAlt) (hW : W.IsRegular) (ψ : H) (τ : ℝ) :
@@ -234,26 +248,80 @@ lemma integral_mem_graph_generator (hω : ω.IsAlt) (hW : W.IsRegular) (ψ : H) 
   rw [smul_comm I⁻¹ t⁻¹]
   abel_nf
 
-/-- For a regular Weyl system and an antisymmetric form, the domain of the generator `Φ(x)` is
-dense: every state `ψ` is the limit, as `τ → 0`, of its time averages
-`τ⁻¹ ∫₀^τ W(s x) ψ ds`, which lie in the domain by `integral_mem_graph_generator`. A dense
-domain is the first condition for `Φ(x)` to be self-adjoint, as Stone's theorem asserts. -/
+/-- For a regular Weyl system with an antisymmetric form and a phase-space vector `x`, the domain of
+the generator `Φ(x)` of `t ↦ W(t x)` is dense: every state `ψ` is the limit, as `τ → 0`,
+of its time averages `τ⁻¹ ∫₀^τ W(s x) ψ ds`, which lie in the domain by
+`integral_mem_graph_generator`. A dense domain is the first condition for `Φ(x)` to be
+self-adjoint, as Stone's theorem asserts. -/
 lemma dense_domain_generator (hω : ω.IsAlt) (hW : W.IsRegular) :
     Dense ((W.generator x).domain : Set H) := by
   intro ψ
-  have h := hasDerivAt_iff_tendsto_slope_zero.1
-    ((hW x ψ).integral_hasStrictDerivAt 0 0).hasDerivAt
-  simp only [zero_add, intervalIntegral.integral_same, sub_zero, zero_smul, apply_zero,
-    one_apply_eq_self] at h
-  refine mem_closure_of_tendsto h (Eventually.of_forall fun τ => ?_)
+  refine mem_closure_of_tendsto (W.tendsto_inv_smul_integral_apply_smul hW x ψ)
+    (Eventually.of_forall fun τ => ?_)
   exact Submodule.smul_of_tower_mem _ τ⁻¹
     ((W.generator x).mem_domain_of_mem_graph (W.integral_mem_graph_generator x hω hW ψ τ))
 
-/-- For a regular Weyl system and an antisymmetric form, the generator is contained in its
-adjoint, `Φ(x) ⊆ Φ(x)†`. -/
+/-- For a regular Weyl system with an antisymmetric form and a phase-space vector `x`, the generator
+`Φ(x)` of `t ↦ W(t x)` is contained in its adjoint, `Φ(x) ⊆ Φ(x)†`. -/
 lemma generator_le_adjoint_of_isRegular (hω : ω.IsAlt) (hW : W.IsRegular) :
     W.generator x ≤ (W.generator x).adjoint :=
   W.generator_le_adjoint x (W.dense_domain_generator x hω hW)
+
+/-!
+
+## F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
+
+-/
+
+/-- For a regular Weyl system `W` with an antisymmetric form and a phase-space vector `x`, let
+`Φ(x)` be the generator of `t ↦ W(t x)`. Every state `χ` in the domain of its adjoint `Φ(x)†`
+satisfies `∫₀^τ W(s x) Φ(x)† χ ds = (W(τ x) χ - χ) / i` for every real time `τ`. This is the
+relation that `Φ(x)` itself satisfies on its own domain. It follows by pairing `χ` with
+`Φ(x) ∫₀^{-τ} W(s x) ψ ds = (W(-τ x) ψ - ψ) / i` for an arbitrary state `ψ`. -/
+lemma integral_apply_smul_adjoint_generator (hω : ω.IsAlt) (hW : W.IsRegular)
+    (χ : (W.generator x).adjoint.domain) (τ : ℝ) :
+    ∫ s in (0 : ℝ)..τ, W (s • x) ((W.generator x).adjoint χ) =
+      I⁻¹ • (W (τ • x) (χ : H) - χ) := by
+  refine ext_inner_left ℂ fun ψ => ?_
+  obtain ⟨u, hu, hΦ⟩ := (LinearPMap.mem_graph_iff _).1
+    (W.integral_mem_graph_generator x hω hW ψ (-τ))
+  dsimp only at hu hΦ
+  have hadj := LinearPMap.adjoint_isFormalAdjoint (W.dense_domain_generator x hω hW) χ u
+  rw [W.inner_integral_apply_smul hW, ← inner_conj_symm, ← hu, hadj, hΦ, inner_conj_symm]
+  simp [inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right,
+    inner_apply_eq_inner_apply_neg]
+
+/-- **Stone's theorem** for Weyl systems: for a regular Weyl system `W` with an antisymmetric form
+and every phase-space vector `x`, the generator `Φ(x)` of `t ↦ W(t x)` is self-adjoint,
+`Φ(x)† = Φ(x)`. So the field operator `Φ(x)` is an observable. The formula
+`W(t x) = e^{itΦ(x)}` is understood here as saying that `Φ(x)` is the generator of `t ↦ W(t x)`;
+the exponential itself is not defined.
+
+For the proof, let `χ` be in the domain of `Φ(x)†`. By `integral_apply_smul_adjoint_generator`,
+`(W(τ x) χ - χ) / (i τ)` is the time average of `W(s x) Φ(x)† χ` over `s` from `0` to `τ`. This
+average tends to `Φ(x)† χ` as `τ → 0`. Hence `χ` is in the domain of `Φ(x)`. -/
+lemma isSelfAdjoint_generator (hω : ω.IsAlt) (hW : W.IsRegular) :
+    IsSelfAdjoint (W.generator x) := by
+  rw [LinearPMap.isSelfAdjoint_def]
+  refine le_antisymm (LinearPMap.le_of_le_graph fun u hu => ?_)
+    (W.generator_le_adjoint_of_isRegular x hω hW)
+  obtain ⟨χ, hχ, hη⟩ := (LinearPMap.mem_graph_iff _).1 hu
+  rw [← Prod.mk.eta (p := u), mem_graph_generator_iff, ← hχ, ← hη]
+  refine (W.tendsto_inv_smul_integral_apply_smul hW x _).congr fun τ => ?_
+  rw [W.integral_apply_smul_adjoint_generator x hω hW, mul_inv, mul_smul, ← ofReal_inv, coe_smul]
+
+/-- For any Weyl system `W` on a Hilbert space, regular or not, and any phase-space vector `x`, the
+field operator is unique. A self-adjoint operator `T` with
+`T ψ = lim_{t → 0} (W(t x) ψ - ψ) / (i t)` for every state `ψ` in its domain is the generator
+`Φ(x)` of `t ↦ W(t x)`. This holds because a self-adjoint operator has no proper symmetric
+extension, and `Φ(x)` is symmetric. -/
+lemma eq_generator_of_isSelfAdjoint_of_le {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T)
+    (h : T ≤ W.generator x) : T = W.generator x := by
+  refine le_antisymm h ?_
+  have hadj : T.IsFormalAdjoint (W.generator x) := fun ψ φ => by
+    rw [h.2 (y := ⟨ψ, h.1 ψ.2⟩) rfl]
+    exact W.generator_isFormalAdjoint x ⟨ψ, h.1 ψ.2⟩ φ
+  simpa [LinearPMap.isSelfAdjoint_def.1 hT] using hadj.le_adjoint hT.dense_domain
 
 end WeylSystem
 
