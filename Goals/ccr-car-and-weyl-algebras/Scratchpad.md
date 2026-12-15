@@ -8,8 +8,8 @@
 | 2 `CARAlgebraExists` | open | only `CARSystem` exists |
 | 3 `WeylAlgebraExistsUnique` | open | only `WeylSystem.IsCCRAlgebra` exists |
 | 4 `SchrodingerCCR` | proved | `Operators/SchrodingerRepresentationField.lean` |
-| 5 `SchrodingerWeyl` | Weyl relations and regularity proved; irreducibility and generator = A̅_S open | `WeylSystem/SchrodingerRepresentation.lean` |
-| 6 `StoneTheorem` | proved (latest change) | `WeylSystem.isSelfAdjoint_generator` |
+| 5 `SchrodingerWeyl` | all proved except irreducibility | `WeylSystem/SchrodingerRepresentation.lean` |
+| 6 `StoneTheorem` | proved | `WeylSystem.isSelfAdjoint_generator` |
 | 7 `StoneVonNeumann` | open | |
 
 Terms for `Solution.lean`, each checked against its part; write the file once every part is proved:
@@ -17,18 +17,22 @@ Terms for `Solution.lean`, each checked against its part; write the file once ev
 - part 4: `⟨fun _ r s x y => schrodingerRepresentationFieldCLM_smul_add_smul r s x y,
   fun _ x => schrodingerRepresentationFieldOperator_isSymmetric x,
   fun _ x y => schrodingerRepresentationFieldCLM_commutation x y⟩`;
-- part 5: the witness is `WeylSystem.schrodingerRepresentation n`, the first clause is
-  `fun x => schrodingerRepresentation_apply x`, the second is
-  `WeylSystem.schrodingerRepresentation_isRegular n`;
+- part 5, given `h : ∀ n, (WeylSystem.schrodingerRepresentation n).IsIrreducible`:
+  `fun n => ⟨WeylSystem.schrodingerRepresentation n, fun x => WeylSystem.schrodingerRepresentation_apply x,
+  WeylSystem.schrodingerRepresentation_isRegular n, h n,
+  fun x => WeylSystem.generator_schrodingerRepresentation x⟩`;
 - part 6: `fun _ _ _ _ hω _ _ _ _ W hW x => W.isSelfAdjoint_generator x hω hW`.
 
 ## Latest change
 
-Finished Stone's theorem in section F of `WeylSystem/Generator.lean`, and added uniqueness
-(`eq_generator_of_isSelfAdjoint_of_le`). The missing inclusion Φ(x)† ⊆ Φ(x) came from pairing χ in the
-domain of Φ(x)† with Φ(x) ∫₀^{−τ} W(s x)ψ ds for *every* ψ. No density argument, derivative of matrix
-elements or deficiency index is needed. Facts about time integrals that don't mention the generator are
-in section C of `WeylSystem/IsRegular.lean`. Also moved the status notes from `Basic.md` to this file.
+Proved the generator clause of part 5, generator = A̅_S(x). One criterion, section G of
+`WeylSystem/Generator.lean`, gives both inclusions: Φ(x)ψ = χ follows from
+d/dt ⟨φ, W(t x)ψ⟩ = i⟨φ, W(t x)χ⟩ for a dense set of φ. Used with φ, ψ Schwartz it gives A_S(x) ⊆ Φ(x). Used
+with χ in the domain of A_S(x)† it gives A_S(x)† ⊆ Φ(x). So no L² limit of difference quotients and no
+deficiency index is needed. The new file `Operators/WeylOperator/Schwartz.lean` has W_S(x) as a map 𝓢 → 𝓢;
+the old `Operators/WeylOperator.lean` is now `Operators/WeylOperator/Basic.lean`. Essential self-adjointness
+of A_S(x) follows in two lines from `generator_schrodingerRepresentation` and `isSelfAdjoint_generator`; if
+it is needed as a lemma, it belongs under the field operator, not under `WeylSystem`.
 
 ## Tried, and what was learned
 
@@ -44,21 +48,24 @@ in section C of `WeylSystem/IsRegular.lean`. Also moved the status notes from `B
 - `sum_lie`, `lie_sum`, `smul_lie`, `lie_smul` apply to operators on 𝓢(ℝⁿ) only with
   `LieRing.ofAssociativeRing` as a local instance, as in Physlib's `Commutation.lean`.
 - Dominated convergence doesn't apply directly to ⟨φ, W_S(t x)ψ⟩, because ψ(r + tp) need not converge
-  pointwise for ψ only in L². Split W_S(t(q, p)) into phase · shift · plane wave instead.
+  pointwise for ψ only in L². Split W_S(t(q, p)) into phase · shift · plane wave instead. For Schwartz
+  functions it does apply, with the bound |g(r)| · sup|f|.
 - W(t x) passes inside a time integral by `ContinuousLinearMap.intervalIntegral_comp_comm`, inner products
   do so with `innerSL ℂ ψ`, and the fundamental theorem of calculus is
   `Continuous.integral_hasStrictDerivAt`.
+- `schwartzEquiv_inner` is stated with the inner product of the Schwartz submodule. Rewrite with
+  `← Submodule.coe_inner` first to use it for states in L²(ℝⁿ).
+- `hasDerivAt_integral_of_dominated_loc_of_deriv_le` needs `F`, `F'` and `x₀` given explicitly here, or
+  unification picks the Schwartz function as the parameter.
 
 ## Next steps, roughly in order of difficulty
 
-1. Part 5, generator = A̅_S(x).
-   - First show that Schwartz functions lie in the domain of the generator, with Φ(x) = A_S(x) there. This
-     gives A_S(x) ⊆ Φ(x), and A̅_S(x) ⊆ Φ(x) since Φ(x) is self-adjoint, hence closed
-     (`IsSelfAdjoint.isClosed`).
-   - Then show A_S(x) is essentially self-adjoint: 𝓢(ℝⁿ) is dense and invariant under W_S(t x), hence a
-     core for Φ(x) (Reed–Simon, Theorem VIII.10). If A̅_S(x) is shown self-adjoint another way,
-     `eq_generator_of_isSelfAdjoint_of_le` finishes the proof.
-2. Part 5, irreducibility of W_S.
-3. Part 2: the CAR algebra and its Fock representation, starting from Mathlib's `CliffordAlgebra`.
-4. Part 3: existence through the regular representation on ℓ²(V), uniqueness through [1], Section 4.2.
-5. Part 7, for example by von Neumann's proof with the projection P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
+1. Part 5, irreducibility of W_S. Let K be a closed invariant subspace, ψ ∈ K and φ ∈ K^⊥. Then
+   ⟨φ, W_S(q, p)ψ⟩ = 0 for all q, p. For fixed p this is, up to a phase, the Fourier transform in q of
+   φ(r)* ψ(r + p), which is integrable. So φ(r)* ψ(r + p) = 0 for almost every r, for each p. Integrating
+   |φ(r)|² |ψ(r + p)|² over p and r gives ‖φ‖² ‖ψ‖² = 0. Not started; Mathlib's injectivity of the Fourier
+   transform on L¹ functions or finite measures should be the main input. `IsIrreducible` also needs L²(ℝⁿ)
+   to be nonzero.
+2. Part 2: the CAR algebra and its Fock representation, starting from Mathlib's `CliffordAlgebra`.
+3. Part 3: existence through the regular representation on ℓ²(V), uniqueness through [1], Section 4.2.
+4. Part 7, for example by von Neumann's proof with the projection P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.

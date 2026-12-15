@@ -5,8 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
-public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator
+public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 /-!
 
 # The Schrödinger representation of the Weyl relations
@@ -21,18 +21,24 @@ package these operators as a `WeylSystem`, using the Weyl relations proved for `
 This is the Hilbert space representation of the Weyl relations for a particle in `n` dimensions.
 
 This Weyl system is regular: `W_S(t x) ψ` depends continuously on `t`, so field operators
-exist as generators of the groups `t ↦ W_S(t x)`. That it is irreducible, and that
-`W_S(t x) = e^{it A̅_S(x)}` with `A_S(q, p) = q·Q + p·P`, is not proved here.
+exist as generators of the groups `t ↦ W_S(t x)`. These generators are the expected ones: the
+generator along `x = (q, p)` is the closure `A̅_S(x)` of `A_S(q, p) = q·Q + p·P` on the Schwartz
+functions. This is how we express `W_S(t x) = e^{it A̅_S(x)}`, as the exponential of an unbounded
+operator is not defined in Physlib. That the representation is irreducible is not proved here.
 
 ## ii. Key results
 
 - `WeylSystem.schrodingerRepresentation` : the Weyl system `x ↦ W_S(x)` on `L²(ℝⁿ)`.
 - `WeylSystem.schrodingerRepresentation_isRegular` : the Schrödinger representation is regular.
+- `WeylSystem.schrodingerRepresentationFieldOperator_le_generator` : on Schwartz functions, the
+  generator of `t ↦ W_S(t x)` is `A_S(x)`.
+- `WeylSystem.generator_schrodingerRepresentation` : the generator of `t ↦ W_S(t x)` is `A̅_S(x)`.
 
 ## iii. Table of contents
 
 - A. The Schrödinger representation
 - B. Regularity
+- C. The field operators generate the Weyl operators
 
 ## iv. References
 
@@ -95,6 +101,44 @@ lemma schrodingerRepresentation_isRegular (n : ℕ) : (schrodingerRepresentation
     smul_smul, ← exp_add, neg_div, add_neg_cancel, exp_zero, one_smul, Prod.mk_add_mk, zero_add,
     add_zero]
   rfl
+
+/-!
+
+## C. The field operators generate the Weyl operators
+
+-/
+
+open MeasureTheory SpaceDHilbertSpace in
+/-- For every phase-space vector `x = (q, p)`, the generator of the Weyl operators `t ↦ W_S(t x)`
+of the Schrödinger representation acts on Schwartz functions as the field operator
+`A_S(x) = q·Q + p·P`. -/
+lemma schrodingerRepresentationFieldOperator_le_generator {n : ℕ} (x : Space n × Space n) :
+    schrodingerRepresentationFieldOperator x ≤ (schrodingerRepresentation n).generator x := by
+  refine LinearPMap.le_of_le_graph fun u hu => ?_
+  obtain ⟨ψ, hψ, hφ⟩ := (LinearPMap.mem_graph_iff _).1 hu
+  obtain ⟨f, rfl⟩ := (schwartzEquiv volume).surjective ψ
+  rw [schrodingerRepresentationFieldOperator_apply, LinearEquiv.symm_apply_apply] at hφ
+  rw [← Prod.mk.eta (p := u), ← hψ, ← hφ]
+  refine mem_graph_generator_of_hasDerivAt_inner _ x (schrodingerRepresentation_isRegular n)
+    (SchwartzSubmodule.dense n volume) fun φ hφ t => ?_
+  obtain ⟨g, hg⟩ := (schwartzEquiv volume).surjective ⟨φ, hφ⟩
+  obtain rfl : (schwartzEquiv volume g : SpaceDHilbertSpace n) = φ := congrArg Subtype.val hg
+  exact hasDerivAt_inner_weylOperator_smul x f g t
+
+/-- In the Schrödinger representation, for every phase-space vector `x = (q, p)`, the generator of
+the Weyl operators `t ↦ W_S(t x)` is the closure `A̅_S(x)` of the field operator
+`A_S(x) = q·Q + p·P` on Schwartz functions. This is the meaning of `W_S(t x) = e^{it A̅_S(x)}`. It
+holds because `A_S(x)` agrees with the generator on the Schwartz functions, which are dense and
+mapped into themselves by every `W_S(t x)`. By Stone's theorem, `isSelfAdjoint_generator`, the
+closure `A̅_S(x)` is therefore self-adjoint. -/
+lemma generator_schrodingerRepresentation {n : ℕ} (x : Space n × Space n) :
+    (schrodingerRepresentation n).generator x =
+      (schrodingerRepresentationFieldOperator x).closure :=
+  (closure_eq_generator_of_le _ x (Space.symplecticForm_isAlt n)
+    (schrodingerRepresentation_isRegular n)
+    (schrodingerRepresentationFieldOperator_hasDenseDomain x)
+    (schrodingerRepresentationFieldOperator_le_generator x)
+    fun s _ hψ => weylOperator_mem_schwartzSubmodule (s • x) hψ).symm
 
 end WeylSystem
 

@@ -37,6 +37,8 @@ fact for Physlib's `𝐱 j` and `𝐩 j`.
 - `schrodingerRepresentationFieldCLM` : `A_S(q, p) = q·Q + p·P` acting on Schwartz functions.
 - `schrodingerRepresentationFieldCLM_apply` :
   `(A_S(q, p) ψ)(r) = Σ_j (q_j r_j ψ(r) - i p_j ∂_j ψ(r))`.
+- `schrodingerRepresentationFieldCLM_apply_eq_fderiv` :
+  `(A_S(q, p) ψ)(r) = (q·r) ψ(r) - i (p·∇)ψ(r)`.
 - `schrodingerRepresentationFieldCLM_smul_add_smul` : `A_S(r x + s y) = r A_S(x) + s A_S(y)`.
 - `schrodingerRepresentationFieldOperator` : `A_S(q, p)` as an operator on `L²(ℝⁿ)` with the
   Schwartz functions as its domain.
@@ -92,6 +94,16 @@ lemma schrodingerRepresentationFieldCLM_apply (x : Space n × Space n) (ψ : �
   refine Finset.sum_congr rfl fun j _ => ?_
   field_simp
   ring
+
+/-- The field operator in vector notation,
+`(A_S(q, p) ψ)(r) = (q·r) ψ(r) - i (p·∇)ψ(r)`, where `(p·∇)ψ(r)` is the derivative of the
+wavefunction at `r` in the direction `p`. -/
+lemma schrodingerRepresentationFieldCLM_apply_eq_fderiv (x : Space n × Space n)
+    (ψ : 𝓢(Space n, ℂ)) (r : Space n) :
+    schrodingerRepresentationFieldCLM x ψ r = ⟪x.1, r⟫_ℝ * ψ r - I * fderiv ℝ ψ r x.2 := by
+  rw [schrodingerRepresentationFieldCLM_apply, Finset.sum_sub_distrib, fderiv_eq_sum_deriv,
+    Space.inner_eq_sum, Finset.mul_sum, ofReal_sum, Finset.sum_mul]
+  simp [mul_assoc]
 
 /-- The field operator is real-linear in the phase-space vector:
 `A_S(r x + s y) = r A_S(x) + s A_S(y)`. -/

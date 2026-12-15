@@ -2,10 +2,10 @@
 
 `Challenge.lean` states the goal in Lean, and the library has the definitions the statement needs. Part 1,
 `PolynomialCCRAlgebraExists`, part 4, `SchrodingerCCR`, and part 6, `StoneTheorem`, are proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
-Schrödinger Weyl operators and the regularity of the Schrödinger representation are proved, so its first
-two clauses hold (see "What is proved" below). Part 5's last two clauses (irreducibility, and the
-generator being A̅_S) and parts 2, 3 and 7 are open, so `challenge` as a whole is not proved and there is no
-`Solution.lean`.
+Schrödinger Weyl operators, the regularity of the Schrödinger representation and W_S(t x) = e^{itA̅_S(x)},
+in the form "the generator is A̅_S(x)", are proved (see "What is proved" below). Part 5's remaining
+clause, irreducibility, and parts 2, 3 and 7 are open, so `challenge` as a whole is not proved and there
+is no `Solution.lean`.
 
 ## What the challenge states
 
@@ -90,7 +90,8 @@ algebras and Hilbert spaces quantified over are in `Type`.
 | `WeylSystem.generator` | `QuantumMechanics/WeylSystem/Generator.lean` | Φ(x)ψ = lim_{t→0} (W(t x)ψ − ψ)/(it), on the ψ where the limit exists |
 | `Space.symplecticForm` | `SpaceAndTime/Space/SymplecticForm.lean` | Π((q,p),(q',p')) = q·p' − p·q' on ℝⁿ × ℝⁿ |
 | `schrodingerRepresentationFieldCLM`, `schrodingerRepresentationFieldOperator` | `QuantumMechanics/Operators/SchrodingerRepresentationField.lean` | A_S(q,p) on 𝓢(ℝⁿ), and on L²(ℝⁿ) with domain 𝓢(ℝⁿ) |
-| `weylOperator` | `QuantumMechanics/Operators/WeylOperator.lean` | (W_S(q,p)ψ)(r) = e^{iq·(r+p/2)}ψ(r+p), norm-preserving on L²(ℝⁿ) |
+| `weylOperator` | `QuantumMechanics/Operators/WeylOperator/Basic.lean` | (W_S(q,p)ψ)(r) = e^{iq·(r+p/2)}ψ(r+p), norm-preserving on L²(ℝⁿ) |
+| `weylOperatorSchwartzCLM` | `QuantumMechanics/Operators/WeylOperator/Schwartz.lean` | W_S(q,p) as a map 𝓢(ℝⁿ) → 𝓢(ℝⁿ) |
 | `WeylSystem.schrodingerRepresentation` | `QuantumMechanics/WeylSystem/SchrodingerRepresentation.lean` | The Weyl system x ↦ W_S(x) for Π on L²(ℝⁿ) |
 
 None of these structures has a claim of the challenge as a field. `CCRSystem`, `CARSystem` and `WeylSystem`
@@ -187,7 +188,7 @@ this gives everything §4 says about A_S except its relation to W_S, which is pa
 **Part 5, `SchrodingerWeyl`: the Weyl relations.** The Schrödinger Weyl operators
 (W_S(q, p)ψ)(r) = e^{iq·(r + p/2)} ψ(r + p) satisfy the Weyl relations of the goal's §§3–4. For all n and
 all x, y ∈ ℝ²ⁿ, with no extra assumptions, these lemmas in
-`PhyslibFrontier/QuantumMechanics/Operators/WeylOperator.lean` hold:
+`PhyslibFrontier/QuantumMechanics/Operators/WeylOperator/Basic.lean` hold:
 - `weylOperator_zero`: W_S(0) = 1;
 - `weylOperator_mul_weylOperator`: W_S(x) W_S(y) = e^{−iΠ(x, y)/2} W_S(x + y). It is proved by computing
   both sides on a wavefunction: both shift it by p + p′, and their phases differ by
@@ -219,6 +220,28 @@ three steps:
 
 Physically, regularity says that the field operators Φ(x) = −i d/dt W_S(t x)|_{t=0} exist as self-adjoint
 generators, by part 6 below.
+
+**Part 5, `SchrodingerWeyl`: the generator is A̅_S(x).** `WeylSystem.generator_schrodingerRepresentation`
+states `(schrodingerRepresentation n).generator x = (schrodingerRepresentationFieldOperator x).closure`, the
+last clause of part 5, for every n and every x ∈ ℝ²ⁿ with no extra assumptions. This is
+W_S(t x) = e^{itA̅_S(x)} in the generator form explained above. The steps are:
+- W_S(x) maps 𝓢(ℝⁿ) into itself (`weylOperator_mem_schwartzSubmodule`);
+- for f ∈ 𝓢(ℝⁿ) and every position r, d/dt (W_S(t x)f)(r) = i (W_S(t x) A_S(x)f)(r)
+  (`hasDerivAt_weylOperatorSchwartzCLM_apply`). Differentiating the plane wave gives q·Q, and
+  differentiating the shift gives p·P;
+- hence d/dt ⟨g, W_S(t x)f⟩ = i ⟨g, W_S(t x) A_S(x)f⟩ for f, g ∈ 𝓢(ℝⁿ)
+  (`hasDerivAt_inner_weylOperator_smul`), by differentiating under the integral;
+- for any regular Weyl system, if d/dt ⟨φ, W(t x)ψ⟩ = i ⟨φ, W(t x)χ⟩ for all t and a dense set of φ, then
+  ψ is in the domain of Φ(x) and Φ(x)ψ = χ (`WeylSystem.mem_graph_generator_of_hasDerivAt_inner`). So
+  A_S(x) ⊆ Φ(x) (`WeylSystem.schrodingerRepresentationFieldOperator_le_generator`);
+- for any regular Weyl system with an antisymmetric form, an operator T ⊆ Φ(x) whose domain is dense and
+  mapped into itself by every W(s x) has closure Φ(x) (`WeylSystem.closure_eq_generator_of_le`; Reed–Simon,
+  Theorem VIII.10). With T = A_S(x) this is the claim.
+
+Since W_S is regular, part 6 applies to this generator, so A̅_S(x) is self-adjoint. This consequence is not
+a separate lemma: it is `WeylSystem.isSelfAdjoint_generator` rewritten with
+`WeylSystem.generator_schrodingerRepresentation`. Physically, the closure of q·Q + p·P is an observable, and
+it generates the Weyl operators.
 
 **Part 6, `StoneTheorem`**, holds. Its content is `WeylSystem.isSelfAdjoint_generator`, in
 `PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`: for every real vector space V with an
@@ -268,9 +291,9 @@ exponential itself is not defined in Lean.
 
 ## What is not shown
 
-Parts 2, 3 and 7 of `challenge` are open. Part 5 needs two more clauses for
-`schrodingerRepresentation n`: it is irreducible, and its generator is the closure of A_S(x). Besides parts
-1, 4 and 6 and the first two clauses of part 5, only these supporting facts are proved:
+Parts 2, 3 and 7 of `challenge` are open. Part 5 needs one more clause: `schrodingerRepresentation n` is
+irreducible. Besides parts 1, 4 and 6 and the other clauses of part 5, only these supporting facts are
+proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - B(x)² = g(x, x)·1 in a CAR system;
 - W_S(x) preserves norms and acts by the formula above;
@@ -298,4 +321,4 @@ The first four are the goal's own references [1]–[4] in `Goal.md`, cited by se
 - B. C. Hall, *Quantum Theory for Mathematicians*, Springer (2013), Chapter 10 (Stone's theorem) and
   Chapter 14 (Stone–von Neumann).
 - M. Reed, B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, Academic Press
-  (1972), Section VIII.4 (Stone's theorem).
+  (1972), Section VIII.4 (Stone's theorem, and Theorem VIII.10 on essential self-adjointness).

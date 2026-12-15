@@ -7,7 +7,8 @@ module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.InnerProductSpace.LinearPMap
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Physlib.QuantumMechanics.Operators.Unbounded
 /-!
 
 # The generator of a Weyl system
@@ -22,8 +23,8 @@ that `Φ(x)` is recovered by differentiating at `t = 0`:
 
 We take this limit as the definition of `WeylSystem.generator`. It makes sense for every Weyl
 system and needs no functional calculus for unbounded operators, which Physlib does not have yet.
-In the Schrödinger representation `Φ(q, p)` should be the closure of `q·Q + p·P`; this is not
-proved yet.
+In the Schrödinger representation `Φ(q, p)` is the closure of `q·Q + p·P`, see
+`WeylSystem.generator_schrodingerRepresentation`.
 
 We prove Stone's theorem in this form: the generator of a regular Weyl system is self-adjoint.
 
@@ -40,7 +41,8 @@ The same time integrals show that `Φ(x)` is not just symmetric but self-adjoint
 state in the domain of the adjoint `Φ(x)†`. Then `∫₀^τ W(s x) Φ(x)† χ ds = (W(τ x) χ - χ) / i`.
 Dividing by `τ` and letting `τ → 0` shows that `χ` is already in the domain of `Φ(x)`.
 
-Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above on its domain.
+Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above on its domain. It
+is also the closure of its restriction to any dense domain that the `W(s x)` map into itself.
 
 ## ii. Key results
 
@@ -63,6 +65,10 @@ Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above 
   is self-adjoint.
 - `WeylSystem.eq_generator_of_isSelfAdjoint_of_le` : the generator is the only self-adjoint operator
   given by the limit `(W(t x) ψ - ψ) / (i t)` on its domain.
+- `WeylSystem.mem_graph_generator_of_hasDerivAt_inner` : `Φ(x) ψ = χ` follows from
+  `d/dt ⟨φ, W(t x) ψ⟩ = i ⟨φ, W(t x) χ⟩` for a dense set of states `φ`.
+- `WeylSystem.closure_eq_generator_of_le` : the generator is the closure of its restriction to a
+  dense domain that the `W(s x)` map into itself.
 
 ## iii. Table of contents
 
@@ -72,11 +78,12 @@ Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above 
 - D. The generator commutes with the Weyl operators along its direction
 - E. The domain of the generator of a regular Weyl system is dense
 - F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
+- G. Recognising the generator on a smaller domain
 
 ## iv. References
 
 * M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
-  Section VIII.4 (Stone's theorem). [ref: Reed1972]
+  Section VIII.4 (Stone's theorem and Theorem VIII.10). [ref: Reed1972]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 10. [ref: hall2013quantum]
 * M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
   Proc. Natl. Acad. Sci. 16 (1930), 172–175, https://doi.org/10.1073/pnas.16.2.172
@@ -322,6 +329,73 @@ lemma eq_generator_of_isSelfAdjoint_of_le {T : H →ₗ.[ℂ] H} (hT : IsSelfAdj
     rw [h.2 (y := ⟨ψ, h.1 ψ.2⟩) rfl]
     exact W.generator_isFormalAdjoint x ⟨ψ, h.1 ψ.2⟩ φ
   simpa [LinearPMap.isSelfAdjoint_def.1 hT] using hadj.le_adjoint hT.dense_domain
+
+/-!
+
+## G. Recognising the generator on a smaller domain
+
+In practice a field operator is known only on a convenient dense set of states, such as the
+Schwartz functions. The two results here show when this determines the generator.
+
+-/
+
+open scoped InnerProductSpace in
+/-- For a regular Weyl system and a phase-space vector `x`, let `Φ(x)` be the generator of
+`t ↦ W(t x)`. To show `Φ(x) ψ = χ` it is enough to check the equation of motion
+`d/dt ⟨φ, W(t x) ψ⟩ = i ⟨φ, W(t x) χ⟩` on the matrix elements with a dense set of states `φ`.
+Integrating it gives `∫₀^τ W(s x) χ ds = (W(τ x) ψ - ψ) / i`. Dividing by `τ` and letting `τ → 0`
+gives the result. -/
+lemma mem_graph_generator_of_hasDerivAt_inner (hW : W.IsRegular) {D : Set H} (hD : Dense D)
+    {ψ χ : H} (h : ∀ φ ∈ D, ∀ t : ℝ,
+      HasDerivAt (fun s : ℝ => ⟪φ, W (s • x) ψ⟫_ℂ) (I * ⟪φ, W (t • x) χ⟫_ℂ) t) :
+    (ψ, χ) ∈ (W.generator x).graph := by
+  have hint (τ : ℝ) : ∫ s in (0 : ℝ)..τ, W (s • x) χ = I⁻¹ • (W (τ • x) ψ - ψ) := by
+    refine hD.eq_of_inner_right ℂ fun φ hφ => ?_
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => h φ hφ t)
+      ((continuous_const.mul (continuous_const.inner (hW x χ))).intervalIntegrable 0 τ)
+    have hcomm := (innerSL ℂ φ).intervalIntegral_comp_comm
+      ((hW x χ).intervalIntegrable (μ := MeasureTheory.volume) 0 τ)
+    simp only [innerSL_apply_apply] at hcomm
+    rw [intervalIntegral.integral_const_mul, hcomm] at hftc
+    rw [inner_smul_right, inner_sub_right, eq_inv_mul_iff_mul_eq₀ I_ne_zero, hftc]
+    simp
+  rw [mem_graph_generator_iff]
+  refine (W.tendsto_inv_smul_integral_apply_smul hW x χ).congr fun τ => ?_
+  rw [hint, mul_inv, mul_smul, ← ofReal_inv, coe_smul]
+
+/-- For a regular Weyl system with an antisymmetric form and a phase-space vector `x`, let `Φ(x)`
+be the generator of `t ↦ W(t x)`. Let `T` be an operator that agrees with `Φ(x)` on a dense domain
+which every `W(s x)` maps into itself. Then the closure of `T` is `Φ(x)`, so no information is lost
+by working on the smaller domain (Reed–Simon, Theorem VIII.10).
+
+For the proof, let `χ` be in the domain of `T†`. For `φ` in the domain of `T`,
+`d/dt ⟨W(-t x) φ, χ⟩ = i ⟨T W(-t x) φ, χ⟩ = i ⟨φ, W(t x) T† χ⟩`. By
+`mem_graph_generator_of_hasDerivAt_inner`, `Φ(x) χ = T† χ`. So `T† = Φ(x)`, and the closure of `T`
+is `T†† = Φ(x)† = Φ(x)`. -/
+lemma closure_eq_generator_of_le (hω : ω.IsAlt) (hW : W.IsRegular) {T : H →ₗ.[ℂ] H}
+    (hT : T.HasDenseDomain) (hle : T ≤ W.generator x)
+    (hinv : ∀ s : ℝ, ∀ ψ ∈ T.domain, W (s • x) ψ ∈ T.domain) : T.closure = W.generator x := by
+  have hΦ := LinearPMap.isSelfAdjoint_def.1 (W.isSelfAdjoint_generator x hω hW)
+  have hsymm : T.IsSymmetric := LinearPMap.IsSymmetric.of_le (W.generator_isFormalAdjoint x) hle
+  have hadj : T.adjoint = W.generator x := by
+    refine le_antisymm (LinearPMap.le_of_le_graph fun u hu => ?_)
+      (by simpa [hΦ] using LinearPMap.adjoint_antitone (.inl hT) hle)
+    obtain ⟨χ, hχ, hη⟩ := (LinearPMap.mem_graph_iff _).1 hu
+    refine W.mem_graph_generator_of_hasDerivAt_inner x hW hT fun φ hφ t => ?_
+    have hgraph := LinearPMap.le_graph_of_le hle (T.mem_graph ⟨φ, hφ⟩)
+    have hcomm := (W.generator x).mem_graph_snd_inj
+      (W.apply_smul_mem_graph_generator x hω (-t) hgraph)
+      (LinearPMap.le_graph_of_le hle (T.mem_graph ⟨_, hinv (-t) φ hφ⟩)) rfl
+    have hderiv := ((W.hasDerivAt_apply_smul_apply x hω (-t) hgraph).scomp t
+      (hasDerivAt_neg t)).inner ℂ (hasDerivAt_const t u.1)
+    have hpair := LinearPMap.adjoint_isFormalAdjoint hT χ ⟨_, hinv (-t) φ hφ⟩
+    rw [hχ, hη, ← hcomm] at hpair
+    refine (hderiv.congr_deriv ?_).congr_of_eventuallyEq (.of_forall fun s => ?_)
+    · rw [inner_zero_right, zero_add, neg_one_smul, inner_neg_left, inner_smul_left,
+        ← inner_conj_symm, ← hpair, inner_conj_symm, inner_apply_eq_inner_apply_neg]
+      simp
+    · simp [inner_apply_eq_inner_apply_neg]
+  rw [← (hsymm.isUnbounded_iff_hasDenseDomain.2 hT).adjoint_adjoint_eq_closure, hadj, hΦ]
 
 end WeylSystem
 

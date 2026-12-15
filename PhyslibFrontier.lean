@@ -12,7 +12,8 @@ import PhyslibFrontier.QuantumMechanics.CARSystem
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.Operators.SchrodingerRepresentationField
-import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator
+import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
+import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra

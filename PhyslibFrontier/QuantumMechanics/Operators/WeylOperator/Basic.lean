@@ -34,7 +34,7 @@ wavefunctions. They make `W_S` a Weyl system, `WeylSystem.schrodingerRepresentat
 Section D shows that pure shifts `W_S(0, t p)` and the matrix elements of pure plane waves
 `W_S(t q, 0)` depend continuously on `t`; this gives the regularity of the Schrödinger
 representation. That `W_S(t x)` really is the exponential `e^{it A̅_S(x)}` of the closed field
-operator is not proved here.
+operator is shown, in terms of generators, in `WeylSystem.generator_schrodingerRepresentation`.
 
 ## ii. Key results
 
@@ -86,8 +86,8 @@ variable {n : ℕ}
 /-- The Weyl operator `W_S(q, p)` of the Schrödinger representation, defined by its action on
 wavefunctions, `(W_S(q, p) ψ)(r) = e^{iq·(r + p/2)} ψ(r + p)` (units `ℏ = 1`). Shifting a
 square-integrable wavefunction and multiplying it by a phase gives a square-integrable
-wavefunction of the same norm. It is meant to be `e^{i(q·Q + p·P)}`, but that identification is
-not proved here. -/
+wavefunction of the same norm. It is `e^{i(q·Q + p·P)}` in the sense of
+`WeylSystem.generator_schrodingerRepresentation`. -/
 def weylOperator (x : Space n × Space n) : SpaceDHilbertSpace n →L[ℂ] SpaceDHilbertSpace n :=
   have hT := measurePreserving_add_right volume x.2
   have hmem (ψ : SpaceDHilbertSpace n) :
