@@ -152,7 +152,9 @@ lemma reflectDirection_sub_inner_normal (s : Direction d) :
 
 /-- The law of reflection. The component of the reflected direction along the normal is
 reversed, and its component along the mirror is kept. So the angle of reflection equals the
-angle of incidence, and the reflected direction lies in the plane of incidence. -/
+angle of incidence, and the reflected direction lies in the plane of incidence. Jackson,
+section 7.3, derives it from the matching of phases on the surface, as in
+`planeWave_reflectDirection_of_inner_normal_eq_zero`. -/
 lemma law_of_reflection (s : Direction d) :
     ⟪(M.reflectDirection s).unit, M.normal.unit⟫_ℝ = -⟪s.unit, M.normal.unit⟫_ℝ ∧
     (M.reflectDirection s).unit - ⟪(M.reflectDirection s).unit, M.normal.unit⟫_ℝ •
@@ -221,7 +223,7 @@ lemma inner_reflectedElectricFunction_reflectDirection (E₀ : ℝ → Euclidean
 
 /-- On the mirror, the total electric field of an incident plane wave and its reflected wave
 has no component along the mirror. This is the boundary condition at the surface of a perfect
-conductor. -/
+conductor, Jackson, section 8.1. -/
 lemma inner_planeWave_add_reflectedPlaneWave_eq_zero (E₀ : ℝ → EuclideanSpace ℝ (Fin d))
     (c : ℝ) (s : Direction d) (t : Time) {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0)
     {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) :

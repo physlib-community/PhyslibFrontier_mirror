@@ -41,6 +41,11 @@ representation is a `CARSystem` with values in the bounded operators on a Hilber
 
 ## iv. References
 
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 4.1, equation (26) (the CAR in self-adjoint form, for bounded self-adjoint
+  operators on a Hilbert space), https://arxiv.org/pdf/math-ph/0511030#page=14, and Section 4.2
+  (representations of the CAR by Pauli matrices), https://arxiv.org/pdf/math-ph/0511030#page=16.
+  [ref: derezinski2006]
 * M. A. Nielsen, I. L. Chuang, Quantum Computation and Quantum Information, Section 2.1.3 and
   Exercise 2.41: the Pauli matrices `σ_j` are self-adjoint with `{σ_j, σ_k} = 2 δ_jk`, so
   `B(x) = x·σ` is a CAR system on `ℝ³`. [ref: nielsen_chuang_qci]
@@ -63,7 +68,9 @@ open Complex
 
 /-- A system of canonical anticommutation relations for the bilinear form `g` on `V`, with values
 in the *-algebra `A`: a real-linear map `B : V → A` with `B(x)* = B(x)` and
-`B(x) B(y) + B(y) B(x) = 2 g(x, y) 1`. For physical applications `g` is a real inner product. -/
+`B(x) B(y) + B(y) B(x) = 2 g(x, y) 1`. For physical applications `g` is a real inner product.
+With values in the bounded operators on a Hilbert space, this is a representation of the CAR in
+the sense of Dereziński, Section 4.1. -/
 structure CARSystem {V : Type*} [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.BilinForm ℝ V) (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
   /-- The field operator `B(x)` of the vector `x`, real-linear in `x`. -/

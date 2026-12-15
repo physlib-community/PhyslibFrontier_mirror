@@ -51,6 +51,9 @@ unbounded, and why the CCR are usually studied through the bounded Weyl operator
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the canonical commutation relations,
   and why they have no solution in bounded operators) and Section 14.2 (the Weyl relations).
   [ref: hall2013quantum]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.3, equation (22) (the CCR in Heisenberg form),
+  https://arxiv.org/pdf/math-ph/0511030#page=12. [ref: derezinski2006]
 
 -/
 
@@ -68,7 +71,8 @@ open Complex
 
 /-- A system of canonical commutation relations for the antisymmetric form `ω` on `V`, with values
 in the *-algebra `𝒜`: a real-linear map `A : V → 𝒜` with `A(x)* = A(x)` and
-`[A(x), A(y)] = iω(x, y) 1`. -/
+`[A(x), A(y)] = iω(x, y) 1`. These are the canonical commutation relations in Heisenberg form,
+Dereziński, Section 3.3, equation (22). -/
 structure CCRSystem {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ω : LinearMap.BilinForm ℝ V) (𝒜 : Type*) [Ring 𝒜] [StarRing 𝒜] [Algebra ℂ 𝒜] where
   /-- The field operator `A(x)` of the vector `x`, real-linear in `x`. -/
