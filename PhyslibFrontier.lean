@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 import PhyslibFrontier.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.QuantumMechanics.CARSystem
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
