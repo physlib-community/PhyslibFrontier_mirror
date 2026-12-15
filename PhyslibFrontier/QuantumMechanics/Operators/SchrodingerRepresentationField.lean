@@ -66,6 +66,8 @@ open Complex Constants Space MeasureTheory KroneckerDelta
 open SpaceDHilbertSpace SchwartzSubmodule
 open scoped SchwartzMap InnerProductSpace
 
+variable {n : ℕ}
+
 /-!
 
 ## A. The field operator on Schwartz functions
@@ -76,27 +78,24 @@ open scoped SchwartzMap InnerProductSpace
 Schwartz functions, where `Q_j` is multiplication by `r_j` and `P_j = -i∂_j` (units `ℏ = 1`).
 The name refers to the Schrödinger representation of the canonical commutation relations, not to
 the Schrödinger quantum field `ψ̂(r)` of non-relativistic many-body theory. -/
-def schrodingerRepresentationFieldCLM {n : ℕ} (x : Space n × Space n) :
+def schrodingerRepresentationFieldCLM (x : Space n × Space n) :
     𝓢(Space n, ℂ) →L[ℂ] 𝓢(Space n, ℂ) :=
   ∑ j, ((x.1 j : ℂ) • 𝐱 j + ((x.2 j : ℂ) / ℏ) • 𝐩 j)
 
 /-- The field operator acts on a wavefunction as
 `(A_S(q, p) ψ)(r) = Σ_j (q_j r_j ψ(r) - i p_j ∂_j ψ(r))`. -/
-lemma schrodingerRepresentationFieldCLM_apply {n : ℕ} (x : Space n × Space n) (ψ : 𝓢(Space n, ℂ))
+lemma schrodingerRepresentationFieldCLM_apply (x : Space n × Space n) (ψ : 𝓢(Space n, ℂ))
     (r : Space n) :
     schrodingerRepresentationFieldCLM x ψ r = ∑ j, (x.1 j * r j * ψ r - I * x.2 j * ∂[j] ψ r) := by
-  simp only [schrodingerRepresentationFieldCLM, _root_.sum_apply]
-  congr 1
-  ext j
-  simp only [_root_.add_apply, _root_.smul_apply, positionCLM_apply, momentumCLM_apply,
-    smul_eq_mul]
+  simp only [schrodingerRepresentationFieldCLM, _root_.sum_apply, _root_.add_apply,
+    _root_.smul_apply, positionCLM_apply, momentumCLM_apply, smul_eq_mul]
+  refine Finset.sum_congr rfl fun j _ => ?_
   field_simp
   ring
 
 /-- The field operator is real-linear in the phase-space vector:
 `A_S(r x + s y) = r A_S(x) + s A_S(y)`. -/
-lemma schrodingerRepresentationFieldCLM_smul_add_smul {n : ℕ} (r s : ℝ)
-    (x y : Space n × Space n) :
+lemma schrodingerRepresentationFieldCLM_smul_add_smul (r s : ℝ) (x y : Space n × Space n) :
     schrodingerRepresentationFieldCLM (r • x + s • y) =
       (r : ℂ) • schrodingerRepresentationFieldCLM x +
         (s : ℂ) • schrodingerRepresentationFieldCLM y := by
@@ -111,8 +110,7 @@ lemma schrodingerRepresentationFieldCLM_smul_add_smul {n : ℕ} (r s : ℝ)
 /-- The field operator is symmetric on Schwartz functions, with the `L²` inner product:
 `⟨A_S(x) f, g⟩ = ⟨f, A_S(x) g⟩`. It is a real combination of the symmetric operators
 `Q_j` and `P_j`. -/
-lemma schrodingerRepresentationFieldCLM_inner {n : ℕ} (x : Space n × Space n)
-    (f g : 𝓢(Space n, ℂ)) :
+lemma schrodingerRepresentationFieldCLM_inner (x : Space n × Space n) (f g : 𝓢(Space n, ℂ)) :
     ⟪(schwartzEquiv volume (schrodingerRepresentationFieldCLM x f) : SpaceDHilbertSpace n),
       schwartzEquiv volume g⟫_ℂ =
       ⟪(schwartzEquiv volume f : SpaceDHilbertSpace n),
@@ -130,39 +128,35 @@ lemma schrodingerRepresentationFieldCLM_inner {n : ℕ} (x : Space n × Space n)
 
 /-- The field operator `A_S(q, p) = q·Q + p·P` as an operator on the Hilbert space `L²(ℝⁿ)`,
 defined on the dense subspace of Schwartz functions. -/
-def schrodingerRepresentationFieldOperator {n : ℕ} (x : Space n × Space n) :
+def schrodingerRepresentationFieldOperator (x : Space n × Space n) :
     SpaceDHilbertSpace n →ₗ.[ℂ] SpaceDHilbertSpace n where
   domain := SchwartzSubmodule n
   toFun := (schwartzIncl volume).1 ∘ₗ (schrodingerRepresentationFieldCLM x).1 ∘ₗ
     (schwartzEquiv volume).symm.1
 
-lemma schrodingerRepresentationFieldOperator_domain {n : ℕ} (x : Space n × Space n) :
+lemma schrodingerRepresentationFieldOperator_domain (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator x).domain = SchwartzSubmodule n := rfl
 
-lemma schrodingerRepresentationFieldOperator_apply {n : ℕ} (x : Space n × Space n)
-    (ψ : (schrodingerRepresentationFieldOperator x).domain) :
+lemma schrodingerRepresentationFieldOperator_apply (x : Space n × Space n)
+    (ψ : SchwartzSubmodule n) :
     schrodingerRepresentationFieldOperator x ψ =
       schwartzEquiv volume
         (schrodingerRepresentationFieldCLM x ((schwartzEquiv volume).symm ψ)) := rfl
 
 /-- The Schwartz functions, on which the field operator is defined, are dense in `L²(ℝⁿ)`. -/
-lemma schrodingerRepresentationFieldOperator_hasDenseDomain {n : ℕ} (x : Space n × Space n) :
+lemma schrodingerRepresentationFieldOperator_hasDenseDomain (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator x).HasDenseDomain :=
   SchwartzSubmodule.dense n _
 
 /-- The field operator is a symmetric operator on `L²(ℝⁿ)`: `⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩` for
 all Schwartz functions `u` and `v`. -/
-lemma schrodingerRepresentationFieldOperator_isSymmetric {n : ℕ} (x : Space n × Space n) :
+lemma schrodingerRepresentationFieldOperator_isSymmetric (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator x).IsSymmetric := by
   intro ψ φ
-  have h := schrodingerRepresentationFieldCLM_inner x ((schwartzEquiv volume).symm ψ)
-    ((schwartzEquiv volume).symm φ)
-  have hψ : schwartzEquiv volume ((schwartzEquiv volume).symm ψ) = ψ :=
-    LinearEquiv.apply_symm_apply _ _
-  have hφ : schwartzEquiv volume ((schwartzEquiv volume).symm φ) = φ :=
-    LinearEquiv.apply_symm_apply _ _
-  rw [hψ, hφ] at h
-  exact h
+  obtain ⟨f, rfl⟩ := (schwartzEquiv volume).surjective ψ
+  obtain ⟨g, rfl⟩ := (schwartzEquiv volume).surjective φ
+  simpa [schrodingerRepresentationFieldOperator_apply] using
+    schrodingerRepresentationFieldCLM_inner x f g
 
 /-!
 
@@ -175,7 +169,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 /-- The canonical commutation relations for the field operators,
 `[A_S(x), A_S(y)] = iΠ(x, y)` on Schwartz functions, with `Π` the standard symplectic form.
 They follow from `[Q_j, P_k] = i δ_jk` and the commuting of the `Q_j`, and of the `P_j`. -/
-lemma schrodingerRepresentationFieldCLM_commutation {n : ℕ} (x y : Space n × Space n) :
+lemma schrodingerRepresentationFieldCLM_commutation (x y : Space n × Space n) :
     ⁅schrodingerRepresentationFieldCLM x, schrodingerRepresentationFieldCLM y⁆ =
       (I * symplecticForm n x y) • ContinuousLinearMap.id ℂ 𝓢(Space n, ℂ) := by
   simp only [schrodingerRepresentationFieldCLM, sum_lie, lie_sum, add_lie, lie_add, smul_lie,

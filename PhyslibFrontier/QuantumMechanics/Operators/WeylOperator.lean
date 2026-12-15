@@ -169,10 +169,8 @@ lemma weylOperator_mul_weylOperator (x y : Space n × Space n) :
       (weylOperator (x + y) ψ), weylOperator_apply_ae (x + y) ψ] with r h1 h2 h3 h4
   simp only [Function.comp_apply] at h2
   rw [h1, h2, h3, Pi.smul_apply, h4, smul_eq_mul, ← mul_assoc, ← mul_assoc, ← exp_add,
-    ← exp_add, Prod.fst_add, Prod.snd_add]
+    ← exp_add, Prod.fst_add, Prod.snd_add, add_assoc r x.2 y.2]
   congr 2
-  swap
-  · rw [add_assoc]
   simp only [Space.symplecticForm_apply, inner_add_left, inner_add_right, inner_smul_right,
     real_inner_comm x.2 y.1]
   push_cast
