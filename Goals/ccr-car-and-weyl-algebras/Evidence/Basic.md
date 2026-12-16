@@ -171,6 +171,14 @@ and in only one way. This does not yet cover the goal's Hilbert space representa
 would first place the operators in a *-algebra (for example the operators on 𝒟 whose adjoints map 𝒟
 into itself). That step is not formalised.
 
+**Part 2, `CARAlgebraExists`: field norms.** For any CAR system B on a real inner product
+space (V, g) with values in a nonzero unital C*-algebra, `CARSystem.norm_apply` gives
+‖B(x)‖ = ‖x‖. Indeed, setting y = x in the CAR of [3], §4.1 gives B(x)² = g(x,x)·1
+(`CARSystem.apply_mul_self`). Self-adjointness and the C*-identity give
+‖B(x)‖² = ‖B(x)*B(x)‖ = g(x,x). By real linearity, ‖B(x) − B(y)‖ = ‖x − y‖
+(`CARSystem.isometry`). Thus the norm of each generator is fixed independently of the
+representation. This does not establish existence of the universal algebra or a representation.
+
 **Part 4, `SchrodingerCCR`**, holds. It is the conjunction of three library lemmas in
 `PhyslibFrontier/QuantumMechanics/Operators/SchrodingerRepresentationField.lean`, which match its three
 clauses exactly. For all n, all x, y ∈ ℝ²ⁿ and all r, s ∈ ℝ:
@@ -295,7 +303,7 @@ Parts 2, 3 and 7 of `challenge` are open. Part 5 needs one more clause: `schrodi
 irreducible. Besides parts 1, 4 and 6 and the other clauses of part 5, only these supporting facts are
 proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
-- B(x)² = g(x, x)·1 in a CAR system;
+- the CAR square and field norm identities above;
 - W_S(x) preserves norms and acts by the formula above;
 - A_S acts by the formula above, and its domain is dense.
 

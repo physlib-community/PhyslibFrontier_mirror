@@ -5,7 +5,7 @@
 | Part | State | Where |
 | --- | --- | --- |
 | 1 `PolynomialCCRAlgebraExists` | proved | `PolynomialCCRAlgebra.existsUnique_lift` |
-| 2 `CARAlgebraExists` | open | only `CARSystem` exists |
+| 2 `CARAlgebraExists` | open | `CARSystem` and its norm identity |
 | 3 `WeylAlgebraExistsUnique` | open | only `WeylSystem.IsCCRAlgebra` exists |
 | 4 `SchrodingerCCR` | proved | `Operators/SchrodingerRepresentationField.lean` |
 | 5 `SchrodingerWeyl` | all proved except irreducibility | `WeylSystem/SchrodingerRepresentation.lean` |
@@ -25,14 +25,11 @@ Terms for `Solution.lean`, each checked against its part; write the file once ev
 
 ## Latest change
 
-Proved the generator clause of part 5, generator = A̅_S(x). One criterion, section G of
-`WeylSystem/Generator.lean`, gives both inclusions: Φ(x)ψ = χ follows from
-d/dt ⟨φ, W(t x)ψ⟩ = i⟨φ, W(t x)χ⟩ for a dense set of φ. Used with φ, ψ Schwartz it gives A_S(x) ⊆ Φ(x). Used
-with χ in the domain of A_S(x)† it gives A_S(x)† ⊆ Φ(x). So no L² limit of difference quotients and no
-deficiency index is needed. The new file `Operators/WeylOperator/Schwartz.lean` has W_S(x) as a map 𝓢 → 𝓢;
-the old `Operators/WeylOperator.lean` is now `Operators/WeylOperator/Basic.lean`. Essential self-adjointness
-of A_S(x) follows in two lines from `generator_schrodingerRepresentation` and `isSelfAdjoint_generator`; if
-it is needed as a lemma, it belongs under the field operator, not under `WeylSystem`.
+Part 2: `CARSystem.norm_apply` and `CARSystem.isometry` give the exact field norm and
+continuity without completeness of the label space. For the universal C*-norm, use this
+bound on generators with submultiplicativity and the triangle inequality to bound each
+polynomial uniformly over representations. Handle the zero target separately: the norm
+identity uses `Nontrivial` for `CStarRing.norm_one`.
 
 ## Tried, and what was learned
 
