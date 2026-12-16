@@ -5,7 +5,7 @@
 | Part | State | Where |
 | --- | --- | --- |
 | 1 `PolynomialCCRAlgebraExists` | proved | `PolynomialCCRAlgebra.existsUnique_lift` |
-| 2 `CARAlgebraExists` | open | `CARSystem` and its norm identity |
+| 2 `CARAlgebraExists` | open | `CARSystem`, field norms and uniform polynomial bounds |
 | 3 `WeylAlgebraExistsUnique` | open | only `WeylSystem.IsCCRAlgebra` exists |
 | 4 `SchrodingerCCR` | proved | `Operators/SchrodingerRepresentationField.lean` |
 | 5 `SchrodingerWeyl` | all proved except irreducibility | `WeylSystem/SchrodingerRepresentation.lean` |
@@ -25,11 +25,11 @@ Terms for `Solution.lean`, each checked against its part; write the file once ev
 
 ## Latest change
 
-Part 2: `CARSystem.norm_apply` and `CARSystem.isometry` give the exact field norm and
-continuity without completeness of the label space. For the universal C*-norm, use this
-bound on generators with submultiplicativity and the triangle inequality to bound each
-polynomial uniformly over representations. Handle the zero target separately: the norm
-identity uses `Nontrivial` for `CStarRing.norm_one`.
+Part 2: `CARSystem.exists_norm_lift_le` bounds each free polynomial uniformly over
+CAR systems by `FreeAlgebra.induction`, including zero targets by `subsingleton_or_nontrivial`.
+Next take the supremum over systems with targets in `Type`, using 0 as an additional value
+for nonemptiness. Prove the C*-seminorm laws with `FreeAlgebra.conjStar`, then quotient
+by the null ideal and complete. A nonzero representation is still needed separately.
 
 ## Tried, and what was learned
 
