@@ -9,6 +9,7 @@ public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElem
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra
 /-!
 
 # The Schrödinger representation of the Weyl relations
@@ -32,6 +33,9 @@ The representation is also irreducible: no proper nonzero closed subspace of `L�
 itself by all Weyl operators. So `L²(ℝⁿ)` describes a single spinless particle. It has no internal
 degrees of freedom, such as spin.
 
+Finally, it is a representation of the abstract Weyl algebra of `ℝ²ⁿ`, and it is faithful: the
+abstract algebra and the concrete operators on `L²(ℝⁿ)` have the same norms.
+
 ## ii. Key results
 
 - `WeylSystem.schrodingerRepresentation` : the Weyl system `x ↦ W_S(x)` on `L²(ℝⁿ)`.
@@ -41,6 +45,8 @@ degrees of freedom, such as spin.
 - `WeylSystem.generator_schrodingerRepresentation` : the generator of `t ↦ W_S(t x)` is `A̅_S(x)`.
 - `WeylSystem.schrodingerRepresentation_isIrreducible` : the Schrödinger representation is
   irreducible.
+- `WeylSystem.exists_isometry_schrodingerRepresentation` : the Schrödinger representation is a
+  faithful representation of the Weyl algebra.
 
 ## iii. Table of contents
 
@@ -48,6 +54,7 @@ degrees of freedom, such as spin.
 - B. Regularity
 - C. The field operators generate the Weyl operators
 - D. Irreducibility
+- E. The representation of the Weyl algebra
 
 ## iv. References
 
@@ -172,6 +179,26 @@ lemma schrodingerRepresentation_isIrreducible (n : ℕ) :
   have hnorm := congrArg norm h
   rw [norm_indicatorConstLp two_ne_zero ENNReal.ofNat_ne_top] at hnorm
   simp [Measure.real, ENNReal.toReal_eq_zero_iff, hball, measure_ball_lt_top.ne] at hnorm
+
+/-!
+
+## E. The representation of the Weyl algebra
+
+-/
+
+/-- The Schrödinger representation is a faithful representation of the Weyl algebra of `ℝ²ⁿ`: there
+is a *-homomorphism from the Weyl algebra to the bounded operators on `L²(ℝⁿ)` that maps the
+abstract Weyl operator of each phase-space vector `x` to the Schrödinger Weyl operator `W_S(x)` and
+preserves norms. It is unique by `WeylAlgebra.existsUnique_starAlgHom`. -/
+lemma exists_isometry_schrodingerRepresentation (n : ℕ) :
+    ∃ π : WeylAlgebra (Space.symplecticForm_isAlt n) →⋆ₐ[ℂ]
+        (SpaceDHilbertSpace n →L[ℂ] SpaceDHilbertSpace n),
+      (∀ x, π (WeylAlgebra.weylSystem _ x) = weylOperator x) ∧ Isometry π := by
+  have := (schrodingerRepresentation_isIrreducible n).nontrivial
+  obtain ⟨π, hπ, -⟩ := WeylAlgebra.existsUnique_starAlgHom (Space.symplecticForm_isAlt n)
+    (Space.symplecticForm_nondegenerate n) (schrodingerRepresentation n)
+  exact ⟨π, hπ, (WeylAlgebra.isCCRAlgebra_weylSystem _).isometry (Space.symplecticForm_isAlt n)
+    (Space.symplecticForm_nondegenerate n) π⟩
 
 end WeylSystem
 

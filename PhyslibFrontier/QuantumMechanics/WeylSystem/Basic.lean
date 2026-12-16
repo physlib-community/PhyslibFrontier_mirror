@@ -5,10 +5,12 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Algebra.Star.Subalgebra
 public import Mathlib.Algebra.Star.Unitary
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 /-!
 
 # Weyl systems
@@ -19,16 +21,21 @@ The canonical commutation relation `[Q, P] = i` of quantum mechanics has no solu
 operators, which makes position and momentum awkward to handle directly. Weyl's remedy is to work
 with the unitary operators `W(q, p) = e^{i(q·Q + p·P)}` instead. These are bounded, and the
 commutation relations turn into the Weyl relations
-`W(x) W(y) = e^{-iΠ(x, y)/2} W(x + y)` (Hall, Section 14.2).
+`W(x) W(y) = e^{-iω(x, y)/2} W(x + y)` (Hall, Section 14.2).
 
-Here `x` and `y` run over a real vector space `V`, the classical phase space (or, in field theory,
-the space of test functions), and `Π` is an antisymmetric bilinear form on it, the symplectic form.
-In this file we write it as `ω`, since `Π` is reserved in Lean.
+Here `x` and `y` are vectors of the classical phase space, a real vector space `V`. In field theory,
+`V` is the space of test functions. The symplectic form `ω` is an antisymmetric bilinear form on
+`V`. The literature often writes it as `Π`.
+
 A Weyl system is a map `W` from `V` into an algebra with an adjoint operation `*`, such as a
 C*-algebra, satisfying
 - `W(0) = 1`,
 - `W(x)* = W(-x)`,
-- `W(x) W(y) = e^{-iΠ(x, y)/2} W(x + y)`.
+- `W(x) W(y) = e^{-iω(x, y)/2} W(x + y)`.
+
+By these relations, products and adjoints of Weyl operators are again Weyl operators, up to a phase.
+So every polynomial in them is a finite superposition `∑_x c_x W(x)` with complex coefficients
+`c_x`.
 
 When the algebra is that of the bounded operators on a Hilbert space, a Weyl system is a Hilbert
 space representation of the Weyl relations, such as the Schrödinger representation on `L²(ℝⁿ)`.
@@ -42,13 +49,22 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.mem_unitary` : for an antisymmetric form every Weyl operator is unitary.
 - `WeylSystem.apply_smul_mul_apply_smul` : the operators `W(t x)` along a line through the origin
   form a one-parameter group.
+- `WeylSystem.apply_mul_apply_mul_apply_neg` : a shift by `y` multiplies `W(x)` by `e^{iω(x, y)}`.
+- `WeylSystem.exists_linearCombination_eq_of_mem_adjoin` : the polynomials in the Weyl operators and
+  their adjoints are finite superpositions `∑_x c_x W(x)`.
+- `WeylSystem.map`, `WeylSystem.prod` : the Weyl system after a *-homomorphism, and two Weyl systems
+  side by side.
+- `WeylSystem.map_linearCombination` : a *-homomorphism keeps the coefficients of a superposition of
+  Weyl operators.
 - `WeylSystem.inner_apply_eq_inner_apply_neg` : on a Hilbert space, `⟨W(y) ψ, φ⟩ = ⟨ψ, W(-y) φ⟩`.
 
 ## iii. Table of contents
 
 - A. Weyl systems
 - B. Unitarity and one-parameter groups
-- C. Weyl systems on a Hilbert space
+- C. Superpositions of Weyl operators
+- D. New Weyl systems from old ones
+- E. Weyl systems on a Hilbert space
 
 ## iv. References
 
@@ -122,9 +138,94 @@ lemma mem_unitary (hω : ω.IsAlt) (x : V) : W x ∈ unitary A := by
   · simpa using W.apply_smul_mul_apply_smul hω x (-1) 1
   · simpa using W.apply_smul_mul_apply_smul hω x 1 (-1)
 
+/-- For an antisymmetric form `ω`, conjugating the Weyl operator `W(x)` with `W(y)` multiplies it by
+a phase, `W(y) W(x) W(-y) = e^{iω(x, y)} W(x)`. Physically, conjugation with `W(y)` is a shift in
+phase space. For a particle it adds constants to the position and momentum operators, and the phase
+is the effect of these constants on `W(x)`. -/
+lemma apply_mul_apply_mul_apply_neg (hω : ω.IsAlt) (x y : V) :
+    W y * W x * W (-y) = exp (I * ω x y) • W x := by
+  rw [apply_mul_apply, smul_mul_assoc, apply_mul_apply, smul_smul, ← exp_add]
+  congr 2
+  · simp only [map_add, map_neg, LinearMap.add_apply, hω y, ← LinearMap.IsAlt.neg hω x y]
+    push_cast
+    ring
+  · abel
+
 /-!
 
-## C. Weyl systems on a Hilbert space
+## C. Superpositions of Weyl operators
+
+-/
+
+/-- Every polynomial in the Weyl operators and their adjoints is a finite superposition
+`∑_x c_x W(x)` of Weyl operators with complex coefficients `c_x`. Products and adjoints of Weyl
+operators are again Weyl operators, up to a phase. -/
+lemma exists_linearCombination_eq_of_mem_adjoin [StarModule ℂ A] {a : A}
+    (ha : a ∈ StarAlgebra.adjoin ℂ (Set.range W)) :
+    ∃ c, Finsupp.linearCombination ℂ W c = a := by
+  induction ha using StarAlgebra.adjoin_induction with
+  | mem _ h =>
+    obtain ⟨x, rfl⟩ := h
+    exact ⟨.single x 1, by simp⟩
+  | algebraMap r => exact ⟨.single 0 r, by simp [Algebra.algebraMap_eq_smul_one]⟩
+  | add _ _ _ _ h₁ h₂ =>
+    obtain ⟨⟨c, rfl⟩, d, rfl⟩ := And.intro h₁ h₂
+    exact ⟨c + d, map_add _ _ _⟩
+  | mul _ _ _ _ h₁ h₂ =>
+    obtain ⟨⟨c, rfl⟩, d, rfl⟩ := And.intro h₁ h₂
+    refine ⟨c.sum fun x r => d.sum fun y s => .single (x + y) (r * s * exp (-(I * ω x y) / 2)), ?_⟩
+    simp only [Finsupp.sum, map_sum, Finsupp.linearCombination_single]
+    simp only [Finsupp.linearCombination_apply, Finsupp.sum, Finset.sum_mul_sum, smul_mul_smul_comm,
+      apply_mul_apply, smul_smul]
+  | star _ _ h =>
+    obtain ⟨c, rfl⟩ := h
+    refine ⟨c.sum fun x r => .single (-x) (star r), ?_⟩
+    simp only [Finsupp.sum, map_sum, Finsupp.linearCombination_single]
+    simp [Finsupp.linearCombination_apply, Finsupp.sum, star_sum]
+
+/-!
+
+## D. New Weyl systems from old ones
+
+-/
+
+/-- A unital *-homomorphism `π` turns the Weyl operators `W(x)` into the operators `π(W(x))`, which
+satisfy the same relations. In particular, a Hilbert space representation of the algebra gives a
+Hilbert space representation of the Weyl relations. -/
+def map {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[ℂ] A') :
+    WeylSystem ω A' where
+  toFun x := π (W x)
+  apply_zero' := by simp
+  star_apply' x := by simp [← map_star]
+  apply_mul_apply' x y := by rw [← map_mul, apply_mul_apply, map_smul]
+
+@[simp]
+lemma map_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[ℂ] A') (x : V) :
+    W.map π x = π (W x) := rfl
+
+/-- A *-homomorphism `π` maps the superposition `∑_x c_x W(x)`, with complex coefficients `c_x`, to
+the superposition of the Weyl operators `π(W(x))` with the same coefficients. -/
+lemma map_linearCombination {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[ℂ] A')
+    (c : V →₀ ℂ) :
+    π (Finsupp.linearCombination ℂ W c) = Finsupp.linearCombination ℂ (W.map π) c := by
+  simp [Finsupp.linearCombination_apply, Finsupp.sum]
+
+/-- Two Weyl systems `W` and `W'` for the same form side by side: the pairs `(W(x), W'(x))` satisfy
+the Weyl relations in the product algebra. This is used to compare the two systems. -/
+def prod {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (W' : WeylSystem ω A') :
+    WeylSystem ω (A × A') where
+  toFun x := (W x, W' x)
+  apply_zero' := by simp
+  star_apply' x := by simp [Prod.star_def]
+  apply_mul_apply' x y := by simp [apply_mul_apply]
+
+@[simp]
+lemma prod_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (W' : WeylSystem ω A')
+    (x : V) : W.prod W' x = (W x, W' x) := rfl
+
+/-!
+
+## E. Weyl systems on a Hilbert space
 
 -/
 

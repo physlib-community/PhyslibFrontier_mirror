@@ -28,6 +28,7 @@ coefficient of the position operators `Q` and `p` that of the momentum operators
 
 - `Space.symplecticForm` : the symplectic form `Π` on `ℝ²ⁿ = Space n × Space n`.
 - `Space.symplecticForm_isAlt` : `Π(x, x) = 0`.
+- `Space.symplecticForm_nondegenerate` : only `x = 0` satisfies `Π(x, y) = 0` for every `y`.
 
 ## iii. Table of contents
 
@@ -66,6 +67,16 @@ lemma symplecticForm_apply {n : ℕ} (x y : Space n × Space n) :
 /-- The symplectic form is antisymmetric: `Π(x, x) = 0` for every phase-space vector. -/
 lemma symplecticForm_isAlt (n : ℕ) : (symplecticForm n).IsAlt := fun x => by
   simp [real_inner_comm]
+
+/-- The symplectic form `Π` is nondegenerate: only `x = 0` satisfies `Π(x, y) = 0` for every
+phase-space vector `y`. So every nonzero combination of positions and momenta fails to commute with
+some other combination. -/
+lemma symplecticForm_nondegenerate (n : ℕ) : (symplecticForm n).Nondegenerate := by
+  refine ⟨fun x h => Prod.ext ?_ ?_, fun x h => Prod.ext ?_ ?_⟩
+  · simpa using h (0, x.1)
+  · simpa using h (x.2, 0)
+  · simpa using h (0, x.1)
+  · simpa using h (x.2, 0)
 
 end
 
