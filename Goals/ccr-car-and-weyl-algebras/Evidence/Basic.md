@@ -1,11 +1,10 @@
 # CCR, CAR and Weyl algebras: evidence
 
 `Challenge.lean` states the goal in Lean, and the library has the definitions the statement needs. Part 1,
-`PolynomialCCRAlgebraExists`, part 4, `SchrodingerCCR`, and part 6, `StoneTheorem`, are proved by library lemmas. For part 5, `SchrodingerWeyl`, the Weyl relations of the
-Schrödinger Weyl operators, the regularity of the Schrödinger representation and W_S(t x) = e^{itA̅_S(x)},
-in the form "the generator is A̅_S(x)", are proved (see "What is proved" below). Part 5's remaining
-clause, irreducibility, and parts 2, 3 and 7 are open, so `challenge` as a whole is not proved and there
-is no `Solution.lean`.
+`PolynomialCCRAlgebraExists`, part 4, `SchrodingerCCR`, part 5, `SchrodingerWeyl`, and part 6,
+`StoneTheorem`, are proved by library lemmas (see "What is proved" below). Part 5 includes
+W_S(t x) = e^{itA̅_S(x)} in the form "the generator is A̅_S(x)". Parts 2, 3 and 7 are open, so `challenge`
+as a whole is not proved and there is no `Solution.lean`.
 
 ## What the challenge states
 
@@ -288,6 +287,33 @@ a separate lemma: it is `WeylSystem.isSelfAdjoint_generator` rewritten with
 `WeylSystem.generator_schrodingerRepresentation`. Physically, the closure of q·Q + p·P is an observable, and
 it generates the Weyl operators.
 
+**Part 5, `SchrodingerWeyl`: irreducibility.** `WeylSystem.schrodingerRepresentation_isIrreducible n` states
+`(schrodingerRepresentation n).IsIrreducible`, for every n with no extra assumptions: L²(ℝⁿ) ≠ 0, and the
+only closed subspaces mapped into themselves by every W_S(q, p) are 0 and L²(ℝⁿ). The steps are:
+- a Weyl system W on ℋ ≠ 0, for any form ω, is irreducible exactly when ⟨φ, W(x)ψ⟩ = 0 for all x implies
+  ψ = 0 or φ = 0 (`WeylSystem.isIrreducible_iff_inner_apply_eq_zero`). For the direction used here, take
+  ψ ≠ 0 in a closed invariant subspace K. Every φ ∈ K^⊥ satisfies ⟨φ, W(x)ψ⟩ = 0 for all x, so K^⊥ = 0;
+- ⟨φ, W_S(q, p)ψ⟩ = ∫ e^{iq·(r + p/2)} φ(r)* ψ(r + p) dr (`inner_weylOperator`). For fixed p this is
+  e^{iq·p/2} times a Fourier transform of r ↦ φ(r)* ψ(r + p) (`inner_weylOperator_eq_fourier`);
+- an integrable function with zero Fourier transform is zero almost everywhere
+  (`MeasureTheory.Integrable.ae_eq_zero_of_fourier_eq_zero`). The product φ(r)* ψ(r + p) is integrable,
+  because φ and ψ are square-integrable. So if ⟨φ, W_S(q, p)ψ⟩ = 0 for all q, then
+  φ(r)* ψ(r + p) = 0 for almost every r (`conj_mul_ae_eq_zero_of_inner_weylOperator_eq_zero`);
+- if this holds for every p, integrating |φ(r)| |ψ(r + p)| over r and p gives
+  (∫ |φ(r)| dr)(∫ |ψ(r)| dr) = 0, so φ = 0 or ψ = 0
+  (`eq_zero_or_eq_zero_of_inner_weylOperator_eq_zero`).
+
+The second to fourth steps are in `PhyslibFrontier/QuantumMechanics/Operators/WeylOperator/MatrixElements.lean`,
+except the statement on integrable functions, in `PhyslibFrontier/Mathematics/ForMathlib/FourierInjective.lean`.
+Physically, for any two nonzero states φ and ψ there is a shift in position and momentum with
+⟨φ, W_S(q, p)ψ⟩ ≠ 0, so L²(ℝⁿ) describes one spinless particle, without internal degrees of freedom such as
+spin.
+
+**Part 5, `SchrodingerWeyl`**, therefore holds. The term
+`fun n => ⟨WeylSystem.schrodingerRepresentation n, fun x => WeylSystem.schrodingerRepresentation_apply x,
+WeylSystem.schrodingerRepresentation_isRegular n, WeylSystem.schrodingerRepresentation_isIrreducible n,
+fun x => WeylSystem.generator_schrodingerRepresentation x⟩` was checked to have type `SchrodingerWeyl`.
+
 **Part 6, `StoneTheorem`**, holds. Its content is `WeylSystem.isSelfAdjoint_generator`, in
 `PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`: for every real vector space V with an
 antisymmetric form ω, every regular Weyl system W on a complex Hilbert space ℋ and every x ∈ V, the
@@ -336,8 +362,7 @@ exponential itself is not defined in Lean.
 
 ## What is not shown
 
-Parts 2, 3 and 7 of `challenge` are open. Part 5 needs one more clause: `schrodingerRepresentation n` is
-irreducible. Besides parts 1, 4 and 6 and the other clauses of part 5, only these supporting facts are
+Parts 2, 3 and 7 of `challenge` are open. Besides parts 1, 4, 5 and 6, only these supporting facts are
 proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
 - the CAR square and field norm identities, uniform polynomial bounds, universal C*-seminorm and polynomial quotient above;

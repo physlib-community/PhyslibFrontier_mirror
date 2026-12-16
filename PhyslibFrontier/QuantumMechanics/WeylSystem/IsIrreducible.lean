@@ -17,9 +17,13 @@ A Weyl system on a Hilbert space is irreducible if the Hilbert space cannot be s
 pieces, each mapped into itself by all Weyl operators: the only closed subspaces invariant under
 every `W(x)` are `0` and the whole space. Physically, the Weyl operators then act on a single
 elementary system rather than on several copies of one. For example, the Schrödinger
-representation of one spinless particle on `L²(ℝⁿ)` is expected to be irreducible (not yet proved
-here). For a particle with spin, on `L²(ℝⁿ) ⊗ ℂ²`, the Weyl operators do not act on the spin, so
-each spin component spans an invariant subspace.
+representation of one spinless particle on `L²(ℝⁿ)` is irreducible, see
+`WeylSystem.schrodingerRepresentation_isIrreducible`. For a particle with spin, on
+`L²(ℝⁿ) ⊗ ℂ²`, the Weyl operators do not act on the spin, so each spin component spans an invariant
+subspace.
+
+Irreducibility can be tested on matrix elements: it holds exactly when the Hilbert space is nonzero
+and for any two nonzero states `ψ` and `φ` there is an `x` with `⟨φ, W(x) ψ⟩ ≠ 0`.
 
 By the Stone–von Neumann theorem, not yet proved here, every regular irreducible Weyl system of a
 finite-dimensional symplectic phase space is unitarily equivalent to the Schrödinger
@@ -30,10 +34,13 @@ Hall, Theorem 14.8, gives a modern statement.
 
 - `WeylSystem.IsIrreducible` : the condition that the Hilbert space is nonzero and has no closed
   subspace, other than `0` and itself, that every `W(x)` maps into itself.
+- `WeylSystem.isIrreducible_iff_inner_apply_eq_zero` : irreducibility in terms of the matrix
+  elements `⟨φ, W(x) ψ⟩`.
 
 ## iii. Table of contents
 
 - A. Irreducibility
+- B. Irreducibility from matrix elements
 
 ## iv. References
 
@@ -72,6 +79,41 @@ structure IsIrreducible (W : WeylSystem ω (H →L[ℂ] H)) : Prop where
   /-- A closed subspace invariant under all Weyl operators is `0` or the whole space. -/
   eq_bot_or_eq_top : ∀ K : Submodule ℂ H, IsClosed (K : Set H) →
     (∀ (x : V), ∀ ψ ∈ K, W x ψ ∈ K) → K = ⊥ ∨ K = ⊤
+
+/-!
+
+## B. Irreducibility from matrix elements
+
+-/
+
+open scoped InnerProductSpace in
+/-- A Weyl system on a nonzero Hilbert space is irreducible exactly when two states `ψ` and `φ`
+whose matrix elements `⟨φ, W(x) ψ⟩` vanish for every phase-space vector `x` cannot both be nonzero.
+
+If the Weyl system is irreducible, the states `χ` with `⟨φ, W(x) χ⟩ = 0` for all `x` form a closed
+invariant subspace by the Weyl relations. It is `0`, so `ψ = 0`, or the whole space, so `φ = 0`.
+Conversely, let `ψ ≠ 0` lie in a closed invariant subspace. Every `φ` orthogonal to this subspace
+has `⟨φ, W(x) ψ⟩ = 0` for all `x`, so `φ = 0` and the subspace is the whole space. -/
+lemma isIrreducible_iff_inner_apply_eq_zero (W : WeylSystem ω (H →L[ℂ] H)) :
+    W.IsIrreducible ↔
+      Nontrivial H ∧ ∀ ψ φ : H, (∀ x, ⟪φ, W x ψ⟫_ℂ = 0) → ψ = 0 ∨ φ = 0 := by
+  refine ⟨fun h => ⟨h.nontrivial, fun ψ φ hφ => ?_⟩, fun h => ⟨h.1, fun K hK hinv => ?_⟩⟩
+  · let K : Submodule ℂ H := ⨅ x, (innerSL ℂ φ ∘L W x).ker
+    have hmem (χ : H) : χ ∈ K ↔ ∀ x, ⟪φ, W x χ⟫_ℂ = 0 := by simp [K]
+    have hclosed : IsClosed (K : Set H) := by
+      simp only [K, Submodule.coe_iInf]
+      exact isClosed_iInter fun x => (innerSL ℂ φ ∘L W x).isClosed_ker
+    refine (h.eq_bot_or_eq_top K hclosed fun y χ hχ => (hmem _).2 fun x => ?_).imp
+      (fun hK => ?_) (fun hK => ?_)
+    · rw [← mul_apply_eq_comp, W.apply_mul_apply, smul_apply, inner_smul_right,
+        (hmem χ).1 hχ, mul_zero]
+    · simpa [hK] using (hmem ψ).2 hφ
+    · simpa using (hmem φ).1 (hK ▸ Submodule.mem_top) 0
+  · have := hK.completeSpace_coe
+    refine or_iff_not_imp_left.2 fun hbot => ?_
+    obtain ⟨ψ, hψ, hψ0⟩ := K.ne_bot_iff.1 hbot
+    refine K.orthogonal_eq_bot_iff.1 ((Submodule.eq_bot_iff _).2 fun φ hφ => ?_)
+    exact (h.2 ψ φ fun x => K.inner_left_of_mem_orthogonal (hinv x ψ hψ) hφ).resolve_left hψ0
 
 end WeylSystem
 

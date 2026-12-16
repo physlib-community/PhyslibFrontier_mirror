@@ -5,8 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 /-!
 
 # The Schrödinger representation of the Weyl relations
@@ -24,7 +26,11 @@ This Weyl system is regular: `W_S(t x) ψ` depends continuously on `t`, so field
 exist as generators of the groups `t ↦ W_S(t x)`. These generators are the expected ones: the
 generator along `x = (q, p)` is the closure `A̅_S(x)` of `A_S(q, p) = q·Q + p·P` on the Schwartz
 functions. This is how we express `W_S(t x) = e^{it A̅_S(x)}`, as the exponential of an unbounded
-operator is not defined in Physlib. That the representation is irreducible is not proved here.
+operator is not defined in Physlib.
+
+The representation is also irreducible: no proper nonzero closed subspace of `L²(ℝⁿ)` is mapped into
+itself by all Weyl operators. So `L²(ℝⁿ)` describes a single spinless particle. It has no internal
+degrees of freedom, such as spin.
 
 ## ii. Key results
 
@@ -33,12 +39,15 @@ operator is not defined in Physlib. That the representation is irreducible is no
 - `WeylSystem.schrodingerRepresentationFieldOperator_le_generator` : on Schwartz functions, the
   generator of `t ↦ W_S(t x)` is `A_S(x)`.
 - `WeylSystem.generator_schrodingerRepresentation` : the generator of `t ↦ W_S(t x)` is `A̅_S(x)`.
+- `WeylSystem.schrodingerRepresentation_isIrreducible` : the Schrödinger representation is
+  irreducible.
 
 ## iii. Table of contents
 
 - A. The Schrödinger representation
 - B. Regularity
 - C. The field operators generate the Weyl operators
+- D. Irreducibility
 
 ## iv. References
 
@@ -139,6 +148,30 @@ lemma generator_schrodingerRepresentation {n : ℕ} (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator_hasDenseDomain x)
     (schrodingerRepresentationFieldOperator_le_generator x)
     fun s _ hψ => weylOperator_mem_schwartzSubmodule (s • x) hψ).symm
+
+/-!
+
+## D. Irreducibility
+
+-/
+
+open MeasureTheory in
+/-- The Schrödinger representation is irreducible: the only closed subspaces of `L²(ℝⁿ)` that every
+`W_S(q, p)` maps into themselves are `0` and `L²(ℝⁿ)`. For any two nonzero states `φ` and `ψ`
+some matrix element `⟨φ, W_S(q, p) ψ⟩` is nonzero, by
+`eq_zero_or_eq_zero_of_inner_weylOperator_eq_zero`. The Hilbert space is nonzero because it
+contains the wavefunction equal to `1` on the unit ball and `0` outside. This includes
+`n = 0`, where the Hilbert space is one-dimensional. -/
+lemma schrodingerRepresentation_isIrreducible (n : ℕ) :
+    (schrodingerRepresentation n).IsIrreducible := by
+  refine (isIrreducible_iff_inner_apply_eq_zero _).2 ⟨?_, fun ψ φ h =>
+    (eq_zero_or_eq_zero_of_inner_weylOperator_eq_zero h).symm⟩
+  have hball := (Metric.measure_ball_pos volume (0 : Space n) one_pos).ne'
+  refine ⟨indicatorConstLp 2 (measurableSet_ball (x := (0 : Space n)) (ε := 1))
+    measure_ball_lt_top.ne (1 : ℂ), 0, fun h => ?_⟩
+  have hnorm := congrArg norm h
+  rw [norm_indicatorConstLp two_ne_zero ENNReal.ofNat_ne_top] at hnorm
+  simp [Measure.real, ENNReal.toReal_eq_zero_iff, hball, measure_ball_lt_top.ne] at hnorm
 
 end WeylSystem
 

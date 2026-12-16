@@ -7,6 +7,7 @@ import PhyslibFrontier.Basic
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
+import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
@@ -19,6 +20,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.Operators.SchrodingerRepresentationField
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
+import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator

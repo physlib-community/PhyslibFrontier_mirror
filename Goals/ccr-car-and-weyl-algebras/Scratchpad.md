@@ -8,7 +8,7 @@
 | 2 `CARAlgebraExists` | open | `PolynomialCARAlgebra.existsUnique_lift` before completion |
 | 3 `WeylAlgebraExistsUnique` | open | only `WeylSystem.IsCCRAlgebra` exists |
 | 4 `SchrodingerCCR` | proved | `Operators/SchrodingerRepresentationField.lean` |
-| 5 `SchrodingerWeyl` | all proved except irreducibility | `WeylSystem/SchrodingerRepresentation.lean` |
+| 5 `SchrodingerWeyl` | proved | `WeylSystem/SchrodingerRepresentation.lean` |
 | 6 `StoneTheorem` | proved | `WeylSystem.isSelfAdjoint_generator` |
 | 7 `StoneVonNeumann` | open | |
 
@@ -17,17 +17,17 @@ Terms for `Solution.lean`, each checked against its part; write the file once ev
 - part 4: `⟨fun _ r s x y => schrodingerRepresentationFieldCLM_smul_add_smul r s x y,
   fun _ x => schrodingerRepresentationFieldOperator_isSymmetric x,
   fun _ x y => schrodingerRepresentationFieldCLM_commutation x y⟩`;
-- part 5, given `h : ∀ n, (WeylSystem.schrodingerRepresentation n).IsIrreducible`:
+- part 5:
   `fun n => ⟨WeylSystem.schrodingerRepresentation n, fun x => WeylSystem.schrodingerRepresentation_apply x,
-  WeylSystem.schrodingerRepresentation_isRegular n, h n,
+  WeylSystem.schrodingerRepresentation_isRegular n, WeylSystem.schrodingerRepresentation_isIrreducible n,
   fun x => WeylSystem.generator_schrodingerRepresentation x⟩`;
 - part 6: `fun _ _ _ _ hω _ _ _ _ W hW x => W.isSelfAdjoint_generator x hω hW`.
 
 ## Latest change
 
-Part 2: `PolynomialCARAlgebra` quotients by agreement under evaluation. Use `ext` and
-`liftAlgHom_star` to prove identities without choosing representatives. Next descend N via
-`mk_eq_mk_iff`, complete and extend `lift` by contractivity. Nontriviality still needs a model.
+Part 5, irreducibility of W_S, which completes part 5. New for any Weyl system:
+`WeylSystem.isIrreducible_iff_inner_apply_eq_zero`, irreducibility as a condition on ⟨φ, W(x)ψ⟩. New for
+W_S: the matrix elements in `Operators/WeylOperator/MatrixElements.lean`.
 
 ## Tried, and what was learned
 
@@ -52,15 +52,19 @@ Part 2: `PolynomialCARAlgebra` quotients by agreement under evaluation. Use `ext
   `← Submodule.coe_inner` first to use it for states in L²(ℝⁿ).
 - `hasDerivAt_integral_of_dominated_loc_of_deriv_le` needs `F`, `F'` and `x₀` given explicitly here, or
   unification picks the Schwartz function as the parameter.
+- Mathlib has no injectivity of the Fourier transform on L¹. It is now in
+  `Mathematics/ForMathlib/FourierInjective.lean`, proved by moving 𝓕 onto Schwartz functions.
+- With `import PhyslibFrontier` and `open scoped FourierTransform`, `𝓕 f` for f on `Space n` becomes Physlib's
+  transform to `WaveVectorSpace n`, not Mathlib's. Importing only the needed modules gives Mathlib's.
 
 ## Next steps, roughly in order of difficulty
 
-1. Part 5, irreducibility of W_S. Let K be a closed invariant subspace, ψ ∈ K and φ ∈ K^⊥. Then
-   ⟨φ, W_S(q, p)ψ⟩ = 0 for all q, p. For fixed p this is, up to a phase, the Fourier transform in q of
-   φ(r)* ψ(r + p), which is integrable. So φ(r)* ψ(r + p) = 0 for almost every r, for each p. Integrating
-   |φ(r)|² |ψ(r + p)|² over p and r gives ‖φ‖² ‖ψ‖² = 0. Not started; Mathlib's injectivity of the Fourier
-   transform on L¹ functions or finite measures should be the main input. `IsIrreducible` also needs L²(ℝⁿ)
-   to be nonzero.
-2. Part 2: the CAR algebra and its Fock representation, starting from Mathlib's `CliffordAlgebra`.
+1. Part 2, the C*-algebra. `PolynomialCARAlgebra` quotients by agreement under evaluation. Use `ext` and
+   `liftAlgHom_star` to prove identities without choosing representatives. Descend N via `mk_eq_mk_iff`,
+   complete, and extend `lift` by contractivity.
+2. Part 2, a nonzero representation: the Fock representation, starting from Mathlib's `CliffordAlgebra`.
+   Nontriviality of the algebra also needs it.
 3. Part 3: existence through the regular representation on ℓ²(V), uniqueness through [1], Section 4.2.
 4. Part 7, for example by von Neumann's proof with the projection P = (2π)^{−n} ∫ e^{−|x|²/4} W(x) dx.
+   `isIrreducible_iff_inner_apply_eq_zero` should help: it shows that ψ ≠ 0 generates ℋ, and that P ≠ 0
+   has rank one.
