@@ -54,9 +54,15 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
   their adjoints are finite superpositions `∑_x c_x W(x)`.
 - `WeylSystem.map`, `WeylSystem.prod` : the Weyl system after a *-homomorphism, and two Weyl systems
   side by side.
+- `WeylSystem.comp` : the Weyl system in other linear coordinates on phase space.
 - `WeylSystem.map_linearCombination` : a *-homomorphism keeps the coefficients of a superposition of
   Weyl operators.
 - `WeylSystem.inner_apply_eq_inner_apply_neg` : on a Hilbert space, `⟨W(y) ψ, φ⟩ = ⟨ψ, W(-y) φ⟩`.
+- `WeylSystem.inner_apply_apply` : the overlap of `W(x) ψ` and `W(y) φ` is a matrix element of
+  `W(y - x)`.
+- `WeylSystem.norm_linearCombination_apply_eq` : the norm of a superposition `∑_x c_x W(x) Ω`
+  depends only on the coefficients `c_x` and the expectation values `⟨Ω, W(x) Ω⟩`.
+- `WeylSystem.norm_apply_apply` : Weyl operators on a Hilbert space preserve norms.
 
 ## iii. Table of contents
 
@@ -223,6 +229,23 @@ def prod {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (W' : WeylSystem 
 lemma prod_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (W' : WeylSystem ω A')
     (x : V) : W.prod W' x = (W x, W' x) := rfl
 
+/-- A Weyl system `W` in other linear coordinates on phase space. Let `f` be a linear map from a
+space `V'` with form `ω'` to the phase space `V` with form `ω`. Suppose that it preserves the forms,
+`ω(f(x), f(y)) = ω'(x, y)` for all vectors `x` and `y` of `V'`. Then the operators `W(f(x))` are a
+Weyl system on `V'`. For example, `f` can express a general phase space in terms of canonical
+positions and momenta. -/
+def comp {V' : Type*} [AddCommGroup V'] [Module ℝ V'] {ω' : LinearMap.BilinForm ℝ V'}
+    (f : V' →ₗ[ℝ] V) (hf : ∀ x y, ω (f x) (f y) = ω' x y) : WeylSystem ω' A where
+  toFun x := W (f x)
+  apply_zero' := by simp
+  star_apply' x := by simp
+  apply_mul_apply' x y := by rw [apply_mul_apply, hf, map_add]
+
+@[simp]
+lemma comp_apply {V' : Type*} [AddCommGroup V'] [Module ℝ V'] {ω' : LinearMap.BilinForm ℝ V'}
+    (f : V' →ₗ[ℝ] V) (hf : ∀ x y, ω (f x) (f y) = ω' x y) (x : V') :
+    W.comp f hf x = W (f x) := rfl
+
 /-!
 
 ## E. Weyl systems on a Hilbert space
@@ -236,6 +259,38 @@ lemma inner_apply_eq_inner_apply_neg {H : Type*} [NormedAddCommGroup H] [InnerPr
     inner ℂ (W y ψ) φ = inner ℂ ψ (W (-y) φ) := by
   rw [← star_apply, ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_right]
+
+/-- Let `W` be a Weyl system for the form `ω` on a Hilbert space. The overlap of two states `ψ` and
+`φ`, moved by the Weyl operators of phase-space vectors `x` and `y`, is up to a phase a matrix
+element of a single Weyl operator, `⟨W(x) ψ, W(y) φ⟩ = e^{iω(x, y)/2} ⟨ψ, W(y - x) φ⟩`. -/
+lemma inner_apply_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (W : WeylSystem ω (H →L[ℂ] H)) (x y : V) (ψ φ : H) :
+    inner ℂ (W x ψ) (W y φ) = exp (I * ω x y / 2) * inner ℂ ψ (W (y - x) φ) := by
+  rw [inner_apply_eq_inner_apply_neg, ← mul_apply_eq_comp, apply_mul_apply, smul_apply,
+    inner_smul_right, neg_add_eq_sub]
+  simp
+
+/-- Let `W` and `W'` be two Weyl systems for the same form `ω`, on two Hilbert spaces. Let `Ω` be a
+state of the first and `Ω'` a state of the second, with the same expectation values,
+`⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩` for every phase-space vector `x`. Then the superpositions
+`∑_x c_x W(x) Ω` and `∑_x c_x W'(x) Ω'` have the same norm, for all complex coefficients `c_x`. The
+reason is that the expectation values fix the overlaps,
+`⟨W(x) Ω, W(y) Ω⟩ = e^{iω(x, y)/2} ⟨Ω, W(y - x) Ω⟩` for phase-space vectors `x` and `y`. -/
+lemma norm_linearCombination_apply_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
+    [CompleteSpace H'] {W : WeylSystem ω (H →L[ℂ] H)} {W' : WeylSystem ω (H' →L[ℂ] H')}
+    {Ω : H} {Ω' : H'} (h : ∀ x, inner ℂ Ω (W x Ω) = inner ℂ Ω' (W' x Ω')) (c : V →₀ ℂ) :
+    ‖Finsupp.linearCombination ℂ (fun x => W x Ω) c‖ =
+      ‖Finsupp.linearCombination ℂ (fun x => W' x Ω') c‖ := by
+  simp only [@norm_eq_sqrt_re_inner ℂ, Finsupp.linearCombination_apply, Finsupp.sum_inner,
+    Finsupp.inner_sum, inner_smul_left, inner_smul_right, inner_apply_apply, h]
+
+/-- For an antisymmetric form, Weyl operators on a Hilbert space preserve the norm of every state,
+since they are unitary. -/
+lemma norm_apply_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAlt) (x : V) (ψ : H) :
+    ‖W x ψ‖ = ‖ψ‖ :=
+  ContinuousLinearMap.norm_map_of_mem_unitary (W.mem_unitary hω x) ψ
 
 end WeylSystem
 

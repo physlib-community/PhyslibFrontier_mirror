@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.SpaceAndTime.Space.Module
+public import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 /-!
 
 # The standard symplectic form on `ℝⁿ × ℝⁿ`
@@ -24,15 +25,22 @@ bilinear form on the phase space `ℝ²ⁿ = ℝⁿ × ℝⁿ`, the standard sym
 We write the phase space as `Space n × Space n`, with elements `x = (q, p)`. Here `q` is the
 coefficient of the position operators `Q` and `p` that of the momentum operators `P`.
 
+A phase space may also be given without preferred positions and momenta, as a finite-dimensional
+real vector space with a symplectic form `ω`. One can then always choose canonical coordinates
+`(q, p)`, in which `ω` becomes the standard form `Π`. So there is no loss in working on `ℝⁿ × ℝⁿ`.
+
 ## ii. Key results
 
 - `Space.symplecticForm` : the symplectic form `Π` on `ℝ²ⁿ = Space n × Space n`.
 - `Space.symplecticForm_isAlt` : `Π(x, x) = 0`.
 - `Space.symplecticForm_nondegenerate` : only `x = 0` satisfies `Π(x, y) = 0` for every `y`.
+- `Space.exists_linearEquiv_symplecticForm_eq` : every finite-dimensional symplectic vector space
+  has canonical coordinates.
 
 ## iii. Table of contents
 
 - A. The symplectic form
+- B. Canonical coordinates
 
 ## iv. References
 
@@ -77,6 +85,34 @@ lemma symplecticForm_nondegenerate (n : ℕ) : (symplecticForm n).Nondegenerate 
   · simpa using h (x.2, 0)
   · simpa using h (0, x.1)
   · simpa using h (x.2, 0)
+
+/-!
+
+## B. Canonical coordinates
+
+-/
+
+/-- Every finite-dimensional real vector space `V` with a symplectic form `ω` has canonical
+coordinates. These are a linear isomorphism `φ` from `V` to the phase space `ℝⁿ × ℝⁿ`, for some `n`,
+that turns `ω` into the standard symplectic form `Π((q, p), (q', p')) = q·p' - p·q'`. This means
+`Π(φ(x), φ(y)) = ω(x, y)` for all vectors `x` and `y` of `V`. The basis vectors of `V` that `φ`
+sends to the unit vectors of position and momentum form a symplectic basis. -/
+lemma exists_linearEquiv_symplecticForm_eq {V : Type*} [AddCommGroup V] [Module ℝ V]
+    [FiniteDimensional ℝ V] {ω : LinearMap.BilinForm ℝ V} (hω : ω.IsAlt) (h : ω.Nondegenerate) :
+    ∃ (n : ℕ) (φ : V ≃ₗ[ℝ] Space n × Space n),
+      ∀ x y, symplecticForm n (φ x) (φ y) = ω x y := by
+  obtain ⟨n, b, hee, hff, hef⟩ := hω.exists_symplectic_basis h
+  let φ : V ≃ₗ[ℝ] Space n × Space n :=
+    b.equiv (basis.toBasis.prod basis.toBasis) (Equiv.refl _)
+  have hfe (i j) : ω (b (.inr i)) (b (.inl j)) = if i = j then -1 else 0 := by
+    rw [← hω.neg_eq, hef, ite_cond_congr (propext eq_comm)]
+    split_ifs <;> simp
+  have hφ : (symplecticForm n).compl₁₂ φ.toLinearMap φ.toLinearMap = ω := by
+    refine LinearMap.BilinForm.ext_basis b fun i j => ?_
+    rcases i with i | i <;> rcases j with j | j <;>
+      simp [φ, hee, hff, hef, hfe, basis_apply, eq_comm]
+    split_ifs <;> simp
+  exact ⟨n, φ, fun x y => by simpa using LinearMap.congr_fun₂ hφ x y⟩
 
 end
 

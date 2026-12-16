@@ -8,7 +8,7 @@ module
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra
 /-!
 
@@ -33,8 +33,16 @@ The representation is also irreducible: no proper nonzero closed subspace of `L�
 itself by all Weyl operators. So `L²(ℝⁿ)` describes a single spinless particle. It has no internal
 degrees of freedom, such as spin.
 
-Finally, it is a representation of the abstract Weyl algebra of `ℝ²ⁿ`, and it is faithful: the
+It is also a representation of the abstract Weyl algebra of `ℝ²ⁿ`, and it is faithful: the
 abstract algebra and the concrete operators on `L²(ℝⁿ)` have the same norms.
+
+Finally, the Stone–von Neumann theorem says that for finitely many degrees of freedom this is the
+only regular irreducible Weyl system, up to a unitary change of description. So Heisenberg's
+matrices and Schrödinger's wavefunctions describe the same quantum mechanics. The phase space is
+`ℝⁿ × ℝⁿ` after a choice of canonical coordinates, `Space.exists_linearEquiv_symplecticForm_eq`.
+There, any two regular irreducible Weyl systems are unitarily equivalent,
+`WeylSystem.IsIrreducible.isUnitarilyEquivalent`. The theorem fails for infinitely many degrees of
+freedom, as in quantum field theory, and this is why the phase space must be finite-dimensional.
 
 ## ii. Key results
 
@@ -47,6 +55,7 @@ abstract algebra and the concrete operators on `L²(ℝⁿ)` have the same norms
   irreducible.
 - `WeylSystem.exists_isometry_schrodingerRepresentation` : the Schrödinger representation is a
   faithful representation of the Weyl algebra.
+- `WeylSystem.stone_von_neumann` : the Stone–von Neumann theorem.
 
 ## iii. Table of contents
 
@@ -55,13 +64,18 @@ abstract algebra and the concrete operators on `L²(ℝⁿ)` have the same norms
 - C. The field operators generate the Weyl operators
 - D. Irreducibility
 - E. The representation of the Weyl algebra
+- F. The Stone–von Neumann theorem
 
 ## iv. References
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
   https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
+* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14, and Theorem 14.8 (the Stone–von Neumann
+  theorem). [ref: hall2013quantum]
+* J. von Neumann, Die Eindeutigkeit der Schrödingerschen Operatoren, Math. Ann. 104 (1931),
+  570–578, proof of the Stone–von Neumann theorem,
+  https://doi.org/10.1007/BF01457956 [ref: vonneumann_1931]
 
 -/
 
@@ -199,6 +213,36 @@ lemma exists_isometry_schrodingerRepresentation (n : ℕ) :
     (Space.symplecticForm_nondegenerate n) (schrodingerRepresentation n)
   exact ⟨π, hπ, (WeylAlgebra.isCCRAlgebra_weylSystem _).isometry (Space.symplecticForm_isAlt n)
     (Space.symplecticForm_nondegenerate n) π⟩
+
+/-!
+
+## F. The Stone–von Neumann theorem
+
+-/
+
+/-- The Stone–von Neumann theorem. Let `W` be a regular irreducible Weyl system, on a Hilbert space
+`H`, of a finite-dimensional phase space `V` with symplectic form `ω`. Then there are canonical
+coordinates `φ : V → ℝⁿ × ℝⁿ`, for some `n`. They turn `ω` into the standard symplectic form
+`Π((q, p), (q', p')) = q·p' - p·q'` of `Space.symplecticForm`, that is, `Π(φ(x), φ(y)) = ω(x, y)`
+for all phase-space vectors `x` and `y`. There is also a unitary operator `U : H → L²(ℝⁿ)` with
+`U W(x) ψ = W_S(φ(x)) U ψ` for every phase-space vector `x` and every state `ψ`. Here `W_S` is the
+Schrödinger representation, `schrodingerRepresentation`. So `W` is the Schrödinger representation
+in another description. -/
+lemma stone_von_neumann {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+    {ω : LinearMap.BilinForm ℝ V} (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
+    {W : WeylSystem ω (H →L[ℂ] H)} (hreg : W.IsRegular) (hW : W.IsIrreducible) :
+    ∃ (n : ℕ) (φ : V ≃ₗ[ℝ] Space n × Space n) (U : H ≃ₗᵢ[ℂ] SpaceDHilbertSpace n),
+      (∀ x y, Space.symplecticForm n (φ x) (φ y) = ω x y) ∧
+      ∀ x ψ, U (W x ψ) = schrodingerRepresentation n (φ x) (U ψ) := by
+  obtain ⟨n, φ, hφ⟩ := Space.exists_linearEquiv_symplecticForm_eq hω hnd
+  have hφ' (x y) : ω (φ.symm.toLinearMap x) (φ.symm.toLinearMap y) =
+      Space.symplecticForm n x y := by
+    simp [← hφ]
+  obtain ⟨U, hU⟩ := (hW.comp φ.symm.toLinearMap hφ' φ.symm.surjective).isUnitarilyEquivalent
+    (schrodingerRepresentation_isIrreducible n) (hreg.comp _ hφ')
+    (schrodingerRepresentation_isRegular n)
+  exact ⟨n, φ, U, hφ, fun x ψ => by simpa using hU (φ x) ψ⟩
 
 end WeylSystem
 

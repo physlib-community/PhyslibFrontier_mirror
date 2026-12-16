@@ -32,12 +32,15 @@ operators.
   state `ψ` tend to `ψ` as `τ → 0`.
 - `WeylSystem.inner_integral_apply_smul` : time integrals of the Weyl operators move across the
   inner product with time reversed.
+- `WeylSystem.IsRegular.continuous_apply` : on a finite-dimensional phase space, `W(x) ψ` depends
+  continuously on the phase-space vector `x`.
 
 ## iii. Table of contents
 
 - A. Regularity
 - B. Regularity from continuous matrix elements
 - C. Time integrals of the Weyl operators
+- D. Continuity on phase space
 
 ## iv. References
 
@@ -69,6 +72,12 @@ one-parameter group `t ↦ W(t x)` is strongly continuous. -/
 def IsRegular (W : WeylSystem ω (H →L[ℂ] H)) : Prop :=
   ∀ (x : V) (ψ : H), Continuous fun t : ℝ => W (t • x) ψ
 
+/-- A regular Weyl system stays regular in other linear coordinates on phase space. -/
+lemma IsRegular.comp {V' : Type*} [AddCommGroup V'] [Module ℝ V'] {ω' : LinearMap.BilinForm ℝ V'}
+    {W : WeylSystem ω (H →L[ℂ] H)} (hW : W.IsRegular) (f : V' →ₗ[ℝ] V)
+    (hf : ∀ x y, ω (f x) (f y) = ω' x y) : (W.comp f hf).IsRegular :=
+  fun x ψ => by simpa using hW (f x) ψ
+
 /-!
 
 ## B. Regularity from continuous matrix elements
@@ -84,8 +93,7 @@ often easier to compute. -/
 lemma continuous_apply_smul_apply_of_continuous_inner (W : WeylSystem ω (H →L[ℂ] H))
     (hω : ω.IsAlt) (x : V) (ψ : H) (h : ∀ φ, Continuous fun t : ℝ => ⟪φ, W (t • x) ψ⟫_ℂ) :
     Continuous fun t : ℝ => W (t • x) ψ := by
-  have hnorm (t : ℝ) : ‖W (t • x) ψ‖ = ‖ψ‖ :=
-    ContinuousLinearMap.norm_map_of_mem_unitary (W.mem_unitary hω _) ψ
+  have hnorm (t : ℝ) : ‖W (t • x) ψ‖ = ‖ψ‖ := W.norm_apply_apply hω _ ψ
   refine continuous_iff_continuousAt.2 fun s => tendsto_iff_norm_sub_tendsto_zero.2 ?_
   have hsq : Tendsto (fun t : ℝ => ‖W (t • x) ψ - W (s • x) ψ‖ ^ 2) (𝓝 s) (𝓝 0) := by
     have hre : Continuous fun t : ℝ => RCLike.re ⟪W (t • x) ψ, W (s • x) ψ⟫_ℂ := by
@@ -137,6 +145,56 @@ lemma inner_integral_apply_smul (W : WeylSystem ω (H →L[ℂ] H)) (hW : W.IsRe
   refine intervalIntegral.integral_congr fun s _ => ?_
   simp only [inner_conj_symm]
   rw [inner_apply_eq_inner_apply_neg, neg_neg]
+
+/-!
+
+## D. Continuity on phase space
+
+Regularity is continuity along each line through the origin of phase space. On a finite-dimensional
+phase space this already gives continuity in all directions together.
+
+-/
+
+/-- For a regular Weyl system `W` with an antisymmetric form and a fixed phase-space vector `x`,
+`W(t x) ψ` stays continuous when the time `t` and the state `ψ` both depend continuously on a
+parameter `a`. This holds because Weyl operators preserve norms. -/
+lemma IsRegular.continuous_apply_smul_apply {X : Type*} [TopologicalSpace X]
+    {W : WeylSystem ω (H →L[ℂ] H)} (hW : W.IsRegular) (hω : ω.IsAlt) (x : V) {t : X → ℝ}
+    (ht : Continuous t) {ψ : X → H} (hψ : Continuous ψ) :
+    Continuous fun a => W (t a • x) (ψ a) := by
+  refine continuous_iff_continuousAt.2 fun a => tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have h₁ := tendsto_iff_norm_sub_tendsto_zero.1 (hψ.tendsto a)
+  have h₂ := tendsto_iff_norm_sub_tendsto_zero.1 (((hW x (ψ a)).comp ht).tendsto a)
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun b => ?_) (by simpa using h₁.add h₂)
+  have h := norm_add_le (W (t b • x) (ψ b - ψ a)) (W (t b • x) (ψ a) - W (t a • x) (ψ a))
+  rwa [W.norm_apply_apply hω, map_sub, sub_add_sub_cancel] at h
+
+open Complex in
+/-- For a regular Weyl system `W` on a finite-dimensional phase space with an antisymmetric form,
+`W(x) ψ` depends continuously on the phase-space vector `x`, for every state `ψ`. Let `b₁, …, b_k`
+be a basis of phase space and `t₁, …, t_k` the coordinates of `x` in it. The Weyl relations write
+`W(x) = W(t₁ b₁ + … + t_k b_k)` as a continuous phase times the product of the operators
+`W(tᵢ bᵢ)`. -/
+lemma IsRegular.continuous_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {ω : LinearMap.BilinForm ℝ E} {W : WeylSystem ω (H →L[ℂ] H)}
+    (hW : W.IsRegular) (hω : ω.IsAlt) (ψ : H) : Continuous fun x => W x ψ := by
+  let b := Module.finBasis ℝ E
+  have hb (i) : Continuous fun x => b.repr x i :=
+    (b.coord i).continuous_of_finiteDimensional
+  have h (s : Finset (Fin (Module.finrank ℝ E))) :
+      Continuous fun x => W (∑ i ∈ s, b.repr x i • b i) ψ := by
+    induction s using Finset.cons_induction with
+    | empty => simpa using continuous_const
+    | cons i s hi ih =>
+      have hphase : Continuous fun x =>
+          exp (I * ω (b.repr x i • b i) (∑ j ∈ s, b.repr x j • b j) / 2) := by
+        simp only [map_smul, map_sum, LinearMap.smul_apply, smul_eq_mul]
+        fun_prop
+      refine (hphase.smul (hW.continuous_apply_smul_apply hω (b i) (hb i) ih)).congr fun x => ?_
+      rw [Pi.smul_apply', Finset.sum_cons, ← mul_apply_eq_comp, apply_mul_apply, smul_apply,
+        smul_smul, ← exp_add]
+      simp [neg_div]
+  simpa [b.sum_repr] using h Finset.univ
 
 end WeylSystem
 

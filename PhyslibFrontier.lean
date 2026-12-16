@@ -10,6 +10,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCond
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
@@ -38,10 +39,12 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
+import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.ShiftAverage
 import PhyslibFrontier.QuantumMechanics.WeylSystem.TwistedRegularRepresentation
+import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
 import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm

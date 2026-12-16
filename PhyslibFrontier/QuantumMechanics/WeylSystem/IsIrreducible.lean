@@ -25,10 +25,10 @@ subspace.
 Irreducibility can be tested on matrix elements: it holds exactly when the Hilbert space is nonzero
 and for any two nonzero states `ψ` and `φ` there is an `x` with `⟨φ, W(x) ψ⟩ ≠ 0`.
 
-By the Stone–von Neumann theorem, not yet proved here, every regular irreducible Weyl system of a
-finite-dimensional symplectic phase space is unitarily equivalent to the Schrödinger
-representation. Stone announced the theorem in 1930 and von Neumann published its proof in 1931;
-Hall, Theorem 14.8, gives a modern statement.
+By the Stone–von Neumann theorem, `WeylSystem.stone_von_neumann`, every
+regular irreducible Weyl system of a finite-dimensional symplectic phase space is unitarily
+equivalent to the Schrödinger representation. Stone announced the theorem in 1930 and von Neumann
+published its proof in 1931; Hall, Theorem 14.8, gives a modern statement.
 
 ## ii. Key results
 
@@ -36,11 +36,14 @@ Hall, Theorem 14.8, gives a modern statement.
   subspace, other than `0` and itself, that every `W(x)` maps into itself.
 - `WeylSystem.isIrreducible_iff_inner_apply_eq_zero` : irreducibility in terms of the matrix
   elements `⟨φ, W(x) ψ⟩`.
+- `WeylSystem.IsIrreducible.denseRange_linearCombination` : any nonzero state generates the whole
+  Hilbert space, up to limits, under superpositions of Weyl operators.
 
 ## iii. Table of contents
 
 - A. Irreducibility
 - B. Irreducibility from matrix elements
+- C. States generated from one state
 
 ## iv. References
 
@@ -80,6 +83,15 @@ structure IsIrreducible (W : WeylSystem ω (H →L[ℂ] H)) : Prop where
   eq_bot_or_eq_top : ∀ K : Submodule ℂ H, IsClosed (K : Set H) →
     (∀ (x : V), ∀ ψ ∈ K, W x ψ ∈ K) → K = ⊥ ∨ K = ⊤
 
+/-- An irreducible Weyl system stays irreducible in other linear coordinates on phase space, if
+these reach every phase-space vector. -/
+lemma IsIrreducible.comp {V' : Type*} [AddCommGroup V'] [Module ℝ V']
+    {ω' : LinearMap.BilinForm ℝ V'} {W : WeylSystem ω (H →L[ℂ] H)} (hW : W.IsIrreducible)
+    (f : V' →ₗ[ℝ] V) (hf : ∀ x y, ω (f x) (f y) = ω' x y) (hsurj : Function.Surjective f) :
+    (W.comp f hf).IsIrreducible where
+  nontrivial := hW.nontrivial
+  eq_bot_or_eq_top K hK h := hW.eq_bot_or_eq_top K hK (hsurj.forall.2 h)
+
 /-!
 
 ## B. Irreducibility from matrix elements
@@ -114,6 +126,26 @@ lemma isIrreducible_iff_inner_apply_eq_zero (W : WeylSystem ω (H →L[ℂ] H)) 
     obtain ⟨ψ, hψ, hψ0⟩ := K.ne_bot_iff.1 hbot
     refine K.orthogonal_eq_bot_iff.1 ((Submodule.eq_bot_iff _).2 fun φ hφ => ?_)
     exact (h.2 ψ φ fun x => K.inner_left_of_mem_orthogonal (hinv x ψ hψ) hφ).resolve_left hψ0
+
+/-!
+
+## C. States generated from one state
+
+-/
+
+/-- In an irreducible Weyl system `W` every nonzero state `Ω` generates the Hilbert space. The
+superpositions `∑_x c_x W(x) Ω` over phase-space vectors `x`, with finitely many nonzero complex
+coefficients `c_x`, are dense. A state orthogonal to all `W(x) Ω` would have only zero matrix
+elements with `Ω`, so it is `0`. -/
+lemma IsIrreducible.denseRange_linearCombination {W : WeylSystem ω (H →L[ℂ] H)}
+    (hW : W.IsIrreducible) {Ω : H} (hΩ : Ω ≠ 0) :
+    DenseRange (Finsupp.linearCombination ℂ fun x => W x Ω) := by
+  rw [DenseRange, ← LinearMap.coe_range, Finsupp.range_linearCombination]
+  refine Submodule.dense_iff_topologicalClosure_eq_top.2
+    (Submodule.topologicalClosure_eq_top_iff.2 ((Submodule.eq_bot_iff _).2 fun φ hφ => ?_))
+  exact (((isIrreducible_iff_inner_apply_eq_zero W).1 hW).2 Ω φ fun x =>
+    Submodule.inner_left_of_mem_orthogonal (Submodule.subset_span (Set.mem_range_self x))
+      hφ).resolve_left hΩ
 
 end WeylSystem
 
