@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibAlpha.Particles.StandardModel.GaugeAlgebra.Basis
+public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 public import Mathlib.Algebra.Lie.Semisimple.Basic
 /-!
 
@@ -65,7 +65,7 @@ lemma stdBasis_inr_inr_mem_center (i : Fin 1) :
     stdBasis (Sum.inr (Sum.inr i)) ∈ LieAlgebra.center ℝ GaugeAlgebra := by
   rw [LieAlgebra.center, LieModule.mem_maxTrivSubmodule]
   intro a
-  ext <;> simp
+  simp [LieAlgebra.Prod.bracket_apply, trivial_lie_zero]
 
 /-- The center of the gauge algebra is not zero, since it contains the hypercharge
   generator. -/
