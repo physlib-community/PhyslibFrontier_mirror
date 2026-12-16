@@ -13,6 +13,7 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
+import PhyslibFrontier.QuantumMechanics.CARSystem.PolynomialCARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.UniversalSeminorm
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra

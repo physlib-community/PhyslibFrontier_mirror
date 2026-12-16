@@ -5,7 +5,7 @@
 | Part | State | Where |
 | --- | --- | --- |
 | 1 `PolynomialCCRAlgebraExists` | proved | `PolynomialCCRAlgebra.existsUnique_lift` |
-| 2 `CARAlgebraExists` | open | `CARSystem`, universal polynomial C*-seminorm |
+| 2 `CARAlgebraExists` | open | `PolynomialCARAlgebra.existsUnique_lift` before completion |
 | 3 `WeylAlgebraExistsUnique` | open | only `WeylSystem.IsCCRAlgebra` exists |
 | 4 `SchrodingerCCR` | proved | `Operators/SchrodingerRepresentationField.lean` |
 | 5 `SchrodingerWeyl` | all proved except irreducibility | `WeylSystem/SchrodingerRepresentation.lean` |
@@ -25,11 +25,9 @@ Terms for `Solution.lean`, each checked against its part; write the file once ev
 
 ## Latest change
 
-Part 2: moved `CARSystem.lean` to `CARSystem/Basic.lean` and added `UniversalSeminorm.lean`.
-`Seminorm.bddAbove_range_iff` turns the polynomial bounds into a bundled supremum;
-`Real.iSup_le` handles empty families without adding a zero target. Use `universalSeminorm_le_iff`
-with bound zero to identify null polynomials. Next quotient by this ideal and complete,
-using `lift_conjStar` to descend the involution. A nonzero representation is still needed.
+Part 2: `PolynomialCARAlgebra` quotients by agreement under evaluation. Use `ext` and
+`liftAlgHom_star` to prove identities without choosing representatives. Next descend N via
+`mk_eq_mk_iff`, complete and extend `lift` by contractivity. Nontriviality still needs a model.
 
 ## Tried, and what was learned
 

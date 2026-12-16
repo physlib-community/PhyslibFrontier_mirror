@@ -205,6 +205,17 @@ N(PQ) ≤ N(P)N(Q) (`CARSystem.universalSeminorm_mul_le`) and
 N(P*P) = N(P)² (`CARSystem.universalSeminorm_conjStar_mul_self`). These results do not
 show that N is nonzero or construct a completed algebra.
 
+**Part 2, `CARAlgebraExists`: polynomial quotient.** For the same real inner product space V,
+`PolynomialCARAlgebra V` is a complex unital *-algebra. Writing [P] for `PolynomialCARAlgebra.mk P`,
+`mk_eq_mk_iff` gives [P] = [Q] exactly when N(P − Q) = 0, and `star_mk` gives [P]* = [P*].
+Thus the quotient discards exactly the differences undetectable by any CAR system above.
+In this namespace `carSystem V` sends x to the class F(x) of its symbol. These fields are
+real-linear, self-adjoint and satisfy {F(x), F(y)} = 2g(x,y)·1 because these identities
+hold in every realization ([3], §4.1), and evaluations distinguish classes (`ext`).
+For each such B, `existsUnique_lift` gives exactly one unital *-homomorphism π with
+π(F(x)) = B(x), namely evaluation [P] ↦ P(B). This gives the factorization in part 2
+only for the polynomial algebra. No complete norm or nonzero representation is established.
+
 **Part 4, `SchrodingerCCR`**, holds. It is the conjunction of three library lemmas in
 `PhyslibFrontier/QuantumMechanics/Operators/SchrodingerRepresentationField.lean`, which match its three
 clauses exactly. For all n, all x, y ∈ ℝ²ⁿ and all r, s ∈ ℝ:
@@ -329,7 +340,7 @@ Parts 2, 3 and 7 of `challenge` are open. Part 5 needs one more clause: `schrodi
 irreducible. Besides parts 1, 4 and 6 and the other clauses of part 5, only these supporting facts are
 proved:
 - the Weyl operators of a Weyl system are unitary, and those along a line form a one-parameter group;
-- the CAR square and field norm identities, uniform polynomial bounds and universal C*-seminorm above;
+- the CAR square and field norm identities, uniform polynomial bounds, universal C*-seminorm and polynomial quotient above;
 - W_S(x) preserves norms and acts by the formula above;
 - A_S acts by the formula above, and its domain is dense.
 
