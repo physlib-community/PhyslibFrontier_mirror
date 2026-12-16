@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Algebra.RingQuot
+public import Mathlib.Analysis.Normed.Unbundled.RingSeminorm
 public import PhyslibFrontier.QuantumMechanics.CARSystem.UniversalSeminorm
 /-!
 
@@ -25,12 +26,15 @@ As in `CARSystem.universalSeminorm`, target C*-algebras range over `Type`.
 - `PolynomialCARAlgebra.carSystem` : the canonical Majorana fields in the quotient.
 - `PolynomialCARAlgebra.existsUnique_lift` : each CAR system in a unital C*-algebra
   determines a unique unital *-homomorphism on field polynomials.
+- `PolynomialCARAlgebra.norm_mk` : the universal seminorm becomes a norm on the quotient.
+- `PolynomialCARAlgebra.norm_lift_le` : evaluation in a CAR system does not increase the norm.
 
 ## iii. Table of contents
 
 - A. Equality in every realization
 - B. Adjoint and canonical fields
 - C. Evaluation as a *-homomorphism
+- D. The universal norm
 
 ## iv. References
 
@@ -178,5 +182,64 @@ lemma existsUnique_lift :
   | grade1 x => exact (h x).trans (lift_carSystem B x).symm
   | mul p q hp hq => simp [hp, hq]
   | add p q hp hq => simp [hp, hq]
+
+/-!
+
+## D. The universal norm
+
+-/
+
+private lemma universalSeminorm_surjInv (p : FreeAlgebra ℂ V) :
+    universalSeminorm V (Function.surjInv mk_surjective (mk p)) = universalSeminorm V p := by
+  have h := (mk_eq_mk_iff _ p).1 (Function.surjInv_eq mk_surjective (mk p))
+  have h' := abs_sub_map_le_sub (universalSeminorm V) (Function.surjInv mk_surjective (mk p)) p
+  rw [h] at h'
+  exact sub_eq_zero.1 (abs_nonpos_iff.1 h')
+
+/-- The universal seminorm is a norm on polynomial classes, because classes agree exactly when their
+universal seminorm distance vanishes. -/
+instance : NormedRing (PolynomialCARAlgebra V) :=
+  RingNorm.toNormedRing
+    { toFun a := universalSeminorm V (Function.surjInv mk_surjective a)
+      map_zero' := by rw [← map_zero mk, universalSeminorm_surjInv, map_zero]
+      add_le' a b := by
+        obtain ⟨p, rfl⟩ := mk_surjective a
+        obtain ⟨q, rfl⟩ := mk_surjective b
+        simpa only [← map_add, universalSeminorm_surjInv] using map_add_le_add _ p q
+      neg' a := by
+        obtain ⟨p, rfl⟩ := mk_surjective a
+        simp only [← map_neg, universalSeminorm_surjInv, map_neg_eq_map]
+      mul_le' a b := by
+        obtain ⟨p, rfl⟩ := mk_surjective a
+        obtain ⟨q, rfl⟩ := mk_surjective b
+        simpa only [← map_mul, universalSeminorm_surjInv] using universalSeminorm_mul_le p q
+      eq_zero_of_map_eq_zero' a h := by
+        obtain ⟨p, rfl⟩ := mk_surjective a
+        rw [universalSeminorm_surjInv] at h
+        simpa using (mk_eq_mk_iff p 0).2 (by simpa using h) }
+
+/-- The norm of a polynomial class is the supremum of the norms of the polynomial over all
+realizations of the CAR. -/
+@[simp]
+lemma norm_mk (p : FreeAlgebra ℂ V) : ‖mk p‖ = universalSeminorm V p :=
+  universalSeminorm_surjInv p
+
+instance : NormedAlgebra ℂ (PolynomialCARAlgebra V) where
+  norm_smul_le c a := by
+    obtain ⟨p, rfl⟩ := mk_surjective a
+    rw [← map_smul, norm_mk, norm_mk, map_smul_eq_mul]
+
+instance : CStarRing (PolynomialCARAlgebra V) where
+  norm_mul_self_le a := by
+    obtain ⟨p, rfl⟩ := mk_surjective a
+    rw [star_mk, ← map_mul, norm_mk, norm_mk, universalSeminorm_conjStar_mul_self, sq]
+
+/-- No realization of the CAR gives a polynomial a norm larger than its universal norm. -/
+lemma norm_lift_le (a : PolynomialCARAlgebra V) : ‖lift B a‖ ≤ ‖a‖ := by
+  obtain ⟨p, rfl⟩ := mk_surjective a
+  simpa [lift] using norm_lift_le_universalSeminorm p B
+
+lemma continuous_lift : Continuous (lift B) :=
+  AddMonoidHomClass.continuous_of_bound (lift B) 1 (by simpa using norm_lift_le B)
 
 end QuantumMechanics.PolynomialCARAlgebra

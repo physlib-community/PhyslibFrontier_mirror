@@ -7,6 +7,7 @@ import PhyslibFrontier.Basic
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
+import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
@@ -14,10 +15,18 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
+import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
+import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
+import PhyslibFrontier.QuantumMechanics.CARSystem.FockSpaceMajoranaRepresentation
+import PhyslibFrontier.QuantumMechanics.CARSystem.OfHilbertBasis
+import PhyslibFrontier.QuantumMechanics.CARSystem.OfOrthonormal
 import PhyslibFrontier.QuantumMechanics.CARSystem.PolynomialCARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.UniversalSeminorm
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
+import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.Basic
+import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.JordanWignerSign
+import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.MajoranaOperator
 import PhyslibFrontier.QuantumMechanics.Operators.SchrodingerRepresentationField
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
