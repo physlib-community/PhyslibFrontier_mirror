@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 /-!
 
@@ -23,16 +24,31 @@ same phase everywhere on the mirror. An outgoing wave which does not travel in t
 direction therefore obeys the law of reflection. If both waves are also transverse, the
 electric field of the outgoing wave is that of `PlaneMirror.reflectedPlaneWave`.
 
+The boundary condition on the electric field also constrains the magnetic field on the mirror.
+Take any electromagnetic potential whose electric field meets it. Faraday's law shows that the
+magnetic flux through any parallelogram lying in the mirror does not change in time. In three
+dimensions this flux measures the normal component of the magnetic field. So if it vanishes at
+one time, for example before a wave arrives, it vanishes at all times. This is the second
+boundary condition at a perfect conductor.
+
 ## ii. Key results
 
 - `PlaneMirror.SatisfiesBoundaryCondition` : the boundary condition on an electric field at the
   mirror.
+- `PlaneMirror.SatisfiesBoundaryCondition.inner_fderiv_eq_zero` : on the mirror, the electric
+  field along the mirror does not change along the mirror.
 - `PlaneMirror.SatisfiesBoundaryCondition.inner_direction_eq` : the matching of phases on the
   mirror.
 - `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectDirection` : the law of reflection, derived
   from the boundary condition.
 - `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectedElectricFunction` : the electric field
   profile of the reflected wave, derived from the boundary condition.
+- `PlaneMirror.SatisfiesBoundaryCondition.time_deriv_magneticFluxThrough_eq_zero` : Faraday's
+  law on the mirror: the magnetic flux through a parallelogram with edges `v`, `w` along the
+  mirror does not change in time.
+- `PlaneMirror.SatisfiesBoundaryCondition.magneticFluxThrough_eq_zero_of_eq_zero` : this flux
+  vanishes on the mirror at all times if it does at one time. In three dimensions, the normal
+  component of the magnetic field on the mirror stays zero.
 
 ## iii. Table of contents
 
@@ -40,6 +56,7 @@ electric field of the outgoing wave is that of `PlaneMirror.reflectedPlaneWave`.
 - B. Matching the fields and phases on the mirror
 - C. The law of reflection
 - D. The electric field of the reflected wave
+- E. The magnetic field on the mirror
 
 ## iv. References
 
@@ -54,7 +71,7 @@ electric field of the outgoing wave is that of `PlaneMirror.reflectedPlaneWave`.
 namespace Electromagnetism
 
 open Space ClassicalMechanics
-open scoped InnerProductSpace
+open scoped InnerProductSpace Time
 
 namespace PlaneMirror
 
@@ -78,6 +95,25 @@ lemma satisfiesBoundaryCondition_planeWave_add_reflectedPlaneWave
     M.SatisfiesBoundaryCondition (planeWave E₀ c s + M.reflectedPlaneWave E₀ c s) :=
   fun t _ hx _ hv => M.inner_planeWave_add_reflectedPlaneWave_eq_zero E₀ c s t hx hv
 
+variable {M}
+
+/-- On the mirror the component of the electric field along a direction `w` of the mirror is
+zero. So at a point of the mirror its rate of change along any direction `v` of the mirror is
+zero too. -/
+lemma SatisfiesBoundaryCondition.inner_fderiv_eq_zero
+    {E : Time → Space d → EuclideanSpace ℝ (Fin d)} (h : M.SatisfiesBoundaryCondition E)
+    (t : Time) (hE : Differentiable ℝ (E t)) {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0)
+    {v w : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) :
+    ⟪fderiv ℝ (E t) x v, basis.repr w⟫_ℝ = 0 := by
+  have hz := (((hE x).hasFDerivAt.hasLineDerivAt v).inner ℝ
+    (hasDerivAt_const (0 : ℝ) (basis.repr w))).deriv
+  have h0 : (fun τ : ℝ => ⟪E t (x + τ • v), basis.repr w⟫_ℝ) = fun _ => 0 := by
+    funext τ
+    refine h t _ ?_ w hw
+    rw [inner_add_left, real_inner_smul_left, hx, hv, mul_zero, add_zero]
+  rw [h0, _root_.deriv_const, inner_zero_right, zero_add] at hz
+  exact hz.symm
+
 /-!
 
 ## B. Matching the fields and phases on the mirror
@@ -88,7 +124,7 @@ field we determine `s'` and `E₁`.
 
 -/
 
-variable {M} {E₀ E₁ : ℝ → EuclideanSpace ℝ (Fin d)} {c : ℝ} {s s' : Direction d}
+variable {E₀ E₁ : ℝ → EuclideanSpace ℝ (Fin d)} {c : ℝ} {s s' : Direction d}
 
 /-- At every point `x` of the mirror, the components of the two waves along the mirror cancel.
 When the incident wave has phase `u` there, the phase of the outgoing wave is `u` plus the
@@ -194,6 +230,54 @@ lemma SatisfiesBoundaryCondition.eq_reflectedElectricFunction
     real_inner_smul_right, inner_reflectDirection_normal, neg_zero, sub_zero] at ht
   rw [(mul_eq_zero.mp ht.symm).resolve_right (neg_ne_zero.mpr hs), zero_smul] at hd
   exact basis.repr.symm.injective (sub_eq_zero.mp hd)
+
+/-!
+
+## E. The magnetic field on the mirror
+
+The boundary condition on the electric field also constrains the magnetic field, through
+Faraday's law. We use `ElectromagneticPotential.magneticFluxThrough`, the magnetic flux through
+the parallelogram with edges `v` and `w`. With `v` and `w` along the mirror, in three dimensions
+it is `B · (v × w)`, which measures the normal component of the magnetic field on the mirror.
+Faraday's law relates its rate of change to derivatives of the electric field along the mirror,
+which vanish by `SatisfiesBoundaryCondition.inner_fderiv_eq_zero` from section A.
+
+-/
+
+/-- Faraday's law at the mirror. Suppose the electric field of an electromagnetic potential
+meets the boundary condition, and take two directions `v` and `w` along the mirror. At a point of
+the mirror, the magnetic flux through the parallelogram with edges `v` and `w` does not change in
+time. -/
+lemma SatisfiesBoundaryCondition.time_deriv_magneticFluxThrough_eq_zero
+    {c : SpeedOfLight} {A : ElectromagneticPotential d} (hA : ContDiff ℝ 2 A)
+    (h : M.SatisfiesBoundaryCondition (A.electricField c)) (t : Time)
+    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) {v w : Space d}
+    (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) :
+    ∂ₜ (A.magneticFluxThrough c v w · x) t = 0 := by
+  have hE : Differentiable ℝ (A.electricField c t) := by fun_prop
+  rw [ElectromagneticPotential.time_deriv_magneticFluxThrough hA,
+    h.inner_fderiv_eq_zero t hE hx hv hw, h.inner_fderiv_eq_zero t hE hx hw hv, sub_zero]
+
+/-- Suppose the electric field of an electromagnetic potential meets the boundary condition, and
+take two directions `v` and `w` along the mirror. If the magnetic flux through the parallelogram
+with edges `v` and `w` vanishes at a point of the mirror at one time, for example before a wave
+arrives, it vanishes there at all times. In three dimensions this flux is `B · (v × w)`. So this
+gives the boundary condition that the normal component of the magnetic field vanishes on a
+perfect conductor (Jackson, section 8.1). -/
+lemma SatisfiesBoundaryCondition.magneticFluxThrough_eq_zero_of_eq_zero
+    {c : SpeedOfLight} {A : ElectromagneticPotential d} (hA : ContDiff ℝ 2 A)
+    (h : M.SatisfiesBoundaryCondition (A.electricField c))
+    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) {v w : Space d}
+    (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) {t₀ : Time}
+    (h₀ : A.magneticFluxThrough c v w t₀ x = 0) (t : Time) :
+    A.magneticFluxThrough c v w t x = 0 := by
+  rw [← h₀]
+  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ)
+    (ElectromagneticPotential.magneticFluxThrough_differentiable_time hA v w x) (fun t' => ?_)
+    t t₀
+  ext p
+  rw [p.eq_one_smul, map_smul, ← Time.deriv_eq,
+    h.time_deriv_magneticFluxThrough_eq_zero hA t' hx hv hw, smul_zero, _root_.zero_apply]
 
 end PlaneMirror
 
