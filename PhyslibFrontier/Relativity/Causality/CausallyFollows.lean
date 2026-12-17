@@ -143,14 +143,10 @@ lemma exists_mem_futureLightConeBoundary_of_causallyFollows {p q : Vector (d + 1
     (h : causallyFollows p q) :
     ∃ r ∈ futureLightConeBoundary p, q ∈ futureLightConeBoundary r := by
   rw [causallyFollows_iff_norm_spatialPart_le] at h
+  obtain ⟨n, hn, hDn⟩ := exists_norm_eq_one_and_spatialPart_eq_smul (q - p)
+  rw [spatialPart_sub] at hDn
   set D := ‖q.spatialPart - p.spatialPart‖ with hD
   set T := q.timeComponent - p.timeComponent with hT
-  obtain ⟨n, hn, hDn⟩ : ∃ n : EuclideanSpace ℝ (Fin (d + 1)),
-      ‖n‖ = 1 ∧ q.spatialPart - p.spatialPart = D • n := by
-    by_cases h0 : q.spatialPart - p.spatialPart = 0
-    · exact ⟨EuclideanSpace.single 0 1, by simp, by simp [hD, h0]⟩
-    · exact ⟨D⁻¹ • (q.spatialPart - p.spatialPart), norm_smul_inv_norm h0,
-        (smul_inv_smul₀ (norm_ne_zero_iff.mpr h0) _).symm⟩
   have hD0 : 0 ≤ D := norm_nonneg _
   refine ⟨ofTimeSpace (p.timeComponent + (T + D) / 2) (p.spatialPart + ((T + D) / 2) • n),
     ?_, ?_⟩ <;>

@@ -31,9 +31,11 @@ Kronheimer and Penrose call a causal space.
 
 Moreover, any one of the causal order, the light cones and the chronological order determines the
 other two. So a bijection of events which preserves one of them, in both directions, preserves all
-three. The theorem of Alexandrov and Zeeman, which we do not prove here, says which bijections of
-Minkowski spacetime do this. With at least two dimensions of space, they are the combinations of an
-orthochronous Lorentz transformation, a dilation by a positive factor and a translation.
+three. The theorem of Alexandrov and Zeeman says which bijections of Minkowski spacetime do this.
+With at least two dimensions of space, they are the combinations of an orthochronous Lorentz
+transformation, a dilation by a positive factor and a translation. These combinations are defined in
+`PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation`. The theorem itself
+is not proved in this project yet.
 
 Minkowski spacetime satisfies the axioms when it has at least one dimension of space. This is
 proved in `PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure`. The axioms do not
