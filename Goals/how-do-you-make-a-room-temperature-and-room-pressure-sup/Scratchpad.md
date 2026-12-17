@@ -1,9 +1,23 @@
 # Scratchpad: room temperature and room pressure superconductor
 
-## Status
+## Done
 
-No Lean has been written for this goal. There is no `Challenge.lean`, and Physlib, PhyslibAlpha
-and PhyslibFrontier have nothing on superconductivity.
+- London theory, in `PhyslibFrontier/Electromagnetism/LondonSuperconductor/`, cited from Jackson
+  §12.9 (pp. 603–604), which is already in `docs/references.bib`:
+  - `Basic.lean`: the structure `LondonSuperconductor` (n, q, m) and the London parameter
+    Λ = m/(nq²).
+  - `PenetrationDepth.lean`: the penetration depth λ_L = √(Λ/μ₀).
+  - `FirstLondonEquation.lean`, `SecondLondonEquation.lean`: the London equations as predicates on
+    Physlib's `ElectromagneticPotential 3` and `LorentzCurrentDensity 3`.
+  - `ZeroResistance.lean`: steady J ⇒ E = 0, from the first London equation.
+  - `MeissnerEffect.lean`: for static E, ∇×∇×B = −(μ₀/Λ)B and ∇²B = B/λ_L² from
+    `ThreeDimension.ampereLaw`, `gaussLawMagnetic` and `Space.curl_of_curl`, and "a uniform B is
+    zero".
+- `Evidence/Basic.md` describes exactly this Lean. There is no `Challenge.lean`.
+- Layout, following the Code handbook's `Organization.md`: each named property (zero resistance, the
+  Meissner effect) and each important definition built on the structure (each London equation, the
+  penetration depth) has its own file. `Basic.lean` is kept for the structure and the London
+  parameter. Put the half-space decay in `MeissnerEffect.lean`.
 
 ## Reading of the goal
 
@@ -31,7 +45,7 @@ parameters" (trivial, free parameters) or the same for the McMillan formula (an 
 challenge must not be weaker than the goal, so none was written. The goal itself can only be split
 into precise sub-goals on PhyslibArena.
 
-## Physics background (literature, not proved here)
+## Physics background (literature, not shown in Lean)
 
 - BCS [Bardeen, Cooper, Schrieffer 1957; Tinkham ch. 3], constant N(0), cut-off ħω_D, weak
   coupling N(0)V ≪ 1: Δ(0) = ħω_D / sinh(1/(N(0)V)); k_B T_c ≈ 1.13 ħω_D e^{−1/(N(0)V)};
@@ -50,23 +64,28 @@ into precise sub-goals on PhyslibArena.
 ## Tried and didn't work
 
 - Writing `Challenge.lean`: see above.
-- Adding the BCS zero-temperature gap equation under the `goal` task: library files must cite
-  `docs/references.bib`, which has no superconductivity references, and that task can't change it.
+- Adding the BCS gap equation under the `goal` task: library files must cite
+  `docs/references.bib`, which has no BCS references, and that task can't change it. London theory
+  was done instead because Jackson covers it.
 
 ## Next steps
 
-1. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
+1. Half-space Meissner effect: for B depending only on the depth x and parallel to the surface,
+   the bounded solutions of ∇²B = B/λ_L² are B₀ e^{−x/λ_L}. Physlib's Maxwell equations are on
+   all of space, so this needs either a 1D reduction of `laplacianVec_magneticField_eq` or a way to
+   restrict to a region.
+2. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
    it.
-2. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
+3. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
    `PhyslibFrontier/CondensedMatter/BCS/` (Physlib has `CondensedMatter/`): for V > 0,
    1 = N(0)V ∫₀^{ħω_D} dξ / √(ξ² + Δ²) has exactly one solution Δ > 0, Δ = ħω_D / sinh(1/(N(0)V)).
    The integral is arsinh(ħω_D/Δ), so Mathlib's `Real.arsinh` and the fundamental theorem of
    calculus suffice.
-3. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
+4. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
    a solution Δ > 0 exists exactly below a unique T_c, and
    k_B T_c / (ħω_D e^{−1/(N(0)V)}) → 2e^γ/π at weak coupling.
-4. London equations and the Meissner effect, building on Physlib's `Electromagnetism`.
-5. Ginzburg–Landau theory, and its derivation from the BCS functional [Frank et al. 2012].
+5. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
+   derivation from the BCS functional [Frank et al. 2012].
 
 None of these says which real material reaches 293 K.
 
