@@ -15,6 +15,10 @@ import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
+import PhyslibFrontier.QFT.FermionRepresentation.Basic
+import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
+import PhyslibFrontier.QFT.FermionRepresentation.Defining
+import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
