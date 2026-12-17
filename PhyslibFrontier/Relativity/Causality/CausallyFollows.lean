@@ -1,0 +1,258 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Physlib.Relativity.Causality.CausallyFollows
+public import Physlib.Relativity.LorentzGroup.Orthochronous.Basic
+public import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
+public import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
+import Mathlib.Analysis.Convex.StrictConvexSpace
+import Mathlib.Analysis.InnerProductSpace.Convex
+/-!
+
+# The causal order of Minkowski spacetime
+
+## i. Overview
+
+Physlib defines when an event is in the causal future of another event (`causallyFollows`). In this
+module we prove the basic properties of this relation, the causal order.
+
+A signal from `p` can reach `q` when the distance between them is at most the elapsed time, in
+units where the speed of light is `1`. From this description we show that the causal order is a
+partial order, and that it can be recovered from the light cones or from the chronological order.
+We also show that translations, dilations and orthochronous Lorentz transformations preserve the
+causal order.
+
+## ii. Key results
+
+- `causallyFollows_iff_norm_spatialPart_le` : causal order in terms of distance and elapsed time.
+- `causallyFollows_trans`, `causallyFollows_antisymm` : the causal order is a partial order.
+- `exists_mem_futureLightConeBoundary_of_causallyFollows` : causally related events are joined by
+  two successive light signals.
+- `timeComponent_smul_spatialPart_of_mem_futureLightConeBoundary` : the events between the two ends
+  of a light signal lie on its straight path.
+- `causallyFollows_lorentzGroup_smul_iff` : orthochronous Lorentz transformations preserve the
+  causal order.
+
+## iii. Table of contents
+
+- A. Distance and elapsed time
+- B. The causal order is a partial order
+- C. Light signals
+- D. Events between two given events
+- E. Transformations which preserve the causal order
+
+## iv. References
+
+* Giulini, Algebraic and geometric structures of Special Relativity, section 5.2.
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz
+
+namespace Vector
+
+open InnerProductSpace
+
+variable {d : ℕ}
+
+/-!
+
+## A. Distance and elapsed time
+
+-/
+
+/-- The event `q` is in the causal future of `p` if and only if their distance is at most the
+elapsed time, in units where the speed of light is `1`. -/
+lemma causallyFollows_iff_norm_spatialPart_le {p q : Vector d} :
+    causallyFollows p q ↔
+      ‖q.spatialPart - p.spatialPart‖ ≤ q.timeComponent - p.timeComponent := by
+  rw [causallyFollows, mem_interiorFutureLightCone_iff_norm_spatialPart_lt,
+    mem_futureLightConeBoundary_iff_norm_spatialPart_eq, le_iff_lt_or_eq]
+
+/-- The chronological future is the causal future without the light cone. -/
+lemma mem_interiorFutureLightCone_iff_causallyFollows_and_notMem {p q : Vector d} :
+    q ∈ interiorFutureLightCone p ↔ causallyFollows p q ∧ q ∉ futureLightConeBoundary p := by
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt, causallyFollows_iff_norm_spatialPart_le,
+    mem_futureLightConeBoundary_iff_norm_spatialPart_eq, lt_iff_le_and_ne]
+
+/-- The events on the future light cone of `p` are in the causal future of `p`. -/
+lemma causallyFollows_of_mem_futureLightConeBoundary {p q : Vector d}
+    (h : q ∈ futureLightConeBoundary p) : causallyFollows p q :=
+  causallyFollows_iff_norm_spatialPart_le.mpr
+    (mem_futureLightConeBoundary_iff_norm_spatialPart_eq.mp h).le
+
+/-!
+
+## B. The causal order is a partial order
+
+-/
+
+/-- Every event is in its own causal future. -/
+@[simp]
+lemma causallyFollows_refl (p : Vector d) : causallyFollows p p := by
+  simp [causallyFollows_iff_norm_spatialPart_le]
+
+/-- If `q` is in the causal future of `p`, and `r` is in the causal future of `q`, then `r` is in
+the causal future of `p`. -/
+lemma causallyFollows_trans {p q r : Vector d} (hpq : causallyFollows p q)
+    (hqr : causallyFollows q r) : causallyFollows p r := by
+  rw [causallyFollows_iff_norm_spatialPart_le] at *
+  linarith [norm_sub_le_norm_sub_add_norm_sub r.spatialPart q.spatialPart p.spatialPart]
+
+/-- There are no causal loops: two events which are each in the causal future of the other are the
+same event. -/
+lemma causallyFollows_antisymm {p q : Vector d} (hpq : causallyFollows p q)
+    (hqp : causallyFollows q p) : p = q := by
+  rw [causallyFollows_iff_norm_spatialPart_le] at *
+  have h1 := norm_nonneg (q.spatialPart - p.spatialPart)
+  have h2 := norm_nonneg (p.spatialPart - q.spatialPart)
+  refine (sub_eq_zero.mp (eq_zero_of_timeComponent_of_spatialPart (u := q - p) ?_ ?_)).symm
+  · rw [timeComponent_sub]
+    linarith
+  · rw [spatialPart_sub, ← norm_eq_zero]
+    linarith
+
+/-- If every event in the chronological future of `q` is in that of `p`, then `q` is in the causal
+future of `p`. So the chronological order determines the causal order. -/
+lemma causallyFollows_of_interiorFutureLightCone_subset {p q : Vector d}
+    (h : interiorFutureLightCone q ⊆ interiorFutureLightCone p) : causallyFollows p q := by
+  rw [causallyFollows_iff_norm_spatialPart_le]
+  refine le_of_forall_pos_lt_add fun ε hε => ?_
+  have hp := h (add_smul_basis_mem_interiorFutureLightCone q hε)
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt, spatialPart_add, spatialPart_smul,
+    spatialPart_basis_inl, timeComponent_add, timeComponent_smul, timeComponent_basis_sum_inl,
+    _root_.smul_zero, add_zero] at hp
+  linarith
+
+/-!
+
+## C. Light signals
+
+-/
+
+/-- If `q` is in the causal future of `p`, then a light signal sent from `p` can be reflected at
+some event `r` so that it arrives at `q`. This needs at least one dimension of space. -/
+lemma exists_mem_futureLightConeBoundary_of_causallyFollows {p q : Vector (d + 1)}
+    (h : causallyFollows p q) :
+    ∃ r ∈ futureLightConeBoundary p, q ∈ futureLightConeBoundary r := by
+  rw [causallyFollows_iff_norm_spatialPart_le] at h
+  set D := ‖q.spatialPart - p.spatialPart‖ with hD
+  set T := q.timeComponent - p.timeComponent with hT
+  obtain ⟨n, hn, hDn⟩ : ∃ n : EuclideanSpace ℝ (Fin (d + 1)),
+      ‖n‖ = 1 ∧ q.spatialPart - p.spatialPart = D • n := by
+    by_cases h0 : q.spatialPart - p.spatialPart = 0
+    · exact ⟨EuclideanSpace.single 0 1, by simp, by simp [hD, h0]⟩
+    · exact ⟨D⁻¹ • (q.spatialPart - p.spatialPart), norm_smul_inv_norm h0,
+        (smul_inv_smul₀ (norm_ne_zero_iff.mpr h0) _).symm⟩
+  have hD0 : 0 ≤ D := norm_nonneg _
+  refine ⟨ofTimeSpace (p.timeComponent + (T + D) / 2) (p.spatialPart + ((T + D) / 2) • n),
+    ?_, ?_⟩ <;>
+    rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq, spatialPart_ofTimeSpace,
+      timeComponent_ofTimeSpace]
+  · rw [add_sub_cancel_left, norm_smul, hn, Real.norm_of_nonneg (by linarith)]
+    ring
+  · rw [← sub_sub, hDn, ← sub_smul, norm_smul, hn, Real.norm_of_nonpos (by linarith)]
+    linarith
+
+/-!
+
+## D. Events between two given events
+
+-/
+
+/-- Every event between the two ends of a light signal lies on the straight path of the signal. -/
+lemma timeComponent_smul_spatialPart_of_mem_futureLightConeBoundary {p q r : Vector d}
+    (h : q ∈ futureLightConeBoundary p) (hpr : causallyFollows p r) (hrq : causallyFollows r q) :
+    (q.timeComponent - p.timeComponent) • (r.spatialPart - p.spatialPart) =
+      (r.timeComponent - p.timeComponent) • (q.spatialPart - p.spatialPart) := by
+  rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq] at h
+  rw [causallyFollows_iff_norm_spatialPart_le] at hpr hrq
+  have hadd : r.spatialPart - p.spatialPart + (q.spatialPart - r.spatialPart) =
+      q.spatialPart - p.spatialPart := by abel
+  have htri := norm_add_le (r.spatialPart - p.spatialPart) (q.spatialPart - r.spatialPart)
+  rw [hadd] at htri
+  have hray := (sameRay_iff_norm_add (x := r.spatialPart - p.spatialPart)
+    (y := q.spatialPart - r.spatialPart)).mpr (by rw [hadd]; linarith)
+  have hsmul := sameRay_iff_norm_smul_eq.mp hray
+  rw [show ‖r.spatialPart - p.spatialPart‖ = r.timeComponent - p.timeComponent by linarith,
+    show ‖q.spatialPart - r.spatialPart‖ = q.timeComponent - r.timeComponent by linarith] at hsmul
+  rw [← hadd, _root_.smul_add, hsmul, ← add_smul]
+  congr 1
+  ring
+
+/-- The event halfway in time between `p` and `q`, and displaced by `x` from the midpoint in space,
+is causally between `p` and `q` when the displacement is small enough for a signal to make the
+detour. -/
+lemma causallyFollows_ofTimeSpace_midpoint {p q : Vector d} {x : EuclideanSpace ℝ (Fin d)}
+    (hx : ‖q.spatialPart - p.spatialPart‖ + 2 * ‖x‖ ≤ q.timeComponent - p.timeComponent) :
+    let r := ofTimeSpace ((p.timeComponent + q.timeComponent) / 2)
+      (midpoint ℝ p.spatialPart q.spatialPart + x)
+    causallyFollows p r ∧ causallyFollows r q := by
+  have hhalf : ‖(1 / 2 : ℝ) • (q.spatialPart - p.spatialPart)‖ =
+      ‖q.spatialPart - p.spatialPart‖ / 2 := by
+    rw [norm_smul]
+    norm_num
+    ring
+  simp only [causallyFollows_iff_norm_spatialPart_le, spatialPart_ofTimeSpace,
+    timeComponent_ofTimeSpace, midpoint_eq_smul_add]
+  constructor
+  · rw [show (⅟2 : ℝ) • (p.spatialPart + q.spatialPart) + x - p.spatialPart =
+      (1 / 2 : ℝ) • (q.spatialPart - p.spatialPart) + x by rw [invOf_eq_inv]; module]
+    linarith [norm_add_le ((1 / 2 : ℝ) • (q.spatialPart - p.spatialPart)) x]
+  · rw [show q.spatialPart - ((⅟2 : ℝ) • (p.spatialPart + q.spatialPart) + x) =
+      (1 / 2 : ℝ) • (q.spatialPart - p.spatialPart) - x by rw [invOf_eq_inv]; module]
+    linarith [norm_sub_le ((1 / 2 : ℝ) • (q.spatialPart - p.spatialPart)) x]
+
+/-!
+
+## E. Transformations which preserve the causal order
+
+-/
+
+/-- Translations of spacetime preserve the causal order. -/
+lemma causallyFollows_add_right_iff {p q a : Vector d} :
+    causallyFollows (p + a) (q + a) ↔ causallyFollows p q := by
+  rw [causallyFollows_iff_norm_spatialPart_le, causallyFollows_iff_norm_spatialPart_le,
+    spatialPart_add, spatialPart_add, timeComponent_add, timeComponent_add,
+    add_sub_add_right_eq_sub, add_sub_add_right_eq_sub]
+
+/-- Dilations of spacetime by a positive factor preserve the causal order. -/
+lemma causallyFollows_smul_iff {c : ℝ} (hc : 0 < c) {p q : Vector d} :
+    causallyFollows (c • p) (c • q) ↔ causallyFollows p q := by
+  rw [causallyFollows_iff_norm_spatialPart_le, causallyFollows_iff_norm_spatialPart_le,
+    spatialPart_smul, spatialPart_smul, timeComponent_smul, timeComponent_smul,
+    ← _root_.smul_sub, ← mul_sub, norm_smul, Real.norm_of_nonneg hc.le, mul_le_mul_iff_right₀ hc]
+
+/-- Orthochronous Lorentz transformations preserve the causal order. -/
+lemma causallyFollows_lorentzGroup_smul {Λ : LorentzGroup d}
+    (hΛ : LorentzGroup.IsOrthochronous Λ) {p q : Vector d} (h : causallyFollows p q) :
+    causallyFollows (Λ • p) (Λ • q) := by
+  have h0 := causallyFollows_zero_sub h
+  have hv : causallyFollows 0 (LorentzGroup.toVector Λ⁻¹) := by
+    rw [causallyFollows_zero_iff, LorentzGroup.toVector_minkowskiProduct_self,
+      ← LorentzGroup.isOrthochronous_iff_toVector_timeComponet_nonneg]
+    exact ⟨zero_le_one, LorentzGroup.isOrthochronous_inv_iff.mpr hΛ⟩
+  have h1 : causallyFollows 0 (Λ • (q - p)) := by
+    rw [causallyFollows_zero_iff, minkowskiProduct_invariant,
+      LorentzGroup.smul_timeComponent_eq_toVector_minkowskiProduct]
+    exact ⟨(causallyFollows_zero_iff.mp h0).1, (by positivity : (0 : ℝ) ≤ _).trans
+      (sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows hv h0)⟩
+  simpa [smul_sub] using (causallyFollows_add_right_iff (a := Λ • p)).mpr h1
+
+/-- An orthochronous Lorentz transformation preserves the causal order in both directions. -/
+lemma causallyFollows_lorentzGroup_smul_iff {Λ : LorentzGroup d}
+    (hΛ : LorentzGroup.IsOrthochronous Λ) {p q : Vector d} :
+    causallyFollows (Λ • p) (Λ • q) ↔ causallyFollows p q := by
+  refine ⟨fun h => ?_, causallyFollows_lorentzGroup_smul hΛ⟩
+  simpa using causallyFollows_lorentzGroup_smul (LorentzGroup.isOrthochronous_inv_iff.mpr hΛ) h
+
+end Vector
+
+end Lorentz
