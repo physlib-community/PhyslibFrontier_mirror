@@ -29,10 +29,13 @@ A representation on these 48 fermions is the map `β` of Allanach, Gripaios and 
 
 - `FermionRepresentation` : a gauge algebra acting on `n` left-handed Weyl fermions.
 - `FermionRepresentation.representationMatrix` : the matrix `T_a` by which a generator acts.
+- `FermionRepresentation.representationMatrix_lie` : the matrices obey the commutation relations
+  `T_{⁅a, b⁆} = i (T_a T_b - T_b T_a)`.
 
 ## iii. Table of contents
 
 - A. Representations of a gauge algebra on fermions
+- B. Properties of the representation matrices
 
 ## iv. References
 
@@ -64,5 +67,47 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
 /-- The traceless hermitian matrix `T_a` by which the gauge generator `a` acts on the fermions. -/
 def representationMatrix (R : FermionRepresentation L n) (a : L) : Matrix (Fin n) (Fin n) ℂ :=
   (R.toLieHom a).1
+
+/-!
+
+## B. Properties of the representation matrices
+
+The representation matrices depend linearly on the gauge generator, and they obey the commutation
+relations of the gauge algebra.
+
+-/
+
+/-- The zero generator acts by the zero matrix. -/
+@[simp]
+lemma representationMatrix_zero (R : FermionRepresentation L n) : R.representationMatrix 0 = 0 := by
+  simp [representationMatrix]
+
+/-- A sum of generators acts by the sum of their representation matrices. -/
+@[simp]
+lemma representationMatrix_add (R : FermionRepresentation L n) (a b : L) :
+    R.representationMatrix (a + b) = R.representationMatrix a + R.representationMatrix b := by
+  simp [representationMatrix]
+
+/-- A real multiple `r a` of a generator `a` acts by `r T_a`, where `T_a` is the representation
+  matrix of `a`. -/
+@[simp]
+lemma representationMatrix_smul (R : FermionRepresentation L n) (r : ℝ) (a : L) :
+    R.representationMatrix (r • a) = r • R.representationMatrix a := by
+  simp [representationMatrix]
+
+/-- The representation matrices obey the commutation relations of the gauge algebra. In the
+  hermitian presentation, the bracket `⁅a, b⁆` of two generators acts by `i (T_a T_b - T_b T_a)`,
+  where `T_a` and `T_b` are the representation matrices of `a` and `b`. -/
+lemma representationMatrix_lie (R : FermionRepresentation L n) (a b : L) :
+    R.representationMatrix ⁅a, b⁆ = Complex.I • (R.representationMatrix a *
+      R.representationMatrix b - R.representationMatrix b * R.representationMatrix a) := by
+  simp [representationMatrix, LieHom.map_lie]
+
+/-- Two commuting gauge generators act on the fermions by commuting matrices. -/
+lemma commute_representationMatrix_of_lie_eq_zero (R : FermionRepresentation L n) {a b : L}
+    (h : ⁅a, b⁆ = 0) : Commute (R.representationMatrix a) (R.representationMatrix b) := by
+  have h' := R.representationMatrix_lie a b
+  rw [h, representationMatrix_zero, eq_comm, smul_eq_zero] at h'
+  exact sub_eq_zero.mp (h'.resolve_left Complex.I_ne_zero)
 
 end FermionRepresentation

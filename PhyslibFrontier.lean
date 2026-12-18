@@ -25,6 +25,7 @@ import PhyslibFrontier.QFT.FermionRepresentation.Basic
 import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
 import PhyslibFrontier.QFT.FermionRepresentation.Defining
 import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
+import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
