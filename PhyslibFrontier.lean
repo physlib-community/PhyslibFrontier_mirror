@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.FirstLondonEquation
@@ -16,6 +17,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCond
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
@@ -71,5 +73,7 @@ import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
+import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm

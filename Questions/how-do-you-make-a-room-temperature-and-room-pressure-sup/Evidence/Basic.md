@@ -13,7 +13,8 @@ superconductors" that the goal says is needed.
 The declarations are in the folder `PhyslibFrontier/Electromagnetism/LondonSuperconductor/`. The
 superconductor and Λ are in `Basic.lean`, and λ_L is in `PenetrationDepth.lean`. The London
 equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`. Zero resistance is in
-`ZeroResistance.lean`, and the Meissner effect in `MeissnerEffect.lean`.
+`ZeroResistance.lean`, and the Meissner effect, including the decay below a flat surface, in
+`MeissnerEffect.lean`.
 
 The structure is `Electromagnetism.LondonSuperconductor`, and the other declarations are in the
 namespace of that name. Fields are Physlib's: E and B come from an `ElectromagneticPotential 3`,
@@ -33,31 +34,52 @@ m > 0 of the superconducting charge carriers (electrons, or Cooper pairs with q 
 equation holds and ∂J/∂t = 0 at (t, x), then E(t, x) = 0. A steady supercurrent flows with no
 electric field driving it.
 
-**The Meissner effect.** The next three results assume: the potential solves Maxwell's
-equations in free space with J as source (`IsExtrema 𝓕 V J`); V and J are smooth; the second
-London equation holds; and at time t the electric field is static, ∂E/∂t = 0 everywhere.
+**The Meissner effect.** The results below assume: the potential solves Maxwell's equations in
+free space with J as source (`IsExtrema 𝓕 V J`); V and J are smooth; and at time t the electric
+field is static, ∂E/∂t = 0 everywhere.
 
-- `curl_curl_magneticField_eq`: ∇ × (∇ × B) = −(μ₀/Λ) B.
-- `laplacianVec_magneticField_eq`: ∇²B = (1/λ_L²) B, the London screening equation. Here ∇² is
-  the vector Laplacian, written `Δᵥ` in the Lean, which acts on each Cartesian component.
-- `magneticField_eq_zero_of_uniform`: if B(t, x) = B₀ for every x, then B₀ = 0.
+- `curl_curl_magneticField_apply_eq`: at a point x where the second London equation holds,
+  (∇ × (∇ × B))(x) = −(μ₀/Λ) B(x).
+- `laplacianVec_magneticField_apply_eq`: at such a point, ∇²B(x) = (1/λ_L²) B(x), the London
+  screening equation. Here ∇² is the vector Laplacian, written `Δᵥ` in the Lean, which acts on
+  each Cartesian component.
+- `curl_curl_magneticField_eq`, `laplacianVec_magneticField_eq`: the same at every point, when
+  the second London equation holds everywhere.
+- `magneticField_eq_zero_of_uniform`: if the second London equation holds everywhere and
+  B(t, x) = B₀ for every x, then B₀ = 0. A superconductor cannot hold a nonzero uniform field, in
+  contrast with a perfect conductor, which only obeys the first London equation and can keep any
+  static field frozen in.
 
-The screening equation is the standard statement that a magnetic field is screened over the
-distance λ_L inside a superconductor (for a field parallel to a flat surface its bounded solution
-is B₀ e^{−x/λ_L}). The last result says a superconductor cannot hold a nonzero uniform field, in
-contrast with a perfect conductor, which only obeys the first London equation and can keep any
-static field frozen in.
+**Decay below a flat surface.** `magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: the sample fills the half-space
+x₀ ≥ 0, with surface x₀ = 0, and the second London equation holds at every point with x₀ ≥ 0
+(the London equation is not assumed for x₀ < 0). B(t, x) = b(x₀) is assumed to depend only on
+x₀ at every point of space, including x₀ < 0, and V and J are smooth on all of space, as in the
+results above. If, moreover, |B(t, x)| ≤ C for x₀ ≥ 0, then
 
-**Assumptions to be aware of.** Physlib's Maxwell equations hold on all of space, so the results
-describe a superconductor filling space; the boundary of a sample and the field outside it are
-not modelled. J is the whole current, so normal (non-superconducting) electrons are neglected.
-This is exact at zero temperature. It also holds when the supercurrent is steady, because then
-E = 0 and no normal current flows. The density n is an input of the London model; nothing here
-computes it, or its dependence on temperature.
+  B(t, x) = e^{−x₀/λ_L} b(0)  for x₀ ≥ 0,
+
+where b(0) is the field at the surface. This is the standard statement that a superconductor
+screens an applied field within the penetration depth λ_L. The mathematical step is
+`Real.eq_exp_neg_mul_mul_of_deriv_deriv_eq_of_bounded`: a twice differentiable f with
+f'' = k² f (k > 0) for x ≥ 0, bounded there, is f(x) = e^{−kx} f(0). The growing solution e^{kx}
+is excluded by boundedness. It is applied to each component of b with k = 1/λ_L.
+
+The hypotheses can hold with a nonzero field. By a hand calculation, not checked in Lean, the
+field B = B₀ e^{−x₀/λ_L} ẑ with E = 0 and J = (∇ × B)/μ₀ obeys Maxwell's equations and the second
+London equation everywhere, and is bounded for x₀ ≥ 0. No Lean declaration constructs this
+example.
+
+**Assumptions to be aware of.** Physlib's Maxwell equations hold on all of space for smooth
+fields. So the uniform-field result describes a superconductor filling space. In the half-space
+result the region x₀ < 0 must carry a smooth current; a sample in vacuum is not covered, because
+there the supercurrent jumps to zero at the surface. J is the whole current, so normal
+(non-superconducting) electrons are neglected. This is exact at zero temperature. It also holds
+when the supercurrent is steady, because then E = 0 and no normal current flows. The density n is
+an input of the London model; nothing here computes it, or its dependence on temperature.
 
 ## What is not shown
 
-- The exponential decay B₀ e^{−x/λ_L} of a field into a sample with a surface.
+- A sample surrounded by vacuum, with the field outside it and the matching at the surface.
 - Any microscopic theory of superconductivity (BCS, Eliashberg, or others), so nothing about the
   critical temperature T_c or how it depends on a material.
 - Anything about real materials, pressure, or what can be made in a lab.
@@ -65,7 +87,8 @@ computes it, or its dependence on temperature.
 ## References
 
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley (1999), section 12.9, pp. 603–604:
-  the London equations, the screening equation and the penetration depth.
+  the London equations, the screening equation, the penetration depth and the exponential decay
+  of the field into a superconductor.
 - F. London, H. London, *The electromagnetic equations of the supraconductor*,
   Proc. R. Soc. Lond. A 149, 71 (1935): the original London equations.
 - M. Tinkham, *Introduction to Superconductivity*, 2nd ed., Dover (2004), Chapter 1: the London

@@ -11,13 +11,31 @@
     Physlib's `ElectromagneticPotential 3` and `LorentzCurrentDensity 3`.
   - `ZeroResistance.lean`: steady J ⇒ E = 0, from the first London equation.
   - `MeissnerEffect.lean`: for static E, ∇×∇×B = −(μ₀/Λ)B and ∇²B = B/λ_L² from
-    `ThreeDimension.ampereLaw`, `gaussLawMagnetic` and `Space.curl_of_curl`, and "a uniform B is
-    zero".
+    `ThreeDimension.ampereLaw`, `gaussLawMagnetic` and `Space.curl_of_curl`, both pointwise
+    (`..._apply_eq`, second London equation assumed only at that point) and everywhere; "a
+    uniform B is zero"; and the half-space decay
+    `magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: London only on x₀ ≥ 0,
+    B = b(x₀), bounded on x₀ ≥ 0 ⇒ B = e^{−x₀/λ_L} b(0) there. The 1D step is the general ODE
+    lemma
+    `Real.eq_exp_neg_mul_mul_of_deriv_deriv_eq_of_bounded` in
+    `PhyslibFrontier/Mathematics/ForMathlib/ODE/ExponentialSolutions.lean` (e^{±kx}(f' ∓ k f)
+    are constant; boundedness kills the growing mode). A first version stated it in the physics
+    file with `S.penetrationDepth`; review asked to move pure ODE math out.
+- Supporting API added for the half-space step: `Space.deriv_comp_eval`,
+  `Space.laplacianVec_apply`, `Space.laplacian_comp_eval`
+  (`PhyslibFrontier/SpaceAndTime/Space/Derivatives/`), and
+  `ElectromagneticPotential.magneticField_space_contDiff`
+  (`PhyslibFrontier/Electromagnetism/Kinematics/MagneticField.lean`).
 - `Evidence/Basic.md` describes exactly this Lean. There is no `Challenge.lean`.
 - Layout, following the Code handbook's `Organization.md`: each named property (zero resistance, the
   Meissner effect) and each important definition built on the structure (each London equation, the
   penetration depth) has its own file. `Basic.lean` is kept for the structure and the London
-  parameter. Put the half-space decay in `MeissnerEffect.lean`.
+  parameter.
+- Limitation of the half-space result: Physlib's `IsExtrema` needs smooth V and J on all space,
+  so a sample in vacuum (J jumps to 0 at the surface, B'' jumps) is not covered; the region
+  x₀ < 0 must carry some smooth current. Treating a sample in vacuum needs either Maxwell's
+  equations on a region, or Physlib's distributional electromagnetism
+  (`Physlib/Electromagnetism/Distributional/`).
 
 ## Reading of the goal
 
@@ -70,21 +88,21 @@ into precise sub-goals on PhyslibArena.
 
 ## Next steps
 
-1. Half-space Meissner effect: for B depending only on the depth x and parallel to the surface,
-   the bounded solutions of ∇²B = B/λ_L² are B₀ e^{−x/λ_L}. Physlib's Maxwell equations are on
-   all of space, so this needs either a 1D reduction of `laplacianVec_magneticField_eq` or a way to
-   restrict to a region.
-2. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
+1. Sample in vacuum: the half-space with vacuum for x₀ < 0 (B uniform there, continuous at the
+   surface), using Maxwell's equations on a region or distributional fields (see above).
+2. The supercurrent profile below the surface: from Ampère's law and the decay of B, J is
+   parallel to the surface and J ∝ e^{−x₀/λ_L} (|J| = |b(0)| e^{−x₀/λ_L}/(μ₀λ_L)).
+3. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
    it.
-3. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
+4. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
    `PhyslibFrontier/CondensedMatter/BCS/` (Physlib has `CondensedMatter/`): for V > 0,
    1 = N(0)V ∫₀^{ħω_D} dξ / √(ξ² + Δ²) has exactly one solution Δ > 0, Δ = ħω_D / sinh(1/(N(0)V)).
    The integral is arsinh(ħω_D/Δ), so Mathlib's `Real.arsinh` and the fundamental theorem of
    calculus suffice.
-4. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
+5. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
    a solution Δ > 0 exists exactly below a unique T_c, and
    k_B T_c / (ħω_D e^{−1/(N(0)V)}) → 2e^γ/π at weak coupling.
-5. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
+6. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
    derivation from the BCS functional [Frank et al. 2012].
 
 None of these says which real material reaches 293 K.
