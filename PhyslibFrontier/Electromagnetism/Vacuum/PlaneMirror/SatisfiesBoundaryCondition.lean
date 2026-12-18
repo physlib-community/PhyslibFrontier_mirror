@@ -86,8 +86,7 @@ variable {d : ℕ} (M : PlaneMirror d)
 /-- The boundary condition at a perfectly conducting mirror: at all times, the electric field on
 the mirror has no component along the mirror. -/
 def SatisfiesBoundaryCondition (E : Time → Space d → EuclideanSpace ℝ (Fin d)) : Prop :=
-  ∀ t x, ⟪x, M.normal.unit⟫_ℝ = 0 → ∀ v : Space d, ⟪v, M.normal.unit⟫_ℝ = 0 →
-    ⟪E t x, basis.repr v⟫_ℝ = 0
+  ∀ t, ∀ x ∈ M.plane, ∀ v ∈ M.plane, ⟪E t x, basis.repr v⟫_ℝ = 0
 
 /-- An incident plane wave together with its reflected wave meets the boundary condition. -/
 lemma satisfiesBoundaryCondition_planeWave_add_reflectedPlaneWave
@@ -102,15 +101,13 @@ zero. So at a point of the mirror its rate of change along any direction `v` of 
 zero too. -/
 lemma SatisfiesBoundaryCondition.inner_fderiv_eq_zero
     {E : Time → Space d → EuclideanSpace ℝ (Fin d)} (h : M.SatisfiesBoundaryCondition E)
-    (t : Time) (hE : Differentiable ℝ (E t)) {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0)
-    {v w : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) :
+    (t : Time) (hE : Differentiable ℝ (E t)) {x : Space d} (hx : x ∈ M.plane) {v w : Space d}
+    (hv : v ∈ M.plane) (hw : w ∈ M.plane) :
     ⟪fderiv ℝ (E t) x v, basis.repr w⟫_ℝ = 0 := by
   have hz := (((hE x).hasFDerivAt.hasLineDerivAt v).inner ℝ
     (hasDerivAt_const (0 : ℝ) (basis.repr w))).deriv
-  have h0 : (fun τ : ℝ => ⟪E t (x + τ • v), basis.repr w⟫_ℝ) = fun _ => 0 := by
-    funext τ
-    refine h t _ ?_ w hw
-    rw [inner_add_left, real_inner_smul_left, hx, hv, mul_zero, add_zero]
+  have h0 : (fun τ : ℝ => ⟪E t (x + τ • v), basis.repr w⟫_ℝ) = fun _ => 0 :=
+    funext fun τ => h t _ (M.plane.add_mem hx (M.plane.smul_mem τ hv)) w hw
   rw [h0, _root_.deriv_const, inner_zero_right, zero_add] at hz
   exact hz.symm
 
@@ -132,7 +129,7 @@ component of `x` along the outgoing direction minus its component along the inci
 direction. -/
 lemma SatisfiesBoundaryCondition.inner_add_inner_eq_zero
     (h : M.SatisfiesBoundaryCondition (planeWave E₀ c s + planeWave E₁ c s')) (hc : c ≠ 0)
-    {x v : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (u : ℝ) :
+    {x v : Space d} (hx : x ∈ M.plane) (hv : v ∈ M.plane) (u : ℝ) :
     ⟪E₀ u, basis.repr v⟫_ℝ +
       ⟪E₁ (u + (⟪x, s'.unit⟫_ℝ - ⟪x, s.unit⟫_ℝ)), basis.repr v⟫_ℝ = 0 := by
   have h' := h ⟨(⟪x, s.unit⟫_ℝ - u) / c⟩ x hx v hv
@@ -145,9 +142,9 @@ lemma SatisfiesBoundaryCondition.inner_add_inner_eq_zero
 /-- The profile of the outgoing wave along the mirror is minus that of the incident wave. -/
 lemma SatisfiesBoundaryCondition.inner_eq_neg_inner
     (h : M.SatisfiesBoundaryCondition (planeWave E₀ c s + planeWave E₁ c s')) (hc : c ≠ 0)
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (u : ℝ) :
+    {v : Space d} (hv : v ∈ M.plane) (u : ℝ) :
     ⟪E₁ u, basis.repr v⟫_ℝ = -⟪E₀ u, basis.repr v⟫_ℝ := by
-  have h0 := h.inner_add_inner_eq_zero hc (inner_zero_left _) hv u
+  have h0 := h.inner_add_inner_eq_zero hc M.plane.zero_mem hv u
   rw [inner_zero_left, inner_zero_left, sub_zero, add_zero] at h0
   linarith
 
@@ -155,14 +152,12 @@ lemma SatisfiesBoundaryCondition.inner_eq_neg_inner
 constant, the two waves have the same phase at every point of the mirror. -/
 lemma SatisfiesBoundaryCondition.inner_direction_eq
     (h : M.SatisfiesBoundaryCondition (planeWave E₀ c s + planeWave E₁ c s')) (hc : c ≠ 0)
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) {u₁ u₂ : ℝ}
-    (hE : ⟪E₀ u₁, basis.repr v⟫_ℝ ≠ ⟪E₀ u₂, basis.repr v⟫_ℝ)
-    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) :
+    {v : Space d} (hv : v ∈ M.plane) {u₁ u₂ : ℝ}
+    (hE : ⟪E₀ u₁, basis.repr v⟫_ℝ ≠ ⟪E₀ u₂, basis.repr v⟫_ℝ) {x : Space d} (hx : x ∈ M.plane) :
     ⟪x, s'.unit⟫_ℝ = ⟪x, s.unit⟫_ℝ := by
   by_contra hne
-  have hy : ⟪((u₂ - u₁) / (⟪x, s'.unit⟫_ℝ - ⟪x, s.unit⟫_ℝ)) • x, M.normal.unit⟫_ℝ = 0 := by
-    rw [real_inner_smul_left, hx, mul_zero]
-  have h1 := h.inner_add_inner_eq_zero hc hy hv u₁
+  have h1 := h.inner_add_inner_eq_zero hc
+    (M.plane.smul_mem ((u₂ - u₁) / (⟪x, s'.unit⟫_ℝ - ⟪x, s.unit⟫_ℝ)) hx) hv u₁
   rw [real_inner_smul_left, real_inner_smul_left, ← mul_sub,
     div_mul_cancel₀ _ (sub_ne_zero.mpr hne), add_sub_cancel, h.inner_eq_neg_inner hc hv] at h1
   exact hE (by linarith)
@@ -179,7 +174,7 @@ differ from the incident direction, since a wave travelling with the incident wa
 cancelling it also meets the boundary condition. -/
 lemma SatisfiesBoundaryCondition.eq_reflectDirection
     (h : M.SatisfiesBoundaryCondition (planeWave E₀ c s + planeWave E₁ c s')) (hc : c ≠ 0)
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) {u₁ u₂ : ℝ}
+    {v : Space d} (hv : v ∈ M.plane) {u₁ u₂ : ℝ}
     (hE : ⟪E₀ u₁, basis.repr v⟫_ℝ ≠ ⟪E₀ u₂, basis.repr v⟫_ℝ) (hs : s' ≠ s) :
     s' = M.reflectDirection s :=
   (M.eq_or_eq_reflectDirection fun _ hx => h.inner_direction_eq hc hv hE hx).resolve_left hs
@@ -191,7 +186,7 @@ constant and the outgoing wave does not travel in the incident direction. -/
 lemma SatisfiesBoundaryCondition.eq_reflectDirection_of_isPlaneWave {𝓕 : FreeSpace}
     {A A' : ElectromagneticPotential d} (P : A.IsPlaneWave 𝓕 s) (P' : A'.IsPlaneWave 𝓕 s')
     (h : M.SatisfiesBoundaryCondition (A.electricField 𝓕.c + A'.electricField 𝓕.c))
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) {u₁ u₂ : ℝ}
+    {v : Space d} (hv : v ∈ M.plane) {u₁ u₂ : ℝ}
     (hE : ⟪P.electricFunction u₁, basis.repr v⟫_ℝ ≠ ⟪P.electricFunction u₂, basis.repr v⟫_ℝ)
     (hs : s' ≠ s) : s' = M.reflectDirection s := by
   rw [funext₂ P.electricField_eq_electricFunction,
@@ -220,8 +215,7 @@ lemma SatisfiesBoundaryCondition.eq_reflectedElectricFunction
   rw [reflectedPlaneWave_eq] at hR
   have hrepr (v : Space d) (E : EuclideanSpace ℝ (Fin d)) :
       ⟪v, basis.repr.symm E⟫_ℝ = ⟪E, basis.repr v⟫_ℝ := by
-    rw [← LinearIsometryEquiv.inner_map_map basis.repr, LinearIsometryEquiv.apply_symm_apply,
-      real_inner_comm]
+    rw [← basis_repr_inner_eq, real_inner_comm]
   have hd := M.sub_eq_inner_smul_normal (x := basis.repr.symm (E₁ u))
     (y := basis.repr.symm (M.reflectedElectricFunction E₀ u)) fun v hv => by
       rw [hrepr, hrepr, h.inner_eq_neg_inner hc hv, hR.inner_eq_neg_inner hc hv]
@@ -250,9 +244,8 @@ the mirror, the magnetic flux through the parallelogram with edges `v` and `w` d
 time. -/
 lemma SatisfiesBoundaryCondition.time_deriv_magneticFluxThrough_eq_zero
     {c : SpeedOfLight} {A : ElectromagneticPotential d} (hA : ContDiff ℝ 2 A)
-    (h : M.SatisfiesBoundaryCondition (A.electricField c)) (t : Time)
-    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) {v w : Space d}
-    (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) :
+    (h : M.SatisfiesBoundaryCondition (A.electricField c)) (t : Time) {x : Space d}
+    (hx : x ∈ M.plane) {v w : Space d} (hv : v ∈ M.plane) (hw : w ∈ M.plane) :
     ∂ₜ (A.magneticFluxThrough c v w · x) t = 0 := by
   have hE : Differentiable ℝ (A.electricField c t) := by fun_prop
   rw [ElectromagneticPotential.time_deriv_magneticFluxThrough hA,
@@ -266,9 +259,8 @@ gives the boundary condition that the normal component of the magnetic field van
 perfect conductor (Jackson, section 8.1). -/
 lemma SatisfiesBoundaryCondition.magneticFluxThrough_eq_zero_of_eq_zero
     {c : SpeedOfLight} {A : ElectromagneticPotential d} (hA : ContDiff ℝ 2 A)
-    (h : M.SatisfiesBoundaryCondition (A.electricField c))
-    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0) {v w : Space d}
-    (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (hw : ⟪w, M.normal.unit⟫_ℝ = 0) {t₀ : Time}
+    (h : M.SatisfiesBoundaryCondition (A.electricField c)) {x : Space d} (hx : x ∈ M.plane)
+    {v w : Space d} (hv : v ∈ M.plane) (hw : w ∈ M.plane) {t₀ : Time}
     (h₀ : A.magneticFluxThrough c v w t₀ x = 0) (t : Time) :
     A.magneticFluxThrough c v w t x = 0 := by
   rw [← h₀]

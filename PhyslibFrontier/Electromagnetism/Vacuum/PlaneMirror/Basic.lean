@@ -36,6 +36,7 @@ The converse, that the boundary condition determines the reflected wave, is show
 ## ii. Key results
 
 - `PlaneMirror` : a flat mirror, given by its unit normal.
+- `PlaneMirror.plane` : the plane of the mirror.
 - `PlaneMirror.reflect` : the mirror image of a point of space.
 - `PlaneMirror.reflectDirection` : the direction of the reflected wave.
 - `PlaneMirror.law_of_reflection` : the law of reflection.
@@ -86,6 +87,17 @@ namespace PlaneMirror
 
 variable {d : ℕ} (M : PlaneMirror d)
 
+/-- The plane of the mirror: the points of space with no component along its normal. The mirror
+passes through the origin, so these are also the directions lying in the mirror. -/
+noncomputable def plane : Submodule ℝ (Space d) := (ℝ ∙ M.normal.unit)ᗮ
+
+lemma mem_plane_iff {x : Space d} : x ∈ M.plane ↔ ⟪x, M.normal.unit⟫_ℝ = 0 :=
+  Submodule.mem_orthogonal_singleton_iff_inner_left
+
+/-- The directions perpendicular to the plane of the mirror are the multiples of its normal. -/
+lemma orthogonal_plane : M.planeᗮ = ℝ ∙ M.normal.unit :=
+  Submodule.orthogonal_orthogonal _
+
 /-!
 
 ## B. Mirror images of points
@@ -96,11 +108,12 @@ variable {d : ℕ} (M : PlaneMirror d)
 component along the normal of the mirror is reversed, and its components along the mirror are
 kept. -/
 noncomputable def reflect : Space d ≃ₗᵢ[ℝ] Space d :=
-  (ℝ ∙ M.normal.unit)ᗮ.reflection
+  M.plane.reflection
 
 lemma reflect_apply (x : Space d) :
     M.reflect x = x - (2 * ⟪x, M.normal.unit⟫_ℝ) • M.normal.unit := by
-  rw [reflect, Submodule.reflection_orthogonal_apply, Submodule.reflection_apply,
+  simp only [reflect, plane]
+  rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_apply,
     Submodule.starProjection_unit_singleton ℝ M.normal.norm, real_inner_comm]
   module
 
@@ -112,10 +125,9 @@ lemma inner_reflect_normal (x : Space d) :
   ring
 
 /-- Reflection keeps the component along any direction lying in the mirror. -/
-lemma inner_reflect_of_inner_normal_eq_zero {v : Space d}
-    (hv : ⟪v, M.normal.unit⟫_ℝ = 0) (x : Space d) :
+lemma inner_reflect_of_mem_plane {v : Space d} (hv : v ∈ M.plane) (x : Space d) :
     ⟪v, M.reflect x⟫_ℝ = ⟪v, x⟫_ℝ := by
-  rw [reflect_apply, inner_sub_right, real_inner_smul_right, hv]
+  rw [reflect_apply, inner_sub_right, real_inner_smul_right, M.mem_plane_iff.mp hv]
   ring
 
 /-- Reflecting twice in the same mirror gives back the original point. -/
@@ -123,12 +135,10 @@ lemma reflect_reflect (x : Space d) : M.reflect (M.reflect x) = x :=
   Submodule.reflection_reflection _ x
 
 /-- Two points whose components along the mirror agree differ only along its normal. -/
-lemma sub_eq_inner_smul_normal {x y : Space d}
-    (h : ∀ v : Space d, ⟪v, M.normal.unit⟫_ℝ = 0 → ⟪v, x⟫_ℝ = ⟪v, y⟫_ℝ) :
+lemma sub_eq_inner_smul_normal {x y : Space d} (h : ∀ v ∈ M.plane, ⟪v, x⟫_ℝ = ⟪v, y⟫_ℝ) :
     x - y = ⟪x - y, M.normal.unit⟫_ℝ • M.normal.unit := by
-  have hxy : x - y ∈ (ℝ ∙ M.normal.unit)ᗮᗮ := fun v hv => by
-    rw [inner_sub_right, h v (Submodule.mem_orthogonal_singleton_iff_inner_left.mp hv), sub_self]
-  rw [Submodule.orthogonal_orthogonal] at hxy
+  have hxy : x - y ∈ M.planeᗮ := fun v hv => by rw [inner_sub_right, h v hv, sub_self]
+  rw [orthogonal_plane] at hxy
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hxy
   rw [← ha, real_inner_smul_left, real_inner_self_eq_norm_sq, M.normal.norm, one_pow, mul_one]
 
@@ -175,7 +185,7 @@ lemma law_of_reflection (s : Direction d) :
 /-- Two directions whose components along the mirror agree are either equal or mirror images of
 each other. -/
 lemma eq_or_eq_reflectDirection {s s' : Direction d}
-    (h : ∀ x : Space d, ⟪x, M.normal.unit⟫_ℝ = 0 → ⟪x, s'.unit⟫_ℝ = ⟪x, s.unit⟫_ℝ) :
+    (h : ∀ x ∈ M.plane, ⟪x, s'.unit⟫_ℝ = ⟪x, s.unit⟫_ℝ) :
     s' = s ∨ s' = M.reflectDirection s := by
   have hd := M.sub_eq_inner_smul_normal h
   set a := ⟪s'.unit - s.unit, M.normal.unit⟫_ℝ
@@ -191,12 +201,10 @@ lemma eq_or_eq_reflectDirection {s s' : Direction d}
 
 /-- On the mirror, a plane wave travelling in the reflected direction has the same phase as
 one travelling in the incident direction. -/
-lemma planeWave_reflectDirection_of_inner_normal_eq_zero
-    (f₀ : ℝ → EuclideanSpace ℝ (Fin d)) (c : ℝ) (s : Direction d) (t : Time) {x : Space d}
-    (hx : ⟪x, M.normal.unit⟫_ℝ = 0) :
+lemma planeWave_reflectDirection_of_mem_plane (f₀ : ℝ → EuclideanSpace ℝ (Fin d)) (c : ℝ)
+    (s : Direction d) (t : Time) {x : Space d} (hx : x ∈ M.plane) :
     planeWave f₀ c (M.reflectDirection s) t x = planeWave f₀ c s t x := by
-  rw [planeWave_eq, planeWave_eq, reflectDirection_unit,
-    M.inner_reflect_of_inner_normal_eq_zero hx]
+  rw [planeWave_eq, planeWave_eq, reflectDirection_unit, M.inner_reflect_of_mem_plane hx]
 
 /-!
 
@@ -253,14 +261,14 @@ lemma inner_reflectedElectricFunction_reflectDirection (E₀ : ℝ → Euclidean
 has no component along the mirror. This is the boundary condition at the surface of a perfect
 conductor, Jackson, section 8.1. -/
 lemma inner_planeWave_add_reflectedPlaneWave_eq_zero (E₀ : ℝ → EuclideanSpace ℝ (Fin d))
-    (c : ℝ) (s : Direction d) (t : Time) {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0)
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) :
+    (c : ℝ) (s : Direction d) (t : Time) {x : Space d} (hx : x ∈ M.plane) {v : Space d}
+    (hv : v ∈ M.plane) :
     ⟪planeWave E₀ c s t x + M.reflectedPlaneWave E₀ c s t x, basis.repr v⟫_ℝ = 0 := by
-  rw [reflectedPlaneWave_eq, M.planeWave_reflectDirection_of_inner_normal_eq_zero _ _ _ _ hx,
+  rw [reflectedPlaneWave_eq, M.planeWave_reflectDirection_of_mem_plane _ _ _ _ hx,
     planeWave_eq, planeWave_eq, reflectedElectricFunction_apply, reflectField_apply,
     ← sub_eq_add_neg, ← LinearIsometryEquiv.apply_symm_apply basis.repr (E₀ _),
     LinearIsometryEquiv.symm_apply_apply, ← map_sub, LinearIsometryEquiv.inner_map_map,
-    real_inner_comm, inner_sub_right, M.inner_reflect_of_inner_normal_eq_zero hv, sub_self]
+    real_inner_comm, inner_sub_right, M.inner_reflect_of_mem_plane hv, sub_self]
 
 /-!
 
@@ -272,8 +280,7 @@ lemma inner_planeWave_add_reflectedPlaneWave_eq_zero (E₀ : ℝ → EuclideanSp
 wave and its reflection from the mirror has no component along the mirror, on the mirror. -/
 lemma inner_electricField_add_reflectedPlaneWave_eq_zero {𝓕 : FreeSpace}
     {A : ElectromagneticPotential d} {s : Direction d} (P : A.IsPlaneWave 𝓕 s) (t : Time)
-    {x : Space d} (hx : ⟪x, M.normal.unit⟫_ℝ = 0)
-    {v : Space d} (hv : ⟪v, M.normal.unit⟫_ℝ = 0) :
+    {x : Space d} (hx : x ∈ M.plane) {v : Space d} (hv : v ∈ M.plane) :
     ⟪A.electricField 𝓕.c t x + M.reflectedPlaneWave P.electricFunction 𝓕.c s t x,
       basis.repr v⟫_ℝ = 0 := by
   rw [P.electricField_eq_electricFunction]
