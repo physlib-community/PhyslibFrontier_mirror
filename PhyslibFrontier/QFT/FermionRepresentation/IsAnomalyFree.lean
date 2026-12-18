@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 public import PhyslibFrontier.QFT.FermionRepresentation.Defining
 public import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 /-!
@@ -27,13 +28,21 @@ Any subalgebra of an anomaly-free gauge algebra is again anomaly free. For a sem
 algebra the converse holds for its simple ideals: it is anomaly free exactly when each simple
 ideal is, since the mixed anomalies between different simple ideals vanish.
 
+The Lie algebra `su(2)` is anomaly free however it acts on the fermions. So, in a semisimple
+gauge algebra, the simple ideals that are copies of `su(2)` never spoil anomaly cancellation. This
+is a fact Allanach, Gripaios and Tooby-Smith use in their catalogue.
+
 ## ii. Key results
 
 - `FermionRepresentation.IsAnomalyFree` : the cubic anomaly vanishes for all gauge bosons.
+- `FermionRepresentation.isAnomalyFree_of_span_eq_top` : it is enough to check this on a set of
+  generators spanning the gauge algebra.
 - `FermionRepresentation.not_isAnomalyFree_defining` : gauging all of `su(n)`, for `n ≥ 3`, is
   not anomaly free.
 - `FermionRepresentation.isAnomalyFree_iff_forall_isSimple` : a semisimple gauge algebra is
   anomaly free exactly when its restriction to each simple ideal is.
+- `FermionRepresentation.isAnomalyFree_su_two` : every action of `su(2)` on the fermions is
+  anomaly free.
 
 ## iii. Table of contents
 
@@ -41,6 +50,7 @@ ideal is, since the mixed anomalies between different simple ideals vanish.
 - B. Gauging all of `su(n)` is anomalous
 - C. Restricting an anomaly-free gauge algebra
 - D. Semisimple gauge algebras
+- E. `su(2)` has no anomalies
 
 ## iv. References
 
@@ -53,6 +63,10 @@ ideal is, since the mixed anomalies between different simple ideals vanish.
   Section III step (ii), where a representation of a semisimple algebra is noted to be anomaly
   free exactly when its restriction to each simple ideal is,
   https://arxiv.org/pdf/2104.14555v3#page=3 [ref: allanach_2021_semisimple]
+* B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
+  extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 2, where
+  `su(2)` is noted to have no anomalous representations,
+  https://arxiv.org/pdf/2104.14555v3#page=2 [ref: allanach_2021_semisimple]
 
 -/
 
@@ -80,6 +94,20 @@ lemma not_isAnomalyFree_of_trace_pow_three_ne_zero (R : FermionRepresentation L 
   have h2 := hR a a a
   rw [cubicAnomaly_self] at h2
   exact h ((mul_eq_zero.mp h2).resolve_left two_ne_zero)
+
+/-- A gauge algebra acting on Weyl fermions is anomaly free if its cubic anomaly vanishes on all
+  triples of generators from a set `s` that spans the gauge algebra, such as a basis. -/
+lemma isAnomalyFree_of_span_eq_top (R : FermionRepresentation L n) {s : Set L}
+    (hs : Submodule.span ℝ s = ⊤)
+    (h : ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, R.cubicAnomaly a b c = 0) : R.IsAnomalyFree := by
+  have hspan (x : L) : x ∈ Submodule.span ℝ s := hs ▸ Submodule.mem_top
+  intro a b c
+  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan a) fun x hx => ?_
+  rw [cubicAnomaly_swap]
+  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan b) fun y hy => ?_
+  rw [cubicAnomaly_comm, cubicAnomaly_swap]
+  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan c) fun z hz => ?_
+  exact h z hz y hy x hx
 
 /-!
 
@@ -198,5 +226,68 @@ lemma isAnomalyFree_iff_forall_isSimple (R : FermionRepresentation L n) :
     h I (LieAlgebra.IsSemisimple.isSimple_of_isAtom I hI)⟩
 
 end Semisimple
+
+/-!
+
+## E. `su(2)` has no anomalies
+
+Write `d(x, y, z)` for the cubic anomaly `R.cubicAnomaly x y z` of three gauge bosons. Write
+`b 0, b 1, b 2` for the generators `SULieAlgebra.pauliBasis` of `su(2)`, whose matrices are the
+Pauli matrices `σ1, σ2, σ3`. In the hermitian presentation their brackets are
+`⁅b 0, b 1⁆ = -2 • b 2` and its cyclic permutations.
+
+The cubic anomaly is fixed by its values on these generators. Gauge invariance of the cubic
+anomaly, `cubicAnomaly_gauge_invariant`, then forces all of these values to vanish:
+
+- `d(b 2, b 1, b 1) = 0`. Here `b 2` is a non-zero multiple of the commutator `⁅b 0, b 1⁆`,
+  so `cubicAnomaly_eq_zero_of_lie_eq_smul` applies. The same holds for each pair of distinct
+  generators.
+- `d(b 2, b 2, b 2) = 0`. Here `⁅b 0, b 1⁆` is a non-zero multiple of `b 2`, and `⁅b 0, b 2⁆`
+  is a multiple of `b 1`. So `cubicAnomaly_self_eq_zero_of_lie_eq_smul` applies, using gauge
+  invariance under `b 0`. The same holds for `b 0` and `b 1`.
+- `d(b 0, b 1, b 2) = 0`. This follows from gauge invariance under `b 0`, applied to the gauge
+  bosons `b 0`, `b 1` and `b 1`.
+
+In group-theory language, `su(2)` has no non-zero totally symmetric invariant tensor `d_abc` with
+three indices.
+
+-/
+
+open SULieAlgebra in
+/-- Every action of `su(2)` on Weyl fermions is anomaly free: the cubic anomaly vanishes for any
+  three gauge bosons, whatever the representation. -/
+lemma isAnomalyFree_su_two (R : FermionRepresentation (SULieAlgebra 2 ℂ) n) :
+    R.IsAnomalyFree := by
+  set b := pauliBasis
+  have hskew {x y z : SULieAlgebra 2 ℂ} (h : ⁅x, y⁆ = (-2 : ℝ) • z) : ⁅y, x⁆ = (2 : ℝ) • z := by
+    rw [← lie_skew, h]; module
+  have h01 := lie_pauliBasis_zero_one
+  have h12 := lie_pauliBasis_one_two
+  have h20 := lie_pauliBasis_two_zero
+  have h211 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) h01
+  have h200 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) (hskew h01)
+  have h022 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) h12
+  have h011 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) (hskew h12)
+  have h100 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) h20
+  have h122 := R.cubicAnomaly_eq_zero_of_lie_eq_smul (by norm_num) (hskew h20)
+  have h222 := R.cubicAnomaly_self_eq_zero_of_lie_eq_smul (by norm_num) h01 (hskew h20)
+  have h000 := R.cubicAnomaly_self_eq_zero_of_lie_eq_smul (by norm_num) h12 (hskew h01)
+  have h111 := R.cubicAnomaly_self_eq_zero_of_lie_eq_smul (by norm_num) h20 (hskew h12)
+  have h012 : R.cubicAnomaly (b 0) (b 1) (b 2) = 0 := by
+    have hinv := R.cubicAnomaly_gauge_invariant (b 0) (b 0) (b 1) (b 1)
+    rw [lie_self, h01, cubicAnomaly_zero_left, cubicAnomaly_smul_middle, cubicAnomaly_smul_right,
+      R.cubicAnomaly_comm (b 0) (b 2), zero_add, ← add_smul, smul_eq_zero] at hinv
+    exact hinv.resolve_left (by norm_num)
+  refine R.isAnomalyFree_of_span_eq_top b.span_eq ?_
+  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ _ ⟨k, rfl⟩
+  fin_cases i <;> fin_cases j <;> fin_cases k <;>
+    dsimp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  all_goals first
+    | with_reducible assumption
+    | (rw [cubicAnomaly_swap]; with_reducible assumption)
+    | (rw [cubicAnomaly_comm]; with_reducible assumption)
+    | (rw [cubicAnomaly_swap, cubicAnomaly_comm]; with_reducible assumption)
+    | (rw [cubicAnomaly_comm, cubicAnomaly_swap]; with_reducible assumption)
+    | (rw [cubicAnomaly_swap, cubicAnomaly_comm, cubicAnomaly_swap]; with_reducible assumption)
 
 end FermionRepresentation
