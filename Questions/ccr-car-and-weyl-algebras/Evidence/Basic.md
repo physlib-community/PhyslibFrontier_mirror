@@ -522,7 +522,7 @@ uses no axioms beyond Lean's three standard ones.
 
 ## References
 
-The first four are the goal's own references [1]–[4] in `Goal.md`, cited by section.
+The first four are the question's own references [1]–[4] in `Question.md`, cited by section.
 
 - [1] C. Bär, N. Ginoux, F. Pfäffle, *Wave Equations on Lorentzian Manifolds and Quantization*, EMS
   (2007), Section 4.2, https://arxiv.org/pdf/0806.1036#page=122. It covers Weyl systems (Definition 4.2.1), CCR

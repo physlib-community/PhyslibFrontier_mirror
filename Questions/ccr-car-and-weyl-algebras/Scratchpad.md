@@ -14,7 +14,7 @@ All seven parts are proved, and `Evidence/Solution.lean` proves `challenge`.
 | 6 `StoneTheorem` | `WeylSystem.isSelfAdjoint_generator` |
 | 7 `StoneVonNeumann` | `WeylSystem.stone_von_neumann` |
 
-`Solution.lean` repeats the definitions of `Challenge.lean` word for word, because CI compiles each file in `Goals/` on
+`Solution.lean` repeats the definitions of `Challenge.lean` word for word, because CI compiles each file in `Questions/` on
 its own, so one cannot import the other. If `Challenge.lean` changes, copy the change.
 
 ## Notes on the parts

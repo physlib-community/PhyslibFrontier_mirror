@@ -9,7 +9,7 @@ import PhyslibFrontier
 # Solution: CCR, CAR and Weyl algebras
 
 This file proves the goal as it is stated in `Challenge.lean`, in the lemma
-`QuantumMechanics.solution`. Files in `Goals/` are compiled separately and cannot import each other.
+`QuantumMechanics.solution`. Files in `Questions/` are compiled separately and cannot import each other.
 So the definitions up to and including `challenge` are repeated here, word for word, from
 `Challenge.lean`, where the statements are explained.
 
