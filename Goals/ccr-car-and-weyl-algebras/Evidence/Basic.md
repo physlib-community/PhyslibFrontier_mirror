@@ -2,8 +2,7 @@
 
 `Challenge.lean` states the goal in Lean, as a conjunction of seven parts. `Solution.lean` proves it: the lemma
 `QuantumMechanics.solution` has type `challenge` and puts together lemmas of the library. "What is proved" below goes
-through the seven parts. Files in `Goals/` are compiled separately and cannot import each other, so `Solution.lean`
-repeats the definitions of `Challenge.lean` word for word before the proof.
+through the seven parts.
 
 Both W(t x) = e^{itΦ(x)} in part 6 and W_S(t x) = e^{itA̅_S(x)} in part 5 are stated and proved in the form "the
 generator of t ↦ W(t x) is Φ(x)", respectively A̅_S(x). The operator exponential itself is not defined in Lean.
@@ -50,7 +49,7 @@ algebras and Hilbert spaces quantified over are in `Type`.
    - ⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩ for u, v ∈ 𝓢(ℝⁿ), i.e. `(schrodingerRepresentationFieldOperator x).IsSymmetric`;
    - [A_S(x), A_S(y)] = iΠ(x, y)·1 on 𝓢(ℝⁿ).
 
-   The domain 𝓢(ℝⁿ) is dense in L²(ℝⁿ) (`schrodingerRepresentationFieldOperator_hasDenseDomain`, proved). It is mapped into itself
+   The domain 𝓢(ℝⁿ) is dense in L²(ℝⁿ) (`schrodingerRepresentationFieldOperator_hasDenseDomain`). It is mapped into itself
    because `schrodingerRepresentationFieldCLM x` is by construction a map 𝓢 → 𝓢. So this is exactly the goal's Hilbert space
    representation of the CCR on 𝒟 = 𝓢(ℝⁿ).
 5. **`SchrodingerWeyl`**. Let `weylOperator x` be (W_S(q, p) ψ)(r) = e^{iq·(r + p/2)} ψ(r + p) on L²(ℝⁿ)
@@ -61,7 +60,7 @@ algebras and Hilbert spaces quantified over are in `Type`.
    - its generator along each x is the closure of A_S(x), i.e. W_S(t x) = e^{itA̅_S(x)} (see below).
 
    Unitarity of each W_S(x), as in "W_S : V → 𝒰(ℋ)", follows from the Weyl relations
-   (`WeylSystem.mem_unitary`, proved).
+   (`WeylSystem.mem_unitary`).
 6. **`StoneTheorem`**. Let V be a real vector space with an antisymmetric form ω, ℋ a complex Hilbert space
    and W a regular Weyl system on ℋ. Then for every x ∈ V the generator Φ(x) of t ↦ W(t x) is self-adjoint.
 7. **`StoneVonNeumann`**. Let (V, ω) be a finite-dimensional symplectic space and W a regular irreducible
@@ -142,7 +141,7 @@ the goal.
 - **The exponential e^{itΦ}.** Physlib has no functional calculus for unbounded self-adjoint operators,
   so e^{itΦ} cannot be written directly. Instead we use the generator of the one-parameter group
   U(t) = W(t x), Φψ = lim (U(t)ψ − ψ)/(it). The group property W(sx)W(tx) = W((s+t)x) holds because ω is
-  antisymmetric (`WeylSystem.apply_smul_mul_apply_smul`, proved). By Stone's theorem a strongly continuous
+  antisymmetric (`WeylSystem.apply_smul_mul_apply_smul`). By Stone's theorem a strongly continuous
   unitary group is e^{itA} for exactly one self-adjoint A, and that A is its generator. So:
   - "W(t x) = e^{itΦ(x)} for a unique self-adjoint Φ(x)" is the statement that the generator is
     self-adjoint (part 6);
@@ -174,15 +173,11 @@ bilinear form Π on V (antisymmetric or not; the challenge assumes antisymmetry,
   `PolynomialCCRAlgebra.lift`; uniqueness is `PolynomialCCRAlgebra.hom_ext`, since the A(x) and the
   constants generate 𝒫.
 
-The term `fun _ _ _ ω _ => ⟨PolynomialCCRAlgebra ω, inferInstance, inferInstance, inferInstance,
-inferInstance, PolynomialCCRAlgebra.ccrSystem ω, fun _ _ _ _ _ A' =>
-PolynomialCCRAlgebra.existsUnique_lift A'⟩` was checked to have type `PolynomialCCRAlgebraExists`. There
-are no extra assumptions. Physically: every realisation of the CCR in a unital *-algebra (a `CCRSystem`)
-is obtained from the polynomial CCR algebra by substituting the realised field operators for the A(x),
-and in only one way. This does not yet cover the goal's Hilbert space representations on a dense domain
-𝒟 directly: the linear maps 𝒟 → 𝒟 have no adjoint operation, so to apply the universal property one
-would first place the operators in a *-algebra (for example the operators on 𝒟 whose adjoints map 𝒟
-into itself). That step is not formalised.
+`solution` proves this part with these three declarations, with no extra assumptions. Physically: every
+realisation of the CCR in a unital *-algebra (a `CCRSystem`) is obtained from the polynomial CCR algebra by
+substituting the realised field operators for the A(x), and in only one way. This does not cover the goal's
+Hilbert space representations on a dense domain 𝒟 directly: the linear maps 𝒟 → 𝒟 have no adjoint operation
+in the Lean, so the universal property does not apply to them as stated.
 
 **Part 2, `CARAlgebraExists`: field norms.** For any CAR system B on a real inner product
 space (V, g) with values in a nonzero unital C*-algebra, `CARSystem.norm_apply` gives
@@ -272,12 +267,9 @@ An inner product space V need not be complete. `CARSystem.exists_fockSpaceMajora
 orthonormal basis of its completion, orders it, and restricts the fields to V. So every V has a CAR system in the bounded operators on
 a nonzero fermionic Fock space.
 
-**Part 2, `CARAlgebraExists`**, therefore holds. The term
-`fun V _ _ => ⟨⟨CARAlgebra V, inferInstance, CARAlgebra.carSystem V, fun _ _ B' =>
-CARAlgebra.existsUnique_lift B'⟩, let ⟨s, hs⟩ := CARSystem.exists_fockSpaceMajoranaRepresentation V;
-⟨FermionicFockSpace s, inferInstance, inferInstance, inferInstance, inferInstance, hs⟩⟩` was checked to have
-type `CARAlgebraExists`. Physically, the CAR are consistent for any number of modes, and every
-representation of them by bounded operators is a representation of this one algebra.
+**Part 2, `CARAlgebraExists`**, therefore holds: `solution` proves it with `CARAlgebra.existsUnique_lift` and
+`CARSystem.exists_fockSpaceMajoranaRepresentation`. Physically, the CAR are consistent for any number of modes, and
+every representation of them by bounded operators is a representation of this one algebra.
 
 **Part 3, `WeylAlgebraExistsUnique`: existence.** Let V be a real vector space of any dimension with an
 antisymmetric form ω. Let ℓ²(V) be the Hilbert space of amplitudes ψ(y), y ∈ V, with ∑_y |ψ(y)|² < ∞. The operators
@@ -324,10 +316,9 @@ Weyl system W. These lemmas are in `PhyslibFrontier/QuantumMechanics/WeylSystem/
 - `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv`: if W′ generates ℬ ≠ 0, there is a *-isomorphism Φ : 𝒜 → ℬ with
   Φ(W(x)) = W′(x) for all x.
 
-**Part 3, `WeylAlgebraExistsUnique`**, therefore holds. The term
-`fun _ _ _ _ hω hnd => ⟨⟨WeylAlgebra hω, inferInstance, inferInstance, WeylAlgebra.weylSystem hω,
-WeylAlgebra.isCCRAlgebra_weylSystem hω⟩, fun _ _ _ _ _ _ _ _ h₁ h₂ => h₁.exists_starAlgEquiv hω hnd h₂⟩` was
-checked to have type `WeylAlgebraExistsUnique`. There are no extra assumptions. This is the existence and
+**Part 3, `WeylAlgebraExistsUnique`**, therefore holds: `solution` proves it with
+`WeylAlgebra.isCCRAlgebra_weylSystem` and `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv`, with no extra
+assumptions. This is the existence and
 uniqueness theorem of [1], Section 4.2. Physically, inequivalent representations of the Weyl relations, as occur for
 quantum fields, are representations of one and the same algebra of observables.
 
@@ -348,8 +339,8 @@ clauses exactly. For all n, all x, y ∈ ℝ²ⁿ and all r, s ∈ ℝ:
   from Physlib's [x_j, p_k] = iℏδ_jk, [x_j, x_k] = 0 and [p_j, p_k] = 0, with P_j = p_j/ℏ.
 
 There are no extra assumptions. Physically this is the statement that A_S is a Hilbert space representation of
-the CCR on the domain 𝓢(ℝⁿ), as in the goal's §1 and §4. Together with the density of 𝓢(ℝⁿ) proved earlier,
-this gives everything §4 says about A_S except its relation to W_S, which is part 5.
+the CCR on the domain 𝓢(ℝⁿ), as in the goal's §1 and §4. Together with the density of 𝓢(ℝⁿ)
+(`schrodingerRepresentationFieldOperator_hasDenseDomain`), this gives everything §4 says about A_S except its relation to W_S, which is part 5.
 
 **Part 5, `SchrodingerWeyl`: the Weyl relations.** The Schrödinger Weyl operators
 (W_S(q, p)ψ)(r) = e^{iq·(r + p/2)} ψ(r + p) satisfy the Weyl relations of the goal's §§3–4. For all n and
@@ -431,17 +422,15 @@ Physically, for any two nonzero states φ and ψ there is a shift in position an
 ⟨φ, W_S(q, p)ψ⟩ ≠ 0, so L²(ℝⁿ) describes one spinless particle, without internal degrees of freedom such as
 spin.
 
-**Part 5, `SchrodingerWeyl`**, therefore holds. The term
-`fun n => ⟨WeylSystem.schrodingerRepresentation n, fun x => WeylSystem.schrodingerRepresentation_apply x,
-WeylSystem.schrodingerRepresentation_isRegular n, WeylSystem.schrodingerRepresentation_isIrreducible n,
-fun x => WeylSystem.generator_schrodingerRepresentation x⟩` was checked to have type `SchrodingerWeyl`.
+**Part 5, `SchrodingerWeyl`**, therefore holds: `solution` proves it with `WeylSystem.schrodingerRepresentation`,
+`schrodingerRepresentation_apply`, `schrodingerRepresentation_isRegular`, `schrodingerRepresentation_isIrreducible`
+and `generator_schrodingerRepresentation`.
 
 **Part 6, `StoneTheorem`**, holds. Its content is `WeylSystem.isSelfAdjoint_generator`, in
 `PhyslibFrontier/QuantumMechanics/WeylSystem/Generator.lean`: for every real vector space V with an
 antisymmetric form ω, every regular Weyl system W on a complex Hilbert space ℋ and every x ∈ V, the
-generator Φ(x) of t ↦ W(t x) is self-adjoint, Φ(x)† = Φ(x). The term
-`fun _ _ _ _ hω _ _ _ _ W hW x => W.isSelfAdjoint_generator x hω hW` was checked to have type
-`StoneTheorem`. There are no extra assumptions.
+generator Φ(x) of t ↦ W(t x) is self-adjoint, Φ(x)† = Φ(x). `solution` proves the part with this lemma, with no
+extra assumptions.
 
 The steps are lemmas of the same file, except two facts about regular Weyl systems that are in
 `PhyslibFrontier/QuantumMechanics/WeylSystem/IsRegular.lean`. The first two hold for any Weyl system on ℋ, regular or not and for

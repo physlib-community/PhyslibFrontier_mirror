@@ -17,9 +17,9 @@ All seven parts are proved, and `Evidence/Solution.lean` proves `challenge`.
 `Solution.lean` repeats the definitions of `Challenge.lean` word for word, because CI compiles each file in `Goals/` on
 its own, so one cannot import the other. If `Challenge.lean` changes, copy the change.
 
-## Latest change
+## Notes on the parts
 
-Part 7 and `Solution.lean`:
+Part 7:
 - `Mathematics/ForMathlib/SymplecticBasis.lean`: a symplectic basis of any finite-dimensional symplectic space. Mathlib
   has none. The induction step is two lemmas on the vectors orthogonal to a pair `e`, `f` with ω(e, f) = 1.
   `Space.exists_linearEquiv_symplecticForm_eq` turns the basis into canonical coordinates;
@@ -35,13 +35,20 @@ Part 7 and `Solution.lean`:
 - `WeylSystem/SchrodingerRepresentation.lean`: the theorem, `stone_von_neumann`. A separate file named after the theorem
   was sent back in review, because files are named after definitions.
 
-Parts 1 to 6 were done in earlier changes. Two things to know about them:
+Parts 1 to 6:
 - uniqueness in part 3 rests on ∑ |c_x|² ≤ ‖∑ c_x W(x)‖² (`NormLinearCombination.lean`), not on a maximal C*-norm or
   simplicity;
 - "regular" in `TwistedRegularRepresentation.lean` is that of group representations, not `WeylSystem.IsRegular`, which
   fails there.
 
 `CARAlgebra` (part 2) uses `Mathematics/ForMathlib/CStarAlgebra/Completion.lean`. Part 3 did not need it.
+
+## Latest change
+
+A `clean-up` of `Evidence/Basic.md`, which is now evidence only. It no longer quotes the proof term of each part
+(that is `Solution.lean`'s job; Basic.md names the declarations `solution` uses), no longer explains why `Solution.lean`
+repeats `Challenge.lean` (see above), and no longer marks lemmas as "proved" or "proved earlier". Its remark that the
+operators on 𝒟 would first have to be put in a *-algebra is Next step 3 below.
 
 ## Tried, and what was learned
 
