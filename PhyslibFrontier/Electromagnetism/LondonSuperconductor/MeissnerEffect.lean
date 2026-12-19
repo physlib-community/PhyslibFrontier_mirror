@@ -10,6 +10,7 @@ public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.PenetrationDepth
 public import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.SecondLondonEquation
+public import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
 public import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 /-!
 
@@ -32,7 +33,9 @@ field frozen in.
 We then treat a sample filling the half-space `x₀ ≥ 0`, with the flat surface `x₀ = 0`, so that
 `x₀` is the depth below the surface. Take a magnetic field `B(x) = b(x₀)` that depends only on
 the depth and stays bounded inside the sample. It decays as `e^{-x₀/λ} b(0)`, where `b(0)` is the
-field at the surface. So the field only reaches a distance of about `λ` into the sample.
+field at the surface. So the field only reaches a distance of about `λ` into the sample. Inside
+the sample the field is parallel to the surface. It is screened by a supercurrent that also flows
+parallel to the surface, at right angles to the field, and decays as `e^{-x₀/λ}`.
 
 We take the current density in Maxwell's equations to be the supercurrent alone. This is exact
 at zero temperature, where there are no normal electrons. It also holds when the supercurrent
@@ -55,6 +58,10 @@ vacuum is not covered: there the supercurrent jumps to zero at the surface, so i
 - `LondonSuperconductor.magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded` : below a
   flat surface, a bounded magnetic field `B(x) = b(x₀)` that depends only on the depth `x₀` is
   `e^{-x₀/λ} b(0)`.
+- `LondonSuperconductor.magneticField_component_zero_eq_zero` : below a flat surface, a field
+  `B(x) = b(x₀)` has no component normal to the surface inside the sample.
+- `LondonSuperconductor.currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded` : the
+  screening supercurrent below a flat surface, `J(x) = e^{-x₀/λ} / (μ₀ λ) (0, b₂(0), -b₁(0))`.
 
 ## iii. Table of contents
 
@@ -62,6 +69,7 @@ vacuum is not covered: there the supercurrent jumps to zero at the surface, so i
 - B. The screening equation
 - C. Uniform fields are expelled
 - D. Decay of the field below a flat surface
+- E. The screening supercurrent below a flat surface
 
 ## iv. References
 
@@ -204,12 +212,8 @@ lemma magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded (h : IsExtre
     (x : Space) (hx : 0 ≤ x 0) :
     V.magneticField 𝓕.c t x = Real.exp (-x 0 / S.penetrationDepth 𝓕) • b 0 := by
   have hpt : ∀ s : ℝ, (s • Space.basis 0 : Space) 0 = s := fun s => by simp
-  have hbC : ContDiff ℝ 2 b := by
-    have hbB : b = fun s => V.magneticField 𝓕.c t (s • Space.basis 0) :=
-      funext fun s => by rw [hb, hpt]
-    rw [hbB]
-    exact (V.magneticField_space_contDiff (n := 2) (hV.of_le (by simp)) t).comp
-      (contDiff_id.smul contDiff_const)
+  have hbC : ContDiff ℝ 2 b :=
+    V.contDiff_of_magneticField_eq_comp_eval (n := 2) (hV.of_le (by simp)) t hb
   obtain ⟨C, hC⟩ := hbdd
   rw [hb x]
   ext i
@@ -230,6 +234,93 @@ lemma magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded (h : IsExtre
   · calc |b s i| ≤ ‖b s‖ := PiLp.norm_apply_le (b s) i
       _ = ‖V.magneticField 𝓕.c t (s • Space.basis 0)‖ := by rw [hb, hpt]
       _ ≤ C := hC _ (by rw [hpt]; exact hs)
+
+/-!
+
+## E. The screening supercurrent below a flat surface
+
+We keep the setting of section D. For a field `B(x) = b(x₀)` that depends only on the depth, the
+curl is `∇ × B = (0, -b₂', b₁')`. Ampère's law `∇ × B = μ₀ J` then says that the supercurrent
+also depends only on the depth, so its curl has no component along the normal. The second London
+equation `Λ ∇ × J = - B` therefore forces the normal component `B₀` to vanish inside the sample.
+Ampère's law, with the decay of the field, then gives the supercurrent that screens the field. It
+flows parallel to the surface, at right angles to the field, and decays with depth over the
+penetration depth, as the field does.
+
+-/
+
+/-- Below a flat surface, a magnetic field that depends only on the depth, `B(x) = b(x₀)`, is
+parallel to the surface inside the sample. Its component `B₀` along the normal vanishes. The
+electric field is static, and the second London equation holds in the sample `x₀ ≥ 0`. -/
+lemma magneticField_component_zero_eq_zero (h : IsExtrema 𝓕 V J)
+    (hV : ContDiff ℝ ∞ V) (hJ : ContDiff ℝ ∞ J) (t : Time)
+    (hE : ∀ x, ∂ₜ (fun t => V.electricField 𝓕.c t x) t = 0)
+    (hL : ∀ x : Space, 0 ≤ x 0 →
+      S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x = - V.magneticField 𝓕.c t x)
+    {b : ℝ → EuclideanSpace ℝ (Fin 3)} (hb : ∀ x : Space, V.magneticField 𝓕.c t x = b (x 0))
+    (x : Space) (hx : 0 ≤ x 0) :
+    V.magneticField 𝓕.c t x 0 = 0 := by
+  have hbC : ContDiff ℝ 2 b :=
+    V.contDiff_of_magneticField_eq_comp_eval (n := 2) (hV.of_le (by simp)) t hb
+  have hbi : ∀ i, Differentiable ℝ (_root_.deriv fun s => b s i) := fun i =>
+    ((contDiff_succ_iff_deriv (n := 1).mp (contDiff_euclidean.mp hbC i)).2.2).differentiable
+      (by simp)
+  have hcurl : ∇ ⨯ V.magneticField 𝓕.c t = fun y => (fun s => WithLp.toLp 2
+      ![0, -_root_.deriv (fun s => b s 2) s, _root_.deriv (fun s => b s 1) s]) (y 0) := by
+    funext y
+    rw [show V.magneticField 𝓕.c t = fun y => b (y 0) from funext hb,
+      curl_comp_eval_zero y (hbC.differentiable (by simp) _)]
+  have hdiff : DifferentiableAt ℝ (fun s => WithLp.toLp 2
+      ![(0 : ℝ), -_root_.deriv (fun s => b s 2) s, _root_.deriv (fun s => b s 1) s]) (x 0) := by
+    refine differentiableAt_euclidean.mpr fun i => ?_
+    fin_cases i
+    · simp
+    · simpa using (hbi 2 _).neg
+    · simpa using hbi 1 _
+  have hcc := congrArg (· 0) (S.curl_curl_magneticField_apply_eq h hV hJ t hE x (hL x hx))
+  rw [hcurl, curl_comp_eval_zero x hdiff] at hcc
+  have hcoef : 𝓕.μ₀ / S.londonParameter ≠ 0 := div_ne_zero 𝓕.μ₀_ne_zero S.londonParameter_ne_zero
+  simpa [hcoef] using hcc.symm
+
+/-- The screening supercurrent below a flat surface. The sample fills the half-space `x₀ ≥ 0`,
+where the second London equation holds, and the electric field is static. The magnetic field
+depends only on the depth, `B(x) = b(x₀)`, and is bounded in the sample. Then the supercurrent
+inside the sample is `J(x) = e^{-x₀/λ} / (μ₀ λ) (0, b₂(0), -b₁(0))`. Here `b(0)` is the magnetic
+field at the surface, `λ` is the penetration depth and `μ₀` is the permeability of free space.
+The current flows parallel to the surface, at right angles to the field, and decays over the
+penetration depth. -/
+lemma currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded (h : IsExtrema 𝓕 V J)
+    (hV : ContDiff ℝ ∞ V) (hJ : ContDiff ℝ ∞ J) (t : Time)
+    (hE : ∀ x, ∂ₜ (fun t => V.electricField 𝓕.c t x) t = 0)
+    (hL : ∀ x : Space, 0 ≤ x 0 →
+      S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x = - V.magneticField 𝓕.c t x)
+    {b : ℝ → EuclideanSpace ℝ (Fin 3)} (hb : ∀ x : Space, V.magneticField 𝓕.c t x = b (x 0))
+    (hbdd : ∃ C, ∀ x : Space, 0 ≤ x 0 → ‖V.magneticField 𝓕.c t x‖ ≤ C)
+    (x : Space) (hx : 0 ≤ x 0) :
+    J.currentDensity 𝓕.c t x =
+      (Real.exp (-x 0 / S.penetrationDepth 𝓕) / (𝓕.μ₀ * S.penetrationDepth 𝓕)) •
+        WithLp.toLp 2 ![0, b 0 2, -b 0 1] := by
+  have hl := S.penetrationDepth_pos 𝓕
+  have hbC : ContDiff ℝ 1 b :=
+    V.contDiff_of_magneticField_eq_comp_eval (n := 1) (hV.of_le (by simp)) t hb
+  have hdec : ∀ s, 0 ≤ s → b s = Real.exp (-s / S.penetrationDepth 𝓕) • b 0 := fun s hs => by
+    simpa [hb] using S.magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded h hV hJ t
+      hE hL hb hbdd (s • Space.basis 0) (by simpa using hs)
+  have hderiv : ∀ i, _root_.deriv (fun s => b s i) (x 0) =
+      -(Real.exp (-x 0 / S.penetrationDepth 𝓕) / S.penetrationDepth 𝓕) * b 0 i := fun i => by
+    have hg : HasDerivAt (fun s => Real.exp (-s / S.penetrationDepth 𝓕) * b 0 i)
+        (-(Real.exp (-x 0 / S.penetrationDepth 𝓕) / S.penetrationDepth 𝓕) * b 0 i) (x 0) := by
+      exact (((hasDerivAt_neg (x 0)).div_const (S.penetrationDepth 𝓕)).exp.mul_const
+        (b 0 i)).congr_deriv (by ring)
+    exact (uniqueDiffOn_Ici 0 _ hx).eq_deriv _
+      ((contDiff_euclidean.mp hbC i).differentiable one_ne_zero _).hasDerivAt.hasDerivWithinAt
+      (hg.hasDerivWithinAt.congr_of_mem (fun s hs => by simp [hdec s hs]) hx)
+  have hamp := ampereLaw V J t x h hV hJ
+  rw [hE x, smul_zero, smul_zero, add_zero, show V.magneticField 𝓕.c t = fun y => b (y 0) from
+    funext hb, curl_comp_eval_zero x (hbC.differentiable one_ne_zero _), hderiv, hderiv] at hamp
+  rw [← inv_smul_smul₀ 𝓕.μ₀_ne_zero (J.currentDensity 𝓕.c t x), ← hamp]
+  ext i
+  fin_cases i <;> simp [div_eq_mul_inv] <;> ring
 
 end LondonSuperconductor
 

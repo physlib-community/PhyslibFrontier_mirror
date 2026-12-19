@@ -13,8 +13,8 @@ superconductors" that the goal says is needed.
 The declarations are in the folder `PhyslibFrontier/Electromagnetism/LondonSuperconductor/`. The
 superconductor and Λ are in `Basic.lean`, and λ_L is in `PenetrationDepth.lean`. The London
 equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`. Zero resistance is in
-`ZeroResistance.lean`, and the Meissner effect, including the decay below a flat surface, in
-`MeissnerEffect.lean`.
+`ZeroResistance.lean`, and the Meissner effect, including the decay of the field and the screening
+current below a flat surface, in `MeissnerEffect.lean`.
 
 The structure is `Electromagnetism.LondonSuperconductor`, and the other declarations are in the
 namespace of that name. Fields are Physlib's: E and B come from an `ElectromagneticPotential 3`,
@@ -64,8 +64,28 @@ screens an applied field within the penetration depth λ_L. The mathematical ste
 f'' = k² f (k > 0) for x ≥ 0, bounded there, is f(x) = e^{−kx} f(0). The growing solution e^{kx}
 is excluded by boundedness. It is applied to each component of b with k = 1/λ_L.
 
+**Field direction and screening current below a flat surface.** Same setting (x₀ ≥ 0 the
+sample, second London equation there, B(t, x) = b(x₀) everywhere, static E, Maxwell's equations,
+V and J smooth).
+
+- `magneticField_component_zero_eq_zero`: B₀(t, x) = 0 for x₀ ≥ 0. Inside the sample the field
+  is parallel to the surface. Boundedness is not needed. The proof uses that ∇ × b(x₀) =
+  (0, −b₂′(x₀), b₁′(x₀)) (`Space.curl_comp_eval_zero`), so the 0-component of ∇ × (∇ × B)
+  vanishes, and by `curl_curl_magneticField_apply_eq` it equals −(μ₀/Λ) B₀.
+- `currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: if moreover |B| ≤ C for
+  x₀ ≥ 0, then for x₀ ≥ 0
+
+  J(t, x) = e^{−x₀/λ_L} / (μ₀ λ_L) · (0, b₂(0), −b₁(0)).
+
+  This is the supercurrent that screens the field: it flows parallel to the surface (J₀ = 0), at
+  right angles to the surface field b(0), and decays over λ_L like the field. It follows from
+  static Ampère's law ∇ × B = μ₀ J (Physlib's `ThreeDimension.ampereLaw` with ∂E/∂t = 0) and the
+  decay of B above. The screening of the field by supercurrents in a surface layer of
+  thickness λ_L is in Tinkham, ch. 1, section 1.2 (see References); the explicit profile is the
+  one-line consequence of Ampère's law used here.
+
 The hypotheses can hold with a nonzero field. By a hand calculation, not checked in Lean, the
-field B = B₀ e^{−x₀/λ_L} ẑ with E = 0 and J = (∇ × B)/μ₀ obeys Maxwell's equations and the second
+field B = B₀ e^{−x₀/λ_L} ê₂ (ê₂ the unit vector along x₂) with E = 0 and J = (∇ × B)/μ₀ obeys Maxwell's equations and the second
 London equation everywhere, and is bounded for x₀ ≥ 0. No Lean declaration constructs this
 example.
 
@@ -91,5 +111,6 @@ an input of the London model; nothing here computes it, or its dependence on tem
   of the field into a superconductor.
 - F. London, H. London, *The electromagnetic equations of the supraconductor*,
   Proc. R. Soc. Lond. A 149, 71 (1935): the original London equations.
-- M. Tinkham, *Introduction to Superconductivity*, 2nd ed., Dover (2004), Chapter 1: the London
-  equations with the parameter Λ = m/(n q²).
+- M. Tinkham, *Introduction to Superconductivity*, 2nd ed., Dover (2004), Chapter 1, section 1.2:
+  the London equations with the parameter Λ = m/(n q²), and the screening of an applied field by
+  supercurrents flowing within the penetration depth of the surface.

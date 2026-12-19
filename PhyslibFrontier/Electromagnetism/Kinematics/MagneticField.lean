@@ -21,6 +21,8 @@ itself, as needed to apply vector calculus identities such as `∇ × (∇ × B)
 
 - `Electromagnetism.ElectromagneticPotential.magneticField_space_contDiff` : at a fixed time, the
   magnetic field is one order less smooth in space than the potential.
+- `Electromagnetism.ElectromagneticPotential.contDiff_of_magneticField_eq_comp_eval` : a magnetic
+  field that depends only on `x₀` has a profile as smooth as the field.
 
 ## iii. Table of contents
 
@@ -52,6 +54,18 @@ lemma magneticField_space_contDiff {n : WithTop ℕ∞} {c : SpeedOfLight}
   rw [magneticField_eq_magneticFieldMatrix A (hA.differentiable (by simp))]
   refine contDiff_euclidean.mpr fun i => ?_
   exact (magneticFieldMatrix_space_contDiff A hA t _).neg
+
+/-- If at a fixed time the magnetic field depends only on the coordinate `x₀`, as
+`B(x) = b(x₀)`, then the profile `b` is as smooth in `x₀` as the field is in space. This is the
+case for a field that varies only with the depth below a flat surface. -/
+lemma contDiff_of_magneticField_eq_comp_eval {n : WithTop ℕ∞} {c : SpeedOfLight}
+    (A : ElectromagneticPotential) (hA : ContDiff ℝ (n + 1) A) (t : Time)
+    {b : ℝ → EuclideanSpace ℝ (Fin 3)} (hb : ∀ x : Space, A.magneticField c t x = b (x 0)) :
+    ContDiff ℝ n b := by
+  have hbB : b = fun s => A.magneticField c t (s • Space.basis 0) :=
+    funext fun s => by rw [hb]; simp
+  rw [hbB]
+  exact (A.magneticField_space_contDiff hA t).comp (contDiff_id.smul contDiff_const)
 
 end ElectromagneticPotential
 

@@ -21,6 +21,19 @@
     `PhyslibFrontier/Mathematics/ForMathlib/ODE/ExponentialSolutions.lean` (e^{±kx}(f' ∓ k f)
     are constant; boundedness kills the growing mode). A first version stated it in the physics
     file with `S.penetrationDepth`; review asked to move pure ODE math out.
+- Field direction and screening current below a flat surface (same setting as the half-space
+  decay), in `MeissnerEffect.lean` section E: `magneticField_component_zero_eq_zero` (B₀ = 0 for
+  x₀ ≥ 0, no boundedness needed, from the 0-component of ∇×∇×B) and
+  `currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded`
+  (J = e^{−x₀/λ_L}/(μ₀λ_L) · (0, b₂(0), −b₁(0)) for x₀ ≥ 0, from static Ampère and the decay).
+  Supporting API: `Space.curl_comp_eval_zero` (∇ × g(x₀) = (0, −g₂′, g₁′),
+  `PhyslibFrontier/SpaceAndTime/Space/Derivatives/Curl.lean`) and
+  `ElectromagneticPotential.contDiff_of_magneticField_eq_comp_eval` (the profile b of
+  B = b(x₀) is as smooth as B). In the Lean file Jackson §12.9 is cited only for the field decay
+  (not checked whether it states the current profile); Basic.md cites Tinkham ch. 1 §1.2 for the
+  screening currents, which is not in `docs/references.bib`, so it can't be cited in Lean yet.
+  Review asked that each docstring restate its setting (half-space, static E, B = b(x₀),
+  bounded) rather than refer to another lemma's setting.
 - Supporting API added for the half-space step: `Space.deriv_comp_eval`,
   `Space.laplacianVec_apply`, `Space.laplacian_comp_eval`
   (`PhyslibFrontier/SpaceAndTime/Space/Derivatives/`), and
@@ -90,8 +103,10 @@ into precise sub-goals on PhyslibArena.
 
 1. Sample in vacuum: the half-space with vacuum for x₀ < 0 (B uniform there, continuous at the
    surface), using Maxwell's equations on a region or distributional fields (see above).
-2. The supercurrent profile below the surface: from Ampère's law and the decay of B, J is
-   parallel to the surface and J ∝ e^{−x₀/λ_L} (|J| = |b(0)| e^{−x₀/λ_L}/(μ₀λ_L)).
+2. Small follow-ups to the screening current: the sheet current ∫₀^∞ J dx₀ = (0, b₂(0), −b₁(0))/μ₀
+   (the jump of B across the screening layer), and |J| = |b(0)| e^{−x₀/λ_L}/(μ₀λ_L) using
+   b₀(0) = 0. A `Space.div_comp_eval` lemma with Gauss's law would also give B₀ = 0 everywhere,
+   not only in the sample.
 3. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
    it.
 4. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
