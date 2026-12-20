@@ -33,7 +33,11 @@ line, with zero bracket because `U(1)` is abelian. Its element `1` is the hyperc
 
 ## iv. References
 
-* None.
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 2.3 (the gauge bosons
+  of `SU(2)`, `U(1)` and `SU(3)` live in the complexified Lie algebras of these groups),
+  https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3, and Section 2.4 (the gauge group of the
+  Standard Model, written there as `U(1) × SU(2) × SU(3)`),
+  https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS4. [ref: baez_guts_notes]
 
 -/
 

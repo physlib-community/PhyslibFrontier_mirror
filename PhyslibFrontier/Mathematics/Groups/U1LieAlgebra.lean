@@ -31,7 +31,9 @@ hypercharge factor of the Standard Model gauge group.
 
 ## iv. References
 
-* None.
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 2.3.2 (hypercharge and
+  `U(1)`, and the gauge boson in the complexified Lie algebra of `U(1)`),
+  https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3.SSS2. [ref: baez_guts_notes]
 
 -/
 

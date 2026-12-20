@@ -28,7 +28,12 @@ for `su(2)` is the Pauli matrices. The last is `U1LieAlgebra.basis`.
 
 ## iv. References
 
-* None.
+* H. Georgi, Lie Algebras in Particle Physics, 2nd ed., Chapter 7 (`SU(3)` and the Gell-Mann
+  matrices). [ref: georgi_lie_algebras]
+* M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 2.1.3 (the
+  Pauli matrices). [ref: nielsen_chuang_qci]
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 2.3.2 (hypercharge and
+  `U(1)`), https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3.SSS2. [ref: baez_guts_notes]
 
 -/
 
