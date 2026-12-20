@@ -33,11 +33,17 @@ perfect conductor. For the plane waves of `ElectromagneticPotential.IsPlaneWave`
 The converse, that the boundary condition determines the reflected wave, is shown in
 `PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition`.
 
+The reflection in the mirror leaves time unchanged and keeps distances in space. So it keeps the
+spacetime interval, and is an (improper) Lorentz transformation. It is used in
+`PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential` to take the mirror image
+of an electromagnetic potential.
+
 ## ii. Key results
 
 - `PlaneMirror` : a flat mirror, given by its unit normal.
 - `PlaneMirror.plane` : the plane of the mirror.
 - `PlaneMirror.reflect` : the mirror image of a point of space.
+- `PlaneMirror.lorentzReflection` : the reflection in the mirror as a Lorentz transformation.
 - `PlaneMirror.reflectDirection` : the direction of the reflected wave.
 - `PlaneMirror.law_of_reflection` : the law of reflection.
 - `PlaneMirror.reflectedElectricFunction` : the electric field profile of the reflected wave.
@@ -51,6 +57,7 @@ The converse, that the boundary condition determines the reflected wave, is show
 
 - A. The plane mirror
 - B. Mirror images of points
+  - B.1. The reflection as a Lorentz transformation
 - C. The law of reflection
 - D. The reflected wave
 - E. The boundary condition on the mirror
@@ -142,6 +149,76 @@ lemma sub_eq_inner_smul_normal {x y : Space d} (h : ∀ v ∈ M.plane, ⟪v, x�
   obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hxy
   rw [← ha, real_inner_smul_left, real_inner_self_eq_norm_sq, M.normal.norm, one_pow, mul_one]
 
+/-- The components of the mirror image of a point, from the mirror images of the basis vectors:
+the matrix of the reflection acting on the components of the point. -/
+lemma reflect_apply_eq_sum (x : Space d) (i : Fin d) :
+    M.reflect x i = ∑ j, M.reflect (basis j) i * x j := by
+  conv_lhs => rw [← basis.sum_repr x, map_sum]
+  rw [Space.sum_apply]
+  simp [basis_repr_apply, mul_comm]
+
+/-!
+
+### B.1. The reflection as a Lorentz transformation
+
+The reflection in the mirror leaves time unchanged and keeps distances in space. So it keeps the
+spacetime interval, and is an improper Lorentz transformation of spacetime. This lets Physlib's
+results on Lorentz transformations of the electromagnetic potential be used for mirror images.
+
+-/
+
+/-- The reflection in the mirror as a Lorentz transformation. It leaves the time coordinate
+unchanged and reflects space in the mirror. Its spatial block is the matrix of `reflect` in the
+standard basis of space. -/
+noncomputable def lorentzReflection : LorentzGroup d :=
+  ⟨Matrix.fromBlocks 1 0 0 (LinearMap.toMatrix basis.toBasis basis.toBasis M.reflect.toLinearMap),
+    by
+    rw [LorentzGroup.mem_iff_dual_mul_self]
+    have h := M.reflect.toMatrix_mem_unitaryGroup basis basis
+    rw [← Matrix.orthogonalGroup, Matrix.mem_orthogonalGroup_iff'] at h
+    simp [minkowskiMatrix.dual, minkowskiMatrix.as_block, Matrix.fromBlocks_transpose,
+      Matrix.fromBlocks_multiply, h]⟩
+
+@[simp]
+lemma lorentzReflection_inl_inl : M.lorentzReflection.1 (Sum.inl 0) (Sum.inl 0) = 1 := by
+  simp [lorentzReflection]
+
+@[simp]
+lemma lorentzReflection_inl_inr (j : Fin d) :
+    M.lorentzReflection.1 (Sum.inl 0) (Sum.inr j) = 0 := by
+  simp [lorentzReflection]
+
+@[simp]
+lemma lorentzReflection_inr_inl (i : Fin d) :
+    M.lorentzReflection.1 (Sum.inr i) (Sum.inl 0) = 0 := by
+  simp [lorentzReflection]
+
+@[simp]
+lemma lorentzReflection_inr_inr (i j : Fin d) :
+    M.lorentzReflection.1 (Sum.inr i) (Sum.inr j) = M.reflect (basis j) i := by
+  simp [lorentzReflection, LinearMap.toMatrix_apply, basis_repr_apply]
+
+/-- The Lorentz reflection takes the event at time `t` and point `x` to the event at the same
+time and the mirror image of `x`. -/
+lemma lorentzReflection_smul (c : SpeedOfLight) (t : Time) (x : Space d) :
+    M.lorentzReflection • (SpaceTime.toTimeAndSpace c).symm (t, x) =
+      (SpaceTime.toTimeAndSpace c).symm (t, M.reflect x) := by
+  funext μ
+  rw [Lorentz.Vector.smul_eq_sum]
+  match μ with
+  | Sum.inl 0 => simp [Fintype.sum_sum_type]
+  | Sum.inr i =>
+    simp only [Fintype.sum_sum_type, Finset.univ_unique, Fin.default_eq_zero,
+      Finset.sum_singleton, lorentzReflection_inr_inl, lorentzReflection_inr_inr, zero_mul,
+      zero_add, SpaceTime.toTimeAndSpace_symm_apply_inr, M.reflect_apply_eq_sum x i]
+
+/-- Reflecting twice gives back the original event, so the inverse of the Lorentz reflection
+also takes an event to the event at the same time and the mirror image point. -/
+lemma lorentzReflection_inv_smul (c : SpeedOfLight) (t : Time) (x : Space d) :
+    M.lorentzReflection⁻¹ • (SpaceTime.toTimeAndSpace c).symm (t, x) =
+      (SpaceTime.toTimeAndSpace c).symm (t, M.reflect x) := by
+  rw [inv_smul_eq_iff, lorentzReflection_smul, reflect_reflect]
+
 /-!
 
 ## C. The law of reflection
@@ -219,6 +296,13 @@ noncomputable def reflectField : EuclideanSpace ℝ (Fin d) ≃ₗᵢ[ℝ] Eucli
 
 lemma reflectField_apply (E : EuclideanSpace ℝ (Fin d)) :
     M.reflectField E = basis.repr (M.reflect (basis.repr.symm E)) := rfl
+
+/-- The components of the mirror image of a field vector, from the mirror images of the basis
+vectors. -/
+lemma reflectField_apply_eq_sum (E : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
+    M.reflectField E i = ∑ j, M.reflect (basis j) i * E j := by
+  rw [reflectField_apply, basis_repr_apply, reflect_apply_eq_sum]
+  rfl
 
 /-- The electric field profile of the wave reflected by the mirror. It is the mirror image of
 the incident profile with its sign flipped, so the components along the mirror change sign

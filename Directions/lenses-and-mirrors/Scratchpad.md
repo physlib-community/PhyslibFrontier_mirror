@@ -41,6 +41,25 @@
   `crossProduct`). `time_deriv_magneticFluxThrough` is Faraday's law for it (from Physlib's
   `time_deriv_magneticFieldMatrix`); a `@[fun_prop]` differentiability lemma in time too.
   Use the definition, not the raw sum, in new statements.
+- `PlaneMirror/Basic.lean`, section B.1: `lorentzReflection`, the reflection in the mirror as
+  an (improper) element of Physlib's `LorentzGroup` (time unchanged, spatial block the matrix
+  of `reflect`). `lorentzReflection_smul` / `_inv_smul`: it sends the event `(t, x)` to
+  `(t, reflect x)`. Also `reflect_apply_eq_sum`, `reflectField_apply_eq_sum` (components).
+- `PhyslibFrontier/Electromagnetism/Vacuum/PlaneMirror/ImagePotential.lean`: the method of
+  images. `imagePotential A = -(lorentzReflection • A)`.
+  - `electricField_imagePotential`: `E' t x = -reflectField (E t (reflect x))`;
+    `magneticFieldMatrix_imagePotential` likewise (both indices reflected, sign flipped).
+  - `isExtrema_imagePotential_iff` (from Physlib's `isExtrema_lorentzGroup_apply_iff`) and
+    `isExtrema_add_imagePotential`: original + image solves vacuum Maxwell.
+  - `satisfiesBoundaryCondition_add_imagePotential`: the total E meets the boundary condition.
+  - `electricField_imagePotential_eq_reflectedPlaneWave`, `isPlaneWave_imagePotential`: the
+    image of an `IsPlaneWave` is a plane wave in `reflectDirection s` with E =
+    `reflectedPlaneWave`. This derives the reflected wave (and its magnetic field) from
+    Maxwell's equations, so the old next steps "B of the reflected wave" and "a potential for
+    the reflected wave satisfying `IsExtrema` and `IsPlaneWave`" are done this way.
+- General Maxwell API (would belong in Physlib): `Dynamics/IsExtrema.lean` has
+  `IsExtrema.add` (superposition) and `isExtrema_neg_iff`; `Kinematics/ElectricField.lean` has
+  `electricField_add`.
 - Review notes: an earlier name `magneticFieldInPlane` was rejected (physicists read
   "in-plane field" as the tangential part, but this is the normal part). Only call it the
   normal component of B in three dimensions; the lemmas hold for any `d`. The flux is not
@@ -55,12 +74,13 @@
   give an `IsPlaneWave` version of the field result.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
-- The magnetic field of the reflected plane wave itself (an explicit magnetic profile, e.g.
-  `B (i, j) = (s j * E i - s i * E j) / c`). The normal-B boundary condition is done (section E
-  above), but nothing yet gives B of `reflectedPlaneWave`.
-- An `ElectromagneticPotential` for the reflected wave (e.g. a reflected `harmonicWaveX`) and
-  a proof that it satisfies `IsExtrema` and `IsPlaneWave`.
-- Mirrors not through the origin (an offset gives a phase shift), curved mirrors, focal points.
+- Uniqueness: show the image solution is the only one meeting the boundary condition (or tie
+  `SatisfiesBoundaryCondition.eq_reflectedElectricFunction` to `isPlaneWave_imagePotential`).
+- Standing waves: incident + image at normal incidence, nodes of E on planes parallel to the
+  mirror; a worked example with Physlib's `harmonicWaveX` and a mirror with normal along x.
+- Mirrors not through the origin (needed for cavities: a second mirror at distance `L`; the
+  image method then gives an infinite series of images / the mode condition `k L = m π`; an
+  offset gives a phase shift), curved mirrors, focal points.
 - Dielectric media (Physlib only has `FreeSpace`): refraction, Snell's law, Fresnel
   equations, then thin lenses / paraxial (ABCD) optics.
 - Photonic systems: cavities (two mirrors), modes, lasers; single-photon experiments.
@@ -73,3 +93,9 @@
 - Review asked not to keep short math facts (such as `⟪n, n⟫ = 1` for a `Direction`) as
   lemmas in the mirror file; inline them, or state them once for `Direction` in
   `PhyslibFrontier/SpaceAndTime/Space/Direction.lean` (which has `Direction.ext`).
+- Mirror images of potentials: go through `toFieldStrength_eval_equivariant` with
+  `lorentzReflection` (see `electricField_imagePotential`); `simp` with `reflect_apply_eq_sum`
+  loops, so use it with explicit arguments.
+- `ElectromagneticPotential` has `Neg`/`SMul ℝ` but no `Module` instance: rewrite `-A` as
+  `(-1 : ℝ) • A` (as in `imagePotential_eq_neg_one_smul`) to use `toFieldStrength_eval_smul`.
+  Review asked to rewrite with `imagePotential_def`, not unfold `imagePotential`.

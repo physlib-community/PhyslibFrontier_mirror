@@ -4,6 +4,8 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
+import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
@@ -13,6 +15,7 @@ import PhyslibFrontier.Electromagnetism.LondonSuperconductor.PenetrationDepth
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.SecondLondonEquation
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.ZeroResistance
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
