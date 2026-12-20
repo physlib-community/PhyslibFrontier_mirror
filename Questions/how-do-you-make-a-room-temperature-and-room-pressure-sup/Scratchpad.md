@@ -22,8 +22,12 @@
     are constant; boundedness kills the growing mode). A first version stated it in the physics
     file with `S.penetrationDepth`; review asked to move pure ODE math out.
 - Field direction and screening current below a flat surface (same setting as the half-space
-  decay), in `MeissnerEffect.lean` section E: `magneticField_component_zero_eq_zero` (B₀ = 0 for
-  x₀ ≥ 0, no boundedness needed, from the 0-component of ∇×∇×B) and
+  decay), in `MeissnerEffect.lean` section E: `magneticField_component_zero_eq_zero` (B₀ = 0 at
+  every x, no boundedness needed: at x₀ = 0 from the 0-component of ∇×∇×B, then everywhere from
+  Gauss's law b₀′ = 0 via `Space.div_comp_eval` in
+  `PhyslibFrontier/SpaceAndTime/Space/Derivatives/Div.lean`; earlier it was only for x₀ ≥ 0),
+  `norm_currentDensity_eq_exp_neg_div_penetrationDepth_mul_of_bounded`
+  (|J| = e^{−x₀/λ_L}/(μ₀λ_L) |b(0)|), and
   `currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded`
   (J = e^{−x₀/λ_L}/(μ₀λ_L) · (0, b₂(0), −b₁(0)) for x₀ ≥ 0, from static Ampère and the decay).
   Supporting API: `Space.curl_comp_eval_zero` (∇ × g(x₀) = (0, −g₂′, g₁′),
@@ -34,6 +38,13 @@
   screening currents, which is not in `docs/references.bib`, so it can't be cited in Lean yet.
   Review asked that each docstring restate its setting (half-space, static E, B = b(x₀),
   bounded) rather than refer to another lemma's setting.
+- Total screening current, `MeissnerEffect.lean` section F:
+  `integral_currentDensity_Ioi_eq_of_bounded`: ∫_{Ioi 0} J(y + s ê₀) ds = μ₀⁻¹ (0, b₂(0), −b₁(0))
+  for y on the surface, via `integral_smul_const` and Mathlib's `integral_exp_mul_Ioi`. Stated
+  as a lemma, with no `sheetCurrent` definition (that would want its own file). Review asked
+  that Basic.md cite a source for the comparison with the current-sheet boundary condition
+  (Jackson §5.9 is now cited) and not call B₀ = 0 "the continuity of the normal component of B"
+  (B is smooth here, there is no jump; it is now stated as an analogy).
 - Supporting API added for the half-space step: `Space.deriv_comp_eval`,
   `Space.laplacianVec_apply`, `Space.laplacian_comp_eval`
   (`PhyslibFrontier/SpaceAndTime/Space/Derivatives/`), and
@@ -102,22 +113,20 @@ into precise sub-goals on PhyslibArena.
 ## Next steps
 
 1. Sample in vacuum: the half-space with vacuum for x₀ < 0 (B uniform there, continuous at the
-   surface), using Maxwell's equations on a region or distributional fields (see above).
-2. Small follow-ups to the screening current: the sheet current ∫₀^∞ J dx₀ = (0, b₂(0), −b₁(0))/μ₀
-   (the jump of B across the screening layer), and |J| = |b(0)| e^{−x₀/λ_L}/(μ₀λ_L) using
-   b₀(0) = 0. A `Space.div_comp_eval` lemma with Gauss's law would also give B₀ = 0 everywhere,
-   not only in the sample.
-3. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
+   surface), using Maxwell's equations on a region or distributional fields (see above). Note that
+   in the smooth setting, assuming J = 0 for x₀ < 0 forces J(0) = 0 by continuity, hence b(0) = 0
+   by the current profile: the smooth framework can only describe a vacuum outside with no field.
+2. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
    it.
-4. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
+3. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
    `PhyslibFrontier/CondensedMatter/BCS/` (Physlib has `CondensedMatter/`): for V > 0,
    1 = N(0)V ∫₀^{ħω_D} dξ / √(ξ² + Δ²) has exactly one solution Δ > 0, Δ = ħω_D / sinh(1/(N(0)V)).
    The integral is arsinh(ħω_D/Δ), so Mathlib's `Real.arsinh` and the fundamental theorem of
    calculus suffice.
-5. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
+4. Finite-temperature gap equation 1 = N(0)V ∫₀^{ħω_D} tanh(E/(2k_BT)) dξ / E, E = √(ξ² + Δ²):
    a solution Δ > 0 exists exactly below a unique T_c, and
    k_B T_c / (ħω_D e^{−1/(N(0)V)}) → 2e^γ/π at weak coupling.
-6. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
+5. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
    derivation from the BCS functional [Frank et al. 2012].
 
 None of these says which real material reaches 293 K.

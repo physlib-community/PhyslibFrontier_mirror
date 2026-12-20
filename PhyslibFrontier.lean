@@ -75,6 +75,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
+import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Div
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm

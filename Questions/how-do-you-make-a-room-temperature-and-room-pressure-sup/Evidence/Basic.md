@@ -66,12 +66,16 @@ is excluded by boundedness. It is applied to each component of b with k = 1/λ_L
 
 **Field direction and screening current below a flat surface.** Same setting (x₀ ≥ 0 the
 sample, second London equation there, B(t, x) = b(x₀) everywhere, static E, Maxwell's equations,
-V and J smooth).
+V and J smooth). These results are in sections E and F of `MeissnerEffect.lean`.
 
-- `magneticField_component_zero_eq_zero`: B₀(t, x) = 0 for x₀ ≥ 0. Inside the sample the field
-  is parallel to the surface. Boundedness is not needed. The proof uses that ∇ × b(x₀) =
-  (0, −b₂′(x₀), b₁′(x₀)) (`Space.curl_comp_eval_zero`), so the 0-component of ∇ × (∇ × B)
-  vanishes, and by `curl_curl_magneticField_apply_eq` it equals −(μ₀/Λ) B₀.
+- `magneticField_component_zero_eq_zero`: B₀(t, x) = 0 at every point x, inside the sample
+  (x₀ ≥ 0) and outside it. The field is parallel to the surface. Boundedness is not needed. In
+  the sample, ∇ × b(x₀) = (0, −b₂′(x₀), b₁′(x₀)) (`Space.curl_comp_eval_zero`), so the
+  0-component of ∇ × (∇ × B) vanishes, and by `curl_curl_magneticField_apply_eq` it equals
+  −(μ₀/Λ) B₀. Outside, Gauss's law ∇ · B = b₀′(x₀) = 0 (`Space.div_comp_eval`, with Physlib's
+  `gaussLawMagnetic`) makes b₀ the same at every depth, so it is zero there too. B is smooth on
+  all of space here, so there is no jump at the surface; in this smooth setting the result plays
+  the role of the continuity of the normal component of B.
 - `currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: if moreover |B| ≤ C for
   x₀ ≥ 0, then for x₀ ≥ 0
 
@@ -83,6 +87,22 @@ V and J smooth).
   decay of B above. The screening of the field by supercurrents in a surface layer of
   thickness λ_L is in Tinkham, ch. 1, section 1.2 (see References); the explicit profile is the
   one-line consequence of Ampère's law used here.
+- `norm_currentDensity_eq_exp_neg_div_penetrationDepth_mul_of_bounded`: with the same
+  assumptions, |J(t, x)| = e^{−x₀/λ_L} / (μ₀ λ_L) · |b(0)| for x₀ ≥ 0. The size of the current is
+  set by the full surface field |b(0)|, because b₀(0) = 0.
+- `integral_currentDensity_Ioi_eq_of_bounded`: with the same assumptions, for every point y of
+  the surface (y₀ = 0),
+
+  ∫₀^∞ J(t, y + s ê₀) ds = (0, b₂(0), −b₁(0)) / μ₀ = (b(0) × ê₀) / μ₀,
+
+  where ê₀ is the unit normal pointing into the sample. This is the total screening current per
+  unit length of surface. It does not depend on λ_L. It matches the boundary condition
+  ê₀ × (B_inside − B_outside) = μ₀ K for a current sheet K across which B falls from b(0) to 0,
+  as the field does across the screening layer (a hand check, not a Lean statement). This
+  boundary condition for B at a surface current is in Jackson, section 5.9 ("Boundary
+  Conditions on B and H"), and the screening current flowing in a surface layer of thickness
+  λ_L is in Tinkham, ch. 1, section 1.2 (see References). The proof integrates the current
+  profile above with ∫₀^∞ e^{−s/λ_L} ds = λ_L (Mathlib's `integral_exp_mul_Ioi`).
 
 The hypotheses can hold with a nonzero field. By a hand calculation, not checked in Lean, the
 field B = B₀ e^{−x₀/λ_L} ê₂ (ê₂ the unit vector along x₂) with E = 0 and J = (∇ × B)/μ₀ obeys Maxwell's equations and the second
@@ -108,7 +128,8 @@ an input of the London model; nothing here computes it, or its dependence on tem
 
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley (1999), section 12.9, pp. 603–604:
   the London equations, the screening equation, the penetration depth and the exponential decay
-  of the field into a superconductor.
+  of the field into a superconductor. Section 5.9: the boundary conditions on B and H at a
+  surface, including n × (H₂ − H₁) = K for a surface current K.
 - F. London, H. London, *The electromagnetic equations of the supraconductor*,
   Proc. R. Soc. Lond. A 149, 71 (1935): the original London equations.
 - M. Tinkham, *Introduction to Superconductivity*, 2nd ed., Dover (2004), Chapter 1, section 1.2:
