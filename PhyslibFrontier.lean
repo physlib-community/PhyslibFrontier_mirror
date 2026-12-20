@@ -78,3 +78,5 @@ import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
+import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
