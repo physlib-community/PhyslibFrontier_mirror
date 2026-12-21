@@ -36,6 +36,8 @@ the negative-energy shell. The restricted Lorentz group cannot connect the two e
 so Wigner's classification must account for their orbits separately.
 If `massShell c m` is the orbit of a four-momentum `p` under the restricted Lorentz group,
 then the negative-energy shell `-(massShell c m)` is the orbit of `-p`.
+Every Lorentz transformation fixes zero four-momentum, so its orbit contains only zero.
+Together, this orbit and the two massless energy branches form the whole light cone.
 
 ## ii. Key results
 
@@ -53,6 +55,8 @@ then the negative-energy shell `-(massShell c m)` is the orbit of `-p`.
   with `⟪p, p⟫ₘ = (m c)²` and negative energy.
 - `Lorentz.Vector.orbit_neg_eq_of_massShell_eq_orbit` : if the positive-energy shell is the orbit
   of `p`, the negative-energy shell is the orbit of `-p`.
+- `Lorentz.Vector.minkowskiProduct_self_eq_zero_iff` :
+  the light cone consists of the two massless shells and the zero orbit.
 
 ## iii. Table of contents
 
@@ -62,6 +66,7 @@ then the negative-energy shell `-(massShell c m)` is the orbit of `-p`.
 - D. Lorentz transformations
 - E. Four-velocities
 - F. Negative energy
+- G. The zero orbit and the light cone
 
 ## iv. References
 
@@ -259,6 +264,50 @@ lemma mem_neg_massShell_isDimensionallyCorrect (d : ℕ) :
   apply propext
   apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
+
+/-!
+
+## G. The zero orbit and the light cone
+
+-/
+
+/-- A four-momentum of Minkowski square zero lies on the positive- or negative-energy
+massless shell or in the orbit of zero. At zero energy the spatial momentum must vanish too. -/
+lemma minkowskiProduct_self_eq_zero_iff
+    (c : SpeedOfLight) :
+    ⟪p, p⟫ₘ = 0 ↔ p ∈ massShell c 0 ∨ p ∈ -(massShell c 0) ∨
+      p ∈ MulAction.orbit (LorentzGroup.restricted d) (0 : Vector d) := by
+  have hzero : (MulAction.orbit (LorentzGroup.restricted d) (0 : Vector d)).Subsingleton :=
+    MulAction.subsingleton_orbit_iff_mem_fixedPoints.mpr fun Λ => smul_zero Λ.val
+  rw [mem_massShell_iff, mem_neg_massShell_iff,
+    hzero.eq_singleton_of_mem (MulAction.mem_orbit_self _),
+    Set.mem_singleton_iff, zero_mul, zero_pow (by decide : 2 ≠ 0)]
+  constructor
+  · intro hp
+    rcases lt_trichotomy 0 p.timeComponent with h | h | h
+    · exact Or.inl ⟨hp, h⟩
+    · right; right
+      apply eq_zero_of_timeComponent_of_spatialPart h.symm
+      simpa [minkowskiProduct_self_eq_sq_sub, ← h] using hp
+    · exact Or.inr (Or.inl ⟨hp, h⟩)
+  · rintro (⟨hp, _⟩ | ⟨hp, _⟩ | rfl)
+    · exact hp
+    · exact hp
+    · simp
+
+/-- The light-cone decomposition holds in every system of units. -/
+lemma minkowskiProduct_self_eq_zero_iff_isDimensionallyCorrect
+    (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      ⟪p.val, p.val⟫ₘ = 0 ↔ p.val ∈ massShell c 0 ∨ p.val ∈ -(massShell c 0) ∨
+        p.val ∈ MulAction.orbit (LorentzGroup.restricted d) (0 : Vector d)) := by
+  intro u v
+  funext c p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true
+    (minkowskiProduct_self_eq_zero_iff _)
+    (minkowskiProduct_self_eq_zero_iff _))
 
 end Vector
 

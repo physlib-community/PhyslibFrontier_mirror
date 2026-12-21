@@ -51,9 +51,14 @@ Use `open scoped Pointwise` for `-(massShell c m)` and `smul_mem_neg_massShell_i
 
 `Basic.lean` explains why the two energy branches belong to separate orbits.
 
+`MassShell/Basic.lean`: `minkowskiProduct_self_eq_zero_iff` decomposes the light cone into the two
+massless shells and the singleton orbit of zero in any spatial dimension.
+
+The zero orbit is handled inline via `MulAction.subsingleton_orbit_iff_mem_fixedPoints`.
+
 ## Next steps
 
-1. The remaining orbits (zero momentum and tachyonic), so that every momentum lies
+1. Handle tachyonic orbits so that every momentum lies
    in exactly one orbit.
 2. Lift the massive little group to `SU(2)` in `SL(2,ℂ)`; show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
