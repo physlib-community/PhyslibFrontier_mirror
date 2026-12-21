@@ -52,6 +52,9 @@ of an electromagnetic potential.
   electric field has no component along the mirror.
 - `PlaneMirror.inner_electricField_add_reflectedPlaneWave_eq_zero` : the same for the plane
   waves of `ElectromagneticPotential.IsPlaneWave`.
+- `PlaneMirror.normalX` : the mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of a point
+  `x`. It is perpendicular to the direction of travel of Physlib's harmonic wave
+  `ElectromagneticPotential.harmonicWaveX`.
 
 ## iii. Table of contents
 
@@ -62,6 +65,7 @@ of an electromagnetic potential.
 - D. The reflected wave
 - E. The boundary condition on the mirror
   - E.1. Plane waves of an electromagnetic potential
+- F. The mirror at `x 0 = 0`
 
 ## iv. References
 
@@ -369,6 +373,42 @@ lemma inner_electricField_add_reflectedPlaneWave_eq_zero {𝓕 : FreeSpace}
       basis.repr v⟫_ℝ = 0 := by
   rw [P.electricField_eq_electricFunction]
   exact M.inner_planeWave_add_reflectedPlaneWave_eq_zero P.electricFunction 𝓕.c s t hx hv
+
+/-!
+
+## F. The mirror at `x 0 = 0`
+
+Physlib's harmonic wave `ElectromagneticPotential.harmonicWaveX` travels along the `x`-axis. The
+`x`-coordinate of a point `x` is `x 0`. The mirror at `x 0 = 0` reflects the wave straight back.
+
+-/
+
+/-- The plane mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of a point `x`. Its normal
+is along the `x`-axis. -/
+noncomputable def normalX : PlaneMirror d.succ := ⟨⟨basis 0, by simp⟩⟩
+
+lemma normalX_normal_unit : (normalX (d := d)).normal.unit = basis 0 := rfl
+
+/-- The mirror at `x 0 = 0` reverses the `x`-coordinate `x 0` of a point. -/
+lemma normalX_reflect_apply_zero (x : Space d.succ) : normalX.reflect x 0 = -x 0 := by
+  simp [reflect_apply, normalX_normal_unit]
+  ring
+
+/-- The mirror at `x 0 = 0` keeps the coordinates `x i.succ` of a point along the mirror. -/
+lemma normalX_reflect_apply_succ (x : Space d.succ) (i : Fin d) :
+    normalX.reflect x i.succ = x i.succ := by
+  simp [reflect_apply, normalX_normal_unit, basis_apply, (Fin.succ_ne_zero i).symm]
+
+/-- The mirror at `x 0 = 0` reverses the `x`-component `E 0` of a field vector. -/
+lemma normalX_reflectField_apply_zero (E : EuclideanSpace ℝ (Fin d.succ)) :
+    normalX.reflectField E 0 = -E 0 := by
+  rw [reflectField_apply, basis_repr_apply, normalX_reflect_apply_zero, basis_repr_symm_apply]
+
+/-- The mirror at `x 0 = 0` keeps the components `E i.succ` of a field vector along the
+mirror. -/
+lemma normalX_reflectField_apply_succ (E : EuclideanSpace ℝ (Fin d.succ)) (i : Fin d) :
+    normalX.reflectField E i.succ = E i.succ := by
+  rw [reflectField_apply, basis_repr_apply, normalX_reflect_apply_succ, basis_repr_symm_apply]
 
 end PlaneMirror
 
