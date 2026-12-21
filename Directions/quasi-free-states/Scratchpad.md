@@ -18,7 +18,14 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   (`tendsto_inner_apply_smul_sub_apply_smul_sub`: `t⁻² ⟨W(tx)Ψ - Ψ, W(ty)Ψ - Ψ⟩ →
   (η(x,y)+η(y,x))/4 + iω(x,y)/2`), Robertson–Schrödinger relation
   `robertson_schrodinger_uncertainty`, and Heisenberg `heisenberg_uncertainty`.
-- Same file, section D: field operators `Φ(x) = WeylSystem.generator x`, no regularity needed.
+- Same file, section D: quasi-free ⇒ regular (Dereziński Thm 9.1; he calls a representation
+  quasi-free when it has a *cyclic* quasi-free vector). `norm_apply_smul_sub_sq`
+  (`‖W(tx)Ψ - Ψ‖² = 2(1 - e^{-t²η(x,x)/4})`), `continuous_apply_smul_apply`, `isRegular` (cyclic
+  as `DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ)`, the form used by
+  `IsIrreducible.denseRange_linearCombination`), `isRegular_of_isIrreducible`. The general step is
+  `WeylSystem.isRegular_of_denseRange_linearCombination` in `IsRegular.lean` (continuity of
+  `t ↦ W(tx)Ω` for a cyclic `Ω` gives regularity).
+- Same file, section E: field operators `Φ(x) = WeylSystem.generator x`, no regularity needed.
   `tendsto_inv_smul_inner_apply_smul_sub_one` (`⟨Ψ, W(tx)Ψ⟩` flat at `t = 0`),
   `inner_smul_apply_smul_sub_smul_apply_smul_sub` (closed form of the overlap of difference
   quotients at two times), `mem_domain_generator` (Ψ is in every field's domain), `tendsto_smul_apply_smul_sub`,
@@ -28,8 +35,8 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   overlaps of the difference quotients at two times `s, t → 0` converge, the quotients are Cauchy.
   The derivative of `u ↦ e^{uc}` for real `u` is not a lemma here: Mathlib has it
   (`hasDerivAt_exp_smul_const`, or `((hasDerivAt_id t).ofReal_comp.mul_const c).cexp`), so sections
-  C and D derive it inline. Don't add a ForMathlib wrapper for it (review of change 140).
-- Same file, section E: Wick's rule in Weyl form. `inner_apply_mul_apply` (`⟨Ψ, W(x)W(y)Ψ⟩ =
+  C and E derive it inline. Don't add a ForMathlib wrapper for it (review of change 140).
+- Same file, section F: Wick's rule in Weyl form. `inner_apply_mul_apply` (`⟨Ψ, W(x)W(y)Ψ⟩ =
   ⟨W(x)⟩⟨W(y)⟩ e^{-G(x,y)}`, `G` the two-point function) and `wick_rule_weyl`
   (`⟨Ψ, W(x₁)⋯W(xₙ)Ψ⟩ = ∏ᵢ ⟨W(xᵢ)⟩ · ∏_{i<j} e^{-G(xᵢ,xⱼ)}`, products as
   `(List.ofFn fun i => W (x i)).prod`, pairs as `∑ i, ∑ j ∈ Finset.Ioi i`). Uses the general
@@ -45,23 +52,20 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
 
 ## Next steps
 
-1. Quasi-free ⇒ regular (Dereziński Thm 9.1): `‖W(tx)Ψ - Ψ‖² = 2(1 - e^{-t²η(x,x)/4})`, then
-   cyclic-subspace argument (needs `W(y)` applied to `Ψ` spanning a dense set, or restrict to the
-   cyclic subspace).
-2. Wick's rule for the field moments (Thm 9.2): odd moments vanish, even moments are sums over
-   pairings. The Weyl form is done (section E); what is left is the moments (name it
+1. Wick's rule for the field moments (Thm 9.2): odd moments vanish, even moments are sums over
+   pairings. The Weyl form is done (section F); what is left is the moments (name it
    `IsQuasiFree.wick_rule`). With field operators
-   this needs `Φ(x₂)⋯Φ(xₙ)Ψ ∈ dom Φ(x₁)`, which section D does not give (only `Ψ ∈ dom Φ(x)`).
+   this needs `Φ(x₂)⋯Φ(xₙ)Ψ ∈ dom Φ(x₁)`, which section E does not give (only `Ψ ∈ dom Φ(x)`).
    Routes: take derivatives of `wick_rule_weyl` in the `xᵢ` (with `W(t x)` scaled), or show
    `W(y)Ψ` is in `dom Φ(x)` (the overlaps of its difference quotients are also explicit) and
    iterate.
-3. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
+2. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
    with `inner_generator_generator` (small).
-4. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
+3. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
    `PartialOrder`/`StarOrderedRing` on the algebra), and GNS uniqueness: two cyclic quasi-free
    vectors with the same covariance give unitarily equivalent representations
    (`norm_linearCombination_apply_eq` is the key input).
-5. Free thermal states: covariance `coth(β/2)·‖·‖²`; realise via the Araki–Woods representation
+4. Free thermal states: covariance `coth(β/2)·‖·‖²`; realise via the Araki–Woods representation
    (Thm 9.4), then Araki–Wyss for CAR.
-6. Fermionic quasi-free states for `CARSystem` (Section 9.2 onward).
-7. Example in the Schrödinger representation: the Gaussian ground state wavefunction.
+5. Fermionic quasi-free states for `CARSystem` (Section 9.2 onward).
+6. Example in the Schrödinger representation: the Gaussian ground state wavefunction.

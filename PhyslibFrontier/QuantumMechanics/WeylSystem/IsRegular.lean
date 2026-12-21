@@ -28,6 +28,8 @@ operators.
   space is strongly continuous.
 - `WeylSystem.continuous_apply_smul_apply_of_continuous_inner` : for unitary Weyl operators,
   continuity of the matrix elements `⟨φ, W(t x) ψ⟩` in `t` already gives strong continuity.
+- `WeylSystem.isRegular_of_denseRange_linearCombination` : a Weyl system with a cyclic state `Ω`
+  is regular if each `t ↦ W(t x) Ω` is continuous.
 - `WeylSystem.tendsto_inv_smul_integral_apply_smul` : the time averages `τ⁻¹ ∫₀^τ W(s x) ψ ds` of a
   state `ψ` tend to `ψ` as `τ → 0`.
 - `WeylSystem.inner_integral_apply_smul` : time integrals of the Weyl operators move across the
@@ -38,7 +40,7 @@ operators.
 ## iii. Table of contents
 
 - A. Regularity
-- B. Regularity from continuous matrix elements
+- B. Criteria for regularity
 - C. Time integrals of the Weyl operators
 - D. Continuity on phase space
 
@@ -80,7 +82,7 @@ lemma IsRegular.comp {V' : Type*} [AddCommGroup V'] [Module ℝ V'] {ω' : Linea
 
 /-!
 
-## B. Regularity from continuous matrix elements
+## B. Criteria for regularity
 
 -/
 
@@ -105,6 +107,37 @@ lemma continuous_apply_smul_apply_of_continuous_inner (W : WeylSystem ω (H →L
     convert this using 2
     ring
   simpa [Real.sqrt_sq (norm_nonneg _)] using hsq.sqrt
+
+/-- For an antisymmetric form, a Weyl system with a cyclic state `Ω` is regular as soon as the
+state `W(t x) Ω` depends continuously on `t` for every phase-space vector `x`. Cyclic means that
+the superpositions `∑_y c_y W(y) Ω`, with finitely many nonzero complex coefficients `c_y`, are
+dense. The Weyl relations give `W(t x) W(y) Ω = e^{-itω(x, y)} W(y) W(t x) Ω`, so each `W(y) Ω`
+moves continuously too. Since the Weyl operators are unitary, continuity then passes to the
+limits of these superpositions, which are all states. -/
+lemma isRegular_of_denseRange_linearCombination (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAlt)
+    {Ω : H} (hΩ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ω))
+    (h : ∀ x, Continuous fun t : ℝ => W (t • x) Ω) : W.IsRegular := by
+  intro x ψ
+  have hclosed : IsClosed {ψ : H | Continuous fun t : ℝ => W (t • x) ψ} := by
+    refine isClosed_of_closure_subset fun ψ hψ =>
+      continuous_of_uniform_approx_of_continuous fun u hu => ?_
+    obtain ⟨ε, hε, hεu⟩ := Metric.mem_uniformity_dist.1 hu
+    obtain ⟨φ, hφ, hdist⟩ := Metric.mem_closure_iff.1 hψ ε hε
+    refine ⟨fun t => W (t • x) φ, hφ, fun t => hεu ?_⟩
+    rwa [dist_eq_norm, ← map_sub, W.norm_apply_apply hω, ← dist_eq_norm]
+  refine hΩ.induction_on (p := fun ψ => Continuous fun t : ℝ => W (t • x) ψ) ψ hclosed fun c => ?_
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
+  refine continuous_finsetSum _ fun y _ => Continuous.const_smul ?_ (c y)
+  have hphase : Continuous fun t : ℝ =>
+      Complex.exp (-(Complex.I * ω (t • x) y) / 2 + Complex.I * ω y (t • x) / 2) := by
+    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
+    fun_prop
+  refine (hphase.smul ((W y).continuous.comp (h x))).congr fun t => ?_
+  rw [Pi.smul_apply', Function.comp_apply, ← mul_apply_eq_comp, ← mul_apply_eq_comp,
+    apply_mul_apply, apply_mul_apply, smul_apply, smul_apply, smul_smul, ← Complex.exp_add,
+    add_comm y]
+  congr 2
+  ring
 
 /-!
 

@@ -8,6 +8,7 @@ module
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 /-!
@@ -40,8 +41,14 @@ relation `((η(x, y) + η(y, x))/2)² + ω(x, y)² ≤ η(x, x) η(y, y)`. So th
 fields that do not commute cannot both be small. The vacuum saturates the bound for each position
 and its momentum.
 
-The same limits show that a quasi-free state lies in the domain of every field operator `Φ(x)`,
-even if the Weyl system is not known to be regular. So the two-point function holds for the field
+The displaced states move continuously, `‖W(t x) Ψ - Ψ‖² = 2(1 - e^{-t² η(x, x)/4})`. Call `Ψ`
+cyclic if the superpositions of the states `W(y) Ψ` are dense. A Weyl system with a cyclic
+quasi-free state is then regular, so it has field operators by Stone's theorem. In particular an
+irreducible Weyl system with a quasi-free state is regular.
+
+The difference-quotient limits of the two-point function also show that a quasi-free state lies in
+the domain of every field operator `Φ(x)`. This holds even when `Ψ` is not cyclic and regularity is
+not known. So the two-point function holds for the field
 operators themselves, not just as a limit. The fields have mean `⟨Ψ, Φ(x) Ψ⟩ = 0` and variance
 `‖Φ(x) Ψ‖² = η(x, x)/2`.
 
@@ -74,6 +81,11 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - `WeylSystem.IsQuasiFree.robertson_schrodinger_uncertainty` : the Robertson–Schrödinger
   uncertainty relation.
 - `WeylSystem.IsQuasiFree.heisenberg_uncertainty` : Heisenberg's uncertainty relation.
+- `WeylSystem.IsQuasiFree.norm_apply_smul_sub_sq` : the distance of `W(t x) Ψ` from `Ψ`.
+- `WeylSystem.IsQuasiFree.continuous_apply_smul_apply` : `W(t x) Ψ` depends continuously on `t`.
+- `WeylSystem.IsQuasiFree.isRegular` : a Weyl system with a cyclic quasi-free state is regular.
+- `WeylSystem.IsQuasiFree.isRegular_of_isIrreducible` : an irreducible Weyl system with a
+  quasi-free state is regular.
 - `WeylSystem.IsQuasiFree.mem_domain_generator` : a quasi-free state is in the domain of every
   field operator.
 - `WeylSystem.IsQuasiFree.inner_generator_eq_zero` : the fields have mean zero.
@@ -93,16 +105,17 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - A. Quasi-free states
 - B. Properties of the covariance
 - C. The two-point function and the uncertainty relation
-- D. Field operators: mean, two-point function and variance
-- E. Wick's rule for Weyl operators
-- F. Bogoliubov transformations
-- G. Examples: the vacuum and squeezed vacua
+- D. Quasi-free representations are regular
+- E. Field operators: mean, two-point function and variance
+- F. Wick's rule for Weyl operators
+- G. Bogoliubov transformations
+- H. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
-  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70), Theorem 9.2 on the moments as
-  sums over pairings, and Theorem 9.3),
+  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70), Theorem 9.1 on regularity,
+  Theorem 9.2 on the moments as sums over pairings, and Theorem 9.3),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S9.SS1. [ref: derezinski2006]
 
 -/
@@ -208,7 +221,7 @@ lemma IsQuasiFree.inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) 
 as `t → 0`, so the overlap below tends to `⟨Φ(x) Ψ, Φ(y) Ψ⟩`. Formally this is
 `⟨Ψ, Φ(x) Φ(y) Ψ⟩`. Its limit is `(η(x, y) + η(y, x))/4 + iω(x, y)/2`. The real part is the
 symmetrised covariance of the two fields. The imaginary part is half of `ω(x, y)`, from the
-commutator `[Φ(x), Φ(y)] = iω(x, y)`. Section D shows that `Φ(x) Ψ` exists, and writes this limit
+commutator `[Φ(x), Φ(y)] = iω(x, y)`. Section E shows that `Φ(x) Ψ` exists, and writes this limit
 with the field operators. -/
 lemma IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x y : V) :
     Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • ⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ) (𝓝[≠] 0)
@@ -277,7 +290,63 @@ lemma IsQuasiFree.heisenberg_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsA
 
 /-!
 
-## D. Field operators: mean, two-point function and variance
+## D. Quasi-free representations are regular
+
+-/
+
+/-- For an antisymmetric form `ω`, the displaced state `W(t x) Ψ` of a quasi-free state `Ψ` with
+covariance `η` is at the distance `‖W(t x) Ψ - Ψ‖ = √(2(1 - e^{-t² η(x, x)/4}))` from `Ψ`, for a
+phase-space vector `x` and a real `t`. The distance tends to `0` as `t → 0`. -/
+lemma IsQuasiFree.norm_apply_smul_sub_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x : V) (t : ℝ) :
+    ‖W (t • x) Ψ - Ψ‖ ^ 2 = 2 * (1 - Real.exp (-(t ^ 2 * η x x) / 4)) := by
+  have hinner := h.inner_apply_smul_sub_apply_smul_sub x x t
+  rw [inner_self_eq_norm_sq_to_K, hω.self_eq_zero x] at hinner
+  have hzero : I * ((0 : ℝ) : ℂ) / 2 + ((η x x : ℂ) + η x x - η x x - η x x) / 4 = 0 := by
+    push_cast
+    ring
+  refine Complex.ofReal_injective ?_
+  push_cast
+  refine hinner.trans ?_
+  rw [hzero, mul_zero, Complex.exp_zero]
+  ring_nf
+
+/-- For an antisymmetric form `ω`, the displaced states `W(t x) Ψ` of a quasi-free state `Ψ`
+depend continuously on the real parameter `t`, for every phase-space vector `x`. By the Weyl
+relations `‖W(t x) Ψ - W(s x) Ψ‖ = ‖W((t - s) x) Ψ - Ψ‖`, which `norm_apply_smul_sub_sq` gives
+explicitly. -/
+lemma IsQuasiFree.continuous_apply_smul_apply (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x : V) :
+    Continuous fun t : ℝ => W (t • x) Ψ := by
+  refine continuous_iff_continuousAt.2 fun s => tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have hnorm (t : ℝ) : ‖W (t • x) Ψ - W (s • x) Ψ‖ =
+      √(2 * (1 - Real.exp (-((t - s) ^ 2 * η x x) / 4))) := by
+    rw [← h.norm_apply_smul_sub_sq hω, Real.sqrt_sq (norm_nonneg _),
+      ← W.norm_apply_apply hω (s • x) (W ((t - s) • x) Ψ - Ψ), map_sub, ← mul_apply_eq_comp,
+      W.apply_smul_mul_apply_smul hω, add_sub_cancel]
+  simp only [hnorm]
+  have hcont : Continuous fun t : ℝ => √(2 * (1 - Real.exp (-((t - s) ^ 2 * η x x) / 4))) := by
+    fun_prop
+  simpa using hcont.tendsto s
+
+/-- **A quasi-free representation is regular.** Let `ω` be antisymmetric and let `Ψ` be a
+quasi-free state that is cyclic: the superpositions `∑_y c_y W(y) Ψ`, with finitely many nonzero
+complex coefficients `c_y`, are dense. Then the Weyl system is regular. So it has field operators,
+by Stone's theorem. The states `W(t x) Ψ` depend continuously on `t` by
+`continuous_apply_smul_apply`, and `WeylSystem.isRegular_of_denseRange_linearCombination` extends
+this to every state. This is Dereziński's Theorem 9.1. -/
+lemma IsQuasiFree.isRegular (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt)
+    (hΨ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ)) : W.IsRegular :=
+  W.isRegular_of_denseRange_linearCombination hω hΨ (h.continuous_apply_smul_apply hω)
+
+/-- For an antisymmetric form `ω`, an irreducible Weyl system with a quasi-free state is regular.
+Every nonzero state of an irreducible Weyl system is cyclic, by
+`WeylSystem.IsIrreducible.denseRange_linearCombination`. -/
+lemma IsQuasiFree.isRegular_of_isIrreducible (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt)
+    (hW : W.IsIrreducible) : W.IsRegular :=
+  h.isRegular hω (hW.denseRange_linearCombination (norm_ne_zero_iff.1 (by simp [h.norm_eq_one])))
+
+/-!
+
+## E. Field operators: mean, two-point function and variance
 
 Here `Φ(x)` is the field operator `WeylSystem.generator`, defined by
 `Φ(x) ψ = lim_{t → 0} (W(t x) ψ - ψ) / (i t)`. The results need no regularity of the Weyl system.
@@ -428,7 +497,7 @@ lemma IsQuasiFree.norm_generator_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (
 
 /-!
 
-## E. Wick's rule for Weyl operators
+## F. Wick's rule for Weyl operators
 
 Formally `W(x) = e^{iΦ(x)}`. Wick's rule for a Gaussian state then takes the form
 `⟨Ψ, e^{iΦ(x₁)} ⋯ e^{iΦ(xₙ)} Ψ⟩ = exp(-½ Σᵢ ⟨Φ(xᵢ) Ψ, Φ(xᵢ) Ψ⟩ - Σ_{i<j} ⟨Φ(xᵢ) Ψ, Φ(xⱼ) Ψ⟩)`.
@@ -475,7 +544,7 @@ lemma IsQuasiFree.wick_rule_weyl (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n 
 
 /-!
 
-## F. Bogoliubov transformations
+## G. Bogoliubov transformations
 
 -/
 
@@ -499,7 +568,7 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## G. Examples: the vacuum and squeezed vacua
+## H. Examples: the vacuum and squeezed vacua
 
 -/
 
