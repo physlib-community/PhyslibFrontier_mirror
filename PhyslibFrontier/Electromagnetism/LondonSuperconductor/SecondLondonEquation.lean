@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.Dynamics.CurrentDensity
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.FirstLondonEquation
+public import PhyslibFrontier.Electromagnetism.Vacuum.Constant
 /-!
 
 # The second London equation
@@ -28,18 +29,24 @@ The first London equation alone keeps `Λ ∇ × J + B` constant in time, see th
 first equation, the second holds at all times as soon as it holds at one time. It is a condition
 on the state of the superconductor, which the dynamics then preserves. This is how the London
 brothers arrived at it: of all the states a perfect conductor allows, a superconductor is in the
-one where the conserved combination `Λ ∇ × J + B` is zero.
+one where the conserved combination `Λ ∇ × J + B` is zero. Other states are allowed by the first
+equation: a uniform magnetic field frozen into a perfect conductor obeys the first London
+equation but not the second.
 
 ## ii. Key results
 
 - `LondonSuperconductor.SecondLondonEquation` : the second London equation `Λ ∇ × J = - B`.
 - `LondonSuperconductor.secondLondonEquation_iff_of_firstLondonEquation` : given the first London
   equation, the second holds at all times if and only if it holds at one time.
+- `LondonSuperconductor.exists_firstLondonEquation_not_secondLondonEquation` : the first London
+  equation does not imply the second, even for fields solving Maxwell's equations. A perfect
+  conductor can hold a frozen uniform magnetic field.
 
 ## iii. Table of contents
 
 - A. The second London equation
 - B. The second London equation is preserved in time
+- C. A perfect conductor can hold a frozen uniform field
 
 ## iv. References
 
@@ -100,6 +107,55 @@ lemma secondLondonEquation_iff_of_firstLondonEquation (h : S.FirstLondonEquation
   simp only [Pi.smul_apply, Pi.neg_apply] at h₀x ⊢
   rw [← add_eq_zero_iff_eq_neg] at h₀x ⊢
   rw [S.londonParameter_smul_curl_currentDensity_add_magneticField_eq h hV hJ t t₀ x, h₀x]
+
+/-!
+
+## C. A perfect conductor can hold a frozen uniform field
+
+Take a uniform magnetic field, no electric field and no current, in a material filling all of
+space. This is Physlib's potential `constantEB` with `E₀ = 0`, which solves Maxwell's equations in
+free space with zero current. In Physlib the uniform field is given by an antisymmetric matrix
+`B₀`, and the field vector has components `Bᵢ = - B₀ (i + 1, i + 2)`. Physically, this is a
+perfect conductor that became perfectly conducting while the field was applied. The field stays
+frozen in it.
+
+The first London equation holds, since there is neither an electric field nor a current, see
+`firstLondonEquation_constantEB_zero` in the module `FirstLondonEquation`. The second fails,
+since `∇ × J = 0` but `B ≠ 0`. So the first London equation does not imply the second, even
+together with Maxwell's equations. Zero resistance alone does not expel a magnetic field: the
+Meissner effect is an extra property of a superconductor. Compare
+`magneticField_eq_zero_of_uniform` in the module `MeissnerEffect`, by which a superconductor cannot
+hold a nonzero uniform field.
+
+-/
+
+/-- A nonzero uniform magnetic field with no current does not obey the second London equation.
+Here the field is given by a nonzero constant antisymmetric field matrix `B₀`. -/
+lemma not_secondLondonEquation_constantEB_zero {c : SpeedOfLight} {B₀ : Fin 3 × Fin 3 → ℝ}
+    {B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)} (hB₀ : B₀ ≠ 0) :
+    ¬ S.SecondLondonEquation c (constantEB c 0 B₀ B₀_antisymm) 0 := by
+  intro h
+  have hB := congrFun (h 0) 0
+  simp only [LorentzCurrentDensity.currentDensity_zero, Pi.zero_apply, Pi.smul_apply,
+    Pi.neg_apply] at hB
+  apply constantEB_magneticField_ne_zero (c := c) (E₀ := 0) (B₀_antisymm := B₀_antisymm) hB₀ 0 0
+  rw [← neg_eq_zero, ← hB, curl_zero, Pi.zero_apply, smul_zero]
+
+/-- The first London equation does not imply the second, even for smooth fields that solve
+Maxwell's equations in free space. A uniform magnetic field with no electric field and no current
+is such a state: a perfect conductor holding a frozen field, which a superconductor would expel. -/
+lemma exists_firstLondonEquation_not_secondLondonEquation (𝓕 : FreeSpace) :
+    ∃ (V : ElectromagneticPotential 3) (J : LorentzCurrentDensity 3), ContDiff ℝ ∞ V ∧
+      ContDiff ℝ ∞ J ∧ IsExtrema 𝓕 V J ∧ S.FirstLondonEquation 𝓕.c V J ∧
+      ¬ S.SecondLondonEquation 𝓕.c V J := by
+  let B₀ : Fin 3 × Fin 3 → ℝ := fun ij => if ij = (0, 1) then 1 else if ij = (1, 0) then -1 else 0
+  have B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i) := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [B₀]
+  have hB₀ : B₀ ≠ 0 := fun h => by simpa [B₀] using congrFun h (0, 1)
+  exact ⟨constantEB 𝓕.c 0 B₀ B₀_antisymm, 0, constantEB_smooth, contDiff_zero_fun,
+    constantEB_isExtrema, S.firstLondonEquation_constantEB_zero,
+    S.not_secondLondonEquation_constantEB_zero hB₀⟩
 
 end LondonSuperconductor
 

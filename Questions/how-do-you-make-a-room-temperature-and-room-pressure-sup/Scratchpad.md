@@ -70,6 +70,14 @@
   (`PhyslibFrontier/SpaceAndTime/Space/Derivatives/`), and
   `ElectromagneticPotential.magneticField_space_contDiff`
   (`PhyslibFrontier/Electromagnetism/Kinematics/MagneticField.lean`).
+- Perfect conductor vs superconductor, explicit example: `firstLondonEquation_constantEB_zero`
+  (`FirstLondonEquation.lean` section C; review asked it to sit by its definition), and in
+  `SecondLondonEquation.lean` section C `not_secondLondonEquation_constantEB_zero` and
+  `exists_firstLondonEquation_not_secondLondonEquation` (smooth V, J with `IsExtrema`, first
+  London eq, not second). Built on Physlib's `constantEB` (Vacuum/Constant.lean, with
+  `constantEB_isExtrema`) with E₀ = 0, J = 0; no new potential needed. Supporting API in new file
+  `PhyslibFrontier/Electromagnetism/Vacuum/Constant.lean`: `constantEB_magneticField`
+  (Bᵢ = −B₀(i+1, i+2)) and `constantEB_magneticField_ne_zero`.
 - `Evidence/Basic.md` describes exactly this Lean. There is no `Challenge.lean`.
 - Layout, following the Code handbook's `Organization.md`: each named property (zero resistance, the
   Meissner effect) and each important definition built on the structure (each London equation, the
@@ -149,11 +157,11 @@ into precise sub-goals on PhyslibArena.
    k_B T_c / (ħω_D e^{−1/(N(0)V)}) → 2e^γ/π at weak coupling.
 5. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
    derivation from the BCS functional [Frank et al. 2012].
-6. Small London-theory items still open: an explicit perfect-conductor solution with a frozen
-   nonzero uniform B (J = 0, E = 0) that obeys the first but not the second London equation (needs
-   building an `ElectromagneticPotential` with A = B₀ × x / 2); the London gauge relation
-   J = −A/Λ (Jackson §12.9's route) implying both London equations when φ = 0; and the
-   exponential half-space example (hand-checked in Basic.md) constructed in Lean.
+6. Small London-theory items still open: the London gauge relation J = −A/Λ (Jackson §12.9's
+   route) implying both London equations when ∇φ = 0 (Physlib's `vectorPotential`,
+   `electricField_eq`, `magneticField_eq`; check Jackson's wording before citing it for this);
+   and the exponential half-space example (hand-checked in Basic.md) constructed in Lean, e.g.
+   via `ElectromagneticPotential.ofStaticVectorPotential`.
 
 None of these says which real material reaches 293 K.
 

@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.Dynamics.CurrentDensity
 public import Physlib.Electromagnetism.Kinematics.ElectricField
 public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
+public import Physlib.Electromagnetism.Vacuum.Constant
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 /-!
 
@@ -39,11 +40,14 @@ All are in the namespace `LondonSuperconductor`.
   London equation gives `∂/∂t (Λ ∇ × J + B) = 0`.
 - `londonParameter_smul_curl_currentDensity_add_magneticField_eq` : so `Λ ∇ × J + B` at any time
   equals its value at any other time.
+- `firstLondonEquation_constantEB_zero` : a uniform magnetic field with no electric field and no
+  current obeys the first London equation.
 
 ## iii. Table of contents
 
 - A. The first London equation
 - B. The combination conserved by a perfect conductor
+- C. A uniform field frozen into a perfect conductor
 
 ## iv. References
 
@@ -133,6 +137,26 @@ lemma londonParameter_smul_curl_currentDensity_add_magneticField_eq
   rw [_root_.zero_apply, show r = r.val • (1 : Time) by ext; simp, map_smul, ← Time.deriv_eq,
     S.time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero h hV hJ t x,
     smul_zero]
+
+/-!
+
+## C. A uniform field frozen into a perfect conductor
+
+A perfect conductor that becomes perfectly conducting while a uniform magnetic field is applied
+keeps that field, with no electric field and no current. Such a state obeys the first London
+equation. In Physlib the uniform field is the potential `constantEB` with no electric field,
+which solves Maxwell's equations with zero current. The module `SecondLondonEquation` shows that
+this state does not obey the second London equation.
+
+-/
+
+/-- A uniform magnetic field with no electric field and no current obeys the first London equation.
+Here the field is given by a constant antisymmetric field matrix `B₀`. -/
+lemma firstLondonEquation_constantEB_zero {c : SpeedOfLight} {B₀ : Fin 3 × Fin 3 → ℝ}
+    {B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)} :
+    S.FirstLondonEquation c (constantEB c 0 B₀ B₀_antisymm) 0 := by
+  intro t x
+  simp
 
 end LondonSuperconductor
 

@@ -12,8 +12,9 @@ superconductors" that the goal says is needed.
 
 The declarations are in the folder `PhyslibFrontier/Electromagnetism/LondonSuperconductor/`. The
 superconductor and Λ are in `Basic.lean`, and λ_L is in `PenetrationDepth.lean`. The London
-equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`, with the result
-that, given the first, the second holds at all times if it holds at one time. Zero resistance is in
+equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`, with the results
+that, given the first, the second holds at all times if it holds at one time, and that the first
+does not imply the second. Zero resistance is in
 `ZeroResistance.lean`, and the Meissner effect, including the decay of the field and the screening
 current below a flat surface, in `MeissnerEffect.lean`.
 
@@ -59,9 +60,32 @@ equations with J as source are not used. They follow from Faraday's law ∇ × E
 So, under the first equation, the second London equation is a condition on the state that the
 dynamics preserves. It picks out, among the states allowed by zero resistance, the one where the
 conserved quantity Λ ∇ × J + B is zero. This is the London brothers' argument for the second
-equation (Tinkham, ch. 1, section 1.2). Physically, this is why zero resistance alone is not
-expected to give the Meissner effect below. That non-implication is motivation only: no
-perfect-conductor state with a nonzero frozen-in field is constructed in Lean.
+equation (Tinkham, ch. 1, section 1.2).
+
+**Zero resistance does not imply the Meissner effect.** The first London equation allows states
+that the second forbids. These results are in section C of `FirstLondonEquation.lean` (the first
+London equation holds) and section C of `SecondLondonEquation.lean` (the rest). They use
+Physlib's potential `ElectromagneticPotential.constantEB c E₀ B₀`, which has the uniform electric
+field E₀ and a uniform magnetic field given as an antisymmetric 3 × 3 matrix B₀. The results take
+E₀ = 0 and J = 0.
+
+- `ElectromagneticPotential.constantEB_magneticField` (in
+  `PhyslibFrontier/Electromagnetism/Vacuum/Constant.lean`): the magnetic field of this potential
+  is uniform, with components Bᵢ = −B₀(i+1, i+2), indices modulo 3.
+  `ElectromagneticPotential.constantEB_magneticField_ne_zero`: B ≠ 0 at every point when B₀ ≠ 0.
+- `firstLondonEquation_constantEB_zero`: E = 0 and J = 0 obey the first London equation, for any
+  uniform B.
+- `not_secondLondonEquation_constantEB_zero`: if B₀ ≠ 0, they do not obey the second, since
+  Λ ∇ × J = 0 but −B ≠ 0.
+- `exists_firstLondonEquation_not_secondLondonEquation`: for every free space and every London
+  superconductor, there are a smooth potential V and a smooth current J that solve Maxwell's
+  equations (`IsExtrema 𝓕 V J`, here via Physlib's `constantEB_isExtrema`) and obey the first
+  London equation but not the second.
+
+Physically, this is a perfect conductor filling all of space that became perfectly conducting
+while a uniform field was applied: the field stays frozen in it, with no current. A superconductor
+would expel it (compare `magneticField_eq_zero_of_uniform` below). This is the distinction
+Jackson draws on p. 603: a superconductor is perfectly diamagnetic, not only a perfect conductor.
 
 **The Meissner effect.** The results below assume: the potential solves Maxwell's equations in
 free space with J as source (`IsExtrema 𝓕 V J`); V and J are smooth; and at time t the electric
@@ -78,7 +102,8 @@ field is static, ∂E/∂t = 0 everywhere.
   B(t, x) = B₀ for every x, then B₀ = 0. A superconductor cannot hold a nonzero uniform field, in
   contrast with a perfect conductor, which only obeys the first London equation and keeps
   Λ ∇ × J + B fixed in time (see above), at whatever value it had at the start. A perfect
-  conductor is expected to allow a nonzero uniform field; no such example is constructed in Lean.
+  conductor can hold a nonzero uniform field, by `exists_firstLondonEquation_not_secondLondonEquation`
+  above.
 
 **Decay below a flat surface.** `magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: the sample fills the half-space
 x₀ ≥ 0, with surface x₀ = 0, and the second London equation holds at every point with x₀ ≥ 0

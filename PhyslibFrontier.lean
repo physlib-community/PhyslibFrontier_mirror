@@ -15,6 +15,7 @@ import PhyslibFrontier.Electromagnetism.LondonSuperconductor.MeissnerEffect
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.PenetrationDepth
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.SecondLondonEquation
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.ZeroResistance
+import PhyslibFrontier.Electromagnetism.Vacuum.Constant
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
