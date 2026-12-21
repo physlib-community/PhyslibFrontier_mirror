@@ -75,7 +75,7 @@ def majoranaOperator (i : ι) : FermionicFockSpace ι →L[ℂ] FermionicFockSpa
     fun ψ φ => by
       rw [inner_eq_tsum_symmDiff i ψ φ, lp.inner_eq_tsum]
       refine tsum_congr fun S => ?_
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, RCLike.inner_apply, map_mul,
+      simp only [LinearMap.coe_mk, AddHom.coe_mk, lp.coe_mk, RCLike.inner_apply, map_mul,
         conj_jordanWignerSign]
       linear_combination
         (φ (S ∆ {i}) * starRingEnd ℂ (ψ (S ∆ {i}))) * jordanWignerSign_mul_self i S

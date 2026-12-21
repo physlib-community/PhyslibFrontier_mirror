@@ -8,7 +8,7 @@ module
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import Physlib.QuantumMechanics.Operators.Unbounded
+public import Physlib.QuantumMechanics.Operators.Symmetric
 /-!
 
 # The generator of a Weyl system

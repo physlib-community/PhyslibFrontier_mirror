@@ -206,7 +206,7 @@ lemma exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero {u v : Vector 
       u.timeComponent - s * u.spatialPart i = 0 ∨ v.timeComponent - s * v.spatialPart i = 0 := by
     rw [← minkowskiProduct_basis_add_smul_basis, ← minkowskiProduct_basis_add_smul_basis]
     refine or_iff_not_imp_left.mpr (h _ (basis_add_smul_basis_mem_futureLightConeBoundary i hs) ?_)
-    exact fun h0 => by simpa [basis_apply] using congrFun h0 (Sum.inl 0)
+    exact fun h0 => by simpa [basis_apply] using congrArg (· (Sum.inl 0)) h0
   have hut := timeComponent_pos_of_mem_futureLightConeBoundary hu hu0
   have hvt := timeComponent_pos_of_mem_futureLightConeBoundary hv hv0
   have hus := spatialPart_sq_add_sq_le_timeComponent_sq_of_mem_futureLightConeBoundary hu

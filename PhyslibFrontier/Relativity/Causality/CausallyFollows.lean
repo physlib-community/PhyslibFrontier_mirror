@@ -11,6 +11,7 @@ public import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 public import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
 import Mathlib.Analysis.Convex.StrictConvexSpace
 import Mathlib.Analysis.InnerProductSpace.Convex
+import Mathlib.Analysis.Normed.Module.Ray
 /-!
 
 # The causal order of Minkowski spacetime

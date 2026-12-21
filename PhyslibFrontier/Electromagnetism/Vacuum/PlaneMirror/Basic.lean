@@ -207,7 +207,7 @@ time and the mirror image of `x`. -/
 lemma lorentzReflection_smul (c : SpeedOfLight) (t : Time) (x : Space d) :
     M.lorentzReflection • (SpaceTime.toTimeAndSpace c).symm (t, x) =
       (SpaceTime.toTimeAndSpace c).symm (t, M.reflect x) := by
-  funext μ
+  ext μ
   rw [Lorentz.Vector.smul_eq_sum]
   match μ with
   | Sum.inl 0 => simp [Fintype.sum_sum_type]

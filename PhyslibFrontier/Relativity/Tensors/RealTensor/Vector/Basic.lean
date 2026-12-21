@@ -117,7 +117,7 @@ lemma exists_norm_eq_one_and_spatialPart_eq_smul (v : Vector (d + 1)) :
 
 /-- The Lorentz vector with time component `t` and spatial part `x`. -/
 def ofTimeSpace (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Vector d :=
-  fun μ => Sum.elim (fun _ => t) (fun i => x i) μ
+  ⟨fun μ => Sum.elim (fun _ => t) (fun i => x i) μ⟩
 
 @[simp]
 lemma timeComponent_ofTimeSpace (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :

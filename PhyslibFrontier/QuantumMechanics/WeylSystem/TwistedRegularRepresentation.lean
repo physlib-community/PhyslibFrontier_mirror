@@ -91,8 +91,8 @@ def twistedRegularRepresentation (hω : ω.IsAlt) :
     ring_nf
   apply_mul_apply' x y := by
     ext ψ z
-    simp only [mul_apply_eq_comp, twistedTranslationOperator_apply, smul_apply, lp.coeFn_smul,
-      Pi.smul_apply, smul_eq_mul, ← mul_assoc, ← exp_add, add_assoc]
+    simp only [mul_apply_eq_comp, twistedTranslationOperator_apply, smul_apply,
+      smul_eq_mul, ← mul_assoc, ← exp_add, add_assoc]
     congr 2
     simp only [map_add, LinearMap.add_apply, ← LinearMap.IsAlt.neg hω x y]
     push_cast
