@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
+/-!
+
+# The four-momentum at rest
+
+## i. Overview
+
+A particle of mass `m` at rest has four-momentum `(m c, 0)`. Its energy is `m c²` and it has no
+momentum. This is the standard momentum of the massive momentum orbit in Wigner's classification
+of the particles. The Lorentz transformations that fix it form the little group of a massive
+particle.
+
+In this module we define the four-momentum at rest and show that, for a positive mass, it lies on
+the mass shell. A boost from rest gives the four-momentum of a particle moving with any given
+four-velocity. So every four-momentum on the mass shell is obtained from the four-momentum at rest
+by a boost. The mass shell is therefore the orbit of the four-momentum at rest under the restricted
+Lorentz group.
+
+## ii. Key results
+
+- `Lorentz.Vector.restMomentum` : the four-momentum of the particle at rest.
+- `Lorentz.Vector.restMomentum_mem_massShell` : for a positive mass, the four-momentum at rest is
+  on the mass shell.
+- `Lorentz.Vector.generalizedBoost_smul_restMomentum` : a boost from rest gives the four-momentum of
+  a particle moving with any given four-velocity.
+- `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
+  orbit of the four-momentum at rest under the restricted Lorentz group.
+
+## iii. Table of contents
+
+- A. The four-momentum at rest
+- B. Boosts
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz
+
+namespace Vector
+
+variable {d : ℕ} {c : SpeedOfLight} {m : ℝ} {p : Vector d}
+
+/-!
+
+## A. The four-momentum at rest
+
+-/
+
+/-- The four-momentum `(m c, 0)` of a particle of mass `m` at rest: its energy is `m c²` and it has
+no momentum. -/
+noncomputable def restMomentum (c : SpeedOfLight) (m : ℝ) : Vector d :=
+  (m * c.val) • basis (Sum.inl 0)
+
+/-- The time component of the four-momentum at rest is `m c`: the particle's energy is `m c²`. -/
+@[simp]
+lemma timeComponent_restMomentum : (restMomentum c m : Vector d).timeComponent = m * c.val := by
+  rw [restMomentum, timeComponent_smul, timeComponent_basis_sum_inl, mul_one]
+
+/-- A particle at rest has no momentum. -/
+@[simp]
+lemma spatialPart_restMomentum : (restMomentum c m : Vector d).spatialPart = 0 := by
+  rw [restMomentum, spatialPart_smul, spatialPart_basis_inl, _root_.smul_zero]
+
+/-- For a positive mass, the four-momentum at rest is on the mass shell. -/
+lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m := by
+  refine ⟨?_, by simpa using mul_pos hm c.pos⟩
+  rw [minkowskiProduct_self_eq_sq_sub, timeComponent_restMomentum, spatialPart_restMomentum,
+    norm_zero, zero_pow two_ne_zero, sub_zero]
+
+/-!
+
+## B. Boosts
+
+-/
+
+/-- The four-momentum at rest is `m c` times the four-velocity of the particle at rest. -/
+lemma restMomentum_eq_smul_velocity_zero :
+    (restMomentum c m : Vector d) = (m * c.val) • (0 : Velocity d).1 := rfl
+
+/-- Boosting a particle at rest to the four-velocity `u` gives the four-momentum `m c u`. -/
+lemma generalizedBoost_smul_restMomentum (u : Velocity d) :
+    LorentzGroup.generalizedBoost 0 u • restMomentum c m = (m * c.val) • u.1 := by
+  rw [restMomentum_eq_smul_velocity_zero, ← actionCLM_apply, map_smul, actionCLM_apply,
+    LorentzGroup.generalizedBoost_apply_fst]
+
+/-- For a positive mass, every four-momentum on the mass shell is obtained from the four-momentum at
+rest by a boost. -/
+lemma exists_generalizedBoost_smul_restMomentum_eq (hm : 0 < m) (hp : p ∈ massShell c m) :
+    ∃ u : Velocity d, LorentzGroup.generalizedBoost 0 u • restMomentum c m = p := by
+  refine ⟨⟨_, inv_smul_mem_velocity_of_mem_massShell hm hp⟩, ?_⟩
+  rw [generalizedBoost_smul_restMomentum, smul_inv_smul₀ (mul_pos hm c.pos).ne']
+
+/-- For a positive mass, the mass shell is the orbit of the four-momentum at rest under the
+restricted Lorentz group, the proper orthochronous Lorentz transformations. -/
+lemma massShell_eq_orbit_restMomentum (hm : 0 < m) :
+    (massShell c m : Set (Vector d)) =
+      MulAction.orbit (LorentzGroup.restricted d) (restMomentum c m) := by
+  ext p
+  refine ⟨fun hp => ?_, ?_⟩
+  · obtain ⟨u, hu⟩ := exists_generalizedBoost_smul_restMomentum_eq hm hp
+    exact ⟨⟨_, LorentzGroup.generalizedBoost_mem_restricted 0 u⟩, hu⟩
+  · rintro ⟨Λ, rfl⟩
+    exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
+      (restMomentum_mem_massShell hm)
+
+end Vector
+
+end Lorentz
