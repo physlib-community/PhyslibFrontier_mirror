@@ -31,6 +31,13 @@ The covariance fixes every correlation of Weyl operators: the overlap of `W(x) �
 `e^{iω(x, y)/2} e^{-η(y - x, y - x)/4}`. It also has to be nonnegative, `η(y, y) ≥ 0`, because the
 expectation value of a unitary operator is at most `1` in absolute value.
 
+The covariance also fixes the two-point function `⟨Ψ, φ(x) φ(y) Ψ⟩ = (η(x, y) + η(y, x))/4 +
+iω(x, y)/2`. Here it is stated as a limit of difference quotients of Weyl operators. The
+Cauchy–Schwarz inequality then gives the Robertson–Schrödinger uncertainty relation
+`((η(x, y) + η(y, x))/2)² + ω(x, y)² ≤ η(x, x) η(y, y)`. So the fluctuations of two fields that do
+not commute cannot both be small. The vacuum saturates the bound for each position and its
+momentum.
+
 A Bogoliubov transformation is a linear change of phase-space coordinates `S` that preserves the
 symplectic form. It turns the Weyl system `W` into the Weyl system `y ↦ W(S y)`. A state that is
 quasi-free for the new system is also quasi-free for `W`, with the covariance
@@ -49,6 +56,10 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - `WeylSystem.IsQuasiFree.apply_self_eq` : the state fixes its covariance.
 - `WeylSystem.IsQuasiFree.inner_apply_apply` : the covariance fixes the overlaps of `W(x) Ψ` and
   `W(y) Ψ`.
+- `WeylSystem.IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub` : the two-point function.
+- `WeylSystem.IsQuasiFree.robertson_schrodinger_uncertainty` : the Robertson–Schrödinger
+  uncertainty relation.
+- `WeylSystem.IsQuasiFree.heisenberg_uncertainty` : Heisenberg's uncertainty relation.
 - `WeylSystem.IsQuasiFree.comp` : quasi-free states in other phase-space coordinates.
 - `WeylSystem.IsQuasiFree.of_comp` : Bogoliubov transformations of quasi-free states.
 - `WeylSystem.exists_isQuasiFree_vacuumCovariance` : every regular Weyl system of `ℝⁿ × ℝⁿ` has a
@@ -60,13 +71,14 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 
 - A. Quasi-free states
 - B. Properties of the covariance
-- C. Bogoliubov transformations
-- D. Examples: the vacuum and squeezed vacua
+- C. The two-point function and the uncertainty relation
+- D. Bogoliubov transformations
+- E. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
-  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70)),
+  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70) and Theorem 9.3),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S9.SS1. [ref: derezinski2006]
 
 -/
@@ -77,7 +89,7 @@ namespace QuantumMechanics
 
 namespace WeylSystem
 
-open Complex
+open Complex Filter Topology
 open scoped InnerProductSpace
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm ℝ V}
@@ -148,7 +160,98 @@ lemma IsQuasiFree.inner_apply_apply (h : W.IsQuasiFree η Ψ) (x y : V) :
 
 /-!
 
-## C. Bogoliubov transformations
+## C. The two-point function and the uncertainty relation
+
+-/
+
+/-- The overlap of the differences `W(t x) Ψ - Ψ` and `W(t y) Ψ - Ψ` between the displaced states
+and a quasi-free state `Ψ`, for phase-space vectors `x`, `y` and a real `t`, written with the
+covariance `η`. Every exponent is `t²` times a constant, which makes the limit `t → 0` easy to
+take. -/
+lemma IsQuasiFree.inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x y : V) (t : ℝ) :
+    ⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ =
+      cexp (t ^ 2 * (I * ω x y / 2 + (η x y + η y x - η x x - η y y) / 4)) -
+        cexp (t ^ 2 * (-η x x / 4)) - cexp (t ^ 2 * (-η y y / 4)) + 1 := by
+  rw [inner_sub_left, inner_sub_right, inner_sub_right, h.inner_apply_apply,
+    inner_apply_eq_inner_apply_neg, h, h, inner_self_eq_norm_sq_to_K, h.norm_eq_one, ← exp_add]
+  simp only [map_sub, map_smul, map_neg, LinearMap.sub_apply, LinearMap.smul_apply,
+    LinearMap.neg_apply, smul_eq_mul, neg_neg, mul_neg]
+  push_cast
+  ring_nf
+
+/-- The two-point function of a quasi-free state `Ψ`, as a limit of difference quotients. Write
+`W(t x) = e^{itφ(x)}` with the field operator `φ(x)`. Then `(W(t x) Ψ - Ψ) / t` tends to `iφ(x) Ψ`
+as `t → 0`, so the overlap below tends to `⟨φ(x) Ψ, φ(y) Ψ⟩ = ⟨Ψ, φ(x) φ(y) Ψ⟩`. Its limit is
+`(η(x, y) + η(y, x))/4 + iω(x, y)/2`. The real part is the symmetrised covariance of the two
+fields. The imaginary part is half of `ω(x, y)`, from the commutator `[φ(x), φ(y)] = iω(x, y)`. -/
+lemma IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x y : V) :
+    Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • ⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ) (𝓝[≠] 0)
+      (𝓝 ((η x y + η y x : ℂ) / 4 + I * ω x y / 2)) := by
+  set α : ℂ := I * ω x y / 2 + (η x y + η y x - η x x - η y y) / 4
+  have hexp (c : ℂ) : HasDerivAt (fun u : ℝ => cexp (u * c)) c 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const c).cexp
+  have hF := ((((hexp α).sub (hexp (-η x x / 4))).sub (hexp (-η y y / 4))).add_const 1)
+  have hsq : Tendsto (fun t : ℝ => t ^ 2) (𝓝[≠] 0) (𝓝[≠] 0) :=
+    tendsto_nhdsWithin_iff.2 ⟨by simpa using
+      ((continuous_pow 2).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds,
+      eventually_nhdsWithin_of_forall fun t ht => pow_ne_zero 2 ht⟩
+  refine (((hasDerivAt_iff_tendsto_slope_zero.1 hF).comp hsq).congr fun t => ?_).trans
+    (le_of_eq (congrArg 𝓝 ?_))
+  · simp [h.inner_apply_smul_sub_apply_smul_sub, α]
+  · simp only [α]
+    ring
+
+/-- The **Robertson–Schrödinger uncertainty relation** for a quasi-free state, with an antisymmetric
+form `ω` and phase-space vectors `x` and `y`. The fields `φ(x)` and `φ(y)` have the variances
+`η(x, x)/2` and `η(y, y)/2`, the symmetrised covariance `(η(x, y) + η(y, x))/4` and the commutator
+`[φ(x), φ(y)] = iω(x, y)`. The relation says that the product of the variances is at least the
+square of the covariance plus `ω(x, y)²/4`. Multiplied by `4`, this is the inequality below. It
+follows from the Cauchy–Schwarz inequality for the differences `W(t x) Ψ - Ψ` and `W(t y) Ψ - Ψ`
+between the displaced states and `Ψ`, in the limit `t → 0` of
+`tendsto_inner_apply_smul_sub_apply_smul_sub`. -/
+lemma IsQuasiFree.robertson_schrodinger_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt)
+    (x y : V) :
+    ((η x y + η y x) / 2) ^ 2 + ω x y ^ 2 ≤ η x x * η y y := by
+  have hle (t : ℝ) : ‖(t ^ 2)⁻¹ • ⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ‖ ^ 2 ≤
+      ‖(t ^ 2)⁻¹ • ⟪W (t • x) Ψ - Ψ, W (t • x) Ψ - Ψ⟫_ℂ‖ *
+        ‖(t ^ 2)⁻¹ • ⟪W (t • y) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ‖ := by
+    simp only [norm_smul, inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm]
+    have hcs := norm_inner_le_norm (𝕜 := ℂ) (W (t • x) Ψ - Ψ) (W (t • y) Ψ - Ψ)
+    have hcs2 := pow_le_pow_left₀ (norm_nonneg _) hcs 2
+    calc _ = ‖(t ^ 2)⁻¹‖ ^ 2 * ‖⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ‖ ^ 2 := by ring
+      _ ≤ ‖(t ^ 2)⁻¹‖ ^ 2 * (‖W (t • x) Ψ - Ψ‖ * ‖W (t • y) Ψ - Ψ‖) ^ 2 := by gcongr
+      _ = _ := by ring
+  have hlim := le_of_tendsto_of_tendsto'
+    ((h.tendsto_inner_apply_smul_sub_apply_smul_sub x y).norm.pow 2)
+    ((h.tendsto_inner_apply_smul_sub_apply_smul_sub x x).norm.mul
+      (h.tendsto_inner_apply_smul_sub_apply_smul_sub y y).norm) hle
+  have hself (z : V) : ‖(η z z + η z z : ℂ) / 4 + I * ω z z / 2‖ = η z z / 2 := by
+    rw [hω.self_eq_zero z]
+    have : (η z z + η z z : ℂ) / 4 + I * ((0 : ℝ) : ℂ) / 2 = ((η z z / 2 : ℝ) : ℂ) := by
+      push_cast
+      ring
+    rw [this, norm_real, Real.norm_eq_abs, abs_of_nonneg (by linarith [h.apply_self_nonneg hω z])]
+  rw [hself, hself, Complex.sq_norm, normSq_apply] at hlim
+  have hre : ((η x y + η y x : ℂ) / 4 + I * ω x y / 2).re = (η x y + η y x) / 4 := by simp
+  have him : ((η x y + η y x : ℂ) / 4 + I * ω x y / 2).im = ω x y / 2 := by simp
+  rw [hre, him] at hlim
+  nlinarith [hlim]
+
+/-- **Heisenberg's uncertainty relation** for a quasi-free state, with an antisymmetric form `ω`:
+`|ω(x, y)| ≤ √η(x, x) √η(y, y)` for phase-space vectors `x` and `y`. In terms of the fields it reads
+`Δφ(x) Δφ(y) ≥ |ω(x, y)|/2`, with the standard deviations `Δφ(x) = √(η(x, x)/2)`. The vacuum of
+`exists_isQuasiFree_vacuumCovariance` saturates it for a position and its conjugate momentum, where
+`ω(x, y) = η(x, x) = η(y, y) = 1`. Dereziński's Theorem 9.3(2) states a weaker bound, with an extra
+factor `2` on the right. -/
+lemma IsQuasiFree.heisenberg_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
+    |ω x y| ≤ √(η x x) * √(η y y) := by
+  rw [← Real.sqrt_mul (h.apply_self_nonneg hω x), ← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt (by
+    nlinarith [h.robertson_schrodinger_uncertainty hω x y, sq_nonneg ((η x y + η y x) / 2)])
+
+/-!
+
+## D. Bogoliubov transformations
 
 -/
 
@@ -172,7 +275,7 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## D. Examples: the vacuum and squeezed vacua
+## E. Examples: the vacuum and squeezed vacua
 
 -/
 
