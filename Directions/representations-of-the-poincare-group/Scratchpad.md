@@ -37,13 +37,17 @@ Useful Physlib API in `d = 3`: `LorentzGroup.boostAxis i t` (rescales `masslessM
 by `t⁻²`), `SL2C.cayleyKleinRotation`, `SL2C.toRestrictedLorentzGroup` (surjective, `Cover.lean`),
 `LorentzGroup.ofSpecialOrthogonal : SO(d) ≃* Rotations d`.
 
+`RestMomentum.lean` now also proves `smul_restMomentum_eq_self_iff` and
+`stabilizer_restMomentum`: for nonzero mass the restricted little group is the preimage
+of `Rotations` under the subgroup inclusion.
+
+The component and little-group proofs use `restMomentum_eq_smul_basis` for the time-basis formula.
+
 ## Next steps
 
 1. The remaining orbits (zero momentum, tachyonic, negative energy), so that every momentum lies
    in exactly one orbit.
-2. Little groups: the stabiliser of `restMomentum` in `LorentzGroup.restricted` is `Rotations`
-   (rotations fix `basis (Sum.inl 0)`, `LorentzGroup.toVector_rotation`), and its lift to
-   `SL(2,ℂ)` is `SU(2)`; the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
+2. Lift the massive little group to `SU(2)` in `SL(2,ℂ)`; show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
    spacetime, using `SL2C.toLorentzGroup`.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,

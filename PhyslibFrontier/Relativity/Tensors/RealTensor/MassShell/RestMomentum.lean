@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
+public import Physlib.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -23,6 +24,8 @@ the mass shell. A boost from rest gives the four-momentum of a particle moving w
 four-velocity. So every four-momentum on the mass shell is obtained from the four-momentum at rest
 by a boost. The mass shell is therefore the orbit of the four-momentum at rest under the restricted
 Lorentz group.
+For nonzero mass, the transformations in this group that leave the four-momentum at rest
+unchanged are exactly the spatial rotations. They form the massive little group.
 
 ## ii. Key results
 
@@ -33,11 +36,13 @@ Lorentz group.
   a particle moving with any given four-velocity.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
+- `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
 
 ## iii. Table of contents
 
 - A. The four-momentum at rest
 - B. Boosts
+- C. The massive little group
 
 ## iv. References
 
@@ -66,15 +71,34 @@ no momentum. -/
 noncomputable def restMomentum (c : SpeedOfLight) (m : ℝ) : Vector d :=
   (m * c.val) • basis (Sum.inl 0)
 
+/-- At rest the four-momentum points along the time axis, with coefficient `m c`. -/
+lemma restMomentum_eq_smul_basis :
+    (restMomentum c m : Vector d) = (m * c.val) • basis (Sum.inl 0) := rfl
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- The rest four-momentum scales as mass times velocity under a change of units. -/
+lemma restMomentum_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      (⟨restMomentum c m.val⟩ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d))) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext m
+  apply WithDim.ext
+  simp only [scaleUnit_apply_fun, WithDim.scaleUnit_val, restMomentum_eq_smul_basis,
+    SpeedOfLight.scaleUnit_val, NNReal.smul_def, smul_eq_mul, smul_smul]
+  rw [mul_mul_mul_comm, ← NNReal.coe_mul, ← map_mul, ← mul_assoc, ← NNReal.coe_mul,
+    dimScale_mul_symm, NNReal.coe_one, one_mul]
+
 /-- The time component of the four-momentum at rest is `m c`: the particle's energy is `m c²`. -/
 @[simp]
 lemma timeComponent_restMomentum : (restMomentum c m : Vector d).timeComponent = m * c.val := by
-  rw [restMomentum, timeComponent_smul, timeComponent_basis_sum_inl, mul_one]
+  rw [restMomentum_eq_smul_basis, timeComponent_smul, timeComponent_basis_sum_inl, mul_one]
 
 /-- A particle at rest has no momentum. -/
 @[simp]
 lemma spatialPart_restMomentum : (restMomentum c m : Vector d).spatialPart = 0 := by
-  rw [restMomentum, spatialPart_smul, spatialPart_basis_inl, _root_.smul_zero]
+  rw [restMomentum_eq_smul_basis, spatialPart_smul, spatialPart_basis_inl, _root_.smul_zero]
 
 /-- For a positive mass, the four-momentum at rest is on the mass shell. -/
 lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m := by
@@ -117,6 +141,44 @@ lemma massShell_eq_orbit_restMomentum (hm : 0 < m) :
   · rintro ⟨Λ, rfl⟩
     exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
       (restMomentum_mem_massShell hm)
+
+/-!
+
+## C. The massive little group
+
+-/
+
+open LorentzGroup
+
+/-- A proper orthochronous Lorentz transformation fixes the four-momentum of a massive particle
+at rest precisely when it is a spatial rotation. The nonzero mass lets us cancel the factor
+`m c` and test whether the transformation fixes the time direction. -/
+lemma smul_restMomentum_eq_self_iff (hm : m ≠ 0) (Λ : restricted d) :
+    Λ • (restMomentum c m : Vector d) = restMomentum c m ↔ Λ.1 ∈ Rotations d := by
+  rw [Subgroup.smul_def, restMomentum_eq_smul_basis, ← actionCLM_apply, map_smul, actionCLM_apply,
+    (smul_right_injective (Vector d) (mul_ne_zero hm c.pos.ne')).eq_iff, mem_rotations_iff,
+    and_iff_left Λ.2.1]
+  exact toVector_eq_basis_iff_timeComponent_eq_one Λ.1
+
+/-- The massive little group in the restricted Lorentz group consists of all spatial rotations. -/
+lemma stabilizer_restMomentum (hm : m ≠ 0) (c : SpeedOfLight) :
+    MulAction.stabilizer (restricted d) (restMomentum c m : Vector d) =
+      (Rotations d).comap (restricted d).subtype := by
+  ext Λ
+  exact smul_restMomentum_eq_self_iff hm Λ
+
+/-- Changing the units of mass and velocity leaves the little group unchanged. -/
+lemma stabilizer_restMomentum_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      MulAction.stabilizer (restricted d) (restMomentum c m.val : Vector d)) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext m
+  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  by_cases hm : m.val = 0
+  · simp [hm, restMomentum_eq_smul_basis]
+  rw [stabilizer_restMomentum hm, stabilizer_restMomentum
+    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
 
 end Vector
 
