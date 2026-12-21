@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 /-!
@@ -22,21 +23,26 @@ Let `W` be a Weyl system on a Hilbert space, for the symplectic form `ω` on the
 state `Ψ` is quasi-free with covariance `η` if the Weyl operators have Gaussian expectation values,
 `⟨Ψ, W(y) Ψ⟩ = e^{-η(y, y)/4}`
 for every phase-space vector `y`. Here `η` is a real bilinear form on `V`. Only its values `η(y, y)`
-enter. For `y = 0` the condition says that `Ψ` is normalised. Let `φ(y)` be the field operator that
-generates `t ↦ W(t y)`. Then `⟨Ψ, W(t y) Ψ⟩ = e^{-t² η(y, y)/4}` is the characteristic function of
-a Gaussian distribution of `φ(y)`, with mean `0` and variance `η(y, y)/2`. This file does not use
-field operators.
+enter. For `y = 0` the condition says that `Ψ` is normalised. Let `Φ(y)` be the field operator that
+generates `t ↦ W(t y)`, `WeylSystem.generator`. Then `⟨Ψ, W(t y) Ψ⟩ = e^{-t² η(y, y)/4}` is the
+characteristic function of a Gaussian distribution of `Φ(y)`, with mean `0` and variance
+`η(y, y)/2`.
 
 The covariance fixes every correlation of Weyl operators: the overlap of `W(x) Ψ` and `W(y) Ψ` is
 `e^{iω(x, y)/2} e^{-η(y - x, y - x)/4}`. It also has to be nonnegative, `η(y, y) ≥ 0`, because the
 expectation value of a unitary operator is at most `1` in absolute value.
 
-The covariance also fixes the two-point function `⟨Ψ, φ(x) φ(y) Ψ⟩ = (η(x, y) + η(y, x))/4 +
-iω(x, y)/2`. Here it is stated as a limit of difference quotients of Weyl operators. The
-Cauchy–Schwarz inequality then gives the Robertson–Schrödinger uncertainty relation
-`((η(x, y) + η(y, x))/2)² + ω(x, y)² ≤ η(x, x) η(y, y)`. So the fluctuations of two fields that do
-not commute cannot both be small. The vacuum saturates the bound for each position and its
-momentum.
+The covariance also fixes the two-point function `⟨Φ(x) Ψ, Φ(y) Ψ⟩ = (η(x, y) + η(y, x))/4 +
+iω(x, y)/2`, formally `⟨Ψ, Φ(x) Φ(y) Ψ⟩`. It is first found as a limit of difference quotients
+of Weyl operators. The Cauchy–Schwarz inequality then gives the Robertson–Schrödinger uncertainty
+relation `((η(x, y) + η(y, x))/2)² + ω(x, y)² ≤ η(x, x) η(y, y)`. So the fluctuations of two
+fields that do not commute cannot both be small. The vacuum saturates the bound for each position
+and its momentum.
+
+The same limits show that a quasi-free state lies in the domain of every field operator `Φ(x)`,
+even if the Weyl system is not known to be regular. So the two-point function holds for the field
+operators themselves, not just as a limit. The fields have mean `⟨Ψ, Φ(x) Ψ⟩ = 0` and variance
+`‖Φ(x) Ψ‖² = η(x, x)/2`.
 
 A Bogoliubov transformation is a linear change of phase-space coordinates `S` that preserves the
 symplectic form. It turns the Weyl system `W` into the Weyl system `y ↦ W(S y)`. A state that is
@@ -56,10 +62,16 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - `WeylSystem.IsQuasiFree.apply_self_eq` : the state fixes its covariance.
 - `WeylSystem.IsQuasiFree.inner_apply_apply` : the covariance fixes the overlaps of `W(x) Ψ` and
   `W(y) Ψ`.
-- `WeylSystem.IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub` : the two-point function.
+- `WeylSystem.IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub` : the two-point function,
+  as a limit.
 - `WeylSystem.IsQuasiFree.robertson_schrodinger_uncertainty` : the Robertson–Schrödinger
   uncertainty relation.
 - `WeylSystem.IsQuasiFree.heisenberg_uncertainty` : Heisenberg's uncertainty relation.
+- `WeylSystem.IsQuasiFree.mem_domain_generator` : a quasi-free state is in the domain of every
+  field operator.
+- `WeylSystem.IsQuasiFree.inner_generator_eq_zero` : the fields have mean zero.
+- `WeylSystem.IsQuasiFree.inner_generator_generator` : the two-point function of the fields.
+- `WeylSystem.IsQuasiFree.norm_generator_sq` : the variance of a field.
 - `WeylSystem.IsQuasiFree.comp` : quasi-free states in other phase-space coordinates.
 - `WeylSystem.IsQuasiFree.of_comp` : Bogoliubov transformations of quasi-free states.
 - `WeylSystem.exists_isQuasiFree_vacuumCovariance` : every regular Weyl system of `ℝⁿ × ℝⁿ` has a
@@ -72,8 +84,9 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - A. Quasi-free states
 - B. Properties of the covariance
 - C. The two-point function and the uncertainty relation
-- D. Bogoliubov transformations
-- E. Examples: the vacuum and squeezed vacua
+- D. Field operators: mean, two-point function and variance
+- E. Bogoliubov transformations
+- F. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
@@ -180,17 +193,19 @@ lemma IsQuasiFree.inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) 
   ring_nf
 
 /-- The two-point function of a quasi-free state `Ψ`, as a limit of difference quotients. Write
-`W(t x) = e^{itφ(x)}` with the field operator `φ(x)`. Then `(W(t x) Ψ - Ψ) / t` tends to `iφ(x) Ψ`
-as `t → 0`, so the overlap below tends to `⟨φ(x) Ψ, φ(y) Ψ⟩ = ⟨Ψ, φ(x) φ(y) Ψ⟩`. Its limit is
-`(η(x, y) + η(y, x))/4 + iω(x, y)/2`. The real part is the symmetrised covariance of the two
-fields. The imaginary part is half of `ω(x, y)`, from the commutator `[φ(x), φ(y)] = iω(x, y)`. -/
+`W(t x) = e^{itΦ(x)}` with the field operator `Φ(x)`. Then `(W(t x) Ψ - Ψ) / t` tends to `iΦ(x) Ψ`
+as `t → 0`, so the overlap below tends to `⟨Φ(x) Ψ, Φ(y) Ψ⟩`. Formally this is
+`⟨Ψ, Φ(x) Φ(y) Ψ⟩`. Its limit is `(η(x, y) + η(y, x))/4 + iω(x, y)/2`. The real part is the
+symmetrised covariance of the two fields. The imaginary part is half of `ω(x, y)`, from the
+commutator `[Φ(x), Φ(y)] = iω(x, y)`. Section D shows that `Φ(x) Ψ` exists, and writes this limit
+with the field operators. -/
 lemma IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x y : V) :
     Tendsto (fun t : ℝ => (t ^ 2)⁻¹ • ⟪W (t • x) Ψ - Ψ, W (t • y) Ψ - Ψ⟫_ℂ) (𝓝[≠] 0)
       (𝓝 ((η x y + η y x : ℂ) / 4 + I * ω x y / 2)) := by
   set α : ℂ := I * ω x y / 2 + (η x y + η y x - η x x - η y y) / 4
-  have hexp (c : ℂ) : HasDerivAt (fun u : ℝ => cexp (u * c)) c 0 := by
+  have hd (c : ℂ) : HasDerivAt (fun u : ℝ => exp (u * c)) c 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const c).cexp
-  have hF := ((((hexp α).sub (hexp (-η x x / 4))).sub (hexp (-η y y / 4))).add_const 1)
+  have hF := ((((hd α).sub (hd (-η x x / 4))).sub (hd (-η y y / 4))).add_const 1)
   have hsq : Tendsto (fun t : ℝ => t ^ 2) (𝓝[≠] 0) (𝓝[≠] 0) :=
     tendsto_nhdsWithin_iff.2 ⟨by simpa using
       ((continuous_pow 2).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds,
@@ -202,9 +217,9 @@ lemma IsQuasiFree.tendsto_inner_apply_smul_sub_apply_smul_sub (h : W.IsQuasiFree
     ring
 
 /-- The **Robertson–Schrödinger uncertainty relation** for a quasi-free state, with an antisymmetric
-form `ω` and phase-space vectors `x` and `y`. The fields `φ(x)` and `φ(y)` have the variances
+form `ω` and phase-space vectors `x` and `y`. The fields `Φ(x)` and `Φ(y)` have the variances
 `η(x, x)/2` and `η(y, y)/2`, the symmetrised covariance `(η(x, y) + η(y, x))/4` and the commutator
-`[φ(x), φ(y)] = iω(x, y)`. The relation says that the product of the variances is at least the
+`[Φ(x), Φ(y)] = iω(x, y)`. The relation says that the product of the variances is at least the
 square of the covariance plus `ω(x, y)²/4`. Multiplied by `4`, this is the inequality below. It
 follows from the Cauchy–Schwarz inequality for the differences `W(t x) Ψ - Ψ` and `W(t y) Ψ - Ψ`
 between the displaced states and `Ψ`, in the limit `t → 0` of
@@ -239,7 +254,7 @@ lemma IsQuasiFree.robertson_schrodinger_uncertainty (h : W.IsQuasiFree η Ψ) (h
 
 /-- **Heisenberg's uncertainty relation** for a quasi-free state, with an antisymmetric form `ω`:
 `|ω(x, y)| ≤ √η(x, x) √η(y, y)` for phase-space vectors `x` and `y`. In terms of the fields it reads
-`Δφ(x) Δφ(y) ≥ |ω(x, y)|/2`, with the standard deviations `Δφ(x) = √(η(x, x)/2)`. The vacuum of
+`ΔΦ(x) ΔΦ(y) ≥ |ω(x, y)|/2`, with the standard deviations `ΔΦ(x) = √(η(x, x)/2)`. The vacuum of
 `exists_isQuasiFree_vacuumCovariance` saturates it for a position and its conjugate momentum, where
 `ω(x, y) = η(x, x) = η(y, y) = 1`. Dereziński's Theorem 9.3(2) states a weaker bound, with an extra
 factor `2` on the right. -/
@@ -251,7 +266,158 @@ lemma IsQuasiFree.heisenberg_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsA
 
 /-!
 
-## D. Bogoliubov transformations
+## D. Field operators: mean, two-point function and variance
+
+Here `Φ(x)` is the field operator `WeylSystem.generator`, defined by
+`Φ(x) ψ = lim_{t → 0} (W(t x) ψ - ψ) / (i t)`. The results need no regularity of the Weyl system.
+
+-/
+
+/-- In a quasi-free state `Ψ`, the expectation value `⟨Ψ, W(t x) Ψ⟩ = e^{-t² η(x, x)/4}` is flat at
+`t = 0`, for every phase-space vector `x`: `(⟨Ψ, W(t x) Ψ⟩ - 1) / t → 0` as `t → 0`. This
+expectation value is the characteristic function of the distribution of the field `Φ(x)`. Its slope
+at `t = 0` is `i` times the mean of `Φ(x)`, so this says that the mean is zero. -/
+lemma IsQuasiFree.tendsto_inv_smul_inner_apply_smul_sub_one (h : W.IsQuasiFree η Ψ) (x : V) :
+    Tendsto (fun t : ℝ => t⁻¹ • (⟪Ψ, W (t • x) Ψ⟫_ℂ - 1)) (𝓝[≠] 0) (𝓝 0) := by
+  have hg : HasDerivAt (fun t : ℝ => ⟪Ψ, W (t • x) Ψ⟫_ℂ) 0 0 := by
+    have := (((hasDerivAt_id (0 : ℝ)).ofReal_comp.pow 2).mul_const (-(η x x : ℂ) / 4)).cexp
+    convert this using 1
+    · ext t
+      rw [h]
+      simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, Pi.pow_apply, id_eq]
+      push_cast
+      ring_nf
+    · simp
+  simpa [h.norm_eq_one] using hasDerivAt_iff_tendsto_slope_zero.1 hg
+
+/-- The overlap of the difference quotients `(W(s x) Ψ - Ψ) / (i s)` and `(W(t x) Ψ - Ψ) / (i t)`
+of a quasi-free state `Ψ`, at two times `s` and `t`, along a phase-space vector `x`. Write
+`g(t) = ⟨Ψ, W(t x) Ψ⟩` for the expectation values, and `c = η(x, x)/2 + iω(x, x)/2`. Then the
+overlap is `((g(s) - 1)/s) ((g(t) - 1)/t) + g(s) g(t) (e^{s t c} - 1)/(s t)`. It follows from the
+overlap `⟨W(s x) Ψ, W(t x) Ψ⟩ = g(s) g(t) e^{s t c}` of the displaced states. -/
+lemma IsQuasiFree.inner_smul_apply_smul_sub_smul_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x : V)
+    (s t : ℝ) :
+    ⟪((s : ℂ) * I)⁻¹ • (W (s • x) Ψ - Ψ), ((t : ℂ) * I)⁻¹ • (W (t • x) Ψ - Ψ)⟫_ℂ =
+      (s⁻¹ • (⟪Ψ, W (s • x) Ψ⟫_ℂ - 1)) * (t⁻¹ • (⟪Ψ, W (t • x) Ψ⟫_ℂ - 1)) +
+        ⟪Ψ, W (s • x) Ψ⟫_ℂ * ⟪Ψ, W (t • x) Ψ⟫_ℂ *
+          ((s * t)⁻¹ • (cexp ((s * t : ℝ) * ((η x x : ℂ) / 2 + I * ω x x / 2)) - 1)) := by
+  have hst : ⟪W (s • x) Ψ, W (t • x) Ψ⟫_ℂ = ⟪Ψ, W (s • x) Ψ⟫_ℂ * ⟪Ψ, W (t • x) Ψ⟫_ℂ *
+      cexp ((s * t : ℝ) * ((η x x : ℂ) / 2 + I * ω x x / 2)) := by
+    rw [h.inner_apply_apply, h, h, ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
+    congr 1
+    simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
+    push_cast
+    ring
+  have hs : ⟪W (s • x) Ψ, Ψ⟫_ℂ = ⟪Ψ, W (s • x) Ψ⟫_ℂ := by
+    rw [inner_apply_eq_inner_apply_neg, h, h]
+    simp only [map_neg, LinearMap.neg_apply, neg_neg]
+  rw [inner_smul_left, inner_smul_right, inner_sub_left, inner_sub_right, inner_sub_right, hst, hs,
+    inner_self_eq_norm_sq_to_K, h.norm_eq_one]
+  generalize ⟪Ψ, W (s • x) Ψ⟫_ℂ = A, ⟪Ψ, W (t • x) Ψ⟫_ℂ = B
+  simp only [Complex.real_smul, ofReal_inv, ofReal_mul, RCLike.ofReal_one, one_pow, mul_inv, inv_I,
+    mul_neg, map_neg, map_mul, map_inv₀, conj_ofReal, conj_I]
+  ring_nf
+  rw [I_sq]
+  ring
+
+/-- The overlap of the difference quotients `(W(s x) Ψ - Ψ) / (i s)` and `(W(t x) Ψ - Ψ) / (i t)`
+of a quasi-free state `Ψ` with covariance `η`, along a phase-space vector `x`. It tends to
+`η(x, x)/2 + iω(x, x)/2` as the two times `s` and `t` both tend to `0`. Here `ω` is the form of the
+Weyl relations. For an antisymmetric form this is the variance `η(x, x)/2` of `Φ(x)`. Each term of
+`inner_smul_apply_smul_sub_smul_apply_smul_sub` has a limit, by
+`tendsto_inv_smul_inner_apply_smul_sub_one` and the derivative of `u ↦ e^{u c}` at `0`. -/
+lemma IsQuasiFree.tendsto_inner_smul_apply_smul_sub_smul_apply_smul_sub (h : W.IsQuasiFree η Ψ)
+    (x : V) :
+    Tendsto (fun p : ℝ × ℝ => ⟪((p.1 : ℂ) * I)⁻¹ • (W (p.1 • x) Ψ - Ψ),
+      ((p.2 : ℂ) * I)⁻¹ • (W (p.2 • x) Ψ - Ψ)⟫_ℂ) (𝓝[≠] 0 ×ˢ 𝓝[≠] 0)
+      (𝓝 ((η x x : ℂ) / 2 + I * ω x x / 2)) := by
+  have hslope := h.tendsto_inv_smul_inner_apply_smul_sub_one x
+  have hone : Tendsto (fun t : ℝ => ⟪Ψ, W (t • x) Ψ⟫_ℂ) (𝓝[≠] 0) (𝓝 1) := by
+    have := ((tendsto_id.mono_left nhdsWithin_le_nhds).smul hslope).add_const 1
+    rw [zero_smul, zero_add] at this
+    refine this.congr' (eventually_nhdsWithin_of_forall fun t ht => ?_)
+    rw [id, smul_smul, mul_inv_cancel₀ ht, one_smul, sub_add_cancel]
+  have hmul : Tendsto (fun p : ℝ × ℝ => p.1 * p.2) (𝓝[≠] 0 ×ˢ 𝓝[≠] 0) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · simpa using (continuous_mul.tendsto ((0 : ℝ), (0 : ℝ))).mono_left
+        (prod_mono nhdsWithin_le_nhds nhdsWithin_le_nhds |>.trans (nhds_prod_eq).ge)
+    · filter_upwards [prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin] with p hp
+      exact mul_ne_zero hp.1 hp.2
+  have hd : HasDerivAt (fun u : ℝ => exp (u * ((η x x : ℂ) / 2 + I * ω x x / 2)))
+      ((η x x : ℂ) / 2 + I * ω x x / 2) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const
+      ((η x x : ℂ) / 2 + I * ω x x / 2)).cexp
+  have hexp := (hasDerivAt_iff_tendsto_slope_zero.1 hd).comp hmul
+  simp only [zero_add, ofReal_zero, zero_mul, Complex.exp_zero] at hexp
+  have hlim := ((hslope.comp tendsto_fst).mul (hslope.comp tendsto_snd)).add
+    (((hone.comp tendsto_fst).mul (hone.comp tendsto_snd)).mul hexp)
+  rw [mul_zero, zero_add, one_mul, one_mul] at hlim
+  exact hlim.congr fun p => (h.inner_smul_apply_smul_sub_smul_apply_smul_sub x p.1 p.2).symm
+
+/-- A quasi-free state `Ψ` lies in the domain of the field operator `Φ(x)` for every phase-space
+vector `x`. Its difference quotients `(W(t x) Ψ - Ψ) / (i t)` converge, by
+`WeylSystem.mem_domain_generator_of_tendsto_inner`, since their overlaps converge. So the Gaussian
+expectation values alone show that `Φ(x) Ψ` exists, without assuming the Weyl system regular. -/
+lemma IsQuasiFree.mem_domain_generator (h : W.IsQuasiFree η Ψ) (x : V) :
+    Ψ ∈ (W.generator x).domain :=
+  W.mem_domain_generator_of_tendsto_inner x
+    (h.tendsto_inner_smul_apply_smul_sub_smul_apply_smul_sub x)
+
+/-- For a quasi-free state `Ψ` and a phase-space vector `x`, the difference quotients
+`(W(t x) Ψ - Ψ) / (i t)` tend to `Φ(x) Ψ` as `t → 0`. -/
+lemma IsQuasiFree.tendsto_smul_apply_smul_sub (h : W.IsQuasiFree η Ψ) (x : V) :
+    Tendsto (fun t : ℝ => ((t : ℂ) * I)⁻¹ • (W (t • x) Ψ - Ψ)) (𝓝[≠] 0)
+      (𝓝 (W.generator x ⟨Ψ, h.mem_domain_generator x⟩)) :=
+  (W.mem_graph_generator_iff x _ _).1 ((W.generator x).mem_graph ⟨Ψ, h.mem_domain_generator x⟩)
+
+/-- In a quasi-free state `Ψ` every field has mean zero, `⟨Ψ, Φ(x) Ψ⟩ = 0`, for every phase-space
+vector `x`. The overlap of `Ψ` with the difference quotient `(W(t x) Ψ - Ψ) / (i t)` is
+`(⟨Ψ, W(t x) Ψ⟩ - 1) / (i t)`. It tends to `0` by
+`tendsto_inv_smul_inner_apply_smul_sub_one`, and also to `⟨Ψ, Φ(x) Ψ⟩`. -/
+lemma IsQuasiFree.inner_generator_eq_zero (h : W.IsQuasiFree η Ψ) (x : V) :
+    ⟪Ψ, W.generator x ⟨Ψ, h.mem_domain_generator x⟩⟫_ℂ = 0 := by
+  have hlim := (h.tendsto_inv_smul_inner_apply_smul_sub_one x).const_mul I⁻¹
+  rw [mul_zero] at hlim
+  refine tendsto_nhds_unique ((tendsto_const_nhds (x := Ψ)).inner (𝕜 := ℂ)
+    (h.tendsto_smul_apply_smul_sub x)) (hlim.congr fun t => ?_)
+  rw [inner_smul_right, inner_sub_right, inner_self_eq_norm_sq_to_K, h.norm_eq_one,
+    Complex.real_smul, ofReal_inv, mul_inv, RCLike.ofReal_one, one_pow]
+  ring
+
+/-- The **two-point function** of a quasi-free state `Ψ` with covariance `η`, for phase-space
+vectors `x` and `y`: `⟨Φ(x) Ψ, Φ(y) Ψ⟩ = (η(x, y) + η(y, x))/4 + iω(x, y)/2`. When `Φ(y) Ψ` lies
+in the domain of `Φ(x)`, the left side is the correlation `⟨Ψ, Φ(x) Φ(y) Ψ⟩`, since `Φ(x)` is
+symmetric. The real part is the symmetrised
+covariance of the two fields, and the imaginary part comes from the commutator
+`[Φ(x), Φ(y)] = iω(x, y)`. This is the limit `tendsto_inner_apply_smul_sub_apply_smul_sub`. -/
+lemma IsQuasiFree.inner_generator_generator (h : W.IsQuasiFree η Ψ) (x y : V) :
+    ⟪W.generator x ⟨Ψ, h.mem_domain_generator x⟩,
+      W.generator y ⟨Ψ, h.mem_domain_generator y⟩⟫_ℂ =
+      (η x y + η y x : ℂ) / 4 + I * ω x y / 2 := by
+  refine tendsto_nhds_unique ((h.tendsto_smul_apply_smul_sub x).inner
+    (h.tendsto_smul_apply_smul_sub y)) ((h.tendsto_inner_apply_smul_sub_apply_smul_sub x y).congr
+    fun t => ?_)
+  rw [inner_smul_left, inner_smul_right, Complex.real_smul, ← mul_assoc]
+  congr 1
+  simp only [mul_inv, inv_I, mul_neg, map_neg, map_mul, map_inv₀, conj_ofReal, conj_I, ofReal_inv,
+    ofReal_pow]
+  ring_nf
+  rw [I_sq]
+  ring
+
+/-- For an antisymmetric form `ω`, the field `Φ(x)` has variance `‖Φ(x) Ψ‖² = η(x, x)/2` in a
+quasi-free state `Ψ` with covariance `η`, as its mean is zero. This is the variance of the Gaussian
+distribution with characteristic function `⟨Ψ, W(t x) Ψ⟩ = e^{-t² η(x, x)/4}`. -/
+lemma IsQuasiFree.norm_generator_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x : V) :
+    ‖W.generator x ⟨Ψ, h.mem_domain_generator x⟩‖ ^ 2 = η x x / 2 := by
+  rw [← inner_self_eq_norm_sq (𝕜 := ℂ), h.inner_generator_generator, hω.self_eq_zero x]
+  simp only [ofReal_zero, mul_zero, zero_div, add_zero, RCLike.re_to_complex, div_ofNat_re, add_re,
+    ofReal_re]
+  ring
+
+/-!
+
+## E. Bogoliubov transformations
 
 -/
 
@@ -275,7 +441,7 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## E. Examples: the vacuum and squeezed vacua
+## F. Examples: the vacuum and squeezed vacua
 
 -/
 

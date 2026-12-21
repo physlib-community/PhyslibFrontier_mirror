@@ -50,6 +50,8 @@ is also the closure of its restriction to any dense domain that the `W(s x)` map
 - `WeylSystem.generator` : the generator `Φ(x)` of the one-parameter group `t ↦ W(t x)`.
 - `WeylSystem.mem_graph_generator_iff` : `Φ(x) ψ = φ` exactly when
   `(W(t x) ψ - ψ) / (i t) → φ` as `t → 0`.
+- `WeylSystem.mem_domain_generator_of_tendsto_inner` : a state is in the domain of `Φ(x)` if the
+  overlaps of its difference quotients at two times converge.
 - `WeylSystem.generator_isFormalAdjoint` : the generator is symmetric.
 - `WeylSystem.generator_le_adjoint` : if its domain is dense, the generator is contained in its
   adjoint.
@@ -157,6 +159,33 @@ lemma graph_generator : (W.generator x).graph = W.generatorGraph x :=
 lemma mem_graph_generator_iff (ψ φ : H) : (ψ, φ) ∈ (W.generator x).graph ↔
     Tendsto (fun t : ℝ => ((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ)) (𝓝[≠] 0) (𝓝 φ) := by
   rw [graph_generator, mem_generatorGraph_iff]
+
+open scoped InnerProductSpace in
+/-- A test for a state `ψ` to lie in the domain of the generator `Φ(x)` of the Weyl operators
+`t ↦ W(t x)`, using only overlaps. Suppose the overlap of the difference quotients
+`(W(s x) ψ - ψ) / (i s)` and `(W(t x) ψ - ψ) / (i t)` at two times has a limit as `s` and `t` both
+tend to `0`. Then `Φ(x) ψ` exists. The squared distance between the two quotients is a combination
+of such overlaps and tends to `0`. So the quotients converge, as the Hilbert space is complete.
+This lets one find the domain from expectation values alone, as for quasi-free states. -/
+lemma mem_domain_generator_of_tendsto_inner {ψ : H} {c : ℂ}
+    (h : Tendsto (fun p : ℝ × ℝ => ⟪((p.1 : ℂ) * I)⁻¹ • (W (p.1 • x) ψ - ψ),
+      ((p.2 : ℂ) * I)⁻¹ • (W (p.2 • x) ψ - ψ)⟫_ℂ) (𝓝[≠] 0 ×ˢ 𝓝[≠] 0) (𝓝 c)) :
+    ψ ∈ (W.generator x).domain := by
+  set D : ℝ → H := fun t => ((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ)
+  have hre := RCLike.continuous_re.tendsto c
+  have hsq : Tendsto (fun p : ℝ × ℝ => ‖D p.1 - D p.2‖ ^ 2) (𝓝[≠] 0 ×ˢ 𝓝[≠] 0) (𝓝 0) := by
+    have := ((hre.comp (h.comp (tendsto_fst.prodMk tendsto_fst))).sub
+      ((hre.comp h).const_mul 2)).add (hre.comp (h.comp (tendsto_snd.prodMk tendsto_snd)))
+    rw [show RCLike.re c - 2 * RCLike.re c + RCLike.re c = 0 by ring] at this
+    refine this.congr fun p => ?_
+    simp only [Function.comp_def]
+    rw [@norm_sub_sq ℂ, ← inner_self_eq_norm_sq (𝕜 := ℂ), ← inner_self_eq_norm_sq (𝕜 := ℂ)]
+  have hcauchy : Cauchy (Filter.map D (𝓝[≠] 0)) := by
+    refine cauchy_map_iff.2 ⟨inferInstance, ?_⟩
+    rw [tendsto_uniformity_iff_dist_tendsto_zero]
+    simpa [dist_eq_norm, Real.sqrt_sq (norm_nonneg _)] using hsq.sqrt
+  obtain ⟨φ, hφ⟩ := CompleteSpace.complete hcauchy
+  exact (W.generator x).mem_domain_of_mem_graph ((W.mem_graph_generator_iff x ψ φ).2 hφ)
 
 /-!
 
