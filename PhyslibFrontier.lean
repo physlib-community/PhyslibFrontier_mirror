@@ -19,6 +19,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.Constant
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar

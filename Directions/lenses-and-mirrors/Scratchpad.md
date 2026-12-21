@@ -57,6 +57,20 @@
     `reflectedPlaneWave`. This derives the reflected wave (and its magnetic field) from
     Maxwell's equations, so the old next steps "B of the reflected wave" and "a potential for
     the reflected wave satisfying `IsExtrema` and `IsPlaneWave`" are done this way.
+- `PlaneMirror/Basic.lean`, section F: `PlaneMirror.normalX : PlaneMirror d.succ`, the mirror
+  at `x = 0` (normal `basis 0`), with `normalX_reflect_apply_zero/_succ` and
+  `normalX_reflectField_apply_zero/_succ`. `ImagePotential.lean` has the general
+  `electricField_add_imagePotential` (E of `A + imagePotential A`); review asked for such
+  general facts to sit there, not in the example file.
+- `PhyslibFrontier/Electromagnetism/Vacuum/PlaneMirror/StandingWave.lean`: worked example of
+  normal incidence.
+  `standingWaveX 𝓕 k E₀ φ = harmonicWaveX 𝓕 k E₀ φ + normalX.imagePotential (harmonicWaveX ..)`.
+  - `standingWaveX_isExtrema`, `standingWaveX_satisfiesBoundaryCondition`.
+  - `standingWaveX_electricField_zero` (no x-component) and `standingWaveX_electricField_succ`:
+    `E_{i+1} = 2 E₀ i sin (k c t + φ i) sin (k x 0)`.
+  - Nodes: `standingWaveX_electricField_eq_zero_of_mul_eq_int_mul_pi` (`k x 0 = m π` ⇒ E = 0 for all t),
+    and `standingWaveX_electricField_eq_zero_iff` (converse for `E₀ ≠ 0`): the cavity mode
+    condition `k L = m π` for a second mirror at distance `L`, stated as a property of the field.
 - General Maxwell API (would belong in Physlib): `Dynamics/IsExtrema.lean` has
   `IsExtrema.add` (superposition) and `isExtrema_neg_iff`; `Kinematics/ElectricField.lean` has
   `electricField_add`.
@@ -65,6 +79,8 @@
   normal component of B in three dimensions; the lemmas hold for any `d`. The flux is not
   itself a "component", so docstrings say it *measures* the normal component (in 3d), and
   write "normal component of the magnetic field" rather than "normal magnetic field".
+- Review asked docs to match the Lean indices exactly: with `Fin.succ` indexing, say
+  "component `i.succ`, the `i`-th component along the mirror", never "the `i`-th component".
 
 ## Not done yet (suggested next steps)
 
@@ -76,11 +92,15 @@
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness: show the image solution is the only one meeting the boundary condition (or tie
   `SatisfiesBoundaryCondition.eq_reflectedElectricFunction` to `isPlaneWave_imagePotential`).
-- Standing waves: incident + image at normal incidence, nodes of E on planes parallel to the
-  mirror; a worked example with Physlib's `harmonicWaveX` and a mirror with normal along x.
-- Mirrors not through the origin (needed for cavities: a second mirror at distance `L`; the
-  image method then gives an infinite series of images / the mode condition `k L = m π`; an
-  offset gives a phase shift), curved mirrors, focal points.
+- Magnetic field of `standingWaveX`: `B (0, i+1) = -2 E₀ i / c cos (k c t + φ i) cos (k x 0)`,
+  antinodes of B at the nodes of E. Needs a `magneticFieldMatrix_add` lemma (not in Physlib
+  or here yet; prove it next to `electricField_add`) and `magneticFieldMatrix_imagePotential`
+  with `normalX` (a lemma for `normalX.reflect (basis k) i` would help with the double sum).
+  Also time-averaged energy density of the standing wave.
+- Mirrors not through the origin (needed to state cavities with a genuine second
+  `PlaneMirror`: then show `standingWaveX` meets the boundary condition at the mirror `x 0 = -L` (the field is physical on `x 0 < 0`)
+  iff `k L = m π`, via `standingWaveX_electricField_eq_zero_iff`; an offset gives a phase
+  shift), curved mirrors, focal points.
 - Dielectric media (Physlib only has `FreeSpace`): refraction, Snell's law, Fresnel
   equations, then thin lenses / paraxial (ABCD) optics.
 - Photonic systems: cavities (two mirrors), modes, lasers; single-photon experiments.

@@ -40,6 +40,8 @@ This derives the reflected wave from Maxwell's equations.
 
 - `PlaneMirror.imagePotential` : the image of an electromagnetic potential in the mirror.
 - `PlaneMirror.electricField_imagePotential` : the electric field of the image.
+- `PlaneMirror.electricField_add_imagePotential` : the electric field of the original potential
+  plus its image.
 - `PlaneMirror.magneticFieldMatrix_imagePotential` : the magnetic field of the image.
 - `PlaneMirror.isExtrema_imagePotential_iff` : the image solves Maxwell's equations in vacuum
   exactly when the original potential does.
@@ -129,6 +131,15 @@ lemma electricField_imagePotential {c : SpeedOfLight} {A : ElectromagneticPotent
     electricField_eq_toFieldStrength_eval A t (M.reflect x) _ hA, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => by ring
 
+/-- The electric field of a potential plus its image. At a point, it is the original electric
+field there minus the mirror image of the original field at the mirror image point. -/
+lemma electricField_add_imagePotential {c : SpeedOfLight} {A : ElectromagneticPotential d}
+    (hA : Differentiable ℝ A) (t : Time) (x : Space d) :
+    (A + M.imagePotential A).electricField c t x =
+      A.electricField c t x - M.reflectField (A.electricField c t (M.reflect x)) := by
+  rw [electricField_add hA (M.imagePotential_differentiable hA), Pi.add_apply, Pi.add_apply,
+    M.electricField_imagePotential hA, sub_eq_add_neg]
+
 /-- The magnetic field of the image at a point. It is minus the mirror image of the original
 magnetic field at the mirror image point, where both indices of the magnetic field matrix are
 reflected. -/
@@ -185,8 +196,7 @@ lemma satisfiesBoundaryCondition_add_imagePotential {c : SpeedOfLight}
     M.SatisfiesBoundaryCondition ((A + M.imagePotential A).electricField c) := by
   intro t x hx v hv
   have hRx : M.reflect x = x := Submodule.reflection_mem_subspace_eq_self hx
-  rw [electricField_add hA (M.imagePotential_differentiable hA), Pi.add_apply, Pi.add_apply,
-    M.electricField_imagePotential hA, hRx, ← sub_eq_add_neg, inner_sub_left, reflectField_apply,
+  rw [M.electricField_add_imagePotential hA, hRx, inner_sub_left, reflectField_apply,
     LinearIsometryEquiv.inner_map_map, real_inner_comm v, M.inner_reflect_of_mem_plane hv,
     ← LinearIsometryEquiv.inner_map_map basis.repr v, LinearIsometryEquiv.apply_symm_apply,
     real_inner_comm (basis.repr v), sub_self]
