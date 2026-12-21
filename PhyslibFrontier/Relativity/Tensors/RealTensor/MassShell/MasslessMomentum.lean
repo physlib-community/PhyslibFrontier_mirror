@@ -27,6 +27,7 @@ take the z axis to be axis `2 : Fin 3`, so its momentum is `masslessMomentum c E
 turns the momentum along the z axis into a momentum in any direction, with the same energy.
 Together, the rotations and the boosts along the z axis show that the massless mass shell is the
 orbit of `masslessMomentum c E 2` under the restricted Lorentz group.
+For `0 < E`, the orbit of `-masslessMomentum c E 2` is the past light cone without its tip.
 
 With one dimension of space there are no rotations. There the massless mass shell splits into two
 orbits, the particles moving left and right. The orbit is shown here in `3 + 1` dimensions. The
@@ -44,6 +45,8 @@ proof uses Physlib's rotations built from `SL(2, ℂ)`, which only exist in that
   rotation of the momentum along the z axis (axis `2`) with the same energy.
 - `Lorentz.Vector.massShell_zero_eq_orbit_masslessMomentum` : the massless mass shell is the orbit
   of the momentum along the z axis (axis `2`) under the restricted Lorentz group.
+- `Lorentz.Vector.orbit_neg_masslessMomentum` : in `3 + 1` dimensions and for `0 < E`, the orbit
+  of `-masslessMomentum c E 2` is the negative-energy shell `-(massShell c 0)`.
 
 ## iii. Table of contents
 
@@ -216,6 +219,37 @@ lemma massShell_zero_eq_orbit_masslessMomentum (hE : 0 < E) :
   · rintro ⟨Λ, rfl⟩
     exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
       (masslessMomentum_mem_massShell hE (2 : Fin 3))
+
+open scoped Pointwise
+
+/-- The past light cone without its tip is one orbit, represented by the negative
+of a positive-energy massless momentum along the z axis. -/
+lemma orbit_neg_masslessMomentum (hE : 0 < E) :
+    MulAction.orbit (LorentzGroup.restricted 3) (-masslessMomentum c E (2 : Fin 3)) =
+      -(massShell c 0) :=
+  orbit_neg_eq_of_massShell_eq_orbit
+    (massShell_zero_eq_orbit_masslessMomentum (c := c) hE)
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- Membership in the negative-energy massless orbit is independent of units. -/
+lemma mem_orbit_neg_masslessMomentum_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      0 < E.val ∧ p.val ∈ MulAction.orbit (LorentzGroup.restricted 3)
+        (-masslessMomentum c E.val 2)) := by
+  intro u v
+  funext c E p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
+    NNReal.smul_def, smul_eq_mul]
+  have h := NNReal.coe_pos.mpr (dimScale_pos v u (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)))
+  apply propext
+  rw [mul_pos_iff_of_pos_left h]
+  refine and_congr_right fun hp => ?_
+  rw [orbit_neg_masslessMomentum (mul_pos h hp), orbit_neg_masslessMomentum hp]
+  apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
+  simp
 
 end Vector
 

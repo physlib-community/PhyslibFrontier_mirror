@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
@@ -30,6 +31,12 @@ mass, the four-momenta on the mass shell are `m c` times the four-velocities. Th
 `MassShell/RestMomentum.lean` shows that, for a positive mass, the mass shell is the orbit of the
 four-momentum of the particle at rest.
 
+Negating each four-momentum preserves its Minkowski square but reverses its energy. This gives
+the negative-energy shell. The restricted Lorentz group cannot connect the two energy branches,
+so Wigner's classification must account for their orbits separately.
+If `massShell c m` is the orbit of a four-momentum `p` under the restricted Lorentz group,
+then the negative-energy shell `-(massShell c m)` is the orbit of `-p`.
+
 ## ii. Key results
 
 - `Lorentz.Vector.massShell` : the four-momenta of a free particle of mass `m` with positive energy.
@@ -42,6 +49,10 @@ four-momentum of the particle at rest.
   the mass shell to itself.
 - `Lorentz.Vector.inv_smul_mem_velocity_of_mem_massShell` : for a positive mass, the four-momentum
   divided by `m c` is the four-velocity of the particle.
+- `Lorentz.Vector.mem_neg_massShell_iff` : the negative-energy shell consists of the four-momenta
+  with `⟪p, p⟫ₘ = (m c)²` and negative energy.
+- `Lorentz.Vector.orbit_neg_eq_of_massShell_eq_orbit` : if the positive-energy shell is the orbit
+  of `p`, the negative-energy shell is the orbit of `-p`.
 
 ## iii. Table of contents
 
@@ -50,6 +61,7 @@ four-momentum of the particle at rest.
 - C. Massless particles
 - D. Lorentz transformations
 - E. Four-velocities
+- F. Negative energy
 
 ## iv. References
 
@@ -196,6 +208,57 @@ lemma inv_smul_mem_velocity_of_mem_massShell (hm : 0 < m) (hp : p ∈ massShell 
       inv_mul_cancel₀ (pow_ne_zero 2 hmc.ne')]
   · rw [timeComponent_smul]
     exact mul_pos (inv_pos.mpr hmc) (timeComponent_pos_of_mem_massShell hp)
+
+/-!
+
+## F. Negative energy
+
+-/
+
+open scoped Pointwise
+
+/-- A four-momentum `p` lies on the negative-energy shell of a particle of mass `m` exactly
+when its energy is negative and `⟪p, p⟫ₘ = (m c)²`, where `c` is the speed of light. -/
+lemma mem_neg_massShell_iff :
+    p ∈ -(massShell c m) ↔ ⟪p, p⟫ₘ = (m * c.val) ^ 2 ∧ p.timeComponent < 0 := by
+  rw [Set.mem_neg, mem_massShell_iff, ← neg_one_smul ℝ p, minkowskiProduct_smul_self,
+    timeComponent_smul]
+  simp
+
+/-- If the positive-energy shell is the orbit of a four-momentum `p`, the negative-energy shell is
+    the orbit of `-p`, since Lorentz transformations commute with negation. -/
+lemma orbit_neg_eq_of_massShell_eq_orbit
+    (h : massShell c m = MulAction.orbit (LorentzGroup.restricted d) p) :
+    MulAction.orbit (LorentzGroup.restricted d) (-p) = -(massShell c m) := by
+  ext q
+  rw [Set.mem_neg, h]
+  simp only [MulAction.mem_orbit_iff]
+  apply exists_congr
+  intro Λ
+  rw [Subgroup.smul_def, Subgroup.smul_def, smul_neg, neg_eq_iff_eq_neg]
+
+/-- A positive rescaling of four-momentum preserves the negative-energy condition
+when the product of the mass and the speed of light changes by the same factor. -/
+lemma smul_mem_neg_massShell_iff {k m' : ℝ} {c' : SpeedOfLight} (hk : 0 < k)
+    (h : m' * c'.val = k * (m * c.val)) :
+    k • p ∈ -(massShell c' m') ↔ p ∈ -(massShell c m) := by
+  rw [mem_neg_massShell_iff, mem_neg_massShell_iff, minkowskiProduct_smul_self,
+    timeComponent_smul, h, mul_pow, mul_right_inj' (pow_ne_zero 2 hk.ne'),
+    ← mul_zero k, mul_lt_mul_iff_right₀ hk, mul_zero]
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- Membership in the negative-energy shell is independent of units. -/
+lemma mem_neg_massShell_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) => p.val ∈ -(massShell c m.val)) := by
+  intro u v
+  funext c m p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
+    NNReal.smul_def, smul_eq_mul]
+  apply propext
+  apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
+  rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
 
 end Vector
 

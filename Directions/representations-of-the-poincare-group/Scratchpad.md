@@ -43,9 +43,17 @@ of `Rotations` under the subgroup inclusion.
 
 The component and little-group proofs use `restMomentum_eq_smul_basis` for the time-basis formula.
 
+`MassShell/Basic.lean` transfers orbits by negation. `RestMomentum.lean` and
+`MasslessMomentum.lean` now identify the negative-energy massive and massless orbits.
+Both module overviews and key results now describe these orbits and their hypotheses.
+
+Use `open scoped Pointwise` for `-(massShell c m)` and `smul_mem_neg_massShell_iff` for scaling.
+
+`Basic.lean` explains why the two energy branches belong to separate orbits.
+
 ## Next steps
 
-1. The remaining orbits (zero momentum, tachyonic, negative energy), so that every momentum lies
+1. The remaining orbits (zero momentum and tachyonic), so that every momentum lies
    in exactly one orbit.
 2. Lift the massive little group to `SU(2)` in `SL(2,ℂ)`; show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on

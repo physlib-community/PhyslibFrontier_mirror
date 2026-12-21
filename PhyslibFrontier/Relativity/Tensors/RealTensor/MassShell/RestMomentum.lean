@@ -24,8 +24,11 @@ the mass shell. A boost from rest gives the four-momentum of a particle moving w
 four-velocity. So every four-momentum on the mass shell is obtained from the four-momentum at rest
 by a boost. The mass shell is therefore the orbit of the four-momentum at rest under the restricted
 Lorentz group.
-For nonzero mass, the transformations in this group that leave the four-momentum at rest
-unchanged are exactly the spatial rotations. They form the massive little group.
+
+For nonzero mass, the spatial rotations are exactly the transformations in the restricted
+Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
+
+For positive mass, the negative-energy massive shell is the orbit of `-restMomentum c m`.
 
 ## ii. Key results
 
@@ -37,12 +40,15 @@ unchanged are exactly the spatial rotations. They form the massive little group.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
+- `Lorentz.Vector.orbit_neg_restMomentum` : for `0 < m`, the orbit of `-restMomentum c m` is
+  the negative-energy shell `-(massShell c m)`.
 
 ## iii. Table of contents
 
 - A. The four-momentum at rest
 - B. Boosts
 - C. The massive little group
+- D. The negative-energy massive orbit
 
 ## iv. References
 
@@ -179,6 +185,36 @@ lemma stabilizer_restMomentum_isDimensionallyCorrect (d : ℕ) :
   · simp [hm, restMomentum_eq_smul_basis]
   rw [stabilizer_restMomentum hm, stabilizer_restMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
+
+/-!
+## D. The negative-energy massive orbit
+-/
+
+open scoped Pointwise
+
+/-- The negative-energy massive shell is the orbit of the negative rest momentum. -/
+lemma orbit_neg_restMomentum (hm : 0 < m) :
+    MulAction.orbit (LorentzGroup.restricted d) (-restMomentum (d := d) c m) =
+      -(massShell c m) :=
+  orbit_neg_eq_of_massShell_eq_orbit (massShell_eq_orbit_restMomentum hm)
+
+/-- Membership in the negative-energy massive orbit is independent of units. -/
+lemma mem_orbit_neg_restMomentum_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      0 < m.val ∧ p.val ∈ MulAction.orbit (LorentzGroup.restricted d)
+        (-restMomentum c m.val)) := by
+  intro u v
+  funext c m p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
+    NNReal.smul_def, smul_eq_mul]
+  have h := NNReal.coe_pos.mpr (dimScale_pos v u M𝓭)
+  apply propext
+  rw [mul_pos_iff_of_pos_left h]
+  refine and_congr_right fun hp => ?_
+  rw [orbit_neg_restMomentum (mul_pos h hp), orbit_neg_restMomentum hp]
+  apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
+  rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
 
 end Vector
 
