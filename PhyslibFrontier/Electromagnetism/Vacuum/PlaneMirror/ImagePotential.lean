@@ -154,7 +154,10 @@ lemma magneticFieldMatrix_imagePotential {c : SpeedOfLight} {A : Electromagnetic
 solves them exactly when the original potential does. -/
 lemma isExtrema_imagePotential_iff {𝓕 : FreeSpace} {A : ElectromagneticPotential d}
     (hA : ContDiff ℝ ∞ A) : IsExtrema 𝓕 (M.imagePotential A) 0 ↔ IsExtrema 𝓕 A 0 := by
-  rw [imagePotential_def, isExtrema_neg_iff (contDiff_action _ _ hA),
+  have hneg := isExtrema_neg_iff (𝓕 := 𝓕) (A := M.lorentzReflection • A)
+    (contDiff_action _ _ hA) (J := 0) contDiff_zero_fun
+  rw [neg_zero] at hneg
+  rw [imagePotential_def, hneg,
     ← isExtrema_lorentzGroup_apply_iff A hA 0 contDiff_zero_fun M.lorentzReflection]
   simp only [Pi.zero_apply, smul_zero]
   rfl

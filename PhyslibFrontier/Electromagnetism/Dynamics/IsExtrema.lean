@@ -15,20 +15,23 @@ public import Physlib.Electromagnetism.Dynamics.IsExtrema
 Physlib's `ElectromagneticPotential.IsExtrema` says that a potential solves Maxwell's
 equations, the equations of motion of the electromagnetic Lagrangian, for a given current
 density. Maxwell's equations are linear. So the sum of two solutions is a solution, with the
-sum of the two current densities. This is the superposition principle. In vacuum, with no
-current, minus a solution is also a solution. These facts let us build new solutions from old
-ones, for example by adding the field of a source to the field of its image in a mirror.
+sum of the two current densities. This is the superposition principle. Likewise a multiple of a
+solution is a solution, with the same multiple of the current density. These facts let us build
+new solutions from old ones, for example by adding the field of a source to the field of its
+image in a mirror.
 
 ## ii. Key results
 
 - `ElectromagneticPotential.IsExtrema.add` : the superposition principle.
-- `ElectromagneticPotential.isExtrema_neg_iff` : in vacuum, minus a potential solves Maxwell's
-  equations exactly when the potential does.
+- `ElectromagneticPotential.IsExtrema.smul` : a multiple of a solution is a solution.
+- `ElectromagneticPotential.isExtrema_neg_iff` : minus a potential solves Maxwell's equations
+  with minus the current density exactly when the potential solves them with the current
+  density.
 
 ## iii. Table of contents
 
 - A. The superposition principle
-- B. Reversing the sign of a solution in vacuum
+- B. Scaling a solution
 
 ## iv. References
 
@@ -78,23 +81,37 @@ lemma IsExtrema.add {𝓕 : FreeSpace} {A B : ElectromagneticPotential d}
 
 /-!
 
-## B. Reversing the sign of a solution in vacuum
+## B. Scaling a solution
 
 -/
 
-/-- In vacuum, with no current, reversing the sign of a potential reverses the sign of its
-electric and magnetic fields. Minus the potential solves Maxwell's equations exactly when the
-potential does. -/
+/-- Maxwell's equations are linear. So if a potential solves them with a given current density,
+then a real multiple of the potential solves them with the same multiple of the current
+density. -/
+lemma IsExtrema.smul {𝓕 : FreeSpace} {A : ElectromagneticPotential d}
+    {J : LorentzCurrentDensity d} (c : ℝ) (hA : ContDiff ℝ ∞ A) (hJ : ContDiff ℝ ∞ J)
+    (h : IsExtrema 𝓕 A J) : IsExtrema 𝓕 (c • A) (c • J) := by
+  have hA2 : ContDiff ℝ 2 A := hA.of_le ENat.LEInfty.out
+  rw [isExtrema_iff_toFieldStrength_eval _ hA _ hJ] at h
+  rw [isExtrema_iff_toFieldStrength_eval (c • A) (hA.const_smul c) (c • J) (hJ.const_smul c)]
+  intro x ν
+  simp only [toFieldStrength_eval_smul _ A _ (hA2.differentiable (by simp)), SpaceTime.deriv_eq,
+    fderiv_const_mul (toFieldStrength_eval_differentiable hA2 _)] at h ⊢
+  rw [Pi.smul_apply, Lorentz.Vector.apply_smul, mul_left_comm, ← h x ν, Finset.mul_sum]
+  simp
+
+/-- Reversing the sign of a potential and of its current density reverses the sign of the
+electric and magnetic fields and of the charges. Minus the potential solves Maxwell's equations
+with minus the current density exactly when the potential solves them with the current
+density. -/
 lemma isExtrema_neg_iff {𝓕 : FreeSpace} {A : ElectromagneticPotential d}
-    (hA : ContDiff ℝ ∞ A) : IsExtrema 𝓕 (-A) 0 ↔ IsExtrema 𝓕 A 0 := by
-  have hneg : -A = (-1 : ℝ) • A := by ext1; simp
-  have hA' : ContDiff ℝ ∞ (-A) := hA.neg
-  have hJ : ContDiff ℝ ∞ (0 : LorentzCurrentDensity d) := contDiff_zero_fun
-  rw [isExtrema_iff_toFieldStrength_eval _ hA' _ hJ, isExtrema_iff_toFieldStrength_eval _ hA _ hJ,
-    hneg]
-  simp only [toFieldStrength_eval_smul _ A _ (hA.differentiable (by simp)), neg_one_mul,
-    SpaceTime.deriv_eq, fderiv_fun_neg, _root_.neg_apply, Finset.sum_neg_distrib,
-    Pi.zero_apply, Lorentz.Vector.zero_apply, mul_zero, neg_eq_zero]
+    {J : LorentzCurrentDensity d} (hA : ContDiff ℝ ∞ A) (hJ : ContDiff ℝ ∞ J) :
+    IsExtrema 𝓕 (-A) (-J) ↔ IsExtrema 𝓕 A J := by
+  have h₁ : (-1 : ℝ) • -A = A := by ext1; simp
+  have h₂ : (-1 : ℝ) • A = -A := by ext1; simp
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · simpa [h₁] using h.smul (-1) hA.neg (J := -J) hJ.neg
+  · simpa [h₂] using h.smul (-1) hA hJ
 
 end ElectromagneticPotential
 
