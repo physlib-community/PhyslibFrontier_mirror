@@ -8,19 +8,22 @@ module
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 /-!
 
-# Smoothness of the magnetic field in space
+# Smoothness of the magnetic field
 
 ## i. Overview
 
 The magnetic field `B = ∇ × A` is built from first derivatives of the electromagnetic potential.
 So at a fixed time it has one order of smoothness in space less than the potential. Physlib gives
 this for the components of the magnetic field matrix. Here we state it for the vector field `B`
-itself, as needed to apply vector calculus identities such as `∇ × (∇ × B)` to it.
+itself, as needed to apply vector calculus identities such as `∇ × (∇ × B)` to it. We also show
+that at a fixed point the magnetic field is differentiable in time, as needed to take `∂B/∂t`.
 
 ## ii. Key results
 
 - `Electromagnetism.ElectromagneticPotential.magneticField_space_contDiff` : at a fixed time, the
   magnetic field is one order less smooth in space than the potential.
+- `Electromagnetism.ElectromagneticPotential.magneticField_differentiable_time` : at a fixed point,
+  the magnetic field of a twice differentiable potential is differentiable in time.
 - `Electromagnetism.ElectromagneticPotential.contDiff_of_magneticField_eq_comp_eval` : a magnetic
   field that depends only on `x₀` has a profile as smooth as the field.
 
@@ -54,6 +57,15 @@ lemma magneticField_space_contDiff {n : WithTop ℕ∞} {c : SpeedOfLight}
   rw [magneticField_eq_magneticFieldMatrix A (hA.differentiable (by simp))]
   refine contDiff_euclidean.mpr fun i => ?_
   exact (magneticFieldMatrix_space_contDiff A hA t _).neg
+
+/-- At a fixed point of space, the magnetic field of a twice differentiable electromagnetic
+potential is differentiable in time. This is needed to take its time derivative, for example in
+Faraday's law. -/
+lemma magneticField_differentiable_time {c : SpeedOfLight} (A : ElectromagneticPotential)
+    (hA : ContDiff ℝ 2 A) (x : Space) :
+    Differentiable ℝ (fun t => A.magneticField c t x) := by
+  rw [magneticField_eq]
+  exact Space.curl_differentiable_time _ (vectorPotential_contDiff A hA) x
 
 /-- If at a fixed time the magnetic field depends only on the coordinate `x₀`, as
 `B(x) = b(x₀)`, then the profile `b` is as smooth in `x₀` as the field is in space. This is the

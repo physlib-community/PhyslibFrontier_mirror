@@ -10,6 +10,26 @@
   - `FirstLondonEquation.lean`, `SecondLondonEquation.lean`: the London equations as predicates on
     Physlib's `ElectromagneticPotential 3` and `LorentzCurrentDensity 3`.
   - `ZeroResistance.lean`: steady J ⇒ E = 0, from the first London equation.
+  - London's argument (perfect conductor vs superconductor): in `FirstLondonEquation.lean`
+    section B, `time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero`
+    (first London eq + Physlib's `ThreeDimension.faradayLaw` ⇒ ∂ₜ(Λ∇×J + B) = 0, via
+    `time_deriv_curl_commute` and `curl_smul`) and
+    `londonParameter_smul_curl_currentDensity_add_magneticField_eq` (so it is constant in time,
+    via `is_const_of_fderiv_eq_zero` on `Time`); in `SecondLondonEquation.lean` section B,
+    `secondLondonEquation_iff_of_firstLondonEquation` (given the first, the second holds at all
+    times iff at one time t₀). No `IsExtrema` needed. Time-differentiability is split out into
+    `ElectromagneticPotential.magneticField_differentiable_time`
+    (`PhyslibFrontier/Electromagnetism/Kinematics/MagneticField.lean`),
+    `LorentzCurrentDensity.curl_currentDensity_differentiable_time` (new file
+    `PhyslibFrontier/Electromagnetism/Dynamics/CurrentDensity.lean`) and
+    `londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time`; review asked
+    for this instead of repeated `have`s. References: Lean cites Jackson §12.9 pp. 603–604 (p. 603:
+    "rather than being a perfect conductor, a superconductor is perfectly diamagnetic") and §5.15
+    pp. 208–212 (eq. 5.143 on p. 211). Checked the text of Jackson §12.9 and the ch. 12 problems:
+    Jackson does NOT write out the curl argument ∂ₜ(Λ∇×J + B) = 0; the Lean files say so. Tinkham
+    §1.2 does, and Basic.md cites it, but it can't be cited in Lean until it is in
+    `docs/references.bib` (not allowed in the `question` task); once it is, add it with its
+    `[ref: key]` to `FirstLondonEquation.lean` and `SecondLondonEquation.lean`.
   - `MeissnerEffect.lean`: for static E, ∇×∇×B = −(μ₀/Λ)B and ∇²B = B/λ_L² from
     `ThreeDimension.ampereLaw`, `gaussLawMagnetic` and `Space.curl_of_curl`, both pointwise
     (`..._apply_eq`, second London equation assumed only at that point) and everywhere; "a
@@ -117,7 +137,8 @@ into precise sub-goals on PhyslibArena.
    in the smooth setting, assuming J = 0 for x₀ < 0 forces J(0) = 0 by continuity, hence b(0) = 0
    by the current profile: the smooth framework can only describe a vacuum outside with no field.
 2. Add BCS 1957, Tinkham and Hainzl et al. 2008 to `docs/references.bib` in a task that may change
-   it.
+   it; then cite Tinkham §1.2 (with pages) in the London Lean files for the perfect-conductor
+   argument.
 3. Zero-temperature BCS gap equation, with a structure holding ħω_D, N(0) and V, e.g. in
    `PhyslibFrontier/CondensedMatter/BCS/` (Physlib has `CondensedMatter/`): for V > 0,
    1 = N(0)V ∫₀^{ħω_D} dξ / √(ξ² + Δ²) has exactly one solution Δ > 0, Δ = ħω_D / sinh(1/(N(0)V)).
@@ -128,6 +149,11 @@ into precise sub-goals on PhyslibArena.
    k_B T_c / (ħω_D e^{−1/(N(0)V)}) → 2e^γ/π at weak coupling.
 5. Ginzburg–Landau theory, relating its λ to `LondonSuperconductor.penetrationDepth`, and its
    derivation from the BCS functional [Frank et al. 2012].
+6. Small London-theory items still open: an explicit perfect-conductor solution with a frozen
+   nonzero uniform B (J = 0, E = 0) that obeys the first but not the second London equation (needs
+   building an `ElectromagneticPotential` with A = B₀ × x / 2); the London gauge relation
+   J = −A/Λ (Jackson §12.9's route) implying both London equations when φ = 0; and the
+   exponential half-space example (hand-checked in Basic.md) constructed in Lean.
 
 None of these says which real material reaches 293 K.
 

@@ -7,6 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Dynamics.CurrentDensity
 public import Physlib.Electromagnetism.Kinematics.ElectricField
+public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 /-!
 
@@ -22,18 +23,40 @@ no friction. This leads to zero resistance, which is shown in the module `ZeroRe
 The equation is an assumption of the London model, so we define it as a condition on the
 electromagnetic potential and the current density.
 
+A material obeying only the first London equation is a perfect conductor. Taking the curl of the
+first London equation and using Faraday's law `∇ × E = - ∂B/∂t` gives
+`∂/∂t (Λ ∇ × J + B) = 0`. So in a perfect conductor the combination `Λ ∇ × J + B` keeps, at each
+point, the value it had at the start. Physically, this means that a field present when the
+material became perfectly conducting is not expelled. The second London equation is the
+statement that this conserved combination is zero, see the module `SecondLondonEquation`.
+
 ## ii. Key results
 
-- `LondonSuperconductor.FirstLondonEquation` : the first London equation `Λ ∂J/∂t = E`.
+All are in the namespace `LondonSuperconductor`.
+
+- `FirstLondonEquation` : the first London equation `Λ ∂J/∂t = E`.
+- `time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero` : the first
+  London equation gives `∂/∂t (Λ ∇ × J + B) = 0`.
+- `londonParameter_smul_curl_currentDensity_add_magneticField_eq` : so `Λ ∇ × J + B` at any time
+  equals its value at any other time.
 
 ## iii. Table of contents
 
 - A. The first London equation
+- B. The combination conserved by a perfect conductor
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the London
-  equations). [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604. The London
+  equations. [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, p. 603. A superconductor is
+  perfectly diamagnetic, not only a perfect conductor. [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 5.15, pp. 208–212. Faraday's law of
+  induction. Its differential form `∇ × E + ∂B/∂t = 0` is eq. (5.143) on p. 211.
+  [ref: jackson1999classical]
+
+Section B combines the curl of the first London equation with Faraday's law. Jackson gives both
+ingredients, but does not write out this short step.
 
 -/
 
@@ -41,7 +64,7 @@ electromagnetic potential and the current density.
 
 namespace Electromagnetism
 
-open Time Space ElectromagneticPotential
+open Time Space ElectromagneticPotential ContDiff
 
 namespace LondonSuperconductor
 
@@ -59,6 +82,57 @@ London parameter. -/
 def FirstLondonEquation (c : SpeedOfLight) (V : ElectromagneticPotential 3)
     (J : LorentzCurrentDensity 3) : Prop :=
   ∀ t x, S.londonParameter • ∂ₜ (fun t => J.currentDensity c t x) t = V.electricField c t x
+
+/-!
+
+## B. The combination conserved by a perfect conductor
+
+The curl of the first London equation is `Λ ∂(∇ × J)/∂t = ∇ × E`. Faraday's law turns the right
+side into `- ∂B/∂t`. So `Λ ∇ × J + B` does not change in time. Faraday's law holds for any smooth
+electromagnetic potential, so Maxwell's equations with sources are not needed here.
+
+-/
+
+variable {𝓕 : FreeSpace} {V : ElectromagneticPotential 3} {J : LorentzCurrentDensity 3}
+
+/-- In a material obeying the first London equation, Faraday's law gives
+`∂/∂t (Λ ∇ × J + B) = 0` at every point. Here `J` is the supercurrent density, `B` is the
+magnetic field and `Λ` is the London parameter. The potential and the current are smooth. -/
+lemma time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero
+    (h : S.FirstLondonEquation 𝓕.c V J) (hV : ContDiff ℝ ∞ V) (hJ : ContDiff ℝ ∞ J)
+    (t : Time) (x : Space) :
+    ∂ₜ (fun t => S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x +
+      V.magneticField 𝓕.c t x) t = 0 := by
+  have hJ' : ContDiff ℝ 2 J := hJ.of_le (by simp)
+  have hJ2 : ContDiff ℝ 2 ↿(J.currentDensity 𝓕.c) :=
+    LorentzCurrentDensity.currentDensity_ContDiff hJ'
+  rw [Time.deriv_add (fun t => S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x)
+      (fun t => V.magneticField 𝓕.c t x)
+      ((J.curl_currentDensity_differentiable_time hJ' x t).fun_const_smul _)
+      (V.magneticField_differentiable_time (hV.of_le (by simp)) x t),
+    Time.deriv_smul _ _ (J.curl_currentDensity_differentiable_time hJ' x),
+    time_deriv_curl_commute _ t x hJ2,
+    ← Pi.smul_apply S.londonParameter (∇ ⨯ _) x,
+    ← curl_smul _ _ (time_deriv_differentiable_space hJ2 t),
+    show S.londonParameter • (fun x => ∂ₜ (fun t => J.currentDensity 𝓕.c t x) t) =
+      V.electricField 𝓕.c t from funext fun x => h t x,
+    ThreeDimension.faradayLaw V t x hV, neg_add_cancel]
+
+/-- In a material obeying the first London equation, `Λ ∇ × J + B` at each point keeps the same
+value at all times. Here `J` is the supercurrent density, `B` is the magnetic field and `Λ` is the
+London parameter. The potential and the current are smooth. -/
+lemma londonParameter_smul_curl_currentDensity_add_magneticField_eq
+    (h : S.FirstLondonEquation 𝓕.c V J) (hV : ContDiff ℝ ∞ V) (hJ : ContDiff ℝ ∞ J)
+    (t t₀ : Time) (x : Space) :
+    S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x + V.magneticField 𝓕.c t x =
+      S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t₀) x + V.magneticField 𝓕.c t₀ x := by
+  refine is_const_of_fderiv_eq_zero (𝕜 := ℝ)
+    (S.londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time
+      (hV.of_le (by simp)) (hJ.of_le (by simp)) x) (fun t => ?_) t t₀
+  ext r
+  rw [_root_.zero_apply, show r = r.val • (1 : Time) by ext; simp, map_smul, ← Time.deriv_eq,
+    S.time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero h hV hJ t x,
+    smul_zero]
 
 end LondonSuperconductor
 

@@ -12,7 +12,8 @@ superconductors" that the goal says is needed.
 
 The declarations are in the folder `PhyslibFrontier/Electromagnetism/LondonSuperconductor/`. The
 superconductor and Λ are in `Basic.lean`, and λ_L is in `PenetrationDepth.lean`. The London
-equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`. Zero resistance is in
+equations are in `FirstLondonEquation.lean` and `SecondLondonEquation.lean`, with the result
+that, given the first, the second holds at all times if it holds at one time. Zero resistance is in
 `ZeroResistance.lean`, and the Meissner effect, including the decay of the field and the screening
 current below a flat surface, in `MeissnerEffect.lean`.
 
@@ -34,6 +35,34 @@ m > 0 of the superconducting charge carriers (electrons, or Cooper pairs with q 
 equation holds and ∂J/∂t = 0 at (t, x), then E(t, x) = 0. A steady supercurrent flows with no
 electric field driving it.
 
+**A perfect conductor conserves Λ ∇ × J + B; the second London equation sets it to zero.**
+These results assume only the first London equation at every time and point, with V and J smooth; Maxwell's
+equations with J as source are not used. They follow from Faraday's law ∇ × E = −∂B/∂t
+(Physlib's `ThreeDimension.faradayLaw`, which holds for any smooth potential).
+
+- `time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero` (in
+  `FirstLondonEquation.lean`): ∂/∂t (Λ ∇ × J + B)(t, x) = 0 at every t and x. It is the curl of
+  the first London equation, Λ ∂(∇ × J)/∂t = ∇ × E, with Faraday's law on the right.
+- `londonParameter_smul_curl_currentDensity_add_magneticField_eq`: hence
+  (Λ ∇ × J + B)(t, x) = (Λ ∇ × J + B)(t₀, x) for all times t, t₀ and every x. In a material with
+  only zero resistance (a perfect conductor) this combination stays frozen at its initial value.
+  B by itself can change, together with ∇ × J.
+- `secondLondonEquation_iff_of_firstLondonEquation` (in `SecondLondonEquation.lean`): given the
+  first London equation, the second London equation Λ ∇ × J = −B holds at every time if and only
+  if it holds at one time t₀.
+- Supporting smoothness results: `londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time`
+  (in `Basic.lean`: Λ ∇ × J + B is differentiable in time at each point), from
+  `ElectromagneticPotential.magneticField_differentiable_time` (B is, for a twice differentiable
+  potential) and `LorentzCurrentDensity.curl_currentDensity_differentiable_time` (∇ × J is, for a
+  twice differentiable current).
+
+So, under the first equation, the second London equation is a condition on the state that the
+dynamics preserves. It picks out, among the states allowed by zero resistance, the one where the
+conserved quantity Λ ∇ × J + B is zero. This is the London brothers' argument for the second
+equation (Tinkham, ch. 1, section 1.2). Physically, this is why zero resistance alone is not
+expected to give the Meissner effect below. That non-implication is motivation only: no
+perfect-conductor state with a nonzero frozen-in field is constructed in Lean.
+
 **The Meissner effect.** The results below assume: the potential solves Maxwell's equations in
 free space with J as source (`IsExtrema 𝓕 V J`); V and J are smooth; and at time t the electric
 field is static, ∂E/∂t = 0 everywhere.
@@ -47,8 +76,9 @@ field is static, ∂E/∂t = 0 everywhere.
   the second London equation holds everywhere.
 - `magneticField_eq_zero_of_uniform`: if the second London equation holds everywhere and
   B(t, x) = B₀ for every x, then B₀ = 0. A superconductor cannot hold a nonzero uniform field, in
-  contrast with a perfect conductor, which only obeys the first London equation and can keep any
-  static field frozen in.
+  contrast with a perfect conductor, which only obeys the first London equation and keeps
+  Λ ∇ × J + B fixed in time (see above), at whatever value it had at the start. A perfect
+  conductor is expected to allow a nonzero uniform field; no such example is constructed in Lean.
 
 **Decay below a flat surface.** `magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded`: the sample fills the half-space
 x₀ ≥ 0, with surface x₀ = 0, and the second London equation holds at every point with x₀ ≥ 0
@@ -129,9 +159,14 @@ an input of the London model; nothing here computes it, or its dependence on tem
 - J. D. Jackson, *Classical Electrodynamics*, 3rd ed., Wiley (1999), section 12.9, pp. 603–604:
   the London equations, the screening equation, the penetration depth and the exponential decay
   of the field into a superconductor. Section 5.9: the boundary conditions on B and H at a
-  surface, including n × (H₂ − H₁) = K for a surface current K.
+  surface, including n × (H₂ − H₁) = K for a surface current K. Section 5.15, pp. 208–212:
+  Faraday's law, in differential form ∇ × E + ∂B/∂t = 0 as eq. (5.143) on p. 211. Page 603 also
+  notes that a superconductor is perfectly diamagnetic, rather than only a perfect conductor.
+  Jackson does not write out the curl step that gives ∂/∂t (Λ ∇ × J + B) = 0.
 - F. London, H. London, *The electromagnetic equations of the supraconductor*,
   Proc. R. Soc. Lond. A 149, 71 (1935): the original London equations.
 - M. Tinkham, *Introduction to Superconductivity*, 2nd ed., Dover (2004), Chapter 1, section 1.2:
-  the London equations with the parameter Λ = m/(n q²), and the screening of an applied field by
-  supercurrents flowing within the penetration depth of the surface.
+  the London equations with the parameter Λ = m/(n q²); the argument that the first equation and
+  Faraday's law give ∂/∂t (∇ × ΛJ + B) = 0, as in a perfect conductor, and that the London
+  brothers set this constant to zero; and the screening of an applied field by supercurrents
+  flowing within the penetration depth of the surface.
