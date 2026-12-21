@@ -30,7 +30,21 @@ namespace `FirstOrder.Language`, following Mathlib's `Language.order` and `parti
   SpaceTime (d + 1)` preserves: light cones, chronological futures, orthogonality to light signals,
   and (if `g 0 = 0`) parallel light rays.
 - `DilationLorentzTranslation.lean`: `dilationLorentzTranslation`, the automorphism
-  `p ↦ c • Λ • p + a`, which determines `c`, `Λ` and `a`.
+  `p ↦ c • Λ • p + a`, which determines `c`, `Λ` and `a`. Section B: the Alexandrov-Zeeman theorem
+  (Giulini, Theorem 4), `alexandrov_zeeman_theorem`: for `SpaceTime (d + 2)` every
+  automorphism is a `dilationLorentzTranslation`. No continuity is assumed.
+- `CausalStructure.lean`, sections G and H: the steps of that proof, for an automorphism `g` with
+  `g 0 = 0`. For lightlike `w`, `⟪g x, g w⟫ₘ = k_w * ⟪x, w⟫ₘ`
+  (`exists_pos_forall_minkowskiProduct_map_eq_mul`; additivity from `map_smul_add_smul`, positivity
+  from chronological futures, then `AddMonoidHom.apply_eq_mul_apply_one_of_pos` in
+  `Mathematics/ForMathlib/Real/AddMonoidHom.lean`, an additive map of `ℝ` positive on positive
+  numbers is linear). Then `g` is linear
+  (`map_add_of_map_zero`, `map_smul_of_map_zero`), `k_w` is one constant, and
+  `exists_pos_isOrthochronous_forall_map_eq_smul_smul` gives the Lorentz transformation. This
+  replaces the old file `AlexandrovZeeman.lean` of change 95, which is no longer needed.
+- `Tensors/RealTensor/Vector/MinkowskiProduct.lean`: `minkowskiProduct_basis_inl_left`; with
+  `LorentzGroup.smul_timeComponent_eq_toVector_minkowskiProduct` and `isOrthochronous_inv_iff` it
+  shows orthochronicity without unfolding `LorentzGroup.toVector` (a reviewer asked for this).
 
 Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativity/`:
 
@@ -50,41 +64,9 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 
 ## Next
 
-- The Alexandrov-Zeeman theorem (Giulini, Theorem 4): for `SpaceTime (d + 2)` every automorphism is
-  a `dilationLorentzTranslation`. It is proved, and was split off to keep the foundations
-  reviewable. The file `CausalLanguage/AlexandrovZeeman.lean` is in patch set 2 of change 95 on
-  Gerrit. It was last built on these foundations before some declarations were renamed, and needs
-  these edits:
-  - delete its section A, whose lemmas are now in section F of `CausalStructure.lean`;
-  - import `Tensors.RealTensor.Vector.MinkowskiProduct` instead of
-    `LorentzGroup.Orthochronous.Basic`;
-  - use `Lorentz.Vector.exists_forall_eq_smul_of_minkowskiProduct_eq_mul` for
-    `exists_lorentzGroup_forall_eq_smul`;
-  - use `rw [LorentzGroup.isOrthochronous_iff_toVector_timeComponet_nonneg, LorentzGroup.toVector]`
-    for `isOrthochronous_iff_smul_basis_timeComponent_nonneg`;
-  - use `dilationLorentzTranslation` for `causalAutomorphism`, and import the file
-    `DilationLorentzTranslation.lean` for `CausalAutomorphism.lean`;
-  - use `exists_map_add_smul_sub_map_eq_smul` for `exists_map_add_smul_sub_map`;
-  - where they occur, use these new names for the old ones: `minkowskiProduct_neg_neg` for
-    `minkowskiProduct_neg_self`, `minkowskiProduct_sub_sub_self` for `minkowskiProduct_sub_self`,
-    `minkowskiProduct_sub_sub_self_comm` for `minkowskiProduct_sub_self_comm`, and
-    `map_mem_futureLightConeBoundary_zero_and_map_ne_zero` for
-    `map_mem_futureLightConeBoundary_zero`;
-  - start the first bullet of its proof sketch with "`g` preserves", not "It preserves".
-
-  Its section B is about an arbitrary automorphism too, so consider putting its general lemmas in
-  `CausalStructure.lean`. Then say in the overviews of `CausalTheory.lean` and
-  `DilationLorentzTranslation.lean` that the theorem is proved.
-
-  The proof needs no continuity and no fundamental theorem of affine geometry. Let `g 0 = 0`, and
-  let `w` be lightlike. Null hyperplanes give `⟪g x, g w⟫ₘ = φ ⟪x, w⟫ₘ`. The function `φ` is
-  additive by `map_smul_add_smul` and `exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero`,
-  and monotone by `minkowskiProduct_pos_of_mem_interiorFutureLightCone`. So `φ` is multiplication by
-  a constant, which is the same for all `w`. Then `g` is linear by
-  `eq_zero_of_forall_minkowskiProduct_eq_zero`, and
-  `exists_forall_eq_smul_of_minkowskiProduct_eq_mul` gives the Lorentz transformation.
 - The principle of relativity: no formula distinguishes two events or two inertial observers, and
-  proper time is not expressible. Now this only needs `dilationLorentzTranslation`. An earlier
+  proper time is not expressible. With `alexandrov_zeeman_theorem` this is now direct:
+  an automorphism preserves every formula, and dilations change proper time. An earlier
   version, with the support file `Special/ProperTime.lean`, is in patch set 2 of change 94 on
   Gerrit, under the old names `causalLanguage` and `CausalAxiom` (now `FirstOrder.Language.causal`
   and `FirstOrder.Language.causal.Axiom`). Use `mem_interiorFutureLightCone_iff` there instead of
@@ -92,8 +74,8 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   theorem covers it.
 - A `Group` instance on `SpaceTime d ≃[Language.causal] SpaceTime d` (Mathlib has `refl`, `symm` and
   `comp` only). With the Alexandrov-Zeeman theorem and `dilationLorentzTranslation_inj`, it is the
-  orthochronous Poincaré group with dilations. Physlib itself has no Poincaré group; the one in
-  PhyslibAlpha may not be imported.
+  orthochronous Poincaré group with dilations (use `alexandrov_zeeman_theorem`).
+  Physlib itself has no Poincaré group; the one in PhyslibAlpha may not be imported.
 
 ## Not done yet
 
@@ -141,5 +123,7 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   space. A light signal ends at `p` and `q`; the light ray through them does not. A null hyperplane
   belongs to the light ray, so always write "the null hyperplane of the light ray through `p` and
   `q`".
+- When adding a paragraph to an overview, read the whole overview again: only its last step may
+  start with "Finally", and its order follows the sections of the file.
 - Foundations first, applications in a later change.
 - Use Mathlib's `Relations.reflexive` etc. for standard axioms.

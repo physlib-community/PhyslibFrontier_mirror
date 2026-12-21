@@ -9,6 +9,7 @@ public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalTheory
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
 public import PhyslibFrontier.Relativity.Causality.CausallyRelated
+import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 /-!
 
 # The causal structure of Minkowski spacetime
@@ -34,12 +35,21 @@ We then connect the causal language to Physlib's `LorentzGroup`. Translations an
 Lorentz transformations preserve the truth of every causal statement. These symmetries express the
 homogeneity of spacetime and the principle of relativity.
 
-Finally we look at an arbitrary bijection of Minkowski spacetime which preserves cause and effect.
+Next we look at an arbitrary bijection of Minkowski spacetime which preserves cause and effect.
 In the causal language it is an isomorphism from Minkowski spacetime to itself. It preserves light
 cones, chronological futures, and whether a vector is orthogonal to a light signal. If it also fixes
 the origin, it has two more properties. It keeps parallel light rays parallel. It also maps a sum of
 multiples of two non-parallel future-directed lightlike vectors to the sum of the images of these
 multiples. We do not assume that the bijection is linear or continuous.
+
+Finally, with at least two dimensions of space, we show that an automorphism which fixes the
+origin is linear. Take a nonzero future-directed lightlike vector `w`. The automorphism maps the
+null hyperplanes of the light rays along `w` to those along the image of `w`, and rescales their
+spacing by a positive factor. This factor is the same for all `w`. So the automorphism multiplies
+all Minkowski products by the same positive constant, and it is an orthochronous Lorentz
+transformation followed by a dilation. These are the steps of the theorem of Alexandrov and Zeeman,
+`SpaceTime.alexandrov_zeeman_theorem` in
+`PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation`.
 
 ## ii. Key results
 
@@ -58,6 +68,15 @@ multiples. We do not assume that the bijection is linear or continuous.
   fixes the origin keeps parallel light rays parallel.
 - `SpaceTime.map_smul_add_smul` : every automorphism of the causal order which fixes the origin is
   additive for multiples of two non-parallel future-directed lightlike vectors.
+- `SpaceTime.exists_pos_forall_minkowskiProduct_map_eq_mul` : with at least two dimensions of
+  space, every automorphism of the causal order which fixes the origin maps the null hyperplanes of
+  the light rays along a future-directed lightlike vector `w` to those along the image of `w`, and
+  rescales their spacing by a positive factor.
+- `SpaceTime.map_add_of_map_zero`, `SpaceTime.map_smul_of_map_zero` : with at least two dimensions
+  of space, every automorphism of the causal order which fixes the origin is linear.
+- `SpaceTime.exists_pos_isOrthochronous_forall_map_eq_smul_smul` : with at least two dimensions of
+  space, every automorphism of the causal order which fixes the origin is an orthochronous Lorentz
+  transformation followed by a dilation by a positive factor.
 
 ## iii. Table of contents
 
@@ -67,6 +86,8 @@ multiples. We do not assume that the bijection is linear or continuous.
 - D. Translations and Lorentz transformations
 - E. Automorphisms of the causal order
 - F. Parallel light rays
+- G. Null hyperplanes of light rays along a lightlike vector
+- H. Automorphisms which fix the origin are Lorentz transformations with a dilation
 
 ## iv. References
 
@@ -179,6 +200,8 @@ lemma realize_lorentzGroup_smul_iff {α : Type*} (φ : Language.causal.Formula �
 
 -/
 
+section
+
 variable (g : SpaceTime (d + 1) ≃[Language.causal] SpaceTime (d + 1)) {p q x : SpaceTime (d + 1)}
 
 /-- Every automorphism of the causal order preserves the light cones of Minkowski spacetime. -/
@@ -206,7 +229,7 @@ lemma minkowskiProduct_map_sub_map_map_sub_map_eq_zero_iff (hpq : q ∈ futureLi
 
 -/
 
-variable {g} {u v y : SpaceTime (d + 1)}
+variable {g} {u v w y : SpaceTime (d + 1)}
 
 /-- An automorphism of the causal order which fixes the origin maps nonzero future-directed
 lightlike vectors to nonzero future-directed lightlike vectors. -/
@@ -216,6 +239,15 @@ lemma map_mem_futureLightConeBoundary_zero_and_map_ne_zero (h0 : g 0 = 0)
   have h := (map_mem_futureLightConeBoundary_iff g).mpr hv
   rw [h0] at h
   exact ⟨h, fun h' => hv0 (g.injective (h'.trans h0.symm))⟩
+
+/-- Every nonzero future-directed lightlike vector is the image of a nonzero future-directed
+lightlike vector under an automorphism of the causal order which fixes the origin. -/
+lemma exists_mem_futureLightConeBoundary_ne_zero_and_map_eq (h0 : g 0 = 0)
+    (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) :
+    ∃ v ∈ futureLightConeBoundary (0 : SpaceTime (d + 1)), v ≠ 0 ∧ g v = w := by
+  have h0' : g.symm 0 = 0 := by rw [← h0, g.symm_apply_apply, h0]
+  obtain ⟨hv, hv0⟩ := map_mem_futureLightConeBoundary_zero_and_map_ne_zero h0' hw hw0
+  exact ⟨g.symm w, hv, hv0, g.apply_symm_apply w⟩
 
 /-- Let `g` be an automorphism of the causal order which fixes the origin, and `v` a nonzero
 future-directed lightlike vector. The light signal from an event `y` to `y + v` is parallel to the
@@ -296,5 +328,186 @@ lemma map_smul_add_smul (h0 : g 0 = 0) (hu : u ∈ futureLightConeBoundary 0) (h
     sub_eq_zero] at hsum
   rw [hs, ht, hsum]
   exact add_comm _ _
+
+/-!
+
+## G. Null hyperplanes of light rays along a lightlike vector
+
+-/
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
+future-directed lightlike vector. If two events have the same Minkowski product with `w`, then their
+images have the same Minkowski product with `g w`. Geometrically, `g` maps each null hyperplane of a
+light ray along `w` into a null hyperplane of a light ray along `g w`. -/
+lemma minkowskiProduct_map_eq_of_minkowskiProduct_eq (h0 : g 0 = 0)
+    (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) (h : ⟪x, w⟫ₘ = ⟪y, w⟫ₘ) :
+    ⟪g x, g w⟫ₘ = ⟪g y, g w⟫ₘ := by
+  rw [← sub_eq_zero, ← minkowskiProduct_sub_left,
+    minkowskiProduct_map_sub_map_eq_zero_iff h0 hw hw0, minkowskiProduct_sub_left, h, sub_self]
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
+future-directed lightlike vector. If an event has a positive Minkowski product with `w`, then its
+image has a positive Minkowski product with `g w`. -/
+lemma minkowskiProduct_map_pos_of_minkowskiProduct_pos (h0 : g 0 = 0)
+    (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) (hx : 0 < ⟪x, w⟫ₘ) :
+    0 < ⟪g x, g w⟫ₘ := by
+  have ht := timeComponent_pos_of_mem_futureLightConeBoundary hw hw0
+  have hy := add_smul_basis_mem_interiorFutureLightCone (0 : SpaceTime (d + 1)) (div_pos hx ht)
+  rw [zero_add] at hy
+  rw [minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0
+    (y := (⟪x, w⟫ₘ / w.timeComponent) • basis (Sum.inl 0)) (by
+      rw [minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left, div_mul_cancel₀ _ ht.ne'])]
+  obtain ⟨hgw, hgw0⟩ := map_mem_futureLightConeBoundary_zero_and_map_ne_zero h0 hw hw0
+  have h := minkowskiProduct_pos_of_mem_interiorFutureLightCone
+    ((map_mem_interiorFutureLightCone_iff g).mpr hy) hgw hgw0
+  rwa [h0, sub_zero] at h
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin. Two vectors are equal if
+they have the same Minkowski product with the image under `g` of every nonzero future-directed
+lightlike vector. -/
+lemma eq_of_forall_minkowskiProduct_map_eq (h0 : g 0 = 0)
+    (h : ∀ w ∈ futureLightConeBoundary (0 : SpaceTime (d + 1)), w ≠ 0 →
+      ⟪x, g w⟫ₘ = ⟪y, g w⟫ₘ) : x = y := by
+  rw [← sub_eq_zero]
+  refine eq_zero_of_forall_minkowskiProduct_eq_zero fun w' hw' hw'0 => ?_
+  obtain ⟨w, hw, hw0, rfl⟩ := exists_mem_futureLightConeBoundary_ne_zero_and_map_eq h0 hw' hw'0
+  rw [minkowskiProduct_sub_left, h w hw hw0, sub_self]
+
+end
+
+/-!
+
+## H. Automorphisms which fix the origin are Lorentz transformations with a dilation
+
+-/
+
+variable {g : SpaceTime (d + 2) ≃[Language.causal] SpaceTime (d + 2)} {w x y : SpaceTime (d + 2)}
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
+future-directed lightlike vector. The Minkowski product of the image of a sum with `g w` is the sum
+of the Minkowski products of the images. This needs at least two dimensions of space. -/
+lemma minkowskiProduct_map_add (h0 : g 0 = 0) (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0)
+    (x y : SpaceTime (d + 2)) : ⟪g (x + y), g w⟫ₘ = ⟪g x, g w⟫ₘ + ⟪g y, g w⟫ₘ := by
+  obtain ⟨u, hu, hu0, huw, -⟩ := exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero
+    hw hw0 hw hw0
+  obtain ⟨v, hv, hv0, huv, hvw⟩ := exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero
+    hu hu0 hw hw0
+  rw [minkowskiProduct_symm] at huw hvw
+  have hvu : ⟪v, u⟫ₘ ≠ 0 := by rwa [minkowskiProduct_symm]
+  have hx : ⟪x, w⟫ₘ = ⟪(⟪x, w⟫ₘ / ⟪u, w⟫ₘ) • u, w⟫ₘ := by
+    rw [minkowskiProduct_smul_left, div_mul_cancel₀ _ huw]
+  have hy : ⟪y, w⟫ₘ = ⟪(⟪y, w⟫ₘ / ⟪v, w⟫ₘ) • v, w⟫ₘ := by
+    rw [minkowskiProduct_smul_left, div_mul_cancel₀ _ hvw]
+  have hxy : ⟪x + y, w⟫ₘ = ⟪(⟪x, w⟫ₘ / ⟪u, w⟫ₘ) • u + (⟪y, w⟫ₘ / ⟪v, w⟫ₘ) • v, w⟫ₘ := by
+    rw [minkowskiProduct_add_left, minkowskiProduct_add_left, ← hx, ← hy]
+  rw [minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hx,
+    minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hy,
+    minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hxy,
+    map_smul_add_smul h0 hu hu0 hv hv0 hvu, minkowskiProduct_add_left]
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
+future-directed lightlike vector. Then the Minkowski product of the image of any event with `g w`
+is a positive constant times the Minkowski product of the event with `w`. So the null hyperplanes of
+the light rays along `w` are mapped to those along `g w`, with their spacing rescaled by the same
+factor. This needs at least two dimensions of space. No continuity of `g` is assumed: positivity,
+which comes from the causal order, already forces the rescaling to be multiplication by a constant.
+-/
+lemma exists_pos_forall_minkowskiProduct_map_eq_mul (h0 : g 0 = 0)
+    (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) :
+    ∃ k : ℝ, 0 < k ∧ ∀ x, ⟪g x, g w⟫ₘ = k * ⟪x, w⟫ₘ := by
+  set e : SpaceTime (d + 2) := (w.timeComponent)⁻¹ • basis (Sum.inl 0) with he
+  have hew : ⟪e, w⟫ₘ = 1 := by
+    have ht := timeComponent_pos_of_mem_futureLightConeBoundary hw hw0
+    rw [he, minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left, inv_mul_cancel₀ ht.ne']
+  let φ : ℝ →+ ℝ := AddMonoidHom.mk' (fun s => ⟪g (s • e), g w⟫ₘ) fun s t => by
+    simp only [add_smul, minkowskiProduct_map_add h0 hw hw0]
+  have hφ (x : SpaceTime (d + 2)) : ⟪g x, g w⟫ₘ = φ ⟪x, w⟫ₘ :=
+    minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0
+      (by rw [minkowskiProduct_smul_left, hew, mul_one])
+  have hpos {s : ℝ} (hs : 0 < s) : 0 < φ s :=
+    minkowskiProduct_map_pos_of_minkowskiProduct_pos h0 hw hw0
+      (by rwa [minkowskiProduct_smul_left, hew, mul_one])
+  refine ⟨φ 1, hpos one_pos, fun x => ?_⟩
+  rw [hφ, mul_comm, φ.apply_eq_mul_apply_one_of_pos fun s => hpos]
+
+/-- Let `g` be an automorphism of the causal order which fixes the origin, and `u` and `w` two
+nonzero future-directed lightlike vectors. Then `g` rescales the spacing of the null hyperplanes of
+the light rays along `u` and along `w` by the same factor. This needs at least two dimensions of
+space. -/
+lemma eq_of_forall_minkowskiProduct_map_eq_mul (h0 : g 0 = 0) {u : SpaceTime (d + 2)}
+    (hu : u ∈ futureLightConeBoundary 0) (hu0 : u ≠ 0) (hw : w ∈ futureLightConeBoundary 0)
+    (hw0 : w ≠ 0) {k k' : ℝ} (hk : ∀ x, ⟪g x, g u⟫ₘ = k * ⟪x, u⟫ₘ)
+    (hk' : ∀ x, ⟪g x, g w⟫ₘ = k' * ⟪x, w⟫ₘ) : k = k' := by
+  have hpair {u w : SpaceTime (d + 2)} {k k' : ℝ} (huw : ⟪u, w⟫ₘ ≠ 0)
+      (hk : ∀ x, ⟪g x, g u⟫ₘ = k * ⟪x, u⟫ₘ) (hk' : ∀ x, ⟪g x, g w⟫ₘ = k' * ⟪x, w⟫ₘ) :
+      k = k' := by
+    have h := hk w
+    rw [minkowskiProduct_symm, hk', minkowskiProduct_symm w u] at h
+    exact (mul_right_cancel₀ huw h).symm
+  obtain ⟨v, hv, hv0, huv, hwv⟩ := exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero
+    hu hu0 hw hw0
+  obtain ⟨kv, -, hkv⟩ := exists_pos_forall_minkowskiProduct_map_eq_mul h0 hv hv0
+  exact (hpair huv hk hkv).trans (hpair hwv hk' hkv).symm
+
+/-- An automorphism of the causal order which fixes the origin maps the sum of two vectors to the
+sum of their images. This needs at least two dimensions of space. -/
+lemma map_add_of_map_zero (h0 : g 0 = 0) (x y : SpaceTime (d + 2)) : g (x + y) = g x + g y :=
+  eq_of_forall_minkowskiProduct_map_eq h0 fun w hw hw0 => by
+    rw [minkowskiProduct_map_add h0 hw hw0, minkowskiProduct_add_left]
+
+/-- An automorphism of the causal order which fixes the origin maps a multiple of a vector to the
+same multiple of its image. This needs at least two dimensions of space. -/
+lemma map_smul_of_map_zero (h0 : g 0 = 0) (c : ℝ) (x : SpaceTime (d + 2)) :
+    g (c • x) = c • g x :=
+  eq_of_forall_minkowskiProduct_map_eq h0 fun w hw hw0 => by
+    obtain ⟨k, -, hk⟩ := exists_pos_forall_minkowskiProduct_map_eq_mul h0 hw hw0
+    rw [hk, minkowskiProduct_smul_left, minkowskiProduct_smul_left, hk]
+    ring
+
+/-- An automorphism of the causal order which fixes the origin multiplies all Minkowski products
+by the same positive constant. This needs at least two dimensions of space. -/
+lemma exists_pos_forall_minkowskiProduct_map_map_eq_mul (h0 : g 0 = 0) :
+    ∃ k : ℝ, 0 < k ∧ ∀ x y, ⟪g x, g y⟫ₘ = k * ⟪x, y⟫ₘ := by
+  have he := basis_add_smul_basis_mem_futureLightConeBoundary (d := d + 2) 0 (s := 1) (one_pow 2)
+  have he0 : (basis (Sum.inl 0) + (1 : ℝ) • basis (Sum.inr 0) : SpaceTime (d + 2)) ≠ 0 :=
+    fun h => by simpa [basis_apply] using congrArg (· (Sum.inl 0)) h
+  obtain ⟨k, hk, hke⟩ := exists_pos_forall_minkowskiProduct_map_eq_mul h0 he he0
+  refine ⟨k, hk, fun x y => ?_⟩
+  have hw {w : SpaceTime (d + 2)} (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) :
+      ⟪g x, g w⟫ₘ = k * ⟪x, w⟫ₘ := by
+    obtain ⟨k', -, hk'⟩ := exists_pos_forall_minkowskiProduct_map_eq_mul h0 hw hw0
+    rw [hk', eq_of_forall_minkowskiProduct_map_eq_mul h0 hw hw0 he he0 hk' hke]
+  obtain ⟨u, v, ⟨hu, hu0⟩, ⟨hv, hv0⟩, a, b, rfl⟩ :=
+    exists_eq_smul_add_smul_mem_futureLightConeBoundary y
+  rw [map_add_of_map_zero h0, map_smul_of_map_zero h0, map_smul_of_map_zero h0, map_add, map_smul,
+    map_smul, map_add, map_smul, map_smul, hw hu hu0, hw hv hv0]
+  simp only [smul_eq_mul]
+  ring
+
+/-- An automorphism of the causal order which fixes the origin is an orthochronous Lorentz
+transformation followed by a dilation by a positive factor. This needs at least two dimensions of
+space. -/
+lemma exists_pos_isOrthochronous_forall_map_eq_smul_smul (h0 : g 0 = 0) :
+    ∃ c : ℝ, 0 < c ∧ ∃ Λ : LorentzGroup (d + 2), LorentzGroup.IsOrthochronous Λ ∧
+      ∀ p, g p = c • Λ • p := by
+  obtain ⟨k, hk, hgk⟩ := exists_pos_forall_minkowskiProduct_map_map_eq_mul h0
+  let f : SpaceTime (d + 2) →ₗ[ℝ] SpaceTime (d + 2) :=
+    { toFun := g, map_add' := map_add_of_map_zero h0, map_smul' := map_smul_of_map_zero h0 }
+  obtain ⟨Λ, hΛ⟩ := exists_forall_eq_smul_of_minkowskiProduct_eq_mul (f := f) hk hgk
+  have hc := Real.sqrt_pos.mpr hk
+  refine ⟨√k, hc, Λ, ?_, hΛ⟩
+  have h := (map_mem_interiorFutureLightCone_iff g).mpr
+    (add_smul_basis_mem_interiorFutureLightCone (0 : SpaceTime (d + 2)) one_pos)
+  rw [zero_add, one_smul, h0] at h
+  have ht := (mem_interiorFutureLightCone_iff.mp h).2
+  rw [sub_zero] at ht
+  have hf : f (basis (Sum.inl 0)) = g (basis (Sum.inl 0)) := rfl
+  rw [← hf, hΛ, timeComponent_smul] at ht
+  have hΛt := pos_of_mul_pos_right ht hc.le
+  rw [LorentzGroup.smul_timeComponent_eq_toVector_minkowskiProduct, minkowskiProduct_symm,
+    minkowskiProduct_basis_inl_left] at hΛt
+  rw [← LorentzGroup.isOrthochronous_inv_iff,
+    LorentzGroup.isOrthochronous_iff_toVector_timeComponet_nonneg]
+  exact hΛt.le
 
 end SpaceTime

@@ -23,7 +23,11 @@ translation together are a Poincaré transformation, which relates two inertial 
 dilation is a change of the units of length and time. Cause and effect cannot detect it.
 
 With at least two dimensions of space there are no other automorphisms. This is the theorem of
-Alexandrov and Zeeman, which is not proved in this project yet.
+Alexandrov and Zeeman, which we prove at the end of this module. So cause and effect alone determine
+the Lorentz transformations, up to translations and a change of units. The steps of the proof, for
+an automorphism which fixes the origin, are in
+`PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure`. With a single dimension of
+space the theorem fails.
 
 ## ii. Key results
 
@@ -32,10 +36,14 @@ Alexandrov and Zeeman, which is not proved in this project yet.
 - `SpaceTime.dilationLorentzTranslation_inj` : two automorphisms of the form
   `dilationLorentzTranslation` are equal if and only if their dilations, their Lorentz
   transformations and their translations are equal.
+- `SpaceTime.alexandrov_zeeman_theorem` : the theorem of Alexandrov and Zeeman. With at least two
+  dimensions of space, every automorphism of the causal order is of the form
+  `dilationLorentzTranslation`.
 
 ## iii. Table of contents
 
 - A. The combined transformation
+- B. The theorem of Alexandrov and Zeeman
 
 ## iv. References
 
@@ -64,8 +72,8 @@ then rescales by the positive factor `c`, and then translates by the vector `a`.
 
 These are the symmetries of cause and effect which are known from physics: a Poincaré transformation
 between two inertial observers, combined with a change of the units of length and time. We need them
-to state the theorem of Alexandrov and Zeeman, which is not proved in this project yet. It says that
-with at least two dimensions of space every automorphism of the causal order has this form. The
+to state the theorem of Alexandrov and Zeeman, `alexandrov_zeeman_theorem`. It says that with at
+least two dimensions of space every automorphism of the causal order has this form. The
 combined transformation has no single standard name, so the name lists its three parts. -/
 noncomputable def dilationLorentzTranslation {c : ℝ} (hc : 0 < c) {Λ : LorentzGroup d}
     (hΛ : LorentzGroup.IsOrthochronous Λ) (a : SpaceTime d) :
@@ -102,5 +110,32 @@ lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')
   subst hcc
   exact ⟨rfl, LorentzGroup.eq_of_action_vector_eq fun p =>
     smul_right_injective _ hc.ne' (hlin p), rfl⟩
+
+/-!
+
+## B. The theorem of Alexandrov and Zeeman
+
+-/
+
+/-- The theorem of Alexandrov and Zeeman. With at least two dimensions of space, every automorphism
+of the causal order of Minkowski spacetime is an orthochronous Lorentz transformation, followed by a
+dilation by a positive factor and a translation. Neither continuity nor linearity is assumed.
+
+The translation is the image of the origin. Undoing it gives an automorphism which fixes the
+origin, and this is a Lorentz transformation followed by a dilation, by
+`exists_pos_isOrthochronous_forall_map_eq_smul_smul`. -/
+lemma alexandrov_zeeman_theorem
+    (g : SpaceTime (d + 2) ≃[Language.causal] SpaceTime (d + 2)) :
+    ∃ (c : ℝ) (hc : 0 < c) (Λ : LorentzGroup (d + 2)) (hΛ : LorentzGroup.IsOrthochronous Λ)
+      (a : SpaceTime (d + 2)), g = dilationLorentzTranslation hc hΛ a := by
+  let g₀ := equivOfCausalFuture (g.toEquiv.trans (Equiv.subRight (g 0))) fun p q => by
+    simp only [Equiv.trans_apply, Equiv.subRight_apply, mem_causalFuture_iff, sub_eq_add_neg,
+      causallyFollows_add_right_iff]
+    exact map_mem_causalFuture_iff g
+  obtain ⟨c, hc, Λ, hΛ, hg⟩ := exists_pos_isOrthochronous_forall_map_eq_smul_smul (g := g₀)
+    (sub_self (g 0))
+  refine ⟨c, hc, Λ, hΛ, g 0, FirstOrder.Language.Equiv.ext fun p => ?_⟩
+  rw [dilationLorentzTranslation_apply, ← hg]
+  exact (sub_add_cancel (g p) (g 0)).symm
 
 end SpaceTime

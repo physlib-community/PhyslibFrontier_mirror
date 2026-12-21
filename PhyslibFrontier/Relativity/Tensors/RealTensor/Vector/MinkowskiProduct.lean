@@ -70,6 +70,13 @@ lemma minkowskiProduct_sub_left (u v w : Vector d) : ⟪u - v, w⟫ₘ = ⟪u, w
 lemma minkowskiProduct_smul_left (c : ℝ) (u w : Vector d) : ⟪c • u, w⟫ₘ = c * ⟪u, w⟫ₘ := by
   rw [map_smul, _root_.smul_apply, smul_eq_mul]
 
+/-- The Minkowski product of the unit vector in the time direction with a vector is the time
+component of the vector. -/
+lemma minkowskiProduct_basis_inl_left (w : Vector d) :
+    ⟪basis (Sum.inl 0), w⟫ₘ = w.timeComponent := by
+  rw [minkowskiProduct_eq_timeComponent_spatialPart, timeComponent_basis_sum_inl,
+    spatialPart_basis_inl, inner_zero_left, one_mul, sub_zero]
+
 /-- The Minkowski product of a vector with the sum of the unit vector in the time direction and a
 multiple of the unit vector along an axis of space. -/
 lemma minkowskiProduct_basis_add_smul_basis (u : Vector d) (i : Fin d) (s : ℝ) :
