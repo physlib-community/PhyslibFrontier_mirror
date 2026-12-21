@@ -59,6 +59,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
+import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
@@ -86,5 +87,6 @@ import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Div
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
