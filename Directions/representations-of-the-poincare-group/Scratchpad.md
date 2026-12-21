@@ -19,20 +19,31 @@ plus.
 - `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/RestMomentum.lean`: `restMomentum`, and
   the massive shell as the orbit of `restMomentum` under `LorentzGroup.restricted`
   (`massShell_eq_orbit_restMomentum`, via `generalizedBoost`).
+- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/MasslessMomentum.lean`:
+  `masslessMomentum c E i` (energy `E` along axis `i`, any `d`), on `massShell c 0` for `E > 0`, the
+  Doppler shift under `LorentzGroup.boostAxis` (`d = 3`), every massless momentum as a rotation of
+  the one along the z axis, axis `2 : Fin 3` (`exists_rotation_smul_masslessMomentum_eq`, via Physlib's
+  `SL2C.exists_cayleyKleinRotation_apply_two`), and `massShell_zero_eq_orbit_masslessMomentum`
+  (`d = 3`; for `d = 1` the massless shell is two orbits, so no general-`d` version).
+- `PhyslibFrontier/Relativity/LorentzGroup/Rotations.lean`: rotations do not mix time and space
+  (`rotation_val_inr_inl`, `rotation_val_inl_inr`) and keep the time component
+  (`timeComponent_rotation_smul`); meant for the little group of `restMomentum` too.
 
 Organisation: one definition per file, and each lemma in the file of the most downstream
-definition its statement mentions (reviewers enforce both). The massless standard momentum should
-get its own file in `MassShell/`, as should each little group.
+definition its statement mentions (reviewers enforce both). Each little group should get its own
+file in `MassShell/`.
+
+Useful Physlib API in `d = 3`: `LorentzGroup.boostAxis i t` (rescales `masslessMomentum` along `i`
+by `t⁻²`), `SL2C.cayleyKleinRotation`, `SL2C.toRestrictedLorentzGroup` (surjective, `Cover.lean`),
+`LorentzGroup.ofSpecialOrthogonal : SO(d) ≃* Rotations d`.
 
 ## Next steps
 
-1. Massless orbit: a standard light-like momentum along an axis, and every point of
-   `Lorentz.Vector.massShell (d := d) c 0` (equal to `futureLightConeBoundary 0 \ {0}` by
-   `massShell_zero_eq_futureLightConeBoundary_diff`) as a restricted Lorentz transformation of it (rotation plus boost along the
-   axis). Then the remaining orbits (zero momentum, tachyonic, negative energy), so that every
-   momentum lies in exactly one orbit.
-2. Little groups: the stabiliser of `restMomentum` is the rotation group (`Rotations`), and its lift
-   to `SL(2,ℂ)` is `SU(2)`; the stabiliser of the light-like momentum is `ISO(2)` (lift `E(2)` cover).
+1. The remaining orbits (zero momentum, tachyonic, negative energy), so that every momentum lies
+   in exactly one orbit.
+2. Little groups: the stabiliser of `restMomentum` in `LorentzGroup.restricted` is `Rotations`
+   (rotations fix `basis (Sum.inl 0)`, `LorentzGroup.toVector_rotation`), and its lift to
+   `SL(2,ℂ)` is `SU(2)`; the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
    spacetime, using `SL2C.toLorentzGroup`.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
