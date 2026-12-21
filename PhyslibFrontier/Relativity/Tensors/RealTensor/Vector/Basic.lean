@@ -20,7 +20,8 @@ direction. For the unit vector along an axis of space, it is the unit vector alo
 at least one dimension of space, we also write the spatial part of any Lorentz vector as its length
 times a unit vector.
 
-Finally we build the Lorentz vector with a given time component and spatial part.
+Finally we compute the parts of Physlib's `ofTemporalComponent t` and `ofSpatialComponent x`. Their
+sum is the Lorentz vector with time component `t` and spatial part `x`.
 
 ## ii. Key results
 
@@ -29,7 +30,8 @@ Finally we build the Lorentz vector with a given time component and spatial part
   space.
 - `Lorentz.Vector.exists_norm_eq_one_and_spatialPart_eq_smul` : with at least one dimension of
   space, the spatial part is its length times a unit vector.
-- `Lorentz.Vector.ofTimeSpace` : the Lorentz vector with a given time component and spatial part.
+- `Lorentz.Vector.spatialPart_ofSpatialComponent` : the vector built from a spatial part has that
+  spatial part.
 
 ## iii. Table of contents
 
@@ -115,17 +117,46 @@ lemma exists_norm_eq_one_and_spatialPart_eq_smul (v : Vector (d + 1)) :
 
 -/
 
-/-- The Lorentz vector with time component `t` and spatial part `x`. -/
-def ofTimeSpace (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) : Vector d :=
-  ⟨fun μ => Sum.elim (fun _ => t) (fun i => x i) μ⟩
-
+/-- The Lorentz vector `ofTemporalComponent t` with only a time component has time component
+`t`. -/
 @[simp]
-lemma timeComponent_ofTimeSpace (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    (ofTimeSpace t x).timeComponent = t := rfl
+lemma timeComponent_ofTemporalComponent (t : ℝ) :
+    (ofTemporalComponent t : Vector d).timeComponent = t := by
+  simp [ofTemporalComponent]
 
+/-- The Lorentz vector `ofTemporalComponent t` with only a time component has no spatial part. -/
 @[simp]
-lemma spatialPart_ofTimeSpace (t : ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    (ofTimeSpace t x).spatialPart = x := rfl
+lemma spatialPart_ofTemporalComponent (t : ℝ) :
+    (ofTemporalComponent t : Vector d).spatialPart = 0 := by
+  simp [ofTemporalComponent, spatialPart_smul, spatialPart_basis_inl]
+
+/-- The Lorentz vector `ofSpatialComponent x` with only spatial components has no time
+component. -/
+@[simp]
+lemma timeComponent_ofSpatialComponent (x : EuclideanSpace ℝ (Fin d)) :
+    (ofSpatialComponent x).timeComponent = 0 := by
+  simp [ofSpatialComponent, apply_sum]
+
+/-- The Lorentz vector `ofSpatialComponent x` with only spatial components has spatial part
+`x`. -/
+@[simp]
+lemma spatialPart_ofSpatialComponent (x : EuclideanSpace ℝ (Fin d)) :
+    (ofSpatialComponent x).spatialPart = x := by
+  ext i
+  simp [ofSpatialComponent, apply_sum, basis_apply]
+
+/-- The sum `ofTemporalComponent t + ofSpatialComponent x` has time component `t`. -/
+lemma timeComponent_ofTemporalComponent_add_ofSpatialComponent (t : ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    (ofTemporalComponent t + ofSpatialComponent x).timeComponent = t := by
+  simp
+
+/-- The sum `ofTemporalComponent t + ofSpatialComponent x` has spatial part `x`. -/
+@[simp]
+lemma spatialPart_ofTemporalComponent_add_ofSpatialComponent (t : ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    (ofTemporalComponent t + ofSpatialComponent x).spatialPart = x := by
+  simp [spatialPart_add]
 
 end Vector
 

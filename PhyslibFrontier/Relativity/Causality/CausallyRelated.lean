@@ -115,13 +115,20 @@ lemma exists_not_causallyRelated_of_mem_interiorFutureLightCone {p q : Vector (d
     · simpa [sub_eq_zero] using h.ne'
     · rw [PiLp.norm_single, Real.norm_of_nonneg (by linarith)]
       ring
-  refine ⟨_, _, causallyFollows_ofTimeSpace_midpoint hx.le,
-    causallyFollows_ofTimeSpace_midpoint (x := -x) (by rw [norm_neg, hx]), ?_⟩
+  refine ⟨_, _, causallyFollows_and_causallyFollows_of_spatialPart_eq_midpoint_add hx.le
+    (timeComponent_ofTemporalComponent_add_ofSpatialComponent _ _)
+    (spatialPart_ofTemporalComponent_add_ofSpatialComponent _ _),
+    causallyFollows_and_causallyFollows_of_spatialPart_eq_midpoint_add (x := -x)
+    (by rw [norm_neg, hx])
+    (timeComponent_ofTemporalComponent_add_ofSpatialComponent _ _)
+    (spatialPart_ofTemporalComponent_add_ofSpatialComponent _ _), ?_⟩
   have hpos : 0 < ‖x + x‖ := by
     rw [← two_smul ℝ x]
     exact norm_pos_iff.mpr (smul_ne_zero two_ne_zero hx0)
   rw [causallyRelated_iff, causallyFollows_iff_norm_spatialPart_le,
-    causallyFollows_iff_norm_spatialPart_le, norm_sub_rev]
+    causallyFollows_iff_norm_spatialPart_le, norm_sub_rev,
+    spatialPart_ofTemporalComponent_add_ofSpatialComponent,
+    spatialPart_ofTemporalComponent_add_ofSpatialComponent]
   simpa using norm_pos_iff.mp hpos
 
 /-!

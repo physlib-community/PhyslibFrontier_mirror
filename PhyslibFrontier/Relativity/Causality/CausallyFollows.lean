@@ -149,10 +149,11 @@ lemma exists_mem_futureLightConeBoundary_of_causallyFollows {p q : Vector (d + 1
   set D := ‖q.spatialPart - p.spatialPart‖ with hD
   set T := q.timeComponent - p.timeComponent with hT
   have hD0 : 0 ≤ D := norm_nonneg _
-  refine ⟨ofTimeSpace (p.timeComponent + (T + D) / 2) (p.spatialPart + ((T + D) / 2) • n),
-    ?_, ?_⟩ <;>
-    rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq, spatialPart_ofTimeSpace,
-      timeComponent_ofTimeSpace]
+  refine ⟨ofTemporalComponent (p.timeComponent + (T + D) / 2) +
+    ofSpatialComponent (p.spatialPart + ((T + D) / 2) • n), ?_, ?_⟩ <;>
+    rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq,
+      spatialPart_ofTemporalComponent_add_ofSpatialComponent,
+      timeComponent_ofTemporalComponent_add_ofSpatialComponent]
   · rw [add_sub_cancel_left, norm_smul, hn, Real.norm_of_nonneg (by linarith)]
     ring
   · rw [← sub_sub, hDn, ← sub_smul, norm_smul, hn, Real.norm_of_nonpos (by linarith)]
@@ -184,21 +185,21 @@ lemma timeComponent_smul_spatialPart_of_mem_futureLightConeBoundary {p q r : Vec
   congr 1
   ring
 
-/-- The event halfway in time between `p` and `q`, and displaced by `x` from the midpoint in space,
-is causally between `p` and `q` when the displacement is small enough for a signal to make the
-detour. -/
-lemma causallyFollows_ofTimeSpace_midpoint {p q : Vector d} {x : EuclideanSpace ℝ (Fin d)}
-    (hx : ‖q.spatialPart - p.spatialPart‖ + 2 * ‖x‖ ≤ q.timeComponent - p.timeComponent) :
-    let r := ofTimeSpace ((p.timeComponent + q.timeComponent) / 2)
-      (midpoint ℝ p.spatialPart q.spatialPart + x)
+/-- An event `r` halfway in time between `p` and `q`, and displaced by `x` from the midpoint in
+space, is causally between `p` and `q` when the displacement is small enough for a signal to make
+the detour. -/
+lemma causallyFollows_and_causallyFollows_of_spatialPart_eq_midpoint_add
+    {p q r : Vector d} {x : EuclideanSpace ℝ (Fin d)}
+    (hx : ‖q.spatialPart - p.spatialPart‖ + 2 * ‖x‖ ≤ q.timeComponent - p.timeComponent)
+    (hrt : r.timeComponent = (p.timeComponent + q.timeComponent) / 2)
+    (hrx : r.spatialPart = midpoint ℝ p.spatialPart q.spatialPart + x) :
     causallyFollows p r ∧ causallyFollows r q := by
   have hhalf : ‖(1 / 2 : ℝ) • (q.spatialPart - p.spatialPart)‖ =
       ‖q.spatialPart - p.spatialPart‖ / 2 := by
     rw [norm_smul]
     norm_num
     ring
-  simp only [causallyFollows_iff_norm_spatialPart_le, spatialPart_ofTimeSpace,
-    timeComponent_ofTimeSpace, midpoint_eq_smul_add]
+  simp only [causallyFollows_iff_norm_spatialPart_le, hrt, hrx, midpoint_eq_smul_add]
   constructor
   · rw [show (⅟2 : ℝ) • (p.spatialPart + q.spatialPart) + x - p.spatialPart =
       (1 / 2 : ℝ) • (q.spatialPart - p.spatialPart) + x by rw [invOf_eq_inv]; module]

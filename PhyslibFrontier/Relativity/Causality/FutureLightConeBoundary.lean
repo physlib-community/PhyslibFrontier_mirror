@@ -160,15 +160,21 @@ lemma exists_eq_smul_add_smul_mem_futureLightConeBoundary (y : Vector (d + 1)) :
       (v ∈ futureLightConeBoundary 0 ∧ v ≠ 0) ∧ ∃ a b : ℝ, y = a • u + b • v := by
   obtain ⟨n, hn, hy⟩ := exists_norm_eq_one_and_spatialPart_eq_smul y
   have hnull (m : EuclideanSpace ℝ (Fin (d + 1))) (hm : ‖m‖ = 1) :
-      ofTimeSpace 1 m ∈ futureLightConeBoundary 0 ∧ ofTimeSpace 1 m ≠ 0 := by
-    refine ⟨?_, fun h => one_ne_zero (congrArg timeComponent h)⟩
-    simp [mem_futureLightConeBoundary_zero_iff, minkowskiProduct_self_eq_sq_sub, hm]
+      ofTemporalComponent 1 + ofSpatialComponent m ∈ futureLightConeBoundary 0 ∧
+        ofTemporalComponent 1 + ofSpatialComponent m ≠ 0 := by
+    refine ⟨?_, fun h => by simpa using congrArg timeComponent h⟩
+    rw [mem_futureLightConeBoundary_zero_iff, minkowskiProduct_self_eq_sq_sub,
+      timeComponent_ofTemporalComponent_add_ofSpatialComponent,
+      spatialPart_ofTemporalComponent_add_ofSpatialComponent, hm]
+    norm_num
   refine ⟨_, _, hnull n hn, hnull (-n) (by rwa [norm_neg]),
     (y.timeComponent + ‖y.spatialPart‖) / 2, (y.timeComponent - ‖y.spatialPart‖) / 2,
     sub_eq_zero.mp (eq_zero_of_timeComponent_of_spatialPart ?_ ?_)⟩
-  · simp only [timeComponent_sub, timeComponent_add, timeComponent_smul, timeComponent_ofTimeSpace]
+  · simp only [timeComponent_sub, timeComponent_add, timeComponent_smul,
+      timeComponent_ofTemporalComponent, timeComponent_ofSpatialComponent]
     ring
-  · simp only [spatialPart_sub, spatialPart_add, spatialPart_smul, spatialPart_ofTimeSpace]
+  · simp only [spatialPart_sub, spatialPart_add, spatialPart_smul, spatialPart_ofTemporalComponent,
+      spatialPart_ofSpatialComponent]
     rw [hy, norm_smul, hn, norm_norm]
     module
 
