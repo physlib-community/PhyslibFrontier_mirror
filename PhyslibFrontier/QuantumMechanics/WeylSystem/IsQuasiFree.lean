@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
@@ -44,6 +45,12 @@ even if the Weyl system is not known to be regular. So the two-point function ho
 operators themselves, not just as a limit. The fields have mean `⟨Ψ, Φ(x) Ψ⟩ = 0` and variance
 `‖Φ(x) Ψ‖² = η(x, x)/2`.
 
+Wick's rule says that in a Gaussian state the two-point function determines all higher
+correlations. For the Weyl operators, `⟨Ψ, W(x₁) ⋯ W(xₙ) Ψ⟩` is the product of the one-point
+functions `⟨Ψ, W(xᵢ) Ψ⟩` times one factor `e^{-G(xᵢ, xⱼ)}` for each pair `i < j`, with the two-point
+function `G(x, y) = (η(x, y) + η(y, x))/4 + iω(x, y)/2`. Formally `W(x) = e^{iΦ(x)}`, and expanding
+in powers of the `xᵢ` gives the rule for the moments of the fields as sums over pairings.
+
 A Bogoliubov transformation is a linear change of phase-space coordinates `S` that preserves the
 symplectic form. It turns the Weyl system `W` into the Weyl system `y ↦ W(S y)`. A state that is
 quasi-free for the new system is also quasi-free for `W`, with the covariance
@@ -72,6 +79,8 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - `WeylSystem.IsQuasiFree.inner_generator_eq_zero` : the fields have mean zero.
 - `WeylSystem.IsQuasiFree.inner_generator_generator` : the two-point function of the fields.
 - `WeylSystem.IsQuasiFree.norm_generator_sq` : the variance of a field.
+- `WeylSystem.IsQuasiFree.inner_apply_mul_apply` : the two-point correlation of Weyl operators.
+- `WeylSystem.IsQuasiFree.wick_rule_weyl` : Wick's rule for products of Weyl operators.
 - `WeylSystem.IsQuasiFree.comp` : quasi-free states in other phase-space coordinates.
 - `WeylSystem.IsQuasiFree.of_comp` : Bogoliubov transformations of quasi-free states.
 - `WeylSystem.exists_isQuasiFree_vacuumCovariance` : every regular Weyl system of `ℝⁿ × ℝⁿ` has a
@@ -85,13 +94,15 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - B. Properties of the covariance
 - C. The two-point function and the uncertainty relation
 - D. Field operators: mean, two-point function and variance
-- E. Bogoliubov transformations
-- F. Examples: the vacuum and squeezed vacua
+- E. Wick's rule for Weyl operators
+- F. Bogoliubov transformations
+- G. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
-  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70) and Theorem 9.3),
+  Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70), Theorem 9.2 on the moments as
+  sums over pairings, and Theorem 9.3),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S9.SS1. [ref: derezinski2006]
 
 -/
@@ -417,7 +428,54 @@ lemma IsQuasiFree.norm_generator_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (
 
 /-!
 
-## E. Bogoliubov transformations
+## E. Wick's rule for Weyl operators
+
+Formally `W(x) = e^{iΦ(x)}`. Wick's rule for a Gaussian state then takes the form
+`⟨Ψ, e^{iΦ(x₁)} ⋯ e^{iΦ(xₙ)} Ψ⟩ = exp(-½ Σᵢ ⟨Φ(xᵢ) Ψ, Φ(xᵢ) Ψ⟩ - Σ_{i<j} ⟨Φ(xᵢ) Ψ, Φ(xⱼ) Ψ⟩)`.
+Expanding both sides in powers of the `xᵢ` gives the usual rule for the moments of the fields: odd
+moments vanish, and even moments are sums over pairings of two-point functions. Here this is proved
+for the Weyl operators themselves, with the two-point function
+`(η(x, y) + η(y, x))/4 + iω(x, y)/2` of `inner_generator_generator`.
+
+-/
+
+/-- The two-point correlation of Weyl operators in a quasi-free state `Ψ` with covariance `η`, for
+phase-space vectors `x` and `y`. It is the product of the one-point functions `⟨Ψ, W(x) Ψ⟩` and
+`⟨Ψ, W(y) Ψ⟩` times the pair factor `e^{-G(x, y)}`. Here `G(x, y) = (η(x, y) + η(y, x))/4 +
+iω(x, y)/2` is the two-point function of the fields, `inner_generator_generator`. -/
+lemma IsQuasiFree.inner_apply_mul_apply (h : W.IsQuasiFree η Ψ) (x y : V) :
+    ⟪Ψ, (W x * W y) Ψ⟫_ℂ = ⟪Ψ, W x Ψ⟫_ℂ * ⟪Ψ, W y Ψ⟫_ℂ *
+      cexp (-((η x y + η y x : ℂ) / 4 + I * ω x y / 2)) := by
+  rw [apply_mul_apply, smul_apply, inner_smul_right, h, h, h, ← exp_add, ← exp_add, ← exp_add]
+  congr 1
+  simp only [map_add, LinearMap.add_apply]
+  push_cast
+  ring
+
+/-- **Wick's rule** for the Weyl operators in a quasi-free state `Ψ` with covariance `η`. For
+phase-space vectors `x₁, …, xₙ`, the correlation `⟨Ψ, W(x₁) ⋯ W(xₙ) Ψ⟩` is the product of the
+one-point functions `⟨Ψ, W(xᵢ) Ψ⟩` times one pair factor `e^{-G(xᵢ, xⱼ)}` for each pair `i < j`.
+Here `G(x, y) = (η(x, y) + η(y, x))/4 + iω(x, y)/2` is the two-point function of the fields. By
+`inner_apply_mul_apply`, each pair factor is fixed by the two-point correlation
+`⟨Ψ, W(xᵢ) W(xⱼ) Ψ⟩`. So the one- and two-point functions determine all higher correlations. The
+proof writes the product as a phase times `W(x₁ + ⋯ + xₙ)`, by `WeylSystem.prod_ofFn_apply`, and
+expands the covariance of the sum into pairs, by `LinearMap.BilinForm.apply_sum_sum`. -/
+lemma IsQuasiFree.wick_rule_weyl (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
+    ⟪Ψ, (List.ofFn fun i => W (x i)).prod Ψ⟫_ℂ =
+      (∏ i, ⟪Ψ, W (x i) Ψ⟫_ℂ) * ∏ i, ∏ j ∈ Finset.Ioi i,
+        cexp (-((η (x i) (x j) + η (x j) (x i) : ℂ) / 4 + I * ω (x i) (x j) / 2)) := by
+  have hx (i : Fin n) : ⟪Ψ, W (x i) Ψ⟫_ℂ = cexp (-(η (x i) (x i) : ℂ) / 4) := h (x i)
+  rw [prod_ofFn_apply, smul_apply, inner_smul_right, h, LinearMap.BilinForm.apply_sum_sum]
+  simp only [hx, ← exp_sum, ← exp_add]
+  congr 1
+  push_cast
+  simp only [neg_add, Finset.sum_add_distrib, Finset.sum_neg_distrib, ← Finset.sum_div,
+    ← Finset.mul_sum]
+  ring
+
+/-!
+
+## F. Bogoliubov transformations
 
 -/
 
@@ -441,7 +499,7 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## F. Examples: the vacuum and squeezed vacua
+## G. Examples: the vacuum and squeezed vacua
 
 -/
 

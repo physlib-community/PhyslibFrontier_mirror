@@ -20,9 +20,11 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
+import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis

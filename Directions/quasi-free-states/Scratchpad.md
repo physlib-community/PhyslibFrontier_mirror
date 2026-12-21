@@ -29,6 +29,17 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   The derivative of `u ↦ e^{uc}` for real `u` is not a lemma here: Mathlib has it
   (`hasDerivAt_exp_smul_const`, or `((hasDerivAt_id t).ofReal_comp.mul_const c).cexp`), so sections
   C and D derive it inline. Don't add a ForMathlib wrapper for it (review of change 140).
+- Same file, section E: Wick's rule in Weyl form. `inner_apply_mul_apply` (`⟨Ψ, W(x)W(y)Ψ⟩ =
+  ⟨W(x)⟩⟨W(y)⟩ e^{-G(x,y)}`, `G` the two-point function) and `wick_rule_weyl`
+  (`⟨Ψ, W(x₁)⋯W(xₙ)Ψ⟩ = ∏ᵢ ⟨W(xᵢ)⟩ · ∏_{i<j} e^{-G(xᵢ,xⱼ)}`, products as
+  `(List.ofFn fun i => W (x i)).prod`, pairs as `∑ i, ∑ j ∈ Finset.Ioi i`). Uses the general
+  `WeylSystem.prod_ofFn_apply` in `Basic.lean` (`W(x₁)⋯W(xₙ) = e^{-iΣ_{i<j}ω(xᵢ,xⱼ)/2} W(Σxᵢ)`).
+  The splitting `η(Σyᵢ, Σyᵢ) = Σᵢ η(yᵢ,yᵢ) + Σ_{i<j}(η(yᵢ,yⱼ)+η(yⱼ,yᵢ))` is the ForMathlib
+  lemma `LinearMap.BilinForm.apply_sum_sum` (`Mathematics/ForMathlib/LinearAlgebra/BilinearForm.lean`).
+  Its proof and `prod_ofFn_apply` share the step `Fin.sum_univ_sum_Ioi_succ`
+  (`Mathematics/ForMathlib/BigOperators/Fin.lean`): a sum over pairs `i < j` in `Fin (n + 1)`
+  splits into the pairs `0 < j` and the pairs of successors. Use these for later pair sums
+  (review of change 141 asked not to reprove such identities inline).
 - `SpaceAndTime/Space/VacuumCovariance.lean`: `Space.vacuumCovariance n`, `q·q' + p·p'` on
   `Space n × Space n`, with its diagonal and symmetry.
 
@@ -37,12 +48,13 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
 1. Quasi-free ⇒ regular (Dereziński Thm 9.1): `‖W(tx)Ψ - Ψ‖² = 2(1 - e^{-t²η(x,x)/4})`, then
    cyclic-subspace argument (needs `W(y)` applied to `Ψ` spanning a dense set, or restrict to the
    cyclic subspace).
-2. Wick's rule (Thm 9.2): odd moments vanish, even moments are sums over pairings. With field
-   operators this needs `Φ(x₂)⋯Φ(xₙ)Ψ ∈ dom Φ(x₁)`, which section D does not give (only
-   `Ψ ∈ dom Φ(x)`). An easier first step is the Weyl form: `⟨Ψ, W(x₁)⋯W(xₙ)Ψ⟩` as a product of
-   phases times `e^{-η(Σxᵢ, Σxᵢ)/4}`, i.e. a product of pair factors; then the moments as
-   derivatives of it. Another route: show `W(y)Ψ` is in `dom Φ(x)` (the overlaps of its difference
-   quotients are also explicit), then iterate.
+2. Wick's rule for the field moments (Thm 9.2): odd moments vanish, even moments are sums over
+   pairings. The Weyl form is done (section E); what is left is the moments (name it
+   `IsQuasiFree.wick_rule`). With field operators
+   this needs `Φ(x₂)⋯Φ(xₙ)Ψ ∈ dom Φ(x₁)`, which section D does not give (only `Ψ ∈ dom Φ(x)`).
+   Routes: take derivatives of `wick_rule_weyl` in the `xᵢ` (with `W(t x)` scaled), or show
+   `W(y)Ψ` is in `dom Φ(x)` (the overlaps of its difference quotients are also explicit) and
+   iterate.
 3. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
    with `inner_generator_generator` (small).
 4. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a

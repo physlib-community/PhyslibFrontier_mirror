@@ -11,6 +11,7 @@ public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 /-!
 
 # Weyl systems
@@ -46,6 +47,8 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 ## ii. Key results
 
 - `WeylSystem` : a Weyl system for a bilinear form `ω` on `V`, valued in a star-algebra.
+- `WeylSystem.prod_ofFn_apply` : a product of Weyl operators is a phase times a single Weyl
+  operator.
 - `WeylSystem.mem_unitary` : for an antisymmetric form every Weyl operator is unitary.
 - `WeylSystem.apply_smul_mul_apply_smul` : the operators `W(t x)` along a line through the origin
   form a one-parameter group.
@@ -123,6 +126,22 @@ lemma star_apply (x : V) : star (W x) = W (-x) := W.star_apply' x
 
 lemma apply_mul_apply (x y : V) : W x * W y = exp (-(I * ω x y) / 2) • W (x + y) :=
   W.apply_mul_apply' x y
+
+/-- A product `W(x₁) ⋯ W(xₙ)` of Weyl operators is a single Weyl operator `W(x₁ + ⋯ + xₙ)` times
+the phase `e^{-i Σ_{i<j} ω(xᵢ, xⱼ)/2}`. Each pair of operators contributes one phase factor, from
+the Weyl relations. -/
+lemma prod_ofFn_apply {n : ℕ} (x : Fin n → V) :
+    (List.ofFn fun i => W (x i)).prod =
+      exp (-(I * ∑ i, ∑ j ∈ Finset.Ioi i, ω (x i) (x j)) / 2) • W (∑ i, x i) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.ofFn_succ, List.prod_cons, ih, mul_smul_comm, apply_mul_apply, smul_smul, ← exp_add,
+      Fin.sum_univ_succ (f := x)]
+    congr 2
+    rw [Fin.sum_univ_sum_Ioi_succ, map_sum]
+    push_cast
+    ring
 
 /-!
 
