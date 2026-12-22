@@ -173,6 +173,17 @@ so it matches the `wignerElement` little groups directly.
 Docstrings: don't introduce letters already used in the file (e.g. `d` is the spatial dimension);
 write matrix entries such as `A.1 1 1` directly in formulas.
 
+`Poincare/TranslationPhase.lean`: `ISL2C.translationPhase ℏ g p : Circle`,
+`exp(i ⟪momentumAction.smul g p, g.translation⟫ₘ / ℏ)` (phase at the *final* momentum, so it has
+the same cocycle law as `wignerElement`: `translationPhase_mul`). Also: pure translations
+(`translationPhase_ofTranslation`, and the energy/momentum split), no phase for `ofSL2C` and `1`,
+additivity in the translation, Lorentz covariance under conjugation by `ofSL2C A`
+(`translationPhase_ofSL2C_mul_mul_inv`), and multiplicativity on the stabilizer of `p`
+(`translationPhase_mul_of_smul_eq`). `ℏ : ℝ` is a parameter (Physlib's `Constants.ℏ` has no
+dimension format); its dimension in the unit checks is `M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭`, so `map_mul`
+splits it into momentum times length (`translationPhase_isDimensionallyCorrect`). Sign checked
+against Bekaert–Boulanger §3.1 (`e^{-i q·a}` in mostly plus).
+
 ## Next steps
 
 1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
@@ -181,10 +192,11 @@ write matrix entries such as `A.1 1 1` directly in formulas.
    `diag(star w, w)` gives the rotation about the z axis by angle `2 arg w`; `w = 1` gives null
    rotations), and the isomorphism with the semidirect product `ℂ ⋊ U(1)` (conjugating the
    null rotation by `z` with `diag(star w, w)` gives the one by `w² z`).
-3. Construct the translation phase `exp(i ⟪p, a⟫ₘ / ℏ)` and prove its covariance.
-4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
-   and induced unitary representations using measurable standard transformations and the Wigner cocycle.
-5. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
-6. Wigner's classification: massive spin, massless helicity, continuous spin.
-7. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
+3. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
+   and induced unitary representations using measurable standard transformations, the Wigner
+   cocycle and `translationPhase` (the operator is
+   `translationPhase ℏ g p • D(wignerElement L g p)` from `p` to `momentumAction.smul g p`).
+4. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
+5. Wigner's classification: massive spin, massless helicity, continuous spin.
+6. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
    Maxwell.
