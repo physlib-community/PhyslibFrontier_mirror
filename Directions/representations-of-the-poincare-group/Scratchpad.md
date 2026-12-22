@@ -142,6 +142,17 @@ The docstrings explain the return to the reference momentum and the action order
 little-group Wigner elements. `wignerElement_mul_right` gives the spin-frame change law.
 The choice is set-theoretic; measurability remains part of step 4.
 
+`WignerElement.lean`: `lorentz_eq_mul_wignerElement` reconstructs the lifted Lorentz transformation.
+`existsUnique_wignerElement_eq_iff_mem_comap_stabilizer` parametrizes lifted Lorentz
+transformations between fixed orbit points by the lifted little group. Translations change
+neither momentum nor Wigner element.
+
+The key results now state uniqueness for fixed initial and final momenta explicitly.
+
+The overview identifies the Wigner element explicitly as the lifted rotation in the massive case.
+
+The uniqueness lemma and its unit check both name lifted stabilizer membership.
+
 ## Next steps
 
 1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in

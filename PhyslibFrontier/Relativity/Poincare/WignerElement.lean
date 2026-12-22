@@ -16,15 +16,24 @@ To compare spin states at different momenta, choose a lifted Lorentz transformat
 one reference momentum to each momentum on its orbit. After transforming a state, undo the
 choice at the new momentum. What remains fixes the reference momentum and can therefore
 act on the internal states through a representation of its little group.
+Conversely, fix the initial and final momenta on the orbit. Each lifted little-group element
+then determines exactly one lifted Lorentz transformation between them. The translation
+part of the Poincaré transformation can be chosen freely because it changes neither the
+momentum nor the Wigner element.
 
-For massive particles this is the Wigner rotation in the double cover. The same construction
-works for lightlike momenta, where the little group contains more than rotations.
+For massive particles, the Wigner element is the Wigner rotation in the double cover.
+The same construction works for lightlike momenta, where the little group contains more
+than rotations.
 We use a function on all momenta for convenience. Only its values on the orbit matter,
 and we do not assume measurability here.
 
 ## ii. Key results
 
 - `Lorentz.ISL2C.wignerElement_mem_comap_stabilizer` : the lifted little group property.
+- `Lorentz.ISL2C.existsUnique_wignerElement_eq_iff_mem_comap_stabilizer` :
+  between two fixed momenta on the orbit,
+  each lifted little-group element is the Wigner element of exactly one lifted Lorentz
+  transformation.
 - `Lorentz.ISL2C.wignerElement_mul` : the cocycle law for successive transformations.
 - `Lorentz.ISL2C.exists_wignerElement_mem_comap_stabilizer` : a normalized choice on each orbit.
 - `Lorentz.ISL2C.wignerElement_mul_right` : how changing spin frames affects the cocycle.
@@ -75,6 +84,38 @@ lemma wignerElement_mem_comap_stabilizer (g : ISL2C) (q p : Vector 3)
   rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, wignerElement, map_mul, map_mul,
     map_inv, mul_smul, hp, mul_smul, inv_smul_eq_iff]
   exact hg.symm
+
+/-- The initial and final spin frames together with the Wigner element recover the
+Lorentz part of the Poincaré transformation, including the sign of the lift. -/
+lemma lorentz_eq_mul_wignerElement (g : ISL2C) (p : Vector 3) :
+    g.lorentz = L (momentumAction.smul g p) * wignerElement L g p * (L p)⁻¹ := by
+  simp [wignerElement, mul_assoc]
+
+/-- Suppose the standard transformations take the reference momentum `q` to the initial
+momentum `p` and final momentum `r`. A spin transformation `W` belongs to the lifted little
+group exactly when it is the Wigner element of exactly one lifted Lorentz transformation
+taking `p` to `r`. We take zero translation since translations do not affect either condition. -/
+lemma existsUnique_wignerElement_eq_iff_mem_comap_stabilizer (q p r : Vector 3) (W : SL(2, ℂ))
+    (hp : toRestrictedLorentzGroup (L p) • q = p)
+    (hr : toRestrictedLorentzGroup (L r) • q = r) :
+    (∃! A : SL(2, ℂ), momentumAction.smul (ofSL2C A) p = r ∧
+      wignerElement L (ofSL2C A) p = W) ↔
+      W ∈ (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup := by
+  constructor
+  · rintro ⟨A, ⟨ha, rfl⟩, _⟩
+    exact wignerElement_mem_comap_stabilizer L _ q p hp (by rw [ha, hr])
+  intro hW
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hW
+  let A := L r * W * (L p)⁻¹
+  have ha : momentumAction.smul (ofSL2C A) p = r := by
+    rw [momentumAction_smul, lorentz_ofSL2C, show A = L r * W * (L p)⁻¹ from rfl,
+      map_mul, map_inv,
+      mul_smul, inv_smul_eq_iff.mpr hp.symm, map_mul, mul_smul, hW, hr]
+  refine ⟨A, ⟨ha, ?_⟩, ?_⟩
+  · rw [wignerElement, ha, lorentz_ofSL2C]
+    simp [A, mul_assoc]
+  · rintro B ⟨hb, hw⟩
+    simpa only [lorentz_ofSL2C, hb, hw] using lorentz_eq_mul_wignerElement L (ofSL2C B) p
 
 /-- A pure translation contributes no little-group transformation. Its phase in a
 momentum eigenstate is separate. -/
@@ -150,6 +191,29 @@ lemma wignerElement_mem_comap_stabilizer_isDimensionallyCorrect (g : ISL2C) :
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext ⟨fun _ => wignerElement_mem_comap_stabilizer L g _ _,
     fun _ => wignerElement_mem_comap_stabilizer L g _ _⟩
+
+/-- Reconstructing the lifted Lorentz transformation works in any momentum units. -/
+lemma lorentz_eq_mul_wignerElement_isDimensionallyCorrect (g : ISL2C) :
+    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      g.lorentz = L (momentumAction.smul g p.val) * wignerElement L g p.val * (L p.val)⁻¹) := by
+  intro u v
+  funext p
+  simp only [scaleUnit_apply_fun_left, ← lorentz_eq_mul_wignerElement]
+
+/-- In any momentum units, each lifted little-group element determines a unique
+lifted Lorentz transformation between two fixed momenta on the orbit. -/
+lemma existsUnique_wignerElement_eq_iff_mem_comap_stabilizer_isDimensionallyCorrect (W : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (q p r : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      toRestrictedLorentzGroup (L p.val) • q.val = p.val →
+      toRestrictedLorentzGroup (L r.val) • q.val = r.val →
+      ((∃! A : SL(2, ℂ), momentumAction.smul (ofSL2C A) p.val = r.val ∧
+        wignerElement L (ofSL2C A) p.val = W) ↔
+        W ∈ (MulAction.stabilizer (restricted 3) q.val).comap toRestrictedLorentzGroup)) := by
+  intro u v
+  funext q p r
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ => existsUnique_wignerElement_eq_iff_mem_comap_stabilizer L _ _ _ W,
+    fun _ => existsUnique_wignerElement_eq_iff_mem_comap_stabilizer L _ _ _ W⟩
 
 /-- Translation triviality holds in every system of length and momentum units. -/
 lemma wignerElement_ofTranslation_isDimensionallyCorrect :
