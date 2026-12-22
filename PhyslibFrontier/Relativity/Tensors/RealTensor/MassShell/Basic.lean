@@ -111,6 +111,13 @@ lemma mem_massShell_iff :
     p ∈ massShell c m ↔ ⟪p, p⟫ₘ = (m * c.val) ^ 2 ∧ 0 < p.timeComponent :=
   Iff.rfl
 
+/-- A mass `m` and its absolute value `|m|` give the same mass shell, since the shell only depends
+on the square of the product of the mass and the speed of light `c`. -/
+lemma massShell_abs (c : SpeedOfLight) (m : ℝ) :
+    (massShell c |m| : Set (Vector d)) = massShell c m := by
+  ext p
+  rw [mem_massShell_iff, mem_massShell_iff, mul_pow, mul_pow, sq_abs]
+
 /-- Every observer measures `(m c)²` for the Minkowski product of a four-momentum on the mass shell
 with itself. -/
 lemma minkowskiProduct_self_eq_of_mem_massShell (hp : p ∈ massShell c m) :
@@ -270,6 +277,15 @@ lemma mem_neg_massShell_isDimensionallyCorrect (d : ℕ) :
   apply propext
   apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
+
+/-- That a mass and its absolute value give the same mass shell holds in every system of units. -/
+lemma massShell_abs_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      (massShell c |m.val| : Set (Vector d)) = massShell c m.val) := by
+  intro u v
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (massShell_abs _ _) (massShell_abs _ _))
 
 /-!
 

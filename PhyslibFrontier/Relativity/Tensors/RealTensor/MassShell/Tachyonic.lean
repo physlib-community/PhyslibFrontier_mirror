@@ -63,6 +63,13 @@ def tachyonicMassShell (c : SpeedOfLight) (m : ℝ) : Set (Vector d) :=
 lemma mem_tachyonicMassShell_iff :
     p ∈ tachyonicMassShell c m ↔ ⟪p, p⟫ₘ = -(m * c.val) ^ 2 := Iff.rfl
 
+/-- A mass parameter `m` and its absolute value `|m|` give the same tachyonic shell, since the
+shell only depends on the square of the product of the mass parameter and the speed of light `c`. -/
+lemma tachyonicMassShell_abs (c : SpeedOfLight) (m : ℝ) :
+    (tachyonicMassShell c |m| : Set (Vector d)) = tachyonicMassShell c m := by
+  ext p
+  rw [mem_tachyonicMassShell_iff, mem_tachyonicMassShell_iff, mul_pow, mul_pow, sq_abs]
+
 /-- The full Lorentz group preserves the tachyonic shell, even under time reversal. -/
 lemma lorentzGroup_smul_mem_tachyonicMassShell_iff (Λ : LorentzGroup d) :
     Λ • p ∈ tachyonicMassShell c m ↔ p ∈ tachyonicMassShell c m := by
@@ -110,6 +117,16 @@ lemma mem_tachyonicMassShell_isDimensionallyCorrect (d : ℕ) :
   apply propext
   apply smul_mem_tachyonicMassShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
+
+/-- That a mass parameter and its absolute value give the same tachyonic shell holds in every
+system of units. -/
+lemma tachyonicMassShell_abs_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      (tachyonicMassShell c |m.val| : Set (Vector d)) = tachyonicMassShell c m.val) := by
+  intro u v
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (tachyonicMassShell_abs _ _) (tachyonicMassShell_abs _ _))
 
 /-- The classification of spacelike momenta is independent of units. -/
 lemma minkowskiProduct_self_neg_iff_isDimensionallyCorrect (d : ℕ) :

@@ -96,11 +96,33 @@ the kernel `{(0, ±1)}` (`forall_smul_eq_self_iff`), and that every restricted P
 in PhyslibAlpha, so there is no map to a Poincaré group yet; the double cover is stated through
 the action on spacetime.
 
+`LorentzGroup/Restricted/Basic.lean` (any `d`): an orbit of the restricted Lorentz group keeps
+`⟪p, p⟫ₘ` (`minkowskiProduct_self_eq_of_mem_orbit`) and, for non-spacelike `p`, the sign of the
+time component (`sign_timeComponent_eq_of_mem_orbit`).
+
+`MassShell/MomentumOrbit.lean` (`d = 3`): every mass shell (any `m`, massless included) and every
+tachyonic shell (`m ≠ 0`) is the orbit of any of its points (`massShell_eq_orbit_of_mem`,
+`tachyonicMassShell_eq_orbit_of_mem`), likewise each negative-energy shell
+(`neg_massShell_eq_orbit_of_mem`); `orbit_classification` (every `p` is in the orbit of one of
+the six standard momenta).
+
+`LorentzGroup/Restricted/Orbit.lean` (`d = 3`): `mem_orbit_iff` / `orbit_eq_orbit_iff` (same
+orbit iff same square and, unless spacelike, same energy sign). These are here, not in
+`MassShell/`, because their statements mention only the orbit, `⟪·,·⟫ₘ` and `timeComponent`
+(reviewers enforce placement by the statement). Exactly-one follows from `orbit_eq_orbit_iff` plus
+the uniqueness-of-mass lemmas; there is no separate lemma for it. The unit-free proof of
+`mem_orbit_iff` uses `c = 1` internally. Helpers added beside their definitions: `massShell_abs`,
+`tachyonicMassShell_abs` (each with an `_isDimensionallyCorrect` lemma), and in `Vector/MinkowskiProduct.lean`
+`eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero` (also with an
+`_isDimensionallyCorrect` lemma: reviewers want one for every new lemma, even generic ones).
+Docstrings must not use `m`, `c` where the lemma has no such arguments; say it in words. Even
+where they are arguments, name them in words before using them (e.g. "the speed of light `c`"),
+rather than writing a bare `(m c)²`.
+
 ## Next steps
 
-1. Combine the orbit classifications in 3+1 dimensions: every momentum is in exactly one of the
-   orbits of `±restMomentum c m`, `±masslessMomentum c E 2`, `tachyonicMomentum c m 2`, or `{0}`.
-   Then the little group of `tachyonicMomentum c m 2` (`SO(1,2)`, lifted to `SL(2,ℝ)`).
+1. The little group of `tachyonicMomentum c m 2` (`SO(1,2)`, lifted to `SL(2,ℝ)`). As for the
+   massless case, first reduce it to the stabilizer of `basis (Sum.inr i)` for `m ≠ 0`.
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. `ISL2C` on momentum space: the action `g • p = Λ(A) p` on four-momenta (translations act
    trivially), so that the mass shells are `ISL2C`-invariant, and the phase `exp(i ⟪p, a⟫ₘ / ℏ)`

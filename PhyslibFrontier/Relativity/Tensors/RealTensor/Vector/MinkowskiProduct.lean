@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+public import Physlib.Units.WithDim.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 /-!
 
@@ -15,7 +16,8 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 
 The vector between two events is a difference of Lorentz vectors. In this module we expand the
 Minkowski product of sums, differences and multiples of vectors. We also compute the Minkowski
-product with a vector in the plane of the time direction and an axis of space.
+product with a vector in the plane of the time direction and an axis of space. A vector that is not
+spacelike and has zero time component is zero.
 
 We then look at linear maps which change all Minkowski products by the same positive factor. A
 Lorentz transformation preserves the Minkowski product of any two vectors. A dilation changes the
@@ -108,6 +110,27 @@ lemma minkowskiProduct_sub_sub_self (u v : Vector d) :
     ⟪u - v, u - v⟫ₘ = ⟪u, u⟫ₘ - 2 * ⟪u, v⟫ₘ + ⟪v, v⟫ₘ := by
   rw [minkowskiProduct_sub_left, map_sub, map_sub, minkowskiProduct_symm v u]
   ring
+
+/-- A vector that is not spacelike and has zero time component is zero: a four-momentum with no
+energy that is not spacelike has no momentum either. -/
+lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero {u : Vector d}
+    (hu : 0 ≤ ⟪u, u⟫ₘ) (h0 : u.timeComponent = 0) : u = 0 := by
+  rw [minkowskiProduct_self_eq_sq_sub, h0] at hu
+  exact eq_zero_of_timeComponent_of_spatialPart h0
+    (norm_eq_zero.mp (by nlinarith [norm_nonneg u.spatialPart]))
+
+open Dimension UnitDependent LTMCTUnitChoices in
+/-- That a four-momentum with no energy that is not spacelike has no momentum holds in every system
+of units. -/
+lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero_isDimensionallyCorrect
+    (d : ℕ) :
+    IsDimensionallyCorrect (fun (u : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      0 ≤ ⟪u.val, u.val⟫ₘ → u.val.timeComponent = 0 → u.val = 0) := by
+  intro u v
+  funext p
+  simp only [scaleUnit_apply_fun_left]
+  exact propext (iff_of_true eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero
+    eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero)
 
 /-!
 
