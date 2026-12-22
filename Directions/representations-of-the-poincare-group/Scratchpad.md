@@ -76,10 +76,13 @@ The overview explains the reduction. Use `masslessMomentum_eq_smul` and
 
 The lemma documentation now states the equality of stabilizers explicitly.
 
+`MassShell/Tachyonic.lean`: defined the invariant shells and proved uniqueness of the
+positive mass parameter for spacelike momenta, with unit checks.
+
 ## Next steps
 
-1. Handle tachyonic orbits so that every momentum lies
-   in exactly one orbit.
+1. Prove restricted Lorentz transitivity on each positive-parameter tachyonic shell in 3+1
+   dimensions using a zero-energy representative. Combine the orbit classifications.
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
    spacetime, using `SL2C.toLorentzGroup`.
