@@ -195,18 +195,31 @@ dimension format); its dimension in the unit checks is `M𝓭 * (L𝓭 * T𝓭�
 splits it into momentum times length (`translationPhase_isDimensionallyCorrect`). Sign checked
 against Bekaert–Boulanger §3.1 (`e^{-i q·a}` in mostly plus).
 
+`MassShell/MasslessMomentum/AxialRotation.lean`: `axialRotation c hE : Circle →* little group`,
+`w ↦ !![star w, 0; 0, w]` (the lift of the rotation about the direction of motion; "axial
+rotation" was chosen because "transverse rotation" could be misread as a rotation about a
+transverse axis). A section of `helicityPhase` (`helicityPhase_axialRotation`), injective,
+conjugation of null rotations (`axialRotation_mul_nullRotation_mul_inv`), unique decomposition
+`A = nullRotation z * axialRotation (helicityPhase A)`
+(`existsUnique_eq_nullRotation_mul_axialRotation`), and the Lorentz image: a rotation
+(via `axialRotation_eq_cayleyKlein`, i.e. `cayleyKlein (star w) 0`; reviewers want this shared
+lemma rather than unfolding `cayleyKleinRotation` in proofs), spatial block `!![(w²).re, -(w²).im, 0; (w²).im, (w²).re, 0; 0, 0,
+1]`, and for `w = Circle.exp (θ / 2)` the standard rotation by `θ` about z
+(`toLorentzGroup_axialRotation_circleExp_inr_inr`). Proof tip: for `map_mul'` on subgroup-of-SL
+elements built with `⟨⟨M, h⟩, _⟩`, use `rw [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]`
+before `simp`; `simp` alone does not unfold the product.
+
 ## Next steps
 
 1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
    Lorentz group in 2+1 dimensions and its lift with `SL(2,ℝ)`.
-2. Finish the massless little group (null rotations are done, see above):
-   a. the diagonal lift of the circle, `Circle →* little group`, `w ↦ diag(star w, w)`, a section
-      of `helicityPhase` (its own file in `MasslessMomentum/`);
-   b. the isomorphism with `SemidirectProduct (Multiplicative ℂ) Circle φ`, `φ w` = multiplication
-      by `w ^ 2`, built from `nullRotation`, the diagonal lift, `mul_nullRotation_mul_inv` and
-      `exists_eq_nullRotation_mul`;
-   c. the images in the Lorentz group: `diag(star w, w)` is the rotation about the z axis by angle
-      `2 arg w`, and the explicit Lorentz matrix of `nullRotation z`.
+2. Finish the massless little group (null rotations and axial rotations are done, see above):
+   a. the isomorphism with `SemidirectProduct (Multiplicative ℂ) Circle φ`, `φ w` = multiplication
+      by `w ^ 2`, built from `nullRotation`, `axialRotation`,
+      `axialRotation_mul_nullRotation_mul_inv` and `existsUnique_eq_nullRotation_mul_axialRotation`
+      (its own file in `MasslessMomentum/`);
+   b. the explicit Lorentz matrix of `nullRotation z` (in `NullRotation.lean`, pattern:
+      `toLorentzGroup_eq_trace` + `trace_pauliSelfAdjoint'_mul_apply`).
 3. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and induced unitary representations using measurable standard transformations, the Wigner
    cocycle and `translationPhase` (the operator is

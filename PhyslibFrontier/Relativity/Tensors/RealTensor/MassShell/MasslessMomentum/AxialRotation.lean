@@ -1,0 +1,328 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.NullRotation
+/-!
+
+# The rotations about the direction of motion in the massless little group
+
+## i. Overview
+
+A massless particle of nonzero energy `E` moving along the z axis has the four-momentum
+`masslessMomentum c E 2`, where `c` is the speed of light. Its little group in `SL(2, ℂ)` consists
+of the matrices `!![star w, 0; z, w]` with `‖w‖ = 1` and `z` any complex number. This is the
+double cover of the Euclidean group `ISO(2)` of the plane transverse to the motion.
+
+In this module we define the axial rotations, the diagonal little-group elements
+`!![star w, 0; 0, w]` for `w` on the unit circle. They form a copy of the circle inside the little
+group, and their helicity phase (`Lorentz.Vector.helicityPhase`) is `w`. So every phase is the
+helicity phase of exactly one axial rotation.
+
+Their name comes from their image in the Lorentz group. For `w = exp(i θ / 2)` the axial rotation
+lifts the rotation by the angle `θ` about the z axis, the direction of motion. Going once around
+the axis, `θ = 2 π`, gives `w = -1`, the matrix `-1` of `SL(2, ℂ)`. Only going around twice gives
+back the identity. This sign is why half-integer helicities need the double cover.
+
+The axial rotations act on the null rotations (`Lorentz.Vector.nullRotation`) as rotations act
+on the translations of the plane: conjugation by the axial rotation of phase `w` turns the null
+rotation by `z` into the one by `w ^ 2 * z`. Every little-group element is a null rotation times
+the axial rotation of its helicity phase, with a unique null rotation. So the little group is the
+semidirect product of the null rotations and the axial rotations.
+
+## ii. Key results
+
+- `Lorentz.Vector.axialRotation` : the axial rotation of a phase on the unit circle, as a group
+  homomorphism into the lifted massless little group.
+- `Lorentz.Vector.helicityPhase_axialRotation` : the helicity phase of the axial rotation of a
+  phase is that phase.
+- `Lorentz.Vector.axialRotation_eq_cayleyKlein` : the axial rotation of the phase `w` is Physlib's
+  Cayley–Klein element with parameters `star w` and `0`.
+- `Lorentz.Vector.axialRotation_mul_nullRotation_mul_inv` : conjugation by the axial rotation of
+  phase `w` multiplies the parameter of a null rotation by `w ^ 2`.
+- `Lorentz.Vector.existsUnique_eq_nullRotation_mul_axialRotation` : every little-group element is
+  a unique null rotation times the axial rotation of its helicity phase.
+- `Lorentz.Vector.toLorentzGroup_axialRotation_circleExp_inr_inr` : the axial rotation of the
+  phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the z axis.
+
+## iii. Table of contents
+
+- A. The axial rotations
+- B. Axial rotations and null rotations
+- C. The axial rotations in the Lorentz group
+- D. Independence of units
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the massless little group as the Euclidean group.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.3, helicity and infinite-spin representations.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz
+
+namespace Vector
+
+open MatrixGroups SL2C LorentzGroup
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-!
+
+## A. The axial rotations
+
+-/
+
+/-- The axial rotation of a phase `w` on the unit circle, the diagonal matrix
+`!![star w, 0; 0, w]`. It is an element of the little group in `SL(2, ℂ)` of a massless particle
+of nonzero energy `E` moving along the z axis, with `c` the speed of light. For
+`w = exp(i θ / 2)` it lifts the rotation by the angle `θ` about the direction of motion. Phases
+multiply when the rotations are composed, so this is a group homomorphism from the circle. -/
+noncomputable def axialRotation (c : SpeedOfLight) (hE : E ≠ 0) :
+    Circle →* (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup where
+  toFun w := ⟨⟨!![star (w : ℂ), 0; 0, (w : ℂ)], by
+    rw [Matrix.det_fin_two_of, mul_zero, sub_zero, RCLike.star_def, mul_comm, Complex.mul_conj,
+      Circle.normSq_coe, Complex.ofReal_one]⟩,
+    (mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE _).mpr
+      ⟨w, 0, Circle.norm_coe w, rfl⟩⟩
+  map_one' := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  map_mul' w₁ w₂ := by
+    refine Subtype.ext (Subtype.ext ?_)
+    rw [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
+    simp
+
+/-- The axial rotation of the phase `w` is the matrix `!![star w, 0; 0, w]`. -/
+@[simp]
+lemma axialRotation_val (hE : E ≠ 0) (w : Circle) :
+    (axialRotation c hE w).1.1 = !![star (w : ℂ), 0; 0, (w : ℂ)] := rfl
+
+/-- The axial rotation of the phase `w` is the `SL(2, ℂ)` element with the Cayley–Klein parameters
+`star w` and `0`. These are allowed parameters, since `‖star w‖² + ‖0‖² = 1`. This links the
+axial rotations to Physlib's `Lorentz.SL2C.cayleyKlein`, whose images are rotations. -/
+lemma axialRotation_eq_cayleyKlein (hE : E ≠ 0) (w : Circle) :
+    (axialRotation c hE w).1 = cayleyKlein (star (w : ℂ)) 0 (by simp) := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [cayleyKlein]
+
+/-- The helicity phase of the axial rotation of a phase `w` is `w`. So the axial rotations pick
+out, for each helicity phase, one little-group element with that phase. -/
+@[simp]
+lemma helicityPhase_axialRotation (hE : E ≠ 0) (w : Circle) :
+    helicityPhase c hE (axialRotation c hE w) = w :=
+  Circle.ext (by simp)
+
+/-- Different phases give different axial rotations. -/
+lemma axialRotation_injective (hE : E ≠ 0) : Function.Injective (axialRotation c hE) :=
+  Function.LeftInverse.injective (helicityPhase_axialRotation hE)
+
+/-!
+
+## B. Axial rotations and null rotations
+
+-/
+
+/-- Conjugating the null rotation by `z` with the axial rotation of phase `w` gives the null
+rotation by `w ^ 2 * z`. For `w = exp(i θ / 2)` this rotates `z` by the angle `θ`, as a rotation
+of the plane acts on its translations. -/
+lemma axialRotation_mul_nullRotation_mul_inv (hE : E ≠ 0) (w : Circle) (z : ℂ) :
+    axialRotation c hE w * nullRotation c hE z * (axialRotation c hE w)⁻¹ =
+      nullRotation c hE ((w : ℂ) ^ 2 * z) := by
+  rw [mul_nullRotation_mul_inv, helicityPhase_axialRotation]
+
+/-- Every element of the lifted massless little group is a null rotation times the axial rotation
+of its helicity phase, and the null rotation is unique. Acting on a vector, the axial rotation
+comes first. So the little group is the semidirect product of the null rotations and the axial
+rotations, as the Euclidean group of the plane is that of its translations and rotations. -/
+lemma existsUnique_eq_nullRotation_mul_axialRotation (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    ∃! z : ℂ, A = nullRotation c hE z * axialRotation c hE (helicityPhase c hE A) := by
+  obtain ⟨z, hz⟩ := exists_eq_nullRotation_mul hE A
+  refine ⟨z, Subtype.ext (Subtype.ext hz), fun y hy => nullRotation_injective (c := c) hE ?_⟩
+  rw [← mul_left_inj (axialRotation c hE (helicityPhase c hE A))]
+  exact hy.symm.trans (Subtype.ext (Subtype.ext hz))
+
+/-!
+
+## C. The axial rotations in the Lorentz group
+
+-/
+
+/-- The image of an axial rotation in the Lorentz group is a rotation, since the axial rotation
+is a Cayley–Klein element of `SL(2, ℂ)`. -/
+lemma toLorentzGroup_axialRotation_mem_rotations (hE : E ≠ 0) (w : Circle) :
+    toLorentzGroup (axialRotation c hE w).1 ∈ Rotations 3 := by
+  rw [axialRotation_eq_cayleyKlein]
+  exact toLorentzGroup_cayleyKlein_mem_rotations _ _ _
+
+/-- The spatial part of the Lorentz transformation lifted by the axial rotation of the phase `w`.
+It rotates the x–y plane, transverse to the motion, by the angle of `w ^ 2`. Its x–y block has
+the columns `((w ^ 2).re, (w ^ 2).im)` and `(-(w ^ 2).im, (w ^ 2).re)`. It fixes the z axis, the
+direction of motion. -/
+lemma toLorentzGroup_axialRotation_inr_inr (hE : E ≠ 0) (w : Circle) (i j : Fin 3) :
+    (toLorentzGroup (axialRotation c hE w).1).1 (Sum.inr i) (Sum.inr j) =
+      !![((w : ℂ) ^ 2).re, -((w : ℂ) ^ 2).im, 0;
+        ((w : ℂ) ^ 2).im, ((w : ℂ) ^ 2).re, 0;
+        0, 0, 1] i j := by
+  rw [axialRotation_eq_cayleyKlein]
+  refine (cayleyKleinRotation_inr_inr _ _ _ i j).trans ?_
+  have hn : Complex.normSq (w : ℂ) = 1 := Circle.normSq_coe w
+  fin_cases i <;> fin_cases j <;> simp [hn, ← map_pow, Complex.conj_re, Complex.conj_im]
+
+/-- The axial rotation of the phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the
+z axis, the direction of motion. Its spatial part is the familiar rotation matrix. The angle `θ`
+and `θ + 2 π` give phases of opposite sign: the axial rotations distinguish a rotation by `2 π`
+from the identity, which is what half-integer helicities need. -/
+lemma toLorentzGroup_axialRotation_circleExp_inr_inr (hE : E ≠ 0) (θ : ℝ) (i j : Fin 3) :
+    (toLorentzGroup (axialRotation c hE (Circle.exp (θ / 2))).1).1 (Sum.inr i) (Sum.inr j) =
+      !![Real.cos θ, -Real.sin θ, 0;
+        Real.sin θ, Real.cos θ, 0;
+        0, 0, 1] i j := by
+  have hw : ((Circle.exp (θ / 2) : ℂ)) ^ 2 = Complex.exp (θ * Complex.I) := by
+    rw [Circle.coe_exp, ← Complex.exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  rw [toLorentzGroup_axialRotation_inr_inr, hw, Complex.exp_ofReal_mul_I_re,
+    Complex.exp_ofReal_mul_I_im]
+
+/-!
+
+## D. Independence of units
+
+-/
+
+open Dimension UnitDependent LTMCTUnitChoices
+
+/-- The axial rotation of the phase `w` is the matrix `!![star w, 0; 0, w]` in any units of
+energy and velocity. -/
+lemma axialRotation_val_isDimensionallyCorrect (w : Circle) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, (axialRotation c hE w).1.1 = !![star (w : ℂ), 0; 0, (w : ℂ)]) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => axialRotation_val hE w, fun _ hE => axialRotation_val hE w⟩
+
+/-- The axial rotation of the phase `w` is the Cayley–Klein element with parameters `star w` and
+`0`, in any units of energy and velocity. -/
+lemma axialRotation_eq_cayleyKlein_isDimensionallyCorrect (w : Circle) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, (axialRotation c hE w).1 = cayleyKlein (star (w : ℂ)) 0 (by simp)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => axialRotation_eq_cayleyKlein hE w,
+    fun _ hE => axialRotation_eq_cayleyKlein hE w⟩
+
+/-- The helicity phase of the axial rotation of a phase is that phase, in any units of energy and
+velocity. -/
+lemma helicityPhase_axialRotation_isDimensionallyCorrect (w : Circle) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, helicityPhase c hE (axialRotation c hE w) = w) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => helicityPhase_axialRotation hE w,
+    fun _ hE => helicityPhase_axialRotation hE w⟩
+
+/-- Different phases give different axial rotations, in any units of energy and velocity. -/
+lemma axialRotation_injective_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, Function.Injective (axialRotation c hE)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => axialRotation_injective hE, fun _ hE => axialRotation_injective hE⟩
+
+/-- Conjugation by the axial rotation of phase `w` multiplies the parameter of a null rotation by
+`w ^ 2`, in any units of energy and velocity. -/
+lemma axialRotation_mul_nullRotation_mul_inv_isDimensionallyCorrect (w : Circle) (z : ℂ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0,
+        axialRotation c hE w * nullRotation c hE z * (axialRotation c hE w)⁻¹ =
+          nullRotation c hE ((w : ℂ) ^ 2 * z)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => axialRotation_mul_nullRotation_mul_inv hE w z,
+    fun _ hE => axialRotation_mul_nullRotation_mul_inv hE w z⟩
+
+/-- Every little-group element is a unique null rotation times the axial rotation of its helicity
+phase, in any units of energy and velocity. -/
+lemma existsUnique_eq_nullRotation_mul_axialRotation_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ (hE : E.val ≠ 0) (A : (MulAction.stabilizer (restricted 3)
+        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup),
+        ∃! z : ℂ, A = nullRotation c hE z * axialRotation c hE (helicityPhase c hE A)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE A => existsUnique_eq_nullRotation_mul_axialRotation hE A,
+    fun _ hE A => existsUnique_eq_nullRotation_mul_axialRotation hE A⟩
+
+/-- The axial rotations lift rotations, in any units of energy and velocity. -/
+lemma toLorentzGroup_axialRotation_mem_rotations_isDimensionallyCorrect (w : Circle) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, toLorentzGroup (axialRotation c hE w).1 ∈ Rotations 3) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => toLorentzGroup_axialRotation_mem_rotations hE w,
+    fun _ hE => toLorentzGroup_axialRotation_mem_rotations hE w⟩
+
+/-- The spatial part of the Lorentz transformation lifted by an axial rotation, in any units of
+energy and velocity. -/
+lemma toLorentzGroup_axialRotation_inr_inr_isDimensionallyCorrect (w : Circle) (i j : Fin 3) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0,
+        (toLorentzGroup (axialRotation c hE w).1).1 (Sum.inr i) (Sum.inr j) =
+          !![((w : ℂ) ^ 2).re, -((w : ℂ) ^ 2).im, 0;
+            ((w : ℂ) ^ 2).im, ((w : ℂ) ^ 2).re, 0;
+            0, 0, 1] i j) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => toLorentzGroup_axialRotation_inr_inr hE w i j,
+    fun _ hE => toLorentzGroup_axialRotation_inr_inr hE w i j⟩
+
+/-- The axial rotation of the phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the
+z axis, in any units of energy and velocity. -/
+lemma toLorentzGroup_axialRotation_circleExp_inr_inr_isDimensionallyCorrect (θ : ℝ)
+    (i j : Fin 3) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0,
+        (toLorentzGroup (axialRotation c hE (Circle.exp (θ / 2))).1).1 (Sum.inr i) (Sum.inr j) =
+          !![Real.cos θ, -Real.sin θ, 0;
+            Real.sin θ, Real.cos θ, 0;
+            0, 0, 1] i j) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => toLorentzGroup_axialRotation_circleExp_inr_inr hE θ i j,
+    fun _ hE => toLorentzGroup_axialRotation_circleExp_inr_inr hE θ i j⟩
+
+end Vector
+
+end Lorentz
