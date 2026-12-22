@@ -43,6 +43,9 @@ This derives the reflected wave from Maxwell's equations.
 - `PlaneMirror.electricField_add_imagePotential` : the electric field of the original potential
   plus its image.
 - `PlaneMirror.magneticFieldMatrix_imagePotential` : the magnetic field of the image.
+- `PlaneMirror.normalX_magneticFieldMatrix_imagePotential_zero_succ` and
+  `PlaneMirror.normalX_magneticFieldMatrix_imagePotential_succ_succ` : the magnetic field of the
+  image in the mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of a point `x`.
 - `PlaneMirror.isExtrema_imagePotential_iff` : the image solves Maxwell's equations in vacuum
   exactly when the original potential does.
 - `PlaneMirror.isExtrema_add_imagePotential` : the original potential plus its image solves
@@ -56,6 +59,7 @@ This derives the reflected wave from Maxwell's equations.
 
 - A. The image potential
 - B. The electric and magnetic fields of the image
+  - B.1. The mirror at `x 0 = 0`
 - C. Maxwell's equations for the image
 - D. The boundary condition on the mirror
 - E. The image of a plane wave
@@ -154,6 +158,43 @@ lemma magneticFieldMatrix_imagePotential {c : SpeedOfLight} {A : Electromagnetic
   rw [toFieldStrength_eval_smul _ _ _ hΛ, toFieldStrength_eval_equivariant _ _ hA,
     lorentzReflection_inv_smul]
   simp [Fintype.sum_sum_type, magneticFieldMatrix_eq]
+
+/-!
+
+### B.1. The mirror at `x 0 = 0`
+
+The mirror `PlaneMirror.normalX` is the plane `x 0 = 0`, where `x 0` is the `x`-coordinate of a
+point `x`. For this mirror the double sum in
+`magneticFieldMatrix_imagePotential` has a single term. The index `0` is along the normal of the
+mirror and is reversed. The indices `i.succ` are along the mirror and are kept.
+
+-/
+
+/-- For the mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of a point `x`, the entry
+`(0, i.succ)` of the magnetic field matrix of the image is the same entry of the original magnetic
+field matrix at the mirror image point. The index `0` is along the normal of the mirror, and
+`i.succ` is its `i`-th direction along the mirror. The reversed index `0` and the overall minus
+sign of the image cancel. -/
+lemma normalX_magneticFieldMatrix_imagePotential_zero_succ {c : SpeedOfLight}
+    {A : ElectromagneticPotential d.succ} (hA : Differentiable ℝ A) (t : Time) (x : Space d.succ)
+    (i : Fin d) :
+    (normalX.imagePotential A).magneticFieldMatrix c t x (0, i.succ) =
+      A.magneticFieldMatrix c t (normalX.reflect x) (0, i.succ) := by
+  rw [magneticFieldMatrix_imagePotential _ hA]
+  simp [normalX_reflect_apply_zero, normalX_reflect_apply_succ, basis_apply]
+
+/-- For the mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of a point `x`, the entry
+`(i.succ, j.succ)` of the magnetic field matrix of the image is minus the same entry of the
+original magnetic field matrix at the mirror image point. The indices `i.succ` and `j.succ` are
+the `i`-th and `j`-th directions along the mirror. Both are kept by the reflection, so only the
+overall minus sign of the image remains. -/
+lemma normalX_magneticFieldMatrix_imagePotential_succ_succ {c : SpeedOfLight}
+    {A : ElectromagneticPotential d.succ} (hA : Differentiable ℝ A) (t : Time) (x : Space d.succ)
+    (i j : Fin d) :
+    (normalX.imagePotential A).magneticFieldMatrix c t x (i.succ, j.succ) =
+      -A.magneticFieldMatrix c t (normalX.reflect x) (i.succ, j.succ) := by
+  rw [magneticFieldMatrix_imagePotential _ hA]
+  simp [normalX_reflect_apply_succ, basis_apply]
 
 /-!
 

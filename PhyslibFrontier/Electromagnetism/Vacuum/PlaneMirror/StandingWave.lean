@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Electromagnetism.Vacuum.HarmonicWave
+public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 /-!
 
@@ -41,6 +42,18 @@ mirror a distance `L` in front of the first, on the plane `x 0 = -L`, is possibl
 `-m` is an integer when `m` is. It is the condition for the modes of a cavity made of two
 parallel mirrors.
 
+We describe the magnetic field by Physlib's magnetic field matrix, which works in any number of
+dimensions. Its entries `(0, i.succ)` pair the normal of the mirror with the `i`-th direction
+along the mirror. Its entries `(i.succ, j.succ)` pair two directions along the mirror. In three
+dimensions the first give, up to sign, the components of the magnetic field vector along the
+mirror. The second give its component along the normal. For the standing wave the entries
+`(i.succ, j.succ)` are zero. The entry `(0, i.succ)` is
+`-2 * E₀ i / 𝓕.c * cos (k * 𝓕.c * t.val + φ i) * cos (k * x 0)`. Compared with the electric
+field, the sines are replaced by cosines. So the magnetic field is a quarter period out of step
+with the electric field in time, and a quarter wavelength in space. On the nodes of the electric
+field, the mirror included, the magnetic field has its antinodes. There its amplitude is twice
+that of the incident magnetic field.
+
 ## ii. Key results
 
 - `PlaneMirror.standingWaveX` : the harmonic wave plus its image in the mirror
@@ -52,6 +65,12 @@ parallel mirrors.
   the mirror.
 - `PlaneMirror.standingWaveX_electricField_eq_zero_iff` : the electric field vanishes at all
   times exactly on the planes `k * x 0 = m * π`.
+- `PlaneMirror.standingWaveX_magneticFieldMatrix_succ_succ` : the entries `(i.succ, j.succ)` of
+  its magnetic field matrix are zero.
+- `PlaneMirror.standingWaveX_magneticFieldMatrix_zero_succ` : the entries `(0, i.succ)` of its
+  magnetic field matrix.
+- `PlaneMirror.standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi` : on the nodes
+  of the electric field the magnetic field has its antinodes.
 
 ## iii. Table of contents
 
@@ -59,6 +78,7 @@ parallel mirrors.
 - B. Maxwell's equations and the boundary condition
 - C. The electric field of the standing wave
 - D. The nodes of the electric field
+- E. The magnetic field of the standing wave
 
 ## iv. References
 
@@ -192,6 +212,66 @@ lemma standingWaveX_electricField_eq_zero_iff (𝓕 : FreeSpace) {k : ℝ} (hk :
   obtain ⟨m, hm⟩ := Real.sin_eq_zero_iff.mp
     ((mul_eq_zero.mp ht).resolve_left (mul_ne_zero two_ne_zero hi))
   exact ⟨m, hm.symm⟩
+
+/-!
+
+## E. The magnetic field of the standing wave
+
+-/
+
+/-- The entries `(i.succ, j.succ)` of the magnetic field matrix of the standing wave, pairing
+two directions along the mirror, are zero. In three dimensions this says the magnetic field has
+no component along the normal of the mirror, as at the surface of a perfect conductor. -/
+lemma standingWaveX_magneticFieldMatrix_succ_succ (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ)
+    (t : Time) (x : Space d.succ) (i j : Fin d) :
+    (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (i.succ, j.succ) = 0 := by
+  have hA := harmonicWaveX_differentiable 𝓕 k E₀ φ
+  rw [standingWaveX_def,
+    magneticFieldMatrix_add hA (normalX.imagePotential_differentiable hA), Pi.add_apply,
+    Pi.add_apply, Pi.add_apply, normalX_magneticFieldMatrix_imagePotential_succ_succ hA,
+    harmonicWaveX_magneticFieldMatrix_succ_succ, harmonicWaveX_magneticFieldMatrix_succ_succ,
+    neg_zero, add_zero]
+
+/-- The entry `(0, i.succ)` of the magnetic field matrix of the standing wave, pairing the normal
+of the mirror with its `i`-th direction along the mirror, is
+`-2 * E₀ i / 𝓕.c * cos (k * 𝓕.c * t.val + φ i) * cos (k * x 0)`.
+Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of the `i`-th
+component of the incident electric field along the mirror. `𝓕.c` is the speed of light, `t.val`
+is the time `t` as a real number, and `x 0` is the `x`-coordinate of the point `x`. Like the
+electric field, it is a function of time times a function of position, with cosines in place of
+sines. -/
+lemma standingWaveX_magneticFieldMatrix_zero_succ (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
+    (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) (i : Fin d) :
+    (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (0, i.succ) =
+      -2 * E₀ i / 𝓕.c * Real.cos (k * 𝓕.c * t.val + φ i) * Real.cos (k * x 0) := by
+  have hA := harmonicWaveX_differentiable 𝓕 k E₀ φ
+  rw [standingWaveX_def,
+    magneticFieldMatrix_add hA (normalX.imagePotential_differentiable hA), Pi.add_apply,
+    Pi.add_apply, Pi.add_apply, normalX_magneticFieldMatrix_imagePotential_zero_succ hA,
+    harmonicWaveX_magneticFieldMatrix_zero_succ _ _ hk,
+    harmonicWaveX_magneticFieldMatrix_zero_succ _ _ hk, normalX_reflect_apply_zero]
+  have h₁ := Real.cos_sub (k * 𝓕.c * t.val + φ i) (k * x 0)
+  have h₂ := Real.cos_add (k * 𝓕.c * t.val + φ i) (k * x 0)
+  rw [show k * 𝓕.c * t.val + φ i - k * x 0 = 𝓕.c * k * t.val - k * x 0 + φ i by ring] at h₁
+  rw [show k * 𝓕.c * t.val + φ i + k * x 0 = 𝓕.c * k * t.val - k * -x 0 + φ i by ring] at h₂
+  rw [h₁, h₂]
+  ring
+
+/-- On the nodes of the electric field, the planes `k * x 0 = m * π` for integers `m`, the
+magnetic field has its antinodes. There the entry `(0, i.succ)` of the magnetic field matrix is
+`(-1) ^ m * (-2 * E₀ i / 𝓕.c * cos (k * 𝓕.c * t.val + φ i))`. This is the largest amplitude the
+standing wave reaches, twice that of the incident magnetic field. The mirror itself is the node
+with `m = 0`. Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of
+the `i`-th component of the incident electric field along the mirror. `𝓕.c` is the speed of
+light, `t.val` is the time `t` as a real number, and `x 0` is the `x`-coordinate of the point
+`x`. -/
+lemma standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : ℝ}
+    (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ} (hx : k * x 0 = m * Real.pi)
+    (t : Time) (i : Fin d) :
+    (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (0, i.succ) =
+      (-1) ^ m * (-2 * E₀ i / 𝓕.c * Real.cos (k * 𝓕.c * t.val + φ i)) := by
+  rw [standingWaveX_magneticFieldMatrix_zero_succ _ hk, hx, Real.cos_int_mul_pi]
+  ring
 
 end PlaneMirror
 

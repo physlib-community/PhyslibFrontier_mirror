@@ -8,7 +8,7 @@ module
 public import Physlib.Electromagnetism.Kinematics.MagneticField
 /-!
 
-# Smoothness of the magnetic field
+# Smoothness and superposition of the magnetic field
 
 ## i. Overview
 
@@ -18,6 +18,10 @@ this for the components of the magnetic field matrix. Here we state it for the v
 itself, as needed to apply vector calculus identities such as `∇ × (∇ × B)` to it. We also show
 that at a fixed point the magnetic field is differentiable in time, as needed to take `∂B/∂t`.
 
+The magnetic field depends linearly on the potential. So the magnetic field matrix of a sum of
+potentials is the sum of their magnetic field matrices. This is used, for example, to add the
+magnetic field of a wave and that of its image in a mirror.
+
 ## ii. Key results
 
 - `Electromagnetism.ElectromagneticPotential.magneticField_space_contDiff` : at a fixed time, the
@@ -26,10 +30,13 @@ that at a fixed point the magnetic field is differentiable in time, as needed to
   the magnetic field of a twice differentiable potential is differentiable in time.
 - `Electromagnetism.ElectromagneticPotential.contDiff_of_magneticField_eq_comp_eval` : a magnetic
   field that depends only on `x₀` has a profile as smooth as the field.
+- `Electromagnetism.ElectromagneticPotential.magneticFieldMatrix_add` : the magnetic field matrix
+  of a sum of potentials.
 
 ## iii. Table of contents
 
 - A. Smoothness of the magnetic field
+- B. The magnetic field matrix of a sum of potentials
 
 ## iv. References
 
@@ -78,6 +85,22 @@ lemma contDiff_of_magneticField_eq_comp_eval {n : WithTop ℕ∞} {c : SpeedOfLi
     funext fun s => by rw [hb]; simp
   rw [hbB]
   exact (A.magneticField_space_contDiff hA t).comp (contDiff_id.smul contDiff_const)
+
+/-!
+
+## B. The magnetic field matrix of a sum of potentials
+
+-/
+
+/-- The magnetic field matrix of the sum of two potentials is the sum of their magnetic field
+matrices. This is the superposition principle for the magnetic field, in any number of space
+dimensions. -/
+lemma magneticFieldMatrix_add {d : ℕ} {c : SpeedOfLight} {A B : ElectromagneticPotential d}
+    (hA : Differentiable ℝ A) (hB : Differentiable ℝ B) :
+    (A + B).magneticFieldMatrix c = A.magneticFieldMatrix c + B.magneticFieldMatrix c := by
+  funext t x ij
+  simp only [magneticFieldMatrix_eq, Pi.add_apply]
+  exact toFieldStrength_eval_add _ _ _ hA hB _ _
 
 end ElectromagneticPotential
 

@@ -71,9 +71,16 @@
   - Nodes: `standingWaveX_electricField_eq_zero_of_mul_eq_int_mul_pi` (`k x 0 = m π` ⇒ E = 0 for all t),
     and `standingWaveX_electricField_eq_zero_iff` (converse for `E₀ ≠ 0`): the cavity mode
     condition `k L = m π` for a second mirror at distance `L`, stated as a property of the field.
+  - Section E, magnetic field: `standingWaveX_magneticFieldMatrix_succ_succ` (= 0, normal B in
+    3d) and `standingWaveX_magneticFieldMatrix_zero_succ`:
+    `B (0, i+1) = -2 E₀ i / c cos (k c t + φ i) cos (k x 0)`;
+    `standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi`: antinodes of B (factor
+    `(-1) ^ m`) at the nodes of E, the mirror included.
+- `ImagePotential.lean`, section B.1: `normalX_magneticFieldMatrix_imagePotential_zero_succ`
+  (image entry `(0, i.succ)` = original at the mirror point) and `_succ_succ` (minus it).
 - General Maxwell API (would belong in Physlib): `Dynamics/IsExtrema.lean` has
   `IsExtrema.add` (superposition) and `isExtrema_neg_iff`; `Kinematics/ElectricField.lean` has
-  `electricField_add`.
+  `electricField_add`; `Kinematics/MagneticField.lean` has `magneticFieldMatrix_add`.
 - Review notes: an earlier name `magneticFieldInPlane` was rejected (physicists read
   "in-plane field" as the tangential part, but this is the normal part). Only call it the
   normal component of B in three dimensions; the lemmas hold for any `d`. The flux is not
@@ -92,11 +99,9 @@
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness: show the image solution is the only one meeting the boundary condition (or tie
   `SatisfiesBoundaryCondition.eq_reflectedElectricFunction` to `isPlaneWave_imagePotential`).
-- Magnetic field of `standingWaveX`: `B (0, i+1) = -2 E₀ i / c cos (k c t + φ i) cos (k x 0)`,
-  antinodes of B at the nodes of E. Needs a `magneticFieldMatrix_add` lemma (not in Physlib
-  or here yet; prove it next to `electricField_add`) and `magneticFieldMatrix_imagePotential`
-  with `normalX` (a lemma for `normalX.reflect (basis k) i` would help with the double sum).
-  Also time-averaged energy density of the standing wave.
+- Energy of `standingWaveX`: energy density from the E and B components now known (time
+  average, or energy sloshing between E at antinodes and B at nodes); a zero time-averaged
+  Poynting flux (no net energy transport).
 - Mirrors not through the origin (needed to state cavities with a genuine second
   `PlaneMirror`: then show `standingWaveX` meets the boundary condition at the mirror `x 0 = -L` (the field is physical on `x 0 < 0`)
   iff `k L = m π`, via `standingWaveX_electricField_eq_zero_iff`; an offset gives a phase
