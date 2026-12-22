@@ -61,11 +61,17 @@ mass on either energy branch. Combine with the two rest-momentum orbit identitie
 
 The module overview now covers timelike momenta after the light cone.
 
+`RestMomentum.lean`: `mem_comap_stabilizer_restMomentum_iff` identifies the lifted massive
+little group by membership in `Matrix.specialUnitaryGroup (Fin 2) ℂ` for nonzero mass.
+
+Membership is independent of units. The documentation explains how `SU(2)` in the double
+cover `SL(2, ℂ)` relates to massive spin.
+
 ## Next steps
 
 1. Handle tachyonic orbits so that every momentum lies
    in exactly one orbit.
-2. Lift the massive little group to `SU(2)` in `SL(2,ℂ)`; show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
+2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
    spacetime, using `SL2C.toLorentzGroup`.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,

@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Rotations
+public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -27,6 +28,8 @@ Lorentz group.
 
 For nonzero mass, the spatial rotations are exactly the transformations in the restricted
 Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
+In 3+1 dimensions, the double cover of the restricted Lorentz group is `SL(2, ℂ)`.
+The preimage of the rotation group is `SU(2)`, whose representations describe massive spin.
 
 For positive mass, the negative-energy massive shell is the orbit of `-restMomentum c m`.
 
@@ -40,6 +43,7 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
+- `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
 - `Lorentz.Vector.orbit_neg_restMomentum` : for `0 < m`, the orbit of `-restMomentum c m` is
   the negative-energy shell `-(massShell c m)`.
 
@@ -185,6 +189,46 @@ lemma stabilizer_restMomentum_isDimensionallyCorrect (d : ℕ) :
   · simp [hm, restMomentum_eq_smul_basis]
   rw [stabilizer_restMomentum hm, stabilizer_restMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
+
+open MatrixGroups SL2C
+
+/-- For a particle of nonzero mass, the `SL(2, ℂ)` matrices that leave its rest momentum
+unchanged form `SU(2)`. Its irreducible representations label the possible spins. -/
+lemma mem_comap_stabilizer_restMomentum_iff (hm : m ≠ 0) (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup ↔ A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, smul_restMomentum_eq_self_iff hm,
+    Matrix.mem_specialUnitaryGroup_iff, and_iff_left A.2]
+  constructor
+  · intro h
+    obtain ⟨B, hB, he⟩ := exists_unitary_toLorentzGroup_eq ⟨toLorentzGroup A, h⟩
+    have hk : toLorentzGroup (A * B⁻¹) = 1 := by
+      rw [map_mul, map_inv, he, mul_inv_cancel]
+    have ha : A.1 = (A * B⁻¹).1 * B.1 :=
+      congrArg Subtype.val (inv_mul_cancel_right A B).symm
+    rw [ha]
+    apply Submonoid.mul_mem _ _ hB
+    rcases (toLorentzGroup_eq_one_iff _).mp hk with h | h <;>
+      simp [h, Matrix.mem_unitaryGroup_iff]
+  · intro h
+    refine ⟨?_, toLorentzGroup_det_one A⟩
+    have row (i : Fin 2) : ‖A.1 i 0‖ ^ 2 + ‖A.1 i 1‖ ^ 2 = 1 := by
+      have hi := congrArg (fun M => (M i i).re) (Matrix.mem_unitaryGroup_iff.mp h)
+      simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_eq_conjTranspose,
+        Complex.sq_norm, Complex.mul_conj] using hi
+    refine (toLorentzGroup_inl_inl A).trans ?_
+    linarith [row 0, row 1]
+
+/-- Whether an `SL(2, ℂ)` matrix preserves the rest momentum is independent of units. -/
+lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      A ∈ (MulAction.stabilizer (restricted 3) (restMomentum c m.val : Vector 3)).comap
+        toRestrictedLorentzGroup) := by
+  intro u v
+  funext c m
+  have h := congrFun (congrFun (stabilizer_restMomentum_isDimensionallyCorrect 3 u v) c) m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left] at h ⊢
+  rw [h]
 
 /-!
 ## D. The negative-energy massive orbit
