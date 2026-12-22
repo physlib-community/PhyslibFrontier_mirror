@@ -133,6 +133,11 @@ and positive-energy mass shell invariance.
 
 Use `momentumAction_smul_ofTranslation` and `momentumAction_smul_mem_massShell_iff` for these actions.
 
+`Poincare/WignerElement.lean`: Wigner element for arbitrary lifted standard transformations,
+little-group membership given the two endpoint conditions, translation triviality and cocycle law.
+
+The docstrings explain the return to the reference momentum and the action order in `g * h`.
+
 ## Next steps
 
 1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in
@@ -140,7 +145,7 @@ Use `momentumAction_smul_ofTranslation` and `momentumAction_smul_mem_massShell_i
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. Construct the translation phase `exp(i ⟪p, a⟫ₘ / ℏ)` and prove its covariance.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
-   and the induced unitary representations with Wigner rotations.
+   and induced unitary representations using measurable standard transformations and the Wigner cocycle.
 5. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
 6. Wigner's classification: massive spin, massless helicity, continuous spin.
 7. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
