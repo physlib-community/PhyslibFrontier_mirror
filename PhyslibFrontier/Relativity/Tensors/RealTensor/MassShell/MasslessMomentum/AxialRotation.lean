@@ -43,6 +43,8 @@ semidirect product of the null rotations and the axial rotations.
   Cayley–Klein element with parameters `star w` and `0`.
 - `Lorentz.Vector.axialRotation_mul_nullRotation_mul_inv` : conjugation by the axial rotation of
   phase `w` multiplies the parameter of a null rotation by `w ^ 2`.
+- `Lorentz.Vector.axialRotationAction` : this conjugation as an action of the phases on the
+  null-rotation parameters, `z ↦ w ^ 2 * z`.
 - `Lorentz.Vector.existsUnique_eq_nullRotation_mul_axialRotation` : every little-group element is
   a unique null rotation times the axial rotation of its helicity phase.
 - `Lorentz.Vector.toLorentzGroup_axialRotation_circleExp_inr_inr` : the axial rotation of the
@@ -140,6 +142,38 @@ lemma axialRotation_mul_nullRotation_mul_inv (hE : E ≠ 0) (w : Circle) (z : �
     axialRotation c hE w * nullRotation c hE z * (axialRotation c hE w)⁻¹ =
       nullRotation c hE ((w : ℂ) ^ 2 * z) := by
   rw [mul_nullRotation_mul_inv, helicityPhase_axialRotation]
+
+/-- The action of a unit-circle phase `w` on the null-rotation parameters: multiplication by
+`w ^ 2`. This is the conjugation of `Lorentz.Vector.axialRotation_mul_nullRotation_mul_inv`,
+read on the parameters. They add when null rotations are composed, so they are written
+multiplicatively, as `Multiplicative ℂ`, to fit Mathlib's semidirect products of groups. -/
+noncomputable def axialRotationAction : Circle →* MulAut (Multiplicative ℂ) where
+  toFun w :=
+    { toFun z := .ofAdd ((w : ℂ) ^ 2 * z.toAdd)
+      invFun z := .ofAdd (((w⁻¹ : Circle) : ℂ) ^ 2 * z.toAdd)
+      left_inv z := by simp
+      right_inv z := by simp
+      map_mul' z₁ z₂ := by simp [mul_add] }
+  map_one' := by
+    ext z
+    simp
+  map_mul' w₁ w₂ := by
+    ext z
+    simp [mul_pow, mul_assoc]
+
+/-- The phase `w` sends the null-rotation parameter `z` to `w ^ 2 * z`. -/
+@[simp]
+lemma axialRotationAction_apply (w : Circle) (z : Multiplicative ℂ) :
+    axialRotationAction w z = .ofAdd ((w : ℂ) ^ 2 * z.toAdd) := rfl
+
+/-- The null rotation by `z` after the axial rotation of phase `w` is the matrix
+`!![star w, 0; z * star w, w]`. Every little-group element has this form. -/
+lemma nullRotation_mul_axialRotation_val (hE : E ≠ 0) (z : ℂ) (w : Circle) :
+    (nullRotation c hE z * axialRotation c hE w).1.1 =
+      !![star (w : ℂ), 0; z * star (w : ℂ), (w : ℂ)] := by
+  rw [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, nullRotation_val, axialRotation_val]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Every element of the lifted massless little group is a null rotation times the axial rotation
 of its helicity phase, and the null rotation is unique. Acting on a vector, the axial rotation

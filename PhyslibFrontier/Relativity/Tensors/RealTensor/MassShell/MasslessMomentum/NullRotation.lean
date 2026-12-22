@@ -24,6 +24,10 @@ plane, with the complex number `z` as the translation vector. Like translations,
 null rotation by `z₁ + z₂` is the product of those by `z₁` and by `z₂`. They are exactly the
 little-group elements of trivial helicity phase (`Lorentz.Vector.helicityPhase`).
 
+In the Lorentz group, the null rotation by `z` keeps the combination `p⁰ - p³` of a four-vector
+`p`. It shifts the transverse components `(p¹, p²)` by `-(p⁰ - p³) (z.re, z.im)`. For the
+momentum along the z axis, `p⁰ - p³ = 0` and `p¹ = p² = 0`, so this momentum is fixed.
+
 A little-group element of helicity phase `w` acts on the null rotations by conjugation. It turns
 the null rotation by `z` into the one by `w ^ 2 * z`. The lift of the rotation by the angle `θ`
 about the direction of motion has helicity phase `w = exp(i θ / 2)`. Conjugating by it rotates `z`
@@ -49,12 +53,15 @@ rotations act by phases fixed by a nonzero transverse vector. Since rotations ac
   phase `w` multiplies the parameter of a null rotation by `w ^ 2`.
 - `Lorentz.Vector.exists_eq_nullRotation_mul` : every little-group element is a null rotation
   times the diagonal matrix of its helicity phase, in that order.
+- `Lorentz.Vector.toLorentzGroup_nullRotation` : the explicit Lorentz matrix lifted by a null
+  rotation.
 
 ## iii. Table of contents
 
 - A. The null rotations
 - B. Null rotations and the helicity phase
-- C. Independence of units
+- C. The null rotations in the Lorentz group
+- D. Independence of units
 
 ## iv. References
 
@@ -193,7 +200,38 @@ lemma exists_eq_nullRotation_mul (hE : E ≠ 0)
 
 /-!
 
-## C. Independence of units
+## C. The null rotations in the Lorentz group
+
+-/
+
+/-- The Lorentz transformation lifted by the null rotation by `z`. It sends a four-vector with
+components `(p⁰, p¹, p², p³)` to the one with components
+- `p⁰ + ‖z‖ ^ 2 / 2 * (p⁰ - p³) - (z.re * p¹ + z.im * p²)`,
+- `p¹ - z.re * (p⁰ - p³)`,
+- `p² - z.im * (p⁰ - p³)`,
+- `p³ + ‖z‖ ^ 2 / 2 * (p⁰ - p³) - (z.re * p¹ + z.im * p²)`.
+
+It keeps the light-cone combination `p⁰ - p³`, and so fixes the momentum along the z axis. It
+shifts the transverse components `(p¹, p²)` by `-(p⁰ - p³) (z.re, z.im)`. This is how the null
+rotations act as translations of the transverse plane. The matrix is written in blocks:
+time–time, time–space, space–time and space–space. -/
+lemma toLorentzGroup_nullRotation (hE : E ≠ 0) (z : ℂ) :
+    (toLorentzGroup (nullRotation c hE z).1).1 = Matrix.fromBlocks
+      !![1 + ‖z‖ ^ 2 / 2] !![-z.re, -z.im, -(‖z‖ ^ 2 / 2)]
+      !![-z.re; -z.im; ‖z‖ ^ 2 / 2]
+      !![1, 0, z.re; 0, 1, z.im; -z.re, -z.im, 1 - ‖z‖ ^ 2 / 2] := by
+  ext μ ν
+  apply Complex.ofReal_injective
+  rw [toLorentzGroup_eq_trace, PauliMatrix.trace_pauliSelfAdjoint'_mul_apply]
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [PauliMatrix.pauliSelfAdjoint', PauliMatrix.pauliMatrix, Matrix.mul_apply,
+      Fin.sum_univ_two] <;>
+    apply Complex.ext <;> simp [← Complex.ofReal_pow, Complex.sq_norm, Complex.normSq_apply] <;>
+    ring
+
+/-!
+
+## D. Independence of units
 
 -/
 

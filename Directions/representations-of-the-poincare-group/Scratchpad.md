@@ -209,22 +209,28 @@ lemma rather than unfolding `cayleyKleinRotation` in proofs), spatial block `!![
 elements built with `⟨⟨M, h⟩, _⟩`, use `rw [Subgroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]`
 before `simp`; `simp` alone does not unfold the product.
 
+`MassShell/MasslessMomentum/LittleGroupEquiv.lean`: `masslessLittleGroupEquiv c hE`, the `MulEquiv`
+from `Multiplicative ℂ ⋊[axialRotationAction] Circle` to the lifted little group of
+`masslessMomentum c E 2`, `(z, w) ↦ nullRotation z * axialRotation w`, with explicit inverse
+`A ↦ (A.1.1 1 0 * helicityPhase A, helicityPhase A)`; `helicityPhase_masslessLittleGroupEquiv`
+(the helicity phase is the `right` projection). For representations of the little group, use
+`SemidirectProduct.lift` / `rightHom` through this equivalence. `AxialRotation.lean` section B
+gained `axialRotationAction : Circle →* MulAut (Multiplicative ℂ)` (`z ↦ w ^ 2 * z`; reviewers
+wanted it beside the conjugation it encodes, not opening `LittleGroupEquiv.lean`) and
+`nullRotation_mul_axialRotation_val` (`!![star w, 0; z * star w, w]`). `NullRotation.lean`
+section C: `toLorentzGroup_nullRotation`, the full 4×4 Lorentz matrix as `Matrix.fromBlocks`
+(keeps `p⁰ - p³`, shifts `(p¹, p²)` by `-(p⁰ - p³) (Re z, Im z)`); the trace proof pattern handles
+all 16 entries in one `rcases`/`fin_cases`/`simp`/`Complex.ext`/`ring` chain.
+
 ## Next steps
 
 1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
    Lorentz group in 2+1 dimensions and its lift with `SL(2,ℝ)`.
-2. Finish the massless little group (null rotations and axial rotations are done, see above):
-   a. the isomorphism with `SemidirectProduct (Multiplicative ℂ) Circle φ`, `φ w` = multiplication
-      by `w ^ 2`, built from `nullRotation`, `axialRotation`,
-      `axialRotation_mul_nullRotation_mul_inv` and `existsUnique_eq_nullRotation_mul_axialRotation`
-      (its own file in `MasslessMomentum/`);
-   b. the explicit Lorentz matrix of `nullRotation z` (in `NullRotation.lean`, pattern:
-      `toLorentzGroup_eq_trace` + `trace_pauliSelfAdjoint'_mul_apply`).
-3. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
+2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and induced unitary representations using measurable standard transformations, the Wigner
    cocycle and `translationPhase` (the operator is
    `translationPhase ℏ g p • D(wignerElement L g p)` from `p` to `momentumAction.smul g p`).
-4. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
-5. Wigner's classification: massive spin, massless helicity, continuous spin.
-6. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
+3. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
+4. Wigner's classification: massive spin, massless helicity, continuous spin.
+5. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
    Maxwell.
