@@ -39,6 +39,7 @@ case gives the continuous-spin particles, also called infinite-spin particles.
 
 - `Lorentz.Vector.helicityPhase` : the phase of a little-group element, as a group homomorphism
   to the unit circle.
+- `Lorentz.Vector.conj_helicityPhase_mul_helicityPhase` : the helicity phase has unit modulus.
 - `Lorentz.Vector.helicityPhase_eq_one_iff` : its kernel is the null rotations.
 - `Lorentz.Vector.helicityPhase_surjective` : every phase comes from a lifted rotation about the
   direction of motion.
@@ -97,6 +98,14 @@ lemma helicityPhase_apply (hE : E ≠ 0)
       toRestrictedLorentzGroup) :
     (helicityPhase c hE A : ℂ) = A.1.1 1 1 := rfl
 
+/-- The helicity phase has unit modulus: its complex conjugate times itself is one. So the
+diagonal matrix `!![star w, 0; 0, w]` of a helicity phase `w` has determinant one. -/
+lemma conj_helicityPhase_mul_helicityPhase (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    starRingEnd ℂ (helicityPhase c hE A : ℂ) * (helicityPhase c hE A : ℂ) = 1 := by
+  rw [← Circle.coe_inv_eq_conj, ← Circle.coe_mul, inv_mul_cancel, Circle.coe_one]
+
 /-- The little-group elements with trivial helicity phase are exactly the null rotations
 `!![1, 0; z, 1]`, for a complex number `z`. They play the role of the translations of the
 Euclidean group `ISO(2)`. For a particle of definite helicity they act trivially. -/
@@ -149,6 +158,19 @@ lemma helicityPhase_apply_isDimensionallyCorrect :
   funext c E
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext ⟨fun _ hE A => helicityPhase_apply hE A, fun _ hE A => helicityPhase_apply hE A⟩
+
+/-- The helicity phase has unit modulus in any units of energy and velocity. -/
+lemma conj_helicityPhase_mul_helicityPhase_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ (hE : E.val ≠ 0) (A : (MulAction.stabilizer (restricted 3)
+        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup),
+        starRingEnd ℂ (helicityPhase c hE A : ℂ) * (helicityPhase c hE A : ℂ) = 1) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A,
+    fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A⟩
 
 /-- The null rotations are the kernel of the helicity phase in any units of energy and
 velocity. -/

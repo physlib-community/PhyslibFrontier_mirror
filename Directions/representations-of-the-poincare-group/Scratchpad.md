@@ -170,6 +170,17 @@ group to `Circle` (`A ↦ A.1 1 1`), its kernel is the null rotations `!![1, 0; 
 matrices). The domain is the `masslessMomentum c E 2` stabilizer (not the null vector `e0 + e3`)
 so it matches the `wignerElement` little groups directly.
 
+`MassShell/MasslessMomentum/NullRotation.lean`: `nullRotation c hE z` (the little-group element
+`!![1, 0; z, 1]`, a plain function of `z : ℂ`, not a bundled hom), with `nullRotation_add`,
+`_zero`, `_neg`, `_injective`, `helicityPhase_eq_one_iff_exists_nullRotation` (kernel of
+`helicityPhase` = null rotations), `mul_nullRotation_mul_inv` (conjugation by `A` gives the null
+rotation by `helicityPhase A ^ 2 * z`, for any little-group `A`, not only diagonal ones) and
+`exists_eq_nullRotation_mul` (`A.1.1 = nullRotation z * diag(star w, w)`, `w` its phase). Proof
+pattern for matrix identities: `Subtype.ext (Subtype.ext _)`, `ext i j; fin_cases; simp`, then
+`linear_combination _ * hww` with `hww : starRingEnd ℂ w * w = 1` (simp produces `starRingEnd`,
+not `star`), obtained by `simpa [h] using conj_helicityPhase_mul_helicityPhase hE A`
+(`HelicityPhase.lean`: the phase has unit modulus; reuse it rather than re-proving from `‖w‖ = 1`).
+
 Docstrings: don't introduce letters already used in the file (e.g. `d` is the spatial dimension);
 write matrix entries such as `A.1 1 1` directly in formulas.
 
@@ -188,10 +199,14 @@ against Bekaert–Boulanger §3.1 (`e^{-i q·a}` in mostly plus).
 
 1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
    Lorentz group in 2+1 dimensions and its lift with `SL(2,ℝ)`.
-2. Finish the massless little group: the images in the Lorentz group (the diagonal
-   `diag(star w, w)` gives the rotation about the z axis by angle `2 arg w`; `w = 1` gives null
-   rotations), and the isomorphism with the semidirect product `ℂ ⋊ U(1)` (conjugating the
-   null rotation by `z` with `diag(star w, w)` gives the one by `w² z`).
+2. Finish the massless little group (null rotations are done, see above):
+   a. the diagonal lift of the circle, `Circle →* little group`, `w ↦ diag(star w, w)`, a section
+      of `helicityPhase` (its own file in `MasslessMomentum/`);
+   b. the isomorphism with `SemidirectProduct (Multiplicative ℂ) Circle φ`, `φ w` = multiplication
+      by `w ^ 2`, built from `nullRotation`, the diagonal lift, `mul_nullRotation_mul_inv` and
+      `exists_eq_nullRotation_mul`;
+   c. the images in the Lorentz group: `diag(star w, w)` is the rotation about the z axis by angle
+      `2 arg w`, and the explicit Lorentz matrix of `nullRotation z`.
 3. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and induced unitary representations using measurable standard transformations, the Wigner
    cocycle and `translationPhase` (the operator is
