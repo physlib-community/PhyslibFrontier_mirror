@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzGroup.Rotations
+public import Physlib.Relativity.SL2C.CayleyKlein
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 /-!
 
 # Rotations do not mix time and space
@@ -18,6 +20,10 @@ between the time row or column and a spatial row or column vanish. So a rotation
 the time component of a Lorentz vector. For a four-momentum, this means a rotation does not change
 the energy.
 
+In `3 + 1` dimensions a rotation can also turn the z axis into any direction. So every Lorentz
+vector is a rotation of the vector with the same time component and with spatial part of the same
+length along the z axis.
+
 These facts are used for the momentum orbits and the little groups of Wigner's classification of
 the particles.
 
@@ -26,11 +32,14 @@ the particles.
 - `LorentzGroup.rotation_val_inr_inl` : a rotation does not move the time direction into space.
 - `LorentzGroup.rotation_val_inl_inr` : a rotation does not move a spatial direction into time.
 - `LorentzGroup.timeComponent_rotation_smul` : a rotation does not change the time component.
+- `LorentzGroup.exists_rotation_smul_eq` : in `3 + 1` dimensions, every Lorentz vector is a
+  rotation of one with its spatial part along the z axis.
 
 ## iii. Table of contents
 
 - A. The matrix of a rotation
 - B. The time component
+- C. Rotating the z axis
 
 ## iv. References
 
@@ -74,5 +83,37 @@ lemma timeComponent_rotation_smul (R : Rotations d) (p : Lorentz.Vector d) :
     (R.1 • p).timeComponent = p.timeComponent := by
   rw [Lorentz.Vector.timeComponent, Lorentz.Vector.smul_eq_sum, Fintype.sum_sum_type]
   simp [rotation_val_inl_inr, ((mem_rotations_iff R.1).mp R.2).1]
+
+/-!
+
+## C. Rotating the z axis
+
+-/
+
+open Lorentz.Vector in
+/-- In `3 + 1` dimensions, every Lorentz vector `p` is a rotation of the vector with the same time
+component and with spatial part `‖p.spatialPart‖` along the z axis (axis `2`). For a
+four-momentum, a rotation sets the direction of motion, while the energy and the size of the
+momentum stay the same. -/
+lemma exists_rotation_smul_eq (p : Lorentz.Vector 3) :
+    ∃ R : Rotations 3, R.1 • (p.timeComponent • basis (Sum.inl 0) +
+      ‖p.spatialPart‖ • basis (Sum.inr 2)) = p := by
+  obtain ⟨n, hn, hp⟩ := exists_norm_eq_one_and_spatialPart_eq_smul p
+  have hn' : n 0 ^ 2 + n 1 ^ 2 + n 2 ^ 2 = 1 := by
+    have h := congrArg (· ^ 2) hn
+    simp only [EuclideanSpace.norm_eq, Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _),
+      Real.norm_eq_abs, sq_abs, one_pow] at h
+    rwa [Fin.sum_univ_three] at h
+  obtain ⟨a, b, h, hab⟩ := Lorentz.SL2C.exists_cayleyKleinRotation_apply_two n hn'
+  refine ⟨Lorentz.SL2C.cayleyKleinRotation a b h, ?_⟩
+  ext μ
+  rw [smul_eq_sum, Fintype.sum_sum_type, Fin.sum_univ_three]
+  rcases μ with μ | i
+  · rw [Fin.fin_one_eq_zero μ]
+    simp [rotation_val_inl_inr, ((mem_rotations_iff _).mp
+      (Lorentz.SL2C.cayleyKleinRotation a b h).2).1, timeComponent]
+  · have hi := congrArg (fun x => x i) hp
+    simp only [PiLp.smul_apply, smul_eq_mul] at hi
+    simp [rotation_val_inr_inl, hab, basis_apply, hi, mul_comm]
 
 end LorentzGroup
