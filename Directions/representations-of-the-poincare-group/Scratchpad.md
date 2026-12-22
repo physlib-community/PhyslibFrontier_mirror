@@ -86,14 +86,25 @@ split. Uses the new `LorentzGroup.exists_rotation_smul_eq` in `LorentzGroup/Rota
 (every `p : Vector 3` is a rotation of `(p⁰, ‖p⃗‖ e_z)`); it could also shorten
 `exists_rotation_smul_masslessMomentum_eq`.
 
+`PhyslibFrontier/Relativity/Poincare/ISL2C.lean`: `Lorentz.ISL2C`, the cover `ISL(2, ℂ)` of the
+restricted Poincaré group, as a structure (`translation : SpaceTime 3`, `lorentz : SL(2, ℂ)`) with
+the group law `(a, A)(b, B) = (a + Λ(A) b, A B)`, `toSL2C`, `ofSL2C`, `ofTranslation`, the
+decomposition `ofTranslation_mul_ofSL2C`, conjugation of translations, the `MulAction` on
+spacetime `g • x = Λ(A) x + a` (`smul_def`), invariance of the interval and of the causal order,
+the kernel `{(0, ±1)}` (`forall_smul_eq_self_iff`), and that every restricted Poincaré map
+`x ↦ Λ x + a` lifts (`exists_smul_eq_lorentzGroup_smul_add`). Physlib's `PoincareGroup` is only
+in PhyslibAlpha, so there is no map to a Poincaré group yet; the double cover is stated through
+the action on spacetime.
+
 ## Next steps
 
 1. Combine the orbit classifications in 3+1 dimensions: every momentum is in exactly one of the
    orbits of `±restMomentum c m`, `±masslessMomentum c E 2`, `tachyonicMomentum c m 2`, or `{0}`.
    Then the little group of `tachyonicMomentum c m 2` (`SO(1,2)`, lifted to `SL(2,ℝ)`).
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
-3. The universal cover of the Poincaré group, `SL(2,ℂ) ⋉ ℝ^{1,3}`, as a group with its action on
-   spacetime, using `SL2C.toLorentzGroup`.
+3. `ISL2C` on momentum space: the action `g • p = Λ(A) p` on four-momenta (translations act
+   trivially), so that the mass shells are `ISL2C`-invariant, and the phase `exp(i ⟪p, a⟫ₘ / ℏ)`
+   of a translation, needed for the induced representations.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and the induced unitary representations with Wigner rotations.
 5. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
