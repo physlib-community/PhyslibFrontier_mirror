@@ -138,6 +138,10 @@ little-group membership given the two endpoint conditions, translation trivialit
 
 The docstrings explain the return to the reference momentum and the action order in `g * h`.
 
+`WignerElement.lean`: normalized lifted standard transformations exist on each orbit with
+little-group Wigner elements. `wignerElement_mul_right` gives the spin-frame change law.
+The choice is set-theoretic; measurability remains part of step 4.
+
 ## Next steps
 
 1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in

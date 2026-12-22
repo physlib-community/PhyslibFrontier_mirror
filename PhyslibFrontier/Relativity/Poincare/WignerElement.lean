@@ -26,6 +26,8 @@ and we do not assume measurability here.
 
 - `Lorentz.ISL2C.wignerElement_mem_comap_stabilizer` : the lifted little group property.
 - `Lorentz.ISL2C.wignerElement_mul` : the cocycle law for successive transformations.
+- `Lorentz.ISL2C.exists_wignerElement_mem_comap_stabilizer` : a normalized choice on each orbit.
+- `Lorentz.ISL2C.wignerElement_mul_right` : how changing spin frames affects the cocycle.
 
 ## iii. Table of contents
 
@@ -90,6 +92,42 @@ lemma wignerElement_mul (g h : ISL2C) (p : Vector 3) :
   simp only [wignerElement, momentumAction_smul, lorentz_mul, map_mul, mul_smul, mul_assoc,
     mul_inv_cancel_left]
 
+/-- On any momentum orbit one can choose lifted standard transformations simultaneously,
+with the identity at the reference momentum `q`. Every resulting Wigner element on the
+orbit lies in the lifted little group. This is a set-theoretic choice, not a proof of
+measurability. -/
+lemma exists_wignerElement_mem_comap_stabilizer (q : Vector 3) :
+    ∃ L : Vector 3 → SL(2, ℂ), L q = 1 ∧ ∀ p ∈ MulAction.orbit (restricted 3) q,
+      toRestrictedLorentzGroup (L p) • q = p ∧ ∀ g : ISL2C,
+        wignerElement L g p ∈ (MulAction.stabilizer (restricted 3) q).comap
+          toRestrictedLorentzGroup := by
+  classical
+  have h : ∀ p : Vector 3, ∃ A : SL(2, ℂ), (p = q → A = 1) ∧
+      (p ∈ MulAction.orbit (restricted 3) q → toRestrictedLorentzGroup A • q = p) := by
+    intro p
+    by_cases he : p = q
+    · exact ⟨1, fun _ => rfl, fun _ => by simp [he]⟩
+    by_cases hp : p ∈ MulAction.orbit (restricted 3) q
+    · obtain ⟨Λ, hΛ⟩ := hp
+      obtain ⟨A, rfl⟩ := toRestrictedLorentzGroup_surjective Λ
+      exact ⟨A, fun e => (he e).elim, fun _ => hΛ⟩
+    exact ⟨1, fun _ => rfl, fun e => (hp e).elim⟩
+  choose L hL using h
+  refine ⟨L, (hL q).1 rfl, fun p hp => ⟨(hL p).2 hp, fun g => ?_⟩⟩
+  apply wignerElement_mem_comap_stabilizer L g q p ((hL p).2 hp)
+  apply (hL _).2
+  obtain ⟨Λ, rfl⟩ := hp
+  exact ⟨toRestrictedLorentzGroup g.lorentz * Λ, mul_smul _ _ _⟩
+
+/-- Changing the standard transformations by right multiplication with a momentum-dependent
+little-group element `R` changes the spin frame at each momentum. The Wigner element then
+acquires the initial frame change on the right and the inverse final one on the left.
+The identity itself holds for arbitrary lifted Lorentz transformations. -/
+lemma wignerElement_mul_right (R : Vector 3 → SL(2, ℂ)) (g : ISL2C) (p : Vector 3) :
+    wignerElement (fun k => L k * R k) g p =
+      (R (momentumAction.smul g p))⁻¹ * wignerElement L g p * R p := by
+  simp only [wignerElement, mul_inv_rev, mul_assoc]
+
 /-!
 
 ## B. Independence of units
@@ -130,5 +168,27 @@ lemma wignerElement_mul_isDimensionallyCorrect (g h : ISL2C) :
   intro u v
   funext p
   simp only [scaleUnit_apply_fun_left, wignerElement_mul]
+
+/-- Normalized choices exist for reference momenta in any momentum units. -/
+lemma exists_wignerElement_mem_comap_stabilizer_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      ∃ L : Vector 3 → SL(2, ℂ), L q.val = 1 ∧ ∀ p ∈ MulAction.orbit (restricted 3) q.val,
+        toRestrictedLorentzGroup (L p) • q.val = p ∧ ∀ g : ISL2C,
+          wignerElement L g p ∈ (MulAction.stabilizer (restricted 3) q.val).comap
+            toRestrictedLorentzGroup) := by
+  intro u v
+  funext q
+  simp only [scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ => exists_wignerElement_mem_comap_stabilizer _,
+    fun _ => exists_wignerElement_mem_comap_stabilizer _⟩
+
+/-- The change of spin frame law holds in any momentum units. -/
+lemma wignerElement_mul_right_isDimensionallyCorrect (R : Vector 3 → SL(2, ℂ)) (g : ISL2C) :
+    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      wignerElement (fun k => L k * R k) g p.val =
+        (R (momentumAction.smul g p.val))⁻¹ * wignerElement L g p.val * R p.val) := by
+  intro u v
+  funext p
+  simp only [scaleUnit_apply_fun_left, wignerElement_mul_right]
 
 end Lorentz.ISL2C
