@@ -222,10 +222,33 @@ section C: `toLorentzGroup_nullRotation`, the full 4×4 Lorentz matrix as `Matri
 (keeps `p⁰ - p³`, shifts `(p¹, p²)` by `-(p⁰ - p³) (Re z, Im z)`); the trace proof pattern handles
 all 16 entries in one `rcases`/`fin_cases`/`simp`/`Complex.ext`/`ring` chain.
 
+`TachyonicMomentum.lean` section E (lifted tachyonic little group):
+`mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix` (any axis `i : Fin 3`, `m ≠ 0`:
+`A` is in it iff `A.1 * σ (Sum.inr i) * A.1ᴴ = σ (Sum.inr i)`; proof via `toSelfAdjointMap_basis`
+one way and `toLorentzGroup_eq_trace` + `trace_pauliSelfAdjoint'_mul` the other). For the
+**y axis** (`1 : Fin 3`) this is "all entries real"
+(`mem_comap_stabilizer_tachyonicMomentum_one_iff`, via `A σ₂ Aᵀ = σ₂` for det one,
+`SL2C.mul_pauliMatrix_inr_one_mul_transpose` in the new `Relativity/SL2C/Basic.lean`, derived from
+Physlib's spinor metric `Fermion.metricRaw` and `Fermion.comm_metricRaw`, via
+`Fermion.pauliMatrix_inr_one_eq_smul_metricRaw` in the new `Relativity/Fermions/Weyl/Metric.lean`
+(reviewers place it there, since `metricRaw` is downstream of the Pauli matrices);
+reviewers want links to existing Physlib objects, and named lemmas rather than `simp [pauliMatrix]`
+in proofs (Physlib has `pauliMatrix_mul_self` for `σ μ * σ μ = 1`); the sign
+`pauliSelfAdjoint' (inr i) = -σ (inr i)` is `PauliMatrix.pauliSelfAdjoint'_inr_val` in the new
+`Relativity/PauliMatrices/SelfAdjoint.lean`), the group is
+`(Matrix.SpecialLinearGroup.map Complex.ofRealHom).range`
+(`comap_stabilizer_tachyonicMomentum_one_eq_range`), each element has a unique real preimage
+(`..._one_iff_existsUnique`), and `SL2C.boostAxis` along x and z lies in it. The y axis was chosen
+because for the z axis the stabilizer of `σ₃` is `SU(1, 1)`, only conjugate to `SL(2, ℝ)`. Proof
+tip: `ring` does not fail inside `first`, use `ring1`.
+
 ## Next steps
 
-1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
-   Lorentz group in 2+1 dimensions and its lift with `SL(2,ℝ)`.
+1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
+   `restricted 3` as the restricted Lorentz group of the `(t, x, z)` block (2+1 dimensions), e.g.
+   the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
+   `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
+   `MasslessMomentum/`).
 2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and induced unitary representations using measurable standard transformations, the Wigner
    cocycle and `translationPhase` (the operator is

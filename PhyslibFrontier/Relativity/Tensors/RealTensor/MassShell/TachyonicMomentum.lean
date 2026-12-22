@@ -9,6 +9,8 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Axis
 public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
+public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
+public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 /-!
 
@@ -30,6 +32,15 @@ For a nonzero mass parameter, a restricted Lorentz transformation belongs to the
 exactly when the matrix column along the momentum axis matches the corresponding column of the
 identity matrix. The magnitude of the momentum does not matter.
 
+In the double cover `SL(2, ℂ)`, a matrix `A` fixes the four-momentum along the axis `i` exactly
+when it fixes the Pauli matrix of that axis, `A σ (Sum.inr i) Aᴴ = σ (Sum.inr i)`. For the
+y axis this picks out the real matrices. So the lifted little group of the four-momentum along
+the y axis is `SL(2, ℝ)`, the double cover of the Lorentz group of `2 + 1` dimensions. We use
+the y axis here because in Physlib's convention it gives `SL(2, ℝ)` itself, not a conjugate
+copy. By
+`Lorentz.Vector.tachyonicMassShell_eq_orbit_of_mem`, the four-momentum along the y axis lies on the
+same orbit as the one along the z axis.
+
 ## ii. Key results
 
 - `Lorentz.Vector.tachyonicMomentum` : the zero-energy four-momentum with mass parameter `m` along
@@ -41,6 +52,12 @@ identity matrix. The magnitude of the momentum does not matter.
   z axis under the restricted Lorentz group.
 - `Lorentz.Vector.stabilizer_tachyonicMomentum` : the little group for a nonzero mass parameter
   is the stabilizer of the spatial basis vector.
+- `Lorentz.Vector.mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix` : an `SL(2, ℂ)`
+  matrix fixes the four-momentum along an axis exactly when it fixes that axis's Pauli matrix.
+- `Lorentz.Vector.comap_stabilizer_tachyonicMomentum_one_eq_range` : the lifted little group of
+  the four-momentum along the y axis is `SL(2, ℝ)`.
+- `Lorentz.Vector.mem_comap_stabilizer_tachyonicMomentum_one_iff_existsUnique` : each of its
+  elements comes from exactly one matrix of `SL(2, ℝ)`.
 
 ## iii. Table of contents
 
@@ -48,6 +65,7 @@ identity matrix. The magnitude of the momentum does not matter.
 - B. Boosts along the axis
 - C. The tachyonic momentum orbit
 - D. The tachyonic little group
+- E. The lifted tachyonic little group
 
 ## iv. References
 
@@ -290,6 +308,123 @@ lemma mem_stabilizer_tachyonicMomentum_iff_isDimensionallyCorrect (i : Fin d)
   by_cases hm : m.val = 0
   · simp [hm]
   rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum (mul_ne_zero h hm)]
+
+/-!
+
+## E. The lifted tachyonic little group
+
+-/
+
+open MatrixGroups SL2C PauliMatrix Matrix
+
+/-- Take a nonzero mass parameter and a spatial axis. An `SL(2, ℂ)` matrix `A` fixes the
+zero-energy four-momentum along that axis exactly when it fixes the Pauli matrix of that axis
+under `M ↦ A M Aᴴ`. This is how `SL(2, ℂ)` acts on four-vectors written as self-adjoint
+matrices, so the lifted little group is the stabilizer of that Pauli matrix. -/
+lemma mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix (hm : m ≠ 0) (i : Fin 3)
+    (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m i)).comap
+      toRestrictedLorentzGroup ↔ A.1 * σ (Sum.inr i) * A.1ᴴ = σ (Sum.inr i) := by
+  have hA : (toRestrictedLorentzGroup A).1 = toLorentzGroup A := rfl
+  have hσ := pauliSelfAdjoint'_inr_val i
+  rw [Subgroup.mem_comap, mem_stabilizer_tachyonicMomentum_iff hm, hA]
+  constructor
+  · intro h
+    have hs := toSelfAdjointMap_basis (M := A) (Sum.inr i)
+    simp only [h, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq, Finset.mem_univ,
+      ite_true] at hs
+    have hv := congrArg Subtype.val hs
+    rw [toSelfAdjointMap_apply_coe] at hv
+    simpa [pauliBasis', hσ] using hv
+  · intro h μ
+    apply Complex.ofReal_injective
+    rw [toLorentzGroup_eq_trace, hσ, Matrix.mul_neg, Matrix.neg_mul, h, ← hσ,
+      trace_pauliSelfAdjoint'_mul]
+    rcases eq_or_ne μ (Sum.inr i) with rfl | hμ
+    · simp
+    · simp [hμ, Ne.symm hμ]
+
+/-- Take a nonzero mass parameter and the zero-energy four-momentum along the y axis (axis `1`).
+An `SL(2, ℂ)` matrix fixes it exactly when all four of its entries are real. With
+`σ (Sum.inr 1) = !![0, -Complex.I; Complex.I, 0]`, every `A` of determinant one obeys
+`A σ (Sum.inr 1) Aᵀ = σ (Sum.inr 1)`, the invariance of the spinor metric. So
+`A σ (Sum.inr 1) Aᴴ = σ (Sum.inr 1)` holds exactly when `Aᴴ = Aᵀ`. -/
+lemma mem_comap_stabilizer_tachyonicMomentum_one_iff (hm : m ≠ 0) (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m (1 : Fin 3))).comap
+      toRestrictedLorentzGroup ↔ ∀ j k, (A.1 j k).im = 0 := by
+  rw [mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix hm]
+  have hT := mul_pauliMatrix_inr_one_mul_transpose A
+  have hinv : (A⁻¹).1 * A.1 = 1 := congrArg Subtype.val (inv_mul_cancel A)
+  constructor
+  · intro h
+    have key (B : Matrix (Fin 2) (Fin 2) ℂ) (hB : A.1 * σ (Sum.inr 1) * B = σ (Sum.inr 1)) :
+        B = σ (Sum.inr 1) * (A⁻¹).1 * σ (Sum.inr 1) := by
+      have hs : σ (Sum.inr 1) * (A⁻¹).1 * (A.1 * σ (Sum.inr 1) * B) = B := by
+        rw [Matrix.mul_assoc (σ (Sum.inr 1)), ← Matrix.mul_assoc (A⁻¹).1,
+          ← Matrix.mul_assoc (A⁻¹).1, hinv, Matrix.one_mul, ← Matrix.mul_assoc,
+          pauliMatrix_mul_self, Matrix.one_mul]
+      rw [← hs, hB]
+    have hHT : A.1ᴴ = A.1ᵀ := (key _ h).trans (key _ hT).symm
+    intro j k
+    have hjk := congrFun (congrFun hHT k) j
+    rw [Matrix.conjTranspose_apply, Matrix.transpose_apply] at hjk
+    exact Complex.conj_eq_iff_im.mp hjk
+  · intro h
+    have hHT : A.1ᴴ = A.1ᵀ := by
+      ext j k
+      rw [Matrix.conjTranspose_apply, Matrix.transpose_apply]
+      exact Complex.conj_eq_iff_im.mpr (h k j)
+    rw [hHT, hT]
+
+/-- For a nonzero mass parameter, the lifted little group of the zero-energy four-momentum along
+the y axis is `SL(2, ℝ)`, seen inside `SL(2, ℂ)` as its real matrices. `SL(2, ℝ)` is the double
+cover of the restricted Lorentz group of `2 + 1` dimensions. This is the Lorentz group of the time,
+x and z directions, which the momentum along the y axis leaves free. -/
+lemma comap_stabilizer_tachyonicMomentum_one_eq_range (hm : m ≠ 0) :
+    (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m (1 : Fin 3))).comap
+      toRestrictedLorentzGroup =
+      (Matrix.SpecialLinearGroup.map (n := Fin 2) Complex.ofRealHom).range := by
+  ext A
+  rw [mem_comap_stabilizer_tachyonicMomentum_one_iff hm, MonoidHom.mem_range]
+  constructor
+  · intro h
+    have hM : Complex.ofRealHom.mapMatrix (Matrix.of fun j k => (A.1 j k).re) = A.1 := by
+      ext j k
+      exact Complex.ext rfl (h j k).symm
+    have hdet : (Matrix.of fun j k => (A.1 j k).re).det = 1 := by
+      apply Complex.ofReal_injective
+      rw [← Complex.ofRealHom_eq_coe, RingHom.map_det, hM, A.2, Complex.ofReal_one]
+    exact ⟨⟨_, hdet⟩, Subtype.ext hM⟩
+  · rintro ⟨B, rfl⟩ j k
+    simp
+
+/-- For a nonzero mass parameter, an `SL(2, ℂ)` matrix lies in the lifted little group of the
+zero-energy four-momentum along the y axis exactly when it comes from one, and only one, matrix
+of `SL(2, ℝ)`. So the lifted little group is a copy of `SL(2, ℝ)`. -/
+lemma mem_comap_stabilizer_tachyonicMomentum_one_iff_existsUnique (hm : m ≠ 0) (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m (1 : Fin 3))).comap
+      toRestrictedLorentzGroup ↔
+      ∃! B : SL(2, ℝ), Matrix.SpecialLinearGroup.map Complex.ofRealHom B = A := by
+  rw [comap_stabilizer_tachyonicMomentum_one_eq_range hm, MonoidHom.mem_range]
+  refine ⟨fun ⟨B, hB⟩ => ⟨B, hB, fun B' hB' => ?_⟩, fun h => h.exists⟩
+  ext j k
+  have hjk := congrArg (fun A : SL(2, ℂ) => A.1 j k) (hB'.trans hB.symm)
+  simpa using hjk
+
+/-- For a nonzero mass parameter, Physlib's lifted boosts `SL2C.boostAxis` along the x and
+z axes lie in the lifted little group of the zero-energy four-momentum along the y axis. A boost
+perpendicular to the momentum leaves it unchanged. Their matrices are real. -/
+lemma boostAxis_mem_comap_stabilizer_tachyonicMomentum_one (hm : m ≠ 0) (j : Fin 3)
+    (hj : j ≠ 1) (t : ℝ) (ht : t ≠ 0) :
+    SL2C.boostAxis j t ht ∈
+      (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m (1 : Fin 3))).comap
+        toRestrictedLorentzGroup := by
+  rw [mem_comap_stabilizer_tachyonicMomentum_one_iff hm]
+  intro a b
+  fin_cases j
+  · fin_cases a <;> fin_cases b <;> simp [← Complex.ofReal_inv]
+  · exact absurd rfl hj
+  · fin_cases a <;> fin_cases b <;> simp [← Complex.ofReal_inv]
 
 end Vector
 
