@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
 /-!

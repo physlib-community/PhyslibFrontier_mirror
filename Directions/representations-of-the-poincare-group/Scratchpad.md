@@ -19,7 +19,7 @@ plus.
 - `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/RestMomentum.lean`: `restMomentum`, and
   the massive shell as the orbit of `restMomentum` under `LorentzGroup.restricted`
   (`massShell_eq_orbit_restMomentum`, via `generalizedBoost`).
-- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/MasslessMomentum.lean`:
+- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/MasslessMomentum/Basic.lean`:
   `masslessMomentum c E i` (energy `E` along axis `i`, any `d`), on `massShell c 0` for `E > 0`, the
   Doppler shift under `LorentzGroup.boostAxis` (`d = 3`), every massless momentum as a rotation of
   the one along the z axis, axis `2 : Fin 3` (`exists_rotation_smul_masslessMomentum_eq`, via Physlib's
@@ -31,7 +31,9 @@ plus.
 
 Organisation: one definition per file, and each lemma in the file of the most downstream
 definition its statement mentions (reviewers enforce both). Each little group should get its own
-file in `MassShell/`.
+file in `MassShell/`. A definition built on another (e.g. `helicityPhase` on `masslessMomentum`)
+goes in that definition's directory: `MassShell/MasslessMomentum/` now holds `Basic.lean` and
+`HelicityPhase.lean`, and further massless little-group files belong there too.
 
 Useful Physlib API in `d = 3`: `LorentzGroup.boostAxis i t` (rescales `masslessMomentum` along `i`
 by `t⁻²`), `SL2C.cayleyKleinRotation`, `SL2C.toRestrictedLorentzGroup` (surjective, `Cover.lean`),
@@ -44,7 +46,7 @@ of `Rotations` under the subgroup inclusion.
 The component and little-group proofs use `restMomentum_eq_smul_basis` for the time-basis formula.
 
 `MassShell/Basic.lean` transfers orbits by negation. `RestMomentum.lean` and
-`MasslessMomentum.lean` now identify the negative-energy massive and massless orbits.
+`MasslessMomentum/Basic.lean` now identify the negative-energy massive and massless orbits.
 Both module overviews and key results now describe these orbits and their hypotheses.
 
 Use `open scoped Pointwise` for `-(massShell c m)` and `smul_mem_neg_massShell_iff` for scaling.
@@ -67,7 +69,7 @@ little group by membership in `Matrix.specialUnitaryGroup (Fin 2) ℂ` for nonze
 Membership is independent of units. The documentation explains how `SU(2)` in the double
 cover `SL(2, ℂ)` relates to massive spin.
 
-`MasslessMomentum.lean`: `stabilizer_masslessMomentum` reduces the little group for any
+`MasslessMomentum/Basic.lean`: `stabilizer_masslessMomentum` reduces the little group for any
 nonzero energy to the stabilizer of the sum of the time and chosen spatial basis vectors.
 Unit invariance also covers zero energy. Use axis 2 for the explicit identification in step 2.
 
@@ -153,11 +155,32 @@ The overview identifies the Wigner element explicitly as the lifted rotation in 
 
 The uniqueness lemma and its unit check both name lifted stabilizer membership.
 
+`MasslessMomentum/Basic.lean` section E: `toLorentzGroup_smul_masslessMomentum` (an `SL(2, ℂ)` matrix
+sends the z-axis null momentum to the one built from its second column; reuse it for the
+Lorentz-group images). The lifted little group of `masslessMomentum c E 2` (`E ≠ 0`)
+is `A.1 0 1 = 0 ∧ ‖A.1 1 1‖ = 1` (`mem_comap_stabilizer_masslessMomentum_iff`), i.e.
+`!![star w, 0; z, w]`, `‖w‖ = 1` (`..._iff_exists_eq`), and `A.1 1 1` is multiplicative on it
+(`mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum`). Physlib's
+convention sends `p` to `p⁰ σ0 - p⃗·σ⃗`, so `e0 + e3 ↦ !![0,0;0,2]` (lower, not upper,
+triangular). Proof pattern: `toLorentzGroup_eq_trace` + `trace_pauliSelfAdjoint'_mul_apply`.
+
+`MassShell/MasslessMomentum/HelicityPhase.lean`: `helicityPhase c hE`, the bundled hom from that lifted little
+group to `Circle` (`A ↦ A.1 1 1`), its kernel is the null rotations `!![1, 0; z, 1]`
+(`helicityPhase_eq_one_iff`), and it is surjective (`helicityPhase_surjective`, via diagonal
+matrices). The domain is the `masslessMomentum c E 2` stabilizer (not the null vector `e0 + e3`)
+so it matches the `wignerElement` little groups directly.
+
+Docstrings: don't introduce letters already used in the file (e.g. `d` is the spatial dimension);
+write matrix entries such as `A.1 1 1` directly in formulas.
+
 ## Next steps
 
-1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in
-   2+1 dimensions and its lift with `SL(2,ℝ)`.
-2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
+1. Identify the stabilizer of `tachyonicMomentum c m 2` in 3+1 dimensions with the restricted
+   Lorentz group in 2+1 dimensions and its lift with `SL(2,ℝ)`.
+2. Finish the massless little group: the images in the Lorentz group (the diagonal
+   `diag(star w, w)` gives the rotation about the z axis by angle `2 arg w`; `w = 1` gives null
+   rotations), and the isomorphism with the semidirect product `ℂ ⋊ U(1)` (conjugating the
+   null rotation by `z` with `diag(star w, w)` gives the one by `w² z`).
 3. Construct the translation phase `exp(i ⟪p, a⟫ₘ / ℏ)` and prove its covariance.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and induced unitary representations using measurable standard transformations and the Wigner cocycle.

@@ -33,9 +33,20 @@ With one dimension of space there are no rotations. There the massless mass shel
 orbits, the particles moving left and right. The orbit is shown here in `3 + 1` dimensions. The
 proof uses Physlib's rotations built from `SL(2, ℂ)`, which only exist in that case.
 
-Finally, we study the little group of a massless momentum: the restricted Lorentz transformations
+We then study the little group of a massless momentum: the restricted Lorentz transformations
 that fix it. For any nonzero energy this is the same group, the stabilizer of the null vector
 with time component one and unit spatial part along the chosen axis.
+
+In `3 + 1` dimensions an `SL(2, ℂ)` matrix moves the momentum along the z axis to the null
+momentum built from its second column, a two-component spinor. From this we find the lift of the
+little group to `SL(2, ℂ)`, the double cover of the restricted Lorentz group. For the momentum
+along the z axis it consists of the lower triangular matrices
+`!![star w, 0; z, w]`, with `w` a complex number of modulus `‖w‖ = 1` and `z` any complex number.
+This is the double cover of the Euclidean group `ISO(2)` of the plane. The diagonal matrices
+lift the rotations about the direction of motion. The matrices with `w = 1` lift the null
+rotations, which play the role of the translations of the plane. The phase `w` multiplies under
+composition, which leads to helicity (`Lorentz.Vector.helicityPhase`). Representations in which
+the null rotations act nontrivially give the continuous-spin particles.
 
 ## ii. Key results
 
@@ -53,6 +64,16 @@ with time component one and unit spatial part along the chosen axis.
   of `-masslessMomentum c E 2` is the negative-energy shell `-(massShell c 0)`.
 - `Lorentz.Vector.stabilizer_masslessMomentum` : the little group is independent of the
   nonzero energy scale.
+- `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum` : an `SL(2, ℂ)` matrix moves the
+  momentum along the z axis to the null momentum built from its second column.
+- `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff` : the lifted little group of the
+  momentum along the z axis consists of the lower triangular matrices with a bottom-right entry
+  of modulus one.
+- `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff_exists_eq` : its elements are
+  `!![star w, 0; z, w]`, with `w` a complex number of modulus `‖w‖ = 1` and `z` any complex
+  number. This is the double cover of `ISO(2)`.
+- `Lorentz.Vector.mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum` : on the lifted
+  little group the bottom-right entry is multiplicative, which leads to helicity.
 
 ## iii. Table of contents
 
@@ -302,6 +323,166 @@ lemma stabilizer_masslessMomentum_isDimensionallyCorrect (i : Fin d) :
   have h := dimScale_pos v u (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹))
   rw [stabilizer_masslessMomentum hE, stabilizer_masslessMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr h.ne') hE)]
+
+open MatrixGroups SL2C
+
+/-- An `SL(2, ℂ)` matrix `A` moves the momentum of a massless particle of energy `E` along the
+z axis, with `c` the speed of light, to the null momentum built from the second column of `A`.
+The new time component is `(E / c) (‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2)`. The new x and y components
+are `(E / c) (-2 Re(A.1 0 1 * star (A.1 1 1)))` and `(E / c) (2 Im(A.1 0 1 * star (A.1 1 1)))`.
+The new z component is `(E / c) (‖A.1 1 1‖ ^ 2 - ‖A.1 0 1‖ ^ 2)`. So the massless momentum is
+the square of a two-component spinor, the second column of `A`. -/
+lemma toLorentzGroup_smul_masslessMomentum (A : SL(2, ℂ)) :
+    toLorentzGroup A • masslessMomentum c E (2 : Fin 3) = (E / c.val) •
+      ((‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2) • basis (Sum.inl 0) +
+        (-2 * (A.1 0 1 * star (A.1 1 1)).re) • basis (Sum.inr 0) +
+        (2 * (A.1 0 1 * star (A.1 1 1)).im) • basis (Sum.inr 1) +
+        (‖A.1 1 1‖ ^ 2 - ‖A.1 0 1‖ ^ 2) • basis (Sum.inr 2)) := by
+  rw [masslessMomentum_eq_smul, ← actionCLM_apply, map_smul, actionCLM_apply]
+  congr 1
+  ext μ
+  have key : (((toLorentzGroup A).1 μ (Sum.inl 0) + (toLorentzGroup A).1 μ (Sum.inr 2) : ℝ) : ℂ) =
+      match μ with
+      | Sum.inl 0 => A.1 0 1 * star (A.1 0 1) + A.1 1 1 * star (A.1 1 1)
+      | Sum.inr 0 => -(A.1 0 1 * star (A.1 1 1) + A.1 1 1 * star (A.1 0 1))
+      | Sum.inr 1 => -(Complex.I * (A.1 0 1 * star (A.1 1 1) - A.1 1 1 * star (A.1 0 1)))
+      | Sum.inr 2 => A.1 1 1 * star (A.1 1 1) - A.1 0 1 * star (A.1 0 1) := by
+    rw [Complex.ofReal_add, toLorentzGroup_eq_trace, toLorentzGroup_eq_trace, ← add_div,
+      ← Matrix.trace_add, ← Matrix.mul_add, ← Matrix.add_mul, ← Matrix.mul_add,
+      PauliMatrix.trace_pauliSelfAdjoint'_mul_apply]
+    rcases μ with μ | μ <;> fin_cases μ <;>
+      simp [PauliMatrix.pauliSelfAdjoint', PauliMatrix.pauliMatrix, Matrix.mul_apply,
+        Fin.sum_univ_two] <;> ring
+  have hμ : (toLorentzGroup A • (basis (Sum.inl 0) + basis (Sum.inr 2) : Vector 3)) μ =
+      (toLorentzGroup A).1 μ (Sum.inl 0) + (toLorentzGroup A).1 μ (Sum.inr 2) := by
+    simp [smul_eq_sum, basis_apply]
+  rw [hμ]
+  apply Complex.ofReal_injective
+  rw [key]
+  rcases μ with μ | μ <;> fin_cases μ <;> simp [basis_apply] <;>
+    apply Complex.ext <;> simp [← Complex.ofReal_pow, Complex.sq_norm, Complex.normSq_apply] <;>
+    ring
+
+/-- The transformation of the massless momentum by `SL(2, ℂ)` holds in any units of energy and
+velocity. -/
+lemma toLorentzGroup_smul_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = (E.val / c.val) •
+        ((‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2) • basis (Sum.inl 0) +
+          (-2 * (A.1 0 1 * star (A.1 1 1)).re) • basis (Sum.inr 0) +
+          (2 * (A.1 0 1 * star (A.1 1 1)).im) • basis (Sum.inr 1) +
+          (‖A.1 1 1‖ ^ 2 - ‖A.1 0 1‖ ^ 2) • basis (Sum.inr 2))) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, toLorentzGroup_smul_masslessMomentum]
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed
+of light. An `SL(2, ℂ)` matrix `A` leaves its four-momentum unchanged exactly when it is lower
+triangular with a bottom-right entry of modulus one. By `toLorentzGroup_smul_masslessMomentum`,
+the energy is unchanged exactly when `‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2 = 1`, and the z component
+exactly when `‖A.1 1 1‖ ^ 2 - ‖A.1 0 1‖ ^ 2 = 1`. These matrices form the double cover of the
+Euclidean group `ISO(2)` of the plane. -/
+lemma mem_comap_stabilizer_masslessMomentum_iff (hE : E ≠ 0) (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup ↔ A.1 0 1 = 0 ∧ ‖A.1 1 1‖ = 1 := by
+  have hA : (toRestrictedLorentzGroup A : LorentzGroup 3) = toLorentzGroup A := rfl
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Subgroup.smul_def, hA,
+    toLorentzGroup_smul_masslessMomentum,
+    masslessMomentum_eq_smul,
+    (smul_right_injective (Vector 3) (div_ne_zero hE c.pos.ne')).eq_iff]
+  constructor
+  · intro h
+    have h0 := congrArg (fun p : Vector 3 => p (Sum.inl 0)) h
+    have h3 := congrArg (fun p : Vector 3 => p (Sum.inr 2)) h
+    simp [basis_apply] at h0 h3
+    refine ⟨norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp (by linarith)), ?_⟩
+    nlinarith [norm_nonneg (A.1 1 1)]
+  · rintro ⟨hb, hd⟩
+    simp [hb, hd]
+
+/-- For nonzero energy, the `SL(2, ℂ)` matrices that fix the momentum along the z axis are
+exactly `!![star w, 0; z, w]`, for a complex number `w` with `‖w‖ = 1` and any complex `z`.
+The diagonal matrices, with `w = exp(i θ / 2)`, lift the rotations by the angle `θ` about the
+direction of motion. The matrices with `w = 1` lift the null rotations, the translations of
+`ISO(2)`. -/
+lemma mem_comap_stabilizer_masslessMomentum_iff_exists_eq (hE : E ≠ 0) (A : SL(2, ℂ)) :
+    A ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup ↔ ∃ w z : ℂ, ‖w‖ = 1 ∧ A.1 = !![star w, 0; z, w] := by
+  rw [mem_comap_stabilizer_masslessMomentum_iff hE]
+  constructor
+  · rintro ⟨hb, hd⟩
+    have hdet : A.1 0 0 * A.1 1 1 = 1 := by
+      have h := A.2
+      rwa [Matrix.det_fin_two, hb, zero_mul, sub_zero] at h
+    have hw : star (A.1 1 1) * A.1 1 1 = 1 := by
+      rw [RCLike.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hd]
+      norm_num
+    have ha : A.1 0 0 = star (A.1 1 1) :=
+      mul_right_cancel₀ (right_ne_zero_of_mul_eq_one hdet) (hdet.trans hw.symm)
+    refine ⟨A.1 1 1, A.1 1 0, hd, ?_⟩
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [ha, hb]
+  · rintro ⟨w, z, hw, h⟩
+    simp [h, hw]
+
+/-- Let `B` be in the lifted little group of the massless momentum along the z axis, with
+nonzero energy. Then for any `SL(2, ℂ)` matrix `A`, the bottom-right entry of `A * B` is the
+product of the bottom-right entries `A.1 1 1` and `B.1 1 1`. On the lifted little group,
+`B.1 = !![star w, 0; z, w]` with `‖w‖ = 1` and `z` any complex number, so `B.1 1 1 = w`. So
+`w` defines a group homomorphism to the unit circle, `Lorentz.Vector.helicityPhase`. -/
+lemma mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum (hE : E ≠ 0)
+    (A : SL(2, ℂ)) {B : SL(2, ℂ)}
+    (hB : B ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    (A * B).1 1 1 = A.1 1 1 * B.1 1 1 := by
+  rw [mem_comap_stabilizer_masslessMomentum_iff hE] at hB
+  simp [Matrix.mul_apply, Fin.sum_univ_two, hB.1]
+
+/-- Whether an `SL(2, ℂ)` matrix fixes the massless momentum along the z axis does not depend on
+the units of energy and velocity. -/
+lemma mem_comap_stabilizer_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      A ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E.val (2 : Fin 3))).comap
+        toRestrictedLorentzGroup) := by
+  intro u v
+  funext c E
+  have h := congrFun (congrFun (stabilizer_masslessMomentum_isDimensionallyCorrect
+    (d := 3) 2 u v) c) E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left] at h ⊢
+  rw [h]
+
+/-- The explicit form of the lifted massless little group holds in any units of energy and
+velocity. -/
+lemma mem_comap_stabilizer_masslessMomentum_iff_exists_eq_isDimensionallyCorrect
+    (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      E.val ≠ 0 → (A ∈ (MulAction.stabilizer (restricted 3)
+        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup ↔
+        ∃ w z : ℂ, ‖w‖ = 1 ∧ A.1 = !![star w, 0; z, w])) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE A,
+    fun _ hE => mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE A⟩
+
+/-- For a matrix `B` in the lifted massless little group and any `SL(2, ℂ)` matrix `A`, the
+bottom-right entry of `A * B` is the product of the bottom-right entries `A.1 1 1` and
+`B.1 1 1`, in any units of energy and velocity. -/
+lemma mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum_isDimensionallyCorrect
+    (A B : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      E.val ≠ 0 → B ∈ (MulAction.stabilizer (restricted 3)
+        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup →
+        (A * B).1 1 1 = A.1 1 1 * B.1 1 1) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum hE A,
+    fun _ hE => mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum hE A⟩
 
 end Vector
 
