@@ -4,6 +4,7 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
@@ -60,6 +61,7 @@ import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
+import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree

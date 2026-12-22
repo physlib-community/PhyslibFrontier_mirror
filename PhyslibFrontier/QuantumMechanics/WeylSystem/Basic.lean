@@ -7,8 +7,10 @@ module
 
 public import Mathlib.Algebra.Star.Subalgebra
 public import Mathlib.Algebra.Star.Unitary
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
@@ -47,12 +49,21 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 ## ii. Key results
 
 - `WeylSystem` : a Weyl system for a bilinear form `ω` on `V`, valued in a star-algebra.
+- `WeylSystem.apply_mul_apply_of_eq_zero`, `WeylSystem.commute_apply_of_eq_zero` : for the zero
+  form the Weyl operators commute and `W(x) W(y) = W(x + y)`. For the form `ℏω` of a theory with
+  Planck's constant `ℏ`, this is the case `ℏ = 0`.
 - `WeylSystem.prod_ofFn_apply` : a product of Weyl operators is a phase times a single Weyl
   operator.
 - `WeylSystem.mem_unitary` : for an antisymmetric form every Weyl operator is unitary.
+- `WeylSystem.norm_apply_le_one`, `WeylSystem.norm_smul_apply_le` : in a C*-algebra every Weyl
+  operator has norm at most one, so `‖c • W(x)‖ ≤ ‖c‖` for a complex number `c`.
 - `WeylSystem.apply_smul_mul_apply_smul` : the operators `W(t x)` along a line through the origin
   form a one-parameter group.
 - `WeylSystem.apply_mul_apply_mul_apply_neg` : a shift by `y` multiplies `W(x)` by `e^{iω(x, y)}`.
+- `WeylSystem.apply_mul_apply_sub_apply_mul_apply` : the commutator
+  `[W(x), W(y)] = -2i sin(ω(x, y)/2) W(x + y)`.
+- `WeylSystem.apply_mul_apply_mul_apply_neg_mul_apply_neg` : the group commutator
+  `W(x) W(y) W(-x) W(-y) = e^{-iω(x, y)}`.
 - `WeylSystem.exists_linearCombination_eq_of_mem_adjoin` : the polynomials in the Weyl operators and
   their adjoints are finite superpositions `∑_x c_x W(x)`.
 - `WeylSystem.map`, `WeylSystem.prod` : the Weyl system after a *-homomorphism, and two Weyl systems
@@ -70,7 +81,7 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 ## iii. Table of contents
 
 - A. Weyl systems
-- B. Unitarity and one-parameter groups
+- B. Unitarity, one-parameter groups and commutators
 - C. Superpositions of Weyl operators
 - D. New Weyl systems from old ones
 - E. Weyl systems on a Hilbert space
@@ -127,6 +138,18 @@ lemma star_apply (x : V) : star (W x) = W (-x) := W.star_apply' x
 lemma apply_mul_apply (x y : V) : W x * W y = exp (-(I * ω x y) / 2) • W (x + y) :=
   W.apply_mul_apply' x y
 
+/-- For the zero form the Weyl operators multiply without a phase, `W(x) W(y) = W(x + y)`. For the
+form `ℏω` of a theory with Planck's constant `ℏ`, this is the case `ℏ = 0`. There the Weyl
+operators behave like the classical plane waves on phase space. -/
+lemma apply_mul_apply_of_eq_zero (hω : ω = 0) (x y : V) : W x * W y = W (x + y) := by
+  simp [apply_mul_apply, hω]
+
+/-- For the zero form all Weyl operators commute. For the form `ℏω` of a theory with Planck's
+constant `ℏ`, this is the case `ℏ = 0`. There the Weyl operators behave like classical
+observables. -/
+lemma commute_apply_of_eq_zero (hω : ω = 0) (x y : V) : Commute (W x) (W y) := by
+  rw [commute_iff_eq, W.apply_mul_apply_of_eq_zero hω, W.apply_mul_apply_of_eq_zero hω, add_comm]
+
 /-- A product `W(x₁) ⋯ W(xₙ)` of Weyl operators is a single Weyl operator `W(x₁ + ⋯ + xₙ)` times
 the phase `e^{-i Σ_{i<j} ω(xᵢ, xⱼ)/2}`. Each pair of operators contributes one phase factor, from
 the Weyl relations. -/
@@ -145,7 +168,7 @@ lemma prod_ofFn_apply {n : ℕ} (x : Fin n → V) :
 
 /-!
 
-## B. Unitarity and one-parameter groups
+## B. Unitarity, one-parameter groups and commutators
 
 -/
 
@@ -163,6 +186,18 @@ lemma mem_unitary (hω : ω.IsAlt) (x : V) : W x ∈ unitary A := by
   · simpa using W.apply_smul_mul_apply_smul hω x (-1) 1
   · simpa using W.apply_smul_mul_apply_smul hω x 1 (-1)
 
+/-- For an antisymmetric form `ω`, every Weyl operator in a C*-algebra has norm at most one, since
+it is unitary. -/
+lemma norm_apply_le_one {𝒜 : Type*} [CStarAlgebra 𝒜] (W : WeylSystem ω 𝒜) (hω : ω.IsAlt)
+    (x : V) : ‖W x‖ ≤ 1 :=
+  CStarRing.norm_coe_unitary_le_one ⟨W x, W.mem_unitary hω x⟩
+
+/-- For an antisymmetric form `ω`, a complex number `c` times a Weyl operator in a C*-algebra has
+norm at most `‖c‖`, since the Weyl operator has norm at most one. -/
+lemma norm_smul_apply_le {𝒜 : Type*} [CStarAlgebra 𝒜] (W : WeylSystem ω 𝒜) (hω : ω.IsAlt)
+    (c : ℂ) (x : V) : ‖c • W x‖ ≤ ‖c‖ :=
+  (norm_smul_le _ _).trans (mul_le_of_le_one_right (norm_nonneg _) (W.norm_apply_le_one hω x))
+
 /-- For an antisymmetric form `ω`, conjugating the Weyl operator `W(x)` with `W(y)` multiplies it by
 a phase, `W(y) W(x) W(-y) = e^{iω(x, y)} W(x)`. Physically, conjugation with `W(y)` is a shift in
 phase space. For a particle it adds constants to the position and momentum operators, and the phase
@@ -175,6 +210,31 @@ lemma apply_mul_apply_mul_apply_neg (hω : ω.IsAlt) (x y : V) :
     push_cast
     ring
   · abel
+
+/-- For an antisymmetric form `ω`, the commutator of two Weyl operators is again a Weyl operator,
+`[W(x), W(y)] = -2i sin(ω(x, y)/2) W(x + y)`. The two orderings differ only in the sign of the
+phase `e^{∓iω(x, y)/2}`. -/
+lemma apply_mul_apply_sub_apply_mul_apply (hω : ω.IsAlt) (x y : V) :
+    W x * W y - W y * W x = (-(2 * I) * sin (ω x y / 2)) • W (x + y) := by
+  rw [apply_mul_apply, apply_mul_apply, add_comm y x, ← sub_smul, ← LinearMap.IsAlt.neg hω x y,
+    show -(2 * I) * sin ((ω x y : ℂ) / 2) = -I * (2 * sin ((ω x y : ℂ) / 2)) by ring, two_sin]
+  congr 1
+  push_cast
+  ring_nf
+  rw [I_sq]
+  ring_nf
+
+/-- For an antisymmetric form `ω`, the group commutator of two Weyl operators is a pure phase,
+`W(x) W(y) W(-x) W(-y) = e^{-iω(x, y)}`. Going around the closed loop `x, y, -x, -y` in phase
+space picks up the phase of the enclosed symplectic area. For the form `ℏω` this phase tends to one
+as `ℏ → 0` (`WeylSystem.HbarFamily.tendsto_apply_mul_apply_mul_apply_neg_mul_apply_neg`). -/
+lemma apply_mul_apply_mul_apply_neg_mul_apply_neg (hω : ω.IsAlt) (x y : V) :
+    W x * W y * W (-x) * W (-y) = exp (-(I * ω x y)) • 1 := by
+  rw [W.apply_mul_apply_mul_apply_neg hω y x, smul_mul_assoc, ← LinearMap.IsAlt.neg hω x y]
+  congr 1
+  · push_cast
+    ring_nf
+  · simpa using W.apply_smul_mul_apply_smul hω y 1 (-1)
 
 /-!
 
