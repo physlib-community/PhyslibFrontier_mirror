@@ -1,0 +1,247 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.RepresentationTheory.Basic
+public import PhyslibFrontier.Relativity.Poincare.TranslationPhase
+public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+/-!
+
+# The induced representation of the Poincaré cover
+
+## i. Overview
+
+Wigner built the one-particle states of a relativistic particle from two pieces of data: an
+orbit of four-momenta, and the way the spin transforms when the momentum is held fixed. A state
+is a wave function `ψ` that gives, at each four-momentum `k` on the orbit, a vector `ψ k` of an
+internal spin space `V`. The spin space carries a representation `D` of the lifted little group of
+a reference momentum `q` on the orbit. For a massive particle this is a representation of `SU(2)`,
+and the dimension of `V` counts the spin states.
+
+A Poincaré transformation `g` moves each momentum by its Lorentz transformation
+`toRestrictedLorentzGroup g.lorentz`. So the new wave function at `k` is built from the old one
+at the momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k` that is moved to `k`. Its spin is
+turned by the Wigner element `Lorentz.ISL2C.wignerElement` of `g` at that momentum, which lies in
+the little group. The Wigner element is built from standard Lorentz transformations
+`Lorentz.ISL2C.StandardLorentzTransformation`. The translation of `g` multiplies the wave function
+by the phase `Lorentz.ISL2C.translationPhase`. This defines the induced representation,
+`Lorentz.ISL2C.inducedRepresentation`. The cocycle laws of the Wigner element and of the phase
+make it a representation of `ISL(2, ℂ)`.
+
+This module covers the algebraic part of the construction. The wave functions are arbitrary
+functions on the orbit. The Hilbert space of square-integrable wave functions needs the
+Lorentz-invariant measure on the orbit, which is a later step. We prove what the construction
+needs from the algebra:
+
+- translations act by the plane-wave phase of each momentum;
+- at the reference momentum, the little group acts on the spin by the representation `D`;
+- if `D` preserves the length of spin vectors, so does the induced representation at each
+  momentum;
+- changing the standard transformations gives an equivalent representation.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.inducedRepresentation` : Wigner's induced representation of `ISL(2, ℂ)` on wave
+  functions over a momentum orbit.
+- `Lorentz.ISL2C.inducedRepresentation_ofTranslation_apply` : a translation multiplies the wave
+  function by the phase of each momentum.
+- `Lorentz.ISL2C.inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer` : at the reference
+  momentum, the little group acts by the spin representation.
+- `Lorentz.ISL2C.norm_inducedRepresentation_apply` : unitary spin representations give
+  transformations that preserve the length of the spin vector at each momentum.
+- `Lorentz.ISL2C.inducedRepresentation_mulRight` : changing the standard transformations gives
+  an equivalent representation.
+
+## iii. Table of contents
+
+- A. The induced representation
+- B. Translations and Lorentz transformations
+- C. Unitarity and the choice of standard transformations
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equations (10)–(13), the induced representation. They work with
+  momentum eigenstates; the wave functions here are their components.
+  <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup
+open scoped Lorentz.Vector
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V] {q : Vector 3}
+
+/-!
+
+## A. The induced representation
+
+-/
+
+/-- Wigner's induced representation of `ISL(2, ℂ)` on wave functions over the momentum orbit of
+the reference momentum `q`, with values in the spin space `V`. Here `ℏ` is the reduced Planck
+constant. The lifted standard Lorentz transformations `L` take `q` to each momentum on the orbit,
+and `D` is a representation of the lifted little group of `q` on the spin space.
+
+Let `k'` be the momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which the Poincaré
+transformation `g` moves to `k`. Then `g` sends the wave function `ψ` to the wave function whose
+value at `k` is `translationPhase ℏ g k' • D (wignerElement L g k') (ψ k')`. Here `D` is evaluated
+at the Wigner element, viewed as an element of the lifted little group of `q`. -/
+noncomputable def inducedRepresentation (ℏ : ℝ) (L : StandardLorentzTransformation q)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V) :
+    Representation ℂ ISL2C (MulAction.orbit (restricted 3) q → V) where
+  toFun g :=
+    { toFun ψ k := (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+          D ⟨wignerElement L g (toRestrictedLorentzGroup g⁻¹.lorentz • k),
+            L.wignerElement_mem_comap_stabilizer g
+              (toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩
+            (ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k))
+      map_add' ψ φ := by
+        funext k
+        rw [Pi.add_apply, Pi.add_apply, map_add, smul_add]
+      map_smul' a ψ := by
+        funext k
+        rw [Pi.smul_apply, Pi.smul_apply, map_smul, smul_comm, RingHom.id_apply] }
+  map_one' := by
+    ext ψ k
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, one_apply_eq_self, lorentz_one,
+      inv_one, map_one, one_smul, translationPhase_one, Circle.coe_one, wignerElement_one]
+    exact LinearMap.congr_fun (map_one D) (ψ k)
+  map_mul' g h := by
+    ext ψ k
+    simp only [LinearMap.coe_mk, AddHom.coe_mk, mul_apply_eq_comp, mul_inv_rev, lorentz_mul,
+      map_mul, mul_smul, MulAction.orbit.coe_smul]
+    have hh : momentumAction.smul h (toRestrictedLorentzGroup h⁻¹.lorentz •
+        toRestrictedLorentzGroup g⁻¹.lorentz • (k : Vector 3)) =
+        toRestrictedLorentzGroup g⁻¹.lorentz • (k : Vector 3) :=
+      momentumAction_smul_inv_smul h _
+    simp only [translationPhase_mul, wignerElement_mul, hh]
+    rw [Circle.coe_mul, mul_smul, map_smul]
+    congr 2
+    exact LinearMap.congr_fun (map_mul D
+      ⟨_, L.wignerElement_mem_comap_stabilizer g
+        (toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩
+      ⟨_, L.wignerElement_mem_comap_stabilizer h
+        (toRestrictedLorentzGroup h⁻¹.lorentz • toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩) _
+
+variable (ℏ : ℝ) (L : StandardLorentzTransformation q)
+  (D : Representation ℂ ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V)
+
+/-- The transformed wave function at the momentum `k`. It is the old wave function at the
+momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which the Poincaré transformation `g` moves
+to `k`. It is turned by the Wigner element there and multiplied by the translation phase. -/
+lemma inducedRepresentation_apply (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V)
+    (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L D g ψ k =
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        D ⟨wignerElement L g (toRestrictedLorentzGroup g⁻¹.lorentz • k),
+          L.wignerElement_mem_comap_stabilizer g
+            (toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩
+          (ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := rfl
+
+/-!
+
+## B. Translations and Lorentz transformations
+
+-/
+
+/-- A translation by `a` multiplies the wave function at each momentum `k` by the plane-wave
+phase `exp(i ⟪k, a⟫ₘ / ℏ)`, with `ℏ` the reduced Planck constant. The spin is untouched. So the
+states of definite momentum are the eigenstates of the translations. -/
+lemma inducedRepresentation_ofTranslation_apply (a : SpaceTime 3)
+    (ψ : MulAction.orbit (restricted 3) q → V) (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L D (ofTranslation a) ψ k =
+      (Circle.exp (⟪(k : Vector 3), a⟫ₘ / ℏ) : ℂ) • ψ k := by
+  simp only [inducedRepresentation_apply, lorentz_inv, lorentz_ofTranslation, inv_one, map_one,
+    one_smul, translationPhase_ofTranslation, wignerElement_ofTranslation]
+  exact congrArg _ (LinearMap.congr_fun (map_one D) (ψ k))
+
+/-- A pure Lorentz transformation, given by the `SL(2, ℂ)` matrix `A`, has no translation phase.
+It only moves the momentum and turns the spin by the Wigner element. -/
+lemma inducedRepresentation_ofSL2C_apply (A : SL(2, ℂ))
+    (ψ : MulAction.orbit (restricted 3) q → V) (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L D (ofSL2C A) ψ k =
+      D ⟨wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k),
+          L.wignerElement_mem_comap_stabilizer (ofSL2C A)
+            (toRestrictedLorentzGroup A⁻¹ • k).2⟩
+        (ψ (toRestrictedLorentzGroup A⁻¹ • k)) := by
+  simp only [inducedRepresentation_apply, translationPhase_ofSL2C, Circle.coe_one, one_smul,
+    lorentz_inv, lorentz_ofSL2C]
+
+/-- Take the standard transformation at the reference momentum `q` to be the identity. Then an
+`SL(2, ℂ)` matrix `A` of the lifted little group of `q` acts on the wave function at `q` by the
+spin representation `D` alone. For a massive particle at rest, this says a rotation turns its spin
+by `D`. So `D` is the spin of the particle, and the induced representation extends it to all
+momenta on the orbit. -/
+lemma inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer (hq : L q = 1)
+    (A : SL(2, ℂ))
+    (hA : A ∈ (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
+    (ψ : MulAction.orbit (restricted 3) q → V) :
+    inducedRepresentation ℏ L D (ofSL2C A) ψ ⟨q, MulAction.mem_orbit_self q⟩ =
+      D ⟨A, hA⟩ (ψ ⟨q, MulAction.mem_orbit_self q⟩) := by
+  have hAq : toRestrictedLorentzGroup A • q = q :=
+    MulAction.mem_stabilizer_iff.mp (Subgroup.mem_comap.mp hA)
+  have hAq' : toRestrictedLorentzGroup A⁻¹ • q = q := by rw [map_inv, inv_smul_eq_iff, hAq]
+  have hk : toRestrictedLorentzGroup A⁻¹ • (⟨q, MulAction.mem_orbit_self q⟩ :
+      MulAction.orbit (restricted 3) q) = ⟨q, MulAction.mem_orbit_self q⟩ :=
+    Subtype.ext hAq'
+  rw [inducedRepresentation_ofSL2C_apply]
+  simp only [hk]
+  congr 2
+  ext1
+  have hW := lorentz_eq_mul_wignerElement L (ofSL2C A) q
+  rw [momentumAction_smul, lorentz_ofSL2C, hAq, hq, inv_one, one_mul, mul_one] at hW
+  simp only [hAq', ← hW]
+
+/-!
+
+## C. Unitarity and the choice of standard transformations
+
+-/
+
+/-- Suppose the spin representation `D` is unitary, so it keeps the length of every spin vector.
+Then the transformed wave function at the momentum `k` has the same length as the old one at the
+momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which the Poincaré transformation `g` moves
+to `k`. The translation phase has modulus one. Together with a Lorentz-invariant measure on the
+orbit, this makes the induced representation unitary. -/
+lemma norm_inducedRepresentation_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : ∀ W v, ‖D W v‖ = ‖v‖) (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → E)
+    (k : MulAction.orbit (restricted 3) q) :
+    ‖inducedRepresentation ℏ L D g ψ k‖ = ‖ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k)‖ := by
+  rw [inducedRepresentation_apply, norm_smul, Circle.norm_coe, one_mul, hD]
+
+/-- Change the standard Lorentz transformations from `L k` to `L k * R k` at each momentum `k`,
+where `R k` is in the lifted little group. This changes the spin frame at `k` by `R k`. Let `D` be
+the spin representation of the lifted little group. In the new frame the wave function `ψ` has
+spin components `D (R k)⁻¹ (ψ k)`. The induced
+representations built from the two choices agree after this change of frame. So the induced
+representation does not depend on the choice of standard transformations, up to equivalence. -/
+lemma inducedRepresentation_mulRight (R : Vector 3 → SL(2, ℂ))
+    (hR : ∀ p ∈ MulAction.orbit (restricted 3) q,
+      R p ∈ (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
+    (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V)
+    (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ (L.mulRight R hR) D g
+        (fun k' => D ⟨(R k')⁻¹, inv_mem (hR k' k'.2)⟩ (ψ k')) k =
+      D ⟨(R k)⁻¹, inv_mem (hR k k.2)⟩ (inducedRepresentation ℏ L D g ψ k) := by
+  have hg : momentumAction.smul g (toRestrictedLorentzGroup g⁻¹.lorentz • (k : Vector 3)) = k :=
+    momentumAction_smul_inv_smul g k
+  rw [inducedRepresentation_apply, inducedRepresentation_apply, map_smul]
+  congr 1
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul]
+  congr 2
+  ext1
+  simp only [Subgroup.coe_mul, MulAction.orbit.coe_smul, L.wignerElement_mulRight, hg, mul_assoc,
+    mul_inv_cancel, mul_one]
+
+end Lorentz.ISL2C

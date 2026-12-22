@@ -90,7 +90,9 @@ import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 import PhyslibFrontier.Relativity.Poincare.ISL2C
+import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
+import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
 import PhyslibFrontier.Relativity.SL2C.Basic

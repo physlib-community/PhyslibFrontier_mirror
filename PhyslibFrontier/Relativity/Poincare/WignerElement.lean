@@ -124,6 +124,11 @@ lemma wignerElement_ofTranslation (a : SpaceTime 3) (p : Vector 3) :
     wignerElement L (ofTranslation a) p = 1 := by
   simp [wignerElement]
 
+/-- The identity transformation has the trivial Wigner element. -/
+@[simp]
+lemma wignerElement_one (p : Vector 3) : wignerElement L 1 p = 1 := by
+  rw [← ofTranslation_zero, wignerElement_ofTranslation]
+
 /-- The cocycle law: the Wigner element of the composite transformation `g * h` at
 momentum `p` acts by the Wigner element of `h` at `p`, followed by that of `g` at the
 momentum produced by `h`. -/

@@ -242,6 +242,26 @@ in proofs (Physlib has `pauliMatrix_mul_self` for `σ μ * σ μ = 1`); the sign
 because for the z axis the stabilizer of `σ₃` is `SU(1, 1)`, only conjugate to `SL(2, ℝ)`. Proof
 tip: `ring` does not fail inside `first`, use `ring1`.
 
+`Poincare/StandardLorentzTransformation.lean`: `ISL2C.StandardLorentzTransformation q`, a
+structure bundling `toFun : Vector 3 → SL(2, ℂ)` with `smul_eq` (it takes `q` to every point of
+the orbit); `exists_apply_eq_one`, `wignerElement_mem_comap_stabilizer` (bundled), `mulRight`
+(change of spin frame by little-group `R`) and `wignerElement_mulRight`. Reviewers asked for this
+bundling instead of threading `L` and its hypothesis separately.
+
+`Poincare/InducedRepresentation.lean`: `ISL2C.inducedRepresentation ℏ L D :
+Representation ℂ ISL2C (MulAction.orbit (restricted 3) q → V)`, the algebraic induced
+representation on arbitrary spin-valued functions on the orbit (no measure yet), with `D` a
+representation of the lifted little group of `q`. Formula at `k`: phase and Wigner element at
+`toRestrictedLorentzGroup g⁻¹.lorentz • k` (`_apply`, `rfl`). Lemmas: translations act by
+`Circle.exp (⟪k, a⟫ₘ / ℏ)`, pure `ofSL2C` has no phase, at `q` with `L q = 1` a little-group `A`
+acts by `D A`, unitary `D` keeps `‖ψ k‖` pointwise (`norm_inducedRepresentation_apply`), and
+`L.mulRight R hR` is intertwined by `ψ k ↦ D (R k)⁻¹ (ψ k)` (`inducedRepresentation_mulRight`).
+Helpers added beside their definitions: `wignerElement_one`, `momentumAction_smul_inv_smul`.
+Docstrings must not use `Λ` for the Lorentz part unless defined; name
+`toRestrictedLorentzGroup g⁻¹.lorentz • k` as in the code. Proof tips: `simp` on the bundled representation times out, use
+`simp only`; `D ⟨x, hx⟩` with `x` changed is handled by `congr 2; ext1`, and `D` of a product by
+`← mul_apply_eq_comp, ← map_mul`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -249,10 +269,12 @@ tip: `ring` does not fail inside `first`, use `ring1`.
    the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
    `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
    `MasslessMomentum/`).
-2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
-   and induced unitary representations using measurable standard transformations, the Wigner
-   cocycle and `translationPhase` (the operator is
-   `translationPhase ℏ g p • D(wignerElement L g p)` from `p` to `momentumAction.smul g p`).
+2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell (and its pushforward to the orbit
+   subtype), then the one-particle Hilbert space `L²(orbit, V)`: restrict
+   `inducedRepresentation` to it (needs measurable standard transformations) and prove it
+   unitary from `norm_inducedRepresentation_apply` and invariance of the measure. Also: the
+   intertwiner of `inducedRepresentation_mulRight` as a bundled `LinearEquiv`, and
+   irreducibility of the induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
 4. Wigner's classification: massive spin, massless helicity, continuous spin.
 5. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
