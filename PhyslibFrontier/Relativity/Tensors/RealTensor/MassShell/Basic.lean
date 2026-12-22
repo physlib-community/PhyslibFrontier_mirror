@@ -39,6 +39,9 @@ then the negative-energy shell `-(massShell c m)` is the orbit of `-p`.
 Every Lorentz transformation fixes zero four-momentum, so its orbit contains only zero.
 Together, this orbit and the two massless energy branches form the whole light cone.
 
+For a timelike four-momentum, the positive Minkowski square determines a unique positive mass.
+The sign of the energy selects one of the two branches of the massive shell.
+
 ## ii. Key results
 
 - `Lorentz.Vector.massShell` : the four-momenta of a free particle of mass `m` with positive energy.
@@ -57,6 +60,8 @@ Together, this orbit and the two massless energy branches form the whole light c
   of `p`, the negative-energy shell is the orbit of `-p`.
 - `Lorentz.Vector.minkowskiProduct_self_eq_zero_iff` :
   the light cone consists of the two massless shells and the zero orbit.
+- `Lorentz.Vector.minkowskiProduct_self_pos_iff` : each timelike momentum determines a unique
+  positive mass, regardless of the sign of its energy.
 
 ## iii. Table of contents
 
@@ -67,6 +72,7 @@ Together, this orbit and the two massless energy branches form the whole light c
 - E. Four-velocities
 - F. Negative energy
 - G. The zero orbit and the light cone
+- H. Timelike momenta
 
 ## iv. References
 
@@ -308,6 +314,43 @@ lemma minkowskiProduct_self_eq_zero_iff_isDimensionallyCorrect
   exact propext (iff_of_true
     (minkowskiProduct_self_eq_zero_iff _)
     (minkowskiProduct_self_eq_zero_iff _))
+
+/-!
+
+## H. Timelike momenta
+
+-/
+
+/-- A timelike four-momentum lies on one of the two energy branches for a unique positive
+mass. The Minkowski square fixes the mass, while the sign of the energy selects the branch. -/
+lemma minkowskiProduct_self_pos_iff (c : SpeedOfLight) :
+    0 < ⟪p, p⟫ₘ ↔ ∃! m : ℝ, 0 < m ∧ (p ∈ massShell c m ∨ p ∈ -(massShell c m)) := by
+  simp only [mem_massShell_iff, mem_neg_massShell_iff, ← and_or_left]
+  constructor
+  · intro hp
+    refine ⟨√⟪p, p⟫ₘ / c.val, ⟨div_pos (Real.sqrt_pos.mpr hp) c.pos, ?_, ?_⟩, ?_⟩
+    · rw [div_mul_cancel₀ _ c.pos.ne', Real.sq_sqrt hp.le]
+    · rcases lt_trichotomy 0 p.timeComponent with h | h | h
+      · exact Or.inl h
+      · rw [minkowskiProduct_self_eq_sq_sub, ← h] at hp
+        nlinarith [sq_nonneg ‖p.spatialPart‖]
+      · exact Or.inr h
+    · rintro m ⟨hm, heq, _⟩
+      rw [heq, Real.sqrt_sq (mul_pos hm c.pos).le, mul_div_cancel_right₀ _ c.pos.ne']
+  · rintro ⟨m, ⟨hm, heq, _⟩, _⟩
+    rw [heq]
+    exact pow_pos (mul_pos hm c.pos) _
+
+/-- The classification of timelike momenta by positive mass holds in every system of units. -/
+lemma minkowskiProduct_self_pos_iff_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      0 < ⟪p.val, p.val⟫ₘ ↔ ∃! m : ℝ, 0 < m ∧
+        (p.val ∈ massShell c m ∨ p.val ∈ -(massShell c m))) := by
+  intro u v
+  funext c p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (minkowskiProduct_self_pos_iff _) (minkowskiProduct_self_pos_iff _))
 
 end Vector
 

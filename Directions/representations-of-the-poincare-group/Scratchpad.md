@@ -56,6 +56,11 @@ massless shells and the singleton orbit of zero in any spatial dimension.
 
 The zero orbit is handled inline via `MulAction.subsingleton_orbit_iff_mem_fixedPoints`.
 
+`Basic.lean`: `minkowskiProduct_self_pos_iff` classifies timelike momenta by a unique positive
+mass on either energy branch. Combine with the two rest-momentum orbit identities.
+
+The module overview now covers timelike momenta after the light cone.
+
 ## Next steps
 
 1. Handle tachyonic orbits so that every momentum lies
