@@ -127,14 +127,18 @@ column. Unit invariance of the subgroup includes the zero case.
 
 The overview and key results explain the column test for little groups.
 
+`Poincare/MomentumAction.lean`: explicit `ISL2C.momentumAction` (not a global instance because
+`SpaceTime` abbreviates `Vector`), translation triviality, orbit equality, stabilizer preimage
+and positive-energy mass shell invariance.
+
+Use `momentumAction_smul_ofTranslation` and `momentumAction_smul_mem_massShell_iff` for these actions.
+
 ## Next steps
 
 1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in
    2+1 dimensions and its lift with `SL(2,ℝ)`.
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
-3. `ISL2C` on momentum space: the action `g • p = Λ(A) p` on four-momenta (translations act
-   trivially), so that the mass shells are `ISL2C`-invariant, and the phase `exp(i ⟪p, a⟫ₘ / ℏ)`
-   of a translation, needed for the induced representations.
+3. Construct the translation phase `exp(i ⟪p, a⟫ₘ / ℏ)` and prove its covariance.
 4. The Lorentz-invariant measure `d³p / p⁰` on the mass shell, the one-particle Hilbert spaces,
    and the induced unitary representations with Wigner rotations.
 5. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
