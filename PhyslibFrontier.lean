@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
+import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField

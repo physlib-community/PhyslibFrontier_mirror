@@ -76,6 +76,44 @@
     `B (0, i+1) = -2 E₀ i / c cos (k c t + φ i) cos (k x 0)`;
     `standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi`: antinodes of B (factor
     `(-1) ^ m`) at the nodes of E, the mirror included.
+- `PhyslibFrontier/Electromagnetism/Dynamics/EnergyDensity.lean`:
+  `ElectromagneticPotential.energyDensity 𝓕 A t x = 1/2 (ε₀ ‖E‖² + 1/(2μ₀) ∑ i, ∑ j, B (i, j)²)`
+  (any `d`), `energyDensity_nonneg`, `energyDensity_eq_electricField_magneticField` (3d:
+  `1/2 (ε₀‖E‖² + ‖B‖²/μ₀)`). Use it for energy statements. Section C: `EnergyDensityEq`, the
+  defining relation on `WithDim` quantities with SI dimensions (`energyDensityEq_energyDensity`,
+  `rfl`, ties it to `energyDensity`), and `energyDensityEq_isDimensionallyCorrect`. Likewise
+  `EnergyDensityElectricFieldMagneticFieldEq` (3d form), with a tie-in lemma and
+  `_isDimensionallyCorrect`. Review asks for
+  such a dimensional-correctness lemma for every new physical quantity (ConstantsAndUnits §4);
+  do the same for the Poynting vector.
+- `StandingWave.lean`, section F: `standingWaveX_energyDensity`
+  (`2 ε₀ ∑ E₀ i² (sin² θ sin² kx + cos² θ cos² kx)`, `θ = k c t + φ i`), all magnetic on the E nodes
+  (`_of_mul_eq_int_mul_pi`), all electric halfway between (`_of_mul_eq_odd_mul_pi_div_two`),
+  and `standingWaveX_energyDensity_add_energyDensity_vadd`: `u t + u (t + T/4) = 2 ε₀ ∑ E₀ i²`
+  at every point (energy sloshing).
+- `StandingWave.lean`, section G (dimensional correctness, asked for by review): relations
+  `StandingWaveXEnergyDensityEq` (closed form; `φ : Fin d → ℝ` is a plain, dimensionless
+  argument and must come last, after all `WithDim` arguments, or `isDimensionallyCorrect_fun_iff`
+  does not unfold), `StandingWaveXNodalPlaneEnergyDensityEq` (`u = 2 ε₀ ∑ E₀ i² f (k c t + φ i)²`,
+  `f = cos` on the E nodes, `sin` on the B nodes halfway between; review rejected the earlier
+  name `StandingWaveXPlaneEnergyDensityEq`, read as energy per area), `StandingWaveXQuarterPeriodEq`
+  (`τ = π / (2 k c)`, a time) and
+  `StandingWaveXEnergyDensityAddEq`, each with a lemma tying it to the Lean result and an
+  `_isDimensionallyCorrect` proof. Review asks for such a `WithDim` relation for every new
+  closed-form formula (every lemma with an explicit right-hand side), not only for definitions.
+  Proof pattern (review asked not to repeat facts across proofs): fold phases with
+  `WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit`, then `WithDim.scaleUnit_dim_eq_zero (k * c * t)`
+  (dimensionless phase); discharge scale-factor side goals with `by simp` (Physlib's simp lemma
+  `dimScale_ne_zero`), no `dimScale_pos` lines.
+- `EnergyDensity.lean` overview says how `energyDensity` relates to Physlib's `hamiltonian`
+  (review asked for it: they differ by a total divergence and source terms, and `hamiltonian` is
+  gauge dependent, so don't say they "agree"); the tie-in lemma itself is still a next step below.
+- `StandingWave.lean` section E: `standingWaveX_sum_magneticFieldMatrix_sq` (sum of squares of all
+  B entries = `2 ∑ B (0, i.succ)²`); review asked to split it out of `standingWaveX_energyDensity`.
+- Review asked every docstring to explain each symbol it uses (`k` the wave number, `x 0` the
+  `x`-coordinate, `E₀ i`, `φ i`, `t`), also in the `WithDim` tie-in lemmas. Each `WithDim`
+  relation's docstring must say why it is needed (to state dimensional correctness) and why on
+  `WithDim` values; use short sentences, not lists with appositives.
 - `ImagePotential.lean`, section B.1: `normalX_magneticFieldMatrix_imagePotential_zero_succ`
   (image entry `(0, i.succ)` = original at the mirror point) and `_succ_succ` (minus it).
 - General Maxwell API (would belong in Physlib): `Dynamics/IsExtrema.lean` has
@@ -86,6 +124,8 @@
   normal component of B in three dimensions; the lemmas hold for any `d`. The flux is not
   itself a "component", so docstrings say it *measures* the normal component (in 3d), and
   write "normal component of the magnetic field" rather than "normal magnetic field".
+- Review asked docstrings to name terms by the Lean expressions the statement uses (e.g.
+  `A.scalarPotential`, not `φ`), and to explain symbols in short sentences, one per symbol.
 - Review asked docs to match the Lean indices exactly: with `Fin.succ` indexing, say
   "component `i.succ`, the `i`-th component along the mirror", never "the `i`-th component".
 
@@ -99,9 +139,28 @@
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness: show the image solution is the only one meeting the boundary condition (or tie
   `SatisfiesBoundaryCondition.eq_reflectedElectricFunction` to `isPlaneWave_imagePotential`).
-- Energy of `standingWaveX`: energy density from the E and B components now known (time
-  average, or energy sloshing between E at antinodes and B at nodes); a zero time-averaged
-  Poynting flux (no net energy transport).
+- Tie `energyDensity` to Physlib's `hamiltonian` (left out of the energy-density change to stay
+  near 500 lines). A proof that worked:
+  `hamiltonian_eq_energyDensity (hA : ContDiff ℝ 2 A) J x : A.hamiltonian 𝓕 J x = energyDensity
+  + 𝓕.ε₀ * ⟪E, Space.grad (A.scalarPotential 𝓕.c t ·) x⟫ + φ * J.chargeDensity - ∑ i, Aᵢ Jᵢ`
+  by `rw [hamiltonian_eq_electricField_magneticField A hA J x, energyDensity_def]; simp only
+  [Real.norm_eq_abs, sq_abs, FreeSpace.c_sq]; field_simp`. Review will want a `WithDim` relation
+  for it too (φ: `M L² T⁻² C⁻¹`, ρ: `C L⁻³`, A: `M L T⁻¹ C⁻¹`, J: `C T⁻¹ L⁻²`); in its proof,
+  `simp only [inner_smul_left, inner_smul_right, PiLp.smul_apply, RCLike.conj_to_real,
+  mul_mul_mul_comm _ (A.val.ofLp _), ← Finset.mul_sum]` then the usual `eq_div_iff`/`field_simp`.
+  Docstring per review: name each term by its Lean expression, one short sentence each, and say
+  that by Gauss's law the first two extra terms are `𝓕.ε₀` times the divergence of the product
+  of `A.scalarPotential` and `A.electricField`.
+- Dimensional correctness of `ElectromagneticPotential` itself: Physlib's electromagnetism has
+  no `CarriesDimension` instances (`FreeSpace`, `ElectromagneticPotential`), so the energy
+  density's is stated through `EnergyDensityEq` on its values, not on the potential.
+- Energy flow of `standingWaveX`: define the Poynting vector (energy flux, any `d`:
+  `S_i = (1/μ₀) ∑ j, E j * B (j, i)` up to sign convention; check it against `E × B` in 3d)
+  next to `energyDensity`, prove Poynting's theorem `∂ₜ u + ∇·S = -E·J` from Maxwell's
+  equations, then show the standing wave's flux along `x` is
+  `∝ sin(2ωt') sin(2kx)`: zero on nodes of E and B, and zero on average (no net transport).
+- Time averages as integrals (`∫ over a period`) are not done; the quarter-period sum is the
+  integral-free form.
 - Mirrors not through the origin (needed to state cavities with a genuine second
   `PlaneMirror`: then show `standingWaveX` meets the boundary condition at the mirror `x 0 = -L` (the field is physical on `x 0 < 0`)
   iff `k L = m π`, via `standingWaveX_electricField_eq_zero_iff`; an offset gives a phase
