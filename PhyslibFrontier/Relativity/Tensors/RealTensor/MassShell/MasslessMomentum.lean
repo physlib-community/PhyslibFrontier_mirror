@@ -33,6 +33,10 @@ With one dimension of space there are no rotations. There the massless mass shel
 orbits, the particles moving left and right. The orbit is shown here in `3 + 1` dimensions. The
 proof uses Physlib's rotations built from `SL(2, ℂ)`, which only exist in that case.
 
+Finally, we study the little group of a massless momentum: the restricted Lorentz transformations
+that fix it. For any nonzero energy this is the same group, the stabilizer of the null vector
+with time component one and unit spatial part along the chosen axis.
+
 ## ii. Key results
 
 - `Lorentz.Vector.masslessMomentum` : the four-momentum of a massless particle of energy `E` moving
@@ -47,6 +51,8 @@ proof uses Physlib's rotations built from `SL(2, ℂ)`, which only exist in that
   of the momentum along the z axis (axis `2`) under the restricted Lorentz group.
 - `Lorentz.Vector.orbit_neg_masslessMomentum` : in `3 + 1` dimensions and for `0 < E`, the orbit
   of `-masslessMomentum c E 2` is the negative-energy shell `-(massShell c 0)`.
+- `Lorentz.Vector.stabilizer_masslessMomentum` : the little group is independent of the
+  nonzero energy scale.
 
 ## iii. Table of contents
 
@@ -54,6 +60,7 @@ proof uses Physlib's rotations built from `SL(2, ℂ)`, which only exist in that
 - B. Boosts along the axis
 - C. Rotations
 - D. The massless momentum orbit
+- E. The massless little group
 
 ## iv. References
 
@@ -82,12 +89,22 @@ along the axis `i` of space, where `c` is the speed of light. -/
 noncomputable def masslessMomentum (c : SpeedOfLight) (E : ℝ) (i : Fin d) : Vector d :=
   (E / c.val) • (basis (Sum.inl 0) + basis (Sum.inr i))
 
+/-- The energy sets the scale of a fixed null vector along the chosen axis. -/
+lemma masslessMomentum_eq_smul (c : SpeedOfLight) (E : ℝ) (i : Fin d) :
+    masslessMomentum c E i = (E / c.val) • (basis (Sum.inl 0) + basis (Sum.inr i)) := rfl
+
+/-- At zero energy the four-momentum is the tip of the light cone. -/
+@[simp]
+lemma masslessMomentum_zero_energy (c : SpeedOfLight) (i : Fin d) :
+    masslessMomentum c 0 i = 0 := by
+  rw [masslessMomentum_eq_smul, zero_div, zero_smul]
+
 /-- The time component of the four-momentum along an axis is its energy divided by the speed of
 light. -/
 lemma timeComponent_masslessMomentum (i : Fin d) :
     (masslessMomentum c E i).timeComponent = E / c.val := by
-  rw [masslessMomentum, timeComponent_smul, timeComponent_add, timeComponent_basis_sum_inl,
-    timeComponent_basis_sum_inr, add_zero, mul_one]
+  rw [masslessMomentum_eq_smul, timeComponent_smul, timeComponent_add,
+    timeComponent_basis_sum_inl, timeComponent_basis_sum_inr, add_zero, mul_one]
 
 /-- The time component of the four-momentum along an axis, as a component, is its energy divided by
 the speed of light. -/
@@ -102,7 +119,7 @@ of light along this axis, and zero along the other axes. -/
 @[simp]
 lemma masslessMomentum_apply_inr (i j : Fin d) :
     masslessMomentum c E i (Sum.inr j) = if j = i then E / c.val else 0 := by
-  rw [masslessMomentum, apply_smul, apply_add, basis_apply, basis_apply]
+  rw [masslessMomentum_eq_smul, apply_smul, apply_add, basis_apply, basis_apply]
   by_cases h : j = i <;> simp [h, Ne.symm]
 
 /-- The momentum of the four-momentum along an axis is its energy divided by the speed of light,
@@ -110,7 +127,7 @@ times the unit vector along this axis. -/
 @[simp]
 lemma spatialPart_masslessMomentum (i : Fin d) :
     (masslessMomentum c E i).spatialPart = (E / c.val) • EuclideanSpace.single i 1 := by
-  rw [masslessMomentum, spatialPart_smul, spatialPart_add, spatialPart_basis_inl,
+  rw [masslessMomentum_eq_smul, spatialPart_smul, spatialPart_add, spatialPart_basis_inl,
     spatialPart_basis_inr, zero_add]
 
 /-- For a positive energy, the four-momentum along an axis is on the massless mass shell. -/
@@ -250,6 +267,41 @@ lemma mem_orbit_neg_masslessMomentum_isDimensionallyCorrect :
   rw [orbit_neg_masslessMomentum (mul_pos h hp), orbit_neg_masslessMomentum hp]
   apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   simp
+
+/-!
+
+## E. The massless little group
+
+-/
+
+open LorentzGroup
+
+/-- For nonzero energy, the little group of the massless momentum is the stabilizer of the
+null vector with time component one and unit spatial part along the axis `i`. Thus the little
+group is independent of the energy. -/
+lemma stabilizer_masslessMomentum (hE : E ≠ 0) (c : SpeedOfLight) (i : Fin d) :
+    MulAction.stabilizer (restricted d) (masslessMomentum c E i) =
+      MulAction.stabilizer (restricted d) (basis (Sum.inl 0) + basis (Sum.inr i)) := by
+  ext Λ
+  rw [MulAction.mem_stabilizer_iff, MulAction.mem_stabilizer_iff, masslessMomentum_eq_smul,
+    Subgroup.smul_def, ← actionCLM_apply, map_smul, actionCLM_apply,
+    (smul_right_injective (Vector d) (div_ne_zero hE c.pos.ne')).eq_iff, Subgroup.smul_def]
+
+/-- Changing the units of energy and velocity leaves the massless little group unchanged.
+At zero energy the entire restricted Lorentz group fixes the momentum. -/
+lemma stabilizer_masslessMomentum_isDimensionallyCorrect (i : Fin d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      MulAction.stabilizer (restricted d) (masslessMomentum c E.val i)) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext E
+  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  by_cases hE : E.val = 0
+  · simp [hE]
+  have h := dimScale_pos v u (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹))
+  rw [stabilizer_masslessMomentum hE, stabilizer_masslessMomentum
+    (mul_ne_zero (NNReal.coe_ne_zero.mpr h.ne') hE)]
 
 end Vector
 

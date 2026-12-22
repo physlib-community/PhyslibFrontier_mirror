@@ -67,6 +67,15 @@ little group by membership in `Matrix.specialUnitaryGroup (Fin 2) ℂ` for nonze
 Membership is independent of units. The documentation explains how `SU(2)` in the double
 cover `SL(2, ℂ)` relates to massive spin.
 
+`MasslessMomentum.lean`: `stabilizer_masslessMomentum` reduces the little group for any
+nonzero energy to the stabilizer of the sum of the time and chosen spatial basis vectors.
+Unit invariance also covers zero energy. Use axis 2 for the explicit identification in step 2.
+
+The overview explains the reduction. Use `masslessMomentum_eq_smul` and
+`masslessMomentum_zero_energy` for the energy dependence.
+
+The lemma documentation now states the equality of stabilizers explicitly.
+
 ## Next steps
 
 1. Handle tachyonic orbits so that every momentum lies
