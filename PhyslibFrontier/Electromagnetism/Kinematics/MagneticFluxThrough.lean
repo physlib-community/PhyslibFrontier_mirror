@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Electromagnetism.Kinematics.MagneticField
+public import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 /-!
 
 # The magnetic flux through a parallelogram
@@ -94,10 +95,8 @@ lemma magneticFluxThrough_eq_magneticField {c : SpeedOfLight} (A : Electromagnet
     (hA : Differentiable ℝ A) (v w : Space) (t : Time) (x : Space) :
     A.magneticFluxThrough c v w t x = ∑ i, A.magneticField c t x i * crossProduct ⇑v ⇑w i := by
   rw [magneticField_eq_magneticFieldMatrix A hA]
-  simp only [magneticFluxThrough, Fin.sum_univ_three, cross_apply, magneticFieldMatrix_diag_eq_zero,
-    Fin.isValue, mul_zero, zero_add, add_zero, Nat.succ_eq_add_one, Nat.reduceAdd,
-    Matrix.cons_val_zero, neg_mul, Fin.reduceAdd, Matrix.cons_val_one, Matrix.cons_val]
-  rw [magneticFieldMatrix_antisymm A t x 0 1, magneticFieldMatrix_antisymm A t x 0 2,
+  simp [magneticFluxThrough, Fin.sum_univ_three, cross_apply,
+    magneticFieldMatrix_antisymm A t x 0 1, magneticFieldMatrix_antisymm A t x 0 2,
     magneticFieldMatrix_antisymm A t x 1 2]
   ring
 
@@ -117,35 +116,20 @@ lemma time_deriv_magneticFluxThrough {c : SpeedOfLight} {A : ElectromagneticPote
       ⟪fderiv ℝ (A.electricField c t) x w, basis.repr v⟫_ℝ -
         ⟪fderiv ℝ (A.electricField c t) x v, basis.repr w⟫_ℝ := by
   have hE : Differentiable ℝ (A.electricField c t) := by fun_prop
-  have hB (i j : Fin d) : DifferentiableAt ℝ (A.magneticFieldMatrix c · x (j, i)) t := by
-    apply Differentiable.differentiableAt
-    fun_prop
-  have key (a b : Space d) : ⟪fderiv ℝ (A.electricField c t) x a, basis.repr b⟫_ℝ =
-      ∑ i, ∑ j, a i * b j * ∂[i] (A.electricField c t · j) x := by
-    rw [fderiv_eq_sum_deriv, sum_inner, Finset.sum_congr rfl]
-    intro i _
-    rw [real_inner_smul_left, PiLp.inner_apply, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Space.deriv_euclid hE]
-    simp only [basis_repr_apply, RCLike.inner_apply, conj_trivial]
-    ring
-  have hsum : ∂ₜ (A.magneticFluxThrough c v w · x) t =
-      ∑ i, ∑ j, v i * w j * ∂ₜ (A.magneticFieldMatrix c · x (j, i)) t := by
-    simp only [Time.deriv_eq, magneticFluxThrough]
-    rw [fderiv_fun_sum fun i _ =>
-      DifferentiableAt.fun_sum fun j _ => (hB i j).const_mul _]
-    simp only [_root_.sum_apply]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [fderiv_fun_sum fun j _ => (hB i j).const_mul _]
-    simp only [_root_.sum_apply]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [fderiv_const_mul (hB i j)]
-    rfl
-  simp only [hsum, time_deriv_magneticFieldMatrix A hA, mul_sub, Finset.sum_sub_distrib]
-  rw [Finset.sum_comm (f := fun i j => v i * w j * ∂[j] (A.electricField c t · i) x), ← key v w]
-  have hwv := key w v
-  simp only [mul_comm (w _) (v _)] at hwv
-  rw [← hwv]
+  have hB (i j : Fin d) : DifferentiableAt ℝ (A.magneticFieldMatrix c · x (j, i)) t :=
+    (by fun_prop : Differentiable ℝ _).differentiableAt
+  simp only [magneticFluxThrough, mul_comm (v _ * w _)]
+  rw [Time.deriv_fun_sum _ _ fun i _ => .fun_sum fun j _ => (hB i j).mul_const _]
+  refine (Finset.sum_congr rfl fun i _ => (Time.deriv_fun_sum _ _ fun j _ =>
+    (hB i j).mul_const _).trans
+      (Finset.sum_congr rfl fun j _ => Time.deriv_mul_const _ _ (hB i j))).trans ?_
+  simp only [time_deriv_magneticFieldMatrix A hA, PiLp.inner_apply, fderiv_apply_eq_sum_deriv hE,
+    basis_repr_apply, RCLike.inner_apply, conj_trivial, sub_mul, Finset.sum_sub_distrib,
+    Finset.mul_sum]
+  congr 1
+  · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  · rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 end ElectromagneticPotential
 

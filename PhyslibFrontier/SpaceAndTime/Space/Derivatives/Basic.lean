@@ -8,22 +8,29 @@ module
 public import Physlib.SpaceAndTime.Space.Derivatives.Basic
 /-!
 
-# Derivatives of a function of one coordinate
+# Partial derivatives of fields on space
 
 ## i. Overview
 
+The rate of change of a vector field `f` along a vector `y` has components
+`fderiv ℝ f x y j = ∑ i, y i * ∂[i] (f · j) x`. This expresses the derivative of the field along
+any direction through the partial derivatives `∂[i]` along the coordinate axes.
+
 Many fields in physics depend on only one Cartesian coordinate. Examples are a plane wave, or a
-field that varies only with the depth below a flat surface. In this module we compute the partial
-derivatives `∂[j]` of such a function `x ↦ g (x i)`. Only the derivative along the `i`-th axis is
+field that varies only with the depth below a flat surface. We also compute the partial
+derivatives of such a function `x ↦ g (x i)`. Only the derivative along the `i`-th axis is
 nonzero, and it is the ordinary derivative of `g`.
 
 ## ii. Key results
 
+- `Space.fderiv_apply_eq_sum_deriv` : the components of the derivative of a vector field along a
+  vector, `fderiv ℝ f x y j = ∑ i, y i * ∂[i] (f · j) x`.
 - `Space.deriv_comp_eval` : the partial derivatives of a function of one coordinate.
 
 ## iii. Table of contents
 
-- A. Partial derivatives of a function of one coordinate
+- A. Derivatives of a vector field along a vector
+- B. Partial derivatives of a function of one coordinate
 
 ## iv. References
 
@@ -37,12 +44,25 @@ namespace Space
 
 /-!
 
-## A. Partial derivatives of a function of one coordinate
+## A. Derivatives of a vector field along a vector
 
 -/
 
-/-- A function `x ↦ g (x i)` of the `i`-th coordinate alone has partial derivative `g'(x i)`
-along the `i`-th axis, and zero along every other axis. -/
+/-- The `j`-th component of the derivative of a differentiable vector field `f` along a vector `y`,
+at the point `x`, is `fderiv ℝ f x y j = ∑ i, y i * ∂[i] (f · j) x`. -/
+lemma fderiv_apply_eq_sum_deriv {d n : ℕ} {f : Space d → EuclideanSpace ℝ (Fin n)}
+    (hf : Differentiable ℝ f) (x y : Space d) (j : Fin n) :
+    fderiv ℝ f x y j = ∑ i, y i * ∂[i] (f · j) x := by
+  simp [fderiv_eq_sum_deriv, deriv_euclid hf]
+
+/-!
+
+## B. Partial derivatives of a function of one coordinate
+
+-/
+
+/-- A function `x ↦ g (x i)` of the `i`-th coordinate alone has partial derivative
+`deriv g (x i)` along the `i`-th axis, and zero along every other axis. -/
 lemma deriv_comp_eval {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M] {g : ℝ → M}
     (i j : Fin d) (x : Space d) (hg : DifferentiableAt ℝ g (x i)) :
     ∂[j] (fun x => g (x i)) x = if j = i then _root_.deriv g (x i) else 0 := by
