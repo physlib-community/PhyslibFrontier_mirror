@@ -27,17 +27,24 @@ energy of either sign, so there is no such invariant for it.
 These are the invariants of the momentum orbits in Wigner's classification of the particles. The
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
 
+The little group of a standard momentum consists of the transformations that fix it. When the
+momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
+of the Lorentz matrix with the same column of the identity matrix.
+
 ## ii. Key results
 
 - `Lorentz.Vector.minkowskiProduct_self_eq_of_mem_orbit` : all vectors of an orbit have the same
   Minkowski square.
 - `Lorentz.Vector.sign_timeComponent_eq_of_mem_orbit` : all vectors of the orbit of a vector that
   is not spacelike have time components of the same sign.
+- `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
+  vector exactly when the corresponding column of its matrix equals that of the identity matrix.
 
 ## iii. Table of contents
 
 - A. The Minkowski square
 - B. The sign of the time component
+- C. Stabilizers of basis vectors
 
 ## iv. References
 
@@ -126,6 +133,26 @@ lemma sign_timeComponent_eq_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext (iff_of_true sign_timeComponent_eq_of_mem_orbit
     sign_timeComponent_eq_of_mem_orbit)
+
+/-!
+
+## C. Stabilizers of basis vectors
+
+-/
+
+/-- A restricted Lorentz transformation fixes a time or space basis vector exactly when the
+corresponding column of its matrix equals that of the identity. This also characterizes the
+little group of a momentum equal to that basis vector. -/
+lemma mem_stabilizer_basis_iff (ν : Fin 1 ⊕ Fin d) (Λ : restricted d) :
+    Λ ∈ MulAction.stabilizer (restricted d) (basis ν) ↔
+      ∀ μ, Λ.1.1 μ ν = if ν = μ then 1 else 0 := by
+  rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
+  constructor
+  · intro h μ
+    simpa [smul_eq_sum, basis_apply] using congrArg (fun p : Vector d => p μ) h
+  · intro h
+    ext μ
+    simp [smul_eq_sum, basis_apply, h]
 
 end Vector
 

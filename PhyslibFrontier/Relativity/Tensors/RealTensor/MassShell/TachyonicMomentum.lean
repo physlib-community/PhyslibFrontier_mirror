@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.LorentzGroup.Boosts.Axis
 public import Physlib.Relativity.SL2C.Cover
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 /-!
@@ -25,6 +26,9 @@ A boost along its axis can give it any energy. In `3 + 1` dimensions, a boost al
 followed by a rotation reaches every four-momentum on the shell. So for a positive mass parameter
 the tachyonic mass shell is a single orbit of the restricted Lorentz group. Unlike the massive and
 massless shells, it does not split into two orbits by the sign of the energy.
+For a nonzero mass parameter, a restricted Lorentz transformation belongs to the little group
+exactly when the matrix column along the momentum axis matches the corresponding column of the
+identity matrix. The magnitude of the momentum does not matter.
 
 ## ii. Key results
 
@@ -35,12 +39,15 @@ massless shells, it does not split into two orbits by the sign of the energy.
 - `Lorentz.Vector.tachyonicMassShell_eq_orbit_tachyonicMomentum` : in `3 + 1` dimensions and for a
   positive mass parameter, the tachyonic mass shell is the orbit of the four-momentum along the
   z axis under the restricted Lorentz group.
+- `Lorentz.Vector.stabilizer_tachyonicMomentum` : the little group for a nonzero mass parameter
+  is the stabilizer of the spatial basis vector.
 
 ## iii. Table of contents
 
 - A. The zero-energy four-momentum
 - B. Boosts along the axis
 - C. The tachyonic momentum orbit
+- D. The tachyonic little group
 
 ## iv. References
 
@@ -226,6 +233,63 @@ lemma mem_orbit_tachyonicMomentum_isDimensionallyCorrect :
     ← tachyonicMassShell_eq_orbit_tachyonicMomentum hm]
   apply smul_mem_tachyonicMassShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
+
+/-!
+
+## D. The tachyonic little group
+
+-/
+
+open LorentzGroup
+
+/-- For a nonzero mass parameter the restricted Lorentz transformations fixing the standard
+spacelike momentum are exactly those fixing the corresponding spatial basis vector. -/
+lemma stabilizer_tachyonicMomentum (hm : m ≠ 0) (c : SpeedOfLight) (i : Fin d) :
+    MulAction.stabilizer (restricted d) (tachyonicMomentum c m i) =
+      MulAction.stabilizer (restricted d) (basis (Sum.inr i)) := by
+  ext Λ
+  rw [MulAction.mem_stabilizer_iff, MulAction.mem_stabilizer_iff, tachyonicMomentum_eq_smul_basis,
+    Subgroup.smul_def, ← actionCLM_apply, map_smul, actionCLM_apply,
+    (smul_right_injective (Vector d) (mul_ne_zero hm c.pos.ne')).eq_iff, Subgroup.smul_def]
+
+/-- For a nonzero mass parameter, membership in the tachyonic little group requires precisely
+that the column along the momentum axis agree with the same column of the identity matrix. -/
+lemma mem_stabilizer_tachyonicMomentum_iff (hm : m ≠ 0) (i : Fin d) (Λ : restricted d) :
+    Λ ∈ MulAction.stabilizer (restricted d) (tachyonicMomentum c m i) ↔
+      ∀ μ, Λ.1.1 μ (Sum.inr i) = if Sum.inr i = μ then 1 else 0 := by
+  rw [stabilizer_tachyonicMomentum hm, mem_stabilizer_basis_iff]
+
+/-- Changing mass and velocity units leaves the tachyonic little group unchanged, even in
+the degenerate case where the momentum vanishes and the entire group fixes it. -/
+lemma stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      MulAction.stabilizer (restricted d) (tachyonicMomentum c m.val i)) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext m
+  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  by_cases hm : m.val = 0
+  · simp [hm, tachyonicMomentum_eq_smul_basis]
+  rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum
+    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
+
+/-- Changing mass and velocity units preserves the nonzero mass condition and the requirement
+that the column along the momentum axis match the corresponding column of the identity matrix. -/
+lemma mem_stabilizer_tachyonicMomentum_iff_isDimensionallyCorrect (i : Fin d)
+    (Λ : restricted d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      m.val ≠ 0 ∧ (Λ ∈ MulAction.stabilizer (restricted d) (tachyonicMomentum c m.val i) ↔
+        ∀ μ, Λ.1.1 μ (Sum.inr i) = if Sum.inr i = μ then 1 else 0)) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext m
+  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  apply propext
+  have h := NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne'
+  simp only [ne_eq, mul_eq_zero, h, false_or]
+  by_cases hm : m.val = 0
+  · simp [hm]
+  rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum (mul_ne_zero h hm)]
 
 end Vector
 

@@ -119,10 +119,18 @@ Docstrings must not use `m`, `c` where the lemma has no such arguments; say it i
 where they are arguments, name them in words before using them (e.g. "the speed of light `c`"),
 rather than writing a bare `(m c)²`.
 
+`TachyonicMomentum.lean`: `stabilizer_tachyonicMomentum` reduces the nonzero case to fixing
+`basis (Sum.inr i)`. `mem_stabilizer_tachyonicMomentum_iff` tests the corresponding matrix
+column. Unit invariance of the subgroup includes the zero case.
+
+`Restricted/Basic.lean`: `mem_stabilizer_basis_iff` handles any time or space basis vector.
+
+The overview and key results explain the column test for little groups.
+
 ## Next steps
 
-1. The little group of `tachyonicMomentum c m 2` (`SO(1,2)`, lifted to `SL(2,ℝ)`). As for the
-   massless case, first reduce it to the stabilizer of `basis (Sum.inr i)` for `m ≠ 0`.
+1. Identify the axis 2 stabilizer in 3+1 dimensions with the restricted Lorentz group in
+   2+1 dimensions and its lift with `SL(2,ℝ)`.
 2. Show that the stabiliser of `masslessMomentum c E 2` is `ISO(2)` (lift `E(2)` cover).
 3. `ISL2C` on momentum space: the action `g • p = Λ(A) p` on four-momenta (translations act
    trivially), so that the mass shells are `ISL2C`-invariant, and the phase `exp(i ⟪p, a⟫ₘ / ℏ)`
