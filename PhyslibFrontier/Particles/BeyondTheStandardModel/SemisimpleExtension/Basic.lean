@@ -32,6 +32,8 @@ Then, for `n ≥ 3`, `G` is smaller than `su(n)`, and the Standard Model fermion
 
 - `SemisimpleExtension` : a semisimple gauge algebra containing the Standard Model gauge algebra
   and acting faithfully on its fermions.
+- `SemisimpleExtension.finiteDimensional` : the gauge algebra of an extension is
+  finite-dimensional.
 - `SemisimpleExtension.embedding_not_surjective` : the extension is never the Standard Model
   gauge algebra itself.
 - `SemisimpleExtension.fermionRepresentation_not_surjective` : an anomaly-free extension is never
@@ -98,6 +100,12 @@ lemma injective_toLieHom_of_comp_embedding (E : SemisimpleExtension γ G) :
     Function.Injective γ.toLieHom := by
   rw [← E.comp_embedding, LieHom.coe_comp]
   exact E.fermionRepresentation_injective.comp E.embedding_injective
+
+/-- The gauge algebra of a semisimple extension is finite-dimensional, since it acts faithfully on
+  the finitely many fermions and so embeds in `su(n)`. -/
+lemma finiteDimensional (E : SemisimpleExtension γ G) : FiniteDimensional ℝ G :=
+  Module.Finite.of_injective (E.fermionRepresentation.toLieHom : G →ₗ[ℝ] SULieAlgebra n ℂ)
+    E.fermionRepresentation_injective
 
 /-!
 

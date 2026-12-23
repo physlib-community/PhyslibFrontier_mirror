@@ -18,11 +18,15 @@ are then the same gauge algebra, acting on the fermions in the same way up to a 
 basis, so they describe the same physics.
 
 Identities and composites of equivalences are equivalences, and every equivalence has an inverse.
+If each of two extensions embeds in the other, they are equivalent, since their gauge algebras are
+finite-dimensional.
 Two equivalent extensions are either both anomaly free or both anomalous.
 
 ## ii. Key results
 
 - `SemisimpleExtension.Hom.IsEquivalence` : a morphism whose embedding `j` is onto.
+- `SemisimpleExtension.Hom.isEquivalence_of_hom` : if each of two extensions embeds in the
+  other, they are equivalent.
 - `SemisimpleExtension.Hom.symm` : the inverse of an equivalence.
 - `SemisimpleExtension.Hom.IsEquivalence.isAnomalyFree_iff` : equivalent extensions are both
   anomaly free or both anomalous.
@@ -82,6 +86,14 @@ lemma IsEquivalence.comp {f : Hom E' E} {g : Hom E'' E'} (hf : f.IsEquivalence)
     (hg : g.IsEquivalence) : (f.comp g).IsEquivalence := by
   rw [isEquivalence_iff, comp_toLieHom, LieHom.coe_comp]
   exact Function.Surjective.comp ((isEquivalence_iff f).mp hf) ((isEquivalence_iff g).mp hg)
+
+/-- If each of two semisimple extensions embeds in the other, every morphism between them is an
+  equivalence, since their gauge algebras are finite-dimensional. So inclusion of extensions, up
+  to equivalence, is a partial order. -/
+lemma isEquivalence_of_hom (f : Hom E' E) (g : Hom E E') : f.IsEquivalence := by
+  have := E.finiteDimensional
+  have hinj : Function.Injective ((f.comp g).toLieHom : G →ₗ[ℝ] G) := (f.comp g).injective
+  exact Function.Surjective.of_comp (LinearMap.injective_iff_surjective.mp hinj)
 
 /-!
 

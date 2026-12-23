@@ -40,6 +40,8 @@ import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.IsEquivalence
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMaximal
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMinimal
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
