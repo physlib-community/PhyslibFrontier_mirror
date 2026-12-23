@@ -10,7 +10,7 @@ public import PhyslibFrontier.Relativity.Fermions.Dirac.Basic
 public import PhyslibFrontier.Relativity.SL2C.Basic
 /-!
 
-# Lorentz covariance of the gamma matrices
+# Lorentz covariance and contractions of the gamma matrices
 
 ## i. Overview
 
@@ -33,6 +33,12 @@ We also give the action of `gamma (Sum.inl 0)`, the time gamma matrix. It exchan
 left-handed and dual right-handed components. For a fermion at rest, the Dirac equation therefore
 relates its left-handed and dual right-handed components.
 
+Finally, the anticommutation relations `{γ^μ, γ^ν} = 2 η^μν` turn a double contraction
+`γ^μ γ^ν v_μν` with coefficients symmetric in `μ` and `ν` into the single sum
+`η^μμ v_μμ`. With second derivatives as coefficients, this is the textbook step
+`(γ^μ ∂_μ)² = ∂^μ ∂_μ` showing that solutions of the Dirac equation obey the Klein–Gordon
+equation.
+
 ## ii. Key results
 
 - `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
@@ -42,11 +48,14 @@ relates its left-handed and dual right-handed components.
 - `Fermion.Dirac.gammaMatrix_rep_apply` : the slash of the transformed vector, applied to the
   transformed spinor, is the transform of the original slash applied to the original spinor.
 - `Fermion.Dirac.rep_mul_gamma` : the Lorentz covariance of the upper-index gamma matrices.
+- `Fermion.Dirac.sum_sum_gamma_mul_gamma_apply` : the contraction `γ^μ γ^ν v_μν` with symmetric
+  coefficients is `η^μμ v_μμ`.
 
 ## iii. Table of contents
 
 - A. The time gamma matrix
 - B. Lorentz covariance
+- C. Contraction with symmetric coefficients
 
 ## iv. References
 
@@ -57,6 +66,10 @@ relates its left-handed and dual right-handed components.
 * Wikipedia, Gamma matrices, section Physical structure, for the Lorentz covariance of the gamma
   matrices. <https://en.wikipedia.org/wiki/Gamma_matrices#Physical_structure>.
   [ref: wikipedia_gamma_matrices]
+* Wikipedia, Dirac equation, section Plane wave solutions, for acting twice with the Dirac
+  operator to obtain the Klein–Gordon equation for each component of the spinor.
+  <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>.
+  [ref: wikipedia_dirac_equation]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.2, for the Lorentz
   covariance of the gamma matrices. [ref: peskin_schroeder_qft]
 
@@ -144,6 +157,36 @@ lemma rep_mul_gamma (A : SL(2, ℂ)) (ν : Fin 1 ⊕ Fin 3) :
   simp only [LorentzGroup.inv_eq_dual, minkowskiMatrix.dual_apply, smul_mul_assoc, smul_smul]
   congr 1
   ring
+
+/-!
+
+## C. Contraction with symmetric coefficients
+
+-/
+
+/-- The contraction `γ^μ γ^ν v_μν` of the upper-index gamma matrices `γ^μ`, which are `gamma μ`,
+with a family of Dirac spinors `v μ ν` that is symmetric in its two indices. It is the sum over
+`μ` of `minkowskiMatrix μ μ` times `v μ μ`, by the anticommutation relations
+`{γ^μ, γ^ν} = 2 η^μν`. Applied to the second derivatives of a spinor field, it says that the
+square of the Dirac operator is a multiple of the d'Alembertian. -/
+lemma sum_sum_gamma_mul_gamma_apply {v : Fin 1 ⊕ Fin 3 → Fin 1 ⊕ Fin 3 → Dirac}
+    (hv : ∀ μ ν, v μ ν = v ν μ) :
+    ∑ μ, ∑ ν, (gamma μ * gamma ν) (v μ ν) = ∑ μ, (minkowskiMatrix μ μ : ℂ) • v μ μ := by
+  have hswap : ∑ μ, ∑ ν, (gamma μ * gamma ν) (v μ ν) =
+      ∑ μ, ∑ ν, (gamma ν * gamma μ) (v μ ν) := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by rw [hv]
+  refine smul_right_injective Dirac (two_ne_zero (α := ℂ)) ?_
+  simp only
+  rw [two_smul]
+  nth_rw 2 [hswap]
+  rw [← Finset.sum_add_distrib, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [← Finset.sum_add_distrib]
+  simp only [← LinearMap.add_apply, gamma_anticomm]
+  rw [Fintype.sum_eq_single μ fun ν h => by
+    simp [minkowskiMatrix.off_diag_zero (Ne.symm h)]]
+  simp only [LinearMap.smul_apply, one_apply_eq_self, smul_smul]
 
 end Dirac
 

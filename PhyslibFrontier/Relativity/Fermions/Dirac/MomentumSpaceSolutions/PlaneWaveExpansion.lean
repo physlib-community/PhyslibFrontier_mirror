@@ -29,10 +29,12 @@ equation in momentum space at `k`. It is the amplitude of the plane wave of `k`.
 `∑ᶠ k, SpaceTime.planeWave ℏ k x • rep (L k) (ψ k)` over the orbit is the plane-wave expansion
 `Fermion.Dirac.planeWaveExpansion ℏ L ψ`, with `ℏ` the reduced Planck constant.
 
-We prove two facts about it:
+We prove three facts about it:
 
 - it solves the Dirac equation: the Dirac operator `Fermion.Dirac.diracOperator ℏ` sends it to
   `m * c.val` times itself;
+- its chiral components solve the Klein–Gordon equation for the same mass, as every solution of
+  the Dirac equation does;
 - it is a Dirac spinor field. After transforming the wave function by a Poincaré transformation
   `g`, the field at the event `x` is `rep g.lorentz` applied to the old field at the event
   `g⁻¹ • x`. Here `g.lorentz` is the `SL(2, ℂ)` part of `g`.
@@ -45,19 +47,22 @@ Klein–Gordon equation.
 
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
 nonzero at infinitely many momenta. The general superposition is an integral with the
-Lorentz-invariant measure on the orbit, a later step. The Dirac equation needs finite support.
+Lorentz-invariant measure on the orbit, a later step. The Dirac and Klein–Gordon equations need
+finite support.
 
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveExpansion` : the plane-wave expansion of a spin-1/2 wave function.
 - `Fermion.Dirac.diracOperator_planeWaveExpansion` : the expansion solves the Dirac equation.
+- `Fermion.Dirac.dAlembertian_planeWaveExpansion` : the chiral components of the expansion solve
+  the Klein–Gordon equation.
 - `Fermion.Dirac.planeWaveExpansion_inducedRepresentation` : the expansion transforms as a Dirac
   spinor field.
 
 ## iii. Table of contents
 
 - A. The plane-wave expansion
-- B. The Dirac equation
+- B. The Dirac and Klein–Gordon equations
 - C. Poincaré covariance
 
 ## iv. References
@@ -123,7 +128,7 @@ lemma planeWaveExpansion_eq_sum
 
 /-!
 
-## B. The Dirac equation
+## B. The Dirac and Klein–Gordon equations
 
 -/
 
@@ -147,6 +152,31 @@ lemma diracOperator_planeWaveExpansion (hℏ : ℏ ≠ 0)
   exact diracOperator_sum_planeWave_smul_eq_smul hℏ _ _
     fun k _ =>
       rep_apply_mem_momentumSpaceSolutions_of_smul_eq (L.smul_eq k k.2) (ψ k).2
+
+/-- The chiral components of the plane-wave expansion solve the Klein–Gordon equation, for a wave
+function that is nonzero at only finitely many momenta. The d'Alembertian of the components is
+`-((m * c.val) ^ 2 / ℏ ^ 2)` times the components. Here `m` is the mass, `c` the speed of light
+and `ℏ` the nonzero reduced Planck constant. It follows from the Dirac equation,
+`diracOperator_planeWaveExpansion`. -/
+lemma dAlembertian_planeWaveExpansion (hℏ : ℏ ≠ 0)
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
+    (hψ : (Function.support ψ).Finite) :
+    SpaceTime.dAlembertian (fun y => chiralBasis.equivFun (planeWaveExpansion ℏ L ψ y)) =
+      (-((m * c.val) ^ 2 / ℏ ^ 2)) •
+        fun y => chiralBasis.equivFun (planeWaveExpansion ℏ L ψ y) := by
+  have hs : Function.support ψ ⊆ hψ.toFinset := by rw [Set.Finite.coe_toFinset]
+  have hφ : (fun y => chiralBasis.equivFun (planeWaveExpansion ℏ L ψ y)) =
+      fun y => ∑ k ∈ hψ.toFinset, SpaceTime.planeWave ℏ (k : Lorentz.Vector) y •
+        chiralBasis.equivFun (rep (L k) (ψ k)) := by
+    funext y
+    rw [planeWaveExpansion_eq_sum ℏ L ψ hs, map_sum]
+    simp only [map_smul]
+  have hdiff : ContDiff ℝ 2 (fun y => chiralBasis.equivFun (planeWaveExpansion ℏ L ψ y)) := by
+    rw [hφ]
+    exact ContDiff.sum fun k _ =>
+      ((SpaceTime.contDiff_planeWave ℏ (k : Lorentz.Vector)).of_le le_top).smul contDiff_const
+  exact dAlembertian_eq_of_diracOperator_eq_smul hℏ hdiff
+    (diracOperator_planeWaveExpansion L hℏ ψ hψ)
 
 /-!
 

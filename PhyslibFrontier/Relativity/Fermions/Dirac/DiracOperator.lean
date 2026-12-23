@@ -39,9 +39,17 @@ field is the transform of the Dirac operator of `ψ`. So a Lorentz transform of 
 a solution. The proof uses the chain rule and the covariance of the gamma matrices,
 `Fermion.Dirac.rep_mul_gamma`.
 
+Applying the Dirac operator twice gives `-ℏ ^ 2` times the d'Alembertian `SpaceTime.dAlembertian`,
+taken in the chiral components. This uses the anticommutation relations of the gamma matrices.
+So each chiral component of a solution of the Dirac equation solves the Klein–Gordon equation for
+the same mass. This is how the Dirac equation describes particles with the relativistic relation
+between energy, momentum and mass.
+
 ## ii. Key results
 
 - `Fermion.Dirac.diracOperator` : the Dirac operator `i ℏ γ^μ ∂_μ` on spinor fields.
+- `Fermion.Dirac.diracOperator_add`, `Fermion.Dirac.diracOperator_const_smul` : the Dirac operator
+  is linear on fields with differentiable chiral components.
 - `Fermion.Dirac.diracOperator_sum_smul` : the Dirac operator on a finite sum of scalar fields
   times constant spinors.
 - `Fermion.Dirac.diracOperator_planeWave_smul` : the Dirac operator on a plane wave times a
@@ -53,13 +61,19 @@ a solution. The proof uses the chain rule and the covariance of the gamma matric
 - `Fermion.Dirac.diracOperator_rep_apply` : Lorentz covariance of the Dirac operator.
 - `Fermion.Dirac.diracOperator_rep_apply_eq_smul` : a Lorentz transform of a solution of the
   Dirac equation is again a solution.
+- `Fermion.Dirac.diracOperator_diracOperator_apply` : the square of the Dirac operator is `-ℏ ^ 2`
+  times the d'Alembertian.
+- `Fermion.Dirac.dAlembertian_eq_of_diracOperator_eq_smul` : the chiral components of a solution
+  of the Dirac equation solve the Klein–Gordon equation.
 
 ## iii. Table of contents
 
 - A. The Dirac operator
-- B. Scalar fields times constant spinors
-- C. Plane waves and the Dirac equation
-- D. Lorentz covariance
+- B. Linearity
+- C. Scalar fields times constant spinors
+- D. Plane waves and the Dirac equation
+- E. Lorentz covariance
+- F. The Klein–Gordon equation for Dirac fields
 
 ## iv. References
 
@@ -67,7 +81,8 @@ a solution. The proof uses the chain rule and the covariance of the gamma matric
   wave solutions, for the Dirac operator, its Lorentz covariance and its plane-wave solutions.
   <https://en.wikipedia.org/wiki/Dirac_equation#Covariant_formulation>,
   <https://en.wikipedia.org/wiki/Dirac_equation#Lorentz_transformations>,
-  <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>.
+  <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>. The section Plane wave
+  solutions also derives the Klein–Gordon equation for each component of a solution.
   [ref: wikipedia_dirac_equation]
 * Steane, An introduction to spinors, section VI.A, for reading the Dirac equation in momentum
   space as an equation for plane waves. <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.SS1>.
@@ -113,7 +128,43 @@ lemma diracOperator_apply (ψ : SpaceTime 3 → Dirac) (x : SpaceTime 3) :
 
 /-!
 
-## B. Scalar fields times constant spinors
+## B. Linearity
+
+-/
+
+/-- The Dirac operator of the sum of two spinor fields is the sum of their Dirac operators. Here
+`ℏ` is the reduced Planck constant. The chiral components of both fields must be
+differentiable. -/
+lemma diracOperator_add {ψ φ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y)))
+    (hφ : Differentiable ℝ (fun y => chiralBasis.equivFun (φ y))) :
+    diracOperator ℏ (ψ + φ) = diracOperator ℏ ψ + diracOperator ℏ φ := by
+  funext x
+  have h : (fun y => chiralBasis.equivFun ((ψ + φ) y)) =
+      (fun y => chiralBasis.equivFun (ψ y)) + fun y => chiralBasis.equivFun (φ y) := by
+    funext y
+    simp
+  rw [Pi.add_apply, diracOperator_apply, diracOperator_apply, diracOperator_apply, h,
+    ← smul_add, ← Finset.sum_add_distrib]
+  simp only [deriv_add _ _ _ hψ hφ, Pi.add_apply, map_add]
+
+/-- The Dirac operator of a constant complex number `a` times a spinor field is `a` times its
+Dirac operator. Here `ℏ` is the reduced Planck constant. The chiral components of the field must
+be differentiable. -/
+lemma diracOperator_const_smul (a : ℂ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) :
+    diracOperator ℏ (a • ψ) = a • diracOperator ℏ ψ := by
+  funext x
+  have h : (fun y => chiralBasis.equivFun ((a • ψ) y)) =
+      a • fun y => chiralBasis.equivFun (ψ y) := by
+    funext y
+    simp
+  rw [Pi.smul_apply, diracOperator_apply, diracOperator_apply, h, smul_comm, Finset.smul_sum]
+  simp only [deriv_const_smul _ a hψ, Pi.smul_apply, map_smul, Finset.smul_sum]
+
+/-!
+
+## C. Scalar fields times constant spinors
 
 -/
 
@@ -139,7 +190,7 @@ lemma diracOperator_sum_smul {ι : Type} (s : Finset ι) {f : ι → SpaceTime 3
 
 /-!
 
-## C. Plane waves and the Dirac equation
+## D. Plane waves and the Dirac equation
 
 -/
 
@@ -212,7 +263,7 @@ lemma diracOperator_sum_planeWave_smul_eq_smul (hℏ : ℏ ≠ 0) {ι : Type} (s
 
 /-!
 
-## D. Lorentz covariance
+## E. Lorentz covariance
 
 -/
 
@@ -261,6 +312,82 @@ lemma diracOperator_rep_apply_eq_smul (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTi
       ((m * c.val : ℝ) : ℂ) • fun y => rep A (ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • y)) := by
   funext x
   rw [diracOperator_rep_apply ℏ A hψ, h, Pi.smul_apply, Pi.smul_apply, map_smul]
+
+/-!
+
+## F. The Klein–Gordon equation for Dirac fields
+
+-/
+
+/-- The square of the Dirac operator. Its value at the event `x` is `-ℏ ^ 2` times the
+d'Alembertian of the field, taken in the chiral components. Here `ℏ` is the reduced Planck
+constant. This is the textbook identity `(i ℏ γ^μ ∂_μ)² = -ℏ² ∂^μ ∂_μ`. It follows from the
+anticommutation relations of the gamma matrices, `sum_sum_gamma_mul_gamma_apply`, and from the
+symmetry of second derivatives. The chiral components of the field must be twice continuously
+differentiable. -/
+lemma diracOperator_diracOperator_apply (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : ContDiff ℝ 2 (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (diracOperator ℏ ψ) x =
+      (-(ℏ ^ 2 : ℂ)) • chiralBasis.equivFun.symm
+        (dAlembertian (fun y => chiralBasis.equivFun (ψ y)) x) := by
+  set f := fun y => chiralBasis.equivFun (ψ y) with hf
+  let G : Fin 1 ⊕ Fin 3 → (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) := fun μ =>
+    (LinearMap.toContinuousLinearMap ((Complex.I * ℏ) • (chiralBasis.equivFun.toLinearMap ∘ₗ
+      gamma μ ∘ₗ chiralBasis.equivFun.symm.toLinearMap))).restrictScalars ℝ
+  have hG (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ) :
+      chiralBasis.equivFun.symm (G μ w) =
+        (Complex.I * ℏ) • gamma μ (chiralBasis.equivFun.symm w) := by
+    simp [G]
+  have hcoord : (fun y => chiralBasis.equivFun (diracOperator ℏ ψ y)) =
+      ∑ μ, G μ ∘ ∂_ μ f := by
+    funext y
+    apply chiralBasis.equivFun.symm.injective
+    rw [LinearEquiv.symm_apply_apply, diracOperator_apply, Finset.sum_apply, map_sum,
+      Finset.smul_sum]
+    simp only [Function.comp_apply, hG, hf]
+  have hderiv (ν : Fin 1 ⊕ Fin 3) :
+      ∂_ ν (fun y => chiralBasis.equivFun (diracOperator ℏ ψ y)) x =
+        ∑ μ, G μ (∂_ ν (∂_ μ f) x) := by
+    rw [hcoord, deriv_finset_sum ν Finset.univ fun μ _ =>
+      (G μ).differentiable.comp (differentiable_deriv μ f hψ)]
+    simp only [deriv_clm_comp ν (G _) (differentiable_deriv _ f hψ), Finset.sum_apply,
+      Function.comp_apply]
+  rw [diracOperator_apply]
+  simp only [hderiv, map_sum, hG, map_smul, Finset.smul_sum, smul_smul]
+  have hsum := sum_sum_gamma_mul_gamma_apply (v := fun ν μ =>
+    chiralBasis.equivFun.symm (∂_ ν (∂_ μ f) x)) fun μ ν => by
+      rw [deriv_commute μ ν f hψ]
+  simp only [mul_apply_eq_comp] at hsum
+  simp only [← Finset.smul_sum]
+  rw [hsum, dAlembertian_apply, map_sum]
+  simp only [← Complex.coe_smul, map_smul, Finset.smul_sum, smul_smul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  congr 1
+  linear_combination (ℏ ^ 2 * (minkowskiMatrix μ μ : ℂ)) * Complex.I_sq
+
+/-- Every solution of the Dirac equation solves the Klein–Gordon equation in each chiral
+component. Take a spinor field whose Dirac operator is `m * c.val` times the field, with `m` the
+mass and `c` the speed of light. Then the d'Alembertian of its chiral components is
+`-((m * c.val) ^ 2 / ℏ ^ 2)` times the components, with `ℏ` the reduced Planck constant. This is
+the Klein–Gordon equation for the same mass. The chiral components of the field must be twice
+continuously differentiable, and `ℏ` must be nonzero. -/
+lemma dAlembertian_eq_of_diracOperator_eq_smul (hℏ : ℏ ≠ 0) {ψ : SpaceTime 3 → Dirac}
+    (hψ : ContDiff ℝ 2 (fun y => chiralBasis.equivFun (ψ y)))
+    (h : diracOperator ℏ ψ = ((m * c.val : ℝ) : ℂ) • ψ) :
+    dAlembertian (fun y => chiralBasis.equivFun (ψ y)) =
+      (-((m * c.val) ^ 2 / ℏ ^ 2)) • fun y => chiralBasis.equivFun (ψ y) := by
+  funext x
+  have h2 := diracOperator_diracOperator_apply ℏ hψ x
+  rw [h, diracOperator_const_smul ℏ _ (hψ.differentiable (by norm_num)), h] at h2
+  have hℏ2 : (-(ℏ ^ 2 : ℂ)) ≠ 0 := by simpa using hℏ
+  apply chiralBasis.equivFun.symm.injective
+  apply smul_right_injective Dirac hℏ2
+  simp only [← h2, Pi.smul_apply, ← Complex.coe_smul, map_smul, LinearEquiv.symm_apply_apply,
+    smul_smul]
+  have hℏ' : (ℏ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hℏ
+  congr 1
+  push_cast
+  field_simp
 
 end Dirac
 

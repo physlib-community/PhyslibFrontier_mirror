@@ -393,6 +393,20 @@ orbit type (otherwise `k` elaborates as a vector); push `rep A` through `∑ᶠ`
 `simp only [inducedRepresentation_apply, Submodule.coe_smul, coe_littleGroupRep_apply, hk, hk']`
 before rewriting.
 
+Klein–Gordon for Dirac fields: `GammaMatrices.lean` section C,
+`sum_sum_gamma_mul_gamma_apply` (`∑ μ ν, (γ^μ γ^ν) (v μ ν) = ∑ μ, η μ μ • v μ μ` for symmetric
+`v`, from Physlib's `gamma_anticomm`). `DiracOperator.lean`: section B linearity
+(`diracOperator_add`, `diracOperator_const_smul`, differentiable chiral components), section F
+`diracOperator_diracOperator_apply` (`D (D ψ) x = -ℏ² • equivFun.symm (dAlembertian (coords ψ) x)`,
+`ContDiff ℝ 2` coords, via Physlib's `deriv_commute`) and
+`dAlembertian_eq_of_diracOperator_eq_smul` (solutions: `□ (coords ψ) = -((m c)² / ℏ²) • coords ψ`).
+`MomentumSpaceSolutions/PlaneWaveExpansion.lean`: `dAlembertian_planeWaveExpansion` (finite
+support). Proof tips: `rw` cannot rewrite `∂_ μ` under the `∑ μ` binder, use `simp only`; under
+`open SpaceTime`, `deriv_fun_add` resolves to Mathlib's, write `SpaceTime.` explicitly; the
+coordinate gamma as a real CLM is `(LinearMap.toContinuousLinearMap (c • (equivFun ∘ₗ gamma μ ∘ₗ
+equivFun.symm))).restrictScalars ℝ`; `Module.End.mul_apply`/`one_apply` are deprecated, use
+`mul_apply_eq_comp`/`one_apply_eq_self`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -419,8 +433,8 @@ before rewriting.
    `mul_mul_inv_mem_comap_stabilizer`). The position-space Dirac operator, the Dirac equation
    for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
    The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under
-   `inducedRepresentation` with `littleGroupRep`) is done (see Done). Next: linearity lemmas for
-   `diracOperator` (sums of fields with differentiable chiral components) and for
-   `Fermion.Dirac.planeWaveExpansion` in `ψ`; `diracOperator` applied twice gives `-ℏ²` times
-   the d'Alembertian in each chiral component (Klein–Gordon for Dirac fields); the converse (every
-   positive-energy Dirac solution is such an expansion) needs the integral version of step 2.
+   `inducedRepresentation` with `littleGroupRep`) is done (see Done), and so are the linearity
+   of `diracOperator` and the Klein–Gordon equation for Dirac fields and for that expansion.
+   Next: linearity of `Fermion.Dirac.planeWaveExpansion` in `ψ` (finite support); the converse
+   (every positive-energy Dirac solution is such an expansion) needs the integral version of
+   step 2.
