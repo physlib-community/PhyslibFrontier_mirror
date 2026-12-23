@@ -5,6 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+public import Mathlib.MeasureTheory.Group.Circle
+public import Mathlib.MeasureTheory.Group.Measure
 public import Mathlib.RepresentationTheory.Intertwining
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 /-!
@@ -45,11 +48,13 @@ continuous spin from helicity. At zero radius the null rotations act trivially, 
 a tower of all helicities that differ from `n / 2` by an integer.
 
 The state space here is all functions on the circle, with no measure. The representations keep
-the modulus of a state, up to the rotation of the circle. Since rotations keep the length of arcs,
-this is the pointwise form of unitarity on the square-integrable functions, which are not yet
-formalized here. Inducing them to the cover of the Poincaré group, with
-`Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a continuous-spin
-particle.
+the modulus of a state, up to the rotation of the circle. Section E takes a measure `ν` on the
+circle that is unchanged by rotations, such as the length of arcs. Then the representations keep
+the `Lᵖ` norm of every state, and send square-integrable states to square-integrable ones. So they
+act on the Hilbert space of square-integrable states
+(`Lorentz.Vector.continuousSpinL2Representation`). Inducing them to the cover of the Poincaré
+group, with `Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a
+continuous-spin particle.
 
 ## ii. Key results
 
@@ -74,6 +79,10 @@ particle.
   the integer label.
 - `Lorentz.Vector.nonempty_continuousSpinRepresentation_equiv_iff` : at fixed radius, two
   representations are equivalent exactly when their labels have the same parity.
+- `Lorentz.Vector.eLpNorm_continuousSpinRepresentation` : for a rotation-invariant measure on the
+  circle, the representations keep the `Lᵖ` norm of every state.
+- `Lorentz.Vector.memLp_continuousSpinRepresentation` : they send square-integrable states to
+  square-integrable ones.
 
 ## iii. Table of contents
 
@@ -81,6 +90,7 @@ particle.
 - B. The null rotations and the axial rotations
 - C. Continuous spin and helicity
 - D. Unitarity and the two continuous-spin representations
+- E. Square-integrable states
 
 ## iv. References
 
@@ -396,6 +406,115 @@ lemma nonempty_continuousSpinRepresentation_equiv_iff (hE : E ≠ 0) (μ : ℝ) 
   · rintro ⟨k, hk⟩
     rw [show m = n + 2 * k by omega]
     exact ⟨continuousSpinRepresentationEquiv c hE μ n k⟩
+
+/-!
+
+## E. Square-integrable states
+
+-/
+
+section SquareIntegrable
+
+open MeasureTheory
+
+variable {ν : Measure Circle}
+
+/-- Take a measure `ν` on the circle of directions that is unchanged by rotations of the circle.
+Two states that agree at almost every direction still agree at almost every direction after a
+little-group transformation. The transformation rotates the circle, and the rotation carries sets
+of measure zero to sets of measure zero. So the continuous-spin representation acts on states up
+to such sets, as needed for the Hilbert space of square-integrable states. -/
+lemma continuousSpinRepresentation_ae_eq [ν.IsMulLeftInvariant] (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {f f' : Circle → ℂ} (h : f =ᵐ[ν] f') :
+    continuousSpinRepresentation c hE μ n A f =ᵐ[ν]
+      continuousSpinRepresentation c hE μ n A f' := by
+  have hw := (measurePreserving_mul_left ν
+    ((helicityPhase c hE A)⁻¹ ^ 2)).quasiMeasurePreserving.ae_eq_comp h
+  filter_upwards [hw] with u hu
+  rw [Function.comp_apply, Function.comp_apply] at hu
+  rw [continuousSpinRepresentation_apply, continuousSpinRepresentation_apply, hu]
+
+/-- Take a measure `ν` on the circle of directions that is unchanged by rotations of the circle.
+Every little-group transformation sends a measurable state to a measurable one. Here measurable
+means almost everywhere strongly measurable for `ν`. The phase is continuous in the direction, and
+the old state is read off at the rotated direction. -/
+lemma aestronglyMeasurable_continuousSpinRepresentation [ν.IsMulLeftInvariant] (hE : E ≠ 0)
+    (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {f : Circle → ℂ} (hf : AEStronglyMeasurable f ν) :
+    AEStronglyMeasurable (continuousSpinRepresentation c hE μ n A f) ν := by
+  have he : continuousSpinRepresentation c hE μ n A f = (fun u : Circle =>
+      (helicityPhase c hE A : ℂ) ^ n *
+        Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * (A.1.1 1 0 * helicityPhase c hE A)).re : ℝ) *
+          Complex.I)) * (f ∘ fun u => (helicityPhase c hE A)⁻¹ ^ 2 * u) :=
+    funext fun u => continuousSpinRepresentation_apply hE μ n A f u
+  rw [he]
+  exact (Continuous.aestronglyMeasurable (by fun_prop)).mul
+    (hf.comp_measurePreserving (measurePreserving_mul_left ν _))
+
+/-- Take a measure `ν` on the circle of directions that is unchanged by rotations of the circle.
+Every little-group transformation keeps the `Lᵖ` norm of a measurable state, for every exponent
+`p`. For `p = 2` this is the norm of the Hilbert space of states, so the continuous-spin
+representation is unitary. The modulus of the new state at each direction is that of the old one
+at the rotated direction, and the measure is unchanged by the rotation. -/
+lemma eLpNorm_continuousSpinRepresentation [ν.IsMulLeftInvariant] (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {f : Circle → ℂ} (hf : AEStronglyMeasurable f ν) (p : ENNReal) :
+    eLpNorm (continuousSpinRepresentation c hE μ n A f) p ν = eLpNorm f p ν := by
+  have hw := measurePreserving_mul_left ν ((helicityPhase c hE A)⁻¹ ^ 2)
+  rw [← eLpNorm_comp_measurePreserving hf hw]
+  exact eLpNorm_congr_norm_ae (aestronglyMeasurable_continuousSpinRepresentation hE μ n A hf)
+    (hf.comp_measurePreserving hw)
+    (ae_of_all _ (norm_continuousSpinRepresentation_apply hE μ n A f))
+
+/-- Take a measure `ν` on the circle of directions that is unchanged by rotations of the circle.
+Every little-group transformation sends a state in `Lᵖ(ν)` to one in `Lᵖ(ν)`, for every exponent
+`p`. For `p = 2` the square-integrable states are carried to square-integrable states. -/
+lemma memLp_continuousSpinRepresentation [ν.IsMulLeftInvariant] (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {f : Circle → ℂ} {p : ENNReal} (hf : MemLp f p ν) :
+    MemLp (continuousSpinRepresentation c hE μ n A f) p ν :=
+  (hf.comp_measurePreserving
+    (measurePreserving_mul_left ν ((helicityPhase c hE A)⁻¹ ^ 2))).congr_norm
+    (aestronglyMeasurable_continuousSpinRepresentation hE μ n A hf.aestronglyMeasurable)
+    (ae_of_all _ fun u => (norm_continuousSpinRepresentation_apply hE μ n A f u).symm)
+
+/-- Shifting the continuous-spin label by `2 * k` multiplies each state by a phase at each
+direction. So two states that agree at almost every direction still do after the shift. -/
+lemma continuousSpinRepresentationEquiv_ae_eq (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    {f f' : Circle → ℂ} (h : f =ᵐ[ν] f') :
+    continuousSpinRepresentationEquiv c hE μ n k f =ᵐ[ν]
+      continuousSpinRepresentationEquiv c hE μ n k f' := by
+  filter_upwards [h] with u hu
+  rw [continuousSpinRepresentationEquiv_apply, continuousSpinRepresentationEquiv_apply, hu]
+
+/-- Shifting the continuous-spin label by `2 * k` sends a measurable state to a measurable one,
+since the phase `u ^ k` is continuous in the direction `u`. -/
+lemma aestronglyMeasurable_continuousSpinRepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    {f : Circle → ℂ} (hf : AEStronglyMeasurable f ν) :
+    AEStronglyMeasurable (continuousSpinRepresentationEquiv c hE μ n k f) ν :=
+  (continuous_subtypeVal.zpow₀ k fun u => Or.inl (Circle.coe_ne_zero u)).aestronglyMeasurable.mul
+    hf
+
+/-- Shifting the continuous-spin label by `2 * k` keeps the `Lᵖ` norm of a measurable state, for
+any measure `ν` on the circle and every exponent `p`. -/
+lemma eLpNorm_continuousSpinRepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    {f : Circle → ℂ} (hf : AEStronglyMeasurable f ν) (p : ENNReal) :
+    eLpNorm (continuousSpinRepresentationEquiv c hE μ n k f) p ν = eLpNorm f p ν :=
+  eLpNorm_congr_norm_ae (aestronglyMeasurable_continuousSpinRepresentationEquiv hE μ n k hf) hf
+    (ae_of_all _ (norm_continuousSpinRepresentationEquiv_apply hE μ n k f))
+
+/-- Shifting the continuous-spin label by `2 * k` sends a state in `Lᵖ(ν)` to one in `Lᵖ(ν)`, for
+any measure `ν` on the circle and every exponent `p`. -/
+lemma memLp_continuousSpinRepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    {f : Circle → ℂ} {p : ENNReal} (hf : MemLp f p ν) :
+    MemLp (continuousSpinRepresentationEquiv c hE μ n k f) p ν :=
+  hf.congr_norm
+    (aestronglyMeasurable_continuousSpinRepresentationEquiv hE μ n k hf.aestronglyMeasurable)
+    (ae_of_all _ fun u => (norm_continuousSpinRepresentationEquiv_apply hE μ n k f u).symm)
+
+end SquareIntegrable
 
 end Vector
 

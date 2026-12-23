@@ -713,6 +713,26 @@ the label by `2 * k`, preserving pointwise modulus. `nonempty_continuousSpinRepr
 classifies the labels at fixed radius by parity using the lifted rotation by `2 π`.
 `neg_one_zpow_eq_of_continuousSpinRepresentation_equiv` isolates preservation of this sign.
 
+Continuous spin on `L²`: `ContinuousSpinRep.lean` section E (any measure `ν : Measure Circle` with
+`[ν.IsMulLeftInvariant]`, e.g. Mathlib's `Measure.haar`, which is finite and `NeZero`; `Circle`
+gets `MeasurableSpace`/`BorelSpace` from `Mathlib.MeasureTheory.Group.Circle`):
+`continuousSpinRepresentation_ae_eq`, `aestronglyMeasurable_…`, `eLpNorm_…`, `memLp_…` (via
+`measurePreserving_mul_left`), and the same four for `continuousSpinRepresentationEquiv` (no
+invariance needed). New `MasslessMomentum/ContinuousSpinL2Rep.lean` (the name
+`ContinuousSpinUnitaryRep` would push the root import line past 100 characters):
+`continuousSpinL2Representation c hE μ n ν : Representation ℂ H (Lp ℂ 2 ν)`, `_apply` (`rfl`),
+`coeFn_…` (a.e.), `coeFn_…_nullRotation`, `coeFn_…_axialRotation`, `_axialRotation_neg_one`
+(`= (-1) ^ n • f` in `L²`), `_zero_nullRotation` (`= 1`), `norm_…`, `inner_…`;
+`continuousSpinL2RepresentationEquiv c ν hE μ n k` (inverse is the function-level equivalence for
+`-k` from label `n + 2 k`), `_apply`, `coeFn_…`, `norm_…`;
+`neg_one_zpow_eq_of_continuousSpinL2Representation_equiv` and
+`nonempty_continuousSpinL2Representation_equiv_iff` (`[IsFiniteMeasure ν] [NeZero ν]`, using the
+nonzero state `Lp.const 2 ν 1`, `Lp.norm_const`, `measureReal_univ_pos`). Tips: the parity step
+is `rw [neg_one_zpow_eq_ite, …] at h; rw [Int.even_sub]; split_ifs at h <;> norm_num at h <;>
+tauto` (`Int.coe_negOnePow` gives a natural power, not `zpow`); in the intertwining proof of a
+`Representation.Equiv.mk`, `simp only [LinearMap.coe_comp, LinearMap.coe_mk, AddHom.coe_mk,
+Function.comp_apply]` then `MemLp.toLp_congr` and `filter_upwards` with both a.e. equalities.
+
 `Vector/Basic.lean` supplies Borel instances. `MassShell/OnShellMomentum.lean`:
 `onShellMomentum q p = (√(‖p‖² + ⟪q, q⟫ₘ), p)` (defined on all spatial momenta; only
 `⟪q, q⟫ₘ` matters), with the spatial Jacobian of a restricted `Λ` shared by the massive and
@@ -940,10 +960,14 @@ does not rewrite `D 1 v`, use `D.map_one` then `one_apply_eq_self`.
    same without unitarity (a continuous character of the compact circle into `ℂˣ` has modulus
    one), and the massive analogue (irreducible continuous unitary `SU(2)` representations are
    spin `j`, a much bigger step). The continuous-spin
-   representations `continuousSpinRepresentation` are done (see Done), still to do for them:
-   the Hilbert space `L²(Circle)` (Haar measure on `Circle`, not in Mathlib as a `MeasureSpace`),
-   unitarity there, irreducibility for `μ ≠ 0`,
-   and their induced representations.
+   representations, on all functions and on `L²(Circle)` with unitarity and the parity
+   classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
+   (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
+   it needs the measure-preserving `AddCircle 1 ≃ Circle`; the null-rotation phases separate the
+   directions), the `μ ≠ 0` faithfulness of null rotations on `L²`, and inducing them
+   (`inducedUnitaryRepresentation` with `E = Lp ℂ 2 ν`: needs joint continuity `hD`, i.e. strong
+   continuity of `continuousSpinL2Representation`, and an explicit measurable standard
+   transformation such as `lightFrontBoost`).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2).
