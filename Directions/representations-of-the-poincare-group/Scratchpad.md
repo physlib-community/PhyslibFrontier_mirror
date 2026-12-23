@@ -868,6 +868,12 @@ to avoid the unused-instance linter): `inducedRepresentationEquiv_ae_eq`,
 `IntertwiningMap.isIntertwining _ _ φ.toIntertwiningMap g v`; give `_apply` lemmas explicit
 arguments when several instances of the equivalence occur in one goal.
 
+`HelicityRep.lean`: `continuous_helicityRepresentation_apply` (joint continuity).
+`Poincare/InducedUnitaryRepresentationHelicity.lean`: the massless helicity action on L² with
+`lightFrontBoost` and `masslessOrbitMeasure`, a.e. phase formula, translations and unitarity.
+
+The overview and action lemma identify the light-front boosts as the standard Lorentz transformations.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -879,9 +885,8 @@ arguments when several instances of the equivalence occur in one goal.
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
    as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Instantiate with `massiveOrbitMeasure` + `standardBoost`
-   (`measurable_coe_standardBoost`) and `masslessOrbitMeasure` + `lightFrontBoost`; the spin
-   representations used so far (`littleGroupRep`, `helicityRepresentation`) still need their
-   joint continuity `Continuous fun x : H × E => D x.1 x.2` and unitarity. (c) Strong continuity
+   (`measurable_coe_standardBoost`); spin one-half still needs a Hilbert spin space with
+   continuous unitary little-group action. (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also
@@ -900,8 +905,7 @@ arguments when several instances of the equivalence occur in one goal.
    representations `continuousSpinRepresentation` are done (see Done), still to do for them:
    the Hilbert space `L²(Circle)` (Haar measure on `Circle`, not in Mathlib as a `MeasureSpace`),
    unitarity there, irreducibility for `μ ≠ 0`,
-   and their induced representations; the induced massless helicity representation
-   `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
+   and their induced representations.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2).

@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LittleGroupEquiv
 /-!
 
@@ -27,8 +28,8 @@ motion, and acts by `exp(i n θ / 2)`. So the representation describes a massles
 helicity `n / 2`. The photon has `n = ± 2`, the two helicities `± 1`. A neutrino of definite
 helicity has `n = ± 1`, and the graviton `n = ± 4`.
 
-These representations are one-dimensional, unitary and irreducible, and different integers give
-different representations. The rotation by `2 π` lifts to the matrix `-1`, which acts by
+These representations are one-dimensional, continuous, unitary and irreducible. Different integers
+give different representations. The rotation by `2 π` lifts to the matrix `-1`, which acts by
 `(-1) ^ n`. So half-integer helicities, odd `n`, are only representations of the double cover
 `SL(2, ℂ)`, not of the Lorentz group.
 
@@ -58,7 +59,7 @@ definite helicity.
 
 - A. The helicity representations
 - B. The null rotations and the axial rotations
-- C. Unitarity, irreducibility and distinct helicities
+- C. Continuity, unitarity, irreducibility and distinct helicities
 
 ## iv. References
 
@@ -161,9 +162,21 @@ lemma helicityRepresentation_axialRotation_neg_one (hE : E ≠ 0) (n : ℤ) (v :
 
 /-!
 
-## C. Unitarity, irreducibility and distinct helicities
+## C. Continuity, unitarity, irreducibility and distinct helicities
 
 -/
+
+/-- The transformed amplitude varies continuously with both the little-group element and the
+initial amplitude. This lets the helicity representation act on measurable wave functions. -/
+lemma continuous_helicityRepresentation_apply (hE : E ≠ 0) (n : ℤ) :
+    Continuous fun x : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup × ℂ =>
+      helicityRepresentation c hE n x.1 x.2 := by
+  simp only [helicityRepresentation_apply]
+  refine Continuous.mul (Continuous.zpow₀ ?_ n (fun _ => .inl (Circle.coe_ne_zero _)))
+    continuous_snd
+  simp only [helicityPhase_apply]
+  fun_prop
 
 /-- The helicity representations are unitary: they keep the modulus of the state. -/
 lemma norm_helicityRepresentation_apply (hE : E ≠ 0) (n : ℤ)
