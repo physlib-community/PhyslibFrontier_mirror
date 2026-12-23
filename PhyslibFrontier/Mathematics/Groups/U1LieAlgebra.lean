@@ -22,6 +22,7 @@ hypercharge factor of the Standard Model gauge group.
 ## ii. Key results
 
 - `U1LieAlgebra` : the Lie algebra `u(1)`, the real line with zero bracket.
+- `U1LieAlgebra.toReal` : a generator of `u(1)` as a real number.
 - `U1LieAlgebra.basis` : the basis of `u(1)` given by the generator `1`.
 
 ## iii. Table of contents
@@ -64,6 +65,10 @@ attribute [local instance] LieRing.ofAssociativeRing in
 /-- The Lie algebra `u(1)` is abelian: every bracket vanishes. -/
 instance : IsLieAbelian U1LieAlgebra :=
   (isMulCommutative_iff_isLieAbelian (A := ℝ)).mp inferInstance
+
+/-- A generator of `u(1)` is a real number `Y`, generating the phases `exp(i θ Y)`. This
+  identifies `u(1)` with the real line. -/
+def toReal : U1LieAlgebra ≃ₗ[ℝ] ℝ := LinearEquiv.refl ℝ ℝ
 
 /-!
 

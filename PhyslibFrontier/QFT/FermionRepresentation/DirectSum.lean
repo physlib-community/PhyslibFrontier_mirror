@@ -33,6 +33,9 @@ of the two cubic anomalies.
 ## ii. Key results
 
 - `FermionRepresentation.directSum` : a gauge algebra acting on two sets of fermions together.
+- `FermionRepresentation.commute_diagonal_append_representationMatrix_directSum` : the diagonal
+  matrix of charges given block by block commutes with the action on the direct sum, when it does
+  on each block.
 - `FermionRepresentation.cubicAnomaly_directSum` : the cubic anomaly of the direct sum is the sum
   of the cubic anomalies.
 - `FermionRepresentation.IsAnomalyFree.directSum` : two anomaly-free sets of fermions together are
@@ -108,6 +111,28 @@ lemma representationMatrix_directSum (R : FermionRepresentation L n)
     (R' : FermionRepresentation L m) (a : L) :
     (R.directSum R').representationMatrix a = Matrix.reindex finSumFinEquiv finSumFinEquiv
       (Matrix.fromBlocks (R.representationMatrix a) 0 0 (R'.representationMatrix a)) := rfl
+
+/-- Let `q` be the charges of the first set of fermions and `q'` those of the second. Suppose the
+  diagonal matrix of `q` commutes with the representation matrix `T_a` of a generator `a`, and
+  that of `q'` commutes with `T'_a`. Then the diagonal matrix of all the charges, `q` followed by
+  `q'`, commutes with the block-diagonal matrix by which `a` acts on the direct sum. -/
+lemma commute_diagonal_append_representationMatrix_directSum (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) {q : Fin n → ℝ} {q' : Fin m → ℝ} {a : L}
+    (h : Commute (Matrix.diagonal fun i => (q i : ℂ)) (R.representationMatrix a))
+    (h' : Commute (Matrix.diagonal fun i => (q' i : ℂ)) (R'.representationMatrix a)) :
+    Commute (Matrix.diagonal fun i => ((Fin.append q q' i : ℝ) : ℂ))
+      ((R.directSum R').representationMatrix a) := by
+  have hd : (Matrix.diagonal fun i => ((Fin.append q q' i : ℝ) : ℂ)) =
+      Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks
+        (Matrix.diagonal fun i => (q i : ℂ)) 0 0 (Matrix.diagonal fun i => (q' i : ℂ))) := by
+    rw [Matrix.fromBlocks_diagonal, Matrix.reindex_apply, Matrix.submatrix_diagonal_equiv]
+    congr 1
+    funext i
+    refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;> simp
+  rw [hd, representationMatrix_directSum, ← Matrix.coe_reindexAlgEquiv ℂ ℂ]
+  refine Commute.map ?_ _
+  rw [Commute, SemiconjBy, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply, h.eq, h'.eq]
+  simp
 
 /-!
 
