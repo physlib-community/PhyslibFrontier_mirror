@@ -874,6 +874,10 @@ arguments when several instances of the equivalence occur in one goal.
 
 The overview and action lemma identify the light-front boosts as the standard Lorentz transformations.
 
+`Poincare/InducedUnitaryRepresentationSpinZero.lean`: massive scalar L² action using
+`standardBoost` and `massiveOrbitMeasure`, a.e. formulas for the full group, momentum relabeling
+by Lorentz transformations and the translation phase. The action preserves norms and inner products.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -884,8 +888,8 @@ The overview and action lemma identify the light-front boosts as the standard Lo
 2. The invariant measures, the one-particle Hilbert space with its unitary induced
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
-   as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Instantiate with `massiveOrbitMeasure` + `standardBoost`
-   (`measurable_coe_standardBoost`); spin one-half still needs a Hilbert spin space with
+   as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Instantiate for spin one-half using
+   `massiveOrbitMeasure` and `standardBoost`. This needs a Hilbert spin space with
    continuous unitary little-group action. (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
