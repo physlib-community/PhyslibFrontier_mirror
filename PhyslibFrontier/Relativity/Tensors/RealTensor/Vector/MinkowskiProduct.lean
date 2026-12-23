@@ -60,6 +60,13 @@ variable {d : ℕ}
 
 -/
 
+/-- The transformed time component is the Minkowski product with the inverse transform
+of the unit time vector. -/
+lemma timeComponent_smul_eq_minkowskiProduct_inv_smul_basis (Λ : LorentzGroup d) (k : Vector d) :
+    (Λ • k).timeComponent = ⟪k, Λ⁻¹ • basis (.inl 0)⟫ₘ := by
+  rw [← minkowskiProduct_invariant k _ Λ, smul_inv_smul, minkowskiProduct_basis_right,
+    minkowskiMatrix.inl_0_inl_0, one_mul, timeComponent_eq_apply_inl_zero]
+
 /-- The Minkowski product of a sum of vectors with a fixed vector. -/
 lemma minkowskiProduct_add_left (u v w : Vector d) : ⟪u + v, w⟫ₘ = ⟪u, w⟫ₘ + ⟪v, w⟫ₘ := by
   rw [map_add, _root_.add_apply]

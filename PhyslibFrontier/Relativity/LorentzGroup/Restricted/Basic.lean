@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
+public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 public import Physlib.Units.WithDim.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 /-!
@@ -26,6 +28,9 @@ energy of either sign, so there is no such invariant for it.
 
 These are the invariants of the momentum orbits in Wigner's classification of the particles. The
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
+To change variables in integrals over such an orbit, we show that each restricted Lorentz
+transformation acts measurably on it. We use this when proving invariance of the measure on
+the positive-energy mass shell of a massive particle.
 
 The little group of a standard momentum consists of the transformations that fix it. When the
 momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
@@ -42,7 +47,7 @@ of the Lorentz matrix with the same column of the identity matrix.
 
 ## iii. Table of contents
 
-- A. The Minkowski square
+- A. The orbit action and the Minkowski square
 - B. The sign of the time component
 - C. Stabilizers of basis vectors
 
@@ -66,9 +71,17 @@ variable {d : ℕ}
 
 /-!
 
-## A. The Minkowski square
+## A. The orbit action and the Minkowski square
 
 -/
+
+/-- Each restricted Lorentz transformation acts measurably on the orbit of any momentum.
+This lets us change variables by a Lorentz transformation when integrating over the orbit. -/
+lemma measurable_smul_orbit (q : Vector d) (Λ : restricted d) :
+    Measurable (fun k : MulAction.orbit (restricted d) q => Λ • k) := by
+  apply Continuous.measurable
+  apply Continuous.subtype_mk
+  exact (actionCLM Λ.val).continuous.comp continuous_subtypeVal
 
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of

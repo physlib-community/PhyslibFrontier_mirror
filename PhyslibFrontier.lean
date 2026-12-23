@@ -128,6 +128,8 @@ import PhyslibFrontier.Relativity.SL2C.Basic
 import PhyslibFrontier.Relativity.SL2C.CayleyKlein
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitEquiv
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularPolarization

@@ -698,6 +698,21 @@ the label by `2 * k`, preserving pointwise modulus. `nonempty_continuousSpinRepr
 classifies the labels at fixed radius by parity using the lifted rotation by `2 π`.
 `neg_one_zpow_eq_of_continuousSpinRepresentation_equiv` isolates preservation of this sign.
 
+`Vector/Basic.lean` supplies Borel instances. `MassShell/MassiveOrbitEquiv.lean`: `massiveOrbitEquiv hm ht` gives spatial coordinates on
+future timelike orbits (positive Minkowski square and time component). The Jacobian is final
+energy over initial energy, by adjoining the inverse-transformed time basis vector to the
+three tangent columns. `MassiveOrbitMeasure.lean`: `massiveOrbitMeasure hm ht` pushes forward
+`d³p / (2 p⁰)` and has `SigmaFinite`, `NeZero` and `SMulInvariantMeasure` instances.
+
+The inverse and Jacobian proofs use `timeComponent_eq_apply_inl_zero` in `Vector/Basic.lean`.
+
+Use `measurable_smul_orbit` in `Restricted/Basic.lean` for the orbit action and `bijective_spatialPart_smul_massiveOrbitEquiv` for its coordinate form.
+
+`mul_fromBlocks_fderiv_massiveOrbitEquiv` gives the augmented tangent matrix identity before taking determinants.
+
+The Jacobian proof uses `timeComponent_smul_eq_minkowskiProduct_inv_smul_basis` from
+`Vector/MinkowskiProduct.lean` to read off the transformed energy.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -705,8 +720,7 @@ classifies the labels at fixed radius by parity using the lifted rotation by `2 
    the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
    `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
    `MasslessMomentum/`).
-2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell (and its pushforward to the orbit
-   subtype), then the one-particle Hilbert space `L²(orbit, V)`: restrict
+2. The massless invariant measure, then the one-particle Hilbert space `L²(orbit, V)`: restrict
    `inducedRepresentation` to it (needs measurable standard transformations) and prove it
    unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
    equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict

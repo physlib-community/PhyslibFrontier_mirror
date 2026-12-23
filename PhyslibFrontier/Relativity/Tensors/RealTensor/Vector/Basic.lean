@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 /-!
 
 # Time and space components of Lorentz vectors
@@ -20,8 +21,10 @@ direction. For the unit vector along an axis of space, it is the unit vector alo
 at least one dimension of space, we also write the spatial part of any Lorentz vector as its length
 times a unit vector.
 
-Finally we compute the parts of Physlib's `ofTemporalComponent t` and `ofSpatialComponent x`. Their
+We also compute the parts of Physlib's `ofTemporalComponent t` and `ofSpatialComponent x`. Their
 sum is the Lorentz vector with time component `t` and spatial part `x`.
+
+To integrate over momentum orbits, we give Lorentz vectors their usual Borel measurable sets.
 
 ## ii. Key results
 
@@ -35,7 +38,7 @@ sum is the Lorentz vector with time component `t` and spatial part `x`.
 
 ## iii. Table of contents
 
-- A. The time component
+- A. Borel structure and the time component
 - B. The spatial part
 - C. The vector with given components
 
@@ -55,9 +58,20 @@ variable {d : ℕ}
 
 /-!
 
-## A. The time component
+## A. Borel structure and the time component
 
 -/
+
+/-- The Borel sets of Lorentz vectors give momentum orbits their measurable structure. -/
+noncomputable instance : MeasurableSpace (Vector d) := borel _
+
+instance : BorelSpace (Vector d) := ⟨rfl⟩
+
+lemma timeComponent_eq_apply_inl_zero (v : Vector d) :
+    v.timeComponent = v (.inl 0) := rfl
+
+lemma mk_apply (f : Fin 1 ⊕ Fin d → ℝ) (i : Fin 1 ⊕ Fin d) :
+    (Vector.mk f) i = f i := rfl
 
 /-- The time component of a sum of Lorentz vectors. -/
 lemma timeComponent_add (v w : Vector d) :
@@ -76,6 +90,9 @@ lemma timeComponent_smul (c : ℝ) (v : Vector d) :
 ## B. The spatial part
 
 -/
+
+lemma spatialPart_mk_sum_elim (t : Fin 1 → ℝ) (p : EuclideanSpace ℝ (Fin d)) :
+    (Vector.mk (Sum.elim t p)).spatialPart = p := rfl
 
 /-- The spatial part of a sum of Lorentz vectors. -/
 lemma spatialPart_add (v w : Vector d) :
