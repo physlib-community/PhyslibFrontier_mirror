@@ -376,6 +376,23 @@ Cites Wikipedia's Dirac equation (`wikipedia_dirac_equation`, sections `#Covaria
 as a continuous map is `(LinearMap.toContinuousLinearMap (equivFun ∘ₗ rep A ∘ₗ equivFun.symm))
 .restrictScalars ℝ`, then Physlib's `deriv_clm_comp` and `deriv_comp_lorentz_action`.
 
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions/PlaneWaveExpansion.lean` (under
+`MomentumSpaceSolutions/`, since `ψ` takes values in `momentumSpaceSolutions`; reviewers rejected
+it directly in `Dirac/`): `Fermion.Dirac.planeWaveExpansion ℏ L ψ x =
+∑ᶠ k, planeWave ℏ k x • rep (L k) (ψ k)` for `ψ : orbit q → momentumSpaceSolutions c m q` (the
+spin space of `littleGroupRep c m q`); `planeWaveExpansion_eq_sum` (finite support), the Dirac equation for finitely supported `ψ` (`diracOperator_planeWaveExpansion`, `ℏ ≠ 0`),
+and covariance for every `ψ` (`planeWaveExpansion_inducedRepresentation`: the expansion of
+`inducedRepresentation ℏ L (littleGroupRep c m q) g ψ` at `x` is `rep g.lorentz` of the old
+expansion at `g⁻¹ • x`). New helper in `MomentumSpaceSolutions/Basic.lean`:
+`rep_apply_mem_momentumSpaceSolutions_of_smul_eq` (with `L.smul_eq k k.2` it shows the amplitudes
+solve the Dirac equation at `k`; reviewers rejected a lemma about `L` and `ψ` in the expansion
+file, since its statement does not mention the expansion). Proof tips: annotate the `∑ᶠ` binder with the
+orbit type (otherwise `k` elaborates as a vector); push `rep A` through `∑ᶠ` with
+`AddEquiv.map_finsum` on `(LinearEquiv.ofBijective (rep A) (rep.apply_bijective A)).toAddEquiv`
+(no support hypothesis); remove the dependent little-group proof with
+`simp only [inducedRepresentation_apply, Submodule.coe_smul, coe_littleGroupRep_apply, hk, hk']`
+before rewriting.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -401,9 +418,9 @@ as a continuous map is `(LinearMap.toContinuousLinearMap (equivFun ∘ₗ rep A 
    transformation (needs the conjugation `MulEquiv` of lifted little groups, built from
    `mul_mul_inv_mem_comap_stabilizer`). The position-space Dirac operator, the Dirac equation
    for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
-   Next: a Dirac plane-wave expansion over an orbit (like `ISL2C.planeWaveExpansion`, with
-   amplitudes in `momentumSpaceSolutions`) and its covariance under `inducedRepresentation` with
-   `D` the little-group representation `littleGroupRep`, on `rep (L k)⁻¹`-transported
-   amplitudes; linearity lemmas for `diracOperator` (sums of fields with differentiable chiral
-   components); `diracOperator` applied twice gives `-ℏ²` times the d'Alembertian in each chiral
-   component (Klein–Gordon for Dirac fields).
+   The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under
+   `inducedRepresentation` with `littleGroupRep`) is done (see Done). Next: linearity lemmas for
+   `diracOperator` (sums of fields with differentiable chiral components) and for
+   `Fermion.Dirac.planeWaveExpansion` in `ψ`; `diracOperator` applied twice gives `-ℏ²` times
+   the d'Alembertian in each chiral component (Klein–Gordon for Dirac fields); the converse (every
+   positive-energy Dirac solution is such an expansion) needs the integral version of step 2.

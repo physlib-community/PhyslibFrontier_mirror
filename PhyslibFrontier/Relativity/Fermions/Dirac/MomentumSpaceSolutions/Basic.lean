@@ -46,6 +46,8 @@ Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the
 - `Fermion.Dirac.minkowskiProduct_self_eq_of_mem_momentumSpaceSolutions` : a nonzero solution only
   exists on the mass shell.
 - `Fermion.Dirac.map_rep_momentumSpaceSolutions` : Lorentz covariance of the solutions.
+- `Fermion.Dirac.rep_apply_mem_momentumSpaceSolutions_of_smul_eq` : an `SL(2, ℂ)` matrix whose
+  Lorentz transformation takes one four-momentum to another carries the solutions along.
 - `Fermion.Dirac.rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer` : an `SL(2, ℂ)`
   matrix whose Lorentz transformation leaves the four-momentum unchanged maps the solutions to
   themselves.
@@ -156,6 +158,16 @@ lemma map_rep_momentumSpaceSolutions (A : SL(2, ℂ)) :
     exact (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu
   · rw [SetLike.mem_coe, ← rep_apply_mem_momentumSpaceSolutions_iff A, rep.self_inv_apply]
     exact hv
+
+/-- Suppose the Lorentz transformation of an `SL(2, ℂ)` matrix `A` takes the four-momentum `p` to
+the four-momentum `k`. Then `rep A` maps the solutions at `p` to solutions at `k`. This is how a
+standard Lorentz transformation carries the spin states at a reference momentum to any momentum
+on its orbit. -/
+lemma rep_apply_mem_momentumSpaceSolutions_of_smul_eq {A : SL(2, ℂ)} {k : Lorentz.Vector}
+    (hA : Lorentz.SL2C.toRestrictedLorentzGroup A • p = k)
+    (hu : u ∈ momentumSpaceSolutions c m p) : rep A u ∈ momentumSpaceSolutions c m k := by
+  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup] at hA
+  simpa only [hA] using (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu
 
 /-- An `SL(2, ℂ)` matrix `A` whose Lorentz transformation `toLorentzGroup A` leaves the
 four-momentum `p` unchanged maps the solutions at `p` to solutions at `p`. -/
