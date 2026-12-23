@@ -68,6 +68,11 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
 def representationMatrix (R : FermionRepresentation L n) (a : L) : Matrix (Fin n) (Fin n) ℂ :=
   (R.toLieHom a).1
 
+/-- The element of `su(n)` by which a gauge generator acts on the fermions has as its matrix the
+  representation matrix `T_a` of that generator. -/
+lemma val_toLieHom (R : FermionRepresentation L n) (a : L) :
+    (R.toLieHom a).1 = R.representationMatrix a := rfl
+
 /-- The representation matrix of a generator is hermitian. -/
 @[simp]
 lemma star_representationMatrix (R : FermionRepresentation L n) (a : L) :

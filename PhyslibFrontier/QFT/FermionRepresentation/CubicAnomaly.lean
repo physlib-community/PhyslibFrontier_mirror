@@ -75,6 +75,15 @@ noncomputable def cubicAnomaly (R : FermionRepresentation L n) (a b c : L) : ℂ
   (R.representationMatrix a * (R.representationMatrix b * R.representationMatrix c +
     R.representationMatrix c * R.representationMatrix b)).trace
 
+/-- The cubic anomaly of the gauge bosons `a`, `b` and `c` is the sum
+  `tr (T_a T_b T_c) + tr (T_a T_c T_b)` of the traces for the two orientations of the fermion
+  loop, where `T_a` is the representation matrix of `a`. -/
+lemma cubicAnomaly_eq_trace_add_trace (R : FermionRepresentation L n) (a b c : L) :
+    R.cubicAnomaly a b c =
+      (R.representationMatrix a * R.representationMatrix b * R.representationMatrix c).trace +
+      (R.representationMatrix a * R.representationMatrix c * R.representationMatrix b).trace := by
+  rw [cubicAnomaly, mul_add, Matrix.trace_add, mul_assoc, mul_assoc]
+
 /-- The cubic anomaly depends only on the representation matrices of the three gauge bosons. Let
   `R` and `R'` be actions of two gauge algebras `L` and `L'` on the same `n` fermions. Suppose the
   gauge bosons `a`, `b` and `c` act through `R` by the same matrices as the gauge bosons `a'`,

@@ -1,0 +1,236 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Algebra.Lie.Prod
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
+public import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
+/-!
+
+# Fermions charged under two gauge algebras
+
+## i. Overview
+
+A fermion can carry charges under two gauge algebras at once. For example, the left-handed quark
+doublet of the Standard Model is a colour triplet and a weak doublet: six Weyl fermions in the
+`(3, 2)` of `su(3) ⊕ su(2)`. In general, if `L` acts on `n` Weyl fermions by `R` and `L'` acts on
+`m` Weyl fermions by `R'`, the direct sum `L ⊕ L'` acts on the `n m` fermions that carry one index
+of each. This is the tensor product representation, written `(R, R')` by physicists and
+`R.tensorProduct R'` in Lean. In Lean the direct sum of Lie algebras `L ⊕ L'` is the product
+`L × L'`. The representations in the catalogue of Allanach, Gripaios and Tooby-Smith are direct
+sums of these, such as `(4, 4) ⊕ (4̄, 1)^⊕4 ⊕ (1, 1)^⊕16` of `su(4) ⊕ sp(4)`.
+
+A generator `a` of `L ⊕ L'` is a pair of a generator `a.1` of `L` and a generator `a.2` of `L'`.
+It acts by the matrix `T_{a.1} ⊗ 1 + 1 ⊗ T'_{a.2}`. Here `⊗` is the Kronecker product, `T_{a.1}`
+is the representation matrix of `a.1` in `R`, and `T'_{a.2}` is that of `a.2` in `R'`. This
+matrix is the Kronecker sum of `T_{a.1}` and `T'_{a.2}`, `Matrix.kroneckerSum`. The
+fermions are labelled by pairs `(i, k)` of an index of each set, numbered from `0` to `n m - 1` as
+`i m + k`.
+
+Since the representation matrices are traceless, every mixed triangle diagram vanishes. The cubic
+anomaly of `(R, R')` is `m` times that of `R` plus `n` times that of `R'`: each fermion of `R`
+comes in `m` copies, one for each value of the second index, and likewise for `R'`.
+
+The defining representations of `su(n)` and `su(m)` give the bifundamental `(n, m)`. It embeds
+`su(n) ⊕ su(m)` in `su(n m)`. For `n = 4` and `m = N` this is the embedding
+`su(4) ⊕ su(N) ⊂ su(4N)` of Allanach, Gripaios and Tooby-Smith. In it the four Pati–Salam colours
+and the `N` generations are combined into a single `su(4N)`.
+
+## ii. Key results
+
+- `FermionRepresentation.tensorProduct` : the representation `(R, R')` of `L ⊕ L'`.
+- `FermionRepresentation.cubicAnomaly_tensorProduct` : its cubic anomaly is `m` times that of
+  `R` plus `n` times that of `R'`.
+- `FermionRepresentation.isAnomalyFree_tensorProduct_iff` : `(R, R')` is anomaly free exactly
+  when `R` and `R'` are.
+- `FermionRepresentation.conjugate_tensorProduct` : the conjugate of `(R, R')` is `(R̄, R̄')`.
+- `FermionRepresentation.injective_toLieHom_tensorProduct_defining` : the bifundamental embeds
+  `su(n) ⊕ su(m)` in `su(n m)`.
+
+## iii. Table of contents
+
+- A. The tensor product representation
+- B. The cubic anomaly of the tensor product
+- C. The conjugate of the tensor product
+- D. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
+
+## iv. References
+
+* B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
+  extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 2,
+  Section I, where the embedding `su(4) ⊕ su(N) ⊂ su(4N)` is used,
+  https://arxiv.org/pdf/2104.14555v3#page=2 [ref: allanach_2021_semisimple]
+* B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
+  extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 3,
+  Section III, step (ii), where the anomaly-free representations of `su(4) ⊕ sp(4)`, such as
+  `(4, 4) ⊕ (4̄, 1)^⊕4 ⊕ (1, 1)^⊕16`, are listed,
+  https://arxiv.org/pdf/2104.14555v3#page=3 [ref: allanach_2021_semisimple]
+
+-/
+
+@[expose] public section
+
+namespace FermionRepresentation
+
+open Matrix
+
+variable {L L' : Type*} [LieRing L] [LieAlgebra ℝ L] [LieRing L'] [LieAlgebra ℝ L'] {n m : ℕ}
+
+/-!
+
+## A. The tensor product representation
+
+The matrix `T_{a.1} ⊗ 1 + 1 ⊗ T'_{a.2}` is the Kronecker sum `Matrix.kroneckerSum`, whose rows and
+columns are labelled by `Fin n × Fin m`. It is then relabelled by `Fin (n * m)`, with the matrix
+algebra isomorphism `Matrix.reindexAlgEquiv` along `finProdFinEquiv`.
+
+-/
+
+/-- The tensor product `(R, R')` of a representation `R` of a gauge algebra `L` on `n` Weyl
+  fermions and a representation `R'` of a gauge algebra `L'` on `m` Weyl fermions. The `n m`
+  fermions carry one index of each set. A generator `a` of `L × L'`, the direct sum of the two
+  gauge algebras, acts by `T_{a.1} ⊗ 1 + 1 ⊗ T'_{a.2}`. Here `T_{a.1}` is the representation
+  matrix of its component `a.1` in `R`, and `T'_{a.2}` that of its component `a.2` in `R'`. -/
+noncomputable def tensorProduct (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) : FermionRepresentation (L × L') (n * m) where
+  toLieHom :=
+    { toFun a := SULieAlgebra.ofMatrix
+        (reindexAlgEquiv ℂ ℂ finProdFinEquiv
+          (kroneckerSum (R.representationMatrix a.1) (R'.representationMatrix a.2)))
+        (by
+          have h := R.star_representationMatrix a.1
+          have h' := R'.star_representationMatrix a.2
+          rw [star_eq_conjTranspose] at h h' ⊢
+          rw [coe_reindexAlgEquiv, conjTranspose_reindex, conjTranspose_kroneckerSum, h, h'])
+        (by rw [coe_reindexAlgEquiv, trace_reindex, trace_kroneckerSum,
+          trace_representationMatrix, trace_representationMatrix, mul_zero, mul_zero, add_zero])
+      map_add' a b := Subtype.ext (by
+        simp only [Prod.fst_add, Prod.snd_add, representationMatrix_add, kroneckerSum_add,
+          map_add, SULieAlgebra.val_ofMatrix, Submodule.coe_add])
+      map_smul' r a := Subtype.ext (by
+        simp only [Prod.smul_fst, Prod.smul_snd, representationMatrix_smul, kroneckerSum_smul,
+          SULieAlgebra.val_ofMatrix, RingHom.id_apply, Submodule.coe_smul_of_tower]
+        rw [← Complex.coe_smul, ← Complex.coe_smul, map_smul])
+      map_lie' {a b} := Subtype.ext (by
+        simp only [LieAlgebra.Prod.bracket_apply, representationMatrix_lie, kroneckerSum_smul,
+          kroneckerSum_mul_sub_mul, SULieAlgebra.val_ofMatrix, SULieAlgebra.val_bracket,
+          map_smul, map_sub, map_mul]) }
+
+/-- Let `R` be a representation of a gauge algebra `L` on `n` Weyl fermions, and `R'` one of a
+  gauge algebra `L'` on `m` Weyl fermions. In their tensor product `(R, R')`, a generator `a` of
+  the direct sum `L × L'` acts by `T_{a.1} ⊗ 1 + 1 ⊗ T'_{a.2}`, relabelled by `Fin (n * m)`. Here
+  `T_{a.1}` is the representation matrix of the component `a.1` in `R`, and `T'_{a.2}` that of the
+  component `a.2` in `R'`. -/
+lemma representationMatrix_tensorProduct (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) (a : L × L') :
+    (R.tensorProduct R').representationMatrix a = reindexAlgEquiv ℂ ℂ finProdFinEquiv
+      (kroneckerSum (R.representationMatrix a.1) (R'.representationMatrix a.2)) := rfl
+
+/-!
+
+## B. The cubic anomaly of the tensor product
+
+A triangle diagram of `(R, R')` with gauge bosons from both `L` and `L'` comes with a factor
+`tr T_{a.1}` or `tr T'_{a.2}`, which vanishes. So only the triangles with three gauge bosons of
+`L`, or three of `L'`, survive.
+
+-/
+
+/-- The cubic anomaly of the tensor product `(R, R')`, where `R` is a representation of `L` on `n`
+  fermions and `R'` a representation of `L'` on `m` fermions, is `m` times the cubic anomaly of
+  `R` plus `n` times that of `R'`. -/
+lemma cubicAnomaly_tensorProduct (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) (a b c : L × L') :
+    (R.tensorProduct R').cubicAnomaly a b c =
+      m * R.cubicAnomaly a.1 b.1 c.1 + n * R'.cubicAnomaly a.2 b.2 c.2 := by
+  simp only [cubicAnomaly_eq_trace_add_trace, representationMatrix_tensorProduct, ← map_mul]
+  rw [coe_reindexAlgEquiv, trace_reindex, trace_reindex, trace_kroneckerSum_mul_mul,
+    trace_kroneckerSum_mul_mul]
+  · simp only [Fintype.card_fin]
+    ring
+  all_goals exact trace_representationMatrix _ _
+
+/-- Let `R` and `R'` be representations of the gauge algebras `L` and `L'` on Weyl fermions. If
+  both are anomaly free, so is their tensor product `(R, R')`. -/
+lemma IsAnomalyFree.tensorProduct {R : FermionRepresentation L n}
+    {R' : FermionRepresentation L' m} (hR : R.IsAnomalyFree) (hR' : R'.IsAnomalyFree) :
+    (R.tensorProduct R').IsAnomalyFree := fun a b c => by
+  rw [cubicAnomaly_tensorProduct, hR, hR', mul_zero, mul_zero, add_zero]
+
+/-- Let `R` and `R'` be representations of the gauge algebras `L` and `L'` on non-empty sets of
+  `n` and `m` Weyl fermions. Their tensor product `(R, R')` is anomaly free exactly when both `R`
+  and `R'` are. -/
+lemma isAnomalyFree_tensorProduct_iff (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) (hn : n ≠ 0) (hm : m ≠ 0) :
+    (R.tensorProduct R').IsAnomalyFree ↔ R.IsAnomalyFree ∧ R'.IsAnomalyFree := by
+  refine ⟨fun h => ⟨fun a b c => ?_, fun a b c => ?_⟩, fun h => h.1.tensorProduct h.2⟩
+  · have h' := h (a, 0) (b, 0) (c, 0)
+    rw [cubicAnomaly_tensorProduct, cubicAnomaly_zero_left, mul_zero, add_zero,
+      mul_eq_zero] at h'
+    exact h'.resolve_left (Nat.cast_ne_zero.mpr hm)
+  · have h' := h (0, a) (0, b) (0, c)
+    rw [cubicAnomaly_tensorProduct, cubicAnomaly_zero_left, mul_zero, zero_add,
+      mul_eq_zero] at h'
+    exact h'.resolve_left (Nat.cast_ne_zero.mpr hn)
+
+/-!
+
+## C. The conjugate of the tensor product
+
+-/
+
+/-- Let `R` and `R'` be representations of the gauge algebras `L` and `L'` on Weyl fermions. The
+  conjugate of their tensor product `(R, R')` is the tensor product `(R̄, R̄')` of the conjugates.
+  For example, the conjugate of the `(4, 2)` of `su(4) ⊕ su(2)` is the `(4̄, 2̄)`. -/
+lemma conjugate_tensorProduct (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) :
+    (R.tensorProduct R').conjugate = R.conjugate.tensorProduct R'.conjugate :=
+  FermionRepresentation.ext fun a => by
+    simp only [representationMatrix_conjugate, representationMatrix_tensorProduct,
+      kroneckerSum_neg, ← transpose_kroneckerSum, map_neg]
+    rw [coe_reindexAlgEquiv, transpose_reindex]
+
+/-!
+
+## D. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
+
+A representation is faithful when its Lie algebra map into `su(n)` is injective, so that only the
+zero generator acts trivially on the fermions. If `R` and `R'` are faithful and both sets of
+fermions are non-empty, `(R, R')` is faithful too. If `T_{a.1} ⊗ 1 + 1 ⊗ T'_{a.2}` vanishes,
+then `T_{a.1}` and `T'_{a.2}` both vanish, because `T'_{a.2}` is traceless
+(`Matrix.eq_zero_of_kroneckerSum_eq_zero`).
+
+-/
+
+/-- Let `R` and `R'` be faithful representations of the gauge algebras `L` and `L'` on non-empty
+  sets of Weyl fermions. Their tensor product `(R, R')` is faithful: only the zero generator of
+  `L × L'`, the direct sum of the two gauge algebras, acts trivially. -/
+lemma injective_toLieHom_tensorProduct {R : FermionRepresentation L n}
+    {R' : FermionRepresentation L' m} (hR : Function.Injective R.toLieHom)
+    (hR' : Function.Injective R'.toLieHom) (hn : n ≠ 0) (hm : m ≠ 0) :
+    Function.Injective (R.tensorProduct R').toLieHom := by
+  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hn)
+  have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hm)
+  refine (injective_iff_map_eq_zero (R.tensorProduct R').toLieHom).mpr fun a ha => ?_
+  have h := congrArg Subtype.val ha
+  rw [val_toLieHom, ZeroMemClass.coe_zero, representationMatrix_tensorProduct,
+    map_eq_zero_iff _ (AlgEquiv.injective _)] at h
+  obtain ⟨h1, h2⟩ := eq_zero_of_kroneckerSum_eq_zero (R'.trace_representationMatrix a.2) h
+  refine Prod.ext (hR ?_) (hR' ?_)
+  · rw [Prod.fst_zero, map_zero]
+    exact Subtype.ext (by rw [val_toLieHom, h1, ZeroMemClass.coe_zero])
+  · rw [Prod.snd_zero, map_zero]
+    exact Subtype.ext (by rw [val_toLieHom, h2, ZeroMemClass.coe_zero])
+
+/-- The bifundamental `(n, m)`, the tensor product of the defining representations, embeds
+  `su(n) ⊕ su(m)` in `su(n m)` when `n` and `m` are non-zero. For `n = 4` and `m = N` it is the
+  embedding `su(4) ⊕ su(N) ⊂ su(4N)`, in which the four Pati–Salam colours and the `N` generations
+  are combined into a single `su(4N)`. -/
+lemma injective_toLieHom_tensorProduct_defining (hn : n ≠ 0) (hm : m ≠ 0) :
+    Function.Injective ((defining n).tensorProduct (defining m)).toLieHom :=
+  injective_toLieHom_tensorProduct (fun _ _ h => h) (fun _ _ h => h) hn hm
+
+end FermionRepresentation
