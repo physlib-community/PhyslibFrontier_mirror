@@ -89,6 +89,12 @@ lemma measurable_smul_orbit (q : Vector d) (Λ : restricted d) :
   apply Continuous.subtype_mk
   exact (actionCLM Λ.val).continuous.comp continuous_subtypeVal
 
+/-- The restricted Lorentz group acts measurably on the orbit of any momentum. With a
+Lorentz-invariant measure on the orbit, each transformation then preserves the measure. -/
+instance (q : Vector d) :
+    MeasurableConstSMul (restricted d) (MulAction.orbit (restricted d) q) :=
+  ⟨measurable_smul_orbit q⟩
+
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of
 its mass and the speed of light, so the mass is the same along the orbit. -/

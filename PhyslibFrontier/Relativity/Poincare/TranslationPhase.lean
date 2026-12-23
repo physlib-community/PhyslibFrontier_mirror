@@ -31,7 +31,8 @@ construction of the one-particle states it multiplies the representation of the 
   correctly;
 - it is unchanged when the momentum and the translation are Lorentz transformed together;
 - on the elements that fix a momentum, it is a group homomorphism to the unit circle;
-- it is the phase picked up by a plane wave `SpaceTime.planeWave` moved by the transformation.
+- it is the phase picked up by a plane wave `SpaceTime.planeWave` moved by the transformation;
+- it depends continuously on the momentum, so it can multiply square-integrable wave functions.
 
 The reduced Planck constant `ℏ` is a parameter. This lets the results hold in any units, and in
 units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
@@ -40,6 +41,7 @@ units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
 
 - `Lorentz.ISL2C.translationPhase` : the phase of a Poincaré transformation on a momentum
   eigenstate.
+- `Lorentz.ISL2C.continuous_translationPhase` : the phase is continuous in the momentum.
 - `Lorentz.ISL2C.translationPhase_ofTranslation_eq_timeComponent_spatialPart` : time
   translations pick out the energy and spatial translations the momentum.
 - `Lorentz.ISL2C.translationPhase_mul` : the cocycle law for successive transformations.
@@ -127,6 +129,15 @@ lemma translationPhase_ofSL2C (A : SL(2, ℂ)) (p : Vector 3) :
 @[simp]
 lemma translationPhase_one (p : Vector 3) : translationPhase ℏ 1 p = 1 := by
   rw [← ofTranslation_zero, translationPhase_ofTranslation, map_zero, zero_div, Circle.exp_zero]
+
+/-- The translation phase depends continuously on the four-momentum. So it is measurable, as
+needed to transform square-integrable wave functions. -/
+@[fun_prop]
+lemma continuous_translationPhase (g : ISL2C) : Continuous (translationPhase ℏ g) := by
+  have hg : Continuous fun p : Vector 3 => momentumAction.smul g p :=
+    (actionCLM (toRestrictedLorentzGroup g.lorentz).val).continuous
+  exact Circle.exp.continuous.comp
+    ((minkowskiProduct.continuous₂.comp (hg.prodMk continuous_const)).div_const ℏ)
 
 /-!
 
@@ -282,6 +293,15 @@ lemma translationPhase_ofTranslation_eq_timeComponent_spatialPart_isDimensionall
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext ⟨fun _ => translationPhase_ofTranslation_eq_timeComponent_spatialPart _ _ _,
     fun _ => translationPhase_ofTranslation_eq_timeComponent_spatialPart _ _ _⟩
+
+/-- The translation phase depends continuously on the four-momentum in any units of action. -/
+lemma continuous_translationPhase_isDimensionallyCorrect (g : ISL2C) :
+    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ) =>
+      Continuous (translationPhase ℏ.val g)) := by
+  intro u v
+  funext ℏ
+  simp only [scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (continuous_translationPhase _ g) (continuous_translationPhase _ g))
 
 /-- A pure Lorentz transformation gives no phase in any units of momentum and action. -/
 lemma translationPhase_ofSL2C_isDimensionallyCorrect (A : SL(2, ℂ)) :

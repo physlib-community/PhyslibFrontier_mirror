@@ -826,6 +826,32 @@ matrices `(L p).1` give a measurable Wigner element matrix for each `g`; proved 
 `continuous_finset_sum` is now `continuous_finsetSum`, `measurable_subtype_coe` is
 `measurable_subtypeVal`.
 
+`Poincare/InducedUnitaryRepresentation.lean`: `ISL2C.inducedUnitaryRepresentation ℏ L hL D hD hD' μ
+: Representation ℂ ISL2C (Lp E 2 μ)` (the one-particle Hilbert space; `E` an inner-product spin
+space, `μ` any `SMulInvariantMeasure (restricted 3)` measure on the orbit, `hL : Measurable fun p
+=> (L p).1`, `hD : Continuous fun x : H × E => D x.1 x.2` (joint continuity on the lifted little
+group `H`, with Mathlib's subspace topology from `Matrix.SpecialLinearGroup`), `hD'` unitary).
+Lemmas: `_apply` (`rfl`, the `toLp` of the transformed representative),
+`coeFn_inducedUnitaryRepresentation` (a.e. the induced representation), `_ofTranslation`
+(a.e. the plane-wave phase), `norm_…` and `inner_…` (unitary; via a `LinearIsometry` and
+`inner_map_map`). `InducedRepresentation.lean` section F: `inducedRepresentation_ae_eq`,
+`aestronglyMeasurable_inducedRepresentation`, `eLpNorm_inducedRepresentation` (any exponent),
+`memLp_inducedRepresentation` (all via `measurePreserving_smul` and `MemLp.congr_norm`). Helpers:
+`Restricted/Basic.lean` a `MeasurableConstSMul (restricted d) (orbit q)` instance (needed by
+`measurePreserving_smul`); `TranslationPhase.lean` `continuous_translationPhase` (+ unit check);
+`StandardLorentzTransformation.lean` section D `aestronglyMeasurable_wignerElement`
+(its proof turns measurable matrices into an `AEStronglyMeasurable` little-group family via
+`Topology.IsEmbedding.aestronglyMeasurable_comp_iff` and `SpecialLinearGroup.isClosedEmbedding_val`;
+reviewers rejected this as a separate lemma in `SL2C/Basic.lean`, being single-use maths; for the
+`inv_mul` version, state it generally in `Mathematics/ForMathlib` or inline it again). Tips:
+`eLpNorm_norm`, `eLpNorm_congr_norm_ae` and `eLpNorm_comp_measurePreserving` need
+`AEStronglyMeasurable` hypotheses; for membership use `MemLp.congr_norm`,
+`MemLp.comp_measurePreserving` and `MemLp.aestronglyMeasurable`; `Matrix` lacks
+`PseudoMetrizableSpace`/`SecondCountableTopology` instances, give them by `inferInstanceAs` on
+`Fin 2 → Fin 2 → ℂ`; `AEStronglyMeasurable.comp_measurePreserving` on `inducedRepresentation`
+times out unless the function is first rewritten (`funext inducedRepresentation_apply`) as
+`F ∘ (Λ • ·)`; `filter_upwards […] with k hk` must be on one line.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -833,18 +859,22 @@ matrices `(L p).1` give a measurable Wigner element matrix for each `g`; proved 
    the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
    `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
    `MasslessMomentum/`).
-2. The invariant measures on the massive and massless orbits are done (see Done). Next: the
-   one-particle Hilbert space `L²(orbit, V)` for these measures: restrict
-   `inducedRepresentation` to it and prove it
-   unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
-   equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict
-   to a unitary equivalence there). Use the explicit `standardBoost` on the massive orbit and
-   `lightFrontBoost` on the massless one (both done, with their continuity and measurability as
-   matrices `(L p).1`, and the excluded ray of measure zero, see Done). `SL(2, ℂ)` has no
-   `MeasurableSpace` instance yet, so the `L²` construction should work with the matrices
-   `(L p).1`. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)), and
-   the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also irreducibility of the
-   induced representation for irreducible `D`.
+2. The invariant measures and the one-particle Hilbert space with its unitary induced
+   representation are done (see Done). Next: (a) the `L²` version of `inducedRepresentationEquiv`
+   (a `Representation.Equiv` between `inducedUnitaryRepresentation` for two measurable choices
+   `L`, `L'`, unitary). It needs, in `StandardLorentzTransformation.lean` section D,
+   `aestronglyMeasurable_inv_mul` (`k ↦ ⟨(L k)⁻¹ * L' k, _⟩`, by the embedding argument of
+   `aestronglyMeasurable_wignerElement` and `Matrix.measurable_iff` on the product with
+   `continuous_id.matrix_adjugate`), then `memLp`/`ae_eq` lemmas for `inducedRepresentationEquiv`
+   (pointwise norm-preserving, `MemLp.congr_norm`). Put the bundled equivalence in its own file
+   (one definition per file). (b) Instantiate with `massiveOrbitMeasure` + `standardBoost`
+   (`measurable_coe_standardBoost`) and `masslessOrbitMeasure` + `lightFrontBoost`; the spin
+   representations used so far (`littleGroupRep`, `helicityRepresentation`) still need their
+   joint continuity `Continuous fun x : H × E => D x.1 x.2` and unitarity. (c) Strong continuity
+   of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
+   translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
+   and the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also
+   irreducibility of the induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so

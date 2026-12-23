@@ -7,6 +7,8 @@ module
 
 public import Mathlib.RepresentationTheory.Basic
 public import PhyslibFrontier.Relativity.Poincare.WignerElement
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import Mathlib.Topology.Algebra.Group.Matrix
 /-!
 
 # Standard Lorentz transformations of a momentum orbit
@@ -31,6 +33,9 @@ spin frame, and we record how their Wigner elements are related. In a spin repre
 little group, these turns of the spin frame compose. This is what makes the induced representation
 independent of the choice, up to equivalence.
 
+The one-particle Hilbert space uses integrals over the orbit. There the Wigner elements must
+depend measurably on the momentum. This holds when the matrices of the standard transformations do.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.StandardLorentzTransformation` : a choice of lifted standard Lorentz
@@ -49,12 +54,15 @@ independent of the choice, up to equivalence.
   elements of two choices are related.
 - `Lorentz.ISL2C.StandardLorentzTransformation.representation_inv_mul_apply_inv_mul_apply` :
   the turns of the spin frame between three choices compose.
+- `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_wignerElement` : measurable
+  standard transformations give measurable Wigner elements in the little group.
 
 ## iii. Table of contents
 
 - A. The standard Lorentz transformations
 - B. Wigner elements and changes of spin frame
 - C. Comparing two choices of standard transformations
+- D. Measurability on the orbit
 
 ## iv. References
 
@@ -250,6 +258,37 @@ lemma representation_inv_mul_apply_inv_mul_apply
   ext1
   simp only [Subgroup.coe_mul]
   group
+
+/-!
+
+## D. Measurability on the orbit
+
+-/
+
+open MeasureTheory
+
+/-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
+four-momentum. Then the Wigner element of each Poincaré transformation `g`, as an element of the
+lifted little group of the reference momentum, depends measurably on the momentum on the orbit.
+Here measurable means almost everywhere strongly measurable for the measure `μ` on the orbit. -/
+lemma aestronglyMeasurable_wignerElement (L : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) (g : ISL2C)
+    (μ : Measure (MulAction.orbit (restricted 3) q)) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      (⟨wignerElement L g k, L.wignerElement_mem_comap_stabilizer g k.2⟩ :
+        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ := by
+  have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin 2) (Fin 2) ℂ) :=
+    inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
+    inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
+  have he : Topology.IsEmbedding fun A : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup => ((A : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ) :=
+    Matrix.SpecialLinearGroup.isClosedEmbedding_val.isEmbedding.comp
+      Topology.IsEmbedding.subtypeVal
+  have := he.isInducing.pseudoMetrizableSpace
+  rw [← he.aestronglyMeasurable_comp_iff]
+  exact ((measurable_coe_wignerElement (L := L) hL g).comp
+    measurable_subtypeVal).aestronglyMeasurable
 
 end StandardLorentzTransformation
 

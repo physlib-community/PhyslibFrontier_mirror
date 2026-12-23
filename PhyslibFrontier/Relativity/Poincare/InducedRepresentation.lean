@@ -8,6 +8,9 @@ module
 public import Mathlib.RepresentationTheory.Basic
 public import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Lemmas
+public import Mathlib.MeasureTheory.Group.Action
 /-!
 
 # The induced representation of the Poincaré cover
@@ -31,10 +34,8 @@ by the phase `Lorentz.ISL2C.translationPhase`. This defines the induced represen
 `Lorentz.ISL2C.inducedRepresentation`. The cocycle laws of the Wigner element and of the phase
 make it a representation of `ISL(2, ℂ)`.
 
-This module covers the algebraic part of the construction. The wave functions are arbitrary
-functions on the orbit. The Hilbert space of square-integrable wave functions needs the
-Lorentz-invariant measure on the orbit, which is a later step. We prove what the construction
-needs from the algebra:
+This module covers the construction on wave functions that are arbitrary functions on the orbit.
+We prove what the construction needs from the algebra:
 
 - the transformed wave function is nonzero exactly at the moved momenta where the old one was
   nonzero;
@@ -47,6 +48,14 @@ needs from the algebra:
   representations;
 - for spin zero there is no spin to turn: a transformation only moves the momentum and
   multiplies by the translation phase.
+
+The one-particle Hilbert space consists of the square-integrable wave functions, for a
+Lorentz-invariant measure on the orbit. The last section prepares it. A Poincaré transformation
+moves the momenta, and the invariant measure is unchanged by this move. So wave functions that
+agree at almost every momentum still do so after the transformation. Suppose the standard
+transformations depend measurably on the momentum, and `D` is continuous and unitary. Then
+measurable wave functions stay measurable, and the `Lᵖ` norm is kept. The representation on the
+Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 
 ## ii. Key results
 
@@ -66,6 +75,10 @@ needs from the algebra:
   of standard transformations are equivalent.
 - `Lorentz.ISL2C.inducedRepresentationEquiv_trans` : these equivalences compose.
 - `Lorentz.ISL2C.inducedRepresentation_trivial_apply` : the induced representation for spin zero.
+- `Lorentz.ISL2C.inducedRepresentation_ae_eq` : wave functions equal almost everywhere stay so.
+- `Lorentz.ISL2C.eLpNorm_inducedRepresentation` : the `Lᵖ` norm of a wave function is kept.
+- `Lorentz.ISL2C.memLp_inducedRepresentation` : square-integrable wave functions stay square
+  integrable.
 
 ## iii. Table of contents
 
@@ -74,6 +87,7 @@ needs from the algebra:
 - C. Unitarity and changes of spin frame
 - D. Independence of the choice of standard transformations
 - E. Spin zero
+- F. Square-integrable wave functions
 
 ## iv. References
 
@@ -81,6 +95,10 @@ needs from the algebra:
   dimension, section 3.1, equations (10)–(13), the induced representation. They work with
   momentum eigenstates; the wave functions here are their components.
   <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the remark on the Poincaré-invariant scalar product with the invariant
+  measure on the mass shell.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
 
 -/
 
@@ -409,5 +427,96 @@ lemma inducedRepresentation_trivial_apply (g : ISL2C) (ψ : MulAction.orbit (res
     inducedRepresentation ℏ L (Representation.trivial ℂ _ V) g ψ k =
       (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
         ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k) := rfl
+
+/-!
+
+## F. Square-integrable wave functions
+
+-/
+
+section SquareIntegrable
+
+open MeasureTheory
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {μ : Measure (MulAction.orbit (restricted 3) q)}
+  [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) μ]
+
+/-- Take a Lorentz-invariant measure `μ` on the orbit. Two wave functions that agree at almost
+every momentum still agree at almost every momentum after a Poincaré transformation `g`. The
+transformation moves the momenta, and the invariant measure gives no weight to the image of a set
+of measure zero. So the induced representation acts on wave functions up to such sets, as needed
+for the Hilbert space of square-integrable wave functions. -/
+lemma inducedRepresentation_ae_eq (g : ISL2C) {ψ φ : MulAction.orbit (restricted 3) q → V}
+    (h : ψ =ᵐ[μ] φ) :
+    inducedRepresentation ℏ L D g ψ =ᵐ[μ] inducedRepresentation ℏ L D g φ := by
+  have hΛ := (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz)
+    μ).quasiMeasurePreserving.ae_eq_comp h
+  filter_upwards [hΛ] with k hk
+  rw [Function.comp_apply, Function.comp_apply] at hk
+  rw [inducedRepresentation_apply, inducedRepresentation_apply, hk]
+
+/-- Take a Lorentz-invariant measure `μ` on the orbit. Suppose the matrices of the standard
+Lorentz transformations `L` depend measurably on the four-momentum, and the spin representation
+`D` is continuous. Then every Poincaré transformation `g` sends a measurable wave function to a
+measurable one. Here measurable means almost everywhere strongly measurable for `μ`. -/
+lemma aestronglyMeasurable_inducedRepresentation (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (g : ISL2C) {ψ : MulAction.orbit (restricted 3) q → E} (hψ : AEStronglyMeasurable ψ μ) :
+    AEStronglyMeasurable (inducedRepresentation ℏ L D g ψ) μ := by
+  let F : MulAction.orbit (restricted 3) q → E := fun k => (translationPhase ℏ g k : ℂ) •
+    D ⟨wignerElement L g k, L.wignerElement_mem_comap_stabilizer g k.2⟩ (ψ k)
+  have hF : AEStronglyMeasurable F μ :=
+    (continuous_subtypeVal.comp ((continuous_translationPhase ℏ g).comp
+      continuous_subtypeVal)).aestronglyMeasurable.smul
+      (hD.comp_aestronglyMeasurable ((L.aestronglyMeasurable_wignerElement hL g μ).prodMk hψ))
+  have he : inducedRepresentation ℏ L D g ψ =
+      F ∘ fun k => toRestrictedLorentzGroup g⁻¹.lorentz • k :=
+    funext fun k => inducedRepresentation_apply ℏ L D g ψ k
+  rw [he]
+  exact hF.comp_measurePreserving (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μ)
+
+/-- Take a Lorentz-invariant measure `μ` on the orbit. Suppose the matrices of the standard
+Lorentz transformations `L` depend measurably on the four-momentum, and the spin representation
+`D` is continuous and unitary. Then every Poincaré transformation `g` keeps the `Lᵖ` norm of a
+measurable wave function, for every exponent `p`. For `p = 2` this is the norm of the Hilbert
+space of one-particle states, so the induced representation is unitary. The length of the
+transformed wave function at each momentum is that of the old one at the moved momentum. The
+measure is unchanged by this move. -/
+lemma eLpNorm_inducedRepresentation (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (g : ISL2C) {ψ : MulAction.orbit (restricted 3) q → E}
+    (hψ : AEStronglyMeasurable ψ μ) (p : ENNReal) :
+    eLpNorm (inducedRepresentation ℏ L D g ψ) p μ = eLpNorm ψ p μ := by
+  have hΛ := measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μ
+  rw [← eLpNorm_comp_measurePreserving hψ hΛ]
+  exact eLpNorm_congr_norm_ae (aestronglyMeasurable_inducedRepresentation ℏ L hL D hD g hψ)
+    (hψ.comp_measurePreserving hΛ) (ae_of_all _ (norm_inducedRepresentation_apply ℏ L D hD' g ψ))
+
+/-- Take a Lorentz-invariant measure `μ` on the orbit. Suppose the matrices of the standard
+Lorentz transformations `L` depend measurably on the four-momentum, and the spin representation
+`D` is continuous and unitary. Then every Poincaré transformation `g` sends a wave function in
+`Lᵖ(μ)` to one in `Lᵖ(μ)`, for every exponent `p`. For `p = 2` the square-integrable wave
+functions, the one-particle states, are carried to square-integrable wave functions. -/
+lemma memLp_inducedRepresentation (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (g : ISL2C) {ψ : MulAction.orbit (restricted 3) q → E}
+    {p : ENNReal} (hψ : MemLp ψ p μ) :
+    MemLp (inducedRepresentation ℏ L D g ψ) p μ :=
+  (hψ.comp_measurePreserving (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz)
+    μ)).congr_norm
+    (aestronglyMeasurable_inducedRepresentation ℏ L hL D hD g hψ.aestronglyMeasurable)
+    (ae_of_all _ fun k => (norm_inducedRepresentation_apply ℏ L D hD' g ψ k).symm)
+
+end SquareIntegrable
 
 end Lorentz.ISL2C
