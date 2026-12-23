@@ -1,0 +1,89 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
+/-!
+# Spatial coordinates on a future massless momentum orbit
+
+## i. Overview
+
+On the orbit of a future null momentum `q`, such as the four-momentum of a photon, the energy
+divided by the speed of light is the length `‖p‖` of the spatial momentum. The spatial momentum
+cannot vanish, since the zero four-vector is its own orbit. Every nonzero spatial momentum is the
+spatial part of exactly one four-momentum of the orbit, its on-shell four-momentum
+(`OnShellMomentum.lean`). So the nonzero spatial momenta give global coordinates on the orbit.
+This is the massless counterpart of `MassiveOrbitEquiv.lean`, where every spatial momentum occurs.
+
+## ii. Key results
+
+- `masslessOrbitEquiv` : nonzero spatial momentum parametrizes the future massless orbit
+  measurably.
+
+## iii. Table of contents
+
+- A. Spatial coordinates
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, momentum orbits.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 2.3, eq. (2.40),
+  invariant momentum integration. [ref: peskin_schroeder_qft]
+-/
+
+@[expose] public noncomputable section
+
+namespace Lorentz.Vector
+
+open LorentzGroup MeasureTheory
+
+/-!
+## A. Spatial coordinates
+-/
+
+variable {q : Vector 3} (hm : ⟪q, q⟫ₘ = 0) (ht : 0 < q.timeComponent)
+
+local notation "P" => EuclideanSpace ℝ (Fin 3)
+
+/-- The nonzero spatial momenta `p` parametrize the restricted Lorentz orbit of a future null
+four-momentum `q`. The energy divided by the speed of light is `‖p‖`. A four-momentum of the
+orbit has positive energy, so being null it has nonzero spatial momentum. -/
+def masslessOrbitEquiv : {p : P // p ≠ 0} ≃ᵐ MulAction.orbit (restricted 3) q where
+  toFun p := ⟨onShellMomentum q p, onShellMomentum_mem_orbit q ht (by
+    rw [hm, add_zero]
+    exact pow_pos (norm_pos_iff.mpr p.2) 2)⟩
+  invFun k := ⟨k.val.spatialPart, fun h => by
+    have hs := minkowskiProduct_self_eq_of_mem_orbit k.property
+    rw [minkowskiProduct_self_eq_sq_sub, h, norm_zero, hm] at hs
+    exact (timeComponent_pos_of_mem_orbit hm.ge ht k.property).ne' (by simpa using hs)⟩
+  left_inv _ := rfl
+  right_inv k := Subtype.ext (onShellMomentum_spatialPart q
+    (minkowskiProduct_self_eq_of_mem_orbit k.property)
+    (timeComponent_pos_of_mem_orbit hm.ge ht k.property).le)
+  measurable_toFun :=
+    (((continuous_onShellMomentum q).comp continuous_subtypeVal).subtype_mk _).measurable
+  measurable_invFun :=
+    ((((spatialCLM 3).continuous.comp continuous_subtypeVal).subtype_mk _)).measurable
+
+lemma masslessOrbitEquiv_apply_val (p : {p : P // p ≠ 0}) :
+    (masslessOrbitEquiv hm ht p).val = onShellMomentum q p := rfl
+
+/-- On the massless orbit, the energy divided by the speed of light is the length of the
+spatial momentum. -/
+lemma timeComponent_masslessOrbitEquiv (p : {p : P // p ≠ 0}) :
+    (masslessOrbitEquiv hm ht p).val.timeComponent = ‖p.val‖ := by
+  rw [masslessOrbitEquiv_apply_val, timeComponent_onShellMomentum, hm, add_zero,
+    Real.sqrt_sq (norm_nonneg _)]
+
+lemma spatialPart_masslessOrbitEquiv (p : {p : P // p ≠ 0}) :
+    (masslessOrbitEquiv hm ht p).val.spatialPart = p.val := rfl
+
+lemma masslessOrbitEquiv_symm_apply_val (k : MulAction.orbit (restricted 3) q) :
+    ((masslessOrbitEquiv hm ht).symm k).val = k.val.spatialPart := rfl
+
+end Lorentz.Vector

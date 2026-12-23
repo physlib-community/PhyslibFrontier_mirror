@@ -15,7 +15,8 @@ public import Mathlib.MeasureTheory.Group.Action
 We integrate over the future massive orbit through the four-momentum `q` using spatial
 Lebesgue measure divided by twice the time component. This component is the energy divided
 by the speed of light. Under a restricted Lorentz transformation the spatial Jacobian
-cancels the change in this density.
+cancels the change in this density. This change of variables is proved for massive and massless
+shells alike in `OnShellMomentum.lean`. `MasslessOrbitMeasure.lean` is the massless counterpart.
 
 ## ii. Key results
 
@@ -88,26 +89,14 @@ instance smulInvariantMeasure_massiveOrbitMeasure :
     SMulInvariantMeasure (restricted 3) _ (massiveOrbitMeasure hm ht) where
   measure_preimage_smul Λ s hs := by
     let e := massiveOrbitEquiv hm ht
-    let F := fun p : P => (Λ • (e p).val).spatialPart
-    have hd : Differentiable ℝ F := differentiable_spatialPart_smul_massiveOrbitEquiv hm ht Λ
-    have he (p : P) : e (F p) = Λ • e p :=
-      massiveOrbitEquiv_spatialPart_smul hm ht Λ p
-    have hb : Function.Bijective F := bijective_spatialPart_smul_massiveOrbitEquiv hm ht Λ
     have hmΛ := measurable_smul_orbit q Λ
-    rw [massiveOrbitMeasure_apply hm ht (hmΛ hs), massiveOrbitMeasure_apply hm ht hs]
-    let t := e ⁻¹' ((fun k => Λ • k) ⁻¹' s)
-    have him : F '' t = e ⁻¹' s := by
-      rw [show t = F ⁻¹' (e ⁻¹' s) by ext p; simp [t, he], Set.image_preimage_eq _ hb.2]
-    rw [← him, lintegral_image_eq_lintegral_abs_det_fderiv_mul volume
-      (e.measurable (hmΛ hs)) (fun p _ => (hd p).hasFDerivAt.hasFDerivWithinAt) hb.1.injOn]
-    refine setLIntegral_congr_fun (e.measurable (hmΛ hs)) fun p _ => ?_
-    have ht' : (Λ • (e p).val).timeComponent = √(‖F p‖ ^ 2 + ⟪q, q⟫ₘ) :=
-      (congrArg (fun k => k.val.timeComponent) (he p).symm).trans
-        (timeComponent_massiveOrbitEquiv hm ht (F p))
-    rw [det_fderiv_spatialPart_smul_massiveOrbitEquiv hm ht Λ, ht',
-      timeComponent_massiveOrbitEquiv, abs_of_pos (by positivity),
-      ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    field_simp
+    have hF : (fun x => (Λ • onShellMomentum q x).spatialPart) =
+        e.symm ∘ (fun k => Λ • k) ∘ e := rfl
+    rw [massiveOrbitMeasure_apply hm ht (hmΛ hs), massiveOrbitMeasure_apply hm ht hs,
+      ← setLIntegral_image_spatialPart_smul_onShellMomentum q Λ hm.le (e.measurable (hmΛ hs))
+        (fun p _ => by positivity),
+      hF, Set.image_comp, Set.image_comp, Set.image_preimage_eq _ e.surjective,
+      Set.image_preimage_eq _ (MulAction.surjective Λ), MeasurableEquiv.image_eq_preimage_symm,
+      MeasurableEquiv.symm_symm]
 
 end Lorentz.Vector

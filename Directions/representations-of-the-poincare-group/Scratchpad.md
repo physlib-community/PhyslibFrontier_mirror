@@ -698,20 +698,30 @@ the label by `2 * k`, preserving pointwise modulus. `nonempty_continuousSpinRepr
 classifies the labels at fixed radius by parity using the lifted rotation by `2 π`.
 `neg_one_zpow_eq_of_continuousSpinRepresentation_equiv` isolates preservation of this sign.
 
-`Vector/Basic.lean` supplies Borel instances. `MassShell/MassiveOrbitEquiv.lean`: `massiveOrbitEquiv hm ht` gives spatial coordinates on
-future timelike orbits (positive Minkowski square and time component). The Jacobian is final
-energy over initial energy, by adjoining the inverse-transformed time basis vector to the
-three tangent columns. `MassiveOrbitMeasure.lean`: `massiveOrbitMeasure hm ht` pushes forward
-`d³p / (2 p⁰)` and has `SigmaFinite`, `NeZero` and `SMulInvariantMeasure` instances.
-
-The inverse and Jacobian proofs use `timeComponent_eq_apply_inl_zero` in `Vector/Basic.lean`.
-
-Use `measurable_smul_orbit` in `Restricted/Basic.lean` for the orbit action and `bijective_spatialPart_smul_massiveOrbitEquiv` for its coordinate form.
-
-`mul_fromBlocks_fderiv_massiveOrbitEquiv` gives the augmented tangent matrix identity before taking determinants.
-
-The Jacobian proof uses `timeComponent_smul_eq_minkowskiProduct_inv_smul_basis` from
-`Vector/MinkowskiProduct.lean` to read off the transformed energy.
+`Vector/Basic.lean` supplies Borel instances. `MassShell/OnShellMomentum.lean`:
+`onShellMomentum q p = (√(‖p‖² + ⟪q, q⟫ₘ), p)` (defined on all spatial momenta; only
+`⟪q, q⟫ₘ` matters), with the spatial Jacobian of a restricted `Λ` shared by the massive and
+massless shells (hypotheses `0 ≤ ⟪q, q⟫ₘ`, pointwise `0 < ‖p‖² + ⟪q, q⟫ₘ`):
+`det_fderiv_spatialPart_smul_onShellMomentum` (final over initial energy, via the augmented
+matrix `mul_fromBlocks_fderiv_onShellMomentum`), `onShellMomentum_spatialPart_smul`,
+`injOn_spatialPart_smul_onShellMomentum`, and the change of variables
+`setLIntegral_image_spatialPart_smul_onShellMomentum` (`d³p / (2 p⁰)` invariant on any measurable
+set avoiding the cone tip). Reuse it for any new orbit measure. `MassiveOrbitEquiv.lean`:
+`massiveOrbitEquiv hm ht : P ≃ᵐ orbit` (its value is `onShellMomentum`,
+`massiveOrbitEquiv_apply_val`); its Jacobian lemmas moved to `OnShellMomentum.lean` in
+general form, and its section B keeps the global massive-shell facts
+(`differentiable_massiveOrbitEquiv_val`, `bijective_spatialPart_smul_massiveOrbitEquiv`, …).
+`MassiveOrbitMeasure.lean` / `MasslessOrbitMeasure.lean`: `massiveOrbitMeasure hm ht`
+(`d³p / (2 p⁰)`) and `masslessOrbitMeasure hm ht` (`⟪q, q⟫ₘ = 0`, `0 < q⁰`; `d³p / (2 ‖p‖)` on
+`{p // p ≠ 0}` via `Measure.comap Subtype.val`, then mapped by `masslessOrbitEquiv`, in
+`MasslessOrbitEquiv.lean`), each with `SigmaFinite`, `NeZero` and `SMulInvariantMeasure`
+instances; the invariance proofs only compute the image set and apply the change of variables.
+`Restricted/Basic.lean`: `measurable_smul_orbit`, `timeComponent_pos_of_mem_orbit` (positive
+energy is kept on non-spacelike orbits). Tips: for the subtype embedding write
+`MeasurableEmbedding (Subtype.val : {p : P // p ≠ 0} → P) := .subtypeVal (measurableSet_singleton
+0).compl` (without the ascription `comap_apply` fails to rewrite); do not `let e := …` before
+rewriting with the measure's `_apply` lemma (the rewritten goal mentions the unfolded name);
+`fderiv_fun_comp` (not `fderiv_comp'`) for pointwise component derivatives.
 
 ## Next steps
 
@@ -720,7 +730,8 @@ The Jacobian proof uses `timeComponent_smul_eq_minkowskiProduct_inv_smul_basis` 
    the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
    `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
    `MasslessMomentum/`).
-2. The massless invariant measure, then the one-particle Hilbert space `L²(orbit, V)`: restrict
+2. The invariant measures on the massive and massless orbits are done (see Done). Next: the
+   one-particle Hilbert space `L²(orbit, V)` for these measures: restrict
    `inducedRepresentation` to it (needs measurable standard transformations) and prove it
    unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
    equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict

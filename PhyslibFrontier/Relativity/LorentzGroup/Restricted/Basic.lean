@@ -30,7 +30,7 @@ These are the invariants of the momentum orbits in Wigner's classification of th
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
 To change variables in integrals over such an orbit, we show that each restricted Lorentz
 transformation acts measurably on it. We use this when proving invariance of the measure on
-the positive-energy mass shell of a massive particle.
+the positive-energy mass shell of a massive or massless particle.
 
 The little group of a standard momentum consists of the transformations that fix it. When the
 momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
@@ -42,6 +42,8 @@ of the Lorentz matrix with the same column of the identity matrix.
   Minkowski square.
 - `Lorentz.Vector.sign_timeComponent_eq_of_mem_orbit` : all vectors of the orbit of a vector that
   is not spacelike have time components of the same sign.
+- `Lorentz.Vector.timeComponent_pos_of_mem_orbit` : in particular, the orbit of a
+  positive-energy four-momentum that is not spacelike has positive energy throughout.
 - `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
   vector exactly when the corresponding column of its matrix equals that of the identity matrix.
 
@@ -146,6 +148,26 @@ lemma sign_timeComponent_eq_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext (iff_of_true sign_timeComponent_eq_of_mem_orbit
     sign_timeComponent_eq_of_mem_orbit)
+
+/-- Every four-momentum in the orbit of a positive-energy four-momentum that is not spacelike
+has positive energy. -/
+lemma timeComponent_pos_of_mem_orbit {p q : Vector d} (hp : 0 ≤ ⟪p, p⟫ₘ)
+    (ht : 0 < p.timeComponent) (h : q ∈ MulAction.orbit (restricted d) p) :
+    0 < q.timeComponent := by
+  have hs := sign_timeComponent_eq_of_mem_orbit hp h
+  rwa [sign_pos ht, sign_eq_one_iff] at hs
+
+open Dimension UnitDependent LTMCTUnitChoices in
+/-- That the orbit of a positive-energy four-momentum that is not spacelike has positive energy
+holds in every system of units. -/
+lemma timeComponent_pos_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      0 ≤ ⟪p.val, p.val⟫ₘ → 0 < p.val.timeComponent →
+        q.val ∈ MulAction.orbit (restricted d) p.val → 0 < q.val.timeComponent) := by
+  intro u v
+  funext p q
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true timeComponent_pos_of_mem_orbit timeComponent_pos_of_mem_orbit)
 
 /-!
 
