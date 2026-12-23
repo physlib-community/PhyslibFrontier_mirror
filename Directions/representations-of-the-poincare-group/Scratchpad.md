@@ -625,6 +625,39 @@ photon expansion file; call it "the reference momentum `masslessMomentum c E 2`"
 letters at once: one short sentence per definition. Helicity: `e_x + i s e_y` has helicity `s`
 (usual `exp(-i λ θ)` convention), so the `helicityRepresentation` label is minus twice the helicity.
 
+Photon covariance (`Vacuum/PlaneWaveExpansion.lean` sections D, E): for finitely supported `ψ`,
+`toFieldStrength_planeWaveExpansion_inducedRepresentation_ofTranslation` (any `D`; field strength
+at `x` is the old at `x - a`), `_ofSL2C` (`hE`, `D = helicityRepresentation c hE (-2 s)`: field
+strength at `x` is `toLorentzGroup A •` the old at `(toLorentzGroup A)⁻¹ • x`) and the general
+`toFieldStrength_planeWaveExpansion_inducedRepresentation` (via `ofTranslation_mul_ofSL2C`). The
+`_ofSL2C` proof reindexes the sum by `MulAction.toPerm`, uses `toFieldStrength_equivariant`, then per
+term `Λ Λ_{L k} = Λ_{L (Λ k)} Λ_W` from `lorentz_eq_mul_wignerElement`, then the per-momentum
+lemma `HarmonicWave.lean` section I
+`toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul` (any `Λ` with `Λ q = p`: the
+field strength of the circular wave with polarizations `Λ Λ_A e_x`, `Λ Λ_A e_y` is that with
+`Λ e_x`, `Λ e_y` and amplitude `helicityPhase A ^ (-2 s) * a`; reviewers rejected it inline in the
+covariance proof; HarmonicWave.lean now imports `AxialRotation.lean`). Helpers:
+`AxialRotation.lean` `exists_toLorentzGroup_smul_eq_axialRotation_helicityPhase_smul_add` (on
+Lorenz-condition `ε`, `Λ_A ε = Λ_{axialRotation (helicityPhase A)} ε + b q`) and its forms on
+`e_x`, `e_y` after any `Λ`, `exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq` /
+`_one_eq` (reviewers rejected a local `have` for the linearity of `Λ •`);
+`WignerElement.lean` `toLorentzGroup_lorentz_smul_toLorentzGroup_smul` (the Wigner factorization
+on four-vectors); `StandardLorentzTransformation.lean` `toLorentzGroup_smul_eq`
+(`toLorentzGroup (L p) • q = p`, reuse it); `HarmonicWave.lean` `differentiable_harmonicWave`,
+`differentiable_harmonicWave_add_harmonicWave`, `lorentzGroup_smul_harmonicWave_add_harmonicWave`
+(reviewers rejected these as local `have`s), `toFieldStrength_harmonicWave_apply_sub`, section I
+`harmonicWave_add_harmonicWave_eq_zpow_mul` (rotating `ε₁, ε₂` in their plane by the angle of
+`w²` multiplies the circular wave's amplitude by `w ^ (-2 s)`; exact, needs only `s² = 1`); new
+`Electromagnetism/Kinematics/FieldStrength.lean` (`toFieldStrength_zero`, `toFieldStrength_sum`
+for differentiable potentials; cites Wikipedia Electromagnetic tensor `#Definition`);
+`InducedRepresentation.lean` `inducedRepresentation_apply_eq_zero_iff`,
+`support_inducedRepresentation` (preimage under `g⁻¹`), `finite_support_inducedRepresentation`,
+`support_inducedRepresentation_ofTranslation`;
+`TranslationPhase.lean` `coe_translationPhase_ofTranslation` (`= (planeWave ℏ p a)⁻¹`). Tips: in
+this file `smul_add` is ambiguous (use `_root_.smul_add`); `Differentiable` of a sum of two
+harmonic waves is `(differentiable_harmonicWave …).add (…)` by defeq; in `conv_lhs => rw [h]` with
+`h : A = … ofSL2C A …` to avoid rewriting `A` inside the Wigner element.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -670,13 +703,12 @@ letters at once: one short sentence per definition. Helicity: `e_x + i s e_y` ha
    transverse amplitudes; Physlib's `IsPlaneWave` for general `harmonicWave`); a
    complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
    polarized waves. The photon plane-wave expansion `ElectromagneticPotential.planeWaveExpansion`
-   (Maxwell, translations) is done (see Done). Next: its Lorentz covariance under
-   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))`, only up to gauge, so stated
-   for `toFieldStrength` (Physlib's `toFieldStrength_equivariant`). Key lemma: for `A` in the
-   lifted little group, `Λ_A (e_x + i s e_y) = helicityPhase A ^ (-2 s) (e_x + i s e_y) + b q`
-   (from `toLorentzGroup_nullRotation_smul`, `toLorentzGroup_axialRotation_smul_basis_inr_zero/
-   _one`), so the field strengths of the two-wave terms agree (`toFieldStrength_harmonicWave_
-   add_smul`). Also: linearity in `ψ`.
+   (Maxwell, translations) and the Poincaré covariance of its field strength under
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` are done (see Done). Next:
+   linearity in `ψ`; the potential-level statement (new expansion = transformed old one plus an
+   explicit gauge transformation, a finite sum of Physlib `gaugeTransform`s via
+   `harmonicWave_add_smul`); a general translation lemma for `toFieldStrength` of `x ↦ A (x - a)`
+   (Physlib has none).
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
