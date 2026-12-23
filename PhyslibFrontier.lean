@@ -95,6 +95,7 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
+import PhyslibFrontier.Relativity.LorentzGroup.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations

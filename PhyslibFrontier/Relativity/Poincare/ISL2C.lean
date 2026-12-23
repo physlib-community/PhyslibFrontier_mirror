@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.SL2C.Cover
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 /-!
 
 # The inhomogeneous SL(2, ℂ)
@@ -34,6 +35,10 @@ and the causal order. Exactly the elements `⟨0, 1⟩` and `⟨0, -1⟩` act tr
 restricted Poincaré transformation comes from an element. So `ISL(2, ℂ)` is a double cover of the
 restricted Poincaré group.
 
+The d'Alembertian `SpaceTime.dAlembertian` is invariant under this action. So composing a
+solution of the Klein–Gordon equation with the action of an element gives another solution, with
+the same mass. This is the spacetime side of the massive spin-zero representations.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C` : the inhomogeneous `SL(2, ℂ)`, the double cover of the restricted Poincaré
@@ -49,6 +54,9 @@ restricted Poincaré group.
 - `Lorentz.ISL2C.forall_smul_eq_self_iff` : only `⟨0, 1⟩` and `⟨0, -1⟩` act trivially.
 - `Lorentz.ISL2C.exists_smul_eq_lorentzGroup_smul_add` : every restricted Poincaré
   transformation comes from an element of `ISL(2, ℂ)`.
+- `Lorentz.ISL2C.dAlembertian_comp_smul` : the d'Alembertian is invariant under the action.
+- `Lorentz.ISL2C.dAlembertian_comp_smul_eq_smul` : the Klein–Gordon equation is invariant under
+  the action.
 
 ## iii. Table of contents
 
@@ -56,6 +64,7 @@ restricted Poincaré group.
 - B. Translations and `SL(2, ℂ)` transformations
 - C. The action on spacetime
 - D. The double cover of the restricted Poincaré group
+- E. Invariance of the d'Alembertian and the Klein–Gordon equation
 
 ## iv. References
 
@@ -65,6 +74,9 @@ restricted Poincaré group.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 1.1, the universal covering of the Lorentz group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS1>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the Klein–Gordon equation for the massive spin-zero representations.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
 
 -/
 
@@ -325,6 +337,39 @@ lemma exists_smul_eq_lorentzGroup_smul_add (Λ : LorentzGroup.restricted 3) (a :
     ∃ g : ISL2C, ∀ x : SpaceTime 3, g • x = Λ.1 • x + a := by
   obtain ⟨A, rfl⟩ := toRestrictedLorentzGroup_surjective Λ
   exact ⟨⟨a, A⟩, fun x => rfl⟩
+
+/-!
+
+## E. Invariance of the d'Alembertian and the Klein–Gordon equation
+
+-/
+
+/-- The d'Alembertian is invariant under `ISL(2, ℂ)`. Take a twice continuously differentiable
+field and an element `g` of `ISL(2, ℂ)`. At an event `x`, the d'Alembertian of the field composed
+with the action of `g` is the d'Alembertian of the field at the transformed event `g • x`. -/
+lemma dAlembertian_comp_smul {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {f : SpaceTime 3 → M} (hf : ContDiff ℝ 2 f) (g : ISL2C) (x : SpaceTime 3) :
+    SpaceTime.dAlembertian (fun y => f (g • y)) x = SpaceTime.dAlembertian f (g • x) := by
+  have hshift : (fun y => f (g • y)) =
+      fun y => (fun z => f (z - -g.translation)) (toLorentzGroup g.lorentz • y) := by
+    funext y
+    simp only [smul_def, sub_neg_eq_add]
+  have hf' : ContDiff ℝ 2 (fun z => f (z - -g.translation)) :=
+    hf.comp (contDiff_id.sub contDiff_const)
+  rw [hshift, SpaceTime.dAlembertian_comp_lorentz_action hf', SpaceTime.dAlembertian_comp_sub]
+  simp only [sub_neg_eq_add, smul_def]
+
+/-- A twice continuously differentiable field whose d'Alembertian is the constant `a` times the
+field, such as a solution of the Klein–Gordon equation, gives another such field when composed
+with the action of an element `g` of `ISL(2, ℂ)`. So the Klein–Gordon equation is invariant
+under `ISL(2, ℂ)`, and so under the restricted Poincaré group. -/
+lemma dAlembertian_comp_smul_eq_smul {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {f : SpaceTime 3 → M} (hf : ContDiff ℝ 2 f) {a : ℝ}
+    (h : SpaceTime.dAlembertian f = a • f) (g : ISL2C) :
+    SpaceTime.dAlembertian (fun y => f (g • y)) = a • fun y => f (g • y) := by
+  funext x
+  rw [dAlembertian_comp_smul hf g x, h]
+  rfl
 
 end ISL2C
 

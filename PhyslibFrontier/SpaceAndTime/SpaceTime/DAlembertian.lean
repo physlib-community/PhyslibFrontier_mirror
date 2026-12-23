@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 /-!
 
@@ -27,17 +28,28 @@ space. We
 prove that it is linear on twice continuously differentiable fields. So superpositions of
 solutions of the Klein–Gordon equation with the same mass are again solutions.
 
+The d'Alembertian is invariant under translations, since derivatives do not change when a field
+is shifted. It is also invariant under Lorentz transformations, since they preserve the Minkowski
+metric. So a solution of the Klein–Gordon equation
+composed with a Lorentz transformation is again a solution, with the same mass.
+
 ## ii. Key results
 
 - `SpaceTime.dAlembertian` : the d'Alembertian of a field on spacetime.
 - `SpaceTime.dAlembertian_const_smul` : the d'Alembertian commutes with constant factors.
 - `SpaceTime.dAlembertian_finset_sum` : the d'Alembertian of a finite sum of fields is the sum of
   their d'Alembertians.
+- `SpaceTime.dAlembertian_comp_sub` : the d'Alembertian is invariant under translations.
+- `SpaceTime.dAlembertian_comp_lorentz_action` : the d'Alembertian is invariant under Lorentz
+  transformations.
+- `SpaceTime.dAlembertian_comp_lorentz_action_eq_smul` : the Klein–Gordon equation is Lorentz
+  invariant.
 
 ## iii. Table of contents
 
 - A. The d'Alembertian
 - B. Linearity
+- C. Poincaré invariance
 
 ## iv. References
 
@@ -48,6 +60,8 @@ solutions of the Klein–Gordon equation with the same mass are again solutions.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 2.2, the Klein–Gordon
   equation with the mostly minus metric. [ref: peskin_schroeder_qft]
+* Wikipedia, D'Alembert operator, introduction, the Lorentz invariance of the d'Alembertian.
+  <https://en.wikipedia.org/wiki/D%27Alembert_operator>. [ref: wikipedia_dalembert_operator]
 
 -/
 
@@ -101,5 +115,45 @@ lemma dAlembertian_finset_sum {ι : Type} (s : Finset ι) {f : ι → SpaceTime 
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [deriv_finset_sum μ s fun i hi => (hf i hi).differentiable (by norm_num),
     deriv_finset_sum μ s fun i hi => differentiable_deriv μ (f i) (hf i hi), Finset.smul_sum]
+
+/-!
+
+## C. Poincaré invariance
+
+-/
+
+/-- The d'Alembertian is invariant under spacetime translations. Shifting a field by the event
+`a` shifts its d'Alembertian by `a`. -/
+lemma dAlembertian_comp_sub (f : SpaceTime d → M) (a : SpaceTime d) :
+    dAlembertian (fun x => f (x - a)) = fun x => dAlembertian f (x - a) := by
+  funext x
+  simp only [dAlembertian_apply, deriv_comp_sub]
+
+/-- The d'Alembertian is invariant under Lorentz transformations. Take a twice continuously
+differentiable field and a Lorentz transformation `Λ`. At an event `x`, the d'Alembertian of the
+field composed with `Λ` is the d'Alembertian of the field at the transformed event `Λ • x`. The
+proof uses that `Λ` preserves the Minkowski metric, in the form
+`LorentzGroup.sum_minkowskiMatrix_mul_mul_eq`. -/
+lemma dAlembertian_comp_lorentz_action {f : SpaceTime d → M} (hf : ContDiff ℝ 2 f)
+    (Λ : LorentzGroup d) (x : SpaceTime d) :
+    dAlembertian (fun y => f (Λ • y)) x = dAlembertian f (Λ • x) := by
+  rw [dAlembertian_apply, dAlembertian_apply]
+  simp only [deriv_deriv_comp_lorentz_action _ hf, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [Finset.sum_comm]
+  simp only [← Finset.sum_smul, LorentzGroup.sum_minkowskiMatrix_mul_mul_eq]
+  rw [Finset.sum_eq_single ν (fun ρ _ h => by rw [minkowskiMatrix.off_diag_zero (Ne.symm h),
+    zero_smul]) (by simp)]
+
+/-- A twice continuously differentiable field whose d'Alembertian is the constant `a` times the
+field, such as a solution of the Klein–Gordon equation, gives another such field when composed
+with a Lorentz transformation `Λ`. So the Klein–Gordon equation is Lorentz invariant. -/
+lemma dAlembertian_comp_lorentz_action_eq_smul {f : SpaceTime d → M} (hf : ContDiff ℝ 2 f)
+    {a : ℝ} (h : dAlembertian f = a • f) (Λ : LorentzGroup d) :
+    dAlembertian (fun y => f (Λ • y)) = a • fun y => f (Λ • y) := by
+  funext x
+  rw [dAlembertian_comp_lorentz_action hf Λ x, h]
+  rfl
 
 end SpaceTime

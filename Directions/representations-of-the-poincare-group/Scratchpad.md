@@ -471,6 +471,15 @@ series via `NormedSpace.exp_eq_tsum ℝ` + `HasSum.tsum_eq` + `HasSum.even_add_o
 normed-matrix instances needed for these, and the lemmas rewrite fine in files with or without
 the local `linftyOp` instances.
 
+Poincaré invariance of the d'Alembertian: `DAlembertian.lean` section C,
+`dAlembertian_comp_sub` (translations), `dAlembertian_comp_lorentz_action` (any `d`, `ContDiff ℝ 2`,
+pointwise like Physlib's `deriv_comp_lorentz_action`; proof via the new
+`LorentzGroup.sum_minkowskiMatrix_mul_mul_eq` in `Relativity/LorentzGroup/Basic.lean` and
+`SpaceTime.deriv_deriv_comp_lorentz_action` in `SpaceTime/Derivatives.lean`; reviewers wanted both
+as separate lemmas, not local `have`s) and `dAlembertian_comp_lorentz_action_eq_smul`
+(Klein–Gordon solutions stay solutions). `ISL2C.lean` section E (now imports `DAlembertian.lean`):
+`ISL2C.dAlembertian_comp_smul` and `dAlembertian_comp_smul_eq_smul` for `x ↦ f (g • x)`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -502,8 +511,8 @@ the local `linftyOp` instances.
    `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
-   solution is such an expansion, needs the integral version of step 2); Lorentz invariance of
-   `dAlembertian`; helicity ±1 and Maxwell. Spin 1/2: the gamma-matrix covariance is done.
+   solution is such an expansion, needs the integral version of step 2); helicity ±1 and Maxwell.
+   Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
    bundled `Representation.Equiv` between `littleGroupRep` at `p` and at rest through a standard

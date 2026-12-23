@@ -18,16 +18,23 @@ the sum of their derivatives. Physlib's `SpaceTime.iteratedDeriv_sum` needs smoo
 A plane wave times a constant spinor is a complex scalar field times a constant vector. Its
 derivative is the derivative of the scalar field times the vector.
 
+A field composed with a Lorentz transformation has derivatives given by the chain rule. Applied
+twice, it gives the second derivatives, as needed for the d'Alembertian and the Klein–Gordon
+equation.
+
 ## ii. Key results
 
 - `SpaceTime.deriv_finset_sum` : the derivative of a finite sum of fields is the sum of their
   derivatives.
 - `SpaceTime.deriv_smul_const` : the derivative of a scalar field times a constant vector.
+- `SpaceTime.deriv_deriv_comp_lorentz_action` : the second derivative of a field composed with a
+  Lorentz transformation.
 
 ## iii. Table of contents
 
 - A. Derivatives of finite sums
 - B. Derivatives of a scalar field times a constant
+- C. Second derivatives of a field composed with a Lorentz transformation
 
 ## iv. References
 
@@ -35,6 +42,9 @@ derivative is the derivative of the scalar field times the vector.
   spinors, and their superpositions, whose derivatives these lemmas compute.
   <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>.
   [ref: wikipedia_dirac_equation]
+* Wikipedia, D'Alembert operator, introduction, the Lorentz invariance of the d'Alembertian,
+  which these second derivatives are used to prove.
+  <https://en.wikipedia.org/wiki/D%27Alembert_operator>. [ref: wikipedia_dalembert_operator]
 
 -/
 
@@ -72,5 +82,35 @@ lemma deriv_smul_const {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace 
     ∂_ μ (fun x => f x • v) = fun x => ∂_ μ f x • v := by
   funext x
   rw [deriv_eq, fderiv_smul_const (hf x), ContinuousLinearMap.smulRight_apply, deriv_eq]
+
+/-!
+
+## C. Second derivatives of a field composed with a Lorentz transformation
+
+-/
+
+/-- The second derivative along the coordinate `μ` of a twice continuously differentiable field
+`f` composed with a Lorentz transformation `Λ`. By the chain rule, applied twice, its value at an
+event `x` is the sum over `ν` and `ρ` of the entries `Λ.1 ν μ` and `Λ.1 ρ μ` times the second
+derivative `∂_ ρ (∂_ ν f)` at the transformed event `Λ • x`. This is the second-order form of
+Physlib's `SpaceTime.deriv_comp_lorentz_action`. -/
+lemma deriv_deriv_comp_lorentz_action {d : ℕ} {M : Type} [NormedAddCommGroup M]
+    [NormedSpace ℝ M] (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} (hf : ContDiff ℝ 2 f)
+    (Λ : LorentzGroup d) (x : SpaceTime d) :
+    ∂_ μ (∂_ μ (fun y => f (Λ • y))) x =
+      ∑ ν, ∑ ρ, (Λ.1 ν μ * Λ.1 ρ μ) • ∂_ ρ (∂_ ν f) (Λ • x) := by
+  have hd (ν : Fin 1 ⊕ Fin d) : Differentiable ℝ (fun y => ∂_ ν f (Λ • y)) :=
+    (differentiable_deriv ν f hf).comp (Lorentz.Vector.actionCLM Λ).differentiable
+  have h1 : ∂_ μ (fun y => f (Λ • y)) = ∑ ν, Λ.1 ν μ • (fun y => ∂_ ν f (Λ • y)) := by
+    funext y
+    rw [deriv_comp_lorentz_action μ f (hf.differentiable (by norm_num)) Λ y]
+    simp only [Finset.sum_apply, Pi.smul_apply]
+  rw [h1, deriv_finset_sum μ (f := fun ν => Λ.1 ν μ • (fun y => ∂_ ν f (Λ • y))) _
+    fun ν _ => (hd ν).const_smul _]
+  simp only [Finset.sum_apply]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [deriv_const_smul μ _ (hd ν), Pi.smul_apply,
+    deriv_comp_lorentz_action μ _ (differentiable_deriv ν f hf), Finset.smul_sum]
+  simp only [smul_smul]
 
 end SpaceTime
