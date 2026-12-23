@@ -1,0 +1,208 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+/-!
+
+# The standard boost of a massive particle
+
+## i. Overview
+
+Wigner's one-particle states of a massive particle are built from the states at rest. For each
+four-momentum `p` on the positive-energy mass shell one needs a Lorentz transformation that takes
+the rest momentum `q = (m c, 0)` to `p`. The usual choice is the pure boost from rest to `p`, the
+standard boost. In this module we give it explicitly in the double cover `SL(2, ℂ)`, as a choice
+of standard Lorentz transformations `Lorentz.ISL2C.standardBoost`.
+
+Write `P` for the Hermitian matrix `p⁰ - p⃗·σ⃗` of a four-momentum `p`. In Lean this is
+`∑ μ, p μ • (pauliSelfAdjoint' μ).1`, on which `SL(2, ℂ)` acts by `P ↦ A P Aᴴ`
+(`Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose`). The rest momentum has the matrix
+`m c` times the identity. A matrix `B` with `B (m c) Bᴴ = P` therefore takes the rest momentum to
+`p`. The standard boost is the positive square root `B = √(P / (m c))`. For a two by two matrix
+the square root is explicit:
+
+  `B = (P + m c) / √⟪p + q, p + q⟫ₘ`, with `⟪p + q, p + q⟫ₘ = 2 m c (p⁰ + m c)`.
+
+The numerator is the matrix of the four-vector `p + q`. The denominator makes the determinant
+one. That `B` squares to `P / (m c)` is
+`Lorentz.Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self`. Off the mass
+shell the standard boost is the identity, a value that plays no role.
+
+A unitary `SL(2, ℂ)` matrix is a rotation, and a Hermitian one is a boost. The standard boost is
+Hermitian, so it is a pure boost. At rest it is the identity. Conjugating it by a rotation `R`, an
+element of the lifted little group `SU(2)`, gives the standard boost at the rotated momentum. So
+the Wigner element of a rotation is the rotation itself, at every momentum. Under rotations, the
+spin of a moving massive particle turns exactly as at rest.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.standardBoost` : the standard boost from rest, as standard Lorentz
+  transformations of the massive orbit.
+- `Lorentz.ISL2C.coe_standardBoost` : its matrix on the positive-energy mass shell.
+- `Lorentz.ISL2C.conjTranspose_standardBoost` : it is Hermitian, so it is a pure boost.
+- `Lorentz.ISL2C.standardBoost_restMomentum` : at rest it is the identity.
+- `Lorentz.ISL2C.mul_standardBoost_mul_inv` : rotations conjugate it into the standard boost at
+  the rotated momentum.
+- `Lorentz.ISL2C.wignerElement_standardBoost` : the Wigner element of a rotation is the rotation
+  itself.
+
+## iii. Table of contents
+
+- A. The standard boost
+- B. The standard boost is a pure boost
+- C. Wigner elements of rotations
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equation (10), the standard Lorentz transformations.
+  <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+* Steane, An introduction to spinors, section III, equation (41), a boost of a spinor as the
+  Hermitian matrix `cosh(ρ/2) - sinh(ρ/2) n⃗·σ⃗`.
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S3.E41>. [ref: steane2013_spinors]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.5, the standard boosts of a massive
+  particle and the Wigner rotation, which for a rotation is the rotation itself.
+  [ref: weinberg1995_qft1]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup PauliMatrix Matrix
+open scoped Lorentz.Vector
+
+/-!
+
+## A. The standard boost
+
+-/
+
+open Classical in
+/-- The standard boost of a particle of positive mass `m`, with `c` the speed of light. Let `q` be
+the rest momentum and `p` a four-momentum on the positive-energy mass shell. Write `X` for the
+matrix `∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` of `p + q`. The standard boost at `p` is the
+`SL(2, ℂ)` matrix `X / √⟪p + q, p + q⟫ₘ`. Since `X` is the matrix of `p` plus `m c` times the
+identity, this is the pure boost from rest to `p`. Off the mass shell it is the identity. -/
+noncomputable def standardBoost (c : SpeedOfLight) {m : ℝ} (hm : 0 < m) :
+    StandardLorentzTransformation (Vector.restMomentum c m : Vector 3) where
+  toFun p := if hp : p ∈ Vector.massShell c m then
+      .mk (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
+        ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1)
+        (Vector.det_inv_sqrt_smul_sum_pauliSelfAdjoint'
+          (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp))
+    else 1
+  smul_eq p hp := by
+    rw [← Vector.massShell_eq_orbit_restMomentum hm] at hp
+    simp only [hp, ↓reduceDIte]
+    rw [Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+    refine Vector.sum_pauliSelfAdjoint'_injective ?_
+    dsimp only
+    rw [← mul_sum_pauliSelfAdjoint'_mul_conjTranspose,
+      Vector.sum_restMomentum_smul_pauliSelfAdjoint', SpecialLinearGroup.coe_mk, conjTranspose_smul,
+      Vector.conjTranspose_sum_pauliSelfAdjoint', star_inv₀, Complex.star_def, Complex.conj_ofReal,
+      Matrix.mul_smul _ (m * c.val), mul_one, smul_mul_assoc (m * c.val),
+      Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hm hp, smul_smul,
+      mul_inv_cancel₀ (mul_pos hm c.pos).ne', one_smul]
+
+variable {c : SpeedOfLight} {m : ℝ} (hm : 0 < m) {p : Vector 3}
+
+/-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. The
+matrix of the standard boost at `p` is `X / √⟪p + q, p + q⟫ₘ`. Here `X` is the matrix
+`∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` of the four-vector `p + q`. -/
+lemma coe_standardBoost (hp : p ∈ Vector.massShell c m) :
+    (standardBoost c hm p).1 =
+      (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
+        ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) := by
+  simp only [standardBoost, hp, ↓reduceDIte, SpecialLinearGroup.coe_mk]
+
+/-- Off the positive-energy mass shell, the standard boost is the identity. -/
+lemma standardBoost_of_notMem (hp : p ∉ Vector.massShell c m) : standardBoost c hm p = 1 := by
+  simp only [standardBoost, hp, ↓reduceDIte]
+
+/-!
+
+## B. The standard boost is a pure boost
+
+-/
+
+/-- The matrix of the standard boost is Hermitian. A Hermitian `SL(2, ℂ)` matrix is a pure boost.
+A unitary one is a rotation. So the standard boost contains no rotation. -/
+lemma conjTranspose_standardBoost (p : Vector 3) :
+    (standardBoost c hm p).1ᴴ = (standardBoost c hm p).1 := by
+  by_cases hp : p ∈ Vector.massShell c m
+  · rw [coe_standardBoost hm hp, conjTranspose_smul, Vector.conjTranspose_sum_pauliSelfAdjoint',
+      star_inv₀, Complex.star_def, Complex.conj_ofReal]
+  · rw [standardBoost_of_notMem hm hp, SpecialLinearGroup.coe_one, conjTranspose_one]
+
+/-- A particle at rest needs no boost: the standard boost at the rest momentum is the
+identity. -/
+@[simp]
+lemma standardBoost_restMomentum :
+    standardBoost c hm (Vector.restMomentum c m) = 1 := by
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  refine Subtype.ext ?_
+  rw [coe_standardBoost hm (Vector.restMomentum_mem_massShell hm), ← two_smul ℝ,
+    Vector.minkowskiProduct_smul_self, Vector.minkowskiProduct_self_eq_of_mem_massShell
+      (Vector.restMomentum_mem_massShell hm), ← mul_pow, Real.sqrt_sq (by positivity)]
+  simp only [Vector.apply_smul, mul_smul, ← Finset.smul_sum,
+    Vector.sum_restMomentum_smul_pauliSelfAdjoint', SpecialLinearGroup.coe_one]
+  match_scalars
+  field_simp
+  rfl
+
+/-!
+
+## C. Wigner elements of rotations
+
+-/
+
+/-- Let `R` be a rotation, an element of the lifted little group `SU(2)` of the rest momentum.
+Let `p` be a four-momentum on the positive-energy mass shell. Then `R * L p * R⁻¹`, with `L p` the
+standard boost at `p`, is the standard boost at the rotated momentum `toLorentzGroup R • p`. -/
+lemma mul_standardBoost_mul_inv {R : SL(2, ℂ)}
+    (hR : R ∈ (MulAction.stabilizer (restricted 3) (Vector.restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (hp : p ∈ Vector.massShell c m) :
+    R * standardBoost c hm p * R⁻¹ = standardBoost c hm (toLorentzGroup R • p) := by
+  have hU := Matrix.mem_unitaryGroup_iff.mp
+    ((Vector.mem_comap_stabilizer_restMomentum_iff hm.ne' R).mp hR).1
+  have hinv : (R⁻¹).1 = R.1ᴴ := by
+    rw [← inverse_coe, Matrix.inv_eq_right_inv hU, star_eq_conjTranspose]
+  have hq := toLorentzGroup_smul_eq_of_mem_comap_stabilizer hR
+  have hRp : toLorentzGroup R • p ∈ Vector.massShell c m :=
+    Vector.lorentzGroup_smul_mem_massShell (toLorentzGroup_isOrthochronous R) hp
+  refine Subtype.ext ?_
+  rw [coe_standardBoost hm hRp, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul, hinv,
+    coe_standardBoost hm hp]
+  conv_rhs => rw [← hq, ← smul_add, Vector.minkowskiProduct_invariant,
+    ← mul_sum_pauliSelfAdjoint'_mul_conjTranspose]
+  rw [mul_smul_comm, smul_mul_assoc, mul_assoc]
+
+/-- Let `g` be a Poincaré transformation whose Lorentz part is a rotation. Take the standard boosts
+as the standard transformations. Then the Wigner element of `g` at every four-momentum `p` on the
+positive-energy mass shell is that rotation. So, under rotations, the spin of a moving massive
+particle turns exactly as the spin of the particle at rest. -/
+lemma wignerElement_standardBoost {g : ISL2C}
+    (hg : g.lorentz ∈ (MulAction.stabilizer (restricted 3)
+      (Vector.restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup)
+    (hp : p ∈ Vector.massShell c m) :
+    wignerElement (standardBoost c hm) g p = g.lorentz := by
+  have h := lorentz_eq_mul_wignerElement (standardBoost c hm) g p
+  rw [momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup,
+    ← mul_standardBoost_mul_inv hm hg hp] at h
+  calc wignerElement (standardBoost c hm) g p
+      = (g.lorentz * standardBoost c hm p * g.lorentz⁻¹)⁻¹ *
+        (g.lorentz * standardBoost c hm p * g.lorentz⁻¹ * wignerElement (standardBoost c hm) g p *
+          (standardBoost c hm p)⁻¹) * standardBoost c hm p := by group
+    _ = g.lorentz := by
+      rw [← h]
+      group
+
+end Lorentz.ISL2C

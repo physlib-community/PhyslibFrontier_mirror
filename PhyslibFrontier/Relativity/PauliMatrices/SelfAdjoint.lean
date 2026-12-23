@@ -24,6 +24,11 @@ Hermitian matrix `∑ μ, v μ • (pauliSelfAdjoint' μ).1`, which is `v⁰ - v
 `∑ μ, v μ • σ μ`, which is `v⁰ + v⃗·σ⃗`. These two matrices are the off-diagonal blocks of
 Clifford multiplication `Fermion.Dirac.gammaMatrix` in the chiral basis.
 
+The matrix `v⁰ - v⃗·σ⃗` is `v⁰` times the identity minus Physlib's Pauli vector `vectorMatrix` of
+the spatial components. With Physlib's `vectorMatrix_sq` this gives the square and the
+determinant of the matrix of a four-vector, in
+`PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix`.
+
 ## ii. Key results
 
 - `PauliMatrix.pauliBasis'_apply` : Physlib's basis `pauliBasis'` is made of the covariant Pauli
@@ -33,11 +38,14 @@ Clifford multiplication `Fermion.Dirac.gammaMatrix` in the chiral basis.
 - `PauliMatrix.pauliSelfAdjoint'_inr_val` : the covariant Pauli matrix of a spatial axis is minus
   the Pauli matrix of that axis.
 - `PauliMatrix.adjugate_sum_pauliSelfAdjoint'` : the adjugate of `v⁰ - v⃗·σ⃗` is `v⁰ + v⃗·σ⃗`.
+- `PauliMatrix.sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix` : `v⁰ - v⃗·σ⃗` written with
+  Physlib's Pauli vector `vectorMatrix`.
 
 ## iii. Table of contents
 
 - A. The covariant Pauli matrices
 - B. Contractions with four-vector components
+- C. The Pauli vector
 
 ## iv. References
 
@@ -105,5 +113,20 @@ lemma adjugate_sum_pauliSelfAdjoint' (v : Fin 1 ⊕ Fin 3 → ℝ) :
     trace_σ1, trace_σ2, trace_σ3, smul_neg, Fin.isValue, Fintype.card_fin, Nat.cast_ofNat,
     Complex.real_smul, smul_zero, neg_zero, add_zero]
   module
+
+/-!
+
+## C. The Pauli vector
+
+-/
+
+/-- The matrix `v⁰ - v⃗·σ⃗` of a four-vector, built from its components `v μ`, is `v⁰` times the
+identity minus Physlib's Pauli vector `vectorMatrix` of the spatial components. -/
+lemma sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix (v : Fin 1 ⊕ Fin 3 → ℝ) :
+    ∑ μ, v μ • (pauliSelfAdjoint' μ).1 =
+      v (Sum.inl 0) • 1 - vectorMatrix (fun i => v (Sum.inr i)) := by
+  simp only [Fintype.sum_sum_type, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+    pauliSelfAdjoint'_inl_val, pauliSelfAdjoint'_inr_val, pauliMatrix_inl_zero_eq_one, vectorMatrix,
+    smul_neg, Finset.sum_neg_distrib, sub_eq_add_neg, Complex.coe_smul]
 
 end PauliMatrix

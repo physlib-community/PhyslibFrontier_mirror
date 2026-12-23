@@ -170,7 +170,7 @@ The docstrings explain the return to the reference momentum and the action order
 
 `WignerElement.lean`: normalized lifted standard transformations exist on each orbit with
 little-group Wigner elements. `wignerElement_mul_right` gives the spin-frame change law.
-The choice is set-theoretic; measurability remains part of step 4.
+The choice is set-theoretic; for the massive orbit `standardBoost` is an explicit choice.
 
 `WignerElement.lean`: `lorentz_eq_mul_wignerElement` reconstructs the lifted Lorentz transformation.
 `existsUnique_wignerElement_eq_iff_mem_comap_stabilizer` parametrizes lifted Lorentz
@@ -738,6 +738,46 @@ energy is kept on non-spacelike orbits). Tips: for the subtype embedding write
 rewriting with the measure's `_apply` lemma (the rewritten goal mentions the unfolded name);
 `fderiv_fun_comp` (not `fderiv_comp'`) for pointwise component derivatives.
 
+`Poincare/StandardBoost.lean`: `ISL2C.standardBoost c hm` (`0 < m`), an explicit
+`StandardLorentzTransformation (restMomentum c m)`: on `massShell c m` the matrix
+`(√⟪p + q, p + q⟫ₘ)⁻¹ • ∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` (`q` the rest momentum, i.e.
+`(P + m c) / √(2 m c (p⁰ + m c))`, the positive square root of `P / (m c)`), `1` off the shell.
+Lemmas: `coe_standardBoost`, `standardBoost_of_notMem`, `conjTranspose_standardBoost`
+(Hermitian, a pure boost), `standardBoost_restMomentum` (`= 1`), `mul_standardBoost_mul_inv`
+(an `SU(2)` element `R` conjugates `L p` into `L (toLorentzGroup R • p)`) and
+`wignerElement_standardBoost` (Wigner element of any `g` with rotation Lorentz part is
+`g.lorentz`). Helpers: `PauliMatrices/SelfAdjoint.lean` section C (components
+`Fin 1 ⊕ Fin 3 → ℝ`, since that file may not import `Lorentz.Vector`):
+`sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix`. New `PauliMatrices/Basic.lean` (mirrors
+Physlib's file defining `vectorMatrix`; reviewers want lemmas that mention only `σ` and
+`vectorMatrix`, not `pauliSelfAdjoint'`, there): `vectorMatrix_zero`,
+`sum_pauliMatrix_eq_smul_one_add_vectorMatrix` (use Physlib's `vectorMatrix_sq` for the square,
+reviewers rejected a restatement). New
+`Tensors/RealTensor/Vector/PauliMatrix.lean` (namespace `Lorentz.Vector`, `v : Vector 3`, with
+`⟪v, v⟫ₘ` and `v.timeComponent`; reviewers rejected raw component sums, and rejected these in
+`SL2C/Basic.lean` and in the `SL2C` namespace since they never mention `SL(2, ℂ)`):
+`conjTranspose_sum_pauliSelfAdjoint'` (Hermitian), `sum_pauliSelfAdjoint'_injective`,
+Cayley–Hamilton `sum_pauliSelfAdjoint'_mul_self`, `det_sum_pauliSelfAdjoint'` (`= ⟪v, v⟫ₘ`, via
+`mul_adjugate`) and `det_inv_sqrt_smul_sum_pauliSelfAdjoint'` (`0 < ⟪v, v⟫ₘ`). Reviewers reject
+unfolding `vectorMatrix` or `timeComponent` in proofs: use `vectorMatrix_zero` and
+`timeComponent_eq_apply_inl_zero`. `RestMomentum.lean` section B
+`minkowskiProduct_add_restMomentum_self` (`= 2 m c (p⁰ + m c)`), `_pos`; section C (the matrix of
+the boost from rest) `sum_restMomentum_smul_pauliSelfAdjoint'` (`= (m c) • 1`),
+`sum_add_restMomentum_smul_pauliSelfAdjoint'` (`X = P + m c`) and
+`sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` (`X * X = 2 (p⁰ + m c) P`) and
+`inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` (`B * B = (m c)⁻¹ • P` for
+`B = X / √⟪p + q, p + q⟫ₘ`; reviewers wanted `smul_eq` to be only a few rewrites, so all the
+algebra is in these lemmas). Tip: after `match_scalars` the casts are `algebraMap ℝ ℂ`, and
+`field_simp` ignores `(m : ℂ) ≠ 0` until `simp only [Complex.coe_algebraMap]`. Cites Steane §III eqs. (38), (41)
+(ar5iv `#S3.E38`, `#S3.E41`) and Weinberg QFT 1 §2.5 (`weinberg1995_qft1`). Bekaert–Boulanger §1.1
+does not write four-vectors as Hermitian matrices (the old `SL2C/Basic.lean` citation of it for that
+is doubtful). Proof tips: build `SL(2, ℂ)` values with `Matrix.SpecialLinearGroup.mk M h`, not
+`⟨M, h⟩` (inside `dite` the anonymous constructor gives a subtype-typed branch and `rw`/`dif_pos`
+fail); `dif_pos` is deprecated, use `simp only [standardBoost, hp, ↓reduceDIte]`; for `SL`
+equalities use `refine Subtype.ext ?_` (not `ext1`, which goes to entries with ill-typed coercions);
+scalar algebra with `match_scalars`, `field_simp`, `linear_combination` after `generalize`-ing the
+square root.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -747,10 +787,14 @@ rewriting with the measure's `_apply` lemma (the rewritten goal mentions the unf
    `MasslessMomentum/`).
 2. The invariant measures on the massive and massless orbits are done (see Done). Next: the
    one-particle Hilbert space `L²(orbit, V)` for these measures: restrict
-   `inducedRepresentation` to it (needs measurable standard transformations) and prove it
+   `inducedRepresentation` to it and prove it
    unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
    equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict
-   to a unitary equivalence there). Also irreducibility of the induced representation for
+   to a unitary equivalence there). For the massive orbit use the explicit `standardBoost`
+   (done, see Done); still to prove: its continuity on `massShell c m` (the formula is continuous
+   where `⟪p + q, p + q⟫ₘ > 0`) and hence measurability; a massless analogue (an explicit
+   standard transformation for `masslessMomentum c E 2`, e.g. rotation times boost along z) is
+   still open. Also irreducibility of the induced representation for
    irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir

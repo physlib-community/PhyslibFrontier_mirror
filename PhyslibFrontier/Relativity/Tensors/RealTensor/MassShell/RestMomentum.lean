@@ -10,6 +10,7 @@ public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
 /-!
 
 # The four-momentum at rest
@@ -26,6 +27,14 @@ the mass shell. A boost from rest gives the four-momentum of a particle moving w
 four-velocity. So every four-momentum on the mass shell is obtained from the four-momentum at rest
 by a boost. The mass shell is therefore the orbit of the four-momentum at rest under the restricted
 Lorentz group.
+
+For a four-momentum `p` on the mass shell, the sum `p + restMomentum c m` is timelike, with
+Minkowski square `2 m c (p⁰ + m c)`. In 3+1 dimensions this gives the boost from rest to `p` as
+an explicit `SL(2, ℂ)` matrix. Write `P` for the matrix `p⁰ - p⃗·σ⃗` of `p`. At rest this matrix
+is `m c` times the identity. So the matrix `X` of `p + restMomentum c m` is `P` plus `m c` times
+the identity. On the mass shell it obeys `X * X = 2 (p⁰ + m c) P`. Dividing `X` by the square root
+of the Minkowski square of `p + restMomentum c m` therefore gives a square root of `P / (m c)`.
+This matrix is the boost from rest to `p`.
 
 For nonzero mass, the spatial rotations are exactly the transformations in the restricted
 Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
@@ -44,6 +53,14 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   a particle moving with any given four-velocity.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
+- `Lorentz.Vector.minkowskiProduct_add_restMomentum_self` : the Minkowski square of a four-momentum
+  on the mass shell plus the rest momentum.
+- `Lorentz.Vector.sum_restMomentum_smul_pauliSelfAdjoint'` : at rest the matrix of the
+  four-momentum is `m c` times the identity.
+- `Lorentz.Vector.sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` : the square of the
+  matrix of a four-momentum `p` on the mass shell plus the rest momentum.
+- `Lorentz.Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` : that
+  matrix, normalized, is a square root of `(p⁰ - p⃗·σ⃗) / (m c)`, the boost from rest to `p`.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
 - `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
 - `Lorentz.Vector.rotationAxis_mem_comap_stabilizer_restMomentum` : the lifted rotations about the
@@ -55,8 +72,9 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 
 - A. The four-momentum at rest
 - B. Boosts
-- C. The massive little group
-- D. The negative-energy massive orbit
+- C. The matrix of the boost from rest
+- D. The massive little group
+- E. The negative-energy massive orbit
 
 ## iv. References
 
@@ -156,9 +174,100 @@ lemma massShell_eq_orbit_restMomentum (hm : 0 < m) :
     exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
       (restMomentum_mem_massShell hm)
 
+/-- For a four-momentum `p` on the positive-energy mass shell of mass `m`, the sum of `p` and the
+rest momentum has Minkowski square `2 m c (p⁰ + m c)`, with `c` the speed of light. This fixes
+the normalization of the standard boost from rest to `p`, `Lorentz.ISL2C.standardBoost`. -/
+lemma minkowskiProduct_add_restMomentum_self (hp : p ∈ massShell c m) :
+    ⟪p + restMomentum c m, p + restMomentum c m⟫ₘ =
+      2 * (m * c.val) * (p.timeComponent + m * c.val) := by
+  rw [minkowskiProduct_add_self, minkowskiProduct_self_eq_of_mem_massShell hp,
+    restMomentum_eq_smul_basis, minkowskiProduct_smul_self, map_smul,
+    minkowskiProduct_basis_right, minkowskiProduct_basis_left, minkowskiMatrix.inl_0_inl_0]
+  simp only [one_mul, smul_eq_mul, basis_apply, ↓reduceIte, mul_one,
+    timeComponent_eq_apply_inl_zero]
+  ring
+
+/-- For a positive mass `m`, the sum of a four-momentum on the positive-energy mass shell and the
+rest momentum is timelike: its Minkowski square is positive. -/
+lemma minkowskiProduct_add_restMomentum_self_pos (hm : 0 < m) (hp : p ∈ massShell c m) :
+    0 < ⟪p + restMomentum c m, p + restMomentum c m⟫ₘ := by
+  rw [minkowskiProduct_add_restMomentum_self hp]
+  have := timeComponent_pos_of_mem_massShell hp
+  have := c.pos
+  positivity
+
 /-!
 
-## C. The massive little group
+## C. The matrix of the boost from rest
+
+-/
+
+open PauliMatrix SL2C
+
+/-- The matrix `q⁰ - q⃗·σ⃗` of the rest momentum `q = (m c, 0)` is `m c` times the identity, where
+`m` is the mass and `c` the speed of light. So the action `P ↦ A P Aᴴ` of a unitary `SL(2, ℂ)`
+matrix `A` leaves it unchanged. -/
+lemma sum_restMomentum_smul_pauliSelfAdjoint' :
+    ∑ μ, (restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 = (m * c.val) • 1 := by
+  have hspace : (fun i => (restMomentum c m : Vector 3) (Sum.inr i)) = 0 := by
+    funext i
+    simp [restMomentum_eq_smul_basis, basis_apply]
+  rw [sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix, hspace, vectorMatrix_zero, sub_zero,
+    ← timeComponent_eq_apply_inl_zero, timeComponent_restMomentum]
+
+/-- Adding the rest momentum to a four-momentum `p` adds the identity, times the product of the
+mass `m` and the speed of light `c`, to the matrix `p⁰ - p⃗·σ⃗` of `p`. -/
+lemma sum_add_restMomentum_smul_pauliSelfAdjoint' (p : Vector 3) :
+    ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 =
+      ∑ μ, p μ • (pauliSelfAdjoint' μ).1 + (m * c.val) • 1 := by
+  rw [← sum_restMomentum_smul_pauliSelfAdjoint', ← Finset.sum_add_distrib]
+  simp only [apply_add, add_smul]
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell of mass `m`, with `c` the speed
+of light. Write `P` for its matrix `p⁰ - p⃗·σ⃗`. Write `X = P + m c` for the matrix of `p` plus the
+rest momentum. Then `X * X = 2 (p⁰ + m c) P`. The factor `2 (p⁰ + m c)` is the Minkowski square
+of `p` plus the rest momentum, divided by `m c`. -/
+lemma sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self {p : Vector 3}
+    (hp : p ∈ massShell c m) :
+    (∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) *
+        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 =
+      (2 * (p.timeComponent + m * c.val)) • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
+  rw [sum_pauliSelfAdjoint'_mul_self, minkowskiProduct_add_restMomentum_self hp,
+    sum_add_restMomentum_smul_pauliSelfAdjoint', timeComponent_add, timeComponent_restMomentum]
+  module
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell of a positive mass `m`, with `c`
+the speed of light. Write `P` for its matrix `p⁰ - p⃗·σ⃗`. Let `q` be the rest momentum. Let `X`
+be the matrix of `p + q`. Then `B = X / √⟪p + q, p + q⟫ₘ` squares to `P / (m c)`. So `B` is a
+square root of `P / (m c)`. It is the boost from rest to `p`, `Lorentz.ISL2C.standardBoost`. -/
+lemma inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self (hm : 0 < m)
+    {p : Vector 3} (hp : p ∈ massShell c m) :
+    ((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
+        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) *
+      ((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
+        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) =
+      (m * c.val)⁻¹ • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
+  rw [smul_mul_smul_comm, sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hp]
+  have hpos := minkowskiProduct_add_restMomentum_self_pos hm hp
+  rw [minkowskiProduct_add_restMomentum_self hp] at hpos ⊢
+  have hsq := Real.sq_sqrt hpos.le
+  generalize √(2 * (m * c.val) * (p.timeComponent + m * c.val)) = r at hsq ⊢
+  have hr : (r : ℂ) ≠ 0 := by
+    rintro h
+    rw [Complex.ofReal_eq_zero.mp h, zero_pow two_ne_zero] at hsq
+    exact hpos.ne hsq
+  have hsqC : (r : ℂ) ^ 2 = 2 * (m * c.val) * (p.timeComponent + m * c.val) := by
+    exact_mod_cast hsq
+  have hm0 : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
+  have hc0 : (c.val : ℂ) ≠ 0 := by exact_mod_cast c.pos.ne'
+  match_scalars
+  simp only [Complex.coe_algebraMap]
+  field_simp
+  linear_combination -hsqC
+
+/-!
+
+## D. The massive little group
 
 -/
 
@@ -194,7 +303,7 @@ lemma stabilizer_restMomentum_isDimensionallyCorrect (d : ℕ) :
   rw [stabilizer_restMomentum hm, stabilizer_restMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
 
-open MatrixGroups SL2C
+open MatrixGroups
 
 /-- For a particle of nonzero mass, the `SL(2, ℂ)` matrices that leave its rest momentum
 unchanged form `SU(2)`. Its irreducible representations label the possible spins. -/
@@ -243,7 +352,7 @@ lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) 
   rw [h]
 
 /-!
-## D. The negative-energy massive orbit
+## E. The negative-energy massive orbit
 -/
 
 open scoped Pointwise
