@@ -36,7 +36,9 @@ also orthogonal to `p` in the Minkowski metric.
 
 At rest, `p = (m c, 0)`, the time component vanishes and `W⃗ = m c J⃗`. So up to the factor `m c`
 the Pauli–Lubanski vector is the angular momentum of the particle at rest, its spin. Its
-components obey the rotation algebra, the Lie algebra of the massive little group.
+components obey the rotation algebra, the Lie algebra of the massive little group. They
+exponentiate to the rotations about the coordinate axes, lifted to `SU(2)` by
+`Lorentz.SL2C.rotationAxis`.
 
 Spatial indices run over `0, 1, 2` for the `x`, `y` and `z` axes, as in the code. For a massless
 four-momentum of energy `E` along the `z` axis, the time component and the `z` component are both
@@ -68,6 +70,8 @@ have only three terms.
   times the rotation generators.
 - `lorentzAlgebra.lie_pauliLubanski_restMomentum` : at rest its components obey the rotation
   algebra.
+- `lorentzAlgebra.exp_smul_pauliLubanski_restMomentum_inr` : at rest its components generate the
+  spin rotations about the coordinate axes.
 - `lorentzAlgebra.pauliLubanski_masslessMomentum_inl` : for a massless four-momentum along `z`,
   the time component generates rotations about the direction of motion.
 - `lorentzAlgebra.lie_pauliLubanski_masslessMomentum_inr_zero_inr_one_eq_zero`,
@@ -230,6 +234,16 @@ lemma lie_pauliLubanski_restMomentum (i : Fin 3) :
       pauliLubanski (restMomentum c m) (Sum.inr (i + 1))⁆ =
       (m * c.val) • pauliLubanski (restMomentum c m) (Sum.inr (i + 2)) := by
   simp only [pauliLubanski_restMomentum_inr, smul_lie, lie_smul, lie_rotation_rotation, smul_smul]
+
+open Lorentz.SL2C in
+/-- For a particle of mass `m` at rest, the spatial component `W^i` of the Pauli–Lubanski vector
+generates the spin rotations about the axis `i`. With `c` the speed of light, `exp(t W^i)` is the
+rotation by the angle `t m c` about that axis. It is lifted by `Lorentz.SL2C.rotationAxis`, an
+element of `SU(2)`. This is the massive counterpart of the massless exponentials in section F. -/
+lemma exp_smul_pauliLubanski_restMomentum_inr (t : ℝ) (i : Fin 3) :
+    NormedSpace.exp (t • pauliLubanski (restMomentum c m) (Sum.inr i)).1 =
+      (toLorentzGroup (rotationAxis i (t * (m * c.val)))).1 := by
+  rw [pauliLubanski_restMomentum_inr, smul_smul, toLorentzGroup_rotationAxis]
 
 /-!
 

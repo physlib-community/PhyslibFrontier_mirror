@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.SL2C.Cover
+public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -30,6 +31,7 @@ For nonzero mass, the spatial rotations are exactly the transformations in the r
 Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
 In 3+1 dimensions, the double cover of the restricted Lorentz group is `SL(2, ℂ)`.
 The preimage of the rotation group is `SU(2)`, whose representations describe massive spin.
+It contains the lifted rotations about the coordinate axes, `Lorentz.SL2C.rotationAxis`.
 
 For positive mass, the negative-energy massive shell is the orbit of `-restMomentum c m`.
 
@@ -44,6 +46,8 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   orbit of the four-momentum at rest under the restricted Lorentz group.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
 - `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
+- `Lorentz.Vector.rotationAxis_mem_comap_stabilizer_restMomentum` : the lifted rotations about the
+  coordinate axes lie in the lifted little group.
 - `Lorentz.Vector.orbit_neg_restMomentum` : for `0 < m`, the orbit of `-restMomentum c m` is
   the negative-energy shell `-(massShell c m)`.
 
@@ -218,6 +222,14 @@ lemma mem_comap_stabilizer_restMomentum_iff (hm : m ≠ 0) (A : SL(2, ℂ)) :
         Complex.sq_norm, Complex.mul_conj] using hi
     refine (toLorentzGroup_inl_inl A).trans ?_
     linarith [row 0, row 1]
+
+/-- For a particle of nonzero mass, the lifted rotations by any angle about the coordinate axes,
+`Lorentz.SL2C.rotationAxis`, lie in the lifted little group of its rest momentum. They are the
+spin rotations of the particle at rest. -/
+lemma rotationAxis_mem_comap_stabilizer_restMomentum (hm : m ≠ 0) (i : Fin 3) (θ : ℝ) :
+    rotationAxis i θ ∈ (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup :=
+  (mem_comap_stabilizer_restMomentum_iff hm _).mpr (rotationAxis_mem_specialUnitaryGroup i θ)
 
 /-- Whether an `SL(2, ℂ)` matrix preserves the rest momentum is independent of units. -/
 lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :

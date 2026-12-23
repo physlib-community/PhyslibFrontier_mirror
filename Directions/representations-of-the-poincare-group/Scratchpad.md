@@ -480,6 +480,24 @@ as separate lemmas, not local `have`s) and `dAlembertian_comp_lorentz_action_eq_
 (Klein–Gordon solutions stay solutions). `ISL2C.lean` section E (now imports `DAlembertian.lean`):
 `ISL2C.dAlembertian_comp_smul` and `dAlembertian_comp_smul_eq_smul` for `x ↦ f (g • x)`.
 
+`Relativity/SL2C/RotationAxis.lean`: `SL2C.rotationAxis i θ` (named like Physlib's
+`SL2C.boostAxis`), the `SU(2)` lift of the rotation by `θ` about axis `i`, defined per axis as a
+`cayleyKlein` element (x: `cos(θ/2), -sin(θ/2) I`; y: `cos, sin`; z: `cos - sin I, 0`); matrices
+`coe_rotationAxis_zero/_one/_two`, `rotationAxis_mem_specialUnitaryGroup`, `rotationAxis_add`,
+`rotationAxis_zero_angle`, `rotationAxis_neg`, `rotationAxis_two_pi` (`= -1`),
+`rotationAxis_add_two_pi`, `toLorentzGroup_rotationAxis_inr_inr` (spatial block, the familiar
+3×3 rotation matrices as `![Rx, Ry, Rz] i`), `toLorentzGroup_rotationAxis` (`= exp(θ J_i)`); the
+Cayley–Klein condition is the shared `private` helper `normSq_cos_half_add_normSq_sin_half`
+(reviewers rejected repeating the same norm proof per axis, and also a public trigonometric lemma
+in `Lorentz.SL2C`; they also rejected the spatial block inside the `exp` proof). Linked:
+`RestMomentum.lean` `rotationAxis_mem_comap_stabilizer_restMomentum`; `PauliLubanski.lean` section D
+`exp_smul_pauliLubanski_restMomentum_inr` (`exp(t W^i) = rotationAxis i (t m c)` at rest);
+`AxialRotation.lean` `axialRotation_circleExp_eq_rotationAxis` (and
+`toLorentzGroup_axialRotation_circleExp` now follows from it). Proof tips: after `fin_cases i`
+the axis is `⟨0, ⋯⟩` and the per-axis lemmas don't rewrite; use `match i with | 0 | 1 | 2 => ...`.
+`simp` turns `((Real.cos x : ℝ) : ℂ)` into `Complex.cos ↑x`: add `-ofReal_cos, -ofReal_sin`
+(and `-ofReal_div`). The docs avoid `exp(-i θ σ_i / 2)`: no lemma states the Pauli form.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -497,9 +515,9 @@ as separate lemmas, not local `have`s) and `dAlembertian_comp_lorentz_action_eq_
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
    `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); the Casimir
-   `P² = ⟪p, p⟫ₘ` on each orbit. The massless exponentials are done (see Done); still open: the
-   massive analogue (`exp(t W^i)` at rest as the lift of `cayleyKlein` rotations about axis `i`,
-   via `exp_smul_rotation`), and the action of `W^μ` in the induced helicity representations.
+   `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
+   still open: the action of `W^μ` in the induced helicity representations, and the action of
+   `rotationAxis` on `LeftHandedWeyl` / `littleGroupRep` (spin one-half sign under `2 π`).
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` are done (see Done). Still to do: every continuous
    one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
