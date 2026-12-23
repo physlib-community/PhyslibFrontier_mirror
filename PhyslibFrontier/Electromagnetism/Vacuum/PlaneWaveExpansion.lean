@@ -1,0 +1,268 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+/-!
+
+# The plane-wave expansion of a photon wave function
+
+## i. Overview
+
+A one-particle state of a photon of definite helicity is a complex wave function `ψ` on the orbit
+of a reference four-momentum. Here the reference is `masslessMomentum c E 2`. This is the
+four-momentum of a photon of energy `E` moving along the z axis. Here `c` is the speed of light.
+The orbit is the positive-energy light cone. The universal cover of the proper orthochronous
+Poincaré group, `Lorentz.ISL2C`, acts on such wave functions by the induced representation
+`Lorentz.ISL2C.inducedRepresentation`. Its little group acts by the helicity representation
+`Lorentz.Vector.helicityRepresentation`.
+
+To see the photon in spacetime, each value `ψ k` is turned into a classical plane wave of the
+electromagnetic potential with four-momentum `k`. Write `e_x` and `e_y` for the spatial basis
+vectors `basis (Sum.inr 0)` and `basis (Sum.inr 1)`. Write `i` for the imaginary unit
+`Complex.I`. At the reference momentum, the polarization is the circular polarization
+`e_x + i s e_y`, with class `Lorentz.Vector.circularPolarization c E s`. The sign `s = ± 1` is the
+helicity sign. A rotation by the angle `θ` about the z axis multiplies this polarization by the
+phase `exp(-i s θ)`. In the usual convention a state of helicity `λ` is multiplied by
+`exp(-i λ θ)`, so this polarization has helicity `s`. The helicity representation
+`Lorentz.Vector.helicityRepresentation` with label `n` multiplies by `exp(i n θ / 2)`. So its
+label is minus twice the helicity. The circular polarization therefore carries the helicity
+representation with label `n = -2 s`.
+
+The standard Lorentz transformation `L k` takes the reference momentum to `k`. It carries `e_x`
+and `e_y` to the polarizations `L k e_x` and `L k e_y` at `k`. The real potential of the complex
+polarization `L k (e_x + i s e_y)` with amplitude `ψ k` is the sum of two harmonic waves,
+`ElectromagneticPotential.harmonicWave`:
+
+  `harmonicWave ℏ k (ψ k) (L k e_x) + harmonicWave ℏ k (i s ψ k) (L k e_y)`.
+
+Here `L k e_x` is the Lorentz transformation of `L k` applied to `e_x`. `ℏ` is the reduced Planck
+constant. The superposition of these waves over the orbit is the plane-wave expansion
+`ElectromagneticPotential.planeWaveExpansion ℏ L s ψ`.
+
+We prove the following facts about it:
+
+- for a wave function concentrated at the reference momentum, with the standard transformation
+  there the identity, it is the circularly polarized wave along the z axis;
+- it is a smooth potential, for a wave function that is nonzero at only finitely many momenta;
+- it solves Maxwell's equations in vacuum, for such a wave function, because the polarizations
+  `L k e_x` and `L k e_y` satisfy the Lorenz condition at `k`
+  (`Lorentz.ISL2C.StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul`);
+- it is compatible with translations: translating the wave function by `a` through the induced
+  representation translates the potential by `a`.
+
+So the plane-wave expansion turns photon wave functions into solutions of Maxwell's equations. This
+is the photon analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
+spin-1/2 expansion `Fermion.Dirac.planeWaveExpansion`. Their Lorentz covariance is exact. For the
+photon, a Lorentz transformation also adds multiples of the four-momentum to the polarizations,
+that is, gauge modes. So the potential is covariant only up to a gauge transformation, and its
+field strength is covariant. This is a later step.
+
+The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
+nonzero at infinitely many momenta. The general superposition is an integral with the
+Lorentz-invariant measure on the light cone, a later step.
+
+## ii. Key results
+
+- `ElectromagneticPotential.planeWaveExpansion` : the plane-wave expansion of a photon wave
+  function of definite helicity.
+- `ElectromagneticPotential.planeWaveExpansion_eq_harmonicWave_add_of_forall_ne_eq_zero` : at
+  the reference momentum, the expansion is the circularly polarized wave along the z axis.
+- `ElectromagneticPotential.contDiff_planeWaveExpansion` : the expansion is a smooth potential.
+- `ElectromagneticPotential.isExtrema_planeWaveExpansion` : the expansion solves Maxwell's
+  equations in vacuum.
+- `ElectromagneticPotential.planeWaveExpansion_inducedRepresentation_ofTranslation_apply` :
+  translations of the wave function translate the potential.
+
+## iii. Table of contents
+
+- A. The plane-wave expansion
+- B. The wave at the reference momentum
+- C. Maxwell's equations
+- D. Translations
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 5.3.1, the massless vector field: its polarizations satisfy the Lorenz
+  condition and are defined up to the gauge modes `ϕ ∼ ϕ + p ϵ`.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
+* Wikipedia, Electromagnetic wave equation, section Covariant form of the homogeneous wave
+  equation, the wave equation for the four-potential in the Lorenz gauge.
+  <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
+  [ref: wikipedia_electromagnetic_wave_equation]
+
+-/
+
+@[expose] public section
+
+namespace Electromagnetism.ElectromagneticPotential
+
+open SpaceTime Lorentz Lorentz.Vector LorentzGroup MatrixGroups Lorentz.SL2C
+open scoped Lorentz.Vector
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-!
+
+## A. The plane-wave expansion
+
+-/
+
+/-- The plane-wave expansion of the photon wave function `ψ` with helicity sign `s = ± 1`. The
+wave function lives on the orbit of the reference momentum `masslessMomentum c E 2`. This is the
+four-momentum of a photon of energy `E` moving along the z axis. Here `c` is the speed of light.
+Write `e_x` and `e_y` for the spatial basis vectors `basis (Sum.inr 0)` and `basis (Sum.inr 1)`.
+Write `i` for the imaginary unit `Complex.I`. The standard Lorentz transformation `L k` takes the
+reference momentum to `k`. It carries the circular polarization `e_x + i s e_y` at the reference
+momentum to a polarization at `k`. The term of `k` is the real potential of this complex
+polarization with amplitude `ψ k`. It is the sum of two harmonic waves. The sum runs over the
+momenta where `ψ` is not zero. It is zero by convention if there are infinitely many. Here `ℏ` is
+the reduced Planck constant. -/
+noncomputable def planeWaveExpansion (ℏ : ℝ)
+    (L : ISL2C.StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) (s : ℤˣ)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ) :
+    ElectromagneticPotential 3 :=
+  ∑ᶠ k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)),
+    (harmonicWave ℏ (k : Lorentz.Vector 3) (ψ k) (toLorentzGroup (L k) • basis (Sum.inr 0)) +
+      harmonicWave ℏ (k : Lorentz.Vector 3) ((s : ℤ) * Complex.I * ψ k)
+        (toLorentzGroup (L k) • basis (Sum.inr 1)))
+
+variable (ℏ : ℝ) (L : ISL2C.StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3)))
+  (s : ℤˣ)
+
+/-- The plane-wave expansion is the superposition over the orbit of the real potentials of the
+circular polarizations carried to each momentum by the standard Lorentz transformation. -/
+lemma planeWaveExpansion_def
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ) :
+    planeWaveExpansion ℏ L s ψ =
+      ∑ᶠ k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)),
+        (harmonicWave ℏ (k : Lorentz.Vector 3) (ψ k) (toLorentzGroup (L k) • basis (Sum.inr 0)) +
+          harmonicWave ℏ (k : Lorentz.Vector 3) ((s : ℤ) * Complex.I * ψ k)
+            (toLorentzGroup (L k) • basis (Sum.inr 1))) := rfl
+
+/-- If the wave function vanishes outside a finite set `t` of momenta, the plane-wave expansion is
+the sum over `t`. -/
+lemma planeWaveExpansion_eq_sum
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    {t : Finset (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))}
+    (ht : Function.support ψ ⊆ t) :
+    planeWaveExpansion ℏ L s ψ = ∑ k ∈ t,
+      (harmonicWave ℏ (k : Lorentz.Vector 3) (ψ k) (toLorentzGroup (L k) • basis (Sum.inr 0)) +
+        harmonicWave ℏ (k : Lorentz.Vector 3) ((s : ℤ) * Complex.I * ψ k)
+          (toLorentzGroup (L k) • basis (Sum.inr 1))) := by
+  refine finsum_eq_sum_of_support_subset _ (Function.support_subset_iff'.mpr fun k hk => ?_)
+  rw [Function.notMem_support.mp fun h => hk (ht h), mul_zero, harmonicWave_zero,
+    harmonicWave_zero, add_zero]
+
+/-!
+
+## B. The wave at the reference momentum
+
+-/
+
+/-- Let the wave function vanish at every momentum except the reference momentum
+`masslessMomentum c E 2`. This is the four-momentum of a photon of energy `E` moving along the z
+axis. Here `c` is the speed of light. Let the standard Lorentz transformation at the reference
+momentum be the identity. Then the plane-wave expansion is the single circularly polarized wave of
+momentum `masslessMomentum c E 2`. Its polarization is `e_x + i s e_y`. Its amplitude is the value
+of the wave function at the reference momentum. Here `s = ± 1` is the helicity sign. The vectors
+`e_x` and `e_y` are the spatial basis vectors `basis (Sum.inr 0)` and `basis (Sum.inr 1)`. `i` is
+the imaginary unit `Complex.I`. -/
+lemma planeWaveExpansion_eq_harmonicWave_add_of_forall_ne_eq_zero
+    (hL : L (masslessMomentum c E (2 : Fin 3)) = 1)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : ∀ k, k ≠ ⟨_, MulAction.mem_orbit_self _⟩ → ψ k = 0) :
+    planeWaveExpansion ℏ L s ψ =
+      harmonicWave ℏ (masslessMomentum c E (2 : Fin 3)) (ψ ⟨_, MulAction.mem_orbit_self _⟩)
+          (basis (Sum.inr 0)) +
+        harmonicWave ℏ (masslessMomentum c E (2 : Fin 3))
+          ((s : ℤ) * Complex.I * ψ ⟨_, MulAction.mem_orbit_self _⟩) (basis (Sum.inr 1)) := by
+  rw [planeWaveExpansion_eq_sum ℏ L s ψ (t := {⟨_, MulAction.mem_orbit_self _⟩})
+    (fun k hk => Finset.mem_singleton.mpr (by_contra fun h => hk (hψ k h))),
+    Finset.sum_singleton, hL, map_one, one_smul, one_smul]
+
+/-!
+
+## C. Maxwell's equations
+
+-/
+
+/-- The plane-wave expansion is a smooth potential, for a wave function that is nonzero at only
+finitely many momenta. -/
+lemma contDiff_planeWaveExpansion (n : WithTop ℕ∞)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) :
+    ContDiff ℝ n (planeWaveExpansion ℏ L s ψ) := by
+  rw [planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset])]
+  simp only [Finset.sum_add_distrib]
+  exact (contDiff_sum_harmonicWave ℏ n _ _ _ _).add (contDiff_sum_harmonicWave ℏ n _ _ _ _)
+
+/-- The plane-wave expansion solves Maxwell's equations in vacuum, for a wave function that is
+nonzero at only finitely many momenta. Each momentum `k` of the orbit is null. The polarizations
+carried to `k` by the standard Lorentz transformation satisfy the Lorenz condition at `k`, by
+`minkowskiProduct_toLorentzGroup_smul`. So each term solves Maxwell's equations. The finite
+superposition then solves them too, by `isExtrema_sum_harmonicWave`. Here `𝓕` is the free
+space. -/
+lemma isExtrema_planeWaveExpansion (𝓕 : FreeSpace)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) :
+    IsExtrema 𝓕 (planeWaveExpansion ℏ L s ψ) 0 := by
+  have hk (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+      ⟪(k : Lorentz.Vector 3), (k : Lorentz.Vector 3)⟫ₘ = 0 := by
+    rw [minkowskiProduct_self_eq_of_mem_orbit k.2, minkowskiProduct_masslessMomentum_self]
+  have hε (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) (i : Fin 2) :
+      ⟪(k : Lorentz.Vector 3), toLorentzGroup (L k) • basis (Sum.inr i.castSucc)⟫ₘ = 0 := by
+    rw [L.minkowskiProduct_toLorentzGroup_smul k.2]
+    exact minkowskiProduct_masslessMomentum_basis_inr_of_ne (by fin_cases i <;> decide)
+  have h := isExtrema_sum_harmonicWave ℏ 𝓕 (hψ.toFinset ×ˢ Finset.univ)
+    (fun x => (x.1 : Lorentz.Vector 3)) (fun x => ![ψ x.1, (s : ℤ) * Complex.I * ψ x.1] x.2)
+    (fun x => toLorentzGroup (L x.1) • basis (Sum.inr x.2.castSucc)) (fun x _ => hk x.1)
+    (fun x _ => hε x.1 x.2)
+  rw [Finset.sum_product] at h
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.castSucc_zero,
+    Fin.castSucc_one] at h
+  rwa [planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset])]
+
+/-!
+
+## D. Translations
+
+-/
+
+/-- Translations of the photon wave function translate its plane-wave expansion, for a wave
+function that is nonzero at only finitely many momenta. The translation by `a` acts on the wave
+function through the induced representation. Here `D` is any representation of the little group,
+for example the helicity representation with label `-2 s`. The sign `s = ± 1` is the helicity sign.
+The translation multiplies the wave function at `k` by the phase `exp(i ⟪k, a⟫ₘ / ℏ)`. Here `ℏ` is
+the reduced Planck constant. The new expansion at the event `x` is the old one at `x - a`. -/
+lemma planeWaveExpansion_inducedRepresentation_ofTranslation_apply
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ)
+    (a : SpaceTime 3) (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (x : SpaceTime 3) :
+    planeWaveExpansion ℏ L s (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ) x =
+      planeWaveExpansion ℏ L s ψ (x - a) := by
+  have ht : Function.support (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ) ⊆
+      hψ.toFinset := by
+    intro k hk
+    rw [Set.Finite.coe_toFinset]
+    intro h
+    rw [Function.mem_support, ISL2C.inducedRepresentation_ofTranslation_apply, h] at hk
+    exact hk (smul_zero _)
+  rw [planeWaveExpansion_eq_sum ℏ L s _ ht,
+    planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset]),
+    sum_apply, sum_apply]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hp : ((Circle.exp (⟪(k : Lorentz.Vector 3), a⟫ₘ / ℏ)) : ℂ) =
+      (planeWave ℏ (k : Lorentz.Vector 3) a)⁻¹ := by
+    rw [← ISL2C.translationPhase_ofTranslation, ISL2C.coe_translationPhase_eq_inv_planeWave,
+      ISL2C.momentumAction_smul_ofTranslation, ISL2C.translation_ofTranslation]
+  rw [ISL2C.inducedRepresentation_ofTranslation_apply, smul_eq_mul, hp, add_apply, add_apply,
+    harmonicWave_apply_sub, harmonicWave_apply_sub, mul_left_comm]
+
+end Electromagnetism.ElectromagneticPotential

@@ -34,6 +34,8 @@ representation of the Poincaré group.
 
 We show the following.
 
+- Translating the wave by a spacetime vector `y` multiplies the amplitude `a` by the phase
+  `exp(i ⟪k, y⟫ₘ / ℏ)`.
 - The wave is Lorentz covariant: transforming the potential by a Lorentz transformation gives the
   wave of the transformed four-momentum and polarization.
 - Each spacetime derivative multiplies the amplitude by `-i/ℏ` times a covariant component of `k`.
@@ -61,6 +63,8 @@ polarization class, give solutions of Maxwell's equations.
 ## ii. Key results
 
 - `ElectromagneticPotential.harmonicWave` : the potential `Re(a exp(-i ⟪k, x⟫ₘ / ℏ)) ε`.
+- `ElectromagneticPotential.harmonicWave_apply_sub` : translating the wave multiplies its
+  amplitude by a phase.
 - `ElectromagneticPotential.lorentzGroup_smul_harmonicWave` : Lorentz covariance.
 - `ElectromagneticPotential.deriv_harmonicWave` : the spacetime derivatives of the wave.
 - `ElectromagneticPotential.harmonicWave_add_smul` : shifting the polarization by a multiple of
@@ -88,7 +92,7 @@ polarization class, give solutions of Maxwell's equations.
 ## iii. Table of contents
 
 - A. The harmonic wave
-- B. Lorentz covariance
+- B. Translations and Lorentz transformations
 - C. Smoothness and derivatives
 - D. Gauge shifts of the polarization
 - E. The field strength
@@ -148,11 +152,28 @@ lemma harmonicWave_apply (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d
     (x : SpaceTime d) :
     harmonicWave ℏ k a ε x = (a * planeWave ℏ k x).re • ε := rfl
 
+/-- The harmonic wave with zero amplitude is the zero potential. -/
+lemma harmonicWave_zero (k : Lorentz.Vector d) (ε : Lorentz.Vector d) :
+    harmonicWave ℏ k 0 ε = 0 := by
+  ext x μ
+  simp [harmonicWave_apply]
+
 /-!
 
-## B. Lorentz covariance
+## B. Translations and Lorentz transformations
 
 -/
+
+/-- Translating the harmonic wave by the spacetime vector `y` multiplies its amplitude by a phase.
+The wave at the event `x - y` is the wave at `x` with the amplitude `a` replaced by
+`(planeWave ℏ k y)⁻¹ * a`, that is `exp(i ⟪k, y⟫ₘ / ℏ) a`. Here `k` is the four-momentum. `ℏ` is
+the reduced Planck constant. -/
+lemma harmonicWave_apply_sub (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d)
+    (x y : SpaceTime d) :
+    harmonicWave ℏ k a ε (x - y) = harmonicWave ℏ k ((planeWave ℏ k y)⁻¹ * a) ε x := by
+  rw [harmonicWave_apply, harmonicWave_apply, planeWave_sub]
+  congr 2
+  ring
 
 /-- Lorentz covariance of the harmonic wave. A Lorentz transformation `Λ` sends a potential `A` to
 `x ↦ Λ • A (Λ⁻¹ • x)`. Applied to the harmonic wave, it gives the harmonic wave with the same
@@ -422,10 +443,8 @@ lemma isExtrema_sum_harmonicWave (𝓕 : FreeSpace) {ι : Type*} (s : Finset ι)
   classical
   induction s using Finset.induction_on with
   | empty =>
-    have h0 : harmonicWave ℏ (0 : Lorentz.Vector d) 0 0 = 0 := by
-      ext x μ
-      simp [harmonicWave_apply]
-    simpa [h0] using isExtrema_harmonicWave ℏ 𝓕 (0 : Lorentz.Vector d) 0 0 (by simp) (by simp)
+    simpa [harmonicWave_zero] using
+      isExtrema_harmonicWave ℏ 𝓕 (0 : Lorentz.Vector d) 0 0 (by simp) (by simp)
   | insert i s hi ih =>
     rw [Finset.sum_insert hi]
     have h := (isExtrema_harmonicWave ℏ 𝓕 (k i) (a i) (ε i) (hk i (Finset.mem_insert_self i s))
