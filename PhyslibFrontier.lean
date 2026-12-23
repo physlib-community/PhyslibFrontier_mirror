@@ -49,6 +49,7 @@ import PhyslibFrontier.Particles.StandardModel.ColorWeakRepresentation
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
+import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.OneGeneration
 import PhyslibFrontier.Particles.StandardModel.Hypercharge
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute

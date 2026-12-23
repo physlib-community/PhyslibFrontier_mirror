@@ -23,10 +23,17 @@ of one generation,
 `StandardModel.colorWeakRepresentation`, plus its `u(1)` component times the diagonal matrix of
 the hypercharges, `StandardModel.hypercharge`. The two commute, so this is a representation.
 
+The action is faithful: different generators act differently on the fermions. The positron `e^c`
+feels only hypercharge, so the action on it determines the `u(1)` component of a generator. The
+action on the quark doublet `Q` then determines its `su(3) ⊕ su(2)` component.
+
 ## ii. Key results
 
 - `StandardModel.oneGeneration` : the Standard Model gauge algebra acting on one generation.
 - `StandardModel.representationMatrix_oneGeneration` : the matrix by which a generator acts.
+- `StandardModel.representationMatrix_oneGeneration_last_last` : a generator acts on the positron
+  by its `u(1)` component.
+- `StandardModel.injective_toLieHom_oneGeneration` : the action is faithful.
 
 ## iii. Table of contents
 
@@ -77,5 +84,40 @@ lemma representationMatrix_oneGeneration (a : GaugeAlgebra) :
     oneGeneration.representationMatrix a =
       colorWeakRepresentation.representationMatrix (a.1, a.2.1) +
         U1LieAlgebra.toReal a.2.2 • Matrix.diagonal fun i => (hypercharge i : ℂ) := rfl
+
+/-- The positron `e^c`, the last fermion of the generation, feels only hypercharge, and its
+  hypercharge is `1`. So the generator `a` acts on it by its `u(1)` component `a.2.2`. -/
+lemma representationMatrix_oneGeneration_last_last (a : GaugeAlgebra) :
+    oneGeneration.representationMatrix a (Fin.last 14) (Fin.last 14) =
+      U1LieAlgebra.toReal a.2.2 := by
+  rw [representationMatrix_oneGeneration, Matrix.add_apply,
+    representationMatrix_colorWeakRepresentation_last_last, Matrix.smul_apply,
+    Matrix.diagonal_apply_eq, hypercharge_last]
+  simp
+
+/-- The Standard Model gauge algebra acts faithfully on one generation: different generators act
+  differently on the fermions. -/
+lemma injective_toLieHom_oneGeneration : Function.Injective oneGeneration.toLieHom := by
+  rw [injective_iff_map_eq_zero]
+  rintro ⟨X, W, y⟩ ha
+  have hM : oneGeneration.representationMatrix (X, W, y) = 0 := by
+    rw [← val_toLieHom, ha]
+    rfl
+  have hy : y = 0 := by
+    have h := representationMatrix_oneGeneration_last_last (X, W, y)
+    rw [hM, Matrix.zero_apply, eq_comm, Complex.ofReal_eq_zero] at h
+    exact U1LieAlgebra.toReal.map_eq_zero_iff.mp h
+  subst hy
+  have hcw : colorWeakRepresentation.representationMatrix (X, W) = 0 := by
+    simpa [representationMatrix_oneGeneration] using hM
+  have hXW : ((defining 3).tensorProduct (defining 2)).representationMatrix (X, W) = 0 := by
+    ext i j
+    rw [← representationMatrix_colorWeakRepresentation_castAdd_castAdd, hcw, Matrix.zero_apply,
+      Matrix.zero_apply]
+  have h0 := injective_toLieHom_tensorProduct_defining (n := 3) (m := 2) (by norm_num)
+    (by norm_num) (a₁ := (X, W)) (a₂ := 0) (Subtype.ext (by rw [val_toLieHom, hXW, map_zero]; rfl))
+  rw [Prod.mk_eq_zero] at h0
+  rw [h0.1, h0.2]
+  rfl
 
 end StandardModel
