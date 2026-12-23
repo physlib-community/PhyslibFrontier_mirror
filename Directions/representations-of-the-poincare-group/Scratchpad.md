@@ -452,6 +452,25 @@ group). Proof tips: `open Lorentz.Vector` makes `smul_sub`, `smul_zero`, `add_sm
 rotationGenerator, boostGenerator, mulVec, dotProduct] <;> ring`; use `module` for linear algebra
 in `lorentzAlgebra`.
 
+Massless little group from the Pauli–Lubanski vector: `PauliLubanski.lean` section F (now imports
+`AxialRotation.lean`): `exp_smul_pauliLubanski_masslessMomentum_inl` (`exp(t W⁰)` is the
+`axialRotation` of `Circle.exp (t * E / c / 2)`),
+`val_smul_add_smul_pauliLubanski_masslessMomentum_pow_three_eq_zero` (transverse combinations
+cube to zero), `exp_smul_add_smul_pauliLubanski_masslessMomentum`
+(`exp((c/E)(-z.im W_x + z.re W_y))` is `nullRotation z`; the truncation `exp A = 1 + A + A²/2`
+is a local `have`: reviewers rejected it as a separate `lorentzAlgebra` lemma, being a general
+Banach-algebra fact used once), and the one-parameter cases `_inr_zero`
+(`nullRotation (-(t E / c) I)`) and `_inr_one` (`nullRotation (t E / c)`). Docstrings write
+`W_x`, `W_y` for the transverse components (`W¹` would clash with the 0-based spatial indices).
+Helpers: `LorentzAlgebra/ExponentialMap.lean` section B (Rodrigues' `exp_smul_rotation`, cites
+Wikipedia `wikipedia_rodrigues_rotation_formula`
+`#Matrix_notation`), the new `LorentzAlgebra/Basis.lean` (`rotation_pow_three`), and
+`AxialRotation.lean` `toLorentzGroup_axialRotation_circleExp` (`= exp(θ J₂)`). Proof tips: exp
+series via `NormedSpace.exp_eq_tsum ℝ` + `HasSum.tsum_eq` + `HasSum.even_add_odd` with
+`Real.hasSum_cos`/`_sin` (needs `Mathlib.Analysis.SpecialFunctions.Trigonometric.Series`); no
+normed-matrix instances needed for these, and the lemmas rewrite fine in files with or without
+the local `linftyOp` instances.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -468,9 +487,10 @@ in `lorentzAlgebra`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
-   `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); relating the massless transverse
-   generators to `nullRotation` (their exponentials, through `SL2C.toLorentzGroup`); the Casimir
-   `P² = ⟪p, p⟫ₘ` on each orbit.
+   `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); the Casimir
+   `P² = ⟪p, p⟫ₘ` on each orbit. The massless exponentials are done (see Done); still open: the
+   massive analogue (`exp(t W^i)` at rest as the lift of `cayleyKlein` rotations about axis `i`,
+   via `exp_smul_rotation`), and the action of `W^μ` in the induced helicity representations.
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` are done (see Done). Still to do: every continuous
    one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
