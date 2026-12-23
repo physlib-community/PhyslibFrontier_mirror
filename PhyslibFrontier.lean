@@ -8,6 +8,7 @@ import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
+import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough

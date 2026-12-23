@@ -84,8 +84,7 @@
   `rfl`, ties it to `energyDensity`), and `energyDensityEq_isDimensionallyCorrect`. Likewise
   `EnergyDensityElectricFieldMagneticFieldEq` (3d form), with a tie-in lemma and
   `_isDimensionallyCorrect`. Review asks for
-  such a dimensional-correctness lemma for every new physical quantity (ConstantsAndUnits §4);
-  do the same for the Poynting vector.
+  such a dimensional-correctness lemma for every new physical quantity (ConstantsAndUnits §4).
 - `StandingWave.lean`, section F: `standingWaveX_energyDensity`
   (`2 ε₀ ∑ E₀ i² (sin² θ sin² kx + cos² θ cos² kx)`, `θ = k c t + φ i`), all magnetic on the E nodes
   (`_of_mul_eq_int_mul_pi`), all electric halfway between (`_of_mul_eq_odd_mul_pi_div_two`),
@@ -116,6 +115,19 @@
   `WithDim` values; use short sentences, not lists with appositives.
 - `ImagePotential.lean`, section B.1: `normalX_magneticFieldMatrix_imagePotential_zero_succ`
   (image entry `(0, i.succ)` = original at the mirror point) and `_succ_succ` (minus it).
+- `PhyslibFrontier/Electromagnetism/Dynamics/PoyntingVector.lean`:
+  `ElectromagneticPotential.poyntingVector 𝓕 A t x i = 1/μ₀ ∑ j, E j * B (j, i)` (any `d`,
+  `poyntingVector_apply`), `inner_poyntingVector_electricField` (S ⊥ E),
+  `poyntingVector_eq_crossProduct` (3d: `1/μ₀ (E × B) i`, Mathlib's `crossProduct` on `.ofLp`).
+  Section C: `PoyntingVectorEq` and `PoyntingVectorCrossProductEq` (S: `M T⁻³`), componentwise
+  (`∀ i`), with tie-in lemmas and `_isDimensionallyCorrect` (proofs: `forall_congr'`, then the
+  usual pattern; for the cross product `WithLp.ofLp_smul, LinearMap.smul_apply, map_smul`).
+- `StandingWave.lean`, sections H and I: `standingWaveX_poyntingVector_succ` (= 0, flow only along
+  `x`), `standingWaveX_poyntingVector_zero` (`ε₀ c ∑ E₀ i² sin (2 θ) sin (2 k x 0)`), zero on the
+  planes `k x 0 = m π / 2` (`_eq_zero_of_mul_eq_int_mul_pi_div_two`), and
+  `standingWaveX_poyntingVector_add_poyntingVector_vadd` (`S t + S (t + T/4) = 0`: no net
+  transport). `StandingWaveXPoyntingVectorEq` + `_isDimensionallyCorrect`; section I says why the
+  zero results need no `WithDim` relation.
 - General Maxwell API (would belong in Physlib): `Dynamics/IsExtrema.lean` has
   `IsExtrema.add` (superposition) and `isExtrema_neg_iff`; `Kinematics/ElectricField.lean` has
   `electricField_add`; `Kinematics/MagneticField.lean` has `magneticFieldMatrix_add`.
@@ -154,11 +166,11 @@
 - Dimensional correctness of `ElectromagneticPotential` itself: Physlib's electromagnetism has
   no `CarriesDimension` instances (`FreeSpace`, `ElectromagneticPotential`), so the energy
   density's is stated through `EnergyDensityEq` on its values, not on the potential.
-- Energy flow of `standingWaveX`: define the Poynting vector (energy flux, any `d`:
-  `S_i = (1/μ₀) ∑ j, E j * B (j, i)` up to sign convention; check it against `E × B` in 3d)
-  next to `energyDensity`, prove Poynting's theorem `∂ₜ u + ∇·S = -E·J` from Maxwell's
-  equations, then show the standing wave's flux along `x` is
-  `∝ sin(2ωt') sin(2kx)`: zero on nodes of E and B, and zero on average (no net transport).
+- Poynting's theorem `∂ₜ u + ∇·S = -E·J` from Maxwell's equations (`poyntingVector` and
+  `energyDensity` exist; use Physlib's `time_deriv_magneticFieldMatrix` and Gauss/Ampère from
+  `IsExtrema`), then check it on `standingWaveX` (the energy moving between E- and B-nodal planes).
+- Poynting vector of a single plane wave / `harmonicWaveX` (`S = c u` along the direction of
+  travel), to contrast with the standing wave.
 - Time averages as integrals (`∫ over a period`) are not done; the quarter-period sum is the
   integral-free form.
 - Mirrors not through the origin (needed to state cavities with a genuine second
