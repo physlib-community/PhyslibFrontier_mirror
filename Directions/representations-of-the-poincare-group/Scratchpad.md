@@ -588,6 +588,22 @@ everywhere iff `a = 0`). Tips: state `ContDiff` of a sum of potentials with the 
 `J` the function `fun x => {val := 0}`. Docs: reviewers reject "in both directions" for an iff
 (it reads as a wave travelling both ways), and repeating one point twice in the overview.
 
+`HarmonicWave.lean` section H (now imports Physlib's `Vacuum/HarmonicWave.lean` and
+`MasslessMomentum/Basic.lean`): `harmonicWaveX_inr_succ` (transverse components of Physlib's
+`harmonicWaveX`, API instead of unfolding it), `harmonicWaveX_eq_sum_harmonicWave` (`ℏ ≠ 0`, any
+`κ`: sum over `i : Fin d` of `harmonicWave ℏ (masslessMomentum 𝓕.c (ℏ * 𝓕.c * κ) 0)
+(-(I * (E₀ i / (c κ))) * exp(-(φ i) I)) (basis (inr i.succ))`) and the Doppler shift
+`boostAxis_smul_harmonicWaveX` (`d = 2`: `boostAxis 0 t` divides `κ` and `E₀` by `t²`, phases
+unchanged). New `Relativity/LorentzGroup/Boosts/Axis.lean`: `boostAxis_smul_basis_inr_of_ne`
+(a boost fixes the other spatial basis vectors). New `Electromagnetism/Kinematics/EMPotential.lean`:
+`ElectromagneticPotential.sum_apply` (a `Finset` sum of potentials evaluated at `x`; reviewers
+wanted this API rather than an inline `map_sum` with a monoid hom). Tip: for the real part use
+`Complex.exp_ofReal_mul_I_re`/`_im` after merging the exponentials into `exp(↑ψ * I)`. Docs: write
+the imaginary unit as `I` when `i` is an index. Cites Wikipedia's Relativistic Doppler effect
+(`#Relativistic_longitudinal_Doppler_effect`), Classical electromagnetism and special relativity
+(`#E_and_B_fields`, for the amplitude scaling; reviewers rejected `#Motion_in_an_arbitrary_direction`
+for it), Lorentz transformation (`#Vector_transformations`) and Electromagnetic four-potential.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -628,10 +644,10 @@ everywhere iff `a = 0`). Tips: state `ContDiff` of a sum of potentials with the 
    `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Maxwell
    plane waves (`harmonicWave`, field strength, gauge shifts, `IsExtrema`) are done (see Done).
    Finite superpositions and the converse of Maxwell for `harmonicWave` are done (see Done).
-   Next for Maxwell: relate Physlib's `harmonicWaveX` to sums of `harmonicWave` (momentum
-   `ℏ κ (e₀ + e₁)`, polarizations `basis (inr i.succ)`, amplitude `-I E₀ i / (c κ) * exp(-I φ i)`;
-   `isExtrema_sum_harmonicWave` then reproves that it solves Maxwell); a complex-polarization
-   version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
+   Physlib's `harmonicWaveX` as a sum of `harmonicWave` and its Doppler shift are done (see
+   Done). Next for Maxwell: rotations of `harmonicWaveX` (a rotation about the x axis mixes the
+   transverse amplitudes; Physlib's `IsPlaneWave` for general `harmonicWave`); a
+   complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
    polarized waves; and superpositions indexed by orbit points with amplitudes in
    `PolarizationSpace`, the Maxwell analogue of `Fermion.Dirac.planeWaveExpansion`, with
    covariance under `inducedRepresentation`.

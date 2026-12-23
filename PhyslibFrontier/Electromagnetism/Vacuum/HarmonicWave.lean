@@ -9,6 +9,10 @@ public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 public import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
+public import Physlib.Electromagnetism.Vacuum.HarmonicWave
+public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
+public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 /-!
 
 # Covariant harmonic waves of the electromagnetic potential
@@ -44,6 +48,12 @@ We show the following.
   the polarization must be a multiple of `k`. Then the field strength vanishes, so the wave is a
   pure gauge mode. So only massless four-momenta give waves with electric and magnetic fields.
 - Finite sums of such massless waves, with different four-momenta, also solve Maxwell's equations.
+- Physlib's `harmonicWaveX` is such a sum. Let `κ` be its wave number, and `c` the speed of light
+  in the free space. Each transverse axis gives one wave with the photon four-momentum of energy
+  `ℏ c κ`, moving along the `x` axis. Its polarization is the basis vector of that axis.
+- This makes the relativistic Doppler shift of `harmonicWaveX` a consequence of the Doppler shift
+  of the photon four-momentum. A boost along the `x` axis divides the wave number and the electric
+  field amplitudes by the same factor.
 
 So the one-particle data of the massless helicity `± 1` representation, a null four-momentum and a
 polarization class, give solutions of Maxwell's equations.
@@ -70,6 +80,10 @@ polarization class, give solutions of Maxwell's equations.
   solution with a non-null four-momentum has zero field strength.
 - `ElectromagneticPotential.isExtrema_sum_harmonicWave` : finite superpositions of massless waves
   solve Maxwell's equations in vacuum.
+- `ElectromagneticPotential.harmonicWaveX_eq_sum_harmonicWave` : Physlib's harmonic wave along the
+  `x` axis is a sum of photon harmonic waves.
+- `ElectromagneticPotential.boostAxis_smul_harmonicWaveX` : the relativistic Doppler shift of
+  Physlib's harmonic wave under a boost along its direction of motion.
 
 ## iii. Table of contents
 
@@ -80,6 +94,7 @@ polarization class, give solutions of Maxwell's equations.
 - E. The field strength
 - F. Maxwell's equations in vacuum
 - G. Superpositions of harmonic waves
+- H. Physlib's harmonic wave along the x axis
 
 ## iv. References
 
@@ -90,6 +105,15 @@ polarization class, give solutions of Maxwell's equations.
   equation, the wave equation for the four-potential in the Lorenz gauge.
   <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
   [ref: wikipedia_electromagnetic_wave_equation]
+* Wikipedia, Relativistic Doppler effect, section Relativistic longitudinal Doppler effect, the
+  frequency shift for motion along the line of sight.
+  <https://en.wikipedia.org/wiki/Relativistic_Doppler_effect#Relativistic_longitudinal_Doppler_effect>.
+  [ref: wikipedia_relativistic_doppler_effect]
+* Wikipedia, Classical electromagnetism and special relativity, section E and B fields, the
+  transformation of the transverse fields under a boost. For a light wave moving along the boost,
+  with `E = c B`, it multiplies the transverse electric field by the Doppler factor.
+  <https://en.wikipedia.org/wiki/Classical_electromagnetism_and_special_relativity#E_and_B_fields>.
+  [ref: wikipedia_classical_electromagnetism_special_relativity]
 
 -/
 
@@ -412,5 +436,79 @@ lemma isExtrema_sum_harmonicWave (𝓕 : FreeSpace) {ι : Type*} (s : Finset ι)
       (ih (fun j hj => hk j (Finset.mem_insert_of_mem hj))
         (fun j hj => hε j (Finset.mem_insert_of_mem hj)))
     rwa [add_zero] at h
+
+/-!
+
+## H. Physlib's harmonic wave along the x axis
+
+-/
+
+/-- The transverse components of Physlib's harmonic wave `harmonicWaveX` along the `x` axis, with
+wave number `κ`, electric field amplitudes `E₀` and phases `φ`. The component along the spatial
+axis `j + 1` at the event `x` is `-E₀ j / (c κ) sin(κ (c t - x.space 0) + φ j)`. Here `c` is the
+speed of light in the free space `𝓕`, `t` the time of the event and `x.space 0` its coordinate
+along the `x` axis. -/
+lemma harmonicWaveX_inr_succ (𝓕 : FreeSpace) (κ : ℝ) (E₀ φ : Fin d → ℝ) (x : SpaceTime d.succ)
+    (j : Fin d) :
+    harmonicWaveX 𝓕 κ E₀ φ x (Sum.inr j.succ) = -E₀ j * 1 / (𝓕.c * κ) *
+      Real.sin (κ * (𝓕.c * (x.time 𝓕.c).val - x.space 0) + φ j) := by
+  simp [harmonicWaveX, Fin.succ]
+
+/-- Physlib's harmonic wave `harmonicWaveX` is a sum of the harmonic waves of this module, one for
+each transverse axis. It travels along the `x` axis with wave number `κ`. Its electric field along
+the spatial axis `i + 1` has amplitude `E₀ i` and phase `φ i`. Let `c` be the speed of light in
+the free space `𝓕`. All the waves in the sum have the photon four-momentum
+`masslessMomentum 𝓕.c (ℏ * 𝓕.c * κ) 0`, of energy `ℏ c κ`, moving along the `x` axis. The wave
+`i` has the polarization `basis (Sum.inr i.succ)` along the spatial axis `i + 1`. Its complex
+amplitude is `-I E₀ i / (c κ) exp(-I φ i)`, with `I` the imaginary unit. This needs a nonzero
+reduced Planck constant `ℏ`. -/
+lemma harmonicWaveX_eq_sum_harmonicWave (𝓕 : FreeSpace) (hℏ : ℏ ≠ 0) (κ : ℝ)
+    (E₀ φ : Fin d → ℝ) :
+    harmonicWaveX 𝓕 κ E₀ φ = ∑ i, harmonicWave ℏ (masslessMomentum 𝓕.c (ℏ * 𝓕.c * κ) 0)
+      (-(Complex.I * (E₀ i / (𝓕.c * κ) : ℝ)) * Complex.exp (-(φ i : ℂ) * Complex.I))
+      (basis (Sum.inr i.succ)) := by
+  ext x μ
+  rw [sum_apply, apply_sum]
+  simp only [harmonicWave_apply, apply_smul, basis_apply, mul_ite, mul_one, mul_zero]
+  rcases μ with μ | j
+  · simp [Fin.fin_one_eq_zero μ]
+  rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨j, rfl⟩
+  · simp
+  rw [harmonicWaveX_inr_succ, Finset.sum_eq_single j (fun i _ hi => by simp [hi])
+    (by simp), ite_eq_left rfl, planeWave_def, minkowskiProduct_masslessMomentum, mul_assoc,
+    ← Complex.exp_add]
+  have e : ℏ * 𝓕.c * κ / 𝓕.c * (x (Sum.inl 0) - x (Sum.inr 0)) / ℏ =
+      κ * (𝓕.c * (x.time 𝓕.c).val - x.space 0) := by
+    rw [time_val_toCoord_symm, space_toCoord_symm]
+    field_simp [𝓕.c.val_ne_zero]
+  rw [e, ← add_mul, ← neg_add, ← Complex.ofReal_add, ← Complex.ofReal_neg, Complex.mul_re,
+    Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, Real.cos_neg, Real.sin_neg,
+    add_comm (φ j)]
+  simp only [Complex.neg_re, Complex.neg_im, Complex.mul_re, Complex.mul_im, Complex.I_re,
+    Complex.I_im, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+/-- The relativistic Doppler shift of Physlib's harmonic wave `harmonicWaveX` along the `x` axis,
+in `3 + 1` dimensions. The wave has wave number `κ`, electric field amplitudes `E₀` and phases `φ`.
+Boosting it by `LorentzGroup.boostAxis 0 t ht`, along its direction of motion, gives the same kind
+of wave. Its wave number and its electric field amplitudes are both divided by `t²`, and the
+phases are unchanged. For `t > 0` the boost has rapidity `2 log t`, so `t⁻²` is the Doppler factor.
+The proof writes the wave as a sum of photon waves with `harmonicWaveX_eq_sum_harmonicWave`. The
+boost rescales the photon four-momentum, as in `boostAxis_smul_masslessMomentum`. It fixes the
+transverse polarizations, by `LorentzGroup.boostAxis_smul_basis_inr_of_ne`. -/
+lemma boostAxis_smul_harmonicWaveX (𝓕 : FreeSpace) (κ : ℝ) (E₀ φ : Fin 2 → ℝ) (t : ℝ)
+    (ht : t ≠ 0) :
+    LorentzGroup.boostAxis 0 t ht • harmonicWaveX 𝓕 κ E₀ φ =
+      harmonicWaveX 𝓕 (κ / t ^ 2) (fun i => E₀ i / t ^ 2) φ := by
+  rw [harmonicWaveX_eq_sum_harmonicWave 1 𝓕 one_ne_zero, harmonicWaveX_eq_sum_harmonicWave 1 𝓕
+    one_ne_zero, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [lorentzGroup_smul_harmonicWave, boostAxis_smul_masslessMomentum,
+    LorentzGroup.boostAxis_smul_basis_inr_of_ne (Fin.succ_ne_zero i)]
+  congr 2
+  · ring
+  · by_cases hκ : κ = 0
+    · simp [hκ]
+    field_simp
 
 end Electromagnetism.ElectromagneticPotential

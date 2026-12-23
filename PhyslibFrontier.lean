@@ -9,6 +9,7 @@ import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
+import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
@@ -102,6 +103,7 @@ import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
 import PhyslibFrontier.Relativity.LorentzGroup.Basic
+import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations
