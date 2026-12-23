@@ -604,6 +604,27 @@ the imaginary unit as `I` when `i` is an index. Cites Wikipedia's Relativistic D
 (`#E_and_B_fields`, for the amplitude scaling; reviewers rejected `#Motion_in_an_arbitrary_direction`
 for it), Lorentz transformation (`#Vector_transformations`) and Electromagnetic four-potential.
 
+`Electromagnetism/Vacuum/PlaneWaveExpansion.lean`: `ElectromagneticPotential.planeWaveExpansion
+ℏ L s ψ` for a helicity wave function `ψ : orbit (masslessMomentum c E 2) → ℂ`, sign `s : ℤˣ`:
+`∑ᶠ k, harmonicWave ℏ k (ψ k) (Λ_k e_x) + harmonicWave ℏ k (s I ψ k) (Λ_k e_y)` with
+`Λ_k = toLorentzGroup (L k)` (the real potential of `Λ_k (e_x + i s e_y)`, i.e. of
+`circularPolarization c E s` carried to `k`; it should carry `helicityRepresentation (-2 s)`).
+Lemmas: `_eq_sum` (finite support), `_eq_harmonicWave_add_of_forall_ne_eq_zero` (only `ψ q` nonzero and `L q = 1`:
+the circular wave along z), `contDiff_`, `isExtrema_planeWaveExpansion` (Maxwell, finite
+support, via `isExtrema_sum_harmonicWave` over `t ×ˢ univ` with `![ψ, s I ψ]`) and
+`_inducedRepresentation_ofTranslation_apply` (any `D`; finite support; new expansion at `x` is
+the old at `x - a`). Helpers: `HarmonicWave.lean` `harmonicWave_zero` (zero amplitude) and
+`harmonicWave_apply_sub` (translation by `y` multiplies the amplitude `a` by `(planeWave ℏ k y)⁻¹`;
+in `HarmonicWave.lean` the letter `a` is the amplitude, so reviewers reject it for a translation);
+`StandardLorentzTransformation.lean` `minkowskiProduct_toLorentzGroup_smul`
+(`⟪p, toLorentzGroup (L p) • v⟫ₘ = ⟪q, v⟫ₘ`, Lorenz condition carried along the orbit). Tip: in
+that proof do not `rw [← L.smul_eq p hp]` on the left side: it also rewrites the `p` in `L p` and
+times out; rewrite `toLorentzGroup (L p) • q = p` instead. Docs: there is no `q` in the
+photon expansion file; call it "the reference momentum `masslessMomentum c E 2`", and say what
+`c` and `E` are in every docstring that uses it. Reviewers reject sentences that define several
+letters at once: one short sentence per definition. Helicity: `e_x + i s e_y` has helicity `s`
+(usual `exp(-i λ θ)` convention), so the `helicityRepresentation` label is minus twice the helicity.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -648,9 +669,14 @@ for it), Lorentz transformation (`#Vector_transformations`) and Electromagnetic 
    Done). Next for Maxwell: rotations of `harmonicWaveX` (a rotation about the x axis mixes the
    transverse amplitudes; Physlib's `IsPlaneWave` for general `harmonicWave`); a
    complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
-   polarized waves; and superpositions indexed by orbit points with amplitudes in
-   `PolarizationSpace`, the Maxwell analogue of `Fermion.Dirac.planeWaveExpansion`, with
-   covariance under `inducedRepresentation`.
+   polarized waves. The photon plane-wave expansion `ElectromagneticPotential.planeWaveExpansion`
+   (Maxwell, translations) is done (see Done). Next: its Lorentz covariance under
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))`, only up to gauge, so stated
+   for `toFieldStrength` (Physlib's `toFieldStrength_equivariant`). Key lemma: for `A` in the
+   lifted little group, `Λ_A (e_x + i s e_y) = helicityPhase A ^ (-2 s) (e_x + i s e_y) + b q`
+   (from `toLorentzGroup_nullRotation_smul`, `toLorentzGroup_axialRotation_smul_basis_inr_zero/
+   _one`), so the field strengths of the two-wave terms agree (`toFieldStrength_harmonicWave_
+   add_smul`). Also: linearity in `ψ`.
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a

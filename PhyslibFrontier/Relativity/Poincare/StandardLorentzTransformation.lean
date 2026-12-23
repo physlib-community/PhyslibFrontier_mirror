@@ -20,7 +20,9 @@ states at `q` with `L p`. To keep the sign of half-integer spin, we choose the s
 transformations in the double cover `SL(2, ℂ)`.
 
 In this module we bundle such a choice, `Lorentz.ISL2C.StandardLorentzTransformation`. Every
-orbit has one, and it may be taken to be the identity at the reference momentum. With it, the
+orbit has one, and it may be taken to be the identity at the reference momentum. It carries
+Minkowski products with `q` to Minkowski products with `p`. So it carries polarizations satisfying
+the Lorenz condition at `q` to polarizations satisfying it at `p`. With it, the
 Wigner element of any transformation at any momentum on the orbit is in the lifted little group
 of `q`. Multiplying the choice on the right by little-group elements gives another choice, which
 changes the spin frame at each momentum.
@@ -31,6 +33,8 @@ changes the spin frame at each momentum.
   transformations for the orbit of a reference momentum.
 - `Lorentz.ISL2C.StandardLorentzTransformation.exists_apply_eq_one` : a choice exists that is
   the identity at the reference momentum.
+- `Lorentz.ISL2C.StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul` : Minkowski
+  products with the reference momentum are carried to Minkowski products with each momentum.
 - `Lorentz.ISL2C.StandardLorentzTransformation.wignerElement_mem_comap_stabilizer` : the Wigner
   elements lie in the lifted little group.
 - `Lorentz.ISL2C.StandardLorentzTransformation.mulRight` : changing the spin frame at each
@@ -54,6 +58,7 @@ changes the spin frame at each momentum.
 namespace Lorentz.ISL2C
 
 open MatrixGroups SL2C LorentzGroup
+open scoped Lorentz.Vector
 
 /-!
 
@@ -84,6 +89,18 @@ lemma exists_apply_eq_one (q : Vector 3) :
     ∃ L : StandardLorentzTransformation q, L q = 1 := by
   obtain ⟨L, hq, hL⟩ := exists_wignerElement_mem_comap_stabilizer q
   exact ⟨⟨L, fun p hp => (hL p hp).1⟩, hq⟩
+
+/-- The standard Lorentz transformation at a four-momentum `p` on the orbit carries Minkowski
+products with the reference momentum `q` to Minkowski products with `p`. The product of `p` with
+the transformed four-vector `toLorentzGroup (L p) • v` is the product of `q` with `v`. For example,
+a polarization that satisfies the Lorenz condition at `q` is carried to one at `p`. -/
+lemma minkowskiProduct_toLorentzGroup_smul (L : StandardLorentzTransformation q) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) q) (v : Vector 3) :
+    ⟪p, toLorentzGroup (L p) • v⟫ₘ = ⟪q, v⟫ₘ := by
+  have hq : toLorentzGroup (L p) • q = p := by
+    rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
+    exact L.smul_eq p hp
+  rw [← Vector.minkowskiProduct_invariant q v (toLorentzGroup (L p)), hq]
 
 /-!
 
