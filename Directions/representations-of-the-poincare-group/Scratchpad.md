@@ -674,6 +674,25 @@ with `Representation.Equiv.mk`; in its intertwining goal `ext ψ k` gets stuck o
 The intertwining is `inducedRepresentation_mulRight` with `R p = (L p)⁻¹ * L' p`, rewritten by
 `mulRight_inv_mul` and `simp only [mul_inv_rev, inv_inv]` (reviewers rejected re-proving it).
 
+Linearity and injectivity of the plane-wave expansions: `SpaceTime/PlaneWave.lean` section D,
+`planeWave_injective` (`ℏ ≠ 0`, via `deriv_planeWave` at `0`), `linearIndependent_planeWave`
+(Mathlib's `linearIndependent_monoidHom` on `Multiplicative (SpaceTime d)`, moved to
+`SpaceTime d → ℂ` by `LinearMap.funLeft`) and `forall_sum_planeWave_smul_eq_zero_iff`
+(amplitudes in any complex vector space, injective momentum family; via
+`Module.forall_dual_apply_eq_zero_iff`). Scalar (`Poincare/PlaneWaveExpansion.lean`) and Dirac
+(`MomentumSpaceSolutions/PlaneWaveExpansion.lean`): `planeWaveExpansion_add`, `_sub` (finite
+supports), `_smul` (complex, any `ψ`, via Mathlib's `smul_finsum`), and section D
+`planeWaveExpansion_eq_zero_iff`, `planeWaveExpansion_inj` (`ℏ ≠ 0`, finite supports: the
+wave function is determined by its field). Photon (`Vacuum/PlaneWaveExpansion.lean`):
+`planeWaveExpansion_add` and `planeWaveExpansion_smul` (real `r`, any `ψ`; the potential
+is only real-linear), via the new `HarmonicWave.lean` `harmonicWave_add` (amplitudes) and
+`harmonicWave_ofReal_mul`. Tips: `_add` is `planeWaveExpansion_def` plus Mathlib's `finsum_add_distrib`
+(finite summand supports from `hψ`, `hφ`); reviewers rejected a support-union block over
+`(hψ.union hφ).toFinset` repeated across lemmas. `_sub` follows from `_add` and `_smul` with
+`-1` (`neg_one_smul`, `Function.support_const_smul_subset`); `ElectromagneticPotential` has only `SMul ℝ` (no `Module`), so Mathlib's `smul_finsum` does
+not apply; the photon `_smul` splits `r = 0` and, for `r ≠ 0`, pushes `A ↦ r • A` (an `AddEquiv`
+built inline) through `∑ᶠ` with `AddEquiv.map_finsum` (no support hypothesis).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -721,8 +740,10 @@ The intertwining is `inducedRepresentation_mulRight` with `R p = (L p)⁻¹ * L'
    complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
    polarized waves. The photon plane-wave expansion `ElectromagneticPotential.planeWaveExpansion`
    (Maxwell, translations) and the Poincaré covariance of its field strength under
-   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` are done (see Done). Next:
-   linearity in `ψ`; the potential-level statement (new expansion = transformed old one plus an
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` are done (see Done), and so is
+   its real-linearity in `ψ`. Next: injectivity of the photon expansion for `E > 0` (the real
+   part brings in `planeWave ℏ (-k)`, and `-k` is off the positive-energy orbit, so
+   `linearIndependent_planeWave` should still apply to the family `k`, `-k`); the potential-level statement (new expansion = transformed old one plus an
    explicit gauge transformation, a finite sum of Physlib `gaugeTransform`s via
    `harmonicWave_add_smul`); a general translation lemma for `toFieldStrength` of `x ↦ A (x - a)`
    (Physlib has none).
@@ -736,6 +757,7 @@ The intertwining is `inducedRepresentation_mulRight` with `R p = (L p)⁻¹ * L'
    The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under
    `inducedRepresentation` with `littleGroupRep`) is done (see Done), and so are the linearity
    of `diracOperator` and the Klein–Gordon equation for Dirac fields and for that expansion.
-   Next: linearity of `Fermion.Dirac.planeWaveExpansion` in `ψ` (finite support); the converse
-   (every positive-energy Dirac solution is such an expansion) needs the integral version of
-   step 2.
+   Linearity and injectivity of the scalar and Dirac expansions are done (see Done). Possible
+   addition: the expansions as bundled linear maps on finitely supported wave functions
+   (`orbit →₀ V`). Next: the converse (every positive-energy Dirac solution is such an
+   expansion) needs the integral version of step 2.

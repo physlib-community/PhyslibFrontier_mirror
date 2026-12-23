@@ -33,7 +33,10 @@ In this module we define the plane wave and prove its basic properties:
   where `⟪k, k⟫ₘ` is the square of the product of the mass and the speed of light, this is the
   Klein–Gordon equation;
 - every finite superposition of plane waves whose momenta have the same square solves the same
-  equation.
+  equation;
+- plane waves of different four-momenta are linearly independent. So a finite superposition of
+  them determines its amplitudes. This is why a one-particle wave function can be read off from
+  the field it gives.
 
 ## ii. Key results
 
@@ -49,12 +52,17 @@ In this module we define the plane wave and prove its basic properties:
   mass term `⟪k, k⟫ₘ / ℏ²`.
 - `SpaceTime.dAlembertian_sum_planeWave` : finite superpositions of plane waves of the same mass
   solve the same equation.
+- `SpaceTime.linearIndependent_planeWave` : plane waves of different four-momenta are linearly
+  independent.
+- `SpaceTime.forall_sum_planeWave_smul_eq_zero_iff` : a finite superposition of plane waves with
+  amplitudes in a complex vector space vanishes only if every amplitude is zero.
 
 ## iii. Table of contents
 
 - A. The plane wave
 - B. Translations and Lorentz transformations
 - C. Derivatives and the Klein–Gordon equation
+- D. Plane waves of different four-momenta are independent
 
 ## iv. References
 
@@ -62,6 +70,10 @@ In this module we define the plane wave and prove its basic properties:
   dimension, section 3.2, the mass shells and the remark that the Fourier transform of a wave
   function on a mass shell obeys the Klein–Gordon equation.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia, Character (mathematics), section Multiplicative character, the linear independence
+  of distinct characters of a group. Plane waves are characters of the translation group.
+  <https://en.wikipedia.org/wiki/Character_(mathematics)#Multiplicative_character>.
+  [ref: wikipedia_character_mathematics]
 
 -/
 
@@ -249,5 +261,61 @@ lemma dAlembertian_sum_planeWave {ι : Type} (s : Finset ι) (a : ι → ℂ)
     fun i _ => (hc i).const_smul (a i), Finset.smul_sum]
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [dAlembertian_const_smul (a i) (hc i), dAlembertian_planeWave, hk i hi, smul_comm]
+
+/-!
+
+## D. Plane waves of different four-momenta are independent
+
+-/
+
+/-- The plane wave determines its four-momentum, for a nonzero reduced Planck constant `ℏ`. At
+the origin, each derivative of the plane wave is `-i/ℏ` times a covariant component of the
+four-momentum, by `deriv_planeWave`. -/
+lemma planeWave_injective (hℏ : ℏ ≠ 0) : Function.Injective (planeWave (d := d) ℏ) := by
+  intro k k' h
+  ext μ
+  have h₁ := congrFun (deriv_planeWave ℏ μ k) 0
+  rw [h, deriv_planeWave] at h₁
+  have h₀ : planeWave ℏ k' 0 = 1 := by simp [planeWave_def]
+  have hη : minkowskiMatrix μ μ ≠ 0 := by
+    intro h0
+    simpa [h0] using minkowskiMatrix.η_apply_mul_η_apply_diag μ
+  have hI : -(Complex.I / ℏ) ≠ 0 := by simp [hℏ, Complex.I_ne_zero]
+  simp only [Pi.smul_apply, smul_eq_mul, h₀, mul_one] at h₁
+  exact (mul_left_cancel₀ hη (by exact_mod_cast mul_left_cancel₀ hI h₁)).symm
+
+/-- Plane waves of different four-momenta are linearly independent, for a nonzero reduced Planck
+constant `ℏ`. So a finite superposition of plane waves vanishes everywhere only if every amplitude
+is zero. A translation of the event multiplies each plane wave by a phase, by `planeWave_add`. So
+the plane waves are characters of the translation group. Distinct characters are linearly
+independent, by Mathlib's `linearIndependent_monoidHom`. -/
+lemma linearIndependent_planeWave (hℏ : ℏ ≠ 0) :
+    LinearIndependent ℂ (planeWave (d := d) ℏ) := by
+  let χ : Lorentz.Vector d → Multiplicative (SpaceTime d) →* ℂ := fun k =>
+    { toFun := fun x => planeWave ℏ k x.toAdd
+      map_one' := by simp [planeWave_def]
+      map_mul' := fun x y => planeWave_add ℏ k x.toAdd y.toAdd }
+  have hχ : Function.Injective χ := fun k k' h =>
+    planeWave_injective ℏ hℏ (funext fun x => DFunLike.congr_fun h (Multiplicative.ofAdd x))
+  exact ((linearIndependent_monoidHom _ ℂ).comp χ hχ).map'
+    (LinearMap.funLeft ℂ ℂ Multiplicative.ofAdd)
+    (LinearMap.ker_eq_bot.mpr (LinearMap.funLeft_injective_of_surjective _ _ _
+      Multiplicative.ofAdd.surjective))
+
+/-- A finite superposition of plane waves of different four-momenta `k i` vanishes at every event
+only if every amplitude `v i` is zero. Here `ℏ` is the nonzero reduced Planck constant. The
+amplitudes lie in any complex vector space, for example the Dirac spinors. Applying a linear
+functional `f` to the amplitudes gives a vanishing scalar superposition with amplitudes `f (v i)`.
+By `linearIndependent_planeWave` these are all zero, so each `v i` is zero. -/
+lemma forall_sum_planeWave_smul_eq_zero_iff (hℏ : ℏ ≠ 0) {ι V : Type*} [AddCommGroup V]
+    [Module ℂ V] (s : Finset ι) {k : ι → Lorentz.Vector d} (hk : Function.Injective k)
+    (v : ι → V) : (∀ x, ∑ i ∈ s, planeWave ℏ (k i) x • v i = 0) ↔ ∀ i ∈ s, v i = 0 := by
+  refine ⟨fun h i hi => ?_,
+    fun h x => Finset.sum_eq_zero fun i hi => by rw [h i hi, _root_.smul_zero]⟩
+  refine (Module.forall_dual_apply_eq_zero_iff ℂ (v i)).mp fun f => ?_
+  have hf : ∑ j ∈ s, f (v j) • planeWave ℏ (k j) = 0 := by
+    funext x
+    simpa [Finset.sum_apply, mul_comm] using congrArg f (h x)
+  exact linearIndependent_iff'.mp ((linearIndependent_planeWave ℏ hℏ).comp k hk) s _ hf i hi
 
 end SpaceTime

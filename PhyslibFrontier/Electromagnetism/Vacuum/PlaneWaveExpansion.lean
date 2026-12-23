@@ -48,6 +48,10 @@ constant. The superposition of these waves over the orbit is the plane-wave expa
 
 We prove the following facts about it:
 
+- it obeys the superposition principle, for wave functions that are nonzero at only finitely many
+  momenta;
+- real multiples of any wave function give the same multiples of the potential. The potential is
+  real, so it is only real-linear in the wave function;
 - for a wave function concentrated at the reference momentum, with the standard transformation
   there the identity, it is the circularly polarized wave along the z axis;
 - it is a smooth potential, for a wave function that is nonzero at only finitely many momenta;
@@ -79,6 +83,7 @@ Lorentz-invariant measure on the light cone, a later step.
 
 - `ElectromagneticPotential.planeWaveExpansion` : the plane-wave expansion of a photon wave
   function of definite helicity.
+- `ElectromagneticPotential.planeWaveExpansion_add` : the superposition principle.
 - `ElectromagneticPotential.planeWaveExpansion_eq_harmonicWave_add_of_forall_ne_eq_zero` : at
   the reference momentum, the expansion is the circularly polarized wave along the z axis.
 - `ElectromagneticPotential.contDiff_planeWaveExpansion` : the expansion is a smooth potential.
@@ -172,6 +177,49 @@ lemma planeWaveExpansion_eq_sum
   refine finsum_eq_sum_of_support_subset _ (Function.support_subset_iff'.mpr fun k hk => ?_)
   rw [Function.notMem_support.mp fun h => hk (ht h), mul_zero, harmonicWave_zero,
     harmonicWave_zero, add_zero]
+
+/-- The superposition principle: the plane-wave expansion of the sum of two photon wave functions
+is the sum of their expansions, for wave functions that are nonzero at only finitely many
+momenta. -/
+lemma planeWaveExpansion_add
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L s (ψ + φ) = planeWaveExpansion ℏ L s ψ + planeWaveExpansion ℏ L s φ := by
+  have hfin : ∀ χ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ,
+      (Function.support χ).Finite → (Function.support fun k : MulAction.orbit (restricted 3)
+        (masslessMomentum c E (2 : Fin 3)) =>
+          harmonicWave ℏ (k : Lorentz.Vector 3) (χ k) (toLorentzGroup (L k) • basis (Sum.inr 0)) +
+            harmonicWave ℏ (k : Lorentz.Vector 3) ((s : ℤ) * Complex.I * χ k)
+              (toLorentzGroup (L k) • basis (Sum.inr 1))).Finite :=
+    fun χ hχ => hχ.subset fun k hk h => Function.mem_support.mp hk (by
+      simp only [h, mul_zero, harmonicWave_zero, add_zero])
+  simp only [planeWaveExpansion_def, Pi.add_apply, mul_add, harmonicWave_add]
+  rw [← finsum_add_distrib (hfin ψ hψ) (hfin φ hφ)]
+  exact finsum_congr fun k => add_add_add_comm _ _ _ _
+
+/-- Multiplying the photon wave function by the real number `r` multiplies its plane-wave
+expansion by `r`. The expansion is a real potential, so it is only real-linear in the wave
+function. Multiplying the wave function by `i` shifts the phase of each wave by a quarter period
+instead. -/
+lemma planeWaveExpansion_smul (r : ℝ)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ) :
+    planeWaveExpansion ℏ L s (r • ψ) = r • planeWaveExpansion ℏ L s ψ := by
+  rcases eq_or_ne r 0 with rfl | hr
+  · rw [zero_smul, planeWaveExpansion_def, planeWaveExpansion_def]
+    refine (finsum_eq_zero_of_forall_eq_zero fun k => ?_).trans (by ext x μ; simp)
+    rw [Pi.zero_apply, mul_zero, harmonicWave_zero, harmonicWave_zero, add_zero]
+  let e : ElectromagneticPotential 3 ≃+ ElectromagneticPotential 3 :=
+    { toFun A := r • A
+      invFun A := r⁻¹ • A
+      left_inv A := by ext x μ; simp [smul_smul, inv_mul_cancel₀ hr]
+      right_inv A := by ext x μ; simp [smul_smul, mul_inv_cancel₀ hr]
+      map_add' A B := by ext x μ; simp }
+  rw [planeWaveExpansion_def, planeWaveExpansion_def]
+  refine (finsum_congr fun k => ?_).trans (AddEquiv.map_finsum e _).symm
+  rw [Pi.smul_apply, Complex.real_smul, mul_left_comm, harmonicWave_ofReal_mul,
+    harmonicWave_ofReal_mul]
+  ext x μ
+  simp [e]
 
 /-!
 

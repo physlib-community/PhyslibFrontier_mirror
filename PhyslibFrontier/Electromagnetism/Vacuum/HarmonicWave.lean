@@ -35,6 +35,7 @@ representation of the Poincaré group.
 
 We show the following.
 
+- The wave is additive in the amplitude, and a real factor of the amplitude scales the wave.
 - Translating the wave, or its field strength, by a spacetime vector `y` multiplies the amplitude
   `a` by the phase `exp(i ⟪k, y⟫ₘ / ℏ)`.
 - The wave is Lorentz covariant: transforming the potential by a Lorentz transformation gives the
@@ -176,6 +177,20 @@ lemma harmonicWave_zero (k : Lorentz.Vector d) (ε : Lorentz.Vector d) :
     harmonicWave ℏ k 0 ε = 0 := by
   ext x μ
   simp [harmonicWave_apply]
+
+/-- The harmonic wave with the sum `a + b` of two complex amplitudes is the sum of the two waves,
+with the same four-momentum `k` and polarization `ε`. -/
+lemma harmonicWave_add (k : Lorentz.Vector d) (a b : ℂ) (ε : Lorentz.Vector d) :
+    harmonicWave ℏ k (a + b) ε = harmonicWave ℏ k a ε + harmonicWave ℏ k b ε := by
+  ext x μ
+  simp [harmonicWave_apply, add_mul, add_smul]
+
+/-- Multiplying the complex amplitude `a` by a real number `r` multiplies the harmonic wave by
+`r`. A complex factor would also shift the phase of the wave, so only real factors scale it. -/
+lemma harmonicWave_ofReal_mul (k : Lorentz.Vector d) (r : ℝ) (a : ℂ) (ε : Lorentz.Vector d) :
+    harmonicWave ℏ k (r * a) ε = r • harmonicWave ℏ k a ε := by
+  ext x μ
+  simp [harmonicWave_apply, mul_assoc, smul_smul]
 
 /-!
 

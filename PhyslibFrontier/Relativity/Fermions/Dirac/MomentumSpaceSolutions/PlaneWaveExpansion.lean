@@ -29,8 +29,9 @@ equation in momentum space at `k`. It is the amplitude of the plane wave of `k`.
 `∑ᶠ k, SpaceTime.planeWave ℏ k x • rep (L k) (ψ k)` over the orbit is the plane-wave expansion
 `Fermion.Dirac.planeWaveExpansion ℏ L ψ`, with `ℏ` the reduced Planck constant.
 
-We prove three facts about it:
+We prove four facts about it:
 
+- it is linear in the wave function: the superposition principle;
 - it solves the Dirac equation: the Dirac operator `Fermion.Dirac.diracOperator ℏ` sends it to
   `m * c.val` times itself;
 - its chiral components solve the Klein–Gordon equation for the same mass, as every solution of
@@ -39,8 +40,12 @@ We prove three facts about it:
   `g`, the field at the event `x` is `rep g.lorentz` applied to the old field at the event
   `g⁻¹ • x`. Here `g.lorentz` is the `SL(2, ℂ)` part of `g`.
 
+It also determines the wave function, since plane waves of different momenta are linearly
+independent.
+
 So the plane-wave expansion turns these wave functions into solutions of the Dirac equation, and
-the induced representation acts on them as on spinor fields. On a positive-energy mass shell these
+the induced representation acts on them as on spinor fields. Different wave functions give
+different solutions. On a positive-energy mass shell these
 are positive-energy solutions. That every such solution is an expansion is not proved here. This is
 the spin-1/2 analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
 Klein–Gordon equation.
@@ -48,22 +53,25 @@ Klein–Gordon equation.
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
 nonzero at infinitely many momenta. The general superposition is an integral with the
 Lorentz-invariant measure on the orbit, a later step. The Dirac and Klein–Gordon equations need
-finite support.
+finite support. So do the linearity under sums and the injectivity.
 
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveExpansion` : the plane-wave expansion of a spin-1/2 wave function.
+- `Fermion.Dirac.planeWaveExpansion_add` : the superposition principle.
 - `Fermion.Dirac.diracOperator_planeWaveExpansion` : the expansion solves the Dirac equation.
 - `Fermion.Dirac.dAlembertian_planeWaveExpansion` : the chiral components of the expansion solve
   the Klein–Gordon equation.
 - `Fermion.Dirac.planeWaveExpansion_inducedRepresentation` : the expansion transforms as a Dirac
   spinor field.
+- `Fermion.Dirac.planeWaveExpansion_inj` : the expansion determines the wave function.
 
 ## iii. Table of contents
 
 - A. The plane-wave expansion
 - B. The Dirac and Klein–Gordon equations
 - C. Poincaré covariance
+- D. The wave function is determined by its field
 
 ## iv. References
 
@@ -125,6 +133,41 @@ lemma planeWaveExpansion_eq_sum
     planeWaveExpansion ℏ L ψ x = ∑ k ∈ s, SpaceTime.planeWave ℏ k x • rep (L k) (ψ k) := by
   refine finsum_eq_sum_of_support_subset _ (Function.support_subset_iff'.mpr fun k hk => ?_)
   rw [Function.notMem_support.mp fun h => hk (hs h), ZeroMemClass.coe_zero, map_zero, smul_zero]
+
+/-- The superposition principle: the plane-wave expansion of the sum of two spin-1/2 wave
+functions is the sum of their expansions, for wave functions that are nonzero at only finitely
+many momenta. -/
+lemma planeWaveExpansion_add (ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L (ψ + φ) = planeWaveExpansion ℏ L ψ + planeWaveExpansion ℏ L φ := by
+  funext x
+  have hfin : ∀ χ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q,
+      (Function.support χ).Finite →
+        (Function.support fun k : MulAction.orbit (restricted 3) q =>
+          SpaceTime.planeWave ℏ k x • rep (L k) (χ k)).Finite :=
+    fun χ hχ => hχ.subset fun k hk h => Function.mem_support.mp hk (by
+      simp only [h, ZeroMemClass.coe_zero, map_zero, smul_zero])
+  simp only [planeWaveExpansion_def, Pi.add_apply, Submodule.coe_add, map_add, smul_add]
+  exact finsum_add_distrib (hfin ψ hψ) (hfin φ hφ)
+
+/-- Multiplying the spin-1/2 wave function by the complex number `a` multiplies its plane-wave
+expansion by `a`. -/
+lemma planeWaveExpansion_smul (a : ℂ)
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q) :
+    planeWaveExpansion ℏ L (a • ψ) = a • planeWaveExpansion ℏ L ψ := by
+  funext x
+  simp only [planeWaveExpansion_def, Pi.smul_apply, Submodule.coe_smul, map_smul, smul_finsum]
+  exact finsum_congr fun k => smul_comm _ _ _
+
+/-- The plane-wave expansion of the difference of two spin-1/2 wave functions is the difference
+of their expansions, for wave functions that are nonzero at only finitely many momenta. It follows
+from the superposition principle with the second wave function multiplied by `-1`. -/
+lemma planeWaveExpansion_sub (ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L (ψ - φ) = planeWaveExpansion ℏ L ψ - planeWaveExpansion ℏ L φ := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℂ φ,
+    planeWaveExpansion_add ℏ L ψ _ hψ (hφ.subset (Function.support_const_smul_subset _ _)),
+    planeWaveExpansion_smul, neg_one_smul, ← sub_eq_add_neg]
 
 /-!
 
@@ -221,6 +264,47 @@ lemma planeWaveExpansion_inducedRepresentation (g : Lorentz.ISL2C)
     coe_littleGroupRep_apply, hk, hk']
   rw [← hR, map_smul, map_smul, he, ← mul_apply_eq_comp, ← map_mul, hW, map_mul,
     mul_apply_eq_comp, smul_smul, mul_comm, Lorentz.ISL2C.coe_translationPhase_mul_planeWave]
+
+/-!
+
+## D. The wave function is determined by its field
+
+-/
+
+variable {ℏ}
+
+/-- The plane-wave expansion vanishes everywhere only if the spin-1/2 wave function `ψ` is zero.
+This holds for a wave function that is nonzero at only finitely many momenta and a nonzero reduced
+Planck constant `ℏ`. Plane waves of different momenta are linearly independent, by
+`SpaceTime.forall_sum_planeWave_smul_eq_zero_iff`. So at each momentum `k` of the orbit the
+amplitude `rep (L k) (ψ k)` is zero. This amplitude is the spin state `ψ k` carried to `k` by the
+standard Lorentz transformation `L k`. The spinor representation `rep (L k)` is invertible, so
+`ψ k` is zero. -/
+lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0)
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
+    (hψ : (Function.support ψ).Finite) : planeWaveExpansion ℏ L ψ = 0 ↔ ψ = 0 := by
+  have hs : Function.support ψ ⊆ hψ.toFinset := by rw [Set.Finite.coe_toFinset]
+  refine ⟨fun h => funext fun k => ?_, fun h => ?_⟩
+  · by_cases hk : k ∈ hψ.toFinset
+    · have h₀ := (SpaceTime.forall_sum_planeWave_smul_eq_zero_iff ℏ hℏ hψ.toFinset
+        Subtype.val_injective fun k => rep (L k) (ψ k)).mp
+        (fun x => by rw [← planeWaveExpansion_eq_sum ℏ L ψ hs, h, Pi.zero_apply]) k hk
+      exact Subtype.ext ((map_eq_zero_iff _ (rep.apply_bijective (L k)).1).mp h₀)
+    · simpa using hk
+  · funext x
+    simp [planeWaveExpansion_def, h]
+
+/-- A spin-1/2 wave function is determined by its plane-wave expansion. Two wave functions with
+the same expansion are equal. This holds for wave functions that are nonzero at only finitely many
+momenta and a nonzero reduced Planck constant `ℏ`. So the one-particle states of spin 1/2 embed
+into the solutions of the Dirac equation. -/
+lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0)
+    (ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L ψ = planeWaveExpansion ℏ L φ ↔ ψ = φ := by
+  rw [← sub_eq_zero, ← planeWaveExpansion_sub ℏ L ψ φ hψ hφ]
+  exact (planeWaveExpansion_eq_zero_iff L hℏ (ψ - φ)
+    ((hψ.union hφ).subset (Function.support_sub ψ φ))).trans sub_eq_zero
 
 end Dirac
 

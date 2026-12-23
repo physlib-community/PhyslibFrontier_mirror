@@ -19,36 +19,43 @@ the superposition of plane waves `∑ᶠ k, ψ k * SpaceTime.planeWave ℏ k x`.
 `SpaceTime.planeWave ℏ k x` is `exp(-i ⟪k, x⟫ₘ / ℏ)`, where `ℏ` is the reduced Planck constant.
 This is the plane-wave expansion of a field.
 
-In this module we define the plane-wave expansion and prove two facts:
+In this module we define the plane-wave expansion and prove four facts:
 
+- it is linear in the wave function: the superposition principle;
 - it is a scalar field: after transforming the wave function by a Poincaré transformation `g`,
   the field at the event `x` is the old field at the event `g⁻¹ • x`;
 - it solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`, where `q` is the
   reference momentum of the orbit. The equation is written with the d'Alembertian
   `SpaceTime.dAlembertian`. On a mass shell, `⟪q, q⟫ₘ` is the square of the product of the
-  mass and the speed of light.
+  mass and the speed of light;
+- it determines the wave function, since plane waves of different momenta are linearly
+  independent.
 
 So on a positive-energy mass shell the expansion turns spin-zero wave functions into
 positive-energy Klein–Gordon solutions, on which the Poincaré cover acts as on scalar fields.
+Different wave functions give different solutions.
 
 Here the superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function
 is nonzero at infinitely many momenta. The general superposition is an integral with the
 Lorentz-invariant measure on the orbit, a later step. The Klein–Gordon equation needs finite
-support.
+support. So do the linearity under sums and the injectivity.
 
 ## ii. Key results
 
 - `Lorentz.ISL2C.planeWaveExpansion` : the plane-wave expansion of a spin-zero wave function.
+- `Lorentz.ISL2C.planeWaveExpansion_add` : the superposition principle.
 - `Lorentz.ISL2C.planeWaveExpansion_inducedRepresentation_trivial` : the expansion transforms as a
   scalar field.
 - `Lorentz.ISL2C.dAlembertian_planeWaveExpansion` : the expansion solves the Klein–Gordon
   equation with the mass term of the orbit.
+- `Lorentz.ISL2C.planeWaveExpansion_inj` : the expansion determines the wave function.
 
 ## iii. Table of contents
 
 - A. The plane-wave expansion
 - B. Poincaré covariance
 - C. The Klein–Gordon equation
+- D. The wave function is determined by its field
 
 ## iv. References
 
@@ -96,6 +103,35 @@ lemma planeWaveExpansion_eq_sum (ψ : MulAction.orbit (restricted 3) q → ℂ)
     (x : SpaceTime 3) :
     planeWaveExpansion ℏ ψ x = ∑ k ∈ s, ψ k * SpaceTime.planeWave ℏ k x :=
   finsum_eq_sum_of_support_subset _ ((Function.support_mul_subset_left _ _).trans hs)
+
+/-- The superposition principle: the plane-wave expansion of the sum of two wave functions is the
+sum of their expansions, for wave functions that are nonzero at only finitely many momenta. -/
+lemma planeWaveExpansion_add (ψ φ : MulAction.orbit (restricted 3) q → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ (ψ + φ) = planeWaveExpansion ℏ ψ + planeWaveExpansion ℏ φ := by
+  funext x
+  simp only [planeWaveExpansion_def, Pi.add_apply, add_mul]
+  exact finsum_add_distrib (hψ.subset (Function.support_mul_subset_left _ _))
+    (hφ.subset (Function.support_mul_subset_left _ _))
+
+/-- Multiplying the wave function by the complex number `a` multiplies its plane-wave expansion
+by `a`. -/
+lemma planeWaveExpansion_smul (a : ℂ) (ψ : MulAction.orbit (restricted 3) q → ℂ) :
+    planeWaveExpansion ℏ (a • ψ) = a • planeWaveExpansion ℏ ψ := by
+  funext x
+  simp only [planeWaveExpansion_def, Pi.smul_apply, smul_eq_mul, mul_assoc]
+  rw [← smul_eq_mul a, smul_finsum]
+  rfl
+
+/-- The plane-wave expansion of the difference of two wave functions is the difference of their
+expansions, for wave functions that are nonzero at only finitely many momenta. It follows from the
+superposition principle with the second wave function multiplied by `-1`. -/
+lemma planeWaveExpansion_sub (ψ φ : MulAction.orbit (restricted 3) q → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ (ψ - φ) = planeWaveExpansion ℏ ψ - planeWaveExpansion ℏ φ := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℂ φ,
+    planeWaveExpansion_add ℏ ψ _ hψ (hφ.subset (Function.support_const_smul_subset _ _)),
+    planeWaveExpansion_smul, neg_one_smul, ← sub_eq_add_neg]
 
 /-!
 
@@ -149,5 +185,40 @@ lemma dAlembertian_planeWaveExpansion (ψ : MulAction.orbit (restricted 3) q →
   rw [hφ]
   exact SpaceTime.dAlembertian_sum_planeWave ℏ _ ψ _
     (fun k _ => Vector.minkowskiProduct_self_eq_of_mem_orbit k.2)
+
+/-!
+
+## D. The wave function is determined by its field
+
+-/
+
+variable {ℏ}
+
+/-- The plane-wave expansion vanishes everywhere only if the wave function is zero. This holds
+for a wave function that is nonzero at only finitely many momenta and a nonzero reduced Planck
+constant `ℏ`. Plane waves of different momenta are linearly independent, by
+`SpaceTime.forall_sum_planeWave_smul_eq_zero_iff`. -/
+lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    (hψ : (Function.support ψ).Finite) : planeWaveExpansion ℏ ψ = 0 ↔ ψ = 0 := by
+  have hs : Function.support ψ ⊆ hψ.toFinset := by rw [Set.Finite.coe_toFinset]
+  refine ⟨fun h => funext fun k => ?_, fun h => ?_⟩
+  · by_cases hk : k ∈ hψ.toFinset
+    · refine (SpaceTime.forall_sum_planeWave_smul_eq_zero_iff ℏ hℏ hψ.toFinset
+        Subtype.val_injective ψ).mp (fun x => ?_) k hk
+      simpa [planeWaveExpansion_eq_sum ℏ ψ hs, mul_comm] using congrFun h x
+    · simpa using hk
+  · funext x
+    simp [planeWaveExpansion_def, h]
+
+/-- A spin-zero wave function is determined by its plane-wave expansion. Two wave functions with
+the same expansion are equal. This holds for wave functions that are nonzero at only finitely many
+momenta and a nonzero reduced Planck constant `ℏ`. So the one-particle states of spin zero embed
+into the solutions of the Klein–Gordon equation. -/
+lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0) (ψ φ : MulAction.orbit (restricted 3) q → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ ψ = planeWaveExpansion ℏ φ ↔ ψ = φ := by
+  rw [← sub_eq_zero, ← planeWaveExpansion_sub ℏ ψ φ hψ hφ]
+  exact (planeWaveExpansion_eq_zero_iff hℏ (ψ - φ)
+    ((hψ.union hφ).subset (Function.support_sub ψ φ))).trans sub_eq_zero
 
 end Lorentz.ISL2C
