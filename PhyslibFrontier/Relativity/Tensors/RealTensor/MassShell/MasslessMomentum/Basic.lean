@@ -66,6 +66,8 @@ the null rotations act nontrivially give the continuous-spin particles.
   nonzero energy scale.
 - `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum` : an `SL(2, ℂ)` matrix moves the
   momentum along the z axis to the null momentum built from its second column.
+- `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff` : the same in light-front form,
+  which singles out the matrices that move it to a given four-momentum.
 - `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff` : the lifted little group of the
   momentum along the z axis consists of the lower triangular matrices with a bottom-right entry
   of modulus one.
@@ -406,6 +408,142 @@ lemma toLorentzGroup_smul_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ
   intro u v
   funext c E
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, toLorentzGroup_smul_masslessMomentum]
+
+/-- The light-front form of `toLorentzGroup_smul_masslessMomentum`. Let `A` be an `SL(2, ℂ)`
+matrix and `p` a four-momentum. Take the reference momentum of energy `E` along the z axis, with
+`c` the speed of light. Then `A` moves it to `p` exactly when three conditions hold:
+- `2 (E / c) ‖A.1 1 1‖ ^ 2` is the light-front momentum `p (Sum.inl 0) + p (Sum.inr 2)`;
+- `2 (E / c) ‖A.1 0 1‖ ^ 2` is `p (Sum.inl 0) - p (Sum.inr 2)`;
+- `2 (E / c) A.1 0 1 * star (A.1 1 1)` is the transverse momentum
+  `-p (Sum.inr 0) + p (Sum.inr 1) I`. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_iff (A : SL(2, ℂ)) (p : Vector 3) :
+    toLorentzGroup A • masslessMomentum c E (2 : Fin 3) = p ↔
+      2 * (E / c.val) * ‖A.1 1 1‖ ^ 2 = p (Sum.inl 0) + p (Sum.inr 2) ∧
+      2 * (E / c.val) * ‖A.1 0 1‖ ^ 2 = p (Sum.inl 0) - p (Sum.inr 2) ∧
+      ((2 * (E / c.val) : ℝ) : ℂ) * (A.1 0 1 * star (A.1 1 1)) =
+        -p (Sum.inr 0) + p (Sum.inr 1) * Complex.I := by
+  rw [toLorentzGroup_smul_masslessMomentum]
+  constructor
+  · rintro rfl
+    refine ⟨by simp [basis_apply]; ring, by simp [basis_apply]; ring, ?_⟩
+    apply Complex.ext <;> simp [basis_apply] <;> ring
+  · rintro ⟨h1, h2, h3⟩
+    have hre := congrArg Complex.re h3
+    have him := congrArg Complex.im h3
+    simp only [Complex.add_re, Complex.add_im,
+      Complex.neg_re, Complex.neg_im, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.I_re, Complex.I_im, RCLike.star_def, Complex.conj_re,
+      Complex.conj_im] at hre him
+    ext μ
+    rcases μ with μ | μ <;> fin_cases μ <;> simp [basis_apply] <;> linarith
+
+/-- The light-front form of the transformation of the massless momentum holds in any units of
+energy and velocity. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_iff_isDimensionallyCorrect (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      (toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val ↔
+        2 * (E.val / c.val) * ‖A.1 1 1‖ ^ 2 = p.val (Sum.inl 0) + p.val (Sum.inr 2) ∧
+        2 * (E.val / c.val) * ‖A.1 0 1‖ ^ 2 = p.val (Sum.inl 0) - p.val (Sum.inr 2) ∧
+        ((2 * (E.val / c.val) : ℝ) : ℂ) * (A.1 0 1 * star (A.1 1 1)) =
+          -p.val (Sum.inr 0) + p.val (Sum.inr 1) * Complex.I)) := by
+  intro u v
+  funext c E p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (toLorentzGroup_smul_masslessMomentum_eq_iff A _)
+    (toLorentzGroup_smul_masslessMomentum_eq_iff A _))
+
+/-- The spinor of a massless four-momentum with positive light-front momentum. Let `p` be on the
+massless mass shell with `p⁰ + p_z > 0`, where `p⁰` is `p (Sum.inl 0)` and `p_x`, `p_y`, `p_z`
+are `p (Sum.inr 0)`, `p (Sum.inr 1)`, `p (Sum.inr 2)`. Let `E > 0` be the energy of the
+momentum along the z axis and `c` the speed of light. Let the second column of an `SL(2, ℂ)`
+matrix `A` be `(w / s, s)`, with `s = √(c (p⁰ + p_z) / (2 E))` and
+`w = (-p_x + p_y I) c / (2 E)`. Then `A` moves the momentum along the z axis to `p`. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_pos (hE : 0 < E) {p : Vector 3}
+    (hp : p ∈ massShell c 0) (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) (A : SL(2, ℂ))
+    (h01 : A.1 0 1 = (-p (Sum.inr 0) + p (Sum.inr 1) * Complex.I) * c.val / (2 * E) /
+      ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ))
+    (h11 : A.1 1 1 = ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)) :
+    toLorentzGroup A • masslessMomentum c E (2 : Fin 3) = p := by
+  have hc := c.pos
+  have hnull := apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero hp
+  rw [Fin.sum_univ_three] at hnull
+  have hw : ‖-(p (Sum.inr 0) : ℂ) + p (Sum.inr 1) * Complex.I‖ ^ 2 =
+      p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2 := by
+    rw [Complex.sq_norm, ← Complex.ofReal_neg, Complex.normSq_add_mul_I, neg_sq]
+  have hs := Real.sqrt_pos.mpr
+    (by positivity : 0 < c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E))
+  have hs2 := Real.sq_sqrt
+    (by positivity : 0 ≤ c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E))
+  have hcC : (c.val : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
+  rw [toLorentzGroup_smul_masslessMomentum_eq_iff, h01, h11]
+  simp only [norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.star_def,
+    Complex.conj_ofReal]
+  refine ⟨?_, ?_, ?_⟩
+  · rw [sq_abs, hs2]
+    field_simp
+  · rw [div_pow, div_pow, mul_pow, hw, abs_of_pos hs, hs2, Complex.norm_two, abs_of_pos hE,
+      abs_of_pos hc]
+    field_simp
+    linear_combination -hnull
+  · push_cast
+    field_simp
+
+/-- The spinor of a massless particle moving along the negative z axis. Let `p` be on the
+massless mass shell with `p⁰ + p_z ≤ 0`, where `p⁰` is `p (Sum.inl 0)` and `p_z` is
+`p (Sum.inr 2)`. Let `E > 0` be the energy of the momentum along the z axis and `c` the speed of
+light. Let the second column of an `SL(2, ℂ)` matrix `A` be `(√(c p⁰ / E), 0)`. Then `A` moves
+the momentum along the z axis to `p`. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos (hE : 0 < E) {p : Vector 3}
+    (hp : p ∈ massShell c 0) (hp' : p (Sum.inl 0) + p (Sum.inr 2) ≤ 0) (A : SL(2, ℂ))
+    (h01 : A.1 0 1 = ((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ)) (h11 : A.1 1 1 = 0) :
+    toLorentzGroup A • masslessMomentum c E (2 : Fin 3) = p := by
+  have hc := c.pos
+  have hpos : 0 < p (Sum.inl 0) := timeComponent_pos_of_mem_massShell hp
+  have hx := apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp hp' 0
+  have hy := apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp hp' 1
+  have hz := apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp hp' 2
+  simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hx hy hz
+  rw [toLorentzGroup_smul_masslessMomentum_eq_iff, h01, h11]
+  simp only [norm_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs,
+    Real.sq_sqrt (by positivity : 0 ≤ c.val * p (Sum.inl 0) / E), star_zero, mul_zero, hx, hy, hz]
+  refine ⟨by ring, by field_simp; ring, by simp⟩
+
+/-- The spinor of a massless four-momentum with positive light-front momentum is the same in any
+units of energy, velocity and momentum. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_pos_isDimensionallyCorrect
+    (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      0 < E.val → p.val ∈ massShell c 0 → 0 < p.val (Sum.inl 0) + p.val (Sum.inr 2) →
+      A.1 0 1 = (-p.val (Sum.inr 0) + p.val (Sum.inr 1) * Complex.I) * c.val / (2 * E.val) /
+        ((√(c.val * (p.val (Sum.inl 0) + p.val (Sum.inr 2)) / (2 * E.val)) : ℝ) : ℂ) →
+      A.1 1 1 = ((√(c.val * (p.val (Sum.inl 0) + p.val (Sum.inr 2)) / (2 * E.val)) : ℝ) : ℂ) →
+      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
+  intro u v
+  funext c E p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE hp hp' h01 h11 =>
+      toLorentzGroup_smul_masslessMomentum_eq_of_add_pos hE hp hp' A h01 h11,
+    fun _ hE hp hp' h01 h11 =>
+      toLorentzGroup_smul_masslessMomentum_eq_of_add_pos hE hp hp' A h01 h11⟩
+
+/-- The spinor of a massless particle moving along the negative z axis is the same in any units
+of energy, velocity and momentum. -/
+lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos_isDimensionallyCorrect
+    (A : SL(2, ℂ)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      0 < E.val → p.val ∈ massShell c 0 → p.val (Sum.inl 0) + p.val (Sum.inr 2) ≤ 0 →
+      A.1 0 1 = ((√(c.val * p.val (Sum.inl 0) / E.val) : ℝ) : ℂ) → A.1 1 1 = 0 →
+      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
+  intro u v
+  funext c E p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE hp hp' h01 h11 =>
+      toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos hE hp hp' A h01 h11,
+    fun _ hE hp hp' h01 h11 =>
+      toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos hE hp hp' A h01 h11⟩
 
 /-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed
 of light. An `SL(2, ℂ)` matrix `A` leaves its four-momentum unchanged exactly when it is lower

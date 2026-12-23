@@ -50,6 +50,8 @@ The sign of the energy selects one of the two branches of the massive shell.
   determined by its spatial part.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
+- `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
+  `p⁰ + p^i ≤ 0` moves along the negative direction of the axis `i`.
 - `Lorentz.Vector.lorentzGroup_smul_mem_massShell_iff` : orthochronous Lorentz transformations map
   the mass shell to itself.
 - `Lorentz.Vector.inv_smul_mem_velocity_of_mem_massShell` : for a positive mass, the four-momentum
@@ -173,6 +175,65 @@ lemma massShell_zero_eq_futureLightConeBoundary_diff :
     rwa [mem_massShell_iff, zero_mul, zero_pow two_ne_zero])⟩, fun h => ⟨h.1.1, ?_⟩⟩
   exact timeComponent_pos_of_mem_futureLightConeBoundary
     (mem_futureLightConeBoundary_zero_iff.mpr h.1) h.2
+
+/-- For a massless particle the energy divided by the speed of light is the size of the
+momentum. In components, the square of the time component `p (Sum.inl 0)` is the sum of the
+squares of the spatial components `p (Sum.inr i)`. -/
+lemma apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero (hp : p ∈ massShell c 0) :
+    p (Sum.inl 0) ^ 2 = ∑ i, p (Sum.inr i) ^ 2 := by
+  have h := minkowskiProduct_self_eq_of_mem_massShell hp
+  rw [minkowskiProduct_toCoord, zero_mul, zero_pow two_ne_zero, sub_eq_zero] at h
+  simpa only [sq] using h
+
+/-- A massless particle with `p (Sum.inl 0) + p (Sum.inr i) ≤ 0` moves along the negative
+direction of the axis `i`. Here `p (Sum.inl 0)` is the time component of its four-momentum and
+`p (Sum.inr i)` the component along that axis. That component is minus the time component, and
+the other spatial components vanish. -/
+lemma apply_inr_eq_of_mem_massShell_zero_of_add_nonpos (hp : p ∈ massShell c 0) {i : Fin d}
+    (h : p (Sum.inl 0) + p (Sum.inr i) ≤ 0) (j : Fin d) :
+    p (Sum.inr j) = if j = i then -p (Sum.inl 0) else 0 := by
+  have hpos : 0 < p (Sum.inl 0) := timeComponent_pos_of_mem_massShell hp
+  have hsum := apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero hp
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at hsum
+  have hnn : 0 ≤ ∑ j ∈ Finset.univ.erase i, p (Sum.inr j) ^ 2 :=
+    Finset.sum_nonneg fun _ _ => sq_nonneg _
+  have hrest : ∑ j ∈ Finset.univ.erase i, p (Sum.inr j) ^ 2 = 0 := by
+    nlinarith [mul_nonneg_of_nonpos_of_nonpos h (by linarith : p (Sum.inr i) - p (Sum.inl 0) ≤ 0)]
+  split_ifs with hj
+  · subst hj
+    nlinarith [mul_nonneg_of_nonpos_of_nonpos h (by linarith : p (Sum.inr j) - p (Sum.inl 0) ≤ 0)]
+  · exact pow_eq_zero_iff two_ne_zero |>.mp <|
+      (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp hrest j
+        (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩)
+
+open Dimension UnitDependent LTMCTUnitChoices in
+/-- For a massless particle, the energy divided by the speed of light is the size of the
+momentum. This holds in every system of units. -/
+lemma apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      p.val ∈ massShell c 0 → p.val (Sum.inl 0) ^ 2 = ∑ i, p.val (Sum.inr i) ^ 2) := by
+  intro u v
+  funext c p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ => apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero,
+    fun _ => apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero⟩
+
+open Dimension UnitDependent LTMCTUnitChoices in
+/-- Take a massless particle whose energy divided by the speed of light, plus its momentum along
+an axis, is not positive. It moves along the negative direction of that axis. This holds in every
+system of units. -/
+lemma apply_inr_eq_of_mem_massShell_zero_of_add_nonpos_isDimensionallyCorrect {d : ℕ}
+    (i j : Fin d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight)
+      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      p.val ∈ massShell c 0 → p.val (Sum.inl 0) + p.val (Sum.inr i) ≤ 0 →
+        p.val (Sum.inr j) = if j = i then -p.val (Sum.inl 0) else 0) := by
+  intro u v
+  funext c p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hp h => apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp h j,
+    fun _ hp h => apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp h j⟩
 
 /-!
 

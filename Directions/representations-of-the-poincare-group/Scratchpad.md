@@ -778,6 +778,36 @@ equalities use `refine Subtype.ext ?_` (not `ext1`, which goes to entries with i
 scalar algebra with `match_scalars`, `field_simp`, `linear_combination` after `generalize`-ing the
 square root.
 
+`Poincare/LightFrontBoost.lean`: `ISL2C.lightFrontBoost c hE` (`0 < E`), an explicit
+`StandardLorentzTransformation (masslessMomentum c E 2)`: for `0 < p⁰ + p_z` the upper triangular
+`!![s⁻¹, w / s; 0, s]`, `s = √(c (p⁰ + p_z) / (2 E))`, `w = (-p_x + p_y I) c / (2 E)` (the second
+column is the spinor of `p`, by `toLorentzGroup_smul_masslessMomentum`); else for `0 < p⁰` (on the
+shell: the ray along `-z`) `!![0, s; -s⁻¹, 0]`, `s = √(c p⁰ / E)`; else `1`. Lemmas:
+`coe_lightFrontBoost`, `coe_lightFrontBoost_of_nonpos`, `lightFrontBoost_eq_one_of_nonpos_of_nonpos`,
+`continuousOn_coe_lightFrontBoost` (on `{p | 0 < p⁰ + p_z}`),
+`lightFrontBoost_toLorentzGroup_smul_masslessMomentum` (an upper triangular `A` with positive real
+`A.1 1 1` is the light-front boost at `toLorentzGroup A • q`: uniqueness),
+`lightFrontBoost_masslessMomentum_self` (`= 1`), `wignerElement_lightFrontBoost` (Wigner element
+of a light-front boost is `1` where `0 < p⁰ + p_z`) and `_ofSL2C_boostAxis_two` (`t > 0`).
+Physlib's convention makes light-front boosts upper (Polyzou et al., arXiv:1208.5840, lower)
+triangular. Cites `polyzou2012_spin` (ar5iv `#S4.E64`, `#S5.E123`; `#S5.SS3` has no anchor).
+Helpers (reviewers wanted them split out of `smul_eq` and the uniqueness proof):
+`MasslessMomentum/Basic.lean` `toLorentzGroup_smul_masslessMomentum_eq_iff` (light-front form:
+`A` moves `q` to `p` iff `2 (E/c) ‖A.1 1 1‖² = p⁰ + p_z`, `2 (E/c) ‖A.1 0 1‖² = p⁰ - p_z` and
+`2 (E/c) A.1 0 1 * star (A.1 1 1) = -p_x + p_y I`; reuse it for any explicit standard
+transformation), `toLorentzGroup_smul_masslessMomentum_eq_of_add_pos` / `_of_add_nonpos` (the
+explicit second columns `(w / s, s)` and `(√(c p⁰ / E), 0)` give back `p`; `smul_eq` is just
+these two, as reviewers want definitions' proofs to be a few rewrites);
+`MassShell/Basic.lean` section C `apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero`
+(`(p⁰)² = ∑ i, (p^i)²`) and `apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` (any `d`, axis
+`i`: `p⁰ + p^i ≤ 0` forces the ray along `-e_i`), each with an `_isDimensionallyCorrect` lemma.
+`WignerElement.lean`: `wignerElement_eq_one_iff` (`= 1` iff `L (g • p) = g.lorentz * L p`);
+reviewers reject `rw [wignerElement]` outside that file, use this or `lorentz_eq_mul_wignerElement`.
+Docs: one fact per sentence ("Here it is …. `c` is the speed of light."), and describe a boost
+parameter physically (`boostAxis 2 t` is `diag(t, t⁻¹)`, rapidity `2 log t`).
+Proof tips: `split_ifs` discharges the impossible branch from hypotheses in context; coordinates
+are continuous via `(Vector.coordCLM _).continuous`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -792,10 +822,14 @@ square root.
    equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict
    to a unitary equivalence there). For the massive orbit use the explicit `standardBoost`
    (done, see Done); still to prove: its continuity on `massShell c m` (the formula is continuous
-   where `⟪p + q, p + q⟫ₘ > 0`) and hence measurability; a massless analogue (an explicit
-   standard transformation for `masslessMomentum c E 2`, e.g. rotation times boost along z) is
-   still open. Also irreducibility of the induced representation for
-   irreducible `D`.
+   where `⟪p + q, p + q⟫ₘ > 0`) and hence measurability. The massless analogue
+   `lightFrontBoost` is done (see Done), with continuity where `p⁰ + p_z > 0`; still to prove:
+   its measurability on all of `Vector 3` (three branches, `Measurable.dite`-style; `SL(2, ℂ)`
+   has the subtype topology but no `MeasurableSpace` instance yet, so state it for the matrix
+   `(L p).1`) and that the excluded ray has measure zero for `masslessOrbitMeasure`. Possible
+   additions: the massive light-front boost (Polyzou et al. eq. (64)), and the Wigner element of
+   rotations about z for `lightFrontBoost` (a helicity phase). Also irreducibility of the
+   induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so

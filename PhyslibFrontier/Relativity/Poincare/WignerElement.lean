@@ -34,6 +34,7 @@ and we do not assume measurability here.
   between two fixed momenta on the orbit,
   each lifted little-group element is the Wigner element of exactly one lifted Lorentz
   transformation.
+- `Lorentz.ISL2C.wignerElement_eq_one_iff` : when a transformation does not turn the spin.
 - `Lorentz.ISL2C.wignerElement_mul` : the cocycle law for successive transformations.
 - `Lorentz.ISL2C.exists_wignerElement_mem_comap_stabilizer` : a normalized choice on each orbit.
 - `Lorentz.ISL2C.wignerElement_mul_right` : how changing spin frames affects the cocycle.
@@ -102,6 +103,14 @@ lemma toLorentzGroup_lorentz_smul_toLorentzGroup_smul (g : ISL2C) (p : Vector 3)
       toLorentzGroup (L (momentumAction.smul g p)) • toLorentzGroup (wignerElement L g p) • v := by
   rw [← mul_smul, ← mul_smul, ← map_mul, ← map_mul]
   conv_lhs => rw [lorentz_eq_mul_wignerElement L g p, inv_mul_cancel_right]
+
+/-- The Wigner element of a lifted Poincaré transformation `g` at the momentum `p` is the identity
+exactly when the standard transformation at the new momentum `momentumAction.smul g p` is the
+Lorentz part of `g` applied after the standard transformation at `p`. Then the transformation does
+not turn the spin. -/
+lemma wignerElement_eq_one_iff (g : ISL2C) (p : Vector 3) :
+    wignerElement L g p = 1 ↔ L (momentumAction.smul g p) = g.lorentz * L p := by
+  rw [wignerElement, mul_assoc, inv_mul_eq_one]
 
 /-- Suppose the standard transformations take the reference momentum `q` to the initial
 momentum `p` and final momentum `r`. A spin transformation `W` belongs to the lifted little
@@ -216,6 +225,15 @@ lemma lorentz_eq_mul_wignerElement_isDimensionallyCorrect (g : ISL2C) :
   intro u v
   funext p
   simp only [scaleUnit_apply_fun_left, ← lorentz_eq_mul_wignerElement]
+
+/-- The test for an identity Wigner element works in any momentum units. -/
+lemma wignerElement_eq_one_iff_isDimensionallyCorrect (g : ISL2C) :
+    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      (wignerElement L g p.val = 1 ↔
+        L (momentumAction.smul g p.val) = g.lorentz * L p.val)) := by
+  intro u v
+  funext p
+  simp only [scaleUnit_apply_fun_left, wignerElement_eq_one_iff]
 
 /-- In any momentum units, each lifted little-group element determines a unique
 lifted Lorentz transformation between two fixed momenta on the orbit. -/

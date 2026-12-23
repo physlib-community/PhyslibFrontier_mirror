@@ -1,0 +1,290 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
+/-!
+
+# The light-front boost of a massless particle
+
+## i. Overview
+
+Wigner's one-particle states of a massless particle are built from the states of a reference
+momentum. Here it is `masslessMomentum c E 2`, of energy `E > 0` along the z axis. `c` is the
+speed of light. Each four-momentum `p` on the massless mass shell needs a Lorentz transformation
+taking the reference momentum to `p`. We give an explicit choice in the double cover `SL(2, ℂ)`,
+the light-front boost `Lorentz.ISL2C.lightFrontBoost`. It is the massless counterpart of the
+standard boost `Lorentz.ISL2C.standardBoost` of a massive particle.
+
+We write `p⁰` for `p (Sum.inl 0)` and `p_x`, `p_y`, `p_z` for `p (Sum.inr 0)`, `p (Sum.inr 1)`,
+`p (Sum.inr 2)`. The light-front momentum `p⁰ + p_z` is positive on the massless mass shell,
+except on the ray of particles moving along the negative z axis. Where it is positive, the
+light-front boost is the upper triangular matrix `!![s⁻¹, w / s; 0, s]`. Here
+`s = √(c (p⁰ + p_z) / (2 E))` and `w = (-p_x + p_y I) c / (2 E)`. Its second column is the
+spinor of `p` (`Lorentz.Vector.toLorentzGroup_smul_masslessMomentum`). The diagonal part is a
+boost along the z axis, and the off-diagonal entry adds a transverse momentum. These upper
+triangular matrices with a positive real diagonal are the light-front boosts, and they form a
+group. On the remaining ray we take `!![0, s; -s⁻¹, 0]`, with `s = √(c p⁰ / E)`: a boost along
+the z axis followed by a rotation by `π` about the y axis. By a topological argument, no choice
+is continuous on the whole mass shell. The light-front boost is continuous off the special ray,
+the regularity needed later for square-integrable wave functions on the orbit.
+
+The light-front boost at `p` is the only light-front boost taking the reference momentum to `p`.
+So for a light-front boost `A`, `A` times the light-front boost at `p` is the light-front boost at
+the new momentum, and the Wigner element of `A` is the identity. The light-front spin of a
+massless particle is unchanged by light-front boosts, for example by boosts along the z axis.
+
+Physlib sends a four-momentum `p` to the Hermitian matrix `p⁰ - p⃗·σ⃗`. With the opposite sign,
+used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangular.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.lightFrontBoost` : the light-front boost, as standard Lorentz transformations of
+  the massless orbit.
+- `Lorentz.ISL2C.coe_lightFrontBoost` : its matrix where the light-front momentum is positive.
+- `Lorentz.ISL2C.continuousOn_coe_lightFrontBoost` : it is continuous where the light-front
+  momentum is positive.
+- `Lorentz.ISL2C.lightFrontBoost_toLorentzGroup_smul_masslessMomentum` : the light-front boost
+  at a four-momentum is the only light-front boost that takes the reference momentum to it.
+- `Lorentz.ISL2C.lightFrontBoost_masslessMomentum_self` : at the reference momentum it is the
+  identity.
+- `Lorentz.ISL2C.wignerElement_lightFrontBoost` : the Wigner element of a light-front boost is
+  the identity wherever the light-front momentum is positive.
+- `Lorentz.ISL2C.wignerElement_lightFrontBoost_ofSL2C_boostAxis_two` : boosts along the z axis
+  leave the light-front spin unchanged.
+
+## iii. Table of contents
+
+- A. The light-front boost
+- B. The light-front boost is the unique light-front boost to each momentum
+- C. Wigner elements of light-front boosts
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equation (10), the standard Lorentz transformations.
+  <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 4, equation (64),
+  the light-front boost of a massive particle in `SL(2, ℂ)`.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E64>. Section 5.3, after equation (123), the
+  light-front boosts form a group and their Wigner rotations are the identity.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup Matrix Complex
+open scoped Lorentz.Vector
+
+/-!
+
+## A. The light-front boost
+
+-/
+
+/-- The light-front boost of a massless particle. Its reference momentum has energy `E > 0` along
+the z axis. `c` is the speed of light. Let `p⁰` be the time component `p (Sum.inl 0)` and `p_x`,
+`p_y`, `p_z` the spatial components `p (Sum.inr 0)`, `p (Sum.inr 1)`, `p (Sum.inr 2)`. Where the
+light-front momentum `p⁰ + p_z` is positive, the light-front boost at `p` is the upper triangular
+matrix `!![s⁻¹, w / s; 0, s]`. Here `s = √(c (p⁰ + p_z) / (2 E))` and
+`w = (-p_x + p_y I) c / (2 E)`. Elsewhere, if `p⁰` is positive, it is `!![0, s; -s⁻¹, 0]` with
+`s = √(c p⁰ / E)`. On the massless mass shell this covers the particles moving along the negative
+z axis. Otherwise it is the identity. -/
+noncomputable def lightFrontBoost (c : SpeedOfLight) {E : ℝ} (hE : 0 < E) :
+    StandardLorentzTransformation (Vector.masslessMomentum c E 2 : Vector 3) where
+  toFun p :=
+    if hp : 0 < p (Sum.inl 0) + p (Sum.inr 2) then
+      .mk !![((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)⁻¹,
+          (-p (Sum.inr 0) + p (Sum.inr 1) * I) * c.val / (2 * E) /
+            ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ);
+          0, ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)] (by
+        have hs : ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ) ≠ 0 :=
+          ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by have := c.pos; positivity)).ne'
+        rw [det_fin_two_of, mul_zero, sub_zero, inv_mul_cancel₀ hs])
+    else if hp' : 0 < p (Sum.inl 0) then
+      .mk !![0, ((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ);
+          -((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ)⁻¹, 0] (by
+        have hs : ((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ) ≠ 0 :=
+          ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by have := c.pos; positivity)).ne'
+        rw [det_fin_two_of, mul_zero, mul_neg, mul_inv_cancel₀ hs, zero_sub, neg_neg])
+    else 1
+  smul_eq p hp := by
+    rw [← Vector.massShell_zero_eq_orbit_masslessMomentum hE] at hp
+    have hpos : 0 < p (Sum.inl 0) := Vector.timeComponent_pos_of_mem_massShell hp
+    rw [Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+    split_ifs with h1
+    · exact Vector.toLorentzGroup_smul_masslessMomentum_eq_of_add_pos hE hp h1 _ rfl rfl
+    · exact Vector.toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos hE hp (not_lt.mp h1) _
+        rfl rfl
+
+variable {c : SpeedOfLight} {E : ℝ} (hE : 0 < E) {p : Vector 3}
+
+/-- Where the light-front momentum `p⁰ + p_z` of the four-momentum `p` is positive, the matrix of
+the light-front boost is `!![s⁻¹, w / s; 0, s]`. Here `p⁰` is `p (Sum.inl 0)` and `p_x`, `p_y`,
+`p_z` are `p (Sum.inr 0)`, `p (Sum.inr 1)`, `p (Sum.inr 2)`. The number `s` is
+`√(c (p⁰ + p_z) / (2 E))`, with `E` the energy of the reference momentum and `c` the speed of
+light. The entry `w` is `(-p_x + p_y I) c / (2 E)`. -/
+lemma coe_lightFrontBoost (hp : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
+    (lightFrontBoost c hE p).1 =
+      !![((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)⁻¹,
+        (-p (Sum.inr 0) + p (Sum.inr 1) * I) * c.val / (2 * E) /
+          ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ);
+        0, ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)] := by
+  simp only [lightFrontBoost, hp, ↓reduceDIte, SpecialLinearGroup.coe_mk]
+
+/-- Where the light-front momentum `p⁰ + p_z` is not positive but the time component `p⁰` is,
+the matrix of the light-front boost is `!![0, s; -s⁻¹, 0]`, with `s = √(c p⁰ / E)`. Here `p⁰` is
+`p (Sum.inl 0)` and `p_z` is `p (Sum.inr 2)`, `E` is the energy of the reference momentum and `c`
+the speed of light. On the massless mass shell these are the particles moving along the negative
+z axis. -/
+lemma coe_lightFrontBoost_of_nonpos (hp : p (Sum.inl 0) + p (Sum.inr 2) ≤ 0)
+    (hp' : 0 < p (Sum.inl 0)) :
+    (lightFrontBoost c hE p).1 =
+      !![0, ((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ);
+        -((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ)⁻¹, 0] := by
+  simp only [lightFrontBoost, not_lt.mpr hp, hp', ↓reduceDIte, SpecialLinearGroup.coe_mk]
+
+/-- Where neither the light-front momentum `p⁰ + p_z` nor the time component `p⁰` is positive,
+the light-front boost is the identity. Here `p⁰` is `p (Sum.inl 0)` and `p_z` is
+`p (Sum.inr 2)`. Such four-momenta are not on the massless mass shell. -/
+lemma lightFrontBoost_eq_one_of_nonpos_of_nonpos (hp : p (Sum.inl 0) + p (Sum.inr 2) ≤ 0)
+    (hp' : p (Sum.inl 0) ≤ 0) : lightFrontBoost c hE p = 1 := by
+  simp only [lightFrontBoost, not_lt.mpr hp, not_lt.mpr hp', ↓reduceDIte]
+
+/-- The matrix of the light-front boost depends continuously on the four-momentum `p` wherever the
+light-front momentum `p⁰ + p_z` is positive. Here `p⁰` is `p (Sum.inl 0)` and `p_z` is
+`p (Sum.inr 2)`. On the massless mass shell this leaves out only the particles moving along the
+negative z axis. -/
+lemma continuousOn_coe_lightFrontBoost :
+    ContinuousOn (fun p => (lightFrontBoost c hE p).1)
+      {p : Vector 3 | 0 < p (Sum.inl 0) + p (Sum.inr 2)} := by
+  have hc := c.pos
+  have hp0 : Continuous fun p : Vector 3 => p (Sum.inl 0) + p (Sum.inr 2) :=
+    ((Vector.coordCLM _).continuous).add (Vector.coordCLM _).continuous
+  have hs : ContinuousOn
+      (fun p : Vector 3 => ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ))
+      {p : Vector 3 | 0 < p (Sum.inl 0) + p (Sum.inr 2)} :=
+    (continuous_ofReal.comp (((continuous_const.mul hp0).div_const _).sqrt)).continuousOn
+  have hs0 : ∀ p ∈ {p : Vector 3 | 0 < p (Sum.inl 0) + p (Sum.inr 2)},
+      ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ) ≠ 0 := fun p hp =>
+    ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (by
+      have h : 0 < p (Sum.inl 0) + p (Sum.inr 2) := hp; positivity)).ne'
+  have hw : Continuous fun p : Vector 3 =>
+      (-p (Sum.inr 0) + p (Sum.inr 1) * I) * c.val / (2 * E) :=
+    (((continuous_ofReal.comp (Vector.coordCLM _).continuous).neg.add
+      ((continuous_ofReal.comp (Vector.coordCLM _).continuous).mul continuous_const)).mul
+        continuous_const).div_const _
+  refine ContinuousOn.congr (f := fun p => !![
+      ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)⁻¹,
+      (-p (Sum.inr 0) + p (Sum.inr 1) * I) * c.val / (2 * E) /
+        ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ);
+      0, ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)]) ?_
+    fun p hp => coe_lightFrontBoost hE hp
+  refine continuousOn_pi.mpr fun i => continuousOn_pi.mpr fun j => ?_
+  fin_cases i <;> fin_cases j
+  · exact hs.inv₀ hs0
+  · exact hw.continuousOn.div hs hs0
+  · exact continuousOn_const
+  · exact hs
+
+/-!
+
+## B. The light-front boost is the unique light-front boost to each momentum
+
+-/
+
+/-- Let `A` be a light-front boost: an upper triangular `SL(2, ℂ)` matrix whose bottom-right entry
+is a positive real number `r`. Then the light-front boost at the four-momentum
+`toLorentzGroup A • masslessMomentum c E 2` is `A` itself. Here `masslessMomentum c E 2` is the
+reference momentum of energy `E` along the z axis. `c` is the speed of light. So the light-front
+boost at a four-momentum is the only light-front boost that takes the reference momentum to it. -/
+lemma lightFrontBoost_toLorentzGroup_smul_masslessMomentum {A : SL(2, ℂ)} (h10 : A.1 1 0 = 0)
+    {r : ℝ} (hr : 0 < r) (h11 : A.1 1 1 = r) :
+    lightFrontBoost c hE (toLorentzGroup A • Vector.masslessMomentum c E 2) = A := by
+  have hc := c.pos
+  set p := toLorentzGroup A • (Vector.masslessMomentum c E 2 : Vector 3)
+  obtain ⟨hplus, -, hw⟩ := (Vector.toLorentzGroup_smul_masslessMomentum_eq_iff A p).mp rfl
+  rw [h11, norm_real, Real.norm_eq_abs, abs_of_pos hr] at hplus
+  rw [h11, Complex.star_def, conj_ofReal] at hw
+  have hs : √(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) = r := by
+    rw [← hplus, show c.val * (2 * (E / c.val) * r ^ 2) / (2 * E) = r ^ 2 by field_simp,
+      Real.sqrt_sq hr.le]
+  have hdet : A.1 0 0 * r = 1 := by
+    have h := A.2
+    rwa [det_fin_two, h10, h11, mul_zero, sub_zero] at h
+  have hrc : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
+  have hcC : (c.val : ℂ) ≠ 0 := ofReal_ne_zero.mpr hc.ne'
+  refine Subtype.ext ?_
+  rw [coe_lightFrontBoost hE (by rw [← hplus]; positivity), hs]
+  ext i j
+  fin_cases i <;> fin_cases j
+  · simp only [Fin.zero_eta, Fin.isValue, of_apply, cons_val', cons_val_zero, empty_val',
+      cons_val_fin_one]
+    exact (eq_inv_of_mul_eq_one_left hdet).symm
+  · simp only [Fin.zero_eta, Fin.isValue, Fin.mk_one, of_apply, cons_val', cons_val_one,
+      cons_val_zero, empty_val', cons_val_fin_one, ← hw]
+    push_cast
+    field_simp
+  · simp [h10]
+  · simp [h11]
+
+/-- The light-front boost at the reference momentum `masslessMomentum c E 2` is the identity. This
+momentum has energy `E` along the z axis, and `c` is the speed of light. A particle with the
+reference momentum needs no boost. -/
+@[simp]
+lemma lightFrontBoost_masslessMomentum_self :
+    lightFrontBoost c hE (Vector.masslessMomentum c E 2) = 1 := by
+  simpa using lightFrontBoost_toLorentzGroup_smul_masslessMomentum hE (A := 1) (by simp)
+    one_pos (by simp)
+
+/-!
+
+## C. Wigner elements of light-front boosts
+
+-/
+
+/-- Let `g` be a Poincaré transformation whose Lorentz part is a light-front boost: an upper
+triangular `SL(2, ℂ)` matrix whose bottom-right entry is a positive real number `r`. Take the
+light-front boosts as the standard transformations. Let `p` be a four-momentum on the massless
+mass shell whose light-front momentum `p⁰ + p_z` is positive. Here `p⁰` is `p (Sum.inl 0)` and
+`p_z` is `p (Sum.inr 2)`. Then the Wigner element of `g` at `p` is the identity. So light-front
+boosts leave the light-front spin of a massless particle unchanged. -/
+lemma wignerElement_lightFrontBoost {g : ISL2C} (h10 : g.lorentz.1 1 0 = 0) {r : ℝ}
+    (hr : 0 < r) (h11 : g.lorentz.1 1 1 = r) (hp : p ∈ Vector.massShell c 0)
+    (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
+    wignerElement (lightFrontBoost c hE) g p = 1 := by
+  set s := √(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E))
+  have hs : 0 < s := Real.sqrt_pos.mpr (by have := c.pos; positivity)
+  have hL := coe_lightFrontBoost (c := c) hE hp'
+  have hM10 : (g.lorentz * lightFrontBoost c hE p).1 1 0 = 0 := by
+    simp [SpecialLinearGroup.coe_mul, hL, Matrix.mul_apply, h10]
+  have hM11 : (g.lorentz * lightFrontBoost c hE p).1 1 1 = ((r * s : ℝ) : ℂ) := by
+    simp [SpecialLinearGroup.coe_mul, hL, Matrix.mul_apply, h10, h11, s]
+  have hgp : momentumAction.smul g p =
+      toLorentzGroup (g.lorentz * lightFrontBoost c hE p) • Vector.masslessMomentum c E 2 := by
+    rw [map_mul, mul_smul, (lightFrontBoost c hE).toLorentzGroup_smul_eq
+      (by rwa [← Vector.massShell_zero_eq_orbit_masslessMomentum hE]),
+      momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+  rw [wignerElement_eq_one_iff, hgp,
+    lightFrontBoost_toLorentzGroup_smul_masslessMomentum hE hM10 (mul_pos hr hs) hM11]
+
+/-- Take the light-front boosts as the standard transformations. Consider a boost along the z axis.
+Its lift is Physlib's `SL2C.boostAxis 2 t`, the diagonal matrix `diag(t, t⁻¹)`. For `t > 0` its
+rapidity is `2 log t`. This boost has the identity as its Wigner element. This holds at every
+four-momentum `p` on the massless mass shell whose light-front momentum `p⁰ + p_z` is positive.
+Here `p⁰` is `p (Sum.inl 0)` and `p_z` is `p (Sum.inr 2)`. So boosts along the z axis leave the
+light-front spin unchanged. -/
+lemma wignerElement_lightFrontBoost_ofSL2C_boostAxis_two {t : ℝ} (ht : 0 < t)
+    (hp : p ∈ Vector.massShell c 0) (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
+    wignerElement (lightFrontBoost c hE) (ofSL2C (SL2C.boostAxis 2 t ht.ne')) p = 1 :=
+  wignerElement_lightFrontBoost hE (by simp) (inv_pos.mpr ht) (by simp) hp hp'
+
+end Lorentz.ISL2C
