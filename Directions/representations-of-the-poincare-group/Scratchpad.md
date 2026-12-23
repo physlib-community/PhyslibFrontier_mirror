@@ -808,6 +808,24 @@ parameter physically (`boostAxis 2 t` is `diag(t, t⁻¹)`, rapidity `2 log t`).
 Proof tips: `split_ifs` discharges the impossible branch from hypotheses in context; coordinates
 are continuous via `(Vector.coordCLM _).continuous`.
 
+Regularity of the explicit standard transformations (for the coming `L²` spaces):
+`MassShell/Basic.lean` `measurableSet_massShell` (with unit check); `StandardBoost.lean` section D
+`continuousOn_coe_standardBoost` (on `massShell c m`) and `measurable_coe_standardBoost` (on all
+of `Vector 3`, via `ContinuousOn.measurable_piecewise`); `LightFrontBoost.lean`
+`measurable_coe_lightFrontBoost` (all three branches; after rewriting the function as nested `if`s
+of explicit matrices, `fun_prop` proves each branch measurable, with the coordinate maps
+`(Vector.coordCLM μ).continuous.measurable` as a local `have`); `MasslessOrbitMeasure.lean`
+`masslessOrbitMeasure_setOf_add_nonpos` (any axis `i`: `{k | k⁰ + k^i ≤ 0}` has measure zero; the
+spatial momenta lie in the hyperplane `ker (EuclideanSpace.projₗ (i + 1))`, null by
+`Measure.addHaar_submodule`) and `ae_masslessOrbitMeasure_add_pos`. `WignerElement.lean` `measurable_coe_wignerElement` (measurable
+matrices `(L p).1` give a measurable Wigner element matrix for each `g`; proved entrywise with
+`Matrix.measurable_iff`, since `Matrix` has no `SecondCountableTopology` instance, so
+`Continuous.measurable2` with matrix products fails). Matrices get their measurable space from
+`Mathlib.Analysis.Matrix.MeasurableSpace`. Tips: the coercion of an orbit element is
+`(k : Vector 3)`; `k.val μ` elaborates as Physlib's `Vector.val` and does not match;
+`continuous_finset_sum` is now `continuous_finsetSum`, `measurable_subtype_coe` is
+`measurable_subtypeVal`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -820,15 +838,12 @@ are continuous via `(Vector.coordCLM _).continuous`.
    `inducedRepresentation` to it and prove it
    unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
    equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict
-   to a unitary equivalence there). For the massive orbit use the explicit `standardBoost`
-   (done, see Done); still to prove: its continuity on `massShell c m` (the formula is continuous
-   where `⟪p + q, p + q⟫ₘ > 0`) and hence measurability. The massless analogue
-   `lightFrontBoost` is done (see Done), with continuity where `p⁰ + p_z > 0`; still to prove:
-   its measurability on all of `Vector 3` (three branches, `Measurable.dite`-style; `SL(2, ℂ)`
-   has the subtype topology but no `MeasurableSpace` instance yet, so state it for the matrix
-   `(L p).1`) and that the excluded ray has measure zero for `masslessOrbitMeasure`. Possible
-   additions: the massive light-front boost (Polyzou et al. eq. (64)), and the Wigner element of
-   rotations about z for `lightFrontBoost` (a helicity phase). Also irreducibility of the
+   to a unitary equivalence there). Use the explicit `standardBoost` on the massive orbit and
+   `lightFrontBoost` on the massless one (both done, with their continuity and measurability as
+   matrices `(L p).1`, and the excluded ray of measure zero, see Done). `SL(2, ℂ)` has no
+   `MeasurableSpace` instance yet, so the `L²` construction should work with the matrices
+   `(L p).1`. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)), and
+   the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also irreducibility of the
    induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir

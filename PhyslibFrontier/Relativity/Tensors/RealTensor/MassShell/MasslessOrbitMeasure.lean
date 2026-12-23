@@ -22,9 +22,16 @@ density, as on the massive orbits (`MassiveOrbitMeasure.lean`).
 This is the measure of the one-particle Hilbert space of a massless particle, such as the photon
 of helicity `±1`.
 
+The particles moving along the negative direction of an axis form a ray of spatial momenta. A ray
+has no volume, so they carry no measure. The light-front boost `Lorentz.ISL2C.lightFrontBoost`
+is continuous off the ray along the negative z axis. So it is continuous almost everywhere on the
+orbit.
+
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
+- `masslessOrbitMeasure_setOf_add_nonpos` : the particles moving along the negative direction of
+  an axis carry no measure.
 - `smulInvariantMeasure_masslessOrbitMeasure` : Lorentz invariance by change of variables.
 
 ## iii. Table of contents
@@ -95,6 +102,45 @@ lemma masslessOrbitMeasure_ne_zero : masslessOrbitMeasure hm ht ≠ 0 := by
   exact NeZero.ne (volume : Measure P) hv
 
 instance : NeZero (masslessOrbitMeasure hm ht) := ⟨masslessOrbitMeasure_ne_zero hm ht⟩
+
+/-- The particles moving along the negative direction of the axis `i` carry no measure. Here
+`k (Sum.inl 0)` is the time component of a four-momentum `k` of the orbit and `k (Sum.inr i)` its
+component along that axis. Their sum is positive except on this ray. A ray of spatial momenta
+has no volume. So a choice of standard Lorentz transformations that is continuous off such a ray,
+like the light-front boost for the z axis, is continuous almost everywhere. -/
+lemma masslessOrbitMeasure_setOf_add_nonpos (i : Fin 3) :
+    masslessOrbitMeasure hm ht
+      {k | (k : Vector 3) (Sum.inl 0) + (k : Vector 3) (Sum.inr i) ≤ 0} = 0 := by
+  have hcoord (μ : Fin 1 ⊕ Fin 3) :
+      Measurable fun k : MulAction.orbit (restricted 3) q => (k : Vector 3) μ :=
+    (coordCLM μ).continuous.measurable.comp measurable_subtypeVal
+  have hS : MeasurableSet {k : MulAction.orbit (restricted 3) q |
+      (k : Vector 3) (Sum.inl 0) + (k : Vector 3) (Sum.inr i) ≤ 0} :=
+    measurableSet_le ((hcoord _).add (hcoord _)) measurable_const
+  rw [masslessOrbitMeasure_apply hm ht hS]
+  refine setLIntegral_measure_zero _ _ (measure_mono_null ?_ (Measure.addHaar_submodule volume
+    (LinearMap.ker (EuclideanSpace.projₗ (i + 1) : P →ₗ[ℝ] ℝ)) fun h => ?_))
+  · rintro _ ⟨k, hk, rfl⟩
+    have hK : (masslessOrbitEquiv hm ht k).val ∈ massShell 1 0 := by
+      rw [mem_massShell_iff, minkowskiProduct_self_eq_of_mem_orbit (masslessOrbitEquiv hm ht k).2,
+        hm, zero_mul, zero_pow two_ne_zero]
+      exact ⟨rfl, timeComponent_pos_of_mem_orbit hm.ge ht (masslessOrbitEquiv hm ht k).2⟩
+    have hi : i + 1 ≠ i := by fin_cases i <;> decide
+    have h := apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hK hk (i + 1)
+    simp only [hi, ↓reduceIte] at h
+    rw [SetLike.mem_coe, LinearMap.mem_ker, PiLp.projₗ_apply,
+      ← spatialPart_masslessOrbitEquiv hm ht k, spatialPart_apply_eq_toCoord, h]
+  · have h1 := h ▸ Submodule.mem_top (x := EuclideanSpace.single (i + 1) (1 : ℝ))
+    simp at h1
+
+/-- Almost every four-momentum `k` of the orbit has `k (Sum.inl 0) + k (Sum.inr i) > 0`. Here
+`k (Sum.inl 0)` is the time component and `k (Sum.inr i)` the component along the axis `i`. For
+the z axis this is the positive light-front momentum, where the light-front boost is
+continuous. -/
+lemma ae_masslessOrbitMeasure_add_pos (i : Fin 3) :
+    ∀ᵐ k : MulAction.orbit (restricted 3) q ∂masslessOrbitMeasure hm ht,
+      0 < (k : Vector 3) (Sum.inl 0) + (k : Vector 3) (Sum.inr i) :=
+  ae_iff.mpr (by simpa only [not_lt] using masslessOrbitMeasure_setOf_add_nonpos hm ht i)
 
 /-!
 ## B. Lorentz invariance

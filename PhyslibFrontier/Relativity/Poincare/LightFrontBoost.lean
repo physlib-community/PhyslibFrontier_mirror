@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
 # The light-front boost of a massless particle
@@ -31,8 +32,10 @@ boost along the z axis, and the off-diagonal entry adds a transverse momentum. T
 triangular matrices with a positive real diagonal are the light-front boosts, and they form a
 group. On the remaining ray we take `!![0, s; -s⁻¹, 0]`, with `s = √(c p⁰ / E)`: a boost along
 the z axis followed by a rotation by `π` about the y axis. By a topological argument, no choice
-is continuous on the whole mass shell. The light-front boost is continuous off the special ray,
-the regularity needed later for square-integrable wave functions on the orbit.
+is continuous on the whole mass shell. The light-front boost is continuous off the special ray.
+It is a measurable function of the four-momentum, the regularity needed later for
+square-integrable wave functions on the orbit. The special ray carries no measure
+(`Lorentz.Vector.masslessOrbitMeasure_setOf_add_nonpos`).
 
 The light-front boost at `p` is the only light-front boost taking the reference momentum to `p`.
 So for a light-front boost `A`, `A` times the light-front boost at `p` is the light-front boost at
@@ -49,6 +52,7 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - `Lorentz.ISL2C.coe_lightFrontBoost` : its matrix where the light-front momentum is positive.
 - `Lorentz.ISL2C.continuousOn_coe_lightFrontBoost` : it is continuous where the light-front
   momentum is positive.
+- `Lorentz.ISL2C.measurable_coe_lightFrontBoost` : it is measurable.
 - `Lorentz.ISL2C.lightFrontBoost_toLorentzGroup_smul_masslessMomentum` : the light-front boost
   at a four-momentum is the only light-front boost that takes the reference momentum to it.
 - `Lorentz.ISL2C.lightFrontBoost_masslessMomentum_self` : at the reference momentum it is the
@@ -194,6 +198,33 @@ lemma continuousOn_coe_lightFrontBoost :
   · exact hw.continuousOn.div hs hs0
   · exact continuousOn_const
   · exact hs
+
+/-- The matrix of the light-front boost is a measurable function of the four-momentum. This is
+needed to integrate wave functions built with it over the massless orbit. On each of the three
+regions of its definition it is given by a measurable formula. -/
+lemma measurable_coe_lightFrontBoost : Measurable fun p => (lightFrontBoost c hE p).1 := by
+  have h : (fun p => (lightFrontBoost c hE p).1) = fun p : Vector 3 =>
+      if 0 < p (Sum.inl 0) + p (Sum.inr 2) then
+        !![((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)⁻¹,
+          (-p (Sum.inr 0) + p (Sum.inr 1) * I) * c.val / (2 * E) /
+            ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ);
+          0, ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)]
+      else if 0 < p (Sum.inl 0) then
+        !![0, ((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ);
+          -((√(c.val * p (Sum.inl 0) / E) : ℝ) : ℂ)⁻¹, 0]
+      else 1 := by
+    funext p
+    split_ifs with h1 h2
+    · exact coe_lightFrontBoost hE h1
+    · exact coe_lightFrontBoost_of_nonpos hE (not_lt.mp h1) h2
+    · rw [lightFrontBoost_eq_one_of_nonpos_of_nonpos hE (not_lt.mp h1) (not_lt.mp h2),
+        SpecialLinearGroup.coe_one]
+  have hcoord (μ : Fin 1 ⊕ Fin 3) : Measurable fun p : Vector 3 => p μ :=
+    (Vector.coordCLM μ).continuous.measurable
+  rw [h]
+  exact Measurable.ite (measurableSet_lt measurable_const ((hcoord _).add (hcoord _)))
+    (by fun_prop) (Measurable.ite (measurableSet_lt measurable_const (hcoord _)) (by fun_prop)
+      measurable_const)
 
 /-!
 

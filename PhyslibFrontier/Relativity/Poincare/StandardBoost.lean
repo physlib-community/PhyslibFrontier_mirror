@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
 # The standard boost of a massive particle
@@ -40,6 +41,11 @@ element of the lifted little group `SU(2)`, gives the standard boost at the rota
 the Wigner element of a rotation is the rotation itself, at every momentum. Under rotations, the
 spin of a moving massive particle turns exactly as at rest.
 
+The standard boost depends continuously on the four-momentum on the positive-energy mass shell.
+This shell is a measurable set. Off the shell the standard boost is the identity. So it is a
+measurable function of the four-momentum, as needed to integrate wave functions over the massive
+orbit.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.standardBoost` : the standard boost from rest, as standard Lorentz
@@ -51,12 +57,16 @@ spin of a moving massive particle turns exactly as at rest.
   the rotated momentum.
 - `Lorentz.ISL2C.wignerElement_standardBoost` : the Wigner element of a rotation is the rotation
   itself.
+- `Lorentz.ISL2C.continuousOn_coe_standardBoost` : it is continuous on the positive-energy mass
+  shell.
+- `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
 
 ## iii. Table of contents
 
 - A. The standard boost
 - B. The standard boost is a pure boost
 - C. Wigner elements of rotations
+- D. Continuity and measurability
 
 ## iv. References
 
@@ -204,5 +214,46 @@ lemma wignerElement_standardBoost {g : ISL2C}
     _ = g.lorentz := by
       rw [← h]
       group
+
+/-!
+
+## D. Continuity and measurability
+
+-/
+
+/-- The matrix of the standard boost depends continuously on the four-momentum `p` on the
+positive-energy mass shell. Nearby momenta have nearby boosts from rest. -/
+lemma continuousOn_coe_standardBoost :
+    ContinuousOn (fun p => (standardBoost c hm p).1) (Vector.massShell c m) := by
+  have hq : Continuous fun p : Vector 3 => p + Vector.restMomentum c m :=
+    continuous_id.add continuous_const
+  have hs : Continuous fun p : Vector 3 =>
+      ((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ) :=
+    Complex.continuous_ofReal.comp (Vector.minkowskiProduct.continuous₂.comp (hq.prodMk hq)).sqrt
+  have hs0 : ∀ p ∈ (Vector.massShell c m : Set (Vector 3)),
+      ((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ) ≠ 0 :=
+    fun p hp => Complex.ofReal_ne_zero.mpr
+      (Real.sqrt_pos.mpr (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp)).ne'
+  have hX : Continuous fun p : Vector 3 =>
+      ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 :=
+    continuous_finsetSum _ fun μ _ =>
+      ((Vector.coordCLM μ).continuous.comp hq).smul continuous_const
+  exact ((hs.continuousOn.inv₀ hs0).smul hX.continuousOn).congr fun p hp => coe_standardBoost hm hp
+
+/-- The matrix of the standard boost is a measurable function of the four-momentum. This is
+needed to integrate wave functions built with it over the massive orbit. It is continuous on the
+measurable positive-energy mass shell and constant off it. -/
+lemma measurable_coe_standardBoost : Measurable fun p => (standardBoost c hm p).1 := by
+  classical
+  have h : (fun p => (standardBoost c hm p).1) =
+      (Vector.massShell c m).piecewise (fun p => (standardBoost c hm p).1) fun _ => 1 := by
+    funext p
+    by_cases hp : p ∈ Vector.massShell c m
+    · rw [Set.piecewise_eq_of_mem _ _ _ hp]
+    · rw [Set.piecewise_eq_of_notMem _ _ _ hp, standardBoost_of_notMem hm hp,
+        SpecialLinearGroup.coe_one]
+  rw [h]
+  exact (continuousOn_coe_standardBoost hm).measurable_piecewise continuousOn_const
+    Vector.measurableSet_massShell
 
 end Lorentz.ISL2C

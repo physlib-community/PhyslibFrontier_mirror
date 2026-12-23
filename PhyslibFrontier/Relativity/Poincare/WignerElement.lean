@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.MomentumAction
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
 # Wigner elements of the Poincaré cover
@@ -24,8 +25,10 @@ momentum nor the Wigner element.
 For massive particles, the Wigner element is the Wigner rotation in the double cover.
 The same construction works for lightlike momenta, where the little group contains more
 than rotations.
-We use a function on all momenta for convenience. Only its values on the orbit matter,
-and we do not assume measurability here.
+We use a function on all momenta for convenience. Only its values on the orbit matter.
+Measurability is not assumed in general. When the standard transformations depend measurably on
+the momentum, so does the Wigner element. This is needed to act on square-integrable wave
+functions.
 
 ## ii. Key results
 
@@ -38,11 +41,14 @@ and we do not assume measurability here.
 - `Lorentz.ISL2C.wignerElement_mul` : the cocycle law for successive transformations.
 - `Lorentz.ISL2C.exists_wignerElement_mem_comap_stabilizer` : a normalized choice on each orbit.
 - `Lorentz.ISL2C.wignerElement_mul_right` : how changing spin frames affects the cocycle.
+- `Lorentz.ISL2C.measurable_coe_wignerElement` : measurable standard transformations give a
+  measurable Wigner element.
 
 ## iii. Table of contents
 
 - A. Return to the reference momentum
-- B. Independence of units
+- B. Measurability
+- C. Independence of units
 
 ## iv. References
 
@@ -197,7 +203,29 @@ lemma wignerElement_mul_right (R : Vector 3 → SL(2, ℂ)) (g : ISL2C) (p : Vec
 
 /-!
 
-## B. Independence of units
+## B. Measurability
+
+-/
+
+/-- If the matrices of the standard transformations depend measurably on the momentum, so does
+the matrix of the Wigner element of each lifted Poincaré transformation `g`. This is what is
+needed for the induced representation to preserve measurable wave functions, given a measurable
+little-group representation. -/
+lemma measurable_coe_wignerElement (hL : Measurable fun p => (L p).1) (g : ISL2C) :
+    Measurable fun p => (wignerElement L g p).1 := by
+  have hg : Measurable fun p : Vector 3 => momentumAction.smul g p :=
+    (Vector.actionCLM (toRestrictedLorentzGroup g.lorentz).val).continuous.measurable
+  have hA : Measurable fun p => (L (momentumAction.smul g p)).1.adjugate :=
+    continuous_id.matrix_adjugate.measurable.comp (hL.comp hg)
+  refine Matrix.measurable_iff.mpr fun i j => ?_
+  simp only [wignerElement, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
+    Matrix.mul_apply]
+  exact Finset.measurable_sum _ fun k _ => (Finset.measurable_sum _ fun l _ =>
+    hA.eval_matrix.mul measurable_const).mul hL.eval_matrix
+
+/-!
+
+## C. Independence of units
 
 -/
 

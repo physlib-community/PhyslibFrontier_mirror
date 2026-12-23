@@ -9,6 +9,7 @@ public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 /-!
 
 # The mass shell
@@ -26,7 +27,9 @@ reference below uses the mostly plus metric, where the same condition reads `p²
 
 The mass shells are the momentum orbits of Wigner's classification of the particles. They are the
 first step towards the unitary representations of the Poincaré group. In this module we define the
-mass shell and show that orthochronous Lorentz transformations map it to itself. For a positive
+mass shell and show that orthochronous Lorentz transformations map it to itself. It is a
+measurable set of four-momenta. So a function given by one measurable formula on the shell and
+another off it is measurable, like the standard boost from rest. For a positive
 mass, the four-momenta on the mass shell are `m c` times the four-velocities. The file
 `MassShell/RestMomentum.lean` shows that, for a positive mass, the mass shell is the orbit of the
 four-momentum of the particle at rest.
@@ -132,6 +135,25 @@ lemma timeComponent_pos_of_mem_massShell (hp : p ∈ massShell c m) : 0 < p.time
 lemma ne_zero_of_mem_massShell (hp : p ∈ massShell c m) : p ≠ 0 := by
   rintro rfl
   simpa using timeComponent_pos_of_mem_massShell hp
+
+/-- The positive-energy mass shell is a measurable set of four-momenta. It is cut out by two
+continuous conditions on a four-momentum: a fixed Minkowski square and a positive time component.
+So a function given by a measurable formula on the shell and another off it, like the standard
+boost from rest, is measurable. -/
+lemma measurableSet_massShell : MeasurableSet (massShell c m : Set (Vector d)) :=
+  (isClosed_eq (minkowskiProduct.continuous₂.comp (continuous_id.prodMk continuous_id))
+    continuous_const).measurableSet.inter
+    (isOpen_lt continuous_const (coordCLM (Sum.inl 0)).continuous).measurableSet
+
+open Dimension UnitDependent LTMCTUnitChoices in
+/-- The mass shell is a measurable set in every system of units. -/
+lemma measurableSet_massShell_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      MeasurableSet (massShell c m.val : Set (Vector d))) := by
+  intro u v
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext (iff_of_true measurableSet_massShell measurableSet_massShell)
 
 /-- A four-momentum on the mass shell is in the causal future of the origin. -/
 lemma causallyFollows_zero_of_mem_massShell (hp : p ∈ massShell c m) : causallyFollows 0 p :=
