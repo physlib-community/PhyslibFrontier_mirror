@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.RepresentationTheory.Intertwining
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 /-!
 
@@ -69,6 +70,10 @@ particle.
   the rotation of the circle.
 - `Lorentz.Vector.continuousSpinRepresentation_add_two_apply_mul` : multiplying the states by `u`
   intertwines the representations for `n` and `n + 2`.
+- `Lorentz.Vector.continuousSpinRepresentationEquiv` : the equivalence for any even shift of
+  the integer label.
+- `Lorentz.Vector.nonempty_continuousSpinRepresentation_equiv_iff` : at fixed radius, two
+  representations are equivalent exactly when their labels have the same parity.
 
 ## iii. Table of contents
 
@@ -301,6 +306,20 @@ lemma norm_continuousSpinRepresentation_apply (hE : E ≠ 0) (μ : ℝ) (n : ℤ
   rw [continuousSpinRepresentation_apply, norm_mul, norm_mul, norm_zpow, Circle.norm_coe,
     one_zpow, one_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
 
+/-- Multiplication by the `k`th power of the direction on the circle intertwines the
+continuous-spin representations whose integer labels differ by `2 * k`. -/
+lemma continuousSpinRepresentation_add_two_mul_apply_mul (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (f : Circle → ℂ) :
+    continuousSpinRepresentation c hE μ (n + 2 * k) A (fun u : Circle => (u : ℂ) ^ k * f u) =
+      fun u : Circle => (u : ℂ) ^ k * continuousSpinRepresentation c hE μ n A f u := by
+  ext u
+  have hw := Circle.coe_ne_zero (helicityPhase c hE A)
+  rw [continuousSpinRepresentation_apply, continuousSpinRepresentation_apply, zpow_add₀ hw,
+    Circle.coe_mul, Circle.coe_pow, Circle.coe_inv (helicityPhase c hE A), mul_zpow,
+    inv_pow (helicityPhase c hE A : ℂ), inv_zpow, zpow_mul, zpow_ofNat]
+  field_simp
+
 /-- Multiplying every state by its direction `u` turns the continuous-spin representation for `n`
 into the one for `n + 2`. This map is invertible, so the two representations are equivalent. Only
 the parity of `n` matters: there are two continuous-spin representations for each radius, the
@@ -310,12 +329,73 @@ lemma continuousSpinRepresentation_add_two_apply_mul (hE : E ≠ 0) (μ : ℝ) (
       toRestrictedLorentzGroup) (f : Circle → ℂ) :
     continuousSpinRepresentation c hE μ (n + 2) A (fun u : Circle => (u : ℂ) * f u) =
       fun u : Circle => (u : ℂ) * continuousSpinRepresentation c hE μ n A f u := by
-  ext u
-  have hw := Circle.coe_ne_zero (helicityPhase c hE A)
-  rw [continuousSpinRepresentation_apply, continuousSpinRepresentation_apply, zpow_add₀ hw,
-    Circle.coe_mul, Circle.coe_pow, Circle.coe_inv]
-  field_simp
-  rw [← mul_pow, ← Circle.coe_mul, mul_inv_cancel, Circle.coe_one, one_pow, one_mul]
+  simpa using continuousSpinRepresentation_add_two_mul_apply_mul hE μ n 1 A f
+
+/-- The equivalence that raises the continuous-spin label `n` by an even integer `2 * k`.
+It changes the phase at each direction on the circle without changing the radius `μ`. -/
+noncomputable def continuousSpinRepresentationEquiv (c : SpeedOfLight) (hE : E ≠ 0)
+    (μ : ℝ) (n k : ℤ) :
+    (continuousSpinRepresentation c hE μ n).Equiv
+      (continuousSpinRepresentation c hE μ (n + 2 * k)) :=
+  Representation.Equiv.mk
+    { toFun f u := (u : ℂ) ^ k * f u
+      invFun f u := ((u : ℂ) ^ k)⁻¹ * f u
+      map_add' f g := by ext; simp [mul_add]
+      map_smul' a f := by ext; simp [mul_left_comm]
+      left_inv f := by
+        ext u
+        exact inv_mul_cancel_left₀ (zpow_ne_zero _ (Circle.coe_ne_zero u)) _
+      right_inv f := by
+        ext u
+        exact mul_inv_cancel_left₀ (zpow_ne_zero _ (Circle.coe_ne_zero u)) _ }
+    (fun A => LinearMap.ext fun f =>
+      (continuousSpinRepresentation_add_two_mul_apply_mul hE μ n k A f).symm)
+
+/-- The phase for a shift of the continuous-spin label by `2 * k` is the direction `u`
+raised to the integer power `k`. -/
+lemma continuousSpinRepresentationEquiv_apply (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentationEquiv c hE μ n k f u = (u : ℂ) ^ k * f u := rfl
+
+/-- Shifting the continuous-spin label by an even integer preserves the modulus of the
+state at each direction on the circle. -/
+lemma norm_continuousSpinRepresentationEquiv_apply (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
+    (f : Circle → ℂ) (u : Circle) :
+    ‖continuousSpinRepresentationEquiv c hE μ n k f u‖ = ‖f u‖ := by
+  rw [continuousSpinRepresentationEquiv_apply, norm_mul, norm_zpow, Circle.norm_coe,
+    one_zpow, one_mul]
+
+/-- Equivalent continuous-spin representations with labels `n` and `m` have the same sign
+under the lifted rotation by `2 π` about the direction of motion. -/
+lemma neg_one_zpow_eq_of_continuousSpinRepresentation_equiv {hE : E ≠ 0} {μ : ℝ} {n m : ℤ}
+    (e : (continuousSpinRepresentation c hE μ n).Equiv
+      (continuousSpinRepresentation c hE μ m)) : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m := by
+  obtain ⟨f, hf⟩ := e.toLinearEquiv.surjective (fun _ => 1)
+  have h := DFunLike.congr_fun (e.toIntertwiningMap.isIntertwining' (axialRotation c hE (-1))) f
+  have hn : continuousSpinRepresentation c hE μ n (axialRotation c hE (-1)) f =
+      (-1 : ℂ) ^ n • f := funext (continuousSpinRepresentation_axialRotation_neg_one hE μ n f)
+  simp only [LinearMap.comp_apply, hn, map_smul] at h
+  have h' := congrFun h 1
+  rw [Pi.smul_apply, smul_eq_mul, continuousSpinRepresentation_axialRotation_neg_one] at h'
+  have hf' : e f 1 = 1 := congrFun hf 1
+  simpa [hf'] using h'
+
+/-- At fixed radius the continuous-spin representations are equivalent exactly when their
+integer labels have the same parity. For label `n`, the lifted rotation by `2 π` acts by
+`(-1) ^ n`, distinguishing the two classes. -/
+lemma nonempty_continuousSpinRepresentation_equiv_iff (hE : E ≠ 0) (μ : ℝ) (n m : ℤ) :
+    Nonempty ((continuousSpinRepresentation c hE μ n).Equiv
+      (continuousSpinRepresentation c hE μ m)) ↔ Even (m - n) := by
+  constructor
+  · rintro ⟨e⟩
+    have parity : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m ↔ Even (m - n) := by
+      rw [eq_comm, ← div_eq_one_iff_eq (zpow_ne_zero n (by norm_num : (-1 : ℂ) ≠ 0)),
+        ← zpow_sub₀ (by norm_num), neg_one_zpow_eq_ite]
+      split <;> norm_num [*]
+    exact parity.mp (neg_one_zpow_eq_of_continuousSpinRepresentation_equiv e)
+  · rintro ⟨k, hk⟩
+    rw [show m = n + 2 * k by omega]
+    exact ⟨continuousSpinRepresentationEquiv c hE μ n k⟩
 
 end Vector
 

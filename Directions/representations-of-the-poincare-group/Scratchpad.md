@@ -693,6 +693,11 @@ is only real-linear), via the new `HarmonicWave.lean` `harmonicWave_add` (amplit
 not apply; the photon `_smul` splits `r = 0` and, for `r ≠ 0`, pushes `A ↦ r • A` (an `AddEquiv`
 built inline) through `∑ᶠ` with `AddEquiv.map_finsum` (no support hypothesis).
 
+`ContinuousSpinRep.lean`: `continuousSpinRepresentationEquiv` multiplies by `u ^ k` to shift
+the label by `2 * k`, preserving pointwise modulus. `nonempty_continuousSpinRepresentation_equiv_iff`
+classifies the labels at fixed radius by parity using the lifted rotation by `2 π`.
+`neg_one_zpow_eq_of_continuousSpinRepresentation_equiv` isolates preservation of this sign.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -720,7 +725,7 @@ built inline) through `∑ᶠ` with `AddEquiv.map_finsum` (no support hypothesis
    (continuous characters of `Circle` are `w ↦ w ^ n`; not in Mathlib); the continuous-spin
    representations `continuousSpinRepresentation` are done (see Done), still to do for them:
    the Hilbert space `L²(Circle)` (Haar measure on `Circle`, not in Mathlib as a `MeasureSpace`),
-   unitarity there, irreducibility for `μ ≠ 0`, a bundled `Representation.Equiv` for `n`, `n + 2`,
+   unitarity there, irreducibility for `μ ≠ 0`,
    and their induced representations; the induced massless helicity representation
    `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
