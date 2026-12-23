@@ -175,10 +175,8 @@ lemma rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer {A : SL(2, �
     (hA : A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
       Lorentz.SL2C.toRestrictedLorentzGroup)
     (hu : u ∈ momentumSpaceSolutions c m p) : rep A u ∈ momentumSpaceSolutions c m p := by
-  have hp : Lorentz.SL2C.toLorentzGroup A • p = p := by
-    rw [← Lorentz.SL2C.coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
-    exact hA
-  simpa only [hp] using (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu
+  simpa only [Lorentz.SL2C.toLorentzGroup_smul_eq_of_mem_comap_stabilizer hA] using
+    (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu
 
 /-!
 

@@ -29,8 +29,9 @@ that momentum when `A σ (Sum.inr 1) Aᴴ = σ (Sum.inr 1)`. Comparing with
 
 We also note that `toRestrictedLorentzGroup` is `toLorentzGroup`, with values in the restricted
 Lorentz group. The little group of a four-vector in `SL(2, ℂ)` consists of the matrices whose
-Lorentz transformation leaves it unchanged. Conjugating by an `SL(2, ℂ)` matrix maps it to the
-little group of the transformed four-vector.
+Lorentz transformation leaves it unchanged. Such a Lorentz transformation keeps the Minkowski
+product of the four-vector with any other. Conjugating by an `SL(2, ℂ)` matrix maps the little
+group to the little group of the transformed four-vector.
 
 Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. The
 matrix `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form
@@ -41,6 +42,10 @@ used for the Lorentz covariance of the Dirac gamma matrices.
 - `Lorentz.SL2C.mul_pauliMatrix_inr_one_mul_transpose` : every `SL(2, ℂ)` matrix keeps the second
   Pauli matrix fixed under `M ↦ A M Aᵀ`.
 - `Lorentz.SL2C.coe_toRestrictedLorentzGroup` : the two maps to the Lorentz group agree.
+- `Lorentz.SL2C.toLorentzGroup_smul_eq_of_mem_comap_stabilizer` : a little-group matrix leaves
+  its four-vector unchanged.
+- `Lorentz.SL2C.minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer` : a little-group
+  matrix keeps the Minkowski product with its four-vector.
 - `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
   groups of the transformed four-vectors.
 - `Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
@@ -108,6 +113,27 @@ lemma mul_mul_inv_mem_comap_stabilizer {A B : SL(2, ℂ)} {p : Lorentz.Vector 3}
   rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hB ⊢
   rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, map_mul, map_mul, mul_smul, mul_smul,
     map_inv, inv_smul_smul, hB]
+
+/-- The Lorentz transformation `toLorentzGroup A` of a matrix `A` in the little group of a
+four-vector `p` leaves `p` unchanged. -/
+lemma toLorentzGroup_smul_eq_of_mem_comap_stabilizer {A : SL(2, ℂ)} {p : Lorentz.Vector 3}
+    (hA : A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+      toRestrictedLorentzGroup) :
+    toLorentzGroup A • p = p := by
+  rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
+  exact hA
+
+open Lorentz.Vector in
+/-- The Lorentz transformation `toLorentzGroup A` of a matrix `A` in the little group of a
+four-vector `p` keeps the Minkowski product of `p` with any four-vector `q`. For a four-momentum
+`p`, it keeps the Lorenz condition `⟪p, q⟫ₘ = 0` of a polarization `q`. -/
+lemma minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer {A : SL(2, ℂ)}
+    {p : Lorentz.Vector 3}
+    (hA : A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+      toRestrictedLorentzGroup) (q : Lorentz.Vector 3) :
+    ⟪p, toLorentzGroup A • q⟫ₘ = ⟪p, q⟫ₘ := by
+  conv_lhs => rw [← toLorentzGroup_smul_eq_of_mem_comap_stabilizer hA]
+  exact minkowskiProduct_invariant p q (toLorentzGroup A)
 
 /-!
 

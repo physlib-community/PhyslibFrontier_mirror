@@ -498,6 +498,24 @@ the axis is `⟨0, ⋯⟩` and the per-axis lemmas don't rewrite; use `match i w
 `simp` turns `((Real.cos x : ℝ) : ℂ)` into `Complex.cos ↑x`: add `-ofReal_cos, -ofReal_sin`
 (and `-ofReal_div`). The docs avoid `exp(-i θ σ_i / 2)`: no lemma states the Pauli form.
 
+`Relativity/Tensors/RealTensor/Vector/PolarizationSpace/Basic.lean` (any `d`): the type
+`Lorentz.Vector.PolarizationSpace k`, a `def` for the quotient of `ker ⟪k, ·⟫ₘ` (Lorenz condition)
+by the multiples of `k` (gauge modes), with `AddCommGroup`/`Module ℝ` instances; `mk k ε hε`
+(write `PolarizationSpace.mk` inside `namespace Lorentz.Vector`: a bare `mk` is the `Vector`
+constructor), `exists_mk_eq`, `mk_congr`, `mk_add`/`mk_smul` (`rfl`), `mk_eq_mk_iff`
+(`ε' = ε + a • k`), `mk_eq_zero_iff`, `mk_add_smul`, and the number of polarizations: `d` for
+`⟪k, k⟫ₘ ≠ 0` (`finrank_of_minkowskiProduct_self_ne_zero`), `d - 1` for nonzero null `k`
+(`finrank_of_minkowskiProduct_self_eq_zero`). `PolarizationSpace/LittleGroupRep.lean`:
+`PolarizationSpace.littleGroupRep k`, the representation of the lifted little group of `k`
+(`d = 3`), built with Mathlib's `Representation.subrepresentation` and `Representation.quotient`
+from `Vector.rep`, and `littleGroupRep_mk` (`[ε] ↦ [toLorentzGroup A • ε]`, proved by `exact` defeq, `rw` with
+`Representation.quotient_apply` fails on the `def` type). `Vector/Representation.lean`:
+`rep_apply_eq_smul` (`Vector.rep Λ v = Λ • v`). `SL2C/Basic.lean` section B:
+`toLorentzGroup_smul_eq_of_mem_comap_stabilizer` (a lifted little-group matrix fixes its vector;
+reuse it instead of `rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]`, reviewers reject
+repeating that) and `minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer`. Cites Bekaert–Boulanger §5.2 (`#S5.SS2`) and
+§5.3.1 (`#S5.SS3.SSS1`, the gauge equivalence `ϕ ∼ ϕ + p ϵ`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -530,6 +548,23 @@ the axis is `⟨0, ⋯⟩` and the per-axis lemmas don't rewrite; use `match i w
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); helicity ±1 and Maxwell.
+   Photon polarizations: the polarization space and its little-group representation are done (see
+   Done). Next (written once, then cut for size): `MassShell/MasslessMomentum/LinearPolarization.lean`
+   (the name `TransversePolarization` makes the root import line too long) with
+   `linearPolarization c E i := PolarizationSpace.mk _ (basis (Sum.inr i.castSucc) : Vector) _`
+   (`i : Fin 2`; ascribe `: Vector`, otherwise `Vector (2 + 1)` breaks `⟪·,·⟫ₘ`),
+   `linearIndependent_linearPolarization` (no `E ≠ 0` needed: compare the x and y components of
+   `mk_eq_zero_iff`), `span_range_linearPolarization` (`E ≠ 0`, via
+   `span_eq_top_of_card_eq_finrank` and `finrank_of_minkowskiProduct_self_eq_zero`),
+   `littleGroupRep_nullRotation` (`= 1`: from `⟪k, ε⟫ₘ = 0`, `ε⁰ = ε³`; then `mk_eq_mk_iff` with
+   `a = -(z.re ε¹ + z.im ε²) / (E / c)`, `ext μ; rw [smul_eq_sum, Fintype.sum_sum_type,
+   toLorentzGroup_nullRotation]`, `rcases`/`fin_cases`, `simp`, `field_simp`, `rw [hε']`, `ring`),
+   and the axial rotations: `toLorentzGroup_axialRotation_smul_basis_zero/_one` (rotation by
+   `w ^ 2`; time row via `LorentzGroup.rotation_val_inl_inr`) and
+   `littleGroupRep_axialRotation_linearPolarization_zero/_one` (`mk_congr … |>.trans rfl`). Then the
+   complexification: circular polarizations `e_x ± i e_y` carry `helicityRepresentation (∓ 2)`;
+   then Maxwell: the field strength `k_μ ε_ν - k_ν ε_μ` depends only on the class, and plane waves
+   `ε planeWave` with `⟪k, k⟫ₘ = 0`, `⟪k, ε⟫ₘ = 0` solve Maxwell's equations.
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
