@@ -322,7 +322,7 @@ closed-access one. Avoid `rfl` for `momentumAction.smul`; use
 `η`, `c`, `m` symbols not in the statement; say "the square of the product of the mass and the
 speed of light".
 
-`Relativity/Fermions/Dirac/MomentumSpaceSolutions.lean`: `momentumSpaceSolutions c m p`, the kernel
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions/Basic.lean`: `momentumSpaceSolutions c m p`, the kernel
 of `gammaMatrix p - (m c) • 1` (the `u(p)`; `m < 0` gives the `v(p)`), `mem_..._iff`, nonzero only
 on the shell (`minkowskiProduct_self_eq_of_mem_momentumSpaceSolutions`, `momentumSpaceSolutions_eq_bot`),
 covariance (`rep_apply_mem_momentumSpaceSolutions_iff`, `map_rep_momentumSpaceSolutions`), the
@@ -333,6 +333,31 @@ at rest `u.left.val = u.dualRight.val` (`mem_momentumSpaceSolutions_restMomentum
 `#S6.SS1`) and Peskin–Schroeder §3.3. Tips: `Dirac`, `LeftHandedWeyl` have no ext lemma; use
 `obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u` and `Dirac.mk.injEq`; for orbits use `MulAction.mem_orbit_iff` before
 `obtain ⟨Λ, rfl⟩` (otherwise the beta-redex blocks `rw`).
+
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions/LittleGroupRep.lean` (the former
+`Dirac/MomentumSpaceSolutions.lean` is now `MomentumSpaceSolutions/Basic.lean`, unchanged; reviewers
+want a directory's key definition in its `Basic.lean`): `littleGroupRep c m p`,
+the spin representation of the lifted little group of `p` on `momentumSpaceSolutions c m p`, built
+as Mathlib's `Subrepresentation.toRepresentation` of `rep.comp (Subgroup.subtype _)`
+(`coe_littleGroupRep_apply`, `rfl`); `momentumSpaceSolutionsRestMomentumEquiv_littleGroupRep_apply`
+(the rest equivalence intertwines it with `LeftHandedWeyl.rep`, `rfl`; a lemma rather than a
+second definition, to keep one definition per file);
+`isIrreducible_littleGroupRep_restMomentum` (`m ≠ 0`, spin one-half);
+`coe_littleGroupRep_mul_mul_inv_apply` (Lorentz covariance at `⟨A * B * A⁻¹, _⟩`, `⟨rep A u, _⟩`;
+reviewers rejected passing these as hypotheses; lemma names must describe the left side), via the
+new `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` in `SL2C/Basic.lean` (conjugation maps lifted
+little groups to those of transformed four-vectors; reuse it).
+`Relativity/SL2C/CayleyKlein.lean`: `coe_cayleyKlein` (its matrix, use instead of unfolding) and
+`cayleyKlein_mem_specialUnitaryGroup`. `Relativity/Fermions/Weyl/LeftHanded.lean`: the π-rotation
+lifts as Physlib's `cayleyKlein I 0` (z axis, `!![I, 0; 0, -I]`) and `cayleyKlein 0 (-1)` (y axis,
+`!![0, 1; -1, 0]`), with their action on `basis 0`, `basis 1`
+(`rep_cayleyKlein_I_zero_apply_basis_zero` / `_one`, `rep_cayleyKlein_zero_neg_one_apply_basis_zero`
+/ `_one`), and `LeftHandedWeyl.eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem`
+(SU(2)-invariant subspaces are `⊥`/`⊤`; Physlib only has the `SL(2, ℂ)` version). Reviewers want
+such rotation facts as named lemmas, not local `obtain`s in a long proof. Tips: for a bundled
+Mathlib `Representation.Equiv` (none yet), `IntertwiningMap.isIntertwining` takes `ρ σ`
+explicitly; `module` does not know `I ^ 2 = -1`: use `match_scalars <;> ring_nf <;> simp only
+[I_sq] <;> ring`.
 
 ## Next steps
 
@@ -353,11 +378,11 @@ at rest `u.left.val = u.dualRight.val` (`mem_momentumSpaceSolutions_restMomentum
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); Lorentz invariance of
    `dAlembertian`; helicity ±1 and Maxwell. Spin 1/2: the gamma-matrix covariance is done.
-   The momentum-space solutions are done (see Done). Next: the spin representation of the
-   lifted little group on `momentumSpaceSolutions c m p` as a bundled `Representation` (restrict
-   `rep` with `rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer`; its own file), and
-   the proof that `momentumSpaceSolutionsRestMomentumEquiv` intertwines it at rest (`A` in
-   `SU(2)`) with `LeftHandedWeyl.rep`. After that: the position-space Dirac operator
+   The momentum-space solutions and their little-group spin representation `littleGroupRep`
+   (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
+   bundled `Representation.Equiv` between `littleGroupRep` at `p` and at rest through a standard
+   transformation (needs the conjugation `MulEquiv` of lifted little groups, built from
+   `mul_mul_inv_mem_comap_stabilizer`). Next: the position-space Dirac operator
    `i ℏ γ^μ ∂_μ` on `SpaceTime 3 → Dirac` (via `SpaceTime.deriv` and `gamma`), the Dirac
    equation for plane waves `u planeWave ℏ k` with `u ∈ momentumSpaceSolutions` (use
    `deriv_planeWave`), finite superpositions and their covariance under `inducedRepresentation`

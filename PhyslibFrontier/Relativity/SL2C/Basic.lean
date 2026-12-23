@@ -28,7 +28,9 @@ that momentum when `A σ (Sum.inr 1) Aᴴ = σ (Sum.inr 1)`. Comparing with
 `A σ (Sum.inr 1) Aᵀ = σ (Sum.inr 1)` shows that its entries are real.
 
 We also note that `toRestrictedLorentzGroup` is `toLorentzGroup`, with values in the restricted
-Lorentz group.
+Lorentz group. The little group of a four-vector in `SL(2, ℂ)` consists of the matrices whose
+Lorentz transformation leaves it unchanged. Conjugating by an `SL(2, ℂ)` matrix maps it to the
+little group of the transformed four-vector.
 
 Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. The
 matrix `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form
@@ -39,6 +41,8 @@ used for the Lorentz covariance of the Dirac gamma matrices.
 - `Lorentz.SL2C.mul_pauliMatrix_inr_one_mul_transpose` : every `SL(2, ℂ)` matrix keeps the second
   Pauli matrix fixed under `M ↦ A M Aᵀ`.
 - `Lorentz.SL2C.coe_toRestrictedLorentzGroup` : the two maps to the Lorentz group agree.
+- `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
+  groups of the transformed four-vectors.
 - `Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
   of the transformed four-vector.
 
@@ -91,6 +95,19 @@ lemma mul_pauliMatrix_inr_one_mul_transpose (A : SL(2, ℂ)) :
 transformation, is `toLorentzGroup A`. -/
 lemma coe_toRestrictedLorentzGroup (A : SL(2, ℂ)) :
     (toRestrictedLorentzGroup A : LorentzGroup 3) = toLorentzGroup A := rfl
+
+/-- An `SL(2, ℂ)` matrix `A` conjugates the little group of a four-vector `p` in `SL(2, ℂ)` into
+the little group of the transformed four-vector `toLorentzGroup A • p`. If the Lorentz
+transformation of `B` leaves `p` unchanged, then that of `A * B * A⁻¹` leaves
+`toLorentzGroup A • p` unchanged. -/
+lemma mul_mul_inv_mem_comap_stabilizer {A B : SL(2, ℂ)} {p : Lorentz.Vector 3}
+    (hB : B ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+      toRestrictedLorentzGroup) :
+    A * B * A⁻¹ ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      (toLorentzGroup A • p)).comap toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hB ⊢
+  rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, map_mul, map_mul, mul_smul, mul_smul,
+    map_inv, inv_smul_smul, hB]
 
 /-!
 
