@@ -51,6 +51,11 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.OneGeneration
+import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Dimension
+import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.QuarticCouplingDimension
+import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.SquaredMassParameterDimension
+import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.VacuumExpectationValue
+import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.VacuumExpectationValueSqFormula
 import PhyslibFrontier.Particles.StandardModel.Hypercharge
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
@@ -177,3 +182,6 @@ import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
+import PhyslibFrontier.Units.Basic
+import PhyslibFrontier.Units.SqrtReducedPlanckConstantSpeedOfLightDimension
+import PhyslibFrontier.Units.WithDim.DimensionallyCorrectProp
