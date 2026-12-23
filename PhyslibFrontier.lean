@@ -118,6 +118,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityPhase
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LinearPolarization
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LittleGroupEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.NullRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit

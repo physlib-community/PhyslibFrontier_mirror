@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityPhase
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
 /-!
 
 # The null rotations of the massless little group
@@ -26,7 +27,9 @@ little-group elements of trivial helicity phase (`Lorentz.Vector.helicityPhase`)
 
 In the Lorentz group, the null rotation by `z` keeps the combination `p⁰ - p³` of a four-vector
 `p`. It shifts the transverse components `(p¹, p²)` by `-(p⁰ - p³) (z.re, z.im)`. For the
-momentum along the z axis, `p⁰ - p³ = 0` and `p¹ = p² = 0`, so this momentum is fixed.
+momentum along the z axis, `p⁰ - p³ = 0` and `p¹ = p² = 0`, so this momentum is fixed. A
+polarization `ε` satisfying the Lorenz condition has `ε⁰ = ε³`. So a null rotation only adds a
+multiple of the momentum to it. This is a gauge mode, so the photon's polarization is unchanged.
 
 A little-group element of helicity phase `w` acts on the null rotations by conjugation. It turns
 the null rotation by `z` into the one by `w ^ 2 * z`. The lift of the rotation by the angle `θ`
@@ -55,6 +58,10 @@ rotations act by phases fixed by a nonzero transverse vector. Since rotations ac
   times the diagonal matrix of its helicity phase, in that order.
 - `Lorentz.Vector.toLorentzGroup_nullRotation` : the explicit Lorentz matrix lifted by a null
   rotation.
+- `Lorentz.Vector.toLorentzGroup_nullRotation_smul` : a null rotation changes a polarization
+  satisfying the Lorenz condition only by a multiple of the null momentum, a gauge mode.
+- `Lorentz.Vector.littleGroupRep_nullRotation` : so the null rotations act trivially on the
+  polarizations of a photon.
 
 ## iii. Table of contents
 
@@ -71,6 +78,9 @@ rotations act by phases fixed by a nonzero transverse vector. Since rotations ac
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.3, helicity and infinite-spin representations.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 5.3.1, the gauge equivalence `ϕ ∼ ϕ + p ϵ` of massless vector fields.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
 
 -/
 
@@ -228,6 +238,38 @@ lemma toLorentzGroup_nullRotation (hE : E ≠ 0) (z : ℂ) :
       Fin.sum_univ_two] <;>
     apply Complex.ext <;> simp [← Complex.ofReal_pow, Complex.sq_norm, Complex.normSq_apply] <;>
     ring
+
+/-- The null rotation by `z` acting on a four-vector `ε` with `⟪masslessMomentum c E 2, ε⟫ₘ = 0`,
+such as a polarization satisfying the Lorenz condition. It adds to `ε` a multiple of the null
+vector `basis (Sum.inl 0) + basis (Sum.inr 2)` along the momentum, with the coefficient
+`-(z.re * ε (Sum.inr 0) + z.im * ε (Sum.inr 1))`. So a null rotation changes a polarization only
+by a gauge transformation. -/
+lemma toLorentzGroup_nullRotation_smul (hE : E ≠ 0) (z : ℂ) {ε : Vector}
+    (hε : ⟪masslessMomentum c E (2 : Fin 3), ε⟫ₘ = 0) :
+    toLorentzGroup (nullRotation c hE z).1 • ε = ε +
+      (-(z.re * ε (Sum.inr 0) + z.im * ε (Sum.inr 1))) •
+        (basis (Sum.inl 0) + basis (Sum.inr 2)) := by
+  have hε' : ε (Sum.inl 0) = ε (Sum.inr 2) := by
+    rw [minkowskiProduct_masslessMomentum] at hε
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hε).resolve_left (div_ne_zero hE c.val_ne_zero))
+  ext μ
+  rw [smul_eq_sum, Fintype.sum_sum_type, toLorentzGroup_nullRotation]
+  rcases μ with μ | μ <;> fin_cases μ <;>
+    simp [Fin.sum_univ_three, basis_apply, hε'] <;> ring
+
+/-- The null rotations act trivially on the polarizations of a photon of nonzero energy moving
+along the z axis. A null rotation adds a multiple of the four-momentum to a polarization
+satisfying the Lorenz condition (`Lorentz.Vector.toLorentzGroup_nullRotation_smul`). This is a
+gauge transformation, so the class of the polarization does not change. -/
+lemma littleGroupRep_nullRotation (hE : E ≠ 0) (z : ℂ) :
+    PolarizationSpace.littleGroupRep (masslessMomentum c E (2 : Fin 3)) (nullRotation c hE z) =
+      1 := by
+  refine LinearMap.ext fun x => ?_
+  obtain ⟨ε, hε, rfl⟩ := PolarizationSpace.exists_mk_eq x
+  rw [PolarizationSpace.littleGroupRep_mk, one_apply_eq_self, PolarizationSpace.mk_eq_mk_iff hε]
+  refine ⟨-(z.re * ε (Sum.inr 0) + z.im * ε (Sum.inr 1)) / (E / c.val), ?_⟩
+  rw [toLorentzGroup_nullRotation_smul hE z hε, masslessMomentum_eq_smul, smul_smul,
+    div_mul_cancel₀ _ (div_ne_zero hE c.val_ne_zero)]
 
 /-!
 

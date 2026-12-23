@@ -39,6 +39,12 @@ semidirect product of the null rotations and the axial rotations. In a represent
 null rotations act trivially, every element therefore acts as the axial rotation of its helicity
 phase. These are the representations of definite helicity.
 
+A photon's polarizations are the four-vectors satisfying the Lorenz condition, counted the same
+when they differ by a multiple of the momentum (`Lorentz.Vector.PolarizationSpace`). The axial
+rotation of phase `w` turns the transverse unit vectors along x and y by the angle of `w ^ 2`.
+Null rotations do not change a photon's polarizations. So the action of the little group on these
+polarizations depends only on the helicity phase.
+
 ## ii. Key results
 
 - `Lorentz.Vector.axialRotation` : the axial rotation of a phase on the unit circle, as a group
@@ -57,6 +63,11 @@ phase. These are the representations of definite helicity.
   rotation by `2 π`, is the matrix `-1`.
 - `Lorentz.Vector.representation_apply_eq_representation_axialRotation_helicityPhase` : a
   representation on which the null rotations act trivially depends only on the helicity phase.
+- `Lorentz.Vector.littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase` : in
+  particular, the action on the polarizations of a photon depends only on the helicity phase.
+- `Lorentz.Vector.toLorentzGroup_axialRotation_smul_basis_inr_zero` and
+  `Lorentz.Vector.toLorentzGroup_axialRotation_smul_basis_inr_one` : the axial rotation of the
+  phase `w` turns the unit vectors along x and y by the angle of `w ^ 2`.
 - `Lorentz.Vector.toLorentzGroup_axialRotation_circleExp_inr_inr` : the axial rotation of the
   phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the z axis.
 - `Lorentz.Vector.axialRotation_circleExp_eq_rotationAxis` : this axial rotation is the spin
@@ -212,10 +223,11 @@ lemma existsUnique_eq_nullRotation_mul_axialRotation (hE : E ≠ 0)
 /-- In a representation of the lifted massless little group on which every null rotation acts
 trivially, each little-group element acts as the axial rotation of its helicity phase. So such a
 representation depends only on the helicity phase. These are the representations of massless
-particles of definite helicity. -/
-lemma representation_apply_eq_representation_axialRotation_helicityPhase {V : Type*}
-    [AddCommGroup V] [Module ℂ V] (hE : E ≠ 0)
-    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+particles of definite helicity. The scalars may be real or complex, so this also applies to the
+real representation on the polarizations of a photon. -/
+lemma representation_apply_eq_representation_axialRotation_helicityPhase {𝕜 V : Type*}
+    [CommSemiring 𝕜] [AddCommMonoid V] [Module 𝕜 V] (hE : E ≠ 0)
+    (D : Representation 𝕜 ((MulAction.stabilizer (restricted 3)
       (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
     (hD : ∀ z : ℂ, D (nullRotation c hE z) = 1)
     (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
@@ -223,6 +235,18 @@ lemma representation_apply_eq_representation_axialRotation_helicityPhase {V : Ty
     D A = D (axialRotation c hE (helicityPhase c hE A)) := by
   obtain ⟨z, hz, -⟩ := existsUnique_eq_nullRotation_mul_axialRotation hE A
   conv_lhs => rw [hz, map_mul, hD, one_mul]
+
+/-- The action of a little-group element on the polarizations of a photon of nonzero energy moving
+along the z axis is that of the axial rotation of its helicity phase. So it depends only on the
+helicity phase, as for a particle of definite helicity. -/
+lemma littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    PolarizationSpace.littleGroupRep (masslessMomentum c E (2 : Fin 3)) A =
+      PolarizationSpace.littleGroupRep (masslessMomentum c E (2 : Fin 3))
+        (axialRotation c hE (helicityPhase c hE A)) :=
+  representation_apply_eq_representation_axialRotation_helicityPhase hE _
+    (littleGroupRep_nullRotation hE) A
 
 /-!
 
@@ -250,6 +274,38 @@ lemma toLorentzGroup_axialRotation_inr_inr (hE : E ≠ 0) (w : Circle) (i j : Fi
   refine (cayleyKleinRotation_inr_inr _ _ _ i j).trans ?_
   have hn : Complex.normSq (w : ℂ) = 1 := Circle.normSq_coe w
   fin_cases i <;> fin_cases j <;> simp [hn, ← map_pow, Complex.conj_re, Complex.conj_im]
+
+/-- The Lorentz transformation lifted by the axial rotation of the phase `w` turns the unit vector
+along the x axis by the angle of `w ^ 2` in the x–y plane. It becomes
+`(w ^ 2).re` times the unit vector along x plus `(w ^ 2).im` times the unit vector along y. -/
+lemma toLorentzGroup_axialRotation_smul_basis_inr_zero (hE : E ≠ 0) (w : Circle) :
+    toLorentzGroup (axialRotation c hE w).1 • (basis (Sum.inr 0) : Vector) =
+      ((w : ℂ) ^ 2).re • basis (Sum.inr 0) + ((w : ℂ) ^ 2).im • basis (Sum.inr 1) := by
+  ext μ
+  rw [smul_eq_sum]
+  rcases μ with μ | μ
+  · have h := rotation_val_inl_inr
+      ⟨_, toLorentzGroup_axialRotation_mem_rotations (c := c) hE w⟩ (0 : Fin 3)
+    fin_cases μ
+    simpa [basis_apply] using h
+  · have h := toLorentzGroup_axialRotation_inr_inr (c := c) hE w μ 0
+    fin_cases μ <;> simpa [basis_apply] using h
+
+/-- The Lorentz transformation lifted by the axial rotation of the phase `w` turns the unit vector
+along the y axis by the angle of `w ^ 2` in the x–y plane. It becomes
+`-(w ^ 2).im` times the unit vector along x plus `(w ^ 2).re` times the unit vector along y. -/
+lemma toLorentzGroup_axialRotation_smul_basis_inr_one (hE : E ≠ 0) (w : Circle) :
+    toLorentzGroup (axialRotation c hE w).1 • (basis (Sum.inr 1) : Vector) =
+      (-((w : ℂ) ^ 2).im) • basis (Sum.inr 0) + ((w : ℂ) ^ 2).re • basis (Sum.inr 1) := by
+  ext μ
+  rw [smul_eq_sum]
+  rcases μ with μ | μ
+  · have h := rotation_val_inl_inr
+      ⟨_, toLorentzGroup_axialRotation_mem_rotations (c := c) hE w⟩ (1 : Fin 3)
+    fin_cases μ
+    simpa [basis_apply] using h
+  · have h := toLorentzGroup_axialRotation_inr_inr (c := c) hE w μ 1
+    fin_cases μ <;> simpa [basis_apply] using h
 
 /-- The axial rotation of the phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the
 z axis, the direction of motion. Its spatial part is the familiar rotation matrix. The angle `θ`

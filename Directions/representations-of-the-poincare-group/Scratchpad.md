@@ -516,6 +516,29 @@ reuse it instead of `rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def
 repeating that) and `minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer`. Cites Bekaert–Boulanger §5.2 (`#S5.SS2`) and
 §5.3.1 (`#S5.SS3.SSS1`, the gauge equivalence `ϕ ∼ ϕ + p ϵ`).
 
+`MassShell/MasslessMomentum/LinearPolarization.lean`: `linearPolarization c E i` (`i : Fin 2`,
+the class of `basis (Sum.inr i.castSucc)` in `PolarizationSpace (masslessMomentum c E 2)`;
+`linearPolarization_eq_mk` is `rfl`), `linearIndependent_linearPolarization` (any `E`),
+`span_range_linearPolarization` (`E ≠ 0`) and
+`littleGroupRep_axialRotation_linearPolarization_zero/_one` (rotation by the angle of `w ^ 2`).
+`littleGroupRep_nullRotation` (`= 1`: null rotations only add a gauge mode) is in
+`NullRotation.lean` (now imports `PolarizationSpace/LittleGroupRep.lean`) and
+`littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase` in `AxialRotation.lean`:
+reviewers rejected them in `LinearPolarization.lean`, since they don't mention `linearPolarization`.
+Helpers beside their definitions: `MasslessMomentum/Basic.lean` `minkowskiProduct_masslessMomentum`
+(`= E / c * (p⁰ - p^i)`), `minkowskiProduct_masslessMomentum_self`,
+`minkowskiProduct_masslessMomentum_basis_inr_of_ne`, `masslessMomentum_ne_zero`;
+`NullRotation.lean` `toLorentzGroup_nullRotation_smul` (on `ε` with `⟪k, ε⟫ₘ = 0`: adds
+`-(z.re ε¹ + z.im ε²) • (e0 + e3)`); `AxialRotation.lean`
+`toLorentzGroup_axialRotation_smul_basis_inr_zero/_one`, and
+`representation_apply_eq_representation_axialRotation_helicityPhase` now takes any commutative
+semiring of scalars (it was `ℂ` only). Tips: give `PolarizationSpace.mk` the momentum
+`masslessMomentum c E (2 : Fin 3)` explicitly (with `_` it elaborates as `Fin.last 2` and `rw`
+fails); `by simp` proves the Lorenz condition for transverse combinations; under
+`open Lorentz.Vector` write `_root_.smul_zero`. Reviewers reject `(mk_congr …).trans rfl`: merge
+combinations of classes first with `← mk_smul _ _ (by simp)`, `← mk_add _ _ (by simp)`, then
+`exact mk_congr _ _ h`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -548,22 +571,13 @@ repeating that) and `minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilize
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); helicity ±1 and Maxwell.
-   Photon polarizations: the polarization space and its little-group representation are done (see
-   Done). Next (written once, then cut for size): `MassShell/MasslessMomentum/LinearPolarization.lean`
-   (the name `TransversePolarization` makes the root import line too long) with
-   `linearPolarization c E i := PolarizationSpace.mk _ (basis (Sum.inr i.castSucc) : Vector) _`
-   (`i : Fin 2`; ascribe `: Vector`, otherwise `Vector (2 + 1)` breaks `⟪·,·⟫ₘ`),
-   `linearIndependent_linearPolarization` (no `E ≠ 0` needed: compare the x and y components of
-   `mk_eq_zero_iff`), `span_range_linearPolarization` (`E ≠ 0`, via
-   `span_eq_top_of_card_eq_finrank` and `finrank_of_minkowskiProduct_self_eq_zero`),
-   `littleGroupRep_nullRotation` (`= 1`: from `⟪k, ε⟫ₘ = 0`, `ε⁰ = ε³`; then `mk_eq_mk_iff` with
-   `a = -(z.re ε¹ + z.im ε²) / (E / c)`, `ext μ; rw [smul_eq_sum, Fintype.sum_sum_type,
-   toLorentzGroup_nullRotation]`, `rcases`/`fin_cases`, `simp`, `field_simp`, `rw [hε']`, `ring`),
-   and the axial rotations: `toLorentzGroup_axialRotation_smul_basis_zero/_one` (rotation by
-   `w ^ 2`; time row via `LorentzGroup.rotation_val_inl_inr`) and
-   `littleGroupRep_axialRotation_linearPolarization_zero/_one` (`mk_congr … |>.trans rfl`). Then the
-   complexification: circular polarizations `e_x ± i e_y` carry `helicityRepresentation (∓ 2)`;
-   then Maxwell: the field strength `k_μ ε_ν - k_ν ε_μ` depends only on the class, and plane waves
+   Photon polarizations: the polarization space, its little-group representation and the linear
+   polarizations (null rotations trivial, axial rotations rotate them) are done (see Done). Next:
+   the complexification: circular polarizations `e_x ± i e_y` carry `helicityRepresentation (∓ 2)`
+   (e.g. `Module.complexify`/`TensorProduct ℂ` of `littleGroupRep`, or a `ℂ`-linear map from
+   `helicityRepresentation` into it); possibly `linearPolarization` as a bundled `Basis` and the
+   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the axial-rotation lemmas; then Maxwell:
+   the field strength `k_μ ε_ν - k_ν ε_μ` depends only on the class, and plane waves
    `ε planeWave` with `⟪k, k⟫ₘ = 0`, `⟪k, ε⟫ₘ = 0` solve Maxwell's equations.
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`

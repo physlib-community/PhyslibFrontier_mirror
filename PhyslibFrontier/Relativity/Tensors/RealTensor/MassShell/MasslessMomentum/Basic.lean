@@ -159,6 +159,36 @@ lemma masslessMomentum_mem_massShell (hE : 0 < E) (i : Fin d) :
     spatialPart_masslessMomentum, norm_smul, PiLp.norm_single, norm_one, mul_one,
     Real.norm_eq_abs, sq_abs, sub_self, zero_mul, zero_pow two_ne_zero]
 
+/-- The Minkowski product of the four-momentum along the axis `i` with a four-vector `p` is the
+energy divided by the speed of light, times the light-cone combination of `p` formed by its time
+component minus its component along that axis. -/
+lemma minkowskiProduct_masslessMomentum (i : Fin d) (p : Vector d) :
+    ⟪masslessMomentum c E i, p⟫ₘ = E / c.val * (p (Sum.inl 0) - p (Sum.inr i)) := by
+  rw [masslessMomentum_eq_smul, map_smul, map_add, _root_.smul_apply, _root_.add_apply,
+    minkowskiProduct_basis_left, minkowskiProduct_basis_left, minkowskiMatrix.inl_0_inl_0,
+    minkowskiMatrix.inr_i_inr_i, smul_eq_mul]
+  ring
+
+/-- The four-momentum along an axis is a null vector, for any energy. -/
+@[simp]
+lemma minkowskiProduct_masslessMomentum_self (i : Fin d) :
+    ⟪masslessMomentum c E i, masslessMomentum c E i⟫ₘ = 0 := by
+  simp [minkowskiProduct_masslessMomentum]
+
+/-- A unit vector along a spatial axis transverse to the direction of motion has zero Minkowski
+product with the four-momentum. So it satisfies the Lorenz condition, as a polarization of a
+massless vector particle moving along the axis `i`. -/
+lemma minkowskiProduct_masslessMomentum_basis_inr_of_ne {i j : Fin d} (h : j ≠ i) :
+    ⟪masslessMomentum c E i, basis (Sum.inr j)⟫ₘ = 0 := by
+  simp [h]
+
+/-- For a nonzero energy, the four-momentum along an axis is not zero. -/
+lemma masslessMomentum_ne_zero (hE : E ≠ 0) (i : Fin d) : masslessMomentum c E i ≠ 0 := by
+  intro h
+  have h0 := congrArg (fun p : Vector d => p (Sum.inl 0)) h
+  simp only [masslessMomentum_apply_inl, zero_apply] at h0
+  exact div_ne_zero hE c.val_ne_zero h0
+
 /-!
 
 ## B. Boosts along the axis
