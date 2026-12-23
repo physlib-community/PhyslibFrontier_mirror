@@ -539,6 +539,23 @@ fails); `by simp` proves the Lorenz condition for transverse combinations; under
 combinations of classes first with `← mk_smul _ _ (by simp)`, `← mk_add _ _ (by simp)`, then
 `exact mk_congr _ _ h`.
 
+`PolarizationSpace/ComplexLittleGroupRep.lean`: `PolarizationSpace.complexLittleGroupRep k`, the
+little-group action on the complex polarizations `ℂ ⊗[ℝ] PolarizationSpace k` (base change of
+`littleGroupRep` via Mathlib's `Module.End.baseChangeHom`; `_apply` is `rfl`), `_tmul`, and
+`complexLittleGroupRep_eq_of_littleGroupRep_eq`. `MasslessMomentum/CircularPolarization.lean`:
+`circularPolarization c E s` (`s : ℤˣ`, `1 ⊗ₜ e_x + (s I) ⊗ₜ e_y`); axial rotation of `w` acts by
+`w ^ (-2 s)`, the rotation by `θ` by `exp(-i s θ)` (`_axialRotation_circleExp_`), any little-group
+`A` by `helicityPhase A ^ (-2 s)`, and `complexLittleGroupRep_smul_circularPolarization` (the line
+carries `helicityRepresentation (-2 s)`); for `E ≠ 0` the pair `![circ 1, circ (-1)]` is linearly
+independent and spans (`Module.finrank_baseChange`). The docs avoid naming which one is "positive"
+helicity: `helicityRepresentation` labels `n / 2` with the phase `exp(i n θ / 2)`, the opposite of
+the `U = exp(-i θ J_z)` convention. Tips: `Basis` is `Module.Basis`; the base-change basis is
+`Algebra.TensorProduct.basis` (import `Mathlib.RingTheory.TensorProduct.Free`); case on the sign
+with `Int.units_eq_one_or`, and `generalize (w : ℂ) ^ 2 = z` before `Complex.ext`/`simp` (simp
+otherwise pushes `conj` through the power). Reviewers reject Lean terms such as
+`helicityRepresentation c hE (-2 s) A` in docstrings where `c`, `hE` are not explained: say "the
+helicity representation for `-2 s`" in words.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -572,11 +589,11 @@ combinations of classes first with `← mk_smul _ _ (by simp)`, `← mk_add _ _ 
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); helicity ±1 and Maxwell.
    Photon polarizations: the polarization space, its little-group representation and the linear
-   polarizations (null rotations trivial, axial rotations rotate them) are done (see Done). Next:
-   the complexification: circular polarizations `e_x ± i e_y` carry `helicityRepresentation (∓ 2)`
-   (e.g. `Module.complexify`/`TensorProduct ℂ` of `littleGroupRep`, or a `ℂ`-linear map from
-   `helicityRepresentation` into it); possibly `linearPolarization` as a bundled `Basis` and the
-   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the axial-rotation lemmas; then Maxwell:
+   polarizations (null rotations trivial, axial rotations rotate them) and the complex
+   polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are
+   done (see Done). Possible additions: `linearPolarization` / `circularPolarization` as bundled
+   `Basis`, the intertwiner `v ↦ v • circ s` as a bundled `IntertwiningMap`, and the
+   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Next, Maxwell:
    the field strength `k_μ ε_ν - k_ν ε_μ` depends only on the class, and plane waves
    `ε planeWave` with `⟪k, k⟫ₘ = 0`, `⟪k, ε⟫ₘ = 0` solve Maxwell's equations.
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.

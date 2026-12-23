@@ -38,8 +38,8 @@ null rotation times an axial rotation.
   the angle `θ`.
 
 Over the complex numbers, the circular polarizations `e_x ± i e_y` therefore pick up the phases
-`exp(∓ i θ)`. These are the helicities `± 1` of the photon. The complexification is not done
-here.
+`exp(∓ i θ)`. These are the helicities `± 1` of the photon. The circular polarizations are
+`Lorentz.Vector.circularPolarization`, defined on the complex polarizations.
 
 ## ii. Key results
 
