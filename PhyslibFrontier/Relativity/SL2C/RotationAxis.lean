@@ -119,6 +119,19 @@ lemma coe_rotationAxis_two (θ : ℝ) :
   rw [rotationAxis, coe_cayleyKlein]
   simp [-ofReal_cos, -ofReal_sin, conj_ofReal]
 
+/-- The lifted rotation by `θ` about the `z` axis has a zero bottom-left entry. -/
+lemma coe_rotationAxis_two_one_zero (θ : ℝ) : (rotationAxis 2 θ).1 1 0 = 0 := by
+  simp [coe_rotationAxis_two]
+
+/-- The bottom-right entry of the lifted rotation by `θ` about the `z` axis is the phase
+`exp(i θ / 2)`. -/
+lemma coe_rotationAxis_two_one_one (θ : ℝ) :
+    (rotationAxis 2 θ).1 1 1 = Complex.exp ((θ / 2 : ℝ) * I) := by
+  rw [coe_rotationAxis_two]
+  apply Complex.ext <;>
+    simp [Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, -ofReal_div, -ofReal_cos,
+      -ofReal_sin]
+
 /-- The lifted rotations about the coordinate axes are spin rotations: they lie in `SU(2)`. -/
 lemma rotationAxis_mem_specialUnitaryGroup (i : Fin 3) (θ : ℝ) :
     (rotationAxis i θ).1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by

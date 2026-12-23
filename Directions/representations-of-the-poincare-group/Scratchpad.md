@@ -928,6 +928,22 @@ with `{ val := …, property := mem_sphere_zero_iff_norm.2 _ }` through a local 
 = … := rfl` (an anonymous `⟨x, h⟩` inside a `MonoidHom` breaks `rw` with ill-typed terms); `map_one`
 does not rewrite `D 1 v`, use `D.map_one` then `one_apply_eq_self`.
 
+Upper triangular transformations in the light-front frame: `WignerElement.lean`
+`wignerElement_eq_iff` (`= W` iff `L (g p) = g.lorentz * L p * W⁻¹`; use it instead of unfolding
+`wignerElement`). `LightFrontBoost.lean` (now imports `AxialRotation.lean`) section C:
+`wignerElement_lightFrontBoost_eq_axialRotation` (`g.lorentz.1 1 0 = 0`,
+`g.lorentz.1 1 1 = r * w`, `0 < r`, `w : Circle`: Wigner element is `axialRotation w` where
+`0 < p⁰ + p_z`); `wignerElement_lightFrontBoost` is now its `w = 1` case;
+`wignerElement_lightFrontBoost_ofSL2C_rotationAxis_two` (`= rotationAxis 2 θ`). Entry lemmas in
+`SL2C/RotationAxis.lean`: `coe_rotationAxis_two_one_zero` (`= 0`), `coe_rotationAxis_two_one_one`
+(`= exp((θ / 2) I)`; reviewers rejected repeating its `Complex.ext` proof).
+`InducedUnitaryRepresentationHelicity.lean` section B: `_eq_zpow_mul` (a.e. phase `w ^ n` times the
+translation phase), `_ofSL2C_rotationAxis_two` (`exp(i n θ / 2)`), `_rotationAxis_two_two_pi`
+(`= (-1) ^ n • f` in `L²`), `_ofSL2C_boostAxis_two` (pure relabelling). The a.e. condition at the
+pulled-back momentum comes from `(measurePreserving_smul _ μ).quasiMeasurePreserving.ae
+(ae_masslessOrbitMeasure_add_pos _ _ 2)`. Tips: a `let p := …` in a statement blocks `rw` on the
+`have` it becomes; state formulas without `let`, or `dsimp only at hk` first.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -944,8 +960,9 @@ does not rewrite `D 1 v`, use `D.map_one` then `one_apply_eq_self`.
    via `ofLp_spinOneHalfRepresentation_apply_eq_rep`). (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
-   and the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also
-   irreducibility of the induced representation for irreducible `D`.
+   and the helicity action of rotations about the x and y axes (their Wigner elements depend on
+   the momentum, unlike the z axis). Also irreducibility of the induced representation for
+   irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so

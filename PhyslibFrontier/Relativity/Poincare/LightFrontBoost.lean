@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
@@ -41,6 +41,10 @@ The light-front boost at `p` is the only light-front boost taking the reference 
 So for a light-front boost `A`, `A` times the light-front boost at `p` is the light-front boost at
 the new momentum, and the Wigner element of `A` is the identity. The light-front spin of a
 massless particle is unchanged by light-front boosts, for example by boosts along the z axis.
+More generally, let the Lorentz part be any upper triangular matrix. Its bottom-right entry is a
+positive number times a phase `w`. Then the Wigner element is the axial rotation of `w`
+(`Lorentz.Vector.axialRotation`), the same at every momentum with positive light-front momentum.
+For example, a rotation about the z axis is its own Wigner element.
 
 Physlib sends a four-momentum `p` to the Hermitian matrix `p⁰ - p⃗·σ⃗`. With the opposite sign,
 used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangular.
@@ -57,16 +61,21 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   at a four-momentum is the only light-front boost that takes the reference momentum to it.
 - `Lorentz.ISL2C.lightFrontBoost_masslessMomentum_self` : at the reference momentum it is the
   identity.
+- `Lorentz.ISL2C.wignerElement_lightFrontBoost_eq_axialRotation` : the Wigner element of an
+  upper triangular transformation is an axial rotation wherever the light-front momentum is
+  positive.
 - `Lorentz.ISL2C.wignerElement_lightFrontBoost` : the Wigner element of a light-front boost is
   the identity wherever the light-front momentum is positive.
 - `Lorentz.ISL2C.wignerElement_lightFrontBoost_ofSL2C_boostAxis_two` : boosts along the z axis
   leave the light-front spin unchanged.
+- `Lorentz.ISL2C.wignerElement_lightFrontBoost_ofSL2C_rotationAxis_two` : a rotation about the z
+  axis is its own Wigner element.
 
 ## iii. Table of contents
 
 - A. The light-front boost
 - B. The light-front boost is the unique light-front boost to each momentum
-- C. Wigner elements of light-front boosts
+- C. Wigner elements of upper triangular transformations
 
 ## iv. References
 
@@ -278,9 +287,51 @@ lemma lightFrontBoost_masslessMomentum_self :
 
 /-!
 
-## C. Wigner elements of light-front boosts
+## C. Wigner elements of upper triangular transformations
 
 -/
+
+/-- Let `g` be a Poincaré transformation whose Lorentz part is upper triangular in `SL(2, ℂ)`.
+Write its bottom-right entry as a positive real number `r` times a phase `w`. Take the light-front
+boosts as the standard transformations. Let `p` be a four-momentum on the massless mass shell
+whose light-front momentum `p⁰ + p_z` is positive. Here `p⁰` is `p (Sum.inl 0)` and `p_z` is
+`p (Sum.inr 2)`. Then the Wigner element of `g` at `p` is the axial rotation of the phase `w`. It
+lifts a rotation about the z axis, the same at every such momentum. So these transformations
+change the light-front spin of a massless particle only by a rotation about the direction of the
+reference momentum. -/
+lemma wignerElement_lightFrontBoost_eq_axialRotation {g : ISL2C} (h10 : g.lorentz.1 1 0 = 0)
+    {r : ℝ} (hr : 0 < r) (w : Circle) (h11 : g.lorentz.1 1 1 = r * w)
+    (hp : p ∈ Vector.massShell c 0) (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
+    wignerElement (lightFrontBoost c hE) g p = (Vector.axialRotation c hE.ne' w).1 := by
+  set s := √(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E))
+  have hs : 0 < s := Real.sqrt_pos.mpr (by have := c.pos; positivity)
+  have hL := coe_lightFrontBoost (c := c) hE hp'
+  have hww : (w : ℂ) * starRingEnd ℂ (w : ℂ) = 1 := by
+    rw [Complex.mul_conj, Circle.normSq_coe, Complex.ofReal_one]
+  have hR : ((Vector.axialRotation c hE.ne' w).1⁻¹ : SL(2, ℂ)).1 =
+      !![(w : ℂ), 0; 0, star (w : ℂ)] := by
+    rw [SpecialLinearGroup.coe_inv, Vector.axialRotation_val, adjugate_fin_two_of]
+    simp
+  have hM10 : (g.lorentz * lightFrontBoost c hE p * (Vector.axialRotation c hE.ne' w).1⁻¹).1 1 0
+      = 0 := by
+    simp [SpecialLinearGroup.coe_mul, hL, hR, Matrix.mul_apply, h10]
+  have hM11 : (g.lorentz * lightFrontBoost c hE p * (Vector.axialRotation c hE.ne' w).1⁻¹).1 1 1
+      = ((r * s : ℝ) : ℂ) := by
+    simp only [SpecialLinearGroup.coe_mul, hL, hR, Matrix.mul_apply, Fin.sum_univ_two, h10, h11]
+    simp only [Fin.isValue, of_apply, cons_val', cons_val_zero, cons_val_one, empty_val',
+      cons_val_fin_one, zero_mul, mul_zero, zero_add, add_zero, RCLike.star_def, ofReal_mul, s]
+    linear_combination (r : ℂ) * ((√(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E)) : ℝ) : ℂ)
+      * hww
+  have hgp : momentumAction.smul g p =
+      toLorentzGroup (g.lorentz * lightFrontBoost c hE p * (Vector.axialRotation c hE.ne' w).1⁻¹)
+        • Vector.masslessMomentum c E 2 := by
+    rw [map_mul, mul_smul, toLorentzGroup_smul_eq_of_mem_comap_stabilizer
+      (inv_mem (Vector.axialRotation c hE.ne' w).2), map_mul, mul_smul,
+      (lightFrontBoost c hE).toLorentzGroup_smul_eq
+      (by rwa [← Vector.massShell_zero_eq_orbit_masslessMomentum hE]),
+      momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+  rw [wignerElement_eq_iff, hgp,
+    lightFrontBoost_toLorentzGroup_smul_masslessMomentum hE hM10 (mul_pos hr hs) hM11]
 
 /-- Let `g` be a Poincaré transformation whose Lorentz part is a light-front boost: an upper
 triangular `SL(2, ℂ)` matrix whose bottom-right entry is a positive real number `r`. Take the
@@ -292,20 +343,8 @@ lemma wignerElement_lightFrontBoost {g : ISL2C} (h10 : g.lorentz.1 1 0 = 0) {r :
     (hr : 0 < r) (h11 : g.lorentz.1 1 1 = r) (hp : p ∈ Vector.massShell c 0)
     (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
     wignerElement (lightFrontBoost c hE) g p = 1 := by
-  set s := √(c.val * (p (Sum.inl 0) + p (Sum.inr 2)) / (2 * E))
-  have hs : 0 < s := Real.sqrt_pos.mpr (by have := c.pos; positivity)
-  have hL := coe_lightFrontBoost (c := c) hE hp'
-  have hM10 : (g.lorentz * lightFrontBoost c hE p).1 1 0 = 0 := by
-    simp [SpecialLinearGroup.coe_mul, hL, Matrix.mul_apply, h10]
-  have hM11 : (g.lorentz * lightFrontBoost c hE p).1 1 1 = ((r * s : ℝ) : ℂ) := by
-    simp [SpecialLinearGroup.coe_mul, hL, Matrix.mul_apply, h10, h11, s]
-  have hgp : momentumAction.smul g p =
-      toLorentzGroup (g.lorentz * lightFrontBoost c hE p) • Vector.masslessMomentum c E 2 := by
-    rw [map_mul, mul_smul, (lightFrontBoost c hE).toLorentzGroup_smul_eq
-      (by rwa [← Vector.massShell_zero_eq_orbit_masslessMomentum hE]),
-      momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
-  rw [wignerElement_eq_one_iff, hgp,
-    lightFrontBoost_toLorentzGroup_smul_masslessMomentum hE hM10 (mul_pos hr hs) hM11]
+  rw [wignerElement_lightFrontBoost_eq_axialRotation hE h10 hr 1 (by rw [h11, Circle.coe_one,
+    mul_one]) hp hp', map_one, OneMemClass.coe_one]
 
 /-- Take the light-front boosts as the standard transformations. Consider a boost along the z axis.
 Its lift is Physlib's `SL2C.boostAxis 2 t`, the diagonal matrix `diag(t, t⁻¹)`. For `t > 0` its
@@ -317,5 +356,20 @@ lemma wignerElement_lightFrontBoost_ofSL2C_boostAxis_two {t : ℝ} (ht : 0 < t)
     (hp : p ∈ Vector.massShell c 0) (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
     wignerElement (lightFrontBoost c hE) (ofSL2C (SL2C.boostAxis 2 t ht.ne')) p = 1 :=
   wignerElement_lightFrontBoost hE (by simp) (inv_pos.mpr ht) (by simp) hp hp'
+
+/-- Take the light-front boosts as the standard transformations. Consider the rotation by the
+angle `θ` about the z axis. Its lift is Physlib's `SL2C.rotationAxis 2 θ`. Its Wigner element is
+this rotation itself. This holds at every four-momentum `p` on the massless mass shell whose
+light-front momentum `p⁰ + p_z` is positive. Here `p⁰` is `p (Sum.inl 0)` and `p_z` is
+`p (Sum.inr 2)`. So a rotation about the z axis turns the light-front spin of every such
+massless particle by the same angle, whatever its direction of motion. -/
+lemma wignerElement_lightFrontBoost_ofSL2C_rotationAxis_two (θ : ℝ)
+    (hp : p ∈ Vector.massShell c 0) (hp' : 0 < p (Sum.inl 0) + p (Sum.inr 2)) :
+    wignerElement (lightFrontBoost c hE) (ofSL2C (rotationAxis 2 θ)) p = rotationAxis 2 θ := by
+  rw [wignerElement_lightFrontBoost_eq_axialRotation hE
+    (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_zero]) one_pos (Circle.exp (θ / 2))
+    (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_one, ofReal_one, one_mul, Circle.coe_exp])
+    hp hp',
+    Vector.axialRotation_circleExp_eq_rotationAxis]
 
 end Lorentz.ISL2C
