@@ -33,6 +33,9 @@ of the two cubic anomalies.
 ## ii. Key results
 
 - `FermionRepresentation.directSum` : a gauge algebra acting on two sets of fermions together.
+- `FermionRepresentation.injective_toLieHom_directSum_left` and
+  `FermionRepresentation.injective_toLieHom_directSum_right` : the gauge algebra acts faithfully on
+  the two sets together when it does on either of them.
 - `FermionRepresentation.commute_diagonal_append_representationMatrix_directSum` : the diagonal
   matrix of charges given block by block commutes with the action on the direct sum, when it does
   on each block.
@@ -111,6 +114,40 @@ lemma representationMatrix_directSum (R : FermionRepresentation L n)
     (R' : FermionRepresentation L m) (a : L) :
     (R.directSum R').representationMatrix a = Matrix.reindex finSumFinEquiv finSumFinEquiv
       (Matrix.fromBlocks (R.representationMatrix a) 0 0 (R'.representationMatrix a)) := rfl
+
+/-- Between two fermions of the first set, the matrix by which a generator acts on the direct sum
+  has the entry of its representation matrix on the first set. -/
+@[simp]
+lemma representationMatrix_directSum_castAdd_castAdd (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) (a : L) (i j : Fin n) :
+    (R.directSum R').representationMatrix a (Fin.castAdd m i) (Fin.castAdd m j) =
+      R.representationMatrix a i j := by
+  simp [representationMatrix_directSum]
+
+/-- Between two fermions of the second set, the matrix by which a generator acts on the direct sum
+  has the entry of its representation matrix on the second set. -/
+@[simp]
+lemma representationMatrix_directSum_natAdd_natAdd (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) (a : L) (i j : Fin m) :
+    (R.directSum R').representationMatrix a (Fin.natAdd n i) (Fin.natAdd n j) =
+      R'.representationMatrix a i j := by
+  simp [representationMatrix_directSum]
+
+/-- If the gauge algebra acts faithfully on the first set of fermions, it acts faithfully on the
+  two sets together: different generators already act differently on the first set. -/
+lemma injective_toLieHom_directSum_left {R : FermionRepresentation L n}
+    (R' : FermionRepresentation L m) (hR : Function.Injective R.toLieHom) :
+    Function.Injective (R.directSum R').toLieHom := fun a b h => hR <| Subtype.ext <|
+  Matrix.ext fun i j => by
+    simpa [val_toLieHom] using congrArg (fun x => x.1 (Fin.castAdd m i) (Fin.castAdd m j)) h
+
+/-- If the gauge algebra acts faithfully on the second set of fermions, it acts faithfully on the
+  two sets together: different generators already act differently on the second set. -/
+lemma injective_toLieHom_directSum_right (R : FermionRepresentation L n)
+    {R' : FermionRepresentation L m} (hR' : Function.Injective R'.toLieHom) :
+    Function.Injective (R.directSum R').toLieHom := fun a b h => hR' <| Subtype.ext <|
+  Matrix.ext fun i j => by
+    simpa [val_toLieHom] using congrArg (fun x => x.1 (Fin.natAdd n i) (Fin.natAdd n j)) h
 
 /-- Let `q` be the charges of the first set of fermions and `q'` those of the second. Suppose the
   diagonal matrix of `q` commutes with the representation matrix `T_a` of a generator `a`, and

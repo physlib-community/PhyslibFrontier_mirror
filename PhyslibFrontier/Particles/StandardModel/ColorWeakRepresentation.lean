@@ -28,6 +28,10 @@ Hypercharge, which also tells `u^c` from `d^c`, is added in `StandardModel.oneGe
 ## ii. Key results
 
 - `StandardModel.colorWeakRepresentation` : `su(3) ⊕ su(2)` acting on one generation.
+- `StandardModel.representationMatrix_colorWeakRepresentation_castAdd_castAdd` : the quark
+  doublet transforms in the `(3, 2)`.
+- `StandardModel.representationMatrix_colorWeakRepresentation_last_last` : the positron is a
+  color and weak singlet.
 
 ## iii. Table of contents
 
@@ -65,5 +69,26 @@ noncomputable def colorWeakRepresentation :
     (((defining 3).conjugate.tensorProduct (trivial _ 1)).directSum
       (((defining 3).conjugate.tensorProduct (trivial _ 1)).directSum
         (((trivial _ 1).tensorProduct (defining 2)).directSum (trivial _ 1))))
+
+/-- The quark doublet `Q`, the first six fermions, transforms in the `(3, 2)` of
+  `su(3) ⊕ su(2)`. Between two of its fermions, a color and weak generator acts by the entry of
+  its matrix in the `(3, 2)`. -/
+lemma representationMatrix_colorWeakRepresentation_castAdd_castAdd
+    (x : SULieAlgebra 3 ℂ × SULieAlgebra 2 ℂ) (i j : Fin (3 * 2)) :
+    colorWeakRepresentation.representationMatrix x (Fin.castAdd 9 i) (Fin.castAdd 9 j) =
+      ((defining 3).tensorProduct (defining 2)).representationMatrix x i j := by
+  rw [colorWeakRepresentation]
+  exact representationMatrix_directSum_castAdd_castAdd _ _ _ _ _
+
+/-- The positron `e^c`, the last fermion, is a color and weak singlet: every color and weak
+  generator acts on it by zero. -/
+lemma representationMatrix_colorWeakRepresentation_last_last
+    (x : SULieAlgebra 3 ℂ × SULieAlgebra 2 ℂ) :
+    colorWeakRepresentation.representationMatrix x (Fin.last 14) (Fin.last 14) = 0 := by
+  have h : Fin.last 14 = Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
+      (Fin.natAdd (1 * 2) (0 : Fin 1)))) := rfl
+  rw [h, colorWeakRepresentation]
+  simp only [representationMatrix_directSum_natAdd_natAdd, representationMatrix_trivial,
+    Matrix.zero_apply]
 
 end StandardModel

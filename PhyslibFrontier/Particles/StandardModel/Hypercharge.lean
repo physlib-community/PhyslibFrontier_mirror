@@ -28,6 +28,7 @@ single hypercharge, so the hypercharge matrix commutes with every color and weak
 ## ii. Key results
 
 - `StandardModel.hypercharge` : the hypercharges of the fermions of one generation.
+- `StandardModel.hypercharge_last` : the positron `e^c` has hypercharge `1`.
 - `StandardModel.sum_hypercharge_eq_zero` : they sum to zero.
 - `StandardModel.commute_diagonal_hypercharge_representationMatrix_colorWeakRepresentation` : the
   hypercharge matrix commutes with the color and weak action.
@@ -61,6 +62,10 @@ open FermionRepresentation
 noncomputable def hypercharge : Fin 15 → ℝ :=
   ![1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, 1 / 6, -2 / 3, -2 / 3, -2 / 3, 1 / 3, 1 / 3, 1 / 3,
     -1 / 2, -1 / 2, 1]
+
+/-- The positron `e^c`, the last fermion of the generation, has hypercharge `1`. -/
+@[simp]
+lemma hypercharge_last : hypercharge (Fin.last 14) = 1 := rfl
 
 /-- The hypercharges of one generation, given multiplet by multiplet. -/
 lemma hypercharge_eq_append : hypercharge =
