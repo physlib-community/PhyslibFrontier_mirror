@@ -36,6 +36,13 @@ For a plane wave, the image is the reflected wave. Its electric field is
 `PlaneMirror.reflectedPlaneWave`, and it is a plane wave travelling in the reflected direction.
 This derives the reflected wave from Maxwell's equations.
 
+Conversely, take an incident plane wave and an outgoing plane wave, both solving Maxwell's
+equations in vacuum. Suppose each is transverse at one phase. Suppose the incident field along
+the mirror is not constant, and the outgoing wave does not travel in the incident direction.
+Suppose also that the total electric field meets the boundary condition. Then the outgoing wave
+has the electric field of the image. Its magnetic field is that of the image, up to a static
+field.
+
 ## ii. Key results
 
 - `PlaneMirror.imagePotential` : the image of an electromagnetic potential in the mirror.
@@ -54,6 +61,11 @@ This derives the reflected wave from Maxwell's equations.
   original potential plus its image meets the boundary condition at the mirror.
 - `PlaneMirror.isPlaneWave_imagePotential` : the image of a plane wave is a plane wave in the
   reflected direction, with electric field `PlaneMirror.reflectedPlaneWave`.
+- `PlaneMirror.SatisfiesBoundaryCondition.electricField_eq_electricField_imagePotential` : an
+  outgoing plane wave meeting the conditions above has the electric field of the image.
+- `PlaneMirror.magneticFieldMatrix_eq_magneticFieldMatrix_imagePotential_add` : a plane wave in
+  the reflected direction with the electric field of the image has the magnetic field of the
+  image, up to a static field.
 
 ## iii. Table of contents
 
@@ -63,6 +75,7 @@ This derives the reflected wave from Maxwell's equations.
 - C. Maxwell's equations for the image
 - D. The boundary condition on the mirror
 - E. The image of a plane wave
+- F. Uniqueness of the reflected wave
 
 ## iv. References
 
@@ -269,6 +282,64 @@ lemma isPlaneWave_imagePotential {𝓕 : FreeSpace} {A : ElectromagneticPotentia
   rw [M.magneticFieldMatrix_imagePotential hA, reflectDirection_unit,
     ← M.reflect.inner_map_map x, reflect_reflect]
   simp only [P.magneticFieldMatrix_eq_magneticFunction]
+
+/-!
+
+## F. Uniqueness of the reflected wave
+
+The method of images gives one reflected wave. For plane waves, Maxwell's equations in vacuum
+and the boundary condition allow no other, apart from static fields. Take an incident plane wave
+and any outgoing plane wave. Suppose they solve Maxwell's equations in vacuum, and their total
+electric field meets the boundary condition. Suppose the incident field along the mirror is not
+constant. Suppose the outgoing wave does not travel in the incident direction. Then it travels
+in the reflected direction, by `SatisfiesBoundaryCondition.eq_reflectDirection_of_isPlaneWave`.
+Suppose also that each wave is transverse at one phase. We show that the electric field of the
+outgoing wave is that of the image potential. Its magnetic field is then that of the image, up
+to a static field.
+
+-/
+
+/-- The reflected wave has the electric field of the image of the incident wave. The potential
+`A` is the incident wave, travelling in the direction `s`. The potential `A'` is an outgoing
+wave, travelling in the direction `s'`. Both solve Maxwell's equations in vacuum. Their total
+electric field meets the boundary condition at the mirror `M`. The component of the incident
+field along a vector `v` along the mirror differs at the phases `u₁` and `u₂`. The outgoing wave
+does not travel in the incident direction. Each wave is transverse at one phase, `u₀` for the
+incident wave and `u₀'` for the outgoing wave. Then `A'.electricField 𝓕.c` is the electric field
+of `M.imagePotential A`. Here `𝓕.c` is the speed of light, and `P.electricFunction` the incident
+electric field as a function of the phase. -/
+lemma SatisfiesBoundaryCondition.electricField_eq_electricField_imagePotential
+    {𝓕 : FreeSpace} {A A' : ElectromagneticPotential d} {s s' : Direction d}
+    (hA : ContDiff ℝ ∞ A) (hA' : ContDiff ℝ ∞ A') (hM : IsExtrema 𝓕 A 0)
+    (hM' : IsExtrema 𝓕 A' 0) (P : A.IsPlaneWave 𝓕 s) (P' : A'.IsPlaneWave 𝓕 s')
+    (h : M.SatisfiesBoundaryCondition (A.electricField 𝓕.c + A'.electricField 𝓕.c))
+    {v : Space d} (hv : v ∈ M.plane) {u₁ u₂ : ℝ}
+    (hE : ⟪P.electricFunction u₁, basis.repr v⟫_ℝ ≠ ⟪P.electricFunction u₂, basis.repr v⟫_ℝ)
+    (hs : s' ≠ s) {u₀ u₀' : ℝ} (h₀ : ⟪P.electricFunction u₀, basis.repr s.unit⟫_ℝ = 0)
+    (h₁ : ⟪P'.electricFunction u₀', basis.repr s'.unit⟫_ℝ = 0) :
+    A'.electricField 𝓕.c = (M.imagePotential A).electricField 𝓕.c := by
+  obtain rfl := h.eq_reflectDirection_of_isPlaneWave P P' hv hE hs
+  have hn : ⟪s.unit, M.normal.unit⟫_ℝ ≠ 0 := fun hn => hs <| Direction.ext <| by
+    rw [reflectDirection_unit, reflect_apply, hn, mul_zero, zero_smul, sub_zero]
+  rw [h.electricField_eq_reflectedPlaneWave hA hA' hM hM' P P' hn h₀ h₁,
+    M.electricField_imagePotential_eq_reflectedPlaneWave P (hA.differentiable (by simp))]
+
+/-- A plane wave in the reflected direction with the electric field of the image has, up to a
+static field, the magnetic field of the image. The potential `A` is the incident wave,
+travelling in the direction `s`. The potential `A'` is a wave travelling in the reflected
+direction `M.reflectDirection s`, whose electric field is that of `M.imagePotential A`. Then the
+magnetic field matrix of `A'` is that of `M.imagePotential A` plus a constant matrix `B₀`. Here
+`𝓕.c` is the speed of light, `t` the time and `x` the point. -/
+lemma magneticFieldMatrix_eq_magneticFieldMatrix_imagePotential_add {𝓕 : FreeSpace}
+    {A A' : ElectromagneticPotential d} {s : Direction d} (hA : ContDiff ℝ ∞ A)
+    (hA' : ContDiff ℝ 2 A') (P : A.IsPlaneWave 𝓕 s)
+    (P' : A'.IsPlaneWave 𝓕 (M.reflectDirection s))
+    (hE : A'.electricField 𝓕.c = (M.imagePotential A).electricField 𝓕.c) :
+    ∃ B₀ : Fin d × Fin d → ℝ, ∀ t x,
+      A'.magneticFieldMatrix 𝓕.c t x = (M.imagePotential A).magneticFieldMatrix 𝓕.c t x + B₀ :=
+  IsPlaneWave.magneticFieldMatrix_eq_add_const_of_electricField_eq
+    (M.isPlaneWave_imagePotential P (hA.differentiable (by simp))) P'
+    ((M.imagePotential_contDiff hA).of_le ENat.LEInfty.out) hA' hE
 
 end PlaneMirror
 

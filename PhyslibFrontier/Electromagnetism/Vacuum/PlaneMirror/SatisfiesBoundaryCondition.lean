@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
+public import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 /-!
 
@@ -22,7 +23,9 @@ Suppose an incident and an outgoing plane wave together meet the boundary condit
 times, and the incident field along the mirror is not constant. Then the two waves have the
 same phase everywhere on the mirror. An outgoing wave which does not travel in the incident
 direction therefore obeys the law of reflection. If both waves are also transverse, the
-electric field of the outgoing wave is that of `PlaneMirror.reflectedPlaneWave`.
+electric field of the outgoing wave is that of `PlaneMirror.reflectedPlaneWave`. For plane waves
+solving Maxwell's equations in vacuum, we need not assume this. Each wave is transverse as soon
+as it is transverse at one phase, by `IsPlaneWave.inner_electricFunction_eq_zero`.
 
 The boundary condition on the electric field also constrains the magnetic field on the mirror.
 Take any electromagnetic potential whose electric field meets it. Faraday's law shows that the
@@ -43,6 +46,8 @@ boundary condition at a perfect conductor.
   from the boundary condition.
 - `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectedElectricFunction` : the electric field
   profile of the reflected wave, derived from the boundary condition.
+- `PlaneMirror.SatisfiesBoundaryCondition.electricField_eq_reflectedPlaneWave` : the electric
+  field of the reflected wave, for plane waves solving Maxwell's equations in vacuum.
 - `PlaneMirror.SatisfiesBoundaryCondition.time_deriv_magneticFluxThrough_eq_zero` : Faraday's
   law on the mirror: the magnetic flux through a parallelogram with edges `v`, `w` along the
   mirror does not change in time.
@@ -70,8 +75,8 @@ boundary condition at a perfect conductor.
 
 namespace Electromagnetism
 
-open Space ClassicalMechanics
-open scoped InnerProductSpace Time
+open Space ClassicalMechanics ElectromagneticPotential
+open scoped InnerProductSpace Time ContDiff
 
 namespace PlaneMirror
 
@@ -224,6 +229,34 @@ lemma SatisfiesBoundaryCondition.eq_reflectedElectricFunction
     real_inner_smul_right, inner_reflectDirection_normal, neg_zero, sub_zero] at ht
   rw [(mul_eq_zero.mp ht.symm).resolve_right (neg_ne_zero.mpr hs), zero_smul] at hd
   exact basis.repr.symm.injective (sub_eq_zero.mp hd)
+
+/-- The electric field of the reflected wave, for two plane waves solving Maxwell's equations in
+vacuum. The potential `A` is the incident wave, travelling in the direction `s`. The potential
+`A'` is a wave travelling in the reflected direction `M.reflectDirection s`. Their total electric
+field meets the boundary condition. The incident wave does not travel parallel to the mirror,
+whose normal is `M.normal`. Then `A'.electricField 𝓕.c` is the reflected plane wave
+`M.reflectedPlaneWave P.electricFunction 𝓕.c s`. Here `P.electricFunction` is the incident
+electric field as a function of the phase, and `𝓕.c` is the speed of light.
+
+Unlike `SatisfiesBoundaryCondition.eq_reflectedElectricFunction`, we do not assume that the waves
+are transverse. We only assume that each is transverse at one phase, `u₀` for the incident wave
+and `u₁` for the reflected wave. Maxwell's equations then make them transverse at every phase.
+Without these assumptions, a static field normal to the mirror could be added to `A'`. -/
+lemma SatisfiesBoundaryCondition.electricField_eq_reflectedPlaneWave {𝓕 : FreeSpace}
+    {A A' : ElectromagneticPotential d} (hA : ContDiff ℝ ∞ A) (hA' : ContDiff ℝ ∞ A')
+    (hM : IsExtrema 𝓕 A 0) (hM' : IsExtrema 𝓕 A' 0) (P : A.IsPlaneWave 𝓕 s)
+    (P' : A'.IsPlaneWave 𝓕 (M.reflectDirection s))
+    (h : M.SatisfiesBoundaryCondition (A.electricField 𝓕.c + A'.electricField 𝓕.c))
+    (hs : ⟪s.unit, M.normal.unit⟫_ℝ ≠ 0) {u₀ u₁ : ℝ}
+    (h₀ : ⟪P.electricFunction u₀, basis.repr s.unit⟫_ℝ = 0)
+    (h₁ : ⟪P'.electricFunction u₁, basis.repr (M.reflectDirection s).unit⟫_ℝ = 0) :
+    A'.electricField 𝓕.c = M.reflectedPlaneWave P.electricFunction 𝓕.c s := by
+  rw [funext₂ P.electricField_eq_electricFunction,
+    funext₂ P'.electricField_eq_electricFunction] at h
+  rw [reflectedPlaneWave_eq, ← eq_reflectedElectricFunction (E₀ := P.electricFunction)
+    (E₁ := P'.electricFunction) h 𝓕.c.val_ne_zero hs (P.inner_electricFunction_eq_zero hA hM h₀)
+      (P'.inner_electricFunction_eq_zero hA' hM' h₁)]
+  exact funext₂ P'.electricField_eq_electricFunction
 
 /-!
 

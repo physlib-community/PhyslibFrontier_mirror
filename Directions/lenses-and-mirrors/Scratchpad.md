@@ -141,16 +141,30 @@
 - Review asked docs to match the Lean indices exactly: with `Fin.succ` indexing, say
   "component `i.succ`, the `i`-th component along the mirror", never "the `i`-th component".
 
+- `PhyslibFrontier/Electromagnetism/Vacuum/IsPlaneWave.lean` (next to Physlib's file):
+  transversality from Maxwell's equations. `IsPlaneWave.inner_electricField_eq` (the component
+  of E along `s` is the same at all `t`, `x`), `inner_electricFunction_eq`,
+  `inner_electricFunction_eq_zero` (transverse at one phase ⇒ transverse), and
+  `magneticFieldMatrix_eq_add_const_of_electricField_eq` (same direction and same E ⇒ same B up
+  to a constant matrix).
+- `SatisfiesBoundaryCondition.electricField_eq_reflectedPlaneWave` (section D): the `IsPlaneWave`
+  version of `eq_reflectedElectricFunction`, with `IsExtrema` and "transverse at one phase" in
+  place of transversality. Without the latter a static field normal to the mirror could be added.
+- `ImagePotential.lean`, section F, uniqueness of the reflected plane wave:
+  `SatisfiesBoundaryCondition.electricField_eq_electricField_imagePotential` (any outgoing plane
+  wave `s' ≠ s` solving vacuum Maxwell with the boundary condition has the image's E) and
+  `magneticFieldMatrix_eq_magneticFieldMatrix_imagePotential_add` (its B is the image's up to a
+  constant matrix). Review asked docstrings not to overstate: say the wave "has the electric
+  field of the image", not "is the image", when only E is matched.
+
 ## Not done yet (suggested next steps)
 
-- Transversality is a hypothesis of `eq_reflectedElectricFunction`. Physlib's
-  `IsPlaneWave.electricField_eq_propogator_cross_magneticFieldMatrix` gives it from Maxwell's
-  equations only up to a constant field. Removing the constant (e.g. for harmonic waves) would
-  give an `IsPlaneWave` version of the field result.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
-- Uniqueness: show the image solution is the only one meeting the boundary condition (or tie
-  `SatisfiesBoundaryCondition.eq_reflectedElectricFunction` to `isPlaneWave_imagePotential`).
+- Uniqueness beyond plane waves: show the image solution is the only solution, among general
+  potentials, meeting the boundary condition with given sources (needs an energy argument). For
+  plane waves it is done (section F of `ImagePotential.lean`), up to static fields. Fixing the
+  static magnetic field `B₀` needs an extra hypothesis (e.g. B vanishes at one event).
 - Tie `energyDensity` to Physlib's `hamiltonian` (left out of the energy-density change to stay
   near 500 lines). A proof that worked:
   `hamiltonian_eq_energyDensity (hA : ContDiff ℝ 2 A) J x : A.hamiltonian 𝓕 J x = energyDensity
