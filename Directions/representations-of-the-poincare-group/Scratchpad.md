@@ -422,6 +422,21 @@ field). Reviewers want "representation" spelled out in new names (no `Rep`, no `
 variable `D`). The file is `HelicityRep.lean`, not `HelicityRepresentation.lean`, because the
 root import line would pass 100 characters (the style exceptions file cannot be changed).
 
+`MassShell/MasslessMomentum/ContinuousSpinRep.lean`: `continuousSpinRepresentation c hE μ n` on
+`Circle → ℂ` (direction `u` of `ξ = μ u`), built as an inline hom from the semidirect product
+composed with `(masslessLittleGroupEquiv c hE).symm`: `(z, w)` sends `f` to
+`u ↦ w ^ n * exp(i μ Re(u⁻¹ z)) * f (w⁻¹ ^ 2 * u)` (`u⁻¹` instead of `conj u`, so the cocycle
+proof stays in `Circle`). Lemmas: `_apply` (via `helicityPhase` and `A.1.1 1 0`),
+`_masslessLittleGroupEquiv`, `_nullRotation`, `_axialRotation`, `_axialRotation_circleExp`,
+`_axialRotation_neg_one` (`(-1) ^ n`: single/double-valued), `_zero_nullRotation`,
+`_nullRotation_eq_one_iff` (`μ ≠ 0`: only `z = 0` acts trivially; proof picks
+`u = exp(i (arg z + arccos a))`), `_zero_apply_zpow` (at `μ = 0`, `u ^ k` is the
+`helicityRepresentation` for `n - 2 k`), `norm_..._apply` (pointwise, up to the rotation),
+`_add_two_apply_mul` (multiplying by `u` intertwines `n` and `n + 2`, so only parity matters, as
+in Bekaert–Boulanger §5.3.2, ar5iv `#S5.SS3.SSS2`). Not irreducible on all functions (continuous
+functions are invariant): irreducibility needs `L²(Circle)`. Tip: give `MonoidHom.comp` the
+middle type `(N := …)`, otherwise the inline hom elaborates with unknown types.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -440,8 +455,10 @@ root import line would pass 100 characters (the style exceptions file cannot be 
    representations `helicityRepresentation` are done (see Done). Still to do: every continuous
    one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
    (continuous characters of `Circle` are `w ↦ w ^ n`; not in Mathlib); the continuous-spin
-   representations (null rotations act by `exp(i Re(conj ξ z))`, functions on the circle
-   `|ξ| = const`); the induced massless helicity representation
+   representations `continuousSpinRepresentation` are done (see Done), still to do for them:
+   the Hilbert space `L²(Circle)` (Haar measure on `Circle`, not in Mathlib as a `MeasureSpace`),
+   unitarity there, irreducibility for `μ ≠ 0`, a bundled `Representation.Equiv` for `n`, `n + 2`,
+   and their induced representations; the induced massless helicity representation
    `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon

@@ -1,0 +1,322 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
+/-!
+
+# The continuous-spin representations of the massless little group
+
+## i. Overview
+
+A massless particle of nonzero energy `E` moving along the z axis has the four-momentum
+`masslessMomentum c E 2`, where `c` is the speed of light. Its little group in `SL(2, ℂ)` is the
+double cover of the Euclidean group `ISO(2)` of the plane transverse to the motion
+(`Lorentz.Vector.masslessLittleGroupEquiv`). The null rotations are labelled by a complex number
+`z` (`Lorentz.Vector.nullRotation`). They play the role of the translations of this plane. The
+axial rotations are labelled by a phase `w` on the unit circle (`Lorentz.Vector.axialRotation`).
+They lift the rotations about the direction of motion, and rotate the plane by `w ^ 2`.
+
+In the helicity representations (`Lorentz.Vector.helicityRepresentation`) the null rotations act
+trivially. In this module we define Wigner's continuous-spin representations, also called
+infinite-spin representations. In them the null rotations do not act trivially. A state is a
+function on a circle of radius `μ` in the transverse plane. We write its points as `μ u`, with `u`
+on the unit circle. So a state is a function `f : Circle → ℂ` of the direction `u`.
+
+- The null rotation by `z` multiplies the state at `u` by the plane-wave phase
+  `exp(i μ Re(u⁻¹ z))`. Since `u⁻¹` is the complex conjugate of `u`, `Re(u⁻¹ z)` is the scalar
+  product of `u` and `z` as vectors of the plane.
+- The axial rotation of phase `w` rotates the circle by `w ^ 2`: the new state at `u` is the old
+  one at `w⁻¹ ^ 2 * u`. It also multiplies by `w ^ n`, for a fixed integer `n`.
+
+The lifted rotation by `2 π` about the direction of motion is the axial rotation of phase `-1`. It
+acts by `(-1) ^ n`. So even `n` gives a single-valued representation. This is a representation of
+the little group of the Lorentz group itself. Odd `n` gives a double-valued one. Raising `n` by two
+gives an equivalent representation: multiplying every state by `u` intertwines the two. So for
+each radius there are two continuous-spin representations, as Wigner found.
+
+For a nonzero radius only the trivial null rotation acts trivially. This is what separates
+continuous spin from helicity. At zero radius the null rotations act trivially, and the state
+`u ↦ u ^ k` transforms in the helicity representation for `n - 2 k`. So the zero-radius limit is
+a tower of all helicities that differ from `n / 2` by an integer.
+
+The state space here is all functions on the circle, with no measure. The representations keep
+the modulus of a state, up to the rotation of the circle. Since rotations keep the length of arcs,
+this is the pointwise form of unitarity on the square-integrable functions, which are not yet
+formalized here. Inducing them to the cover of the Poincaré group, with
+`Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a continuous-spin
+particle.
+
+## ii. Key results
+
+- `Lorentz.Vector.continuousSpinRepresentation` : the continuous-spin representation of the lifted
+  massless little group, for a radius `μ` and an integer `n`, on the functions on the circle.
+- `Lorentz.Vector.continuousSpinRepresentation_nullRotation` : the null rotation by `z` acts by the
+  phase `exp(i μ Re(u⁻¹ z))`.
+- `Lorentz.Vector.continuousSpinRepresentation_axialRotation_circleExp` : the lifted rotation by
+  the angle `θ` about the direction of motion rotates the circle by `θ`, with the phase
+  `exp(i n θ / 2)`.
+- `Lorentz.Vector.continuousSpinRepresentation_axialRotation_neg_one` : the lifted rotation by
+  `2 π` acts by `(-1) ^ n`.
+- `Lorentz.Vector.continuousSpinRepresentation_nullRotation_eq_one_iff` : for a nonzero radius,
+  only the trivial null rotation acts trivially.
+- `Lorentz.Vector.continuousSpinRepresentation_zero_apply_zpow` : at zero radius, the state
+  `u ↦ u ^ k` transforms in the helicity representation for `n - 2 k`.
+- `Lorentz.Vector.norm_continuousSpinRepresentation_apply` : the modulus of a state is kept, up to
+  the rotation of the circle.
+- `Lorentz.Vector.continuousSpinRepresentation_add_two_apply_mul` : multiplying the states by `u`
+  intertwines the representations for `n` and `n + 2`.
+
+## iii. Table of contents
+
+- A. The continuous-spin representations
+- B. The null rotations and the axial rotations
+- C. Continuous spin and helicity
+- D. Unitarity and the two continuous-spin representations
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.3, the circle of radius `μ` for infinite-spin representations.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 5.3.2, the single- and double-valued infinite-spin representations in four
+  dimensions.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS2>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz
+
+namespace Vector
+
+open MatrixGroups SL2C LorentzGroup
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-!
+
+## A. The continuous-spin representations
+
+-/
+
+/-- The continuous-spin representation of the lifted little group of a massless particle with
+nonzero energy `E` moving along the z axis, with `c` the speed of light. A state is a function of
+the direction `u` on the circle of radius `μ` in the transverse plane. Through
+`Lorentz.Vector.masslessLittleGroupEquiv`, an element `x` of the semidirect product is the null
+rotation by `x.left` after the axial rotation of phase `x.right`. It sends the state `f` to the
+state `u ↦ x.right ^ n * exp(i μ Re(u⁻¹ x.left)) * f (x.right⁻¹ ^ 2 * u)`. The integer `n` decides
+whether the lifted rotation by `2 π` acts by `1` or by `-1`. -/
+noncomputable def continuousSpinRepresentation (c : SpeedOfLight) (hE : E ≠ 0) (μ : ℝ) (n : ℤ) :
+    Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) (Circle → ℂ) :=
+  MonoidHom.comp (N := Multiplicative ℂ ⋊[axialRotationAction] Circle)
+    { toFun x :=
+        { toFun f u :=
+            ((x.right ^ n * Circle.exp (μ * (((u⁻¹ : Circle) : ℂ) * x.left.toAdd).re) : Circle) :
+              ℂ) * f (x.right⁻¹ ^ 2 * u)
+          map_add' f g := by
+            ext u
+            simp [mul_add]
+          map_smul' a f := by
+            ext u
+            simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+            ring }
+      map_one' := by
+        ext f u
+        simp
+      map_mul' x y := by
+        ext f u
+        simp only [SemidirectProduct.mul_right, SemidirectProduct.mul_left, toAdd_mul,
+          axialRotationAction_apply, toAdd_ofAdd, LinearMap.coe_mk, AddHom.coe_mk,
+          mul_apply_eq_comp]
+        have h1 : (x.right * y.right)⁻¹ ^ 2 * u = y.right⁻¹ ^ 2 * (x.right⁻¹ ^ 2 * u) := by
+          rw [mul_inv, mul_pow, mul_comm (x.right⁻¹ ^ 2), mul_assoc]
+        have h2 : (x.right⁻¹ ^ 2 * u)⁻¹ = x.right ^ 2 * u⁻¹ := by
+          rw [mul_inv, inv_pow, inv_inv]
+        rw [h1, h2]
+        simp only [Circle.coe_mul, Circle.coe_pow, mul_zpow, mul_add, Complex.add_re,
+          Circle.exp_add, mul_left_comm ((u⁻¹ : Circle) : ℂ), ← mul_assoc]
+        ring }
+    (masslessLittleGroupEquiv c hE).symm.toMonoidHom
+
+/-- A little-group element acts in the continuous-spin representation through its helicity phase
+`w` and its lower-left matrix entry `A.1.1 1 0`. The new state at the direction `u` is
+`w ^ n * exp(i μ Re(u⁻¹ (A.1.1 1 0 * w)))` times the old state at `w⁻¹ ^ 2 * u`. -/
+lemma continuousSpinRepresentation_apply (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n A f u =
+      (helicityPhase c hE A : ℂ) ^ n *
+        Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * (A.1.1 1 0 * helicityPhase c hE A)).re : ℝ) *
+          Complex.I) * f ((helicityPhase c hE A)⁻¹ ^ 2 * u) := by
+  rw [continuousSpinRepresentation, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    masslessLittleGroupEquiv_symm_apply]
+  simp [Circle.coe_exp]
+
+/-- Take an element `x` of the semidirect product. Its little-group element is the null rotation
+by `x.left` after the axial rotation of phase `x.right`. In the continuous-spin representation, the
+new state at the direction `u` is `x.right ^ n * exp(i μ Re(u⁻¹ x.left))` times the old state at
+`x.right⁻¹ ^ 2 * u`. -/
+lemma continuousSpinRepresentation_masslessLittleGroupEquiv (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (x : Multiplicative ℂ ⋊[axialRotationAction] Circle) (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n (masslessLittleGroupEquiv c hE x) f u =
+      (x.right : ℂ) ^ n *
+        Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * x.left.toAdd).re : ℝ) * Complex.I) *
+          f (x.right⁻¹ ^ 2 * u) := by
+  rw [continuousSpinRepresentation, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    MulEquiv.symm_apply_apply]
+  simp [Circle.coe_exp]
+
+/-!
+
+## B. The null rotations and the axial rotations
+
+-/
+
+/-- The null rotation by `z`, a translation of the transverse plane, multiplies the state at the
+direction `u` by the plane-wave phase `exp(i μ Re(u⁻¹ z))`. Here `Re(u⁻¹ z)` is the scalar
+product of `u` and `z` as vectors of the plane. -/
+lemma continuousSpinRepresentation_nullRotation (hE : E ≠ 0) (μ : ℝ) (n : ℤ) (z : ℂ)
+    (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n (nullRotation c hE z) f u =
+      Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * z).re : ℝ) * Complex.I) * f u := by
+  simpa using continuousSpinRepresentation_masslessLittleGroupEquiv hE μ n
+    (SemidirectProduct.inl (.ofAdd z)) f u
+
+/-- The axial rotation of phase `w` rotates the circle of directions by `w ^ 2`. The new state at
+the direction `u` is `w ^ n` times the old state at `w⁻¹ ^ 2 * u`. -/
+lemma continuousSpinRepresentation_axialRotation (hE : E ≠ 0) (μ : ℝ) (n : ℤ) (w : Circle)
+    (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n (axialRotation c hE w) f u =
+      (w : ℂ) ^ n * f (w⁻¹ ^ 2 * u) := by
+  simpa using continuousSpinRepresentation_masslessLittleGroupEquiv hE μ n
+    (SemidirectProduct.inr w) f u
+
+/-- The lifted rotation by the angle `θ` about the direction of motion is the axial rotation of the
+phase `exp(i θ / 2)`. It rotates the circle of directions by `θ`. The new state at the direction
+`u` is `exp(i n θ / 2)` times the old state at `exp(-i θ) * u`. -/
+lemma continuousSpinRepresentation_axialRotation_circleExp (hE : E ≠ 0) (μ : ℝ) (n : ℤ) (θ : ℝ)
+    (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n (axialRotation c hE (Circle.exp (θ / 2))) f u =
+      Complex.exp ((n / 2 * θ : ℝ) * Complex.I) * f (Circle.exp (-θ) * u) := by
+  rw [continuousSpinRepresentation_axialRotation, ← Circle.coe_zpow, ← Circle.exp_intCast_mul,
+    Circle.coe_exp, ← Circle.exp_neg, ← Circle.exp_natCast_mul]
+  congr 4
+  · ring
+  · push_cast
+    ring
+
+/-- The lifted rotation by `2 π` about the direction of motion is the matrix `-1`
+(`Lorentz.Vector.axialRotation_neg_one`). It acts in the continuous-spin representation by
+`(-1) ^ n`. For even `n` the representation is single-valued. It is then a representation of the
+little group of the Lorentz group. For odd `n` it is double-valued and needs the cover
+`SL(2, ℂ)`. -/
+lemma continuousSpinRepresentation_axialRotation_neg_one (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (f : Circle → ℂ) (u : Circle) :
+    continuousSpinRepresentation c hE μ n (axialRotation c hE (-1)) f u = (-1) ^ n * f u := by
+  rw [continuousSpinRepresentation_axialRotation, inv_neg_one, neg_one_sq, one_mul,
+    Circle.coe_neg, Circle.coe_one]
+
+/-!
+
+## C. Continuous spin and helicity
+
+-/
+
+/-- At zero radius every null rotation acts trivially, as in the helicity representations. -/
+lemma continuousSpinRepresentation_zero_nullRotation (hE : E ≠ 0) (n : ℤ) (z : ℂ) :
+    continuousSpinRepresentation c hE 0 n (nullRotation c hE z) = 1 := by
+  ext f u
+  simp [continuousSpinRepresentation_nullRotation]
+
+/-- For a nonzero radius `μ`, the null rotation by `z` acts trivially only for `z = 0`. So no
+nonzero translation of the transverse plane leaves every state unchanged. This separates the
+continuous-spin representations from the helicity representations, where every null rotation
+acts trivially. -/
+lemma continuousSpinRepresentation_nullRotation_eq_one_iff (hE : E ≠ 0) {μ : ℝ} (hμ : μ ≠ 0)
+    (n : ℤ) (z : ℂ) :
+    continuousSpinRepresentation c hE μ n (nullRotation c hE z) = 1 ↔ z = 0 := by
+  refine ⟨fun h => ?_, fun h => by rw [h, nullRotation_zero, map_one]⟩
+  by_contra hz
+  have hr : 0 < ‖z‖ := norm_pos_iff.mpr hz
+  set a := min 1 (Real.pi / (|μ| * ‖z‖))
+  have ha : 0 < a := lt_min one_pos (div_pos Real.pi_pos (mul_pos (abs_pos.mpr hμ) hr))
+  have hx : |μ * (‖z‖ * a)| ≤ Real.pi := by
+    rw [abs_mul, abs_mul, abs_of_pos hr, abs_of_pos ha, ← mul_assoc,
+      ← le_div_iff₀' (mul_pos (abs_pos.mpr hμ) hr)]
+    exact min_le_right _ _
+  set u := Circle.exp (Complex.arg z + Real.arccos a)
+  have hu : (((u⁻¹ : Circle) : ℂ) * z).re = ‖z‖ * a := by
+    rw [← Circle.exp_neg, Circle.coe_exp]
+    nth_rewrite 2 [← Complex.norm_mul_exp_arg_mul_I z]
+    rw [mul_left_comm, ← Complex.exp_add, ← add_mul, Complex.re_ofReal_mul]
+    rw [show (↑(-(Complex.arg z + Real.arccos a)) + ↑(Complex.arg z) : ℂ) =
+      ↑(-Real.arccos a) by push_cast; ring, Complex.exp_ofReal_mul_I_re, Real.cos_neg,
+      Real.cos_arccos (by linarith) (min_le_left _ _)]
+  have h1 := congrFun (LinearMap.congr_fun h (fun _ => 1)) u
+  rw [continuousSpinRepresentation_nullRotation, hu, one_apply_eq_self, mul_one] at h1
+  have h2 := congrArg Complex.re h1
+  rw [Complex.exp_ofReal_mul_I_re, Complex.one_re] at h2
+  rw [Real.cos_eq_one_iff_of_lt_of_lt (by linarith [neg_abs_le (μ * (‖z‖ * a)), Real.pi_pos])
+    (by linarith [le_abs_self (μ * (‖z‖ * a)), Real.pi_pos])] at h2
+  exact mul_ne_zero hμ (mul_ne_zero hr.ne' ha.ne') h2
+
+/-- At zero radius, the state `u ↦ u ^ k` on the circle of directions transforms in the helicity
+representation for `n - 2 k`, of helicity `n / 2 - k`. So the zero-radius limit of a
+continuous-spin representation contains every helicity that differs from `n / 2` by an
+integer. -/
+lemma continuousSpinRepresentation_zero_apply_zpow (hE : E ≠ 0) (n k : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    continuousSpinRepresentation c hE 0 n A (fun u : Circle => (u : ℂ) ^ k) =
+      fun u : Circle => helicityRepresentation c hE (n - 2 * k) A ((u : ℂ) ^ k) := by
+  ext u
+  have hw := Circle.coe_ne_zero (helicityPhase c hE A)
+  rw [continuousSpinRepresentation_apply, helicityRepresentation_apply, zero_mul,
+    Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one, Circle.coe_mul, Circle.coe_pow,
+    Circle.coe_inv, mul_zpow, zpow_sub₀ hw, ← zpow_natCast, ← zpow_mul, inv_zpow', div_eq_mul_inv,
+    ← zpow_neg]
+  ring_nf
+
+
+/-!
+
+## D. Unitarity and the two continuous-spin representations
+
+-/
+
+/-- The continuous-spin representations keep the modulus of a state, up to the rotation of the
+circle of directions by the square of the helicity phase. Since this rotation keeps the length of
+arcs, this is the pointwise form of unitarity on the square-integrable functions on the circle. -/
+lemma norm_continuousSpinRepresentation_apply (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (f : Circle → ℂ) (u : Circle) :
+    ‖continuousSpinRepresentation c hE μ n A f u‖ = ‖f ((helicityPhase c hE A)⁻¹ ^ 2 * u)‖ := by
+  rw [continuousSpinRepresentation_apply, norm_mul, norm_mul, norm_zpow, Circle.norm_coe,
+    one_zpow, one_mul, Complex.norm_exp_ofReal_mul_I, one_mul]
+
+/-- Multiplying every state by its direction `u` turns the continuous-spin representation for `n`
+into the one for `n + 2`. This map is invertible, so the two representations are equivalent. Only
+the parity of `n` matters: there are two continuous-spin representations for each radius, the
+single-valued and the double-valued one. -/
+lemma continuousSpinRepresentation_add_two_apply_mul (hE : E ≠ 0) (μ : ℝ) (n : ℤ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (f : Circle → ℂ) :
+    continuousSpinRepresentation c hE μ (n + 2) A (fun u : Circle => (u : ℂ) * f u) =
+      fun u : Circle => (u : ℂ) * continuousSpinRepresentation c hE μ n A f u := by
+  ext u
+  have hw := Circle.coe_ne_zero (helicityPhase c hE A)
+  rw [continuousSpinRepresentation_apply, continuousSpinRepresentation_apply, zpow_add₀ hw,
+    Circle.coe_mul, Circle.coe_pow, Circle.coe_inv]
+  field_simp
+  rw [← mul_pow, ← Circle.coe_mul, mul_inv_cancel, Circle.coe_one, one_pow, one_mul]
+
+end Vector
+
+end Lorentz
