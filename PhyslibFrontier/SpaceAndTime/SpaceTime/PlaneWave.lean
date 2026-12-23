@@ -20,6 +20,7 @@ frequency in time.
 
 In this module we define the plane wave and prove its basic properties:
 
+- the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave;
 - for a nonzero four-momentum, the real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` vanishes everywhere only
   if the complex amplitude `a` is zero;
 - translating the event multiplies it by a constant phase;
@@ -36,11 +37,17 @@ In this module we define the plane wave and prove its basic properties:
   equation;
 - plane waves of different four-momenta are linearly independent. So a finite superposition of
   them determines its amplitudes. This is why a one-particle wave function can be read off from
-  the field it gives.
+  the field it gives;
+- the real part of a finite superposition of plane waves also determines its complex amplitudes.
+  This needs that no four-momentum of the superposition is minus another one, or minus
+  itself. In particular, none is zero. Real fields, such as the electromagnetic potential, are
+  such real parts. Positive-energy four-momenta satisfy this condition.
 
 ## ii. Key results
 
 - `SpaceTime.planeWave` : the plane wave of a four-momentum.
+- `SpaceTime.planeWave_neg` : the plane wave of the opposite four-momentum is the complex
+  conjugate.
 - `SpaceTime.forall_re_mul_planeWave_eq_zero_iff` : a real wave of nonzero four-momentum
   vanishes everywhere only if its amplitude is zero.
 - `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
@@ -56,6 +63,9 @@ In this module we define the plane wave and prove its basic properties:
   independent.
 - `SpaceTime.forall_sum_planeWave_smul_eq_zero_iff` : a finite superposition of plane waves with
   amplitudes in a complex vector space vanishes only if every amplitude is zero.
+- `SpaceTime.forall_re_sum_mul_planeWave_eq_zero_iff` : the real part of a finite superposition
+  of plane waves vanishes only if every amplitude is zero. No four-momentum of the superposition
+  may be minus another one, or minus itself.
 
 ## iii. Table of contents
 
@@ -104,6 +114,14 @@ variable (ℏ : ℝ)
 with the event, divided by the reduced Planck constant `ℏ`. -/
 lemma planeWave_def (k : Lorentz.Vector d) (x : SpaceTime d) :
     planeWave ℏ k x = Complex.exp (-(⟪k, x⟫ₘ / ℏ : ℝ) * Complex.I) := rfl
+
+/-- The plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave of
+`k`, at every event `x`. So the real part of a plane wave of `k` is a superposition of the plane
+waves of `k` and `-k`. -/
+lemma planeWave_neg (k : Lorentz.Vector d) (x : SpaceTime d) :
+    planeWave ℏ (-k) x = starRingEnd ℂ (planeWave ℏ k x) := by
+  rw [planeWave_def, planeWave_def, ← Complex.exp_conj, map_neg, _root_.neg_apply, map_mul,
+    Complex.conj_I, map_neg, Complex.conj_ofReal, neg_div, Complex.ofReal_neg, neg_neg, neg_mul_neg]
 
 /-- The real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`, with a complex amplitude `a`, vanishes at every
 event `x` only if the amplitude is zero. This needs a nonzero four-momentum `k` and a nonzero
@@ -317,5 +335,30 @@ lemma forall_sum_planeWave_smul_eq_zero_iff (hℏ : ℏ ≠ 0) {ι V : Type*} [A
     funext x
     simpa [Finset.sum_apply, mul_comm] using congrArg f (h x)
   exact linearIndependent_iff'.mp ((linearIndependent_planeWave ℏ hℏ).comp k hk) s _ hf i hi
+
+/-- A real superposition of plane waves, the real part of `∑ i ∈ s, a i * planeWave ℏ (k i) x`,
+vanishes at every event `x` only if every complex amplitude `a i` is zero. This needs a nonzero
+reduced Planck constant `ℏ`. It also needs different four-momenta `k i`. No four-momentum `k i`
+may be minus any `k j`, the same `k i` included. So in particular none is zero.
+The real part is half the sum with its complex conjugate. The conjugate of the plane wave of
+`k i` is the plane wave of `-k i` (`planeWave_neg`), with the conjugate amplitude. All the
+four-momenta `k i` and `-k j` are different. So the amplitudes vanish by
+`forall_sum_planeWave_smul_eq_zero_iff`. For example, positive-energy four-momenta satisfy the
+condition. -/
+lemma forall_re_sum_mul_planeWave_eq_zero_iff (hℏ : ℏ ≠ 0) {ι : Type*} (s : Finset ι)
+    {k : ι → Lorentz.Vector d} (hk : Function.Injective k) (hneg : ∀ i j, k i ≠ -k j)
+    (a : ι → ℂ) : (∀ x, (∑ i ∈ s, a i * planeWave ℏ (k i) x).re = 0) ↔ ∀ i ∈ s, a i = 0 := by
+  refine ⟨fun h => ?_, fun h x => by rw [Finset.sum_eq_zero fun i hi => by rw [h i hi, zero_mul],
+    Complex.zero_re]⟩
+  have h' := (forall_sum_planeWave_smul_eq_zero_iff ℏ hℏ (s.disjSum s)
+    (hk.sumElim (neg_injective.comp hk) hneg) (Sum.elim a fun i => starRingEnd ℂ (a i))).mp
+    fun x => by
+      rw [Finset.sum_disjSum]
+      calc _ = (∑ i ∈ s, a i * planeWave ℏ (k i) x) +
+            starRingEnd ℂ (∑ i ∈ s, a i * planeWave ℏ (k i) x) := by
+            simp only [Sum.elim_inl, Sum.elim_inr, Function.comp_apply, smul_eq_mul, planeWave_neg,
+              map_sum, map_mul, mul_comm]
+        _ = 0 := by rw [Complex.add_conj, h x, mul_zero, Complex.ofReal_zero]
+  exact fun i hi => h' (Sum.inl i) (Finset.inl_mem_disjSum.mpr hi)
 
 end SpaceTime

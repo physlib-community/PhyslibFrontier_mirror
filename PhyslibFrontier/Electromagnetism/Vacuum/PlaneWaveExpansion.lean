@@ -52,6 +52,8 @@ We prove the following facts about it:
   momenta;
 - real multiples of any wave function give the same multiples of the potential. The potential is
   real, so it is only real-linear in the wave function;
+- each component of the potential is the real part of a superposition of plane waves. The
+  amplitude at `k` is `ψ k` times the component of the complex polarization `L k (e_x + i s e_y)`;
 - for a wave function concentrated at the reference momentum, with the standard transformation
   there the identity, it is the circularly polarized wave along the z axis;
 - it is a smooth potential, for a wave function that is nonzero at only finitely many momenta;
@@ -61,7 +63,11 @@ We prove the following facts about it:
 - it is compatible with translations: translating the wave function by `a` through the induced
   representation translates the potential by `a`;
 - its field strength is Poincaré covariant, when the wave function transforms by the induced
-  representation of the helicity representation with label `-2 s`.
+  representation of the helicity representation with label `-2 s`;
+- for a positive energy `E`, it determines the wave function, if the wave function is nonzero at
+  only finitely many momenta. The real part of the plane wave of `k` also contains the plane
+  wave of `-k`. The momenta of the orbit have positive energy, so `-k` is never on the orbit, and
+  the two parts cannot cancel.
 
 So the plane-wave expansion turns photon wave functions into solutions of Maxwell's equations. This
 is the photon analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
@@ -84,6 +90,8 @@ Lorentz-invariant measure on the light cone, a later step.
 - `ElectromagneticPotential.planeWaveExpansion` : the plane-wave expansion of a photon wave
   function of definite helicity.
 - `ElectromagneticPotential.planeWaveExpansion_add` : the superposition principle.
+- `ElectromagneticPotential.planeWaveExpansion_apply_apply` : each component of the expansion is
+  the real part of a superposition of plane waves.
 - `ElectromagneticPotential.planeWaveExpansion_eq_harmonicWave_add_of_forall_ne_eq_zero` : at
   the reference momentum, the expansion is the circularly polarized wave along the z axis.
 - `ElectromagneticPotential.contDiff_planeWaveExpansion` : the expansion is a smooth potential.
@@ -95,6 +103,9 @@ Lorentz-invariant measure on the light cone, a later step.
   Lorentz covariance of the field strength.
 - `ElectromagneticPotential.toFieldStrength_planeWaveExpansion_inducedRepresentation` :
   Poincaré covariance of the field strength.
+- `ElectromagneticPotential.planeWaveExpansion_eq_zero_iff` : the expansion vanishes only for the
+  zero wave function.
+- `ElectromagneticPotential.planeWaveExpansion_inj` : the expansion determines the wave function.
 
 ## iii. Table of contents
 
@@ -103,6 +114,7 @@ Lorentz-invariant measure on the light cone, a later step.
 - C. Maxwell's equations
 - D. Translations
 - E. Lorentz and Poincaré transformations
+- F. The wave function is determined by its potential
 
 ## iv. References
 
@@ -220,6 +232,40 @@ lemma planeWaveExpansion_smul (r : ℝ)
     harmonicWave_ofReal_mul]
   ext x μ
   simp [e]
+
+/-- The plane-wave expansion of the difference of two photon wave functions is the difference of
+their expansions, for wave functions that are nonzero at only finitely many momenta. -/
+lemma planeWaveExpansion_sub
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L s (ψ - φ) = planeWaveExpansion ℏ L s ψ - planeWaveExpansion ℏ L s φ := by
+  rw [sub_eq_add_neg ψ, ← neg_one_smul ℝ φ,
+    planeWaveExpansion_add ℏ L s _ _ hψ (hφ.subset (Function.support_const_smul_subset _ _)),
+    planeWaveExpansion_smul, sub_eq_add_neg]
+  congr 1
+  ext x μ
+  simp
+
+/-- The component `μ` of the plane-wave expansion at the event `x` is the real part of a
+superposition of plane waves. Here the wave function vanishes outside a finite set `t` of
+momenta. Write `e_x` and `e_y` for the spatial basis vectors `basis (Sum.inr 0)` and
+`basis (Sum.inr 1)`. Write `i` for the imaginary unit `Complex.I`. The amplitude at the momentum
+`k` is `ψ k` times the component `μ` of the complex polarization `L k (e_x + i s e_y)`. Here `L k`
+is the standard Lorentz transformation, and `s = ± 1` the helicity sign. -/
+lemma planeWaveExpansion_apply_apply
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    {t : Finset (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))}
+    (ht : Function.support ψ ⊆ t) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    planeWaveExpansion ℏ L s ψ x μ = (∑ k ∈ t, ψ k *
+      ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
+        (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ) *
+      planeWave ℏ (k : Lorentz.Vector 3) x).re := by
+  rw [planeWaveExpansion_eq_sum ℏ L s ψ ht, sum_apply, ← coordCLM_apply, map_sum, Complex.re_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [coordCLM_apply, add_apply, apply_add, harmonicWave_apply_apply, harmonicWave_apply_apply,
+    ← Complex.add_re]
+  congr 1
+  ring
 
 /-!
 
@@ -434,5 +480,61 @@ lemma toFieldStrength_planeWaveExpansion_inducedRepresentation (hE : E ≠ 0) (g
       (ISL2C.finite_support_inducedRepresentation ℏ L _ _ hψ),
     toFieldStrength_planeWaveExpansion_inducedRepresentation_ofSL2C _ _ _ hE _ _ hψ,
     ISL2C.smul_def, ISL2C.lorentz_inv, ISL2C.translation_inv, map_inv, smul_sub, sub_eq_add_neg]
+
+/-!
+
+## F. The wave function is determined by its potential
+
+-/
+
+/-- The plane-wave expansion of a photon wave function vanishes only if the wave function is zero.
+This holds for wave functions that are nonzero at only finitely many momenta. It needs a positive
+energy `E` of the reference momentum and a nonzero reduced Planck constant `ℏ`.
+
+Write `e_x` and `e_y` for the spatial basis vectors `basis (Sum.inr 0)` and
+`basis (Sum.inr 1)`. Write `i` for the imaginary unit. Here `L k` is the standard Lorentz
+transformation to the momentum `k`, and `s = ± 1` the helicity sign. Each component `μ` of the
+potential is the real part of a superposition of plane waves
+(`planeWaveExpansion_apply_apply`). The amplitude at `k` is `ψ k` times the component `μ` of the
+complex polarization `L k (e_x + i s e_y)`. The momenta of the orbit have positive energy. So no
+momentum of the orbit is minus another one, or minus itself
+(`Lorentz.Vector.ne_neg_of_mem_orbit`). So each amplitude vanishes, by
+`forall_re_sum_mul_planeWave_eq_zero_iff`. The vector `L k e_x` is a nonzero real four-vector.
+So for some component `μ` the complex polarization has a nonzero real part. So `ψ k = 0`. -/
+lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hE : 0 < E)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) : planeWaveExpansion ℏ L s ψ = 0 ↔ ψ = 0 := by
+  refine ⟨fun h => funext fun k => ?_, fun h => ?_⟩
+  · obtain ⟨μ, hμ⟩ : ∃ μ, (toLorentzGroup (L k) • basis (Sum.inr (0 : Fin 3))) μ ≠ 0 := by
+      by_contra! h0
+      have h1 := congrArg (· (Sum.inr (0 : Fin 3))) (MulAction.injective (toLorentzGroup (L k))
+        ((ext_of_apply h0).trans (Lorentz.Vector.smul_zero _).symm))
+      simp [basis_apply] at h1
+    have hc := (forall_re_sum_mul_planeWave_eq_zero_iff ℏ hℏ hψ.toFinset Subtype.val_injective
+      (fun k k' => ne_neg_of_mem_orbit (minkowskiProduct_masslessMomentum_self (2 : Fin 3)).ge
+        (by rw [timeComponent_masslessMomentum]; exact div_pos hE c.pos) k.2 k'.2)
+      fun k => ψ k * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
+        (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ)).mp fun x => by
+      rw [← planeWaveExpansion_apply_apply ℏ L s ψ (by rw [Set.Finite.coe_toFinset]), h,
+        zero_apply, Lorentz.Vector.zero_apply]
+    by_cases hk : k ∈ hψ.toFinset
+    · refine (mul_eq_zero.mp (hc k hk)).resolve_right fun h0 => hμ ?_
+      simpa using congrArg Complex.re h0
+    · simpa using hk
+  · ext x μ
+    simp [planeWaveExpansion_def, h, harmonicWave_zero]
+
+/-- A photon wave function is determined by its plane-wave expansion. Two wave functions with the
+same expansion are equal. This holds for wave functions that are nonzero at only finitely many
+momenta, a positive energy `E` of the reference momentum and a nonzero reduced Planck constant
+`ℏ`. So the one-particle states of definite helicity embed into the real solutions of Maxwell's
+equations in vacuum. -/
+lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0) (hE : 0 < E)
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L s ψ = planeWaveExpansion ℏ L s φ ↔ ψ = φ := by
+  rw [← sub_eq_zero, ← planeWaveExpansion_sub ℏ L s ψ φ hψ hφ]
+  exact (planeWaveExpansion_eq_zero_iff ℏ L s hℏ hE (ψ - φ)
+    ((hψ.union hφ).subset (Function.support_sub ψ φ))).trans sub_eq_zero
 
 end Electromagnetism.ElectromagneticPotential

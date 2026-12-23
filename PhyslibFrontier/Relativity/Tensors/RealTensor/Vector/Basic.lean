@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 ## i. Overview
 
 Physlib splits a Lorentz vector into its time component and its spatial part. In this module we
-show how the two parts behave when vectors are added, subtracted and rescaled.
+show how the two parts behave when vectors are added, negated, subtracted and rescaled.
 
 We then compute the spatial part of the unit vectors. It is zero for the unit vector in the time
 direction. For the unit vector along an axis of space, it is the unit vector along this axis. With
@@ -76,6 +76,10 @@ lemma mk_apply (f : Fin 1 ⊕ Fin d → ℝ) (i : Fin 1 ⊕ Fin d) :
 /-- The time component of a sum of Lorentz vectors. -/
 lemma timeComponent_add (v w : Vector d) :
     (v + w).timeComponent = v.timeComponent + w.timeComponent := apply_add v w _
+
+/-- The time component of the opposite Lorentz vector is the opposite of its time component. -/
+lemma timeComponent_neg (v : Vector d) :
+    (-v).timeComponent = -v.timeComponent := neg_apply v _
 
 /-- The time component of a difference of Lorentz vectors. -/
 lemma timeComponent_sub (v w : Vector d) :

@@ -686,7 +686,22 @@ supports), `_smul` (complex, any `ψ`, via Mathlib's `smul_finsum`), and section
 wave function is determined by its field). Photon (`Vacuum/PlaneWaveExpansion.lean`):
 `planeWaveExpansion_add` and `planeWaveExpansion_smul` (real `r`, any `ψ`; the potential
 is only real-linear), via the new `HarmonicWave.lean` `harmonicWave_add` (amplitudes) and
-`harmonicWave_ofReal_mul`. Tips: `_add` is `planeWaveExpansion_def` plus Mathlib's `finsum_add_distrib`
+`harmonicWave_ofReal_mul`. Photon injectivity (`Vacuum/PlaneWaveExpansion.lean` section F, `E > 0`,
+`ℏ ≠ 0`, finite supports): `planeWaveExpansion_eq_zero_iff`, `planeWaveExpansion_inj`, via
+`planeWaveExpansion_sub` and `planeWaveExpansion_apply_apply` (component `μ` is
+`Re(∑ k ∈ t, ψ k * ((L k e_x) μ + s I (L k e_y) μ) * planeWave ℏ k x)`); helpers
+`HarmonicWave.lean` `harmonicWave_apply_apply`, `PlaneWave.lean` `planeWave_neg` (conjugate) and
+`forall_re_sum_mul_planeWave_eq_zero_iff` (real part of a finite superposition, injective momenta,
+no two opposite; via `forall_sum_planeWave_smul_eq_zero_iff` on `s.disjSum s`), and
+`Restricted/Basic.lean` `ne_neg_of_mem_orbit` (no two momenta of a positive-energy, non-spacelike
+orbit are opposite; reviewers rejected this as a local `have`; its proof uses the new
+`Vector/Basic.lean` `timeComponent_neg`, since reviewers reject `rw [timeComponent]`). Docs: `∀ i j, k i ≠ -k j` also
+covers `i = j` (no zero momentum), so reviewers reject "no two opposite": write "no four-momentum
+is minus any of them, itself included". Tips: in the
+photon file `neg_apply`/`zero_apply` resolve to the potential's; write `Lorentz.Vector.neg_apply`;
+a Lorentz vector's component as a linear map is Physlib's `coordCLM` (for `map_sum`); `⟪-k, x⟫ₘ`
+unfolds with `map_neg, _root_.neg_apply`.
+Tips: `_add` is `planeWaveExpansion_def` plus Mathlib's `finsum_add_distrib`
 (finite summand supports from `hψ`, `hφ`); reviewers rejected a support-union block over
 `(hψ.union hφ).toFinset` repeated across lemmas. `_sub` follows from `_add` and `_smul` with
 `-1` (`neg_one_smul`, `Function.support_const_smul_subset`); `ElectromagneticPotential` has only `SMul ℝ` (no `Module`), so Mathlib's `smul_finsum` does
@@ -771,9 +786,11 @@ rewriting with the measure's `_apply` lemma (the rewritten goal mentions the unf
    polarized waves. The photon plane-wave expansion `ElectromagneticPotential.planeWaveExpansion`
    (Maxwell, translations) and the Poincaré covariance of its field strength under
    `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` are done (see Done), and so is
-   its real-linearity in `ψ`. Next: injectivity of the photon expansion for `E > 0` (the real
-   part brings in `planeWave ℏ (-k)`, and `-k` is off the positive-energy orbit, so
-   `linearIndependent_planeWave` should still apply to the family `k`, `-k`); the potential-level statement (new expansion = transformed old one plus an
+   its real-linearity in `ψ` and its injectivity for `E > 0`. Next: injectivity at the level of
+   the field strength (gauge invariant: needs `k ∧ L k e_x ≠ 0`, e.g. since
+   `⟪L k e_x, L k e_x⟫ₘ = -1` while multiples of null `k` are null, and the field strength of a
+   finite sum, via `toFieldStrength_sum` and `toFieldStrength_eval_harmonicWave`); the
+   potential-level statement (new expansion = transformed old one plus an
    explicit gauge transformation, a finite sum of Physlib `gaugeTransform`s via
    `harmonicWave_add_smul`); a general translation lemma for `toFieldStrength` of `x ↦ A (x - a)`
    (Physlib has none).

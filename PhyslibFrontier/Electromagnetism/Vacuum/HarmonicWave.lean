@@ -35,6 +35,7 @@ representation of the Poincaré group.
 
 We show the following.
 
+- Each component `A(x) μ` is the real part of the complex amplitude `a ε μ` times the plane wave.
 - The wave is additive in the amplitude, and a real factor of the amplitude scales the wave.
 - Translating the wave, or its field strength, by a spacetime vector `y` multiplies the amplitude
   `a` by the phase `exp(i ⟪k, y⟫ₘ / ℏ)`.
@@ -75,6 +76,8 @@ polarization class, give solutions of Maxwell's equations.
 ## ii. Key results
 
 - `ElectromagneticPotential.harmonicWave` : the potential `Re(a exp(-i ⟪k, x⟫ₘ / ℏ)) ε`.
+- `ElectromagneticPotential.harmonicWave_apply_apply` : each component of the wave is the real
+  part of a complex amplitude times the plane wave.
 - `ElectromagneticPotential.harmonicWave_apply_sub` : translating the wave multiplies its
   amplitude by a phase.
 - `ElectromagneticPotential.lorentzGroup_smul_harmonicWave` : Lorentz covariance.
@@ -171,6 +174,14 @@ times the polarization. -/
 lemma harmonicWave_apply (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d)
     (x : SpaceTime d) :
     harmonicWave ℏ k a ε x = (a * planeWave ℏ k x).re • ε := rfl
+
+/-- The component `μ` of the harmonic wave at the event `x` is the real part of the complex
+amplitude `a * ε μ` times the plane wave. The polarization `ε` is real, so its component can be
+moved inside the real part. -/
+lemma harmonicWave_apply_apply (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d)
+    (x : SpaceTime d) (μ : Fin 1 ⊕ Fin d) :
+    harmonicWave ℏ k a ε x μ = (a * ε μ * planeWave ℏ k x).re := by
+  rw [harmonicWave_apply, apply_smul, mul_right_comm, Complex.re_mul_ofReal]
 
 /-- The harmonic wave with zero amplitude is the zero potential. -/
 lemma harmonicWave_zero (k : Lorentz.Vector d) (ε : Lorentz.Vector d) :
