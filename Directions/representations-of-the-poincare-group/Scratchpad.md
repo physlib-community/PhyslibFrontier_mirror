@@ -437,6 +437,21 @@ in Bekaert–Boulanger §5.3.2, ar5iv `#S5.SS3.SSS2`). Not irreducible on all fu
 functions are invariant): irreducibility needs `L²(Circle)`. Tip: give `MonoidHom.comp` the
 middle type `(N := …)`, otherwise the inline hom elaborates with unknown types.
 
+`Relativity/LorentzAlgebra/PauliLubanski.lean`: `lorentzAlgebra.pauliLubanski p μ`, the
+Pauli–Lubanski vector on states of fixed momentum `p` as an element of Physlib's `lorentzAlgebra`:
+`W⁰ = ∑ p^i • rotation i`, `W^i = p⁰ • rotation i - p^{i+1} • boost (i+2) + p^{i+2} • boost (i+1)`
+(Wikipedia's `W⁰ = J⃗·p⃗`, `W⃗ = p⁰ J⃗ - p⃗ × K⃗`; the sign is fixed by `W^μ p = 0`, no ε tensor).
+Lemmas: `_add`, `_smul`, `pauliLubanski_mulVec_eq_zero`, `exp_smul_pauliLubanski_mem_stabilizer`,
+`sum_minkowskiMatrix_mul_smul_pauliLubanski_eq_zero` (`W·p = 0`), at rest `W⁰ = 0`, `W^i = (m c) •
+rotation i`, `⁅W^i, W^{i+1}⁆ = m c W^{i+2}`; for `masslessMomentum c E 2`: `W⁰ = W³ = (E/c) •
+rotation 2`, `W¹ = (E/c) • (rotation 0 + boost 1)`, `W² = (E/c) • (rotation 1 - boost 0)`, and
+their `e(2)` brackets. `Relativity/LorentzAlgebra/ExponentialMap.lean`:
+`exp_mem_stabilizer_of_mulVec_eq_zero` (a generator killing `p` exponentiates into its little
+group). Proof tips: `open Lorentz.Vector` makes `smul_sub`, `smul_zero`, `add_smul` ambiguous, use
+`_root_.`; matrix identities by `fin_cases μ <;> fin_cases ν <;> simp [rotation_val, boost_val,
+rotationGenerator, boostGenerator, mulVec, dotProduct] <;> ring`; use `module` for linear algebra
+in `lorentzAlgebra`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -450,7 +465,12 @@ middle type `(N := …)`, otherwise the inline hom elaborates with unknown types
    unitary from `norm_inducedRepresentation_apply` and invariance of the measure. Also: the
    intertwiner of `inducedRepresentation_mulRight` as a bundled `LinearEquiv`, and
    irreducibility of the induced representation for irreducible `D`.
-3. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
+3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
+   covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
+   `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
+   `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); relating the massless transverse
+   generators to `nullRotation` (their exponentials, through `SL2C.toLorentzGroup`); the Casimir
+   `P² = ⟪p, p⟫ₘ` on each orbit.
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` are done (see Done). Still to do: every continuous
    one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
