@@ -20,7 +20,9 @@ transform with the Lorentz transformation `Λ`, which is `Lorentz.SL2C.toLorentz
 fermions transform with `S(Λ)`, which is `Fermion.Dirac.rep A`. Its inverse `S(Λ)⁻¹` is
 `rep A⁻¹`. The gamma matrices are Lorentz covariant: the transformed slash of a vector is the
 slash of the transformed vector. This is the identity `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸` of the textbooks.
-It is the reason the Dirac equation takes the same form in every inertial frame.
+It is the reason the Dirac equation takes the same form in every inertial frame. For the
+upper-index gamma matrices `γ^ν`, which are `Fermion.Dirac.gamma ν`, it reads
+`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`.
 
 We prove it in the chiral basis. There, `rep A` has the blocks `A` and `(A⁻¹)ᴴ`, and
 `gammaMatrix v` has the off-diagonal blocks `v⁰ - v⃗·σ⃗` and `v⁰ + v⃗·σ⃗`. The first block
@@ -39,6 +41,7 @@ relates its left-handed and dual right-handed components.
   `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`.
 - `Fermion.Dirac.gammaMatrix_rep_apply` : the slash of the transformed vector, applied to the
   transformed spinor, is the transform of the original slash applied to the original spinor.
+- `Fermion.Dirac.rep_mul_gamma` : the Lorentz covariance of the upper-index gamma matrices.
 
 ## iii. Table of contents
 
@@ -123,6 +126,24 @@ transform of the original slash applied to the original fermion. -/
 lemma gammaMatrix_rep_apply (A : SL(2, ℂ)) (v : Lorentz.Vector) (u : Dirac) :
     gammaMatrix (Lorentz.SL2C.toLorentzGroup A • v) (rep A u) = rep A (gammaMatrix v u) := by
   rw [← mul_apply_eq_comp, ← rep_mul_gammaMatrix, mul_apply_eq_comp]
+
+/-- The Lorentz covariance of the upper-index gamma matrices `γ^ν`, which are `gamma ν`. Take an
+`SL(2, ℂ)` matrix `A` with Lorentz transformation `Λ`, which is `toLorentzGroup A`. Applying
+`γ^ν` and then transforming with `rep A` is the same as transforming first and then applying the
+sum over `μ` of `(Λ⁻¹).1 ν μ` times `γ^μ`. This is the textbook identity
+`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`. -/
+lemma rep_mul_gamma (A : SL(2, ℂ)) (ν : Fin 1 ⊕ Fin 3) :
+    rep A * gamma ν =
+      (∑ μ, (Lorentz.SL2C.toLorentzGroup A)⁻¹.1 ν μ • gamma μ) * rep A := by
+  have hγ : gamma ν = minkowskiMatrix ν ν • gammaMatrix (Lorentz.Vector.basis ν) := by
+    rw [gammaMatrix_basis, smul_smul, minkowskiMatrix.η_apply_mul_η_apply_diag, one_smul]
+  rw [hγ, mul_smul_comm, rep_mul_gammaMatrix,
+    Lorentz.Vector.smul_basis, map_sum, Finset.sum_mul, Finset.smul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [LinearMap.map_smul_of_tower, gammaMatrix_basis]
+  simp only [LorentzGroup.inv_eq_dual, minkowskiMatrix.dual_apply, smul_mul_assoc, smul_smul]
+  congr 1
+  ring
 
 end Dirac
 

@@ -85,6 +85,7 @@ import PhyslibFrontier.Relativity.Causality.CausallyRelated
 import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
 import PhyslibFrontier.Relativity.Fermions.Dirac.Basic
+import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
 import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep

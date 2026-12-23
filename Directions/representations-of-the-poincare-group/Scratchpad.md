@@ -359,6 +359,23 @@ Mathlib `Representation.Equiv` (none yet), `IntertwiningMap.isIntertwining` take
 explicitly; `module` does not know `I ^ 2 = -1`: use `match_scalars <;> ring_nf <;> simp only
 [I_sq] <;> ring`.
 
+`Relativity/Fermions/Dirac/DiracOperator.lean`: `diracOperator ℏ ψ`, the position-space
+`i ℏ γ^μ ∂_μ` on `SpaceTime 3 → Dirac`. Physlib's `Dirac` has no topology (so `∂_ μ` cannot act
+on it directly); the derivative is taken in the chiral coordinates `chiralBasis.equivFun`
+(`diracOperator_apply`, `rfl`). Lemmas: scalar fields times constant spinors
+(`diracOperator_sum_smul`, via the new `SpaceTime.deriv_smul_const` in `SpaceTime/Derivatives.lean`),
+plane waves (`diracOperator_planeWave_smul`, `diracOperator_sum_planeWave_smul`: `u ↦ k̸ u`,
+`ℏ ≠ 0`), the Dirac equation `diracOperator ℏ ψ = (m c) • ψ` for a plane wave iff
+`u ∈ momentumSpaceSolutions c m k` (`diracOperator_planeWave_smul_eq_iff`) and for finite
+superpositions (`diracOperator_sum_planeWave_smul_eq_smul`), and Lorentz covariance for fields
+with differentiable chiral components (`diracOperator_rep_apply`: the field
+`rep A (ψ (Λ⁻¹ • x))`; `diracOperator_rep_apply_eq_smul` for solutions), via the new
+`GammaMatrices.lean` lemma `rep_mul_gamma` (`rep A * γ^ν = (∑ μ, (Λ⁻¹).1 ν μ • γ^μ) * rep A`).
+Cites Wikipedia's Dirac equation (`wikipedia_dirac_equation`, sections `#Covariant_formulation`,
+`#Lorentz_transformations`, `#Plane_wave_solutions`). Proof tips: the coordinate action of `rep A`
+as a continuous map is `(LinearMap.toContinuousLinearMap (equivFun ∘ₗ rep A ∘ₗ equivFun.symm))
+.restrictScalars ℝ`, then Physlib's `deriv_clm_comp` and `deriv_comp_lorentz_action`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -382,8 +399,11 @@ explicitly; `module` does not know `I ^ 2 = -1`: use `match_scalars <;> ring_nf 
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
    bundled `Representation.Equiv` between `littleGroupRep` at `p` and at rest through a standard
    transformation (needs the conjugation `MulEquiv` of lifted little groups, built from
-   `mul_mul_inv_mem_comap_stabilizer`). Next: the position-space Dirac operator
-   `i ℏ γ^μ ∂_μ` on `SpaceTime 3 → Dirac` (via `SpaceTime.deriv` and `gamma`), the Dirac
-   equation for plane waves `u planeWave ℏ k` with `u ∈ momentumSpaceSolutions` (use
-   `deriv_planeWave`), finite superpositions and their covariance under `inducedRepresentation`
-   with `D` that little-group representation, on `rep (L k)⁻¹`-transported amplitudes.
+   `mul_mul_inv_mem_comap_stabilizer`). The position-space Dirac operator, the Dirac equation
+   for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
+   Next: a Dirac plane-wave expansion over an orbit (like `ISL2C.planeWaveExpansion`, with
+   amplitudes in `momentumSpaceSolutions`) and its covariance under `inducedRepresentation` with
+   `D` the little-group representation `littleGroupRep`, on `rep (L k)⁻¹`-transported
+   amplitudes; linearity lemmas for `diracOperator` (sums of fields with differentiable chiral
+   components); `diracOperator` applied twice gives `-ℏ²` times the d'Alembertian in each chiral
+   component (Klein–Gordon for Dirac fields).

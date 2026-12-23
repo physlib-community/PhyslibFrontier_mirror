@@ -1,0 +1,267 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
+/-!
+
+# The Dirac operator
+
+## i. Overview
+
+A free spin-1/2 field `ψ` on spacetime, with values in the Dirac spinors, obeys the Dirac equation
+`i ℏ γ^μ ∂_μ ψ = m c ψ`. Here `ℏ` is the reduced Planck constant, `m` the mass and `c` the speed of
+light. The `γ^μ` are Physlib's upper-index gamma matrices `Fermion.Dirac.gamma μ`, and `∂_μ` is
+the derivative along the spacetime coordinate `μ`. The left side is the Dirac operator
+`Fermion.Dirac.diracOperator ℏ ψ`.
+
+Physlib's Dirac spinors carry no topology. So the derivative of a spinor field is taken component
+by component in the chiral basis `Fermion.Dirac.chiralBasis`. For a field that is a complex scalar
+field times a constant spinor, this is the derivative of the scalar field times the spinor.
+
+A plane wave `planeWave ℏ k` of four-momentum `k`, times a constant spinor `u`, is the simplest
+such field. Each derivative `i ℏ ∂_μ` multiplies the plane wave by the covariant component of `k`.
+So the Dirac operator sends this field to the plane wave times `k̸ u`, where the slash `k̸` is
+`Fermion.Dirac.gammaMatrix k`. The field solves the Dirac equation exactly when `k̸ u = m c u`,
+that is, when `u` is in `Fermion.Dirac.momentumSpaceSolutions c m k`. This links the position-space
+Dirac equation to the momentum-space solutions, which carry the spin states of a massive spin-1/2
+particle. Finite superpositions of such plane waves, all with the same mass, again solve the Dirac
+equation.
+
+The Dirac equation is Lorentz covariant. Take an `SL(2, ℂ)` matrix `A` with Lorentz
+transformation `Λ`, which is `Lorentz.SL2C.toLorentzGroup A`. A spinor field `ψ` is transformed to
+the field with value `rep A (ψ (Λ⁻¹ • x))` at the event `x`. The Dirac operator of the transformed
+field is the transform of the Dirac operator of `ψ`. So a Lorentz transform of a solution is again
+a solution. The proof uses the chain rule and the covariance of the gamma matrices,
+`Fermion.Dirac.rep_mul_gamma`.
+
+## ii. Key results
+
+- `Fermion.Dirac.diracOperator` : the Dirac operator `i ℏ γ^μ ∂_μ` on spinor fields.
+- `Fermion.Dirac.diracOperator_sum_smul` : the Dirac operator on a finite sum of scalar fields
+  times constant spinors.
+- `Fermion.Dirac.diracOperator_planeWave_smul` : the Dirac operator on a plane wave times a
+  spinor `u` is the plane wave times `k̸ u`.
+- `Fermion.Dirac.diracOperator_planeWave_smul_eq_iff` : a plane wave times a spinor solves the
+  Dirac equation exactly when the spinor solves it in momentum space.
+- `Fermion.Dirac.diracOperator_sum_planeWave_smul_eq_smul` : finite superpositions of plane-wave
+  solutions of the same mass solve the Dirac equation.
+- `Fermion.Dirac.diracOperator_rep_apply` : Lorentz covariance of the Dirac operator.
+- `Fermion.Dirac.diracOperator_rep_apply_eq_smul` : a Lorentz transform of a solution of the
+  Dirac equation is again a solution.
+
+## iii. Table of contents
+
+- A. The Dirac operator
+- B. Scalar fields times constant spinors
+- C. Plane waves and the Dirac equation
+- D. Lorentz covariance
+
+## iv. References
+
+* Wikipedia, Dirac equation, sections Covariant formulation, Lorentz transformations and Plane
+  wave solutions, for the Dirac operator, its Lorentz covariance and its plane-wave solutions.
+  <https://en.wikipedia.org/wiki/Dirac_equation#Covariant_formulation>,
+  <https://en.wikipedia.org/wiki/Dirac_equation#Lorentz_transformations>,
+  <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>.
+  [ref: wikipedia_dirac_equation]
+* Steane, An introduction to spinors, section VI.A, for reading the Dirac equation in momentum
+  space as an equation for plane waves. <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.SS1>.
+  [ref: steane2013_spinors]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, sections 3.2 and 3.3, for the
+  Dirac equation with the mostly minus metric, its Lorentz covariance and its plane-wave
+  solutions. [ref: peskin_schroeder_qft]
+
+-/
+
+@[expose] public section
+
+namespace Fermion
+
+namespace Dirac
+
+open MatrixGroups SpaceTime
+open scoped Lorentz.Vector
+
+/-!
+
+## A. The Dirac operator
+
+-/
+
+/-- The Dirac operator `i ℏ γ^μ ∂_μ` acting on a Dirac spinor field on spacetime, with `ℏ` the
+reduced Planck constant. The `γ^μ` are the upper-index gamma matrices `gamma μ`. Physlib's Dirac
+spinors carry no topology, so the derivative `∂_μ` of the field is taken component by component
+in the chiral basis. A spinor field solves the Dirac equation for a given mass when its Dirac
+operator is the product of the mass and the speed of light times the field. -/
+noncomputable def diracOperator (ℏ : ℝ) (ψ : SpaceTime 3 → Dirac) : SpaceTime 3 → Dirac :=
+  fun x => (Complex.I * ℏ) • ∑ μ, gamma μ
+    (chiralBasis.equivFun.symm (∂_ μ (fun y => chiralBasis.equivFun (ψ y)) x))
+
+variable (ℏ : ℝ)
+
+/-- The Dirac operator at an event, with `ℏ` the reduced Planck constant. It is `i ℏ` times the
+sum over the coordinates `μ` of `gamma μ` applied to the derivative of the field along `μ`, taken
+in the chiral components. -/
+lemma diracOperator_apply (ψ : SpaceTime 3 → Dirac) (x : SpaceTime 3) :
+    diracOperator ℏ ψ x = (Complex.I * ℏ) • ∑ μ, gamma μ
+      (chiralBasis.equivFun.symm (∂_ μ (fun y => chiralBasis.equivFun (ψ y)) x)) := rfl
+
+/-!
+
+## B. Scalar fields times constant spinors
+
+-/
+
+/-- The Dirac operator on a finite sum of differentiable complex scalar fields `f i` times
+constant spinors `u i`. With `ℏ` the reduced Planck constant, each term contributes `i ℏ` times
+the sum over the coordinates `μ` of the derivative of `f i` along `μ` times `gamma μ (u i)`. -/
+lemma diracOperator_sum_smul {ι : Type} (s : Finset ι) {f : ι → SpaceTime 3 → ℂ}
+    (hf : ∀ i ∈ s, Differentiable ℝ (f i)) (u : ι → Dirac) :
+    diracOperator ℏ (fun x => ∑ i ∈ s, f i x • u i) =
+      fun x => (Complex.I * ℏ) • ∑ i ∈ s, ∑ μ, ∂_ μ (f i) x • gamma μ (u i) := by
+  funext x
+  have hcoord : (fun y => chiralBasis.equivFun (∑ i ∈ s, f i y • u i)) =
+      ∑ i ∈ s, fun y => f i y • chiralBasis.equivFun (u i) := by
+    funext y
+    simp only [map_sum, map_smul, Finset.sum_apply]
+  rw [diracOperator_apply, hcoord, Finset.sum_comm]
+  congr 1
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [deriv_finset_sum μ s fun i hi => (hf i hi).smul_const _]
+  rw [Finset.sum_apply, map_sum, map_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [deriv_smul_const μ (hf i hi), map_smul, LinearEquiv.symm_apply_apply, map_smul]
+
+/-!
+
+## C. Plane waves and the Dirac equation
+
+-/
+
+variable {ℏ}
+
+/-- The Dirac operator on a finite superposition of plane waves with spinor amplitudes. The plane
+wave of the four-momentum `k i` comes with the spinor `u i`. The Dirac operator replaces each
+spinor `u i` by `gammaMatrix (k i) (u i)`, the slash of the four-momentum applied to the spinor.
+This needs a nonzero reduced Planck constant `ℏ`. -/
+lemma diracOperator_sum_planeWave_smul (hℏ : ℏ ≠ 0) {ι : Type} (s : Finset ι)
+    (k : ι → Lorentz.Vector) (u : ι → Dirac) :
+    diracOperator ℏ (fun x => ∑ i ∈ s, planeWave ℏ (k i) x • u i) =
+      fun x => ∑ i ∈ s, planeWave ℏ (k i) x • gammaMatrix (k i) (u i) := by
+  rw [diracOperator_sum_smul ℏ s fun i _ => differentiable_planeWave ℏ (k i)]
+  funext x
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [deriv_planeWave, Pi.smul_apply, smul_eq_mul, gammaMatrix_eq_sum,
+    LinearMap.sum_apply, LinearMap.smul_apply, ← Complex.coe_smul,
+    Finset.smul_sum, smul_smul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  congr 1
+  have hℏ' : (ℏ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hℏ
+  field_simp
+  rw [Complex.I_sq]
+  ring
+
+/-- The Dirac operator on a plane wave of four-momentum `k` times a constant spinor `u` is the
+plane wave times `gammaMatrix k u`, the slash of the four-momentum applied to the spinor. This
+needs a nonzero reduced Planck constant `ℏ`. -/
+lemma diracOperator_planeWave_smul (hℏ : ℏ ≠ 0) (k : Lorentz.Vector) (u : Dirac) :
+    diracOperator ℏ (fun x => planeWave ℏ k x • u) =
+      fun x => planeWave ℏ k x • gammaMatrix k u := by
+  simpa only [Finset.sum_singleton] using
+    diracOperator_sum_planeWave_smul hℏ {()} (fun _ => k) (fun _ => u)
+
+variable {c : SpeedOfLight} {m : ℝ}
+
+/-- A plane wave of four-momentum `k` times a constant spinor `u` solves the Dirac equation for
+the mass `m` exactly when `u` solves the Dirac equation in momentum space, `k̸ u = m c u`. Here
+`c` is the speed of light and the slash `k̸` is `gammaMatrix k`. This needs a nonzero reduced
+Planck constant `ℏ`. -/
+lemma diracOperator_planeWave_smul_eq_iff (hℏ : ℏ ≠ 0) (k : Lorentz.Vector) (u : Dirac) :
+    diracOperator ℏ (fun x => planeWave ℏ k x • u) =
+        ((m * c.val : ℝ) : ℂ) • (fun x => planeWave ℏ k x • u) ↔
+      u ∈ momentumSpaceSolutions c m k := by
+  rw [diracOperator_planeWave_smul hℏ, mem_momentumSpaceSolutions_iff]
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have hx := congrFun h 0
+    simpa only [planeWave_def, map_zero, zero_div, neg_zero, Complex.ofReal_zero, zero_mul,
+      Complex.exp_zero, one_smul, Pi.smul_apply] using hx
+  · funext x
+    rw [h, Pi.smul_apply, smul_comm]
+
+/-- A finite superposition of plane waves solves the Dirac equation for the mass `m`, if each
+spinor amplitude solves the Dirac equation in momentum space at its four-momentum. The plane wave
+of the four-momentum `k i` comes with the spinor `u i`, and `u i` is in
+`momentumSpaceSolutions c m (k i)`, with `c` the speed of light. This needs a nonzero reduced
+Planck constant `ℏ`. -/
+lemma diracOperator_sum_planeWave_smul_eq_smul (hℏ : ℏ ≠ 0) {ι : Type} (s : Finset ι)
+    (k : ι → Lorentz.Vector) {u : ι → Dirac}
+    (hu : ∀ i ∈ s, u i ∈ momentumSpaceSolutions c m (k i)) :
+    diracOperator ℏ (fun x => ∑ i ∈ s, planeWave ℏ (k i) x • u i) =
+      ((m * c.val : ℝ) : ℂ) • fun x => ∑ i ∈ s, planeWave ℏ (k i) x • u i := by
+  rw [diracOperator_sum_planeWave_smul hℏ]
+  funext x
+  rw [Pi.smul_apply, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [(mem_momentumSpaceSolutions_iff.mp (hu i hi)), smul_comm]
+
+/-!
+
+## D. Lorentz covariance
+
+-/
+
+/-- Lorentz covariance of the Dirac operator. Take an `SL(2, ℂ)` matrix `A` with Lorentz
+transformation `Λ`, which is `toLorentzGroup A`. The transformed spinor field takes the value
+`rep A (ψ (Λ⁻¹ • x))` at the event `x`. Its Dirac operator, with `ℏ` the reduced Planck constant,
+is the transform of the Dirac operator of the original field `ψ`. The chiral components of `ψ`
+must be differentiable. -/
+lemma diracOperator_rep_apply (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (fun y => rep A (ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • y))) x =
+      rep A (diracOperator ℏ ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • x)) := by
+  set Λ := Lorentz.SL2C.toLorentzGroup A with hΛ
+  let R : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) :=
+    (LinearMap.toContinuousLinearMap (chiralBasis.equivFun.toLinearMap ∘ₗ rep A ∘ₗ
+      chiralBasis.equivFun.symm.toLinearMap)).restrictScalars ℝ
+  have hcoord : (fun y => chiralBasis.equivFun (rep A (ψ (Λ⁻¹ • y)))) =
+      R ∘ fun y => chiralBasis.equivFun (ψ (Λ⁻¹ • y)) := by
+    funext y
+    simp [R]
+  have hdiff : Differentiable ℝ fun y => chiralBasis.equivFun (ψ (Λ⁻¹ • y)) :=
+    hψ.comp (Lorentz.Vector.actionCLM Λ⁻¹).differentiable
+  rw [diracOperator_apply, diracOperator_apply, hcoord]
+  simp only [deriv_clm_comp _ R hdiff, Function.comp_apply,
+    deriv_comp_lorentz_action _ (fun y => chiralBasis.equivFun (ψ y)) hψ Λ⁻¹ x]
+  have hR (w : Fin 4 → ℂ) :
+      chiralBasis.equivFun.symm (R w) = rep A (chiralBasis.equivFun.symm w) := by
+    simp [R]
+  have hγ (ν : Fin 1 ⊕ Fin 3) (v : Dirac) :
+      rep A (gamma ν v) = ∑ μ, ((Λ⁻¹.1 ν μ : ℝ) : ℂ) • gamma μ (rep A v) := by
+    rw [← mul_apply_eq_comp, rep_mul_gamma, ← hΛ, mul_apply_eq_comp, LinearMap.sum_apply]
+    simp only [LinearMap.smul_apply, Complex.coe_smul]
+  rw [map_smul, map_sum]
+  simp only [hR, hγ, ← Complex.coe_smul, map_sum, map_smul, Finset.smul_sum]
+  rw [Finset.sum_comm]
+
+/-- A Lorentz transform of a solution of the Dirac equation is again a solution. Take an
+`SL(2, ℂ)` matrix `A` with Lorentz transformation `Λ`, which is `toLorentzGroup A`. If the spinor
+field `ψ` solves the Dirac equation for the mass `m`, so does the field with value
+`rep A (ψ (Λ⁻¹ • x))` at the event `x`. Here `c` is the speed of light, and the chiral components
+of `ψ` must be differentiable. -/
+lemma diracOperator_rep_apply_eq_smul (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y)))
+    (h : diracOperator ℏ ψ = ((m * c.val : ℝ) : ℂ) • ψ) :
+    diracOperator ℏ (fun y => rep A (ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • y))) =
+      ((m * c.val : ℝ) : ℂ) • fun y => rep A (ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • y)) := by
+  funext x
+  rw [diracOperator_rep_apply ℏ A hψ, h, Pi.smul_apply, Pi.smul_apply, map_smul]
+
+end Dirac
+
+end Fermion
