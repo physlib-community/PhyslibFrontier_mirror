@@ -68,6 +68,13 @@ polarizations depends only on the helicity phase.
 - `Lorentz.Vector.toLorentzGroup_axialRotation_smul_basis_inr_zero` and
   `Lorentz.Vector.toLorentzGroup_axialRotation_smul_basis_inr_one` : the axial rotation of the
   phase `w` turns the unit vectors along x and y by the angle of `w ^ 2`.
+- `Lorentz.Vector.exists_toLorentzGroup_smul_eq_axialRotation_helicityPhase_smul_add` :
+  on a polarization satisfying the Lorenz condition, a little-group element acts as the axial
+  rotation of its helicity phase, up to a multiple of the four-momentum.
+- `Lorentz.Vector.exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq` and
+  `Lorentz.Vector.exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_one_eq` : in particular,
+  a little-group element rotates the unit vectors along x and y by the angle of the square of its
+  helicity phase, up to a multiple of the four-momentum.
 - `Lorentz.Vector.toLorentzGroup_axialRotation_circleExp_inr_inr` : the axial rotation of the
   phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the z axis.
 - `Lorentz.Vector.axialRotation_circleExp_eq_rotationAxis` : this axial rotation is the spin
@@ -306,6 +313,75 @@ lemma toLorentzGroup_axialRotation_smul_basis_inr_one (hE : E ≠ 0) (w : Circle
     simpa [basis_apply] using h
   · have h := toLorentzGroup_axialRotation_inr_inr (c := c) hE w μ 1
     fin_cases μ <;> simpa [basis_apply] using h
+
+/-- A little-group element `A` acts on a polarization `ε` satisfying the Lorenz condition as the
+axial rotation of its helicity phase, up to a multiple of the four-momentum
+`masslessMomentum c E 2`. Here `c` is the speed of light and `E` the nonzero energy. The element
+is a null rotation times this axial rotation. The null rotation only adds a multiple of the
+four-momentum. This is the four-vector form of
+`Lorentz.Vector.littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase`. -/
+lemma exists_toLorentzGroup_smul_eq_axialRotation_helicityPhase_smul_add
+    (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {ε : Vector}
+    (hε : ⟪masslessMomentum c E (2 : Fin 3), ε⟫ₘ = 0) :
+    ∃ b : ℝ, toLorentzGroup A.1 • ε =
+      toLorentzGroup (axialRotation c hE (helicityPhase c hE A)).1 • ε +
+        b • masslessMomentum c E (2 : Fin 3) := by
+  obtain ⟨z, hz, -⟩ := existsUnique_eq_nullRotation_mul_axialRotation hE A
+  set R := axialRotation c hE (helicityPhase c hE A)
+  have hRε : ⟪masslessMomentum c E (2 : Fin 3), toLorentzGroup R.1 • ε⟫ₘ = 0 :=
+    (minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer R.2 ε).trans hε
+  refine ⟨-(z.re * (toLorentzGroup R.1 • ε) (Sum.inr 0) +
+    z.im * (toLorentzGroup R.1 • ε) (Sum.inr 1)) / (E / c.val), ?_⟩
+  have hq (b : ℝ) : b • (basis (Sum.inl 0) + basis (Sum.inr 2)) =
+      (b / (E / c.val)) • masslessMomentum c E (2 : Fin 3) := by
+    rw [masslessMomentum_eq_smul, smul_smul, div_mul_cancel₀ _ (div_ne_zero hE c.val_ne_zero)]
+  conv_lhs =>
+    rw [hz, Subgroup.coe_mul, map_mul, mul_smul, toLorentzGroup_nullRotation_smul hE z hRε]
+  exact congrArg _ (hq _)
+
+/-- A little-group element `A` rotates the unit vector `e_x` along the x axis by the angle of the
+square of its helicity phase, up to a multiple of the four-momentum `masslessMomentum c E 2`. Here
+`c` is the speed of light and `E` the nonzero energy. Write `e_y` for the unit vector along the
+y axis and `w` for the helicity phase of `A`. Then `A` sends `e_x` to
+`(w ^ 2).re e_x + (w ^ 2).im e_y` plus a multiple of the four-momentum. The lemma states this after
+a further Lorentz transformation `Λ`. It carries the polarization from the reference momentum to
+another momentum, as a standard Lorentz transformation does. -/
+lemma exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq (hE : E ≠ 0)
+    (Λ : LorentzGroup 3)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    ∃ b : ℝ, Λ • toLorentzGroup A.1 • (basis (Sum.inr 0) : Vector) =
+      ((helicityPhase c hE A : ℂ) ^ 2).re • Λ • basis (Sum.inr 0) +
+        ((helicityPhase c hE A : ℂ) ^ 2).im • Λ • basis (Sum.inr 1) +
+        b • Λ • masslessMomentum c E (2 : Fin 3) := by
+  obtain ⟨b, hb⟩ := exists_toLorentzGroup_smul_eq_axialRotation_helicityPhase_smul_add hE A
+    (ε := basis (Sum.inr 0)) (minkowskiProduct_masslessMomentum_basis_inr_of_ne (by decide))
+  refine ⟨b, ?_⟩
+  rw [hb, toLorentzGroup_axialRotation_smul_basis_inr_zero, _root_.smul_add, _root_.smul_add,
+    smul_comm Λ _ (basis (Sum.inr 0)), smul_comm Λ _ (basis (Sum.inr 1)), smul_comm Λ b]
+
+/-- A little-group element `A` rotates the unit vector `e_y` along the y axis by the angle of the
+square of its helicity phase, up to a multiple of the four-momentum `masslessMomentum c E 2`. Here
+`c` is the speed of light and `E` the nonzero energy. Write `e_x` for the unit vector along the
+x axis and `w` for the helicity phase of `A`. Then `A` sends `e_y` to
+`-(w ^ 2).im e_x + (w ^ 2).re e_y` plus a multiple of the four-momentum. The lemma states this
+after a further Lorentz transformation `Λ`, as in
+`exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq`. -/
+lemma exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_one_eq (hE : E ≠ 0)
+    (Λ : LorentzGroup 3)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    ∃ b : ℝ, Λ • toLorentzGroup A.1 • (basis (Sum.inr 1) : Vector) =
+      (-((helicityPhase c hE A : ℂ) ^ 2).im) • Λ • basis (Sum.inr 0) +
+        ((helicityPhase c hE A : ℂ) ^ 2).re • Λ • basis (Sum.inr 1) +
+        b • Λ • masslessMomentum c E (2 : Fin 3) := by
+  obtain ⟨b, hb⟩ := exists_toLorentzGroup_smul_eq_axialRotation_helicityPhase_smul_add hE A
+    (ε := basis (Sum.inr 1)) (minkowskiProduct_masslessMomentum_basis_inr_of_ne (by decide))
+  refine ⟨b, ?_⟩
+  rw [hb, toLorentzGroup_axialRotation_smul_basis_inr_one, _root_.smul_add, _root_.smul_add,
+    smul_comm Λ _ (basis (Sum.inr 0)), smul_comm Λ _ (basis (Sum.inr 1)), smul_comm Λ b]
 
 /-- The axial rotation of the phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the
 z axis, the direction of motion. Its spatial part is the familiar rotation matrix. The angle `θ`

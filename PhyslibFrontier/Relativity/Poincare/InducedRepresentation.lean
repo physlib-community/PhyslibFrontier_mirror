@@ -36,6 +36,8 @@ functions on the orbit. The Hilbert space of square-integrable wave functions ne
 Lorentz-invariant measure on the orbit, which is a later step. We prove what the construction
 needs from the algebra:
 
+- the transformed wave function is nonzero exactly at the moved momenta where the old one was
+  nonzero;
 - translations act by the plane-wave phase of each momentum;
 - at the reference momentum, the little group acts on the spin by the representation `D`;
 - if `D` preserves the length of spin vectors, so does the induced representation at each
@@ -48,6 +50,8 @@ needs from the algebra:
 
 - `Lorentz.ISL2C.inducedRepresentation` : Wigner's induced representation of `ISL(2, ℂ)` on wave
   functions over a momentum orbit.
+- `Lorentz.ISL2C.finite_support_inducedRepresentation` : a wave function nonzero at only
+  finitely many momenta stays so.
 - `Lorentz.ISL2C.inducedRepresentation_ofTranslation_apply` : a translation multiplies the wave
   function by the phase of each momentum.
 - `Lorentz.ISL2C.inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer` : at the reference
@@ -151,6 +155,33 @@ lemma inducedRepresentation_apply (g : ISL2C) (ψ : MulAction.orbit (restricted 
             (toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩
           (ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := rfl
 
+/-- The transformed wave function vanishes at the momentum `k` exactly when the old wave function
+vanishes at the momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which the Poincaré
+transformation `g` moves to `k`. The translation phase is never zero, and the spin is turned by an
+invertible map. -/
+lemma inducedRepresentation_apply_eq_zero_iff (g : ISL2C)
+    (ψ : MulAction.orbit (restricted 3) q → V) (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L D g ψ k = 0 ↔ ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k) = 0 := by
+  rw [inducedRepresentation_apply, smul_eq_zero_iff_right (Circle.coe_ne_zero _),
+    map_eq_zero_iff _ (D.apply_bijective _).injective]
+
+/-- A Poincaré transformation `g` moves the momenta at which the wave function is nonzero. The
+transformed wave function is nonzero at the momentum `k` exactly when the old one is nonzero at the
+momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which `g` moves to `k`. -/
+lemma support_inducedRepresentation (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V) :
+    Function.support (inducedRepresentation ℏ L D g ψ) =
+      (fun k => toRestrictedLorentzGroup g⁻¹.lorentz • k) ⁻¹' Function.support ψ := by
+  ext k
+  exact (inducedRepresentation_apply_eq_zero_iff ℏ L D g ψ k).not
+
+/-- A wave function that is nonzero at only finitely many momenta stays so under every Poincaré
+transformation. -/
+lemma finite_support_inducedRepresentation (g : ISL2C)
+    {ψ : MulAction.orbit (restricted 3) q → V} (hψ : (Function.support ψ).Finite) :
+    (Function.support (inducedRepresentation ℏ L D g ψ)).Finite := by
+  rw [support_inducedRepresentation]
+  exact hψ.preimage (MulAction.injective (toRestrictedLorentzGroup g⁻¹.lorentz)).injOn
+
 /-!
 
 ## B. Translations and Lorentz transformations
@@ -167,6 +198,15 @@ lemma inducedRepresentation_ofTranslation_apply (a : SpaceTime 3)
   simp only [inducedRepresentation_apply, lorentz_inv, lorentz_ofTranslation, inv_one, map_one,
     one_smul, translationPhase_ofTranslation, wignerElement_ofTranslation]
   exact congrArg _ (LinearMap.congr_fun (map_one D) (ψ k))
+
+/-- A translation does not change the momenta at which the wave function is nonzero. It only
+multiplies the wave function at each momentum by a phase. -/
+lemma support_inducedRepresentation_ofTranslation (a : SpaceTime 3)
+    (ψ : MulAction.orbit (restricted 3) q → V) :
+    Function.support (inducedRepresentation ℏ L D (ofTranslation a) ψ) = Function.support ψ := by
+  ext k
+  rw [Function.mem_support, Function.mem_support, inducedRepresentation_ofTranslation_apply, Ne,
+    smul_eq_zero_iff_right (Circle.coe_ne_zero _)]
 
 /-- A pure Lorentz transformation, given by the `SL(2, ℂ)` matrix `A`, has no translation phase.
 It only moves the momentum and turns the spin by the Wigner element. -/

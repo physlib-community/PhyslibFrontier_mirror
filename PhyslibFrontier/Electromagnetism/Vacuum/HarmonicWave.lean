@@ -13,6 +13,7 @@ public import Physlib.Electromagnetism.Vacuum.HarmonicWave
 public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 /-!
 
 # Covariant harmonic waves of the electromagnetic potential
@@ -34,8 +35,8 @@ representation of the Poincaré group.
 
 We show the following.
 
-- Translating the wave by a spacetime vector `y` multiplies the amplitude `a` by the phase
-  `exp(i ⟪k, y⟫ₘ / ℏ)`.
+- Translating the wave, or its field strength, by a spacetime vector `y` multiplies the amplitude
+  `a` by the phase `exp(i ⟪k, y⟫ₘ / ℏ)`.
 - The wave is Lorentz covariant: transforming the potential by a Lorentz transformation gives the
   wave of the transformed four-momentum and polarization.
 - Each spacetime derivative multiplies the amplitude by `-i/ℏ` times a covariant component of `k`.
@@ -56,6 +57,16 @@ We show the following.
 - This makes the relativistic Doppler shift of `harmonicWaveX` a consequence of the Doppler shift
   of the photon four-momentum. A boost along the `x` axis divides the wave number and the electric
   field amplitudes by the same factor.
+- A circularly polarized wave is the real potential of a complex polarization `ε₁ + i s ε₂`, with
+  `s = ± 1`. Rotating the polarizations `ε₁` and `ε₂` in their plane by an angle only multiplies
+  its amplitude by a phase. This is how a rotation about the direction of motion acts on a photon
+  of definite helicity.
+- So a little-group element of the photon momentum acts on the field strength of a circularly
+  polarized wave by multiplying the amplitude by a power of its helicity phase. This holds also
+  after the wave is carried to another momentum by a Lorentz transformation. The helicity phase
+  (`Lorentz.Vector.helicityPhase`) of a little-group element is the unit complex number `w` such
+  that the element is a null rotation times the axial rotation of `w`. The axial rotation turns
+  the plane transverse to the direction of motion by the angle of `w ^ 2`.
 
 So the one-particle data of the massless helicity `± 1` representation, a null four-momentum and a
 polarization class, give solutions of Maxwell's equations.
@@ -72,6 +83,8 @@ polarization class, give solutions of Maxwell's equations.
 - `ElectromagneticPotential.toFieldStrength_eval_harmonicWave` : the field strength.
 - `ElectromagneticPotential.toFieldStrength_harmonicWave_eq_of_mk_eq` : the field strength only
   depends on the class of the polarization in `Lorentz.Vector.PolarizationSpace k`.
+- `ElectromagneticPotential.toFieldStrength_harmonicWave_apply_sub` : translating the field
+  strength multiplies the amplitude by a phase.
 - `ElectromagneticPotential.sum_deriv_toFieldStrength_eval_harmonicWave` : the divergence of the
   field strength is proportional to `⟪k, k⟫ₘ ε - ⟪k, ε⟫ₘ k`.
 - `ElectromagneticPotential.isExtrema_harmonicWave` : for a null four-momentum and a polarization
@@ -88,6 +101,11 @@ polarization class, give solutions of Maxwell's equations.
   `x` axis is a sum of photon harmonic waves.
 - `ElectromagneticPotential.boostAxis_smul_harmonicWaveX` : the relativistic Doppler shift of
   Physlib's harmonic wave under a boost along its direction of motion.
+- `ElectromagneticPotential.harmonicWave_add_harmonicWave_eq_zpow_mul` : rotating the
+  polarizations of a circularly polarized wave in their plane multiplies its amplitude by a phase.
+- `ElectromagneticPotential.toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul` :
+  a little-group element multiplies the amplitude of a circularly polarized photon wave by a power
+  of its helicity phase, as far as the field strength is concerned.
 
 ## iii. Table of contents
 
@@ -99,6 +117,7 @@ polarization class, give solutions of Maxwell's equations.
 - F. Maxwell's equations in vacuum
 - G. Superpositions of harmonic waves
 - H. Physlib's harmonic wave along the x axis
+- I. Rotating the polarizations of a circularly polarized wave
 
 ## iv. References
 
@@ -187,6 +206,16 @@ lemma lorentzGroup_smul_harmonicWave (Λ : LorentzGroup d) (k : Lorentz.Vector d
   rw [harmonicWave_apply, harmonicWave_apply, ← planeWave_lorentzGroup_smul ℏ Λ k (Λ⁻¹ • x),
     smul_inv_smul, smul_comm]
 
+/-- Lorentz covariance of the sum of two harmonic waves with the same four-momentum `k`, such as a
+circularly polarized wave. The waves have amplitudes `a` and `b` and polarizations `ε₁` and `ε₂`.
+A Lorentz transformation `Λ` gives the sum of the waves with the same amplitudes, the four-momentum
+`Λ • k` and the polarizations `Λ • ε₁` and `Λ • ε₂`. -/
+lemma lorentzGroup_smul_harmonicWave_add_harmonicWave (Λ : LorentzGroup d) (k : Lorentz.Vector d)
+    (a b : ℂ) (ε₁ ε₂ : Lorentz.Vector d) :
+    Λ • (harmonicWave ℏ k a ε₁ + harmonicWave ℏ k b ε₂) =
+      harmonicWave ℏ (Λ • k) a (Λ • ε₁) + harmonicWave ℏ (Λ • k) b (Λ • ε₂) := by
+  rw [_root_.smul_add, lorentzGroup_smul_harmonicWave, lorentzGroup_smul_harmonicWave]
+
 /-!
 
 ## C. Smoothness and derivatives
@@ -202,6 +231,19 @@ lemma contDiff_harmonicWave (n : WithTop ℕ∞) (k : Lorentz.Vector d) (a : ℂ
   rw [h]
   have := (contDiff_planeWave ℏ k).of_le (le_top (a := n))
   fun_prop
+
+/-- The harmonic wave is a differentiable potential. -/
+lemma differentiable_harmonicWave (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d) :
+    Differentiable ℝ (harmonicWave ℏ k a ε) :=
+  (contDiff_harmonicWave ℏ 1 k a ε).differentiable one_ne_zero
+
+/-- The sum of two harmonic waves with the same four-momentum `k` is a differentiable potential.
+The waves have amplitudes `a` and `b` and polarizations `ε₁` and `ε₂`. Such a sum describes a
+wave with a complex polarization, such as a circularly polarized wave. -/
+lemma differentiable_harmonicWave_add_harmonicWave (k : Lorentz.Vector d) (a b : ℂ)
+    (ε₁ ε₂ : Lorentz.Vector d) :
+    Differentiable ℝ (harmonicWave ℏ k a ε₁ + harmonicWave ℏ k b ε₂) :=
+  (differentiable_harmonicWave ℏ k a ε₁).add (differentiable_harmonicWave ℏ k b ε₂)
 
 /-- The derivative of the harmonic wave along the coordinate `μ` is again a harmonic wave with the
 same four-momentum and polarization. Its amplitude is multiplied by `-i/ℏ` times the covariant
@@ -296,6 +338,24 @@ lemma toFieldStrength_harmonicWave_eq_of_mk_eq (k : Lorentz.Vector d) (a : ℂ)
     (harmonicWave ℏ k a ε').toFieldStrength = (harmonicWave ℏ k a ε).toFieldStrength := by
   obtain ⟨b, rfl⟩ := (PolarizationSpace.mk_eq_mk_iff hε hε').mp h
   exact toFieldStrength_harmonicWave_add_smul ℏ k a b ε
+
+/-- Translating the field strength of the harmonic wave by the spacetime vector `y` multiplies the
+amplitude `a` by a phase, as for the potential in `harmonicWave_apply_sub`. The field strength at
+the event `x - y` is that of the wave with amplitude `(planeWave ℏ k y)⁻¹ * a` at `x`. Here `k` is
+the four-momentum and `ℏ` the reduced Planck constant. -/
+lemma toFieldStrength_harmonicWave_apply_sub (k : Lorentz.Vector d) (a : ℂ)
+    (ε : Lorentz.Vector d) (x y : SpaceTime d) :
+    (harmonicWave ℏ k a ε).toFieldStrength (x - y) =
+      (harmonicWave ℏ k ((planeWave ℏ k y)⁻¹ * a) ε).toFieldStrength x := by
+  have h (μ ν : Fin 1 ⊕ Fin d) :
+      toScalar {(harmonicWave ℏ k a ε).toFieldStrength (x - y) | [μ] [ν]}ᵀ =
+      toScalar {(harmonicWave ℏ k ((planeWave ℏ k y)⁻¹ * a) ε).toFieldStrength x | [μ] [ν]}ᵀ := by
+    rw [toFieldStrength_eval_harmonicWave, toFieldStrength_eval_harmonicWave, planeWave_sub]
+    congr 2
+    ring
+  rw [toFieldStrength_eq_sum_basis_eval (A := harmonicWave ℏ k a ε),
+    toFieldStrength_eq_sum_basis_eval (A := harmonicWave ℏ k ((planeWave ℏ k y)⁻¹ * a) ε)]
+  simp only [h]
 
 /-!
 
@@ -529,5 +589,76 @@ lemma boostAxis_smul_harmonicWaveX (𝓕 : FreeSpace) (κ : ℝ) (E₀ φ : Fin 
   · by_cases hκ : κ = 0
     · simp [hκ]
     field_simp
+
+/-!
+
+## I. Rotating the polarizations of a circularly polarized wave
+
+-/
+
+/-- Rotating the polarizations of a circularly polarized wave in their plane multiplies its
+amplitude by a phase. The wave is the real potential of the complex polarization `ε₁ + i s ε₂`,
+with amplitude `a`. Here `s = ± 1` is the helicity sign and `i` the imaginary unit `Complex.I`. It
+is the sum of two harmonic waves: amplitude `a` with polarization `ε₁`, and amplitude `i s a` with
+polarization `ε₂`. Rotate the polarizations in the plane of `ε₁` and `ε₂` by the angle of `w ^ 2`,
+for a phase `w` on the unit circle. So `ε₁` becomes `(w ^ 2).re ε₁ + (w ^ 2).im ε₂`, and `ε₂`
+becomes `-(w ^ 2).im ε₁ + (w ^ 2).re ε₂`. This gives the same wave with the amplitude multiplied
+by `w ^ (-2 s)`. -/
+lemma harmonicWave_add_harmonicWave_eq_zpow_mul (k : Lorentz.Vector d) (a : ℂ) (s : ℤˣ)
+    (w : Circle) (ε₁ ε₂ : Lorentz.Vector d) :
+    harmonicWave ℏ k a (((w : ℂ) ^ 2).re • ε₁ + ((w : ℂ) ^ 2).im • ε₂) +
+        harmonicWave ℏ k ((s : ℤ) * Complex.I * a)
+          ((-((w : ℂ) ^ 2).im) • ε₁ + ((w : ℂ) ^ 2).re • ε₂) =
+      harmonicWave ℏ k ((w : ℂ) ^ (-2 * (s : ℤ)) * a) ε₁ +
+        harmonicWave ℏ k ((s : ℤ) * Complex.I * ((w : ℂ) ^ (-2 * (s : ℤ)) * a)) ε₂ := by
+  have hw : ((w : ℂ) ^ 2)⁻¹ = starRingEnd ℂ ((w : ℂ) ^ 2) := by
+    rw [← Circle.coe_pow, ← Circle.coe_inv, Circle.coe_inv_eq_conj]
+  obtain rfl | rfl := Int.units_eq_one_or s
+  · rw [Units.val_one, mul_one, zpow_neg, zpow_ofNat, hw]
+    generalize (w : ℂ) ^ 2 = u
+    ext x μ
+    simp [harmonicWave_apply, add_apply, Complex.mul_re, Complex.mul_im]
+    ring
+  · rw [Units.val_neg, Units.val_one, mul_neg_one, neg_neg, zpow_ofNat]
+    generalize (w : ℂ) ^ 2 = u
+    ext x μ
+    simp [harmonicWave_apply, add_apply, Complex.mul_re, Complex.mul_im]
+    ring
+
+open LorentzGroup Lorentz.SL2C in
+/-- A little-group element multiplies the amplitude of a circularly polarized photon wave by a
+power of its helicity phase, as far as the field strength is concerned. The reference momentum
+`masslessMomentum c E 2` is that of a photon of nonzero energy `E` moving along the z axis. Here `c`
+is the speed of light. Write `e_x` and `e_y` for the unit vectors along the x and y axes. A Lorentz
+transformation `Λ`, such as a standard Lorentz transformation, carries the reference momentum to
+`p`. The wave has momentum `p` and the complex polarization `Λ (e_x + i s e_y)`, with
+amplitude `a`. Here `s = ± 1` is the helicity sign. The helicity phase of `A` is the unit complex
+number `w` such that `A` is a null rotation times the axial rotation of `w`. The axial rotation
+turns the x-y plane by the angle of `w ^ 2` about the direction of motion. Acting first with the
+little-group element `A` on the polarizations gives the wave with amplitude multiplied by the
+helicity phase of `A` to the power `-2 s`. The potentials differ by a gauge mode, a multiple of
+`p` in the polarization, so only the field strengths agree. -/
+lemma toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul {c : SpeedOfLight} {E : ℝ}
+    (hE : E ≠ 0) (Λ : LorentzGroup 3)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) {p : Lorentz.Vector 3}
+    (hp : Λ • masslessMomentum c E (2 : Fin 3) = p) (a : ℂ) (s : ℤˣ) :
+    (harmonicWave ℏ p a (Λ • toLorentzGroup A.1 • Lorentz.Vector.basis (Sum.inr 0)) +
+        harmonicWave ℏ p ((s : ℤ) * Complex.I * a)
+          (Λ • toLorentzGroup A.1 • Lorentz.Vector.basis (Sum.inr 1))).toFieldStrength =
+      (harmonicWave ℏ p ((helicityPhase c hE A : ℂ) ^ (-2 * (s : ℤ)) * a)
+          (Λ • Lorentz.Vector.basis (Sum.inr 0)) +
+        harmonicWave ℏ p
+          ((s : ℤ) * Complex.I * ((helicityPhase c hE A : ℂ) ^ (-2 * (s : ℤ)) * a))
+          (Λ • Lorentz.Vector.basis (Sum.inr 1))).toFieldStrength := by
+  obtain ⟨b₀, hb₀⟩ := exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq hE Λ A
+  obtain ⟨b₁, hb₁⟩ := exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_one_eq hE Λ A
+  rw [hb₀, hb₁, hp, ← harmonicWave_add_harmonicWave_eq_zpow_mul]
+  funext x
+  rw [toFieldStrength_add _ _ x (differentiable_harmonicWave ℏ _ _ _)
+      (differentiable_harmonicWave ℏ _ _ _),
+    toFieldStrength_add _ _ x (differentiable_harmonicWave ℏ _ _ _)
+      (differentiable_harmonicWave ℏ _ _ _),
+    toFieldStrength_harmonicWave_add_smul, toFieldStrength_harmonicWave_add_smul]
 
 end Electromagnetism.ElectromagneticPotential

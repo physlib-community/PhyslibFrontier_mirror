@@ -11,6 +11,7 @@ import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
+import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic

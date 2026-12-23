@@ -7,6 +7,8 @@ module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 /-!
 
 # The plane-wave expansion of a photon wave function
@@ -53,14 +55,21 @@ We prove the following facts about it:
   `L k e_x` and `L k e_y` satisfy the Lorenz condition at `k`
   (`Lorentz.ISL2C.StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul`);
 - it is compatible with translations: translating the wave function by `a` through the induced
-  representation translates the potential by `a`.
+  representation translates the potential by `a`;
+- its field strength is Poincaré covariant, when the wave function transforms by the induced
+  representation of the helicity representation with label `-2 s`.
 
 So the plane-wave expansion turns photon wave functions into solutions of Maxwell's equations. This
 is the photon analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
 spin-1/2 expansion `Fermion.Dirac.planeWaveExpansion`. Their Lorentz covariance is exact. For the
-photon, a Lorentz transformation also adds multiples of the four-momentum to the polarizations,
-that is, gauge modes. So the potential is covariant only up to a gauge transformation, and its
-field strength is covariant. This is a later step.
+photon, a Lorentz transformation acts on the polarizations at each momentum by the Wigner
+element, an element of the little group. This multiplies the circular polarization by a power of
+the helicity phase, which the helicity representation accounts for. The helicity phase
+(`Lorentz.Vector.helicityPhase`) of a little-group element is the unit complex number `w` such that
+the element is a null rotation times the axial rotation of `w`. The axial rotation turns the x-y
+plane by the angle of `w ^ 2` about the direction of motion. The Wigner element also adds
+multiples of the four-momentum to the polarizations, that is, gauge modes. So the potential is
+covariant only up to a gauge transformation, and its field strength is covariant.
 
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
 nonzero at infinitely many momenta. The general superposition is an integral with the
@@ -77,6 +86,10 @@ Lorentz-invariant measure on the light cone, a later step.
   equations in vacuum.
 - `ElectromagneticPotential.planeWaveExpansion_inducedRepresentation_ofTranslation_apply` :
   translations of the wave function translate the potential.
+- `ElectromagneticPotential.toFieldStrength_planeWaveExpansion_inducedRepresentation_ofSL2C` :
+  Lorentz covariance of the field strength.
+- `ElectromagneticPotential.toFieldStrength_planeWaveExpansion_inducedRepresentation` :
+  Poincaré covariance of the field strength.
 
 ## iii. Table of contents
 
@@ -84,6 +97,7 @@ Lorentz-invariant measure on the light cone, a later step.
 - B. The wave at the reference momentum
 - C. Maxwell's equations
 - D. Translations
+- E. Lorentz and Poincaré transformations
 
 ## iv. References
 
@@ -247,22 +261,130 @@ lemma planeWaveExpansion_inducedRepresentation_ofTranslation_apply
     (hψ : (Function.support ψ).Finite) (x : SpaceTime 3) :
     planeWaveExpansion ℏ L s (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ) x =
       planeWaveExpansion ℏ L s ψ (x - a) := by
-  have ht : Function.support (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ) ⊆
-      hψ.toFinset := by
-    intro k hk
-    rw [Set.Finite.coe_toFinset]
-    intro h
-    rw [Function.mem_support, ISL2C.inducedRepresentation_ofTranslation_apply, h] at hk
-    exact hk (smul_zero _)
-  rw [planeWaveExpansion_eq_sum ℏ L s _ ht,
+  rw [planeWaveExpansion_eq_sum ℏ L s _ (t := hψ.toFinset)
+      (by rw [ISL2C.support_inducedRepresentation_ofTranslation, Set.Finite.coe_toFinset]),
     planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset]),
     sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have hp : ((Circle.exp (⟪(k : Lorentz.Vector 3), a⟫ₘ / ℏ)) : ℂ) =
-      (planeWave ℏ (k : Lorentz.Vector 3) a)⁻¹ := by
-    rw [← ISL2C.translationPhase_ofTranslation, ISL2C.coe_translationPhase_eq_inv_planeWave,
-      ISL2C.momentumAction_smul_ofTranslation, ISL2C.translation_ofTranslation]
-  rw [ISL2C.inducedRepresentation_ofTranslation_apply, smul_eq_mul, hp, add_apply, add_apply,
-    harmonicWave_apply_sub, harmonicWave_apply_sub, mul_left_comm]
+  rw [ISL2C.inducedRepresentation_ofTranslation_apply, smul_eq_mul,
+    ← ISL2C.translationPhase_ofTranslation, ISL2C.coe_translationPhase_ofTranslation, add_apply,
+    add_apply, harmonicWave_apply_sub, harmonicWave_apply_sub, mul_left_comm]
+
+/-- Translations of the photon wave function translate the field strength of its plane-wave
+expansion, for a wave function that is nonzero at only finitely many momenta. The translation by
+`a` acts on the wave function through the induced representation of any representation `D` of the
+little group. The field strength of the new expansion at the event `x` is the old one at
+`x - a`. This is the field-strength form of
+`planeWaveExpansion_inducedRepresentation_ofTranslation_apply`. -/
+lemma toFieldStrength_planeWaveExpansion_inducedRepresentation_ofTranslation
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ)
+    (a : SpaceTime 3) (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (x : SpaceTime 3) :
+    (planeWaveExpansion ℏ L s
+        (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ)).toFieldStrength x =
+      (planeWaveExpansion ℏ L s ψ).toFieldStrength (x - a) := by
+  rw [planeWaveExpansion_eq_sum ℏ L s _ (t := hψ.toFinset)
+      (by rw [ISL2C.support_inducedRepresentation_ofTranslation, Set.Finite.coe_toFinset]),
+    planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset]),
+    toFieldStrength_sum _ _ (fun k _ => differentiable_harmonicWave_add_harmonicWave ℏ _ _ _ _ _),
+    toFieldStrength_sum _ _ (fun k _ => differentiable_harmonicWave_add_harmonicWave ℏ _ _ _ _ _)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [toFieldStrength_add _ _ _ (differentiable_harmonicWave ℏ _ _ _)
+      (differentiable_harmonicWave ℏ _ _ _),
+    toFieldStrength_add _ _ _ (differentiable_harmonicWave ℏ _ _ _)
+      (differentiable_harmonicWave ℏ _ _ _),
+    toFieldStrength_harmonicWave_apply_sub, toFieldStrength_harmonicWave_apply_sub,
+    ISL2C.inducedRepresentation_ofTranslation_apply, smul_eq_mul,
+    ← ISL2C.translationPhase_ofTranslation, ISL2C.coe_translationPhase_ofTranslation, mul_left_comm]
+
+/-!
+
+## E. Lorentz and Poincaré transformations
+
+The field strength, unlike the potential, is covariant. A general Poincaré transformation is a
+translation after a pure Lorentz transformation, so the two parts are handled separately.
+
+-/
+
+/-- Lorentz covariance of the field strength of the plane-wave expansion, for a wave function
+that is nonzero at only finitely many momenta. The Lorentz transformation given by the
+`SL(2, ℂ)` matrix `A` acts on the wave function through the induced representation of the helicity
+representation with label `-2 s`. Here `s = ± 1` is the helicity sign. The field strength of the
+new expansion at the event `x` is the old field strength at `(toLorentzGroup A)⁻¹ • x`,
+transformed as a tensor by `toLorentzGroup A`. The potential itself is covariant only up to a
+gauge transformation. The Lorentz transformation acts on each polarization by the Wigner element,
+an element of the little group. This multiplies the circular polarization by the power `-2 s` of
+the helicity phase, as the helicity representation does. The helicity phase of a little-group
+element is the unit complex number `w` such that the element is a null rotation times the axial
+rotation of `w`. The axial rotation turns the x-y plane by the angle of `w ^ 2`. The Wigner element
+also adds a multiple of the four-momentum, a gauge mode with no field strength. This step for a
+single momentum is `toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul`. -/
+lemma toFieldStrength_planeWaveExpansion_inducedRepresentation_ofSL2C (hE : E ≠ 0)
+    (A : SL(2, ℂ)) (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (x : SpaceTime 3) :
+    (planeWaveExpansion ℏ L s (ISL2C.inducedRepresentation ℏ L
+        (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ)).toFieldStrength x =
+      toLorentzGroup A •
+        (planeWaveExpansion ℏ L s ψ).toFieldStrength ((toLorentzGroup A)⁻¹ • x) := by
+  classical
+  let e : Equiv.Perm (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :=
+    MulAction.toPerm (toRestrictedLorentzGroup A)
+  have he (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+      ((e k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+        Lorentz.Vector 3) = toLorentzGroup A • (k : Lorentz.Vector 3) := by
+    rw [MulAction.toPerm_apply, MulAction.orbit.coe_smul, Subgroup.smul_def,
+      coe_toRestrictedLorentzGroup]
+  have ht : Function.support (ISL2C.inducedRepresentation ℏ L
+      (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ) ⊆
+      hψ.toFinset.map e.toEmbedding := by
+    rw [ISL2C.support_inducedRepresentation, Finset.coe_map, Equiv.coe_toEmbedding,
+      Set.Finite.coe_toFinset]
+    exact fun k hk => ⟨_, hk, by rw [MulAction.toPerm_apply, ISL2C.lorentz_inv,
+      ISL2C.lorentz_ofSL2C, map_inv, smul_inv_smul]⟩
+  rw [← toFieldStrength_equivariant _ _
+      ((contDiff_planeWaveExpansion ℏ L s 1 ψ hψ).differentiable one_ne_zero),
+    planeWaveExpansion_eq_sum ℏ L s _ ht,
+    planeWaveExpansion_eq_sum ℏ L s ψ (t := hψ.toFinset) (by rw [Set.Finite.coe_toFinset]),
+    Finset.sum_map, Finset.smul_sum]
+  simp only [lorentzGroup_smul_harmonicWave_add_harmonicWave]
+  rw [toFieldStrength_sum _ _ (fun k _ => differentiable_harmonicWave_add_harmonicWave ℏ _ _ _ _ _),
+    toFieldStrength_sum _ _ (fun k _ => differentiable_harmonicWave_add_harmonicWave ℏ _ _ _ _ _)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hW := L.wignerElement_mem_comap_stabilizer (ISL2C.ofSL2C A) k.2
+  have hL (v : Lorentz.Vector 3) := ISL2C.toLorentzGroup_lorentz_smul_toLorentzGroup_smul L
+    (ISL2C.ofSL2C A) k v
+  rw [ISL2C.momentumAction_smul, ISL2C.lorentz_ofSL2C, Subgroup.smul_def,
+    coe_toRestrictedLorentzGroup, ← he] at hL
+  have hk : toRestrictedLorentzGroup A⁻¹ • e k = k := by
+    rw [map_inv, MulAction.toPerm_apply, inv_smul_smul]
+  have hk' : toRestrictedLorentzGroup A⁻¹ •
+      ((e k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+        Lorentz.Vector 3) = k := congrArg Subtype.val hk
+  simp only [Equiv.coe_toEmbedding, ISL2C.inducedRepresentation_ofSL2C_apply, hk, hk',
+    helicityRepresentation_apply]
+  rw [hL, hL, ← he, toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul ℏ hE _
+    ⟨_, hW⟩ (L.toLorentzGroup_smul_eq (e k).2)]
+
+/-- Poincaré covariance of the field strength of the plane-wave expansion, for a wave function
+that is nonzero at only finitely many momenta. The Poincaré transformation `g` acts on the wave
+function through the induced representation of the helicity representation with label `-2 s`.
+Here `s = ± 1` is the helicity sign. The field strength of the new expansion at the event `x` is
+the old field strength at `g⁻¹ • x`, transformed as a tensor by the Lorentz part of `g`. So the
+photon wave functions of helicity `s` give electromagnetic field strengths that transform as tensor
+fields under the Poincaré group.
+The transformation is a translation after a pure Lorentz transformation, and each part is handled
+on its own. -/
+lemma toFieldStrength_planeWaveExpansion_inducedRepresentation (hE : E ≠ 0) (g : ISL2C)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (x : SpaceTime 3) :
+    (planeWaveExpansion ℏ L s (ISL2C.inducedRepresentation ℏ L
+        (helicityRepresentation c hE (-2 * (s : ℤ))) g ψ)).toFieldStrength x =
+      toLorentzGroup g.lorentz • (planeWaveExpansion ℏ L s ψ).toFieldStrength (g⁻¹ • x) := by
+  conv_lhs => rw [← ISL2C.ofTranslation_mul_ofSL2C g, map_mul, mul_apply_eq_comp]
+  rw [toFieldStrength_planeWaveExpansion_inducedRepresentation_ofTranslation _ _ _ _ _ _
+      (ISL2C.finite_support_inducedRepresentation ℏ L _ _ hψ),
+    toFieldStrength_planeWaveExpansion_inducedRepresentation_ofSL2C _ _ _ hE _ _ hψ,
+    ISL2C.smul_def, ISL2C.lorentz_inv, ISL2C.translation_inv, map_inv, smul_sub, sub_eq_add_neg]
 
 end Electromagnetism.ElectromagneticPotential

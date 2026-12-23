@@ -90,6 +90,13 @@ lemma exists_apply_eq_one (q : Vector 3) :
   obtain ⟨L, hq, hL⟩ := exists_wignerElement_mem_comap_stabilizer q
   exact ⟨⟨L, fun p hp => (hL p hp).1⟩, hq⟩
 
+/-- The Lorentz transformation of the standard transformation at a four-momentum `p` on the orbit
+takes the reference momentum `q` to `p`. This is `smul_eq` stated in the Lorentz group. -/
+lemma toLorentzGroup_smul_eq (L : StandardLorentzTransformation q) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) q) : toLorentzGroup (L p) • q = p := by
+  rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
+  exact L.smul_eq p hp
+
 /-- The standard Lorentz transformation at a four-momentum `p` on the orbit carries Minkowski
 products with the reference momentum `q` to Minkowski products with `p`. The product of `p` with
 the transformed four-vector `toLorentzGroup (L p) • v` is the product of `q` with `v`. For example,
@@ -97,10 +104,7 @@ a polarization that satisfies the Lorenz condition at `q` is carried to one at `
 lemma minkowskiProduct_toLorentzGroup_smul (L : StandardLorentzTransformation q) {p : Vector 3}
     (hp : p ∈ MulAction.orbit (restricted 3) q) (v : Vector 3) :
     ⟪p, toLorentzGroup (L p) • v⟫ₘ = ⟪q, v⟫ₘ := by
-  have hq : toLorentzGroup (L p) • q = p := by
-    rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
-    exact L.smul_eq p hp
-  rw [← Vector.minkowskiProduct_invariant q v (toLorentzGroup (L p)), hq]
+  rw [← Vector.minkowskiProduct_invariant q v (toLorentzGroup (L p)), L.toLorentzGroup_smul_eq hp]
 
 /-!
 

@@ -91,6 +91,18 @@ lemma lorentz_eq_mul_wignerElement (g : ISL2C) (p : Vector 3) :
     g.lorentz = L (momentumAction.smul g p) * wignerElement L g p * (L p)⁻¹ := by
   simp [wignerElement, mul_assoc]
 
+/-- The Wigner factorization acting on four-vectors. Applying the standard transformation at the
+momentum `p` and then the Lorentz part of `g` is the same as first applying the Wigner element,
+then the standard transformation at the new momentum `momentumAction.smul g p`. For example, a
+polarization `v` at the reference momentum is turned within the little group before it is carried
+to the new momentum. -/
+lemma toLorentzGroup_lorentz_smul_toLorentzGroup_smul (g : ISL2C) (p : Vector 3)
+    (v : Vector 3) :
+    toLorentzGroup g.lorentz • toLorentzGroup (L p) • v =
+      toLorentzGroup (L (momentumAction.smul g p)) • toLorentzGroup (wignerElement L g p) • v := by
+  rw [← mul_smul, ← mul_smul, ← map_mul, ← map_mul]
+  conv_lhs => rw [lorentz_eq_mul_wignerElement L g p, inv_mul_cancel_right]
+
 /-- Suppose the standard transformations take the reference momentum `q` to the initial
 momentum `p` and final momentum `r`. A spin transformation `W` belongs to the lifted little
 group exactly when it is the Wigner element of exactly one lifted Lorentz transformation

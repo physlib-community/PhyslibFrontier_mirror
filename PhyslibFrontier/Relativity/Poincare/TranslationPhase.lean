@@ -194,6 +194,13 @@ lemma coe_translationPhase_eq_inv_planeWave (g : ISL2C) (p : Vector 3) :
   rw [coe_translationPhase, SpaceTime.planeWave_def, ← Complex.exp_neg, Complex.ofReal_div]
   ring_nf
 
+/-- The phase of a pure translation by `a` at the four-momentum `p` is the inverse of the plane
+wave of `p` at the event `a`. -/
+lemma coe_translationPhase_ofTranslation (a : SpaceTime 3) (p : Vector 3) :
+    (translationPhase ℏ (ofTranslation a) p : ℂ) = (SpaceTime.planeWave ℏ p a)⁻¹ := by
+  rw [coe_translationPhase_eq_inv_planeWave, momentumAction_smul_ofTranslation,
+    translation_ofTranslation]
+
 /-- How a Poincaré transformation `g` moves a plane wave. The plane wave of the four-momentum `p`,
 transported by `g`, is the function `x ↦ SpaceTime.planeWave ℏ p (g⁻¹ • x)`. It is the plane wave
 of the new momentum `momentumAction.smul g p`, multiplied by the translation phase of `g` at `p`.
