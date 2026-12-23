@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
-public import Physlib.Electromagnetism.Dynamics.IsExtrema
+public import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
 /-!
 
@@ -39,6 +39,11 @@ We show the following.
 - The field strength is `F^{μν} = Re(-(i/ℏ) a exp(-i ⟪k, x⟫ₘ / ℏ)) (k^μ ε^ν - k^ν ε^μ)`.
 - Suppose `k` is a null vector, so the photon is massless. Suppose also that the polarization
   satisfies the Lorenz condition `⟪k, ε⟫ₘ = 0`. Then the wave solves Maxwell's equations in vacuum.
+- Conversely, a wave with nonzero amplitude solves Maxwell's equations in vacuum exactly when
+  `⟪k, k⟫ₘ ε = ⟪k, ε⟫ₘ k`. For a nonzero null `k` this is the Lorenz condition. For `⟪k, k⟫ₘ ≠ 0`
+  the polarization must be a multiple of `k`. Then the field strength vanishes, so the wave is a
+  pure gauge mode. So only massless four-momenta give waves with electric and magnetic fields.
+- Finite sums of such massless waves, with different four-momenta, also solve Maxwell's equations.
 
 So the one-particle data of the massless helicity `± 1` representation, a null four-momentum and a
 polarization class, give solutions of Maxwell's equations.
@@ -57,6 +62,14 @@ polarization class, give solutions of Maxwell's equations.
   field strength is proportional to `⟪k, k⟫ₘ ε - ⟪k, ε⟫ₘ k`.
 - `ElectromagneticPotential.isExtrema_harmonicWave` : for a null four-momentum and a polarization
   satisfying the Lorenz condition, the wave solves Maxwell's equations in vacuum.
+- `ElectromagneticPotential.isExtrema_harmonicWave_iff` : the wave solves Maxwell's equations in
+  vacuum exactly when `⟪k, k⟫ₘ ε = ⟪k, ε⟫ₘ k`.
+- `ElectromagneticPotential.isExtrema_harmonicWave_iff_of_minkowskiProduct_self_eq_zero` : for a
+  nonzero null four-momentum, Maxwell's equations are the Lorenz condition.
+- `ElectromagneticPotential.toFieldStrength_harmonicWave_eq_zero_of_isExtrema` : a
+  solution with a non-null four-momentum has zero field strength.
+- `ElectromagneticPotential.isExtrema_sum_harmonicWave` : finite superpositions of massless waves
+  solve Maxwell's equations in vacuum.
 
 ## iii. Table of contents
 
@@ -66,6 +79,7 @@ polarization class, give solutions of Maxwell's equations.
 - D. Gauge shifts of the polarization
 - E. The field strength
 - F. Maxwell's equations in vacuum
+- G. Superpositions of harmonic waves
 
 ## iv. References
 
@@ -286,5 +300,117 @@ lemma isExtrema_harmonicWave (𝓕 : FreeSpace) (k : Lorentz.Vector d) (a : ℂ)
   intro x ν
   rw [sum_deriv_toFieldStrength_eval_harmonicWave, hk, hε]
   simp
+
+/-- The harmonic wave with four-momentum `k`, nonzero amplitude `a` and polarization `ε` solves
+Maxwell's equations in vacuum exactly when `⟪k, k⟫ₘ ε = ⟪k, ε⟫ₘ k`. This needs a nonzero reduced
+Planck constant `ℏ`. The proof that a solution satisfies this condition uses
+`sum_deriv_toFieldStrength_eval_harmonicWave`, together with the fact that the real wave of a
+nonzero four-momentum does not vanish everywhere. -/
+lemma isExtrema_harmonicWave_iff (𝓕 : FreeSpace) (hℏ : ℏ ≠ 0) (k : Lorentz.Vector d) {a : ℂ}
+    (ha : a ≠ 0) (ε : Lorentz.Vector d) :
+    IsExtrema 𝓕 (harmonicWave ℏ k a ε) 0 ↔ ⟪k, k⟫ₘ • ε = ⟪k, ε⟫ₘ • k := by
+  rw [isExtrema_iff_toFieldStrength_eval _ (contDiff_harmonicWave ℏ _ k a ε) 0 contDiff_const]
+  simp only [sum_deriv_toFieldStrength_eval_harmonicWave]
+  refine ⟨fun h => ?_, fun h x ν => ?_⟩
+  · by_cases hk : k = 0
+    · simp [hk]
+    ext ν
+    rw [apply_smul, apply_smul]
+    by_contra hν
+    have hc : (-(Complex.I / ℏ)) ^ 2 * a ≠ 0 := by
+      have : (ℏ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hℏ
+      simp [ha, this]
+    refine hc ((forall_re_mul_planeWave_eq_zero_iff ℏ hℏ hk _).mp fun x => ?_)
+    exact (mul_eq_zero.mp ((h x ν).trans (by simp))).resolve_right (sub_ne_zero.mpr hν)
+  · have hν := congrArg (fun v => v ν) h
+    simp only [apply_smul] at hν
+    simp [hν]
+
+/-- Maxwell's equations for a massless photon. Let the four-momentum `k` be nonzero and null,
+`⟪k, k⟫ₘ = 0`. Then the harmonic wave with a nonzero amplitude solves Maxwell's equations in
+vacuum exactly when its polarization `ε` satisfies the Lorenz condition `⟪k, ε⟫ₘ = 0`. This needs
+a nonzero reduced Planck constant `ℏ`. -/
+lemma isExtrema_harmonicWave_iff_of_minkowskiProduct_self_eq_zero (𝓕 : FreeSpace) (hℏ : ℏ ≠ 0)
+    {k : Lorentz.Vector d} (hk : ⟪k, k⟫ₘ = 0) (hk0 : k ≠ 0) {a : ℂ} (ha : a ≠ 0)
+    (ε : Lorentz.Vector d) : IsExtrema 𝓕 (harmonicWave ℏ k a ε) 0 ↔ ⟪k, ε⟫ₘ = 0 := by
+  rw [isExtrema_harmonicWave_iff ℏ 𝓕 hℏ k ha ε, hk, zero_smul, eq_comm, smul_eq_zero]
+  exact or_iff_left hk0
+
+/-- Maxwell's equations have no harmonic waves of a massive or tachyonic four-momentum, apart from
+pure gauge modes. Let the four-momentum `k` have `⟪k, k⟫ₘ ≠ 0`. Then the harmonic wave with a
+nonzero amplitude solves Maxwell's equations in vacuum exactly when its polarization `ε` is the
+multiple `(⟪k, ε⟫ₘ / ⟪k, k⟫ₘ) k` of the four-momentum. Such a wave has zero field strength, see
+`toFieldStrength_harmonicWave_eq_zero_of_isExtrema`. This needs a nonzero reduced
+Planck constant `ℏ`. -/
+lemma isExtrema_harmonicWave_iff_of_minkowskiProduct_self_ne_zero (𝓕 : FreeSpace) (hℏ : ℏ ≠ 0)
+    {k : Lorentz.Vector d} (hk : ⟪k, k⟫ₘ ≠ 0) {a : ℂ} (ha : a ≠ 0) (ε : Lorentz.Vector d) :
+    IsExtrema 𝓕 (harmonicWave ℏ k a ε) 0 ↔ ε = (⟪k, ε⟫ₘ / ⟪k, k⟫ₘ) • k := by
+  rw [isExtrema_harmonicWave_iff ℏ 𝓕 hℏ k ha ε, div_eq_inv_mul, mul_smul,
+    eq_inv_smul_iff₀ hk]
+
+/-- Let the four-momentum `k` have `⟪k, k⟫ₘ ≠ 0`. If the harmonic wave solves Maxwell's equations
+in vacuum, then its field strength vanishes. So it has no electric or magnetic field: it is a pure
+gauge mode. This holds for any value of the reduced Planck constant `ℏ` and any amplitude. -/
+lemma toFieldStrength_harmonicWave_eq_zero_of_isExtrema (𝓕 : FreeSpace)
+    {k : Lorentz.Vector d} (hk : ⟪k, k⟫ₘ ≠ 0) (a : ℂ) (ε : Lorentz.Vector d)
+    (h : IsExtrema 𝓕 (harmonicWave ℏ k a ε) 0) :
+    (harmonicWave ℏ k a ε).toFieldStrength = 0 := by
+  have hc (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+      toScalar {(harmonicWave ℏ k a ε).toFieldStrength x | [μ] [ν]}ᵀ = 0 := by
+    rw [toFieldStrength_eval_harmonicWave]
+    by_cases hℏa : ℏ = 0 ∨ a = 0
+    · rcases hℏa with hℏ | ha <;> simp [*]
+    push Not at hℏa
+    rw [(isExtrema_harmonicWave_iff_of_minkowskiProduct_self_ne_zero ℏ 𝓕 hℏa.1 hk hℏa.2 ε).mp h]
+    simp only [apply_smul]
+    ring
+  rw [toFieldStrength_eq_sum_basis_eval]
+  funext x
+  simp only [hc, zero_smul, Finset.sum_const_zero, Pi.zero_apply]
+
+/-!
+
+## G. Superpositions of harmonic waves
+
+-/
+
+/-- A finite sum of harmonic waves is a smooth potential. Here wave `i` has four-momentum `k i`,
+amplitude `a i` and polarization `ε i`. -/
+lemma contDiff_sum_harmonicWave (n : WithTop ℕ∞) {ι : Type*} (s : Finset ι)
+    (k : ι → Lorentz.Vector d) (a : ι → ℂ) (ε : ι → Lorentz.Vector d) :
+    ContDiff ℝ n (∑ i ∈ s, harmonicWave ℏ (k i) (a i) (ε i) : ElectromagneticPotential d) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact contDiff_const
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    exact (contDiff_harmonicWave ℏ n (k i) (a i) (ε i)).add ih
+
+/-- A finite superposition of harmonic waves of massless photons solves Maxwell's equations in
+vacuum. Each wave has a null four-momentum `k i`, an amplitude `a i` and a polarization `ε i`
+satisfying the Lorenz condition `⟪k i, ε i⟫ₘ = 0`. The four-momenta may point in different
+directions. This is the superposition principle `IsExtrema.add` applied to
+`isExtrema_harmonicWave`. -/
+lemma isExtrema_sum_harmonicWave (𝓕 : FreeSpace) {ι : Type*} (s : Finset ι)
+    (k : ι → Lorentz.Vector d) (a : ι → ℂ) (ε : ι → Lorentz.Vector d)
+    (hk : ∀ i ∈ s, ⟪k i, k i⟫ₘ = 0) (hε : ∀ i ∈ s, ⟪k i, ε i⟫ₘ = 0) :
+    IsExtrema 𝓕 (∑ i ∈ s, harmonicWave ℏ (k i) (a i) (ε i)) 0 := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    have h0 : harmonicWave ℏ (0 : Lorentz.Vector d) 0 0 = 0 := by
+      ext x μ
+      simp [harmonicWave_apply]
+    simpa [h0] using isExtrema_harmonicWave ℏ 𝓕 (0 : Lorentz.Vector d) 0 0 (by simp) (by simp)
+  | insert i s hi ih =>
+    rw [Finset.sum_insert hi]
+    have h := (isExtrema_harmonicWave ℏ 𝓕 (k i) (a i) (ε i) (hk i (Finset.mem_insert_self i s))
+      (hε i (Finset.mem_insert_self i s))).add
+      (B := ∑ j ∈ s, harmonicWave ℏ (k j) (a j) (ε j)) (J := 0) (K := 0)
+      (contDiff_harmonicWave ℏ _ _ _ _)
+      (contDiff_sum_harmonicWave ℏ _ s k a ε) contDiff_const contDiff_const
+      (ih (fun j hj => hk j (Finset.mem_insert_of_mem hj))
+        (fun j hj => hε j (Finset.mem_insert_of_mem hj)))
+    rwa [add_zero] at h
 
 end Electromagnetism.ElectromagneticPotential

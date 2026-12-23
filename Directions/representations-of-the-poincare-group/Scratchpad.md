@@ -574,6 +574,20 @@ with Mathlib's, write `SpaceTime.deriv_clm_comp`; for real factors use `Complex.
 Reviewers reject `rfl` for rewriting `⇑(harmonicWave …)` in proofs: use `funext x; simp
 [harmonicWave_apply]`.
 
+`HarmonicWave.lean` section F, the converse: `isExtrema_harmonicWave_iff` (`ℏ ≠ 0`, `a ≠ 0`:
+Maxwell iff `⟪k, k⟫ₘ • ε = ⟪k, ε⟫ₘ • k`, no `k ≠ 0` needed), `_iff_of_minkowskiProduct_self_eq_zero`
+(nonzero null `k`: iff Lorenz condition), `_iff_of_minkowskiProduct_self_ne_zero`
+(`ε = (⟪k, ε⟫ₘ / ⟪k, k⟫ₘ) • k`) and `toFieldStrength_harmonicWave_eq_zero_of_isExtrema`
+(non-null solutions have zero field strength). Section G: `contDiff_sum_harmonicWave`,
+`isExtrema_sum_harmonicWave` (finite sums over `Finset`, via PhyslibFrontier's
+`IsExtrema.add` in `Electromagnetism/Dynamics/IsExtrema.lean`, now imported). Helper in
+`PlaneWave.lean`: `forall_re_mul_planeWave_eq_zero_iff` (`ℏ ≠ 0`, `k ≠ 0`: the real wave vanishes
+everywhere iff `a = 0`). Tips: state `ContDiff` of a sum of potentials with the ascription
+`(∑ … : ElectromagneticPotential d)`, otherwise it elaborates as a sum of functions; give
+`IsExtrema.add` its `(B := …) (J := 0) (K := 0)` explicitly, else `contDiff_const` makes
+`J` the function `fun x => {val := 0}`. Docs: reviewers reject "in both directions" for an iff
+(it reads as a wave travelling both ways), and repeating one point twice in the overview.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -613,13 +627,14 @@ Reviewers reject `rfl` for rewriting `⇑(harmonicWave …)` in proofs: use `fun
    `Basis`, the intertwiner `v ↦ v • circ s` as a bundled `IntertwiningMap`, and the
    `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Maxwell
    plane waves (`harmonicWave`, field strength, gauge shifts, `IsExtrema`) are done (see Done).
-   Next for Maxwell: superpositions (sums of `harmonicWave` over finitely many null momenta solve
-   `IsExtrema`; needs linearity of `gradLagrangian` in `A` with zero current, cf. Physlib's
-   `gradKineticTerm_add`); relate Physlib's `harmonicWaveX` to sums of `harmonicWave` (momentum
-   `ℏ κ (e₀ + e₁)`, polarizations `basis (inr i.succ)`, amplitude `-I E₀ i / (c κ) * exp(-I φ i)`);
-   a complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization`
-   gives circularly polarized waves; and the converse (a nonzero wave with `k ≠ 0` solves Maxwell
-   only if `⟪k, k⟫ₘ • ε = ⟪k, ε⟫ₘ • k`, from `sum_deriv_toFieldStrength_eval_harmonicWave`).
+   Finite superpositions and the converse of Maxwell for `harmonicWave` are done (see Done).
+   Next for Maxwell: relate Physlib's `harmonicWaveX` to sums of `harmonicWave` (momentum
+   `ℏ κ (e₀ + e₁)`, polarizations `basis (inr i.succ)`, amplitude `-I E₀ i / (c κ) * exp(-I φ i)`;
+   `isExtrema_sum_harmonicWave` then reproves that it solves Maxwell); a complex-polarization
+   version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization` gives circularly
+   polarized waves; and superpositions indexed by orbit points with amplitudes in
+   `PolarizationSpace`, the Maxwell analogue of `Fermion.Dirac.planeWaveExpansion`, with
+   covariance under `inducedRepresentation`.
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a

@@ -20,6 +20,8 @@ frequency in time.
 
 In this module we define the plane wave and prove its basic properties:
 
+- for a nonzero four-momentum, the real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` vanishes everywhere only
+  if the complex amplitude `a` is zero;
 - translating the event multiplies it by a constant phase;
 - it is unchanged when the momentum and the event are Lorentz transformed together;
 - each spacetime derivative multiplies it by `-i/ℏ` times the covariant component of `k`;
@@ -36,6 +38,8 @@ In this module we define the plane wave and prove its basic properties:
 ## ii. Key results
 
 - `SpaceTime.planeWave` : the plane wave of a four-momentum.
+- `SpaceTime.forall_re_mul_planeWave_eq_zero_iff` : a real wave of nonzero four-momentum
+  vanishes everywhere only if its amplitude is zero.
 - `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
 - `SpaceTime.planeWave_lorentzGroup_smul` : Lorentz invariance of the plane wave.
 - `SpaceTime.deriv_planeWave` : the derivatives of the plane wave.
@@ -88,6 +92,30 @@ variable (ℏ : ℝ)
 with the event, divided by the reduced Planck constant `ℏ`. -/
 lemma planeWave_def (k : Lorentz.Vector d) (x : SpaceTime d) :
     planeWave ℏ k x = Complex.exp (-(⟪k, x⟫ₘ / ℏ : ℝ) * Complex.I) := rfl
+
+/-- The real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`, with a complex amplitude `a`, vanishes at every
+event `x` only if the amplitude is zero. This needs a nonzero four-momentum `k` and a nonzero
+reduced Planck constant `ℏ`. Then the phase of the plane wave takes every value, so both the real
+and the imaginary part of `a` show up in the real wave. For `k = 0` the plane wave is `1`, and a
+purely imaginary amplitude gives the zero real wave. -/
+lemma forall_re_mul_planeWave_eq_zero_iff (hℏ : ℏ ≠ 0) {k : Lorentz.Vector d} (hk : k ≠ 0)
+    (a : ℂ) : (∀ x, (a * planeWave ℏ k x).re = 0) ↔ a = 0 := by
+  refine ⟨fun h => ?_, fun h x => by simp [h]⟩
+  obtain ⟨q, hq⟩ : ∃ q : Lorentz.Vector d, ⟪k, q⟫ₘ ≠ 0 := by
+    by_contra hne
+    exact hk ((minkowskiProduct_eq_zero_forall_iff k).mp (by simpa using hne))
+  have h₀ := h 0
+  have h₁ := h ((ℏ * (Real.pi / 2) / ⟪k, q⟫ₘ) • q)
+  simp only [planeWave_def, map_zero, zero_div, neg_zero, Complex.ofReal_zero, zero_mul,
+    Complex.exp_zero, mul_one] at h₀
+  have e : Complex.exp (-((Real.pi / 2 : ℝ) : ℂ) * Complex.I) = -Complex.I := by
+    rw [neg_mul, Complex.exp_neg, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin,
+      Real.cos_pi_div_two, Real.sin_pi_div_two]
+    simp
+  rw [planeWave_def, map_smul, smul_eq_mul, div_mul_cancel₀ _ hq, mul_div_cancel_left₀ _ hℏ,
+    e] at h₁
+  simp only [mul_neg, Complex.neg_re, Complex.mul_I_re, neg_neg] at h₁
+  exact Complex.ext h₀ h₁
 
 /-!
 
