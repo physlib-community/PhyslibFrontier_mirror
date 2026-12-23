@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 

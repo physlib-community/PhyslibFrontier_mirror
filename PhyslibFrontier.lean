@@ -136,6 +136,7 @@ import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
+import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
@@ -163,7 +164,8 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitEqui
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
-import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic

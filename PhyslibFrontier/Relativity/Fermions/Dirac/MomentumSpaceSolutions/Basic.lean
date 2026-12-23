@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 /-!
 
 # Momentum-space solutions of the Dirac equation

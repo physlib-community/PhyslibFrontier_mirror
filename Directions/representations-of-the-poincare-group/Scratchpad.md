@@ -16,7 +16,7 @@ plus.
   energy-momentum relation, the massless shell as the light cone without its tip, invariance under
   orthochronous Lorentz transformations, and the link to four-velocities (`p / (m c)` is a
   `Velocity`, and `m c u` is on the shell).
-- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/RestMomentum.lean`: `restMomentum`, and
+- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/RestMomentum/Basic.lean`: `restMomentum`, and
   the massive shell as the orbit of `restMomentum` under `LorentzGroup.restricted`
   (`massShell_eq_orbit_restMomentum`, via `generalizedBoost`).
 - `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/MasslessMomentum/Basic.lean`:
@@ -878,6 +878,24 @@ The overview and action lemma identify the light-front boosts as the standard Lo
 `standardBoost` and `massiveOrbitMeasure`, a.e. formulas for the full group, momentum relabeling
 by Lorentz transformations and the translation phase. The action preserves norms and inner products.
 
+`MassShell/RestMomentum/` is now a directory (the old `RestMomentum.lean` moved unchanged to
+`RestMomentum/Basic.lean`). `RestMomentum/SpinOneHalfRep.lean`: `spinOneHalfRepresentation c m`,
+the lifted little group of `restMomentum c m` acting on the Hilbert space
+`EuclideanSpace ℂ (Fin 2)` by `Matrix.toEuclideanCLM A.1.1` (no mass hypothesis in the definition);
+`_apply`, `ofLp_…_apply` (`mulVec`), `ofLp_…_apply_eq_rep` (Physlib's `LeftHandedWeyl.rep`, `rfl`),
+`continuous_…_apply`, `norm_…`/`inner_…` (`m ≠ 0`, via Mathlib's `Unitary.map_mem` and
+`ContinuousLinearMap.norm_map_of_mem_unitary`), spin up/down along z
+(`…_rotationAxis_two_single_zero`/`_one`: phases `exp(∓ I θ / 2)`), `…_rotationAxis_two_pi`
+(`= -v`) and `isIrreducible_spinOneHalfRepresentation`. `Poincare/InducedUnitaryRepresentationSpinOneHalf.lean`:
+the induced L² action with `standardBoost` and `massiveOrbitMeasure`, the a.e. formula with the
+Wigner matrix, translations, rotations `R ∈ SU(2)` act by `R` on the spin at
+`toRestrictedLorentzGroup R⁻¹ • k` (`…_ofSL2C_of_mem`, via `wignerElement_standardBoost`), the
+rotation by `2 π` is `-1` on the whole Hilbert space, norm and inner product. Proof tips:
+`Continuous (fun x => D x.1 x.2)` times out if Lean must unfold `D`; compose
+`Matrix.continuous_uncurry_toEuclideanCLM` (as a `have` on `Matrix × EuclideanSpace`) with the
+coordinate map and finish with `.congr` and the `_apply` lemma; to replace `w` in
+`⟨w, h⟩ : H` use `exact congrArg (fun A : SL(2, ℂ) => …) hW` (`rw`/`simp` fail on the motive).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -888,9 +906,10 @@ by Lorentz transformations and the translation phase. The action preserves norms
 2. The invariant measures, the one-particle Hilbert space with its unitary induced
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
-   as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Instantiate for spin one-half using
-   `massiveOrbitMeasure` and `standardBoost`. This needs a Hilbert spin space with
-   continuous unitary little-group action. (c) Strong continuity
+   as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Spin
+   one-half on L² is done (see Done); still open: relating it to the Dirac plane-wave expansion
+   (`littleGroupRep` at rest is `LeftHandedWeyl.rep`, which `spinOneHalfRepresentation` matches
+   via `ofLp_spinOneHalfRepresentation_apply_eq_rep`). (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the Wigner element of rotations about z for `lightFrontBoost` (a helicity phase). Also
@@ -901,7 +920,8 @@ by Lorentz transformations and the translation phase. The action preserves norms
    `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); the Casimir
    `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
-   `rotationAxis` on `LeftHandedWeyl` / `littleGroupRep` (spin one-half sign under `2 π`).
+   `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
+   see Done).
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` are done (see Done). Still to do: every continuous
    one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`

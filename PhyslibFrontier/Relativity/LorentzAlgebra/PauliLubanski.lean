@@ -8,7 +8,7 @@ module
 public import Physlib.Relativity.LorentzAlgebra.Basis
 public import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 /-!
 
 # The Pauli–Lubanski vector at a fixed four-momentum

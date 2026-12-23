@@ -31,8 +31,8 @@ mass shell and show that orthochronous Lorentz transformations map it to itself.
 measurable set of four-momenta. So a function given by one measurable formula on the shell and
 another off it is measurable, like the standard boost from rest. For a positive
 mass, the four-momenta on the mass shell are `m c` times the four-velocities. The file
-`MassShell/RestMomentum.lean` shows that, for a positive mass, the mass shell is the orbit of the
-four-momentum of the particle at rest.
+`MassShell/RestMomentum/Basic.lean` shows that, for a positive mass, the mass shell is the orbit
+of the four-momentum of the particle at rest.
 
 Negating each four-momentum preserves its Minkowski square but reverses its energy. This gives
 the negative-energy shell. The restricted Lorentz group cannot connect the two energy branches,
@@ -106,8 +106,8 @@ and positive energy. The time component of a four-momentum is the energy divided
 light `c`. Its spatial part is the momentum.
 
 The mass `m` may be any real number. The set only depends on `(m c)²`, so the masses `m` and `-m`
-give the same mass shell. The results on the particle at rest, in `MassShell/RestMomentum.lean`,
-therefore assume `0 < m`. -/
+give the same mass shell. The results on the particle at rest, in
+`MassShell/RestMomentum/Basic.lean`, therefore assume `0 < m`. -/
 def massShell (c : SpeedOfLight) (m : ℝ) : Set (Vector d) :=
   {p | ⟪p, p⟫ₘ = (m * c.val) ^ 2 ∧ 0 < p.timeComponent}
 
