@@ -68,6 +68,27 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
 def representationMatrix (R : FermionRepresentation L n) (a : L) : Matrix (Fin n) (Fin n) ℂ :=
   (R.toLieHom a).1
 
+/-- The representation matrix of a generator is hermitian. -/
+@[simp]
+lemma star_representationMatrix (R : FermionRepresentation L n) (a : L) :
+    star (R.representationMatrix a) = R.representationMatrix a :=
+  (R.toLieHom a).star_val_eq
+
+/-- The representation matrix of a generator is traceless. -/
+@[simp]
+lemma trace_representationMatrix (R : FermionRepresentation L n) (a : L) :
+    (R.representationMatrix a).trace = 0 :=
+  (R.toLieHom a).trace_val_eq_zero
+
+/-- Two actions of a gauge algebra on the same fermions are equal when every generator acts by the
+  same matrix in both. -/
+@[ext]
+lemma ext {R R' : FermionRepresentation L n}
+    (h : ∀ a, R.representationMatrix a = R'.representationMatrix a) : R = R' := by
+  cases R
+  cases R'
+  exact congrArg mk (LieHom.ext fun a => Subtype.ext (h a))
+
 /-!
 
 ## B. Properties of the representation matrices

@@ -33,6 +33,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
@@ -47,8 +48,10 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
+import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
 import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
 import PhyslibFrontier.QFT.FermionRepresentation.Defining
+import PhyslibFrontier.QFT.FermionRepresentation.DirectSum
 import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
