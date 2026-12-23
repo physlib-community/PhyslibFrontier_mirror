@@ -84,6 +84,8 @@ import PhyslibFrontier.Relativity.Causality.CausallyFollows
 import PhyslibFrontier.Relativity.Causality.CausallyRelated
 import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
+import PhyslibFrontier.Relativity.Fermions.Dirac.Basic
+import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit

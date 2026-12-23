@@ -53,6 +53,34 @@ Use `open scoped Pointwise` for `-(massShell c m)` and `smul_mem_neg_massShell_i
 
 `Basic.lean` explains why the two energy branches belong to separate orbits.
 
+Spin 1/2 and the Dirac equation (momentum space), built on Physlib's `Fermion.Dirac`,
+`Dirac.rep`, `gammaMatrix` (the slash `v̸`, chiral basis, mostly minus):
+`Relativity/Fermions/Dirac/Basic.lean` (`chiralBasis_repr_mk`, `rep_toMatrix`: blocks `A`,
+`(A⁻¹)ᴴ`); `Fermions/Dirac/GammaMatrices.lean` (`gamma_inl_zero_apply`: `γ⁰` swaps the Weyl
+components; covariance `rep_mul_gammaMatrix`, `rep_mul_gammaMatrix_mul_rep_inv`,
+`gammaMatrix_rep_apply`); helpers `PauliMatrix.sum_minkowskiMatrix_smul_pauliMatrix`,
+`adjugate_sum_pauliSelfAdjoint'` (`v⁰ + v⃗·σ⃗` is the adjugate of `v⁰ - v⃗·σ⃗`) in
+`PauliMatrices/SelfAdjoint.lean` (stated for components `Fin 1 ⊕ Fin 3 → ℝ`: reviewers reject
+importing `Lorentz.Vector` there), `SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose` in
+`SL2C/Basic.lean`; `PauliMatrix.pauliBasis'_apply`, `pauliSelfAdjoint'_inl_val`. Reviewers
+reject unfolding `chiralBasis`, `pauliBasis'`, `pauliSelfAdjoint'` or `pauliMatrix` in proofs:
+use Physlib's `chiralBasis_cast_add` / `_nat_add`, `LeftHandedWeyl.rep_apply`, `basis_val`, our
+`pauliBasis'_apply`, `pauliSelfAdjoint'_inl_val` / `_inr_val`, and `trace_σ1` etc. (the adjugate
+proof uses `adj M = tr M • 1 - M` for `2 × 2`). Reviewers asked to land the momentum-space
+solutions (next step 5) as a separate change after these foundations.
+`Dirac.rep` is a Mathlib `Representation`: use `Representation.inv_self_apply`,
+`self_inv_apply` and `apply_bijective` rather than re-proving them. Bekaert–Boulanger only
+mentions "Dirac-like equations" in a footnote of §5.1. Reviewers want an open-access source
+beside Peskin–Schroeder, linked to the exact section. The Dirac files cite Wikipedia's Gamma
+matrices (`#Physical_structure`) and Bispinor (`#Choosing_Dirac_matrices`). For the
+momentum-space solutions, Steane arXiv:1312.3824 §VI.A is a good open source: link ar5iv
+`#S6.SS1` (reviewers reject `#S6`, the whole section). Tong's QFT notes are unsuitable: whole-chapter PDFs with no
+section links, and the security check rejects his personal domain. Every file a change touches
+needs references, not "None". Write "positive-energy mass shell" for `massShell`, since
+reviewers read a bare "mass shell" as both branches. Docstrings of `A * B` identities must describe the order of
+operations as the Lean statement has it. Module overviews using textbook notation (`S(Λ)`, `v̸`)
+must say which Lean terms it stands for, and list the lemma stating it in the key results.
+
 `MassShell/Basic.lean`: `minkowskiProduct_self_eq_zero_iff` decomposes the light cone into the two
 massless shells and the singleton orbit of zero in any spatial dimension.
 
@@ -312,5 +340,21 @@ speed of light".
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); Lorentz invariance of
-   `dAlembertian`; spin 1/2 and Dirac (plane-wave expansion with spinor amplitudes from
-   `L k` applied to an `SU(2)` spinor, and the Dirac equation); helicity ±1 and Maxwell.
+   `dAlembertian`; helicity ±1 and Maxwell. Spin 1/2: the gamma-matrix covariance is done.
+   Next, a new `Relativity/Fermions/Dirac/MomentumSpaceSolutions.lean`:
+   `momentumSpaceSolutions c m p := ker (gammaMatrix p - ((m * c.val : ℝ) : ℂ) • 1)` (the
+   `u(p)` spinors); nonzero only if `⟪p, p⟫ₘ = (m c)²` (apply `gammaMatrix_mul_self` to `u`);
+   covariance `rep A u ∈ sol (toLorentzGroup A • p) ↔ u ∈ sol p` (by `gammaMatrix_rep_apply`
+   and `rep.apply_bijective`) and `(sol p).map (rep A) = sol (toLorentzGroup A • p)`; at rest
+   (`m ≠ 0`) `u ∈ sol ↔ u.left.val = u.dualRight.val` (via `restMomentum_eq_smul_basis`,
+   `gammaMatrix_basis`, `gamma_inl_zero_apply`); a named `≃ₗ[ℂ] LeftHandedWeyl`,
+   `u ↦ u.1.left`, with simp lemmas both ways; the lifted little group preserves the rest
+   solutions; `finrank = 2` at rest and on `massShell c m` (`0 < m`, via
+   `massShell_eq_orbit_restMomentum`, `toRestrictedLorentzGroup_surjective`,
+   `Submodule.equivMapOfInjective`). After that: the position-space Dirac operator
+   `i ℏ γ^μ ∂_μ` on `SpaceTime 3 → Dirac` (via `SpaceTime.deriv` and `gamma`), the Dirac
+   equation for plane waves `u planeWave ℏ k` with `u ∈ momentumSpaceSolutions` (use
+   `deriv_planeWave`), finite superpositions and their covariance under `inducedRepresentation`
+   with `D = rep` restricted to `SU(2)` acting on `rep (L k)⁻¹`-transported amplitudes; and the
+   proof that `momentumSpaceSolutionsRestMomentumEquiv` intertwines the little-group action
+   (`rep A`, `A` in `SU(2)`) with `LeftHandedWeyl.rep` restricted to `SU(2)`.
