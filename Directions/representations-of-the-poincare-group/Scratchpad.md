@@ -407,6 +407,21 @@ coordinate gamma as a real CLM is `(LinearMap.toContinuousLinearMap (c • (equi
 equivFun.symm))).restrictScalars ℝ`; `Module.End.mul_apply`/`one_apply` are deprecated, use
 `mul_apply_eq_comp`/`one_apply_eq_self`.
 
+`MassShell/MasslessMomentum/HelicityRep.lean`: `helicityRepresentation c hE n`, the one-dimensional
+representation `A ↦ (helicityPhase A : ℂ) ^ n` of the lifted massless little group (helicity
+`n / 2`, photon `n = ± 2`), built as `Algebra.lsmul` composed with `Circle.coeHom`, `zpowGroupHom`
+and `helicityPhase` (`helicityRepresentation_apply` is `rfl`). Lemmas: `helicityRepresentation_zero` (trivial),
+`helicityRepresentation_nullRotation` (`= 1`), `helicityRepresentation_axialRotation`, `_masslessLittleGroupEquiv`
+(only `x.right` matters), `_axialRotation_circleExp` (`exp(i n θ / 2)`), `_axialRotation_neg_one`
+(`(-1) ^ n`), `norm_helicityRepresentation_apply` (unitary, fits `norm_inducedRepresentation_apply`),
+`helicityRepresentation_injective`, `isIrreducible_helicityRepresentation`. `AxialRotation.lean` gained
+`axialRotation_neg_one` (`= -1`) and `representation_apply_eq_representation_axialRotation_helicityPhase` (a
+representation trivial on null rotations depends only on the helicity phase). Tip: inside a
+`where` proof of `IsIrreducible`, write `IsSimpleOrder.eq_bot_or_eq_top` (the bare name is the
+field). Reviewers want "representation" spelled out in new names (no `Rep`, no `rep_` for a
+variable `D`). The file is `HelicityRep.lean`, not `HelicityRepresentation.lean`, because the
+root import line would pass 100 characters (the style exceptions file cannot be changed).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -421,7 +436,13 @@ equivFun.symm))).restrictScalars ℝ`; `Module.End.mul_apply`/`one_apply` are de
    intertwiner of `inducedRepresentation_mulRight` as a bundled `LinearEquiv`, and
    irreducibility of the induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
-4. Wigner's classification: massive spin, massless helicity, continuous spin.
+4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
+   representations `helicityRepresentation` are done (see Done). Still to do: every continuous
+   one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
+   (continuous characters of `Circle` are `w ↦ w ^ n`; not in Mathlib); the continuous-spin
+   representations (null rotations act by `exp(i Re(conj ξ z))`, functions on the circle
+   `|ξ| = const`); the induced massless helicity representation
+   `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); Lorentz invariance of

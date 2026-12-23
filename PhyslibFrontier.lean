@@ -109,6 +109,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityPhase
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LittleGroupEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.NullRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit

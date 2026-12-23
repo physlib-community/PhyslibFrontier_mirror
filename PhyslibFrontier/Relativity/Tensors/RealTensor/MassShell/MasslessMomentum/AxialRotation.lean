@@ -31,7 +31,9 @@ The axial rotations act on the null rotations (`Lorentz.Vector.nullRotation`) as
 on the translations of the plane: conjugation by the axial rotation of phase `w` turns the null
 rotation by `z` into the one by `w ^ 2 * z`. Every little-group element is a null rotation times
 the axial rotation of its helicity phase, with a unique null rotation. So the little group is the
-semidirect product of the null rotations and the axial rotations.
+semidirect product of the null rotations and the axial rotations. In a representation where the
+null rotations act trivially, every element therefore acts as the axial rotation of its helicity
+phase. These are the representations of definite helicity.
 
 ## ii. Key results
 
@@ -47,6 +49,10 @@ semidirect product of the null rotations and the axial rotations.
   null-rotation parameters, `z ↦ w ^ 2 * z`.
 - `Lorentz.Vector.existsUnique_eq_nullRotation_mul_axialRotation` : every little-group element is
   a unique null rotation times the axial rotation of its helicity phase.
+- `Lorentz.Vector.axialRotation_neg_one` : the axial rotation of the phase `-1`, the lifted
+  rotation by `2 π`, is the matrix `-1`.
+- `Lorentz.Vector.representation_apply_eq_representation_axialRotation_helicityPhase` : a
+  representation on which the null rotations act trivially depends only on the helicity phase.
 - `Lorentz.Vector.toLorentzGroup_axialRotation_circleExp_inr_inr` : the axial rotation of the
   phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the z axis.
 
@@ -129,6 +135,13 @@ lemma helicityPhase_axialRotation (hE : E ≠ 0) (w : Circle) :
 lemma axialRotation_injective (hE : E ≠ 0) : Function.Injective (axialRotation c hE) :=
   Function.LeftInverse.injective (helicityPhase_axialRotation hE)
 
+/-- The axial rotation of the phase `-1` is the matrix `-1` of `SL(2, ℂ)`. It lifts the rotation
+by `2 π` about the direction of motion, which is the identity Lorentz transformation. A state of
+half-integer helicity changes sign under it. -/
+lemma axialRotation_neg_one (hE : E ≠ 0) : (axialRotation c hE (-1)).1 = -1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
 /-!
 
 ## B. Axial rotations and null rotations
@@ -187,6 +200,21 @@ lemma existsUnique_eq_nullRotation_mul_axialRotation (hE : E ≠ 0)
   refine ⟨z, Subtype.ext (Subtype.ext hz), fun y hy => nullRotation_injective (c := c) hE ?_⟩
   rw [← mul_left_inj (axialRotation c hE (helicityPhase c hE A))]
   exact hy.symm.trans (Subtype.ext (Subtype.ext hz))
+
+/-- In a representation of the lifted massless little group on which every null rotation acts
+trivially, each little-group element acts as the axial rotation of its helicity phase. So such a
+representation depends only on the helicity phase. These are the representations of massless
+particles of definite helicity. -/
+lemma representation_apply_eq_representation_axialRotation_helicityPhase {V : Type*}
+    [AddCommGroup V] [Module ℂ V] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ z : ℂ, D (nullRotation c hE z) = 1)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    D A = D (axialRotation c hE (helicityPhase c hE A)) := by
+  obtain ⟨z, hz, -⟩ := existsUnique_eq_nullRotation_mul_axialRotation hE A
+  conv_lhs => rw [hz, map_mul, hD, one_mul]
 
 /-!
 
