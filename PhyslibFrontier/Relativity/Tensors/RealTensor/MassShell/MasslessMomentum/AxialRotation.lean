@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.NullRotation
@@ -51,6 +52,8 @@ polarizations depends only on the helicity phase.
   homomorphism into the lifted massless little group.
 - `Lorentz.Vector.helicityPhase_axialRotation` : the helicity phase of the axial rotation of a
   phase is that phase.
+- `Lorentz.Vector.continuous_axialRotation` : the axial rotation depends continuously on its
+  phase.
 - `Lorentz.Vector.axialRotation_eq_cayleyKlein` : the axial rotation of the phase `w` is Physlib's
   Cayley–Klein element with parameters `star w` and `0`.
 - `Lorentz.Vector.axialRotation_mul_nullRotation_mul_inv` : conjugation by the axial rotation of
@@ -160,6 +163,15 @@ lemma helicityPhase_axialRotation (hE : E ≠ 0) (w : Circle) :
 /-- Different phases give different axial rotations. -/
 lemma axialRotation_injective (hE : E ≠ 0) : Function.Injective (axialRotation c hE) :=
   Function.LeftInverse.injective (helicityPhase_axialRotation hE)
+
+/-- The axial rotation depends continuously on its phase. So a continuous representation of the
+little group restricts to a continuous representation of the rotations about the direction of
+motion. -/
+lemma continuous_axialRotation (hE : E ≠ 0) : Continuous (axialRotation c hE) := by
+  have h : Continuous fun w : Circle => (axialRotation c hE w).1.1 := by
+    simp only [axialRotation_val]
+    fun_prop
+  exact continuous_induced_rng.2 (continuous_induced_rng.2 h)
 
 /-- The axial rotation of the phase `-1` is the matrix `-1` of `SL(2, ℂ)`. It lifts the rotation
 by `2 π` about the direction of motion, which is the identity Lorentz transformation. A state of
@@ -472,6 +484,16 @@ lemma axialRotation_injective_isDimensionallyCorrect :
   funext c E
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext ⟨fun _ hE => axialRotation_injective hE, fun _ hE => axialRotation_injective hE⟩
+
+/-- The axial rotation depends continuously on its phase, in any units of energy and velocity. -/
+lemma continuous_axialRotation_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, Continuous (axialRotation c hE)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => continuous_axialRotation hE, fun _ hE => continuous_axialRotation hE⟩
 
 /-- Conjugation by the axial rotation of phase `w` multiplies the parameter of a null rotation by
 `w ^ 2`, in any units of energy and velocity. -/

@@ -896,6 +896,18 @@ rotation by `2 π` is `-1` on the whole Hilbert space, norm and inner product. P
 coordinate map and finish with `.congr` and the `_apply` lemma; to replace `w` in
 `⟨w, h⟩ : H` use `exact congrArg (fun A : SL(2, ℂ) => …) hW` (`rw`/`simp` fail on the motive).
 
+Massless helicity classification: `Mathematics/ForMathlib/Analysis/SpecialFunctions/Complex/Circle.lean`
+`Circle.exists_eq_zpow_of_continuous` (continuous `Circle →* Circle` is `w ↦ w ^ n`; lift through
+the covering `Circle.isCoveringMap_exp` with Mathlib's `existsUnique_continuousMap_lifts`, additivity
+by uniqueness of lifts, then `map_real_smul`; `ℝ` needs `Mathlib.Topology.Algebra.Module.LocallyConvex`
+for `LocallyPathConnectedSpace`). `AxialRotation.lean`: `continuous_axialRotation` (+ unit check;
+file now imports `Mathlib.Topology.Algebra.Group.Matrix`). `HelicityRep.lean` section D:
+`existsUnique_eq_helicityRepresentation` (`D` on `ℂ` with `Continuous fun A => D A 1`, unitary,
+trivial on null rotations) and `exists_eq_helicityRepresentation_iff`. Tips: build `Circle` values
+with `{ val := …, property := mem_sphere_zero_iff_norm.2 _ }` through a local `f` and `hf : (f w : ℂ)
+= … := rfl` (an anonymous `⟨x, h⟩` inside a `MonoidHom` breaks `rw` with ill-typed terms); `map_one`
+does not rewrite `D 1 v`, use `D.map_one` then `one_apply_eq_self`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -923,9 +935,11 @@ coordinate map and finish with `.congr` and the `_apply` lemma; to replace `w` i
    `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
    see Done).
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
-   representations `helicityRepresentation` are done (see Done). Still to do: every continuous
-   one-dimensional unitary representation trivial on null rotations is some `helicityRepresentation n`
-   (continuous characters of `Circle` are `w ↦ w ^ n`; not in Mathlib); the continuous-spin
+   representations `helicityRepresentation` and their classification (one-dimensional,
+   continuous, unitary, trivial on null rotations) are done (see Done). Possible addition: the
+   same without unitarity (a continuous character of the compact circle into `ℂˣ` has modulus
+   one), and the massive analogue (irreducible continuous unitary `SU(2)` representations are
+   spin `j`, a much bigger step). The continuous-spin
    representations `continuousSpinRepresentation` are done (see Done), still to do for them:
    the Hilbert space `L²(Circle)` (Haar measure on `Circle`, not in Mathlib as a `MeasureSpace`),
    unitarity there, irreducibility for `μ ≠ 0`,
