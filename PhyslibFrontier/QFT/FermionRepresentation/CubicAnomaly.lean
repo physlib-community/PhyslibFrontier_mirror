@@ -25,6 +25,8 @@ The cubic anomaly here also covers non-abelian gauge algebras, such as `su(5)` o
 ## ii. Key results
 
 - `FermionRepresentation.cubicAnomaly` : the cubic anomaly `tr (T_a {T_b, T_c})`.
+- `FermionRepresentation.cubicAnomaly_eq_of_representationMatrix_eq` : it depends only on the
+  representation matrices of the three gauge bosons.
 - `FermionRepresentation.cubicAnomaly_self` : with all three generators equal, it is
   `2 tr (T_a³)`.
 - `FermionRepresentation.cubicAnomaly_swap` : it is symmetric in its first two gauge bosons;
@@ -34,6 +36,8 @@ The cubic anomaly here also covers non-abelian gauge algebras, such as `su(5)` o
 - `FermionRepresentation.cubicAnomaly_gauge_invariant` : the cubic anomaly is gauge invariant.
 - `FermionRepresentation.cubicAnomaly_eq_zero_of_ne` : in a semisimple gauge algebra, a gauge
   boson of one simple ideal has no cubic anomaly with gauge bosons of other simple ideals.
+- `FermionRepresentation.cubicAnomaly_eq_of_representationMatrix_eq_conj` : the cubic anomaly
+  does not change under a unitary change of fermion basis.
 
 ## iii. Table of contents
 
@@ -41,6 +45,7 @@ The cubic anomaly here also covers non-abelian gauge algebras, such as `su(5)` o
 - B. Symmetry and linearity
 - C. The anomaly of a commutator
 - D. Mixed anomalies between simple ideals
+- E. Unitary changes of fermion basis
 
 ## iv. References
 
@@ -69,6 +74,18 @@ variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
 noncomputable def cubicAnomaly (R : FermionRepresentation L n) (a b c : L) : ℂ :=
   (R.representationMatrix a * (R.representationMatrix b * R.representationMatrix c +
     R.representationMatrix c * R.representationMatrix b)).trace
+
+/-- The cubic anomaly depends only on the representation matrices of the three gauge bosons. Let
+  `R` and `R'` be actions of two gauge algebras `L` and `L'` on the same `n` fermions. Suppose the
+  gauge bosons `a`, `b` and `c` act through `R` by the same matrices as the gauge bosons `a'`,
+  `b'` and `c'` act through `R'`. Then the two cubic anomalies are equal. -/
+lemma cubicAnomaly_eq_of_representationMatrix_eq (R : FermionRepresentation L n)
+    {L' : Type*} [LieRing L'] [LieAlgebra ℝ L'] (R' : FermionRepresentation L' n)
+    {a b c : L} {a' b' c' : L'} (ha : R.representationMatrix a = R'.representationMatrix a')
+    (hb : R.representationMatrix b = R'.representationMatrix b')
+    (hc : R.representationMatrix c = R'.representationMatrix c') :
+    R.cubicAnomaly a b c = R'.cubicAnomaly a' b' c' := by
+  rw [cubicAnomaly, cubicAnomaly, ha, hb, hc]
 
 /-- The cubic anomaly is symmetric in its last two gauge bosons. -/
 lemma cubicAnomaly_comm (R : FermionRepresentation L n) (a b c : L) :
@@ -251,5 +268,37 @@ lemma cubicAnomaly_eq_zero_of_ne (R : FermionRepresentation L n) {I J K : LieIde
   exact R.cubicAnomaly_lie_eq_zero x (hcomm hJ hIJ hy hb) (hcomm hK hIK hy hc)
 
 end Semisimple
+
+/-!
+
+## E. Unitary changes of fermion basis
+
+A unitary change of basis of the fermion fields, by a unitary matrix `U`, turns each
+representation matrix `T_a` into `U T_a U†`. Since `U† U = 1` and the trace is cyclic, the cubic
+anomaly does not change.
+
+-/
+
+/-- The cubic anomaly does not change under a unitary change of fermion basis. Let `R` and `R'`
+  be actions of two gauge algebras `L` and `L'` on the same `n` fermions, and `U` a unitary
+  matrix. Let `a'`, `b'` and `c'` be gauge bosons of `L'`, with matrices `T'` through `R'`.
+  Suppose the gauge bosons `a`, `b` and `c` of `L` act through `R` by the matrices `U T' U†`.
+  Then the cubic anomaly of `a`, `b` and `c` equals that of `a'`, `b'` and `c'`. -/
+lemma cubicAnomaly_eq_of_representationMatrix_eq_conj (R : FermionRepresentation L n)
+    {L' : Type*} [LieRing L'] [LieAlgebra ℝ L'] (R' : FermionRepresentation L' n)
+    (U : Matrix.unitaryGroup (Fin n) ℂ) {a b c : L} {a' b' c' : L'}
+    (ha : R.representationMatrix a = U.1 * R'.representationMatrix a' * star U.1)
+    (hb : R.representationMatrix b = U.1 * R'.representationMatrix b' * star U.1)
+    (hc : R.representationMatrix c = U.1 * R'.representationMatrix c' * star U.1) :
+    R.cubicAnomaly a b c = R'.cubicAnomaly a' b' c' := by
+  have hU : star U.1 * U.1 = 1 := Matrix.UnitaryGroup.star_mul_self U
+  rw [cubicAnomaly, cubicAnomaly, ha, hb, hc]
+  set A := R'.representationMatrix a'
+  set B := R'.representationMatrix b'
+  set C := R'.representationMatrix c'
+  have h : U.1 * A * star U.1 * (U.1 * B * star U.1 * (U.1 * C * star U.1) +
+      U.1 * C * star U.1 * (U.1 * B * star U.1)) = U.1 * (A * (B * C + C * B)) * star U.1 := by
+    simp only [mul_assoc, ← mul_assoc (star U.1) U.1, hU, one_mul, mul_add, add_mul]
+  rw [h, Matrix.trace_mul_cycle, hU, one_mul]
 
 end FermionRepresentation
