@@ -262,6 +262,38 @@ Docstrings must not use `Λ` for the Lorentz part unless defined; name
 `simp only`; `D ⟨x, hx⟩` with `x` changed is handled by `congr 2; ext1`, and `D` of a product by
 `← mul_apply_eq_comp, ← map_mul`.
 
+`SpaceAndTime/SpaceTime/PlaneWave.lean` (any `d`): `SpaceTime.planeWave ℏ k x =
+exp(-i ⟪k, x⟫ₘ / ℏ)` (positive frequency in the mostly-minus metric), translation
+(`planeWave_add`, `_sub`), Lorentz invariance (`planeWave_lorentzGroup_smul`), differentiability,
+`deriv_planeWave` (`∂_ μ` gives `-(I/ℏ) * (η μ μ * k μ)`), `deriv_deriv_planeWave`,
+`contDiff_planeWave`, and the Klein–Gordon equation
+`dAlembertian (planeWave ℏ k) = (-(⟪k, k⟫ₘ / ℏ ^ 2)) • planeWave ℏ k` (`dAlembertian_planeWave`)
+and for finite superpositions with equal `⟪k i, k i⟫ₘ` (`dAlembertian_sum_planeWave`).
+`SpaceAndTime/SpaceTime/DAlembertian.lean`: `SpaceTime.dAlembertian f = ∑ μ, η μ μ • ∂_ μ (∂_ μ f)`
+(any `d`, values in any real normed space; PhyslibAlpha's `minkowskiDalembertian` cannot be
+imported), with `dAlembertian_apply`, `dAlembertian_const_smul` and `dAlembertian_finset_sum`
+(for `ContDiff ℝ 2` fields, via `SpaceTime.deriv_finset_sum` in
+`SpaceAndTime/SpaceTime/Derivatives.lean`). Reviewers reject wave equations written as a raw sum
+over `μ` in statements: use `dAlembertian`. Reviewers want general derivative facts as separate
+lemmas, not local `have`s. `TranslationPhase.lean` section C: `coe_translationPhase_eq_inv_planeWave` and
+`coe_translationPhase_mul_planeWave` (`phase(g, p) * planeWave (g p) x = planeWave p (g⁻¹ • x)`).
+`InducedRepresentation.lean` section D: spin zero (`Representation.trivial`) is `rfl`-equal to the
+phase-times-pullback formula (`inducedRepresentation_trivial_apply`), so it does not depend on `L`.
+`SL2C/Basic.lean` section B: `coe_toRestrictedLorentzGroup` (coercion is `toLorentzGroup`, not
+`@[simp]`); use it instead of `rfl` for that coercion.
+`Poincare/PlaneWaveExpansion.lean`: `ISL2C.planeWaveExpansion ℏ ψ x = ∑ᶠ k, ψ k * planeWave ℏ k x`
+(finite superpositions; `∑ᶠ` is 0 for infinite support), scalar-field covariance under the spin-zero
+induced representation (`planeWaveExpansion_inducedRepresentation_trivial`, for every `ψ`, via
+`finsum_comp_equiv`), and the Klein–Gordon equation with mass term `⟪q, q⟫ₘ / ℏ²` for finitely
+supported `ψ` (`dAlembertian_planeWaveExpansion`). Reference used: Bekaert–Boulanger §3.2 remark, cited as
+`https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2` like the MassShell files (reviewers
+called the `arxiv.org/html/...v2` link broken). `DAlembertian.lean` cites the same §3.2 link
+beside Peskin–Schroeder: reviewers want an open-access source with a link next to any
+closed-access one. Avoid `rfl` for `momentumAction.smul`; use
+`momentumAction_smul`, `Subgroup.smul_def` and `coe_toRestrictedLorentzGroup`. Docstrings avoid
+`η`, `c`, `m` symbols not in the statement; say "the square of the product of the mass and the
+speed of light".
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -277,5 +309,8 @@ Docstrings must not use `Λ` for the Lorentz part unless defined; name
    irreducibility of the induced representation for irreducible `D`.
 3. The Pauli–Lubanski vector and the Casimirs `P²`, `W²`.
 4. Wigner's classification: massive spin, massless helicity, continuous spin.
-5. Concrete realisations: massive spin 0 and Klein–Gordon, spin 1/2 and Dirac, helicity ±1 and
-   Maxwell.
+5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
+   covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
+   solution is such an expansion, needs the integral version of step 2); Lorentz invariance of
+   `dAlembertian`; spin 1/2 and Dirac (plane-wave expansion with spinor amplitudes from
+   `L k` applied to an `SU(2)` spinor, and the Dirac equation); helicity ±1 and Maxwell.

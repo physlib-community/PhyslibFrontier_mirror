@@ -1,0 +1,153 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+/-!
+
+# The plane-wave expansion of a spin-zero wave function
+
+## i. Overview
+
+A one-particle state of spin zero is a wave function `ψ` on an orbit of four-momenta. The induced
+representation `Lorentz.ISL2C.inducedRepresentation`, with the trivial representation of the
+little group, says how the Poincaré cover acts on it. To see the particle in spacetime one forms
+the superposition of plane waves `∑ᶠ k, ψ k * SpaceTime.planeWave ℏ k x`. Here the plane wave
+`SpaceTime.planeWave ℏ k x` is `exp(-i ⟪k, x⟫ₘ / ℏ)`, where `ℏ` is the reduced Planck constant.
+This is the plane-wave expansion of a field.
+
+In this module we define the plane-wave expansion and prove two facts:
+
+- it is a scalar field: after transforming the wave function by a Poincaré transformation `g`,
+  the field at the event `x` is the old field at the event `g⁻¹ • x`;
+- it solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`, where `q` is the
+  reference momentum of the orbit. The equation is written with the d'Alembertian
+  `SpaceTime.dAlembertian`. On a mass shell, `⟪q, q⟫ₘ` is the square of the product of the
+  mass and the speed of light.
+
+So on a positive-energy mass shell the expansion turns spin-zero wave functions into
+positive-energy Klein–Gordon solutions, on which the Poincaré cover acts as on scalar fields.
+
+Here the superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function
+is nonzero at infinitely many momenta. The general superposition is an integral with the
+Lorentz-invariant measure on the orbit, a later step. The Klein–Gordon equation needs finite
+support.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.planeWaveExpansion` : the plane-wave expansion of a spin-zero wave function.
+- `Lorentz.ISL2C.planeWaveExpansion_inducedRepresentation_trivial` : the expansion transforms as a
+  scalar field.
+- `Lorentz.ISL2C.dAlembertian_planeWaveExpansion` : the expansion solves the Klein–Gordon
+  equation with the mass term of the orbit.
+
+## iii. Table of contents
+
+- A. The plane-wave expansion
+- B. Poincaré covariance
+- C. The Klein–Gordon equation
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the remark that the Fourier transform of a wave function on a mass
+  shell obeys the Klein–Gordon equation.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup
+open scoped Lorentz.Vector
+
+variable {q : Vector 3}
+
+/-!
+
+## A. The plane-wave expansion
+
+-/
+
+/-- The plane-wave expansion of the spin-zero wave function `ψ` on the momentum orbit of `q`. At
+the event `x` it is the superposition `∑ᶠ k, ψ k * SpaceTime.planeWave ℏ k x` of the plane waves
+of the momenta on the orbit, with `ℏ` the reduced Planck constant. The sum runs over the momenta
+where `ψ` is not zero, and is zero by convention if there are infinitely many. -/
+noncomputable def planeWaveExpansion (ℏ : ℝ) (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    (x : SpaceTime 3) : ℂ :=
+  ∑ᶠ k, ψ k * SpaceTime.planeWave ℏ k x
+
+variable (ℏ : ℝ)
+
+/-- The plane-wave expansion is the superposition of the plane waves weighted by the wave
+function. -/
+lemma planeWaveExpansion_def (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveExpansion ℏ ψ x = ∑ᶠ k, ψ k * SpaceTime.planeWave ℏ k x := rfl
+
+/-- If the wave function vanishes outside a finite set `s` of momenta, the plane-wave expansion
+is the sum over `s`. -/
+lemma planeWaveExpansion_eq_sum (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    {s : Finset (MulAction.orbit (restricted 3) q)} (hs : Function.support ψ ⊆ s)
+    (x : SpaceTime 3) :
+    planeWaveExpansion ℏ ψ x = ∑ k ∈ s, ψ k * SpaceTime.planeWave ℏ k x :=
+  finsum_eq_sum_of_support_subset _ ((Function.support_mul_subset_left _ _).trans hs)
+
+/-!
+
+## B. Poincaré covariance
+
+-/
+
+/-- The plane-wave expansion is a scalar field. Transform the spin-zero wave function `ψ` by the
+Poincaré transformation `g`, using any standard Lorentz transformations `L`. Its plane-wave
+expansion at the event `x` is the old one at the event `g⁻¹ • x`, which `g` moves to `x`. The
+translation phase of each momentum is absorbed into its plane wave. -/
+lemma planeWaveExpansion_inducedRepresentation_trivial (L : StandardLorentzTransformation q)
+    (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveExpansion ℏ (inducedRepresentation ℏ L (Representation.trivial ℂ _ ℂ) g ψ) x =
+      planeWaveExpansion ℏ ψ (g⁻¹ • x) := by
+  let e : Equiv.Perm (MulAction.orbit (restricted 3) q) :=
+    MulAction.toPerm (toRestrictedLorentzGroup g.lorentz)
+  rw [planeWaveExpansion_def, planeWaveExpansion_def, ← finsum_comp_equiv e]
+  congr 1
+  funext k
+  have hk : toRestrictedLorentzGroup g⁻¹.lorentz • e k = k := by
+    rw [lorentz_inv, map_inv, MulAction.toPerm_apply, inv_smul_smul]
+  have hk' : toRestrictedLorentzGroup g⁻¹.lorentz • ((e k : MulAction.orbit (restricted 3) q) :
+      Vector 3) = k := congrArg Subtype.val hk
+  have he : ((e k : MulAction.orbit (restricted 3) q) : Vector 3) = momentumAction.smul g k := by
+    rw [MulAction.toPerm_apply, MulAction.orbit.coe_smul, momentumAction_smul]
+  rw [inducedRepresentation_trivial_apply, hk, hk', smul_eq_mul,
+    mul_comm (translationPhase ℏ g k : ℂ), mul_assoc, he, coe_translationPhase_mul_planeWave]
+
+/-!
+
+## C. The Klein–Gordon equation
+
+-/
+
+/-- The plane-wave expansion solves the Klein–Gordon equation, for a wave function that is
+nonzero at only finitely many momenta. The d'Alembertian sends the field to `-⟪q, q⟫ₘ / ℏ²` times
+itself. Every momentum on the orbit of `q` has the same square `⟪q, q⟫ₘ`, so each plane wave
+solves the same equation. On a mass shell, `⟪q, q⟫ₘ` is the square of the product of the mass and
+the speed of light. -/
+lemma dAlembertian_planeWaveExpansion (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    (hψ : (Function.support ψ).Finite) :
+    SpaceTime.dAlembertian (planeWaveExpansion ℏ ψ) =
+      (-(⟪q, q⟫ₘ / ℏ ^ 2)) • planeWaveExpansion ℏ ψ := by
+  have hs : Function.support ψ ⊆ hψ.toFinset := by rw [Set.Finite.coe_toFinset]
+  have hφ : planeWaveExpansion ℏ ψ =
+      ∑ k ∈ hψ.toFinset, ψ k • SpaceTime.planeWave ℏ (k : Vector 3) := by
+    funext y
+    rw [planeWaveExpansion_eq_sum ℏ ψ hs, Finset.sum_apply]
+    simp only [Pi.smul_apply, smul_eq_mul]
+  rw [hφ]
+  exact SpaceTime.dAlembertian_sum_planeWave ℏ _ ψ _
+    (fun k _ => Vector.minkowskiProduct_self_eq_of_mem_orbit k.2)
+
+end Lorentz.ISL2C

@@ -92,6 +92,7 @@ import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
+import PhyslibFrontier.Relativity.Poincare.PlaneWaveExpansion
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
@@ -115,5 +116,8 @@ import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
+import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
+import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
+import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix

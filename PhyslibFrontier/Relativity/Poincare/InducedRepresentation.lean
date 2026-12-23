@@ -40,7 +40,9 @@ needs from the algebra:
 - at the reference momentum, the little group acts on the spin by the representation `D`;
 - if `D` preserves the length of spin vectors, so does the induced representation at each
   momentum;
-- changing the standard transformations gives an equivalent representation.
+- changing the standard transformations gives an equivalent representation;
+- for spin zero there is no spin to turn: a transformation only moves the momentum and
+  multiplies by the translation phase.
 
 ## ii. Key results
 
@@ -54,12 +56,14 @@ needs from the algebra:
   transformations that preserve the length of the spin vector at each momentum.
 - `Lorentz.ISL2C.inducedRepresentation_mulRight` : changing the standard transformations gives
   an equivalent representation.
+- `Lorentz.ISL2C.inducedRepresentation_trivial_apply` : the induced representation for spin zero.
 
 ## iii. Table of contents
 
 - A. The induced representation
 - B. Translations and Lorentz transformations
 - C. Unitarity and the choice of standard transformations
+- D. Spin zero
 
 ## iv. References
 
@@ -243,5 +247,22 @@ lemma inducedRepresentation_mulRight (R : Vector 3 → SL(2, ℂ))
   ext1
   simp only [Subgroup.coe_mul, MulAction.orbit.coe_smul, L.wignerElement_mulRight, hg, mul_assoc,
     mul_inv_cancel, mul_one]
+
+/-!
+
+## D. Spin zero
+
+-/
+
+/-- A particle of spin zero has no spin to turn: the little group acts trivially on its spin
+space. Then a Poincaré transformation `g` only moves the momentum and multiplies by the
+translation phase. The new wave function at the momentum `k` is the old one at the momentum
+`toRestrictedLorentzGroup g⁻¹.lorentz • k`, which `g` moves to `k`, times the translation phase
+there. -/
+lemma inducedRepresentation_trivial_apply (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V)
+    (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L (Representation.trivial ℂ _ V) g ψ k =
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k) := rfl
 
 end Lorentz.ISL2C

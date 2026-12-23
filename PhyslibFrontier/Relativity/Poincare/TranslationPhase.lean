@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import PhyslibFrontier.Relativity.Poincare.MomentumAction
+public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 /-!
 
 # The translation phase of the Poincaré cover
@@ -28,7 +30,8 @@ construction of the one-particle states it multiplies the representation of the 
 - the phase obeys the same cocycle law as the Wigner element, so together they compose
   correctly;
 - it is unchanged when the momentum and the translation are Lorentz transformed together;
-- on the elements that fix a momentum, it is a group homomorphism to the unit circle.
+- on the elements that fix a momentum, it is a group homomorphism to the unit circle;
+- it is the phase picked up by a plane wave `SpaceTime.planeWave` moved by the transformation.
 
 The reduced Planck constant `ℏ` is a parameter. This lets the results hold in any units, and in
 units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
@@ -43,13 +46,16 @@ units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
 - `Lorentz.ISL2C.translationPhase_ofSL2C_mul_mul_inv` : Lorentz covariance of the phase.
 - `Lorentz.ISL2C.translationPhase_mul_of_smul_eq` : on the elements that fix a momentum, the
   phase is multiplicative.
+- `Lorentz.ISL2C.coe_translationPhase_mul_planeWave` : a transformed plane wave is the plane wave
+  of the new momentum times the translation phase.
 - `Lorentz.ISL2C.translationPhase_isDimensionallyCorrect` : the phase does not depend on units.
 
 ## iii. Table of contents
 
 - A. The phase of a momentum eigenstate
 - B. The cocycle law and Lorentz covariance
-- C. Independence of units
+- C. Plane waves
+- D. Independence of units
 
 ## iv. References
 
@@ -175,7 +181,36 @@ lemma translationPhase_mul_of_smul_eq (p : Vector 3) {g h : ISL2C}
 
 /-!
 
-## C. Independence of units
+## C. Plane waves
+
+-/
+
+/-- The translation phase of the Poincaré transformation `g` at the four-momentum `p` is the
+inverse of the plane wave of the new momentum `momentumAction.smul g p`, evaluated at the
+translation `g.translation` of `g`. -/
+lemma coe_translationPhase_eq_inv_planeWave (g : ISL2C) (p : Vector 3) :
+    (translationPhase ℏ g p : ℂ) =
+      (SpaceTime.planeWave ℏ (momentumAction.smul g p) g.translation)⁻¹ := by
+  rw [coe_translationPhase, SpaceTime.planeWave_def, ← Complex.exp_neg, Complex.ofReal_div]
+  ring_nf
+
+/-- How a Poincaré transformation `g` moves a plane wave. The plane wave of the four-momentum `p`,
+transported by `g`, is the function `x ↦ SpaceTime.planeWave ℏ p (g⁻¹ • x)`. It is the plane wave
+of the new momentum `momentumAction.smul g p`, multiplied by the translation phase of `g` at `p`.
+So the plane waves are the spacetime form of the momentum eigenstates, on which `g` acts by the
+translation phase. -/
+lemma coe_translationPhase_mul_planeWave (g : ISL2C) (p : Vector 3) (x : SpaceTime 3) :
+    (translationPhase ℏ g p : ℂ) * SpaceTime.planeWave ℏ (momentumAction.smul g p) x =
+      SpaceTime.planeWave ℏ p (g⁻¹ • x) := by
+  have hx : g⁻¹ • x = toLorentzGroup g.lorentz⁻¹ • (x - g.translation) := by
+    rw [smul_def, lorentz_inv, translation_inv, smul_sub, sub_eq_add_neg]
+  rw [hx, ← SpaceTime.planeWave_lorentzGroup_smul ℏ (toLorentzGroup g.lorentz) p, map_inv,
+    smul_inv_smul, SpaceTime.planeWave_sub, coe_translationPhase_eq_inv_planeWave, mul_comm,
+    momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+
+/-!
+
+## D. Independence of units
 
 -/
 

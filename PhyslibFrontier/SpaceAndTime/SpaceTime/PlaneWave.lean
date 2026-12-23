@@ -1,0 +1,205 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
+/-!
+
+# Plane waves on spacetime
+
+## i. Overview
+
+A quantum particle of definite four-momentum `k` is described in spacetime by the plane wave
+`exp(-i ⟪k, x⟫ₘ / ℏ)`, where `ℏ` is the reduced Planck constant. Physlib's Minkowski metric is
+mostly minus. So for a particle of energy `E` and momentum `p⃗` the plane wave at time `t` and
+position `x⃗` is `exp(-i (E t - p⃗ · x⃗) / ℏ)`. For positive energy it oscillates with positive
+frequency in time.
+
+In this module we define the plane wave and prove its basic properties:
+
+- translating the event multiplies it by a constant phase;
+- it is unchanged when the momentum and the event are Lorentz transformed together;
+- each spacetime derivative multiplies it by `-i/ℏ` times the covariant component of `k`;
+- it is smooth;
+- the d'Alembertian `SpaceTime.dAlembertian` multiplies it by `-⟪k, k⟫ₘ / ℏ²`. On a mass shell,
+  where `⟪k, k⟫ₘ` is the square of the product of the mass and the speed of light, this is the
+  Klein–Gordon equation;
+- every finite superposition of plane waves whose momenta have the same square solves the same
+  equation.
+
+## ii. Key results
+
+- `SpaceTime.planeWave` : the plane wave of a four-momentum.
+- `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
+- `SpaceTime.planeWave_lorentzGroup_smul` : Lorentz invariance of the plane wave.
+- `SpaceTime.deriv_planeWave` : the derivatives of the plane wave.
+- `SpaceTime.dAlembertian_planeWave` : the plane wave solves the Klein–Gordon equation with the
+  mass term `⟪k, k⟫ₘ / ℏ²`.
+- `SpaceTime.dAlembertian_sum_planeWave` : finite superpositions of plane waves of the same mass
+  solve the same equation.
+
+## iii. Table of contents
+
+- A. The plane wave
+- B. Translations and Lorentz transformations
+- C. Derivatives and the Klein–Gordon equation
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the mass shells and the remark that the Fourier transform of a wave
+  function on a mass shell obeys the Klein–Gordon equation.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace SpaceTime
+
+open Lorentz Lorentz.Vector
+open scoped Lorentz.Vector
+
+variable {d : ℕ}
+
+/-!
+
+## A. The plane wave
+
+-/
+
+/-- The plane wave `exp(-i ⟪k, x⟫ₘ / ℏ)` of the four-momentum `k` at the event `x`, with `ℏ` the
+reduced Planck constant. It is the spacetime wave function of a particle of definite four-momentum
+`k`. -/
+noncomputable def planeWave (ℏ : ℝ) (k : Lorentz.Vector d) (x : SpaceTime d) : ℂ :=
+  Complex.exp (-(⟪k, x⟫ₘ / ℏ : ℝ) * Complex.I)
+
+variable (ℏ : ℝ)
+
+/-- The plane wave is the exponential of `-i` times the Minkowski product of the four-momentum
+with the event, divided by the reduced Planck constant `ℏ`. -/
+lemma planeWave_def (k : Lorentz.Vector d) (x : SpaceTime d) :
+    planeWave ℏ k x = Complex.exp (-(⟪k, x⟫ₘ / ℏ : ℝ) * Complex.I) := rfl
+
+/-!
+
+## B. Translations and Lorentz transformations
+
+-/
+
+/-- Moving the event by the spacetime translation `a` multiplies the plane wave of the
+four-momentum `k` by the constant phase `planeWave ℏ k a`. So a plane wave is an eigenfunction of
+every spacetime translation. -/
+lemma planeWave_add (k : Lorentz.Vector d) (x a : SpaceTime d) :
+    planeWave ℏ k (x + a) = planeWave ℏ k x * planeWave ℏ k a := by
+  simp only [planeWave_def, ← Complex.exp_add, map_add, add_div, neg_add, Complex.ofReal_add,
+    add_mul]
+
+/-- Moving the event back by the spacetime translation `a` divides the plane wave of the
+four-momentum `k` by the phase `planeWave ℏ k a`. -/
+lemma planeWave_sub (k : Lorentz.Vector d) (x a : SpaceTime d) :
+    planeWave ℏ k (x - a) = planeWave ℏ k x * (planeWave ℏ k a)⁻¹ := by
+  rw [eq_mul_inv_iff_mul_eq₀ (show planeWave ℏ k a ≠ 0 from Complex.exp_ne_zero _),
+    ← planeWave_add, sub_add_cancel]
+
+/-- Lorentz invariance of the plane wave: transforming both the four-momentum and the event by
+the same Lorentz transformation `Λ` does not change it. This is the Lorentz invariance of the
+Minkowski product. -/
+@[simp]
+lemma planeWave_lorentzGroup_smul (Λ : LorentzGroup d) (k : Lorentz.Vector d) (x : SpaceTime d) :
+    planeWave ℏ (Λ • k) (Λ • x) = planeWave ℏ k x := by
+  rw [planeWave_def, planeWave_def, minkowskiProduct_invariant]
+
+/-!
+
+## C. Derivatives and the Klein–Gordon equation
+
+-/
+
+/-- The plane wave is differentiable, with derivative `-i/ℏ` times the plane wave times the
+Minkowski product with the four-momentum. -/
+lemma hasFDerivAt_planeWave (k : Lorentz.Vector d) (x : SpaceTime d) :
+    HasFDerivAt (planeWave ℏ k)
+      (planeWave ℏ k x • (-(Complex.I / ℏ)) • (Complex.ofRealCLM.comp (minkowskiProduct k)))
+      x := by
+  have hL : ∀ y : SpaceTime d, -(⟪k, y⟫ₘ / ℏ : ℝ) * Complex.I =
+      ((-(Complex.I / ℏ)) • (Complex.ofRealCLM.comp (minkowskiProduct k))) y := by
+    intro y
+    simp only [Complex.ofReal_div, neg_mul, smul_apply, ContinuousLinearMap.comp_apply,
+      Complex.ofRealCLM_apply, smul_eq_mul, neg_inj]
+    ring
+  have h := ((-(Complex.I / ℏ)) • (Complex.ofRealCLM.comp
+    (minkowskiProduct (d := d) k))).hasFDerivAt (x := x) |>.cexp
+  simp only [← hL] at h
+  exact h
+
+/-- The plane wave is differentiable at every event. -/
+lemma differentiable_planeWave (k : Lorentz.Vector d) : Differentiable ℝ (planeWave ℏ k) :=
+  fun x => (hasFDerivAt_planeWave ℏ k x).differentiableAt
+
+/-- The derivative of the plane wave along the coordinate `μ` is `-i/ℏ` times the covariant
+component `minkowskiMatrix μ μ * k μ` of its four-momentum `k`, times the plane wave. So a plane
+wave is an eigenfunction of each momentum operator `i ℏ ∂_ μ`, with eigenvalue the covariant
+component of its four-momentum. -/
+lemma deriv_planeWave (μ : Fin 1 ⊕ Fin d) (k : Lorentz.Vector d) :
+    ∂_ μ (planeWave ℏ k) =
+      (-(Complex.I / ℏ) * (minkowskiMatrix μ μ * k μ : ℝ)) • planeWave ℏ k := by
+  funext x
+  rw [deriv_eq, (hasFDerivAt_planeWave ℏ k x).fderiv]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply, minkowskiProduct_basis_right,
+    Complex.ofRealCLM_apply, Complex.ofReal_mul, smul_eq_mul, neg_mul, mul_neg, Pi.smul_apply,
+    neg_inj]
+  ring
+
+/-- The second derivative of the plane wave of the four-momentum `k` along the coordinate `μ` is
+`-(k μ / ℏ)²` times the plane wave, where `k μ` is the `μ` component of the four-momentum. -/
+lemma deriv_deriv_planeWave (μ : Fin 1 ⊕ Fin d) (k : Lorentz.Vector d) :
+    ∂_ μ (∂_ μ (planeWave ℏ k)) = (-((k μ / ℏ) ^ 2 : ℝ) : ℂ) • planeWave ℏ k := by
+  rw [deriv_planeWave, deriv_const_smul _ _ (differentiable_planeWave ℏ k), deriv_planeWave,
+    smul_smul]
+  have hη : (minkowskiMatrix μ μ : ℂ) * minkowskiMatrix μ μ = 1 := by
+    exact_mod_cast minkowskiMatrix.η_apply_mul_η_apply_diag μ
+  congr 1
+  push_cast
+  linear_combination (-(k μ : ℂ) ^ 2 / ℏ ^ 2) * hη + ((minkowskiMatrix μ μ : ℂ) ^ 2 *
+    (k μ : ℂ) ^ 2 / ℏ ^ 2) * Complex.I_sq
+
+/-- The plane wave is a smooth field on spacetime. -/
+lemma contDiff_planeWave (k : Lorentz.Vector d) : ContDiff ℝ ⊤ (planeWave ℏ k) := by
+  rw [show planeWave ℏ k = fun x => Complex.exp (-(⟪k, x⟫ₘ / ℏ : ℝ) * Complex.I) from
+    funext (planeWave_def ℏ k)]
+  simp only [← Complex.ofRealCLM_apply]
+  fun_prop
+
+/-- The plane wave solves the Klein–Gordon equation. The d'Alembertian sends the plane wave of
+the four-momentum `k` to `-⟪k, k⟫ₘ / ℏ²` times the plane wave. For a four-momentum on a mass
+shell, `⟪k, k⟫ₘ` is the square of the product of the mass and the speed of light. -/
+lemma dAlembertian_planeWave (k : Lorentz.Vector d) :
+    dAlembertian (planeWave ℏ k) = (-(⟪k, k⟫ₘ / ℏ ^ 2)) • planeWave ℏ k := by
+  funext x
+  simp only [dAlembertian_apply, deriv_deriv_planeWave, Pi.smul_apply, smul_eq_mul,
+    Complex.real_smul, ← mul_assoc, ← Finset.sum_mul, minkowskiProduct_toCoord_minkowskiMatrix,
+    Finset.sum_div, Complex.ofReal_sum, ← Finset.sum_neg_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  push_cast
+  ring
+
+/-- A finite superposition of plane waves solves the Klein–Gordon equation, if all its
+four-momenta have the same square. The amplitudes are `a i` and the four-momenta `k i`, with
+`⟪k i, k i⟫ₘ = M`. The d'Alembertian sends the superposition to `-M / ℏ²` times itself. -/
+lemma dAlembertian_sum_planeWave {ι : Type} (s : Finset ι) (a : ι → ℂ)
+    (k : ι → Lorentz.Vector d) {M : ℝ} (hk : ∀ i ∈ s, ⟪k i, k i⟫ₘ = M) :
+    dAlembertian (∑ i ∈ s, a i • planeWave ℏ (k i)) =
+      (-(M / ℏ ^ 2)) • ∑ i ∈ s, a i • planeWave ℏ (k i) := by
+  have hc (i : ι) : ContDiff ℝ 2 (planeWave ℏ (k i)) :=
+    (contDiff_planeWave ℏ (k i)).of_le le_top
+  rw [dAlembertian_finset_sum (f := fun i => a i • planeWave ℏ (k i)) s
+    fun i _ => (hc i).const_smul (a i), Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [dAlembertian_const_smul (a i) (hc i), dAlembertian_planeWave, hk i hi, smul_comm]
+
+end SpaceTime
