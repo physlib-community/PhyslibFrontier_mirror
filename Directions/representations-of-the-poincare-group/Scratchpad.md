@@ -556,6 +556,24 @@ otherwise pushes `conj` through the power). Reviewers reject Lean terms such as
 `helicityRepresentation c hE (-2 s) A` in docstrings where `c`, `hE` are not explained: say "the
 helicity representation for `-2 s`" in words.
 
+`Electromagnetism/Vacuum/HarmonicWave.lean` (beside Physlib's `Vacuum/HarmonicWave.lean`):
+`ElectromagneticPotential.harmonicWave ℏ k a ε`, the real potential `Re(a planeWave ℏ k x) • ε`
+(any `d`, complex amplitude `a`); `lorentzGroup_smul_harmonicWave` (`Λ • A` is the wave of
+`Λ • k`, `Λ • ε`), `contDiff_harmonicWave`, `deriv_harmonicWave` (again a `harmonicWave`, amplitude
+times `-(I/ℏ) η μ μ k μ`), `harmonicWave_add_smul` (`ε + b • k` is Physlib's `gaugeTransform`,
+`ℏ ≠ 0`), `toFieldStrength_eval_harmonicWave` (`Re(-(I/ℏ) a planeWave) (k μ ε ν - k ν ε μ)`),
+`toFieldStrength_harmonicWave_add_smul` and `_eq_of_mk_eq` (field strength depends only on the
+`PolarizationSpace` class), `sum_deriv_toFieldStrength_eval_harmonicWave` (the divergence
+`∑ μ, ∂_ μ F^{μν} = Re((-(I/ℏ))² a planeWave) (⟪k, k⟫ₘ ε ν - ⟪k, ε⟫ₘ k ν)`; reviewers wanted it as
+its own lemma, reuse it for the converse) and `isExtrema_harmonicWave` (`⟪k, k⟫ₘ = 0`,
+`⟪k, ε⟫ₘ = 0`: Maxwell in vacuum, via Physlib's `isExtrema_iff_toFieldStrength_eval`). Helper in `SpaceTime/PlaneWave.lean`:
+`deriv_re_mul_planeWave`. Cites Wikipedia `wikipedia_electromagnetic_wave_equation`
+(`#Covariant_form_of_the_homogeneous_wave_equation`). Proof tips: `deriv_clm_comp` is ambiguous
+with Mathlib's, write `SpaceTime.deriv_clm_comp`; for real factors use `Complex.re_ofReal_mul` /
+`re_mul_ofReal`; `rw [toFieldStrength_eq_sum_basis_eval]` needs `(A := …)` for each side.
+Reviewers reject `rfl` for rewriting `⇑(harmonicWave …)` in proofs: use `funext x; simp
+[harmonicWave_apply]`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -587,15 +605,21 @@ helicity representation for `-2 s`" in words.
    `inducedRepresentation ℏ L (helicityRepresentation c hE n)` and its properties.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
-   solution is such an expansion, needs the integral version of step 2); helicity ±1 and Maxwell.
+   solution is such an expansion, needs the integral version of step 2).
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are
    done (see Done). Possible additions: `linearPolarization` / `circularPolarization` as bundled
    `Basis`, the intertwiner `v ↦ v • circ s` as a bundled `IntertwiningMap`, and the
-   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Next, Maxwell:
-   the field strength `k_μ ε_ν - k_ν ε_μ` depends only on the class, and plane waves
-   `ε planeWave` with `⟪k, k⟫ₘ = 0`, `⟪k, ε⟫ₘ = 0` solve Maxwell's equations.
+   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Maxwell
+   plane waves (`harmonicWave`, field strength, gauge shifts, `IsExtrema`) are done (see Done).
+   Next for Maxwell: superpositions (sums of `harmonicWave` over finitely many null momenta solve
+   `IsExtrema`; needs linearity of `gradLagrangian` in `A` with zero current, cf. Physlib's
+   `gradKineticTerm_add`); relate Physlib's `harmonicWaveX` to sums of `harmonicWave` (momentum
+   `ℏ κ (e₀ + e₁)`, polarizations `basis (inr i.succ)`, amplitude `-I E₀ i / (c κ) * exp(-I φ i)`);
+   a complex-polarization version taking `ℂ ⊗[ℝ] PolarizationSpace k`, so `circularPolarization`
+   gives circularly polarized waves; and the converse (a nonzero wave with `k ≠ 0` solves Maxwell
+   only if `⟪k, k⟫ₘ • ε = ⟪k, ε⟫ₘ • k`, from `sum_deriv_toFieldStrength_eval_harmonicWave`).
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a

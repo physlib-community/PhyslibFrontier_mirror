@@ -23,6 +23,9 @@ In this module we define the plane wave and prove its basic properties:
 - translating the event multiplies it by a constant phase;
 - it is unchanged when the momentum and the event are Lorentz transformed together;
 - each spacetime derivative multiplies it by `-i/ℏ` times the covariant component of `k`;
+- the real part `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` of a complex amplitude `a` times the plane wave has a
+  derivative of the same form. Only `a` is multiplied by `-i/ℏ` times the covariant component of
+  `k`;
 - it is smooth;
 - the d'Alembertian `SpaceTime.dAlembertian` multiplies it by `-⟪k, k⟫ₘ / ℏ²`. On a mass shell,
   where `⟪k, k⟫ₘ` is the square of the product of the mass and the speed of light, this is the
@@ -36,6 +39,8 @@ In this module we define the plane wave and prove its basic properties:
 - `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
 - `SpaceTime.planeWave_lorentzGroup_smul` : Lorentz invariance of the plane wave.
 - `SpaceTime.deriv_planeWave` : the derivatives of the plane wave.
+- `SpaceTime.deriv_re_mul_planeWave` : the derivatives of the real part of a plane wave times a
+  complex amplitude.
 - `SpaceTime.dAlembertian_planeWave` : the plane wave solves the Klein–Gordon equation with the
   mass term `⟪k, k⟫ₘ / ℏ²`.
 - `SpaceTime.dAlembertian_sum_planeWave` : finite superpositions of plane waves of the same mass
@@ -166,6 +171,21 @@ lemma deriv_deriv_planeWave (μ : Fin 1 ⊕ Fin d) (k : Lorentz.Vector d) :
   push_cast
   linear_combination (-(k μ : ℂ) ^ 2 / ℏ ^ 2) * hη + ((minkowskiMatrix μ μ : ℂ) ^ 2 *
     (k μ : ℂ) ^ 2 / ℏ ^ 2) * Complex.I_sq
+
+/-- The derivative of the real part of a complex amplitude `a` times a plane wave,
+`Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`. Here `x` is the event, `k` the four-momentum and `ℏ` the reduced
+Planck constant. Such real parts are the components of real classical waves. Along the coordinate
+`μ` the derivative has the same form. Only `a` is multiplied by `-i/ℏ` times the covariant
+component `minkowskiMatrix μ μ * k μ` of the four-momentum. -/
+lemma deriv_re_mul_planeWave (μ : Fin 1 ⊕ Fin d) (a : ℂ) (k : Lorentz.Vector d) :
+    ∂_ μ (fun x => (a * planeWave ℏ k x).re) = fun x =>
+      (-(Complex.I / ℏ) * (minkowskiMatrix μ μ * k μ : ℝ) * a * planeWave ℏ k x).re := by
+  have h : (fun x => (a * planeWave ℏ k x).re) = Complex.reCLM ∘ (a • planeWave ℏ k) := rfl
+  rw [h, deriv_clm_comp _ _ ((differentiable_planeWave ℏ k).const_smul a),
+    deriv_const_smul _ _ (differentiable_planeWave ℏ k), deriv_planeWave]
+  funext x
+  simp only [Function.comp_apply, Complex.reCLM_apply, Pi.smul_apply, smul_eq_mul]
+  ring_nf
 
 /-- The plane wave is a smooth field on spacetime. -/
 lemma contDiff_planeWave (k : Lorentz.Vector d) : ContDiff ℝ ⊤ (planeWave ℏ k) := by

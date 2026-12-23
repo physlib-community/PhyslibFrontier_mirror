@@ -19,6 +19,7 @@ import PhyslibFrontier.Electromagnetism.LondonSuperconductor.PenetrationDepth
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.SecondLondonEquation
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.ZeroResistance
 import PhyslibFrontier.Electromagnetism.Vacuum.Constant
+import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
 import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
