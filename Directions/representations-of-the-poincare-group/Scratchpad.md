@@ -842,8 +842,9 @@ Lemmas: `_apply` (`rfl`, the `toLp` of the transformed representative),
 `StandardLorentzTransformation.lean` section D `aestronglyMeasurable_wignerElement`
 (its proof turns measurable matrices into an `AEStronglyMeasurable` little-group family via
 `Topology.IsEmbedding.aestronglyMeasurable_comp_iff` and `SpecialLinearGroup.isClosedEmbedding_val`;
-reviewers rejected this as a separate lemma in `SL2C/Basic.lean`, being single-use maths; for the
-`inv_mul` version, state it generally in `Mathematics/ForMathlib` or inline it again). Tips:
+reviewers rejected this as a separate lemma in `SL2C/Basic.lean`, being single-use maths; it is
+now the `private` helper `aestronglyMeasurable_of_measurable_coe` in that section, shared with
+`aestronglyMeasurable_inv_mul`). Tips:
 `eLpNorm_norm`, `eLpNorm_congr_norm_ae` and `eLpNorm_comp_measurePreserving` need
 `AEStronglyMeasurable` hypotheses; for membership use `MemLp.congr_norm`,
 `MemLp.comp_measurePreserving` and `MemLp.aestronglyMeasurable`; `Matrix` lacks
@@ -852,6 +853,21 @@ reviewers rejected this as a separate lemma in `SL2C/Basic.lean`, being single-u
 times out unless the function is first rewritten (`funext inducedRepresentation_apply`) as
 `F ∘ (Λ • ·)`; `filter_upwards […] with k hk` must be on one line.
 
+`Poincare/InducedUnitaryRepresentationEquiv.lean`: `ISL2C.inducedUnitaryRepresentationEquiv ℏ L hL
+D hD hD' μ L' hL'`, the `Representation.Equiv` between the unitary induced representations of two
+measurable choices (`toLp` of `inducedRepresentationEquiv`); `_apply` (`rfl`), `coeFn_…` (a.e.),
+`_symm` (`rfl`, swapped choices), `norm_…`, `inner_…`, `_self` (= `refl`), `_trans`. Helpers:
+`StandardLorentzTransformation.lean` section D `measurable_coe_inv_mul`, `aestronglyMeasurable_inv_mul`
+(both share the embedding argument through the `private` helper
+`aestronglyMeasurable_of_measurable_coe`, also used by `aestronglyMeasurable_wignerElement`);
+`InducedRepresentation.lean` section G (no invariant measure needed, so a separate `section`
+to avoid the unused-instance linter): `inducedRepresentationEquiv_ae_eq`,
+`aestronglyMeasurable_…`, `eLpNorm_…`, `memLp_inducedRepresentationEquiv`. Tips: in
+`Representation.Equiv.mk` write the intertwining as `fun g => by refine LinearMap.ext fun f => ?_`
+(a term-mode `LinearMap.ext fun f => by …` gets stuck on metavariables);
+`IntertwiningMap.isIntertwining _ _ φ.toIntertwiningMap g v`; give `_apply` lemmas explicit
+arguments when several instances of the equivalence occur in one goal.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -859,15 +875,10 @@ times out unless the function is first rewritten (`funext inducedRepresentation_
    the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
    `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
    `MasslessMomentum/`).
-2. The invariant measures and the one-particle Hilbert space with its unitary induced
-   representation are done (see Done). Next: (a) the `L²` version of `inducedRepresentationEquiv`
-   (a `Representation.Equiv` between `inducedUnitaryRepresentation` for two measurable choices
-   `L`, `L'`, unitary). It needs, in `StandardLorentzTransformation.lean` section D,
-   `aestronglyMeasurable_inv_mul` (`k ↦ ⟨(L k)⁻¹ * L' k, _⟩`, by the embedding argument of
-   `aestronglyMeasurable_wignerElement` and `Matrix.measurable_iff` on the product with
-   `continuous_id.matrix_adjugate`), then `memLp`/`ae_eq` lemmas for `inducedRepresentationEquiv`
-   (pointwise norm-preserving, `MemLp.congr_norm`). Put the bundled equivalence in its own file
-   (one definition per file). (b) Instantiate with `massiveOrbitMeasure` + `standardBoost`
+2. The invariant measures, the one-particle Hilbert space with its unitary induced
+   representation, and its independence of the choice of standard transformations
+   (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
+   as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Instantiate with `massiveOrbitMeasure` + `standardBoost`
    (`measurable_coe_standardBoost`) and `masslessOrbitMeasure` + `lightFrontBoost`; the spin
    representations used so far (`littleGroupRep`, `helicityRepresentation`) still need their
    joint continuity `Continuous fun x : H × E => D x.1 x.2` and unitarity. (c) Strong continuity

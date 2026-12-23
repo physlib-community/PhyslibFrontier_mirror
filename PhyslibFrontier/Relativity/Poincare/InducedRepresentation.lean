@@ -50,11 +50,12 @@ We prove what the construction needs from the algebra:
   multiplies by the translation phase.
 
 The one-particle Hilbert space consists of the square-integrable wave functions, for a
-Lorentz-invariant measure on the orbit. The last section prepares it. A Poincaré transformation
-moves the momenta, and the invariant measure is unchanged by this move. So wave functions that
-agree at almost every momentum still do so after the transformation. Suppose the standard
-transformations depend measurably on the momentum, and `D` is continuous and unitary. Then
-measurable wave functions stay measurable, and the `Lᵖ` norm is kept. The representation on the
+Lorentz-invariant measure on the orbit. The last two sections prepare it. A Poincaré
+transformation moves the momenta, and the invariant measure is unchanged by this move. So wave
+functions that agree at almost every momentum still do so after the transformation. Suppose the
+standard transformations depend measurably on the momentum, and `D` is continuous and unitary.
+Then measurable wave functions stay measurable, and the `Lᵖ` norm is kept. The same holds for
+the change between two measurable choices of standard transformations. The representation on the
 Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 
 ## ii. Key results
@@ -79,6 +80,8 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 - `Lorentz.ISL2C.eLpNorm_inducedRepresentation` : the `Lᵖ` norm of a wave function is kept.
 - `Lorentz.ISL2C.memLp_inducedRepresentation` : square-integrable wave functions stay square
   integrable.
+- `Lorentz.ISL2C.memLp_inducedRepresentationEquiv` : changing the standard transformations keeps
+  wave functions square integrable.
 
 ## iii. Table of contents
 
@@ -88,6 +91,7 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 - D. Independence of the choice of standard transformations
 - E. Spin zero
 - F. Square-integrable wave functions
+- G. Changing the standard transformations of square-integrable wave functions
 
 ## iv. References
 
@@ -518,5 +522,79 @@ lemma memLp_inducedRepresentation (hL : Measurable fun p => (L p).1)
     (ae_of_all _ fun k => (norm_inducedRepresentation_apply ℏ L D hD' g ψ k).symm)
 
 end SquareIntegrable
+
+/-!
+
+## G. Changing the standard transformations of square-integrable wave functions
+
+-/
+
+section ChangeOfStandardTransformations
+
+open MeasureTheory
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {μ : Measure (MulAction.orbit (restricted 3) q)}
+
+/-- Two wave functions that agree at almost every momentum still agree at almost every momentum
+after changing the standard Lorentz transformations from `L` to `L'`. The change turns the spin at
+each momentum separately and does not move the momenta. -/
+lemma inducedRepresentationEquiv_ae_eq (L' : StandardLorentzTransformation q)
+    {ψ φ : MulAction.orbit (restricted 3) q → V} (h : ψ =ᵐ[μ] φ) :
+    inducedRepresentationEquiv ℏ L D L' ψ =ᵐ[μ] inducedRepresentationEquiv ℏ L D L' φ := by
+  filter_upwards [h] with k hk
+  rw [inducedRepresentationEquiv_apply, inducedRepresentationEquiv_apply, hk]
+
+/-- Take a measure `μ` on the orbit. Suppose the matrices of two choices `L` and `L'` of standard
+Lorentz transformations depend measurably on the four-momentum, and the spin representation `D` is
+continuous. Then changing the standard Lorentz transformations from `L` to `L'` sends a measurable
+wave function to a measurable one. Here measurable means almost everywhere strongly measurable for
+`μ`. -/
+lemma aestronglyMeasurable_inducedRepresentationEquiv (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (L' : StandardLorentzTransformation q) (hL' : Measurable fun p => (L' p).1)
+    {ψ : MulAction.orbit (restricted 3) q → E} (hψ : AEStronglyMeasurable ψ μ) :
+    AEStronglyMeasurable (inducedRepresentationEquiv ℏ L D L' ψ) μ :=
+  hD.comp_aestronglyMeasurable ((L'.aestronglyMeasurable_inv_mul L hL' hL μ).prodMk hψ)
+
+/-- Take a measure `μ` on the orbit. Suppose the matrices of two choices `L` and `L'` of standard
+Lorentz transformations depend measurably on the four-momentum, and the spin representation `D` is
+continuous and unitary. Then changing the standard Lorentz transformations from `L` to `L'` keeps
+the `Lᵖ` norm of a measurable wave function, for every exponent `p`. The length of the wave
+function at each momentum is unchanged. -/
+lemma eLpNorm_inducedRepresentationEquiv (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (L' : StandardLorentzTransformation q)
+    (hL' : Measurable fun p => (L' p).1) {ψ : MulAction.orbit (restricted 3) q → E}
+    (hψ : AEStronglyMeasurable ψ μ) (p : ENNReal) :
+    eLpNorm (inducedRepresentationEquiv ℏ L D L' ψ) p μ = eLpNorm ψ p μ :=
+  eLpNorm_congr_norm_ae (aestronglyMeasurable_inducedRepresentationEquiv ℏ L hL D hD L' hL' hψ)
+    hψ (ae_of_all _ (norm_inducedRepresentationEquiv_apply ℏ L D hD' L' ψ))
+
+/-- Take a measure `μ` on the orbit. Suppose the matrices of two choices `L` and `L'` of standard
+Lorentz transformations depend measurably on the four-momentum, and the spin representation `D` is
+continuous and unitary. Then changing the standard Lorentz transformations from `L` to `L'` sends a
+wave function in `Lᵖ(μ)` to one in `Lᵖ(μ)`, for every exponent `p`. For `p = 2` the
+one-particle states of the first description are carried to those of the second. -/
+lemma memLp_inducedRepresentationEquiv (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (L' : StandardLorentzTransformation q)
+    (hL' : Measurable fun p => (L' p).1) {ψ : MulAction.orbit (restricted 3) q → E}
+    {p : ENNReal} (hψ : MemLp ψ p μ) :
+    MemLp (inducedRepresentationEquiv ℏ L D L' ψ) p μ :=
+  hψ.congr_norm
+    (aestronglyMeasurable_inducedRepresentationEquiv ℏ L hL D hD L' hL' hψ.aestronglyMeasurable)
+    (ae_of_all _ fun k => (norm_inducedRepresentationEquiv_apply ℏ L D hD' L' ψ k).symm)
+
+end ChangeOfStandardTransformations
 
 end Lorentz.ISL2C

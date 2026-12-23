@@ -134,6 +134,7 @@ import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
+import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveExpansion

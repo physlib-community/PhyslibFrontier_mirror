@@ -35,6 +35,7 @@ independent of the choice, up to equivalence.
 
 The one-particle Hilbert space uses integrals over the orbit. There the Wigner elements must
 depend measurably on the momentum. This holds when the matrices of the standard transformations do.
+The turn of the spin frame between two such choices is then measurable too.
 
 ## ii. Key results
 
@@ -56,6 +57,8 @@ depend measurably on the momentum. This holds when the matrices of the standard 
   the turns of the spin frame between three choices compose.
 - `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_wignerElement` : measurable
   standard transformations give measurable Wigner elements in the little group.
+- `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_inv_mul` : the turn of the
+  spin frame between two measurable choices is measurable.
 
 ## iii. Table of contents
 
@@ -267,16 +270,14 @@ lemma representation_inv_mul_apply_inv_mul_apply
 
 open MeasureTheory
 
-/-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
-four-momentum. Then the Wigner element of each Poincaré transformation `g`, as an element of the
-lifted little group of the reference momentum, depends measurably on the momentum on the orbit.
-Here measurable means almost everywhere strongly measurable for the measure `μ` on the orbit. -/
-lemma aestronglyMeasurable_wignerElement (L : StandardLorentzTransformation q)
-    (hL : Measurable fun p => (L p).1) (g : ISL2C)
-    (μ : Measure (MulAction.orbit (restricted 3) q)) :
-    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
-      (⟨wignerElement L g k, L.wignerElement_mem_comap_stabilizer g k.2⟩ :
-        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ := by
+/-- A family of lifted little-group elements over the orbit whose `SL(2, ℂ)` matrices depend
+measurably on the four-momentum is almost everywhere strongly measurable, for any measure `μ` on
+the orbit. The little group has the topology of its matrices. -/
+private lemma aestronglyMeasurable_of_measurable_coe
+    {R : MulAction.orbit (restricted 3) q →
+      (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup}
+    (hR : Measurable fun k => ((R k : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ))
+    (μ : Measure (MulAction.orbit (restricted 3) q)) : AEStronglyMeasurable R μ := by
   have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin 2) (Fin 2) ℂ) :=
     inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
   have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
@@ -287,8 +288,45 @@ lemma aestronglyMeasurable_wignerElement (L : StandardLorentzTransformation q)
       Topology.IsEmbedding.subtypeVal
   have := he.isInducing.pseudoMetrizableSpace
   rw [← he.aestronglyMeasurable_comp_iff]
-  exact ((measurable_coe_wignerElement (L := L) hL g).comp
-    measurable_subtypeVal).aestronglyMeasurable
+  exact hR.aestronglyMeasurable
+
+/-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
+four-momentum. Then the Wigner element of each Poincaré transformation `g`, as an element of the
+lifted little group of the reference momentum, depends measurably on the momentum on the orbit.
+Here measurable means almost everywhere strongly measurable for the measure `μ` on the orbit. -/
+lemma aestronglyMeasurable_wignerElement (L : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) (g : ISL2C)
+    (μ : Measure (MulAction.orbit (restricted 3) q)) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      (⟨wignerElement L g k, L.wignerElement_mem_comap_stabilizer g k.2⟩ :
+        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
+  aestronglyMeasurable_of_measurable_coe
+    ((measurable_coe_wignerElement (L := L) hL g).comp measurable_subtypeVal) μ
+
+/-- Suppose the matrices of two choices `L` and `L'` of standard Lorentz transformations depend
+measurably on the four-momentum. Then so does the matrix of `(L p)⁻¹ * L' p`, the turn of the
+spin frame between the two choices at the four-momentum `p`. -/
+lemma measurable_coe_inv_mul (L L' : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) (hL' : Measurable fun p => (L' p).1) :
+    Measurable fun p => ((L p)⁻¹ * L' p).1 := by
+  have hA : Measurable fun p => (L p).1.adjugate := continuous_id.matrix_adjugate.measurable.comp hL
+  refine Matrix.measurable_iff.mpr fun i j => ?_
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
+    Matrix.mul_apply]
+  exact Finset.measurable_sum _ fun k _ => hA.eval_matrix.mul hL'.eval_matrix
+
+/-- Suppose the matrices of two choices `L` and `L'` of standard Lorentz transformations depend
+measurably on the four-momentum. Then the turn of the spin frame between them, the lifted
+little-group element `(L k)⁻¹ * L' k` at each momentum `k` of the orbit, depends measurably on `k`.
+Here measurable means almost everywhere strongly measurable for the measure `μ` on the orbit. -/
+lemma aestronglyMeasurable_inv_mul (L L' : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) (hL' : Measurable fun p => (L' p).1)
+    (μ : Measure (MulAction.orbit (restricted 3) q)) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      (⟨(L k)⁻¹ * L' k, L.inv_mul_mem_comap_stabilizer L' k.2⟩ :
+        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
+  aestronglyMeasurable_of_measurable_coe
+    ((L.measurable_coe_inv_mul L' hL hL').comp measurable_subtypeVal) μ
 
 end StandardLorentzTransformation
 
