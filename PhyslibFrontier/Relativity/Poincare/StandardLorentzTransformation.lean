@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.RepresentationTheory.Basic
 public import PhyslibFrontier.Relativity.Poincare.WignerElement
 /-!
 
@@ -25,7 +26,10 @@ Minkowski products with `q` to Minkowski products with `p`. So it carries polari
 the Lorenz condition at `q` to polarizations satisfying it at `p`. With it, the
 Wigner element of any transformation at any momentum on the orbit is in the lifted little group
 of `q`. Multiplying the choice on the right by little-group elements gives another choice, which
-changes the spin frame at each momentum.
+changes the spin frame at each momentum. Conversely, any two choices differ by such a change of
+spin frame, and we record how their Wigner elements are related. In a spin representation of the
+little group, these turns of the spin frame compose. This is what makes the induced representation
+independent of the choice, up to equivalence.
 
 ## ii. Key results
 
@@ -39,11 +43,18 @@ changes the spin frame at each momentum.
   elements lie in the lifted little group.
 - `Lorentz.ISL2C.StandardLorentzTransformation.mulRight` : changing the spin frame at each
   momentum by a little-group element.
+- `Lorentz.ISL2C.StandardLorentzTransformation.mulRight_inv_mul` : any two choices differ by a
+  change of spin frame.
+- `Lorentz.ISL2C.StandardLorentzTransformation.inv_mul_mul_wignerElement` : how the Wigner
+  elements of two choices are related.
+- `Lorentz.ISL2C.StandardLorentzTransformation.representation_inv_mul_apply_inv_mul_apply` :
+  the turns of the spin frame between three choices compose.
 
 ## iii. Table of contents
 
 - A. The standard Lorentz transformations
 - B. Wigner elements and changes of spin frame
+- C. Comparing two choices of standard transformations
 
 ## iv. References
 
@@ -82,6 +93,16 @@ variable {q : Vector 3}
 /-- The standard Lorentz transformations are used as a function of the four-momentum. -/
 instance : CoeFun (StandardLorentzTransformation q) (fun _ => Vector 3 → SL(2, ℂ)) :=
   ⟨toFun⟩
+
+/-- Two choices of standard Lorentz transformations agree when they give the same `SL(2, ℂ)`
+matrix at every four-momentum. -/
+@[ext]
+lemma ext {L L' : StandardLorentzTransformation q} (h : ∀ p, L p = L' p) : L = L' := by
+  obtain ⟨f, hf⟩ := L
+  obtain ⟨f', hf'⟩ := L'
+  have hff' : f = f' := funext h
+  subst hff'
+  rfl
 
 /-- Every orbit has standard Lorentz transformations, and they can be chosen to be the identity
 at the reference momentum. -/
@@ -158,6 +179,77 @@ lemma wignerElement_mulRight (L : StandardLorentzTransformation q) (R : Vector 3
     wignerElement (L.mulRight R hR) g p =
       (R (momentumAction.smul g p))⁻¹ * wignerElement L g p * R p :=
   wignerElement_mul_right L R g p
+
+/-!
+
+## C. Comparing two choices of standard transformations
+
+-/
+
+/-- Let `L` and `L'` be two choices of standard Lorentz transformations for the orbit of the
+reference momentum `q`. At a four-momentum `p` on the orbit, first apply `L' p`, which takes `q`
+to `p`, then undo `L p`, which takes `p` back to `q`. The product `(L p)⁻¹ * L' p` therefore lies
+in the lifted little group of `q`. -/
+lemma inv_mul_mem_comap_stabilizer (L L' : StandardLorentzTransformation q) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) q) :
+    (L p)⁻¹ * L' p ∈ (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, map_mul, mul_smul, L'.smul_eq p hp,
+    map_inv, inv_smul_eq_iff, L.smul_eq p hp]
+
+/-- Any two choices of standard Lorentz transformations differ only by a change of spin frame.
+Changing the spin frame of `L` at each four-momentum `p` by the little-group element
+`(L p)⁻¹ * L' p` gives the second choice `L'`. -/
+lemma mulRight_inv_mul (L L' : StandardLorentzTransformation q) :
+    L.mulRight (fun p => (L p)⁻¹ * L' p) (fun _ hp => L.inv_mul_mem_comap_stabilizer L' hp) =
+      L' := by
+  ext p
+  rw [mulRight_apply, mul_inv_cancel_left]
+
+/-- How the Wigner element changes between two choices `L` and `L'` of standard Lorentz
+transformations, for the Poincaré transformation `g` at the four-momentum `p`. Write `p'` for the
+final momentum `momentumAction.smul g p`. Turning the spin frame at `p'` by `(L' p')⁻¹ * L p'`
+after the Wigner element of `L` gives the same as turning the spin frame at `p` by
+`(L' p)⁻¹ * L p` before the Wigner element of `L'`. -/
+lemma inv_mul_mul_wignerElement (L L' : StandardLorentzTransformation q) (g : ISL2C)
+    (p : Vector 3) :
+    (L' (momentumAction.smul g p))⁻¹ * L (momentumAction.smul g p) * wignerElement L g p =
+      wignerElement L' g p * ((L' p)⁻¹ * L p) := by
+  have hW := L.wignerElement_mulRight (fun p => (L p)⁻¹ * L' p)
+    (fun _ hp => L.inv_mul_mem_comap_stabilizer L' hp) g p
+  rw [L.mulRight_inv_mul L'] at hW
+  rw [hW]
+  group
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+
+/-- Comparing a choice `L` of standard Lorentz transformations with itself at a four-momentum `p`
+on the orbit gives the identity of the lifted little group. So a spin representation `D` of the
+lifted little group leaves every spin vector unchanged. -/
+lemma representation_inv_mul_self_apply (L : StandardLorentzTransformation q)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V)
+    {p : Vector 3} (hp : p ∈ MulAction.orbit (restricted 3) q) (v : V) :
+    D ⟨(L p)⁻¹ * L p, L.inv_mul_mem_comap_stabilizer L hp⟩ v = v := by
+  simp only [inv_mul_cancel]
+  exact LinearMap.congr_fun (map_one D) v
+
+/-- The turns of the spin frame between three choices `L`, `L'` and `L''` of standard Lorentz
+transformations compose, for a spin representation `D` of the lifted little group. At a
+four-momentum `p` on the orbit, turning the spin from `L` to `L'` and then from `L'` to `L''` is
+the same as turning it from `L` to `L''` directly. -/
+lemma representation_inv_mul_apply_inv_mul_apply
+    (L L' L'' : StandardLorentzTransformation q)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V)
+    {p : Vector 3} (hp : p ∈ MulAction.orbit (restricted 3) q) (v : V) :
+    D ⟨(L'' p)⁻¹ * L' p, L''.inv_mul_mem_comap_stabilizer L' hp⟩
+        (D ⟨(L' p)⁻¹ * L p, L'.inv_mul_mem_comap_stabilizer L hp⟩ v) =
+      D ⟨(L'' p)⁻¹ * L p, L''.inv_mul_mem_comap_stabilizer L hp⟩ v := by
+  rw [← mul_apply_eq_comp, ← map_mul]
+  congr 2
+  ext1
+  simp only [Subgroup.coe_mul]
+  group
 
 end StandardLorentzTransformation
 

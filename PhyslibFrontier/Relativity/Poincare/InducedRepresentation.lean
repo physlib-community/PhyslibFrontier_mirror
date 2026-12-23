@@ -42,7 +42,9 @@ needs from the algebra:
 - at the reference momentum, the little group acts on the spin by the representation `D`;
 - if `D` preserves the length of spin vectors, so does the induced representation at each
   momentum;
-- changing the standard transformations gives an equivalent representation;
+- changing the standard transformations gives an equivalent representation: any two choices
+  differ by a turn of the spin frame at each momentum, which intertwines the two induced
+  representations;
 - for spin zero there is no spin to turn: a transformation only moves the momentum and
   multiplies by the translation phase.
 
@@ -58,16 +60,20 @@ needs from the algebra:
   momentum, the little group acts by the spin representation.
 - `Lorentz.ISL2C.norm_inducedRepresentation_apply` : unitary spin representations give
   transformations that preserve the length of the spin vector at each momentum.
-- `Lorentz.ISL2C.inducedRepresentation_mulRight` : changing the standard transformations gives
-  an equivalent representation.
+- `Lorentz.ISL2C.inducedRepresentation_mulRight` : changing the spin frame by little-group
+  elements intertwines the induced representations.
+- `Lorentz.ISL2C.inducedRepresentationEquiv` : the induced representations of any two choices
+  of standard transformations are equivalent.
+- `Lorentz.ISL2C.inducedRepresentationEquiv_trans` : these equivalences compose.
 - `Lorentz.ISL2C.inducedRepresentation_trivial_apply` : the induced representation for spin zero.
 
 ## iii. Table of contents
 
 - A. The induced representation
 - B. Translations and Lorentz transformations
-- C. Unitarity and the choice of standard transformations
-- D. Spin zero
+- C. Unitarity and changes of spin frame
+- D. Independence of the choice of standard transformations
+- E. Spin zero
 
 ## iv. References
 
@@ -247,7 +253,7 @@ lemma inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer (hq : L q = 1)
 
 /-!
 
-## C. Unitarity and the choice of standard transformations
+## C. Unitarity and changes of spin frame
 
 -/
 
@@ -268,8 +274,9 @@ lemma norm_inducedRepresentation_apply {E : Type*} [NormedAddCommGroup E] [Norme
 where `R k` is in the lifted little group. This changes the spin frame at `k` by `R k`. Let `D` be
 the spin representation of the lifted little group. In the new frame the wave function `ψ` has
 spin components `D (R k)⁻¹ (ψ k)`. The induced
-representations built from the two choices agree after this change of frame. So the induced
-representation does not depend on the choice of standard transformations, up to equivalence. -/
+representations built from the two choices agree after this change of frame. Any two choices
+differ in this way (`StandardLorentzTransformation.mulRight_inv_mul`), so this lemma proves that
+the equivalence `inducedRepresentationEquiv` intertwines the two induced representations. -/
 lemma inducedRepresentation_mulRight (R : Vector 3 → SL(2, ℂ))
     (hR : ∀ p ∈ MulAction.orbit (restricted 3) q,
       R p ∈ (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
@@ -290,7 +297,105 @@ lemma inducedRepresentation_mulRight (R : Vector 3 → SL(2, ℂ))
 
 /-!
 
-## D. Spin zero
+## D. Independence of the choice of standard transformations
+
+-/
+
+/-- The induced representations built from two choices `L` and `L'` of standard Lorentz
+transformations are equivalent. Here `ℏ` is the reduced Planck constant and `D` is the spin
+representation of the lifted little group. The two choices differ at each momentum `k` by a turn
+of the spin frame. The equivalence turns the spin of the wave function at `k` by
+`D ((L' k)⁻¹ * L k)`. Here `(L' k)⁻¹ * L k` is the lifted little-group element that first applies
+`L k`, taking the reference momentum to `k`, and then undoes `L' k`. So the particle described by
+the induced representation does not depend on which standard transformations are chosen. -/
+noncomputable def inducedRepresentationEquiv (L' : StandardLorentzTransformation q) :
+    (inducedRepresentation ℏ L D).Equiv (inducedRepresentation ℏ L' D) :=
+  Representation.Equiv.mk
+    { toFun ψ k := D ⟨(L' k)⁻¹ * L k, L'.inv_mul_mem_comap_stabilizer L k.2⟩ (ψ k)
+      invFun ψ k := D ⟨(L k)⁻¹ * L' k, L.inv_mul_mem_comap_stabilizer L' k.2⟩ (ψ k)
+      map_add' ψ φ := by
+        funext k
+        exact map_add _ _ _
+      map_smul' a ψ := by
+        funext k
+        exact map_smul _ _ _
+      left_inv ψ := funext fun k =>
+        (L.representation_inv_mul_apply_inv_mul_apply L' L D k.2 (ψ k)).trans
+          (L.representation_inv_mul_self_apply D k.2 (ψ k))
+      right_inv ψ := funext fun k =>
+        (L'.representation_inv_mul_apply_inv_mul_apply L L' D k.2 (ψ k)).trans
+          (L'.representation_inv_mul_self_apply D k.2 (ψ k)) }
+    (fun g => by
+      refine LinearMap.ext fun ψ => funext fun k => ?_
+      have h := inducedRepresentation_mulRight ℏ L D (fun p => (L p)⁻¹ * L' p)
+        (fun _ hp => L.inv_mul_mem_comap_stabilizer L' hp) g ψ k
+      rw [L.mulRight_inv_mul L'] at h
+      simp only [mul_inv_rev, inv_inv] at h
+      exact h.symm)
+
+/-- The equivalence between the induced representations of two choices `L` and `L'` of standard
+Lorentz transformations turns the spin of the wave function at each momentum `k` by the spin
+representation `D` of the little-group element `(L' k)⁻¹ * L k`. -/
+lemma inducedRepresentationEquiv_apply (L' : StandardLorentzTransformation q)
+    (ψ : MulAction.orbit (restricted 3) q → V) (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentationEquiv ℏ L D L' ψ k =
+      D ⟨(L' k)⁻¹ * L k, L'.inv_mul_mem_comap_stabilizer L k.2⟩ (ψ k) := rfl
+
+/-- At a momentum where the two choices of standard Lorentz transformations agree, the spin frames
+agree too. There the equivalence leaves the wave function unchanged. -/
+lemma inducedRepresentationEquiv_apply_of_apply_eq (L' : StandardLorentzTransformation q)
+    (ψ : MulAction.orbit (restricted 3) q → V) {k : MulAction.orbit (restricted 3) q}
+    (hk : L k = L' k) :
+    inducedRepresentationEquiv ℏ L D L' ψ k = ψ k := by
+  rw [inducedRepresentationEquiv_apply]
+  convert L'.representation_inv_mul_self_apply D k.2 (ψ k) using 4
+  rw [hk]
+
+/-- Comparing a choice of standard Lorentz transformations with itself turns no spin frame. The
+equivalence is the identity. -/
+@[simp]
+lemma inducedRepresentationEquiv_self :
+    inducedRepresentationEquiv ℏ L D L = Representation.Equiv.refl _ := by
+  ext ψ k
+  exact inducedRepresentationEquiv_apply_of_apply_eq ℏ L D L ψ rfl
+
+/-- Going back from the choice `L'` of standard Lorentz transformations to the choice `L` undoes
+the change of spin frame. The inverse equivalence is the one for the two choices swapped. -/
+lemma inducedRepresentationEquiv_symm (L' : StandardLorentzTransformation q) :
+    (inducedRepresentationEquiv ℏ L D L').symm = inducedRepresentationEquiv ℏ L' D L := rfl
+
+/-- Changing the standard Lorentz transformations from `L` to `L'` and then from `L'` to `L''` is
+the same as changing them from `L` to `L''` directly. The turns of the spin frame at each
+momentum compose. -/
+lemma inducedRepresentationEquiv_trans (L' L'' : StandardLorentzTransformation q) :
+    (inducedRepresentationEquiv ℏ L D L').trans (inducedRepresentationEquiv ℏ L' D L'') =
+      inducedRepresentationEquiv ℏ L D L'' := by
+  ext ψ k
+  exact L.representation_inv_mul_apply_inv_mul_apply L' L'' D k.2 (ψ k)
+
+/-- Suppose the spin representation `D` is unitary, so it keeps the length of every spin vector.
+Then changing the standard Lorentz transformations keeps the length of the wave function at each
+momentum. -/
+lemma norm_inducedRepresentationEquiv_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : ∀ W v, ‖D W v‖ = ‖v‖) (L' : StandardLorentzTransformation q)
+    (ψ : MulAction.orbit (restricted 3) q → E) (k : MulAction.orbit (restricted 3) q) :
+    ‖inducedRepresentationEquiv ℏ L D L' ψ k‖ = ‖ψ k‖ := by
+  rw [inducedRepresentationEquiv_apply, hD]
+
+/-- Changing the standard Lorentz transformations does not change the momenta at which the wave
+function is nonzero. The spin is only turned by an invertible map. -/
+lemma support_inducedRepresentationEquiv (L' : StandardLorentzTransformation q)
+    (ψ : MulAction.orbit (restricted 3) q → V) :
+    Function.support (inducedRepresentationEquiv ℏ L D L' ψ) = Function.support ψ := by
+  ext k
+  rw [Function.mem_support, Function.mem_support, inducedRepresentationEquiv_apply, Ne,
+    map_eq_zero_iff _ (D.apply_bijective _).injective]
+
+/-!
+
+## E. Spin zero
 
 -/
 

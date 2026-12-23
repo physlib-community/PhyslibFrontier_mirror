@@ -658,6 +658,22 @@ this file `smul_add` is ambiguous (use `_root_.smul_add`); `Differentiable` of a
 harmonic waves is `(differentiable_harmonicWave …).add (…)` by defeq; in `conv_lhs => rw [h]` with
 `h : A = … ofSL2C A …` to avoid rewriting `A` inside the Wigner element.
 
+Independence of the choice of standard transformations: `InducedRepresentation.lean` section D,
+`inducedRepresentationEquiv ℏ L D L'` (a Mathlib `Representation.Equiv` from the induced
+representation of `L` to that of `L'`, `ψ k ↦ D ((L' k)⁻¹ * L k) (ψ k)`; `_apply` is `rfl`),
+`_apply_of_apply_eq`, `_self` (= `refl`), `_symm` (`rfl`, the swapped choices), `_trans`,
+`norm_inducedRepresentationEquiv_apply`, `support_inducedRepresentationEquiv`.
+`StandardLorentzTransformation.lean`: `ext` (section A, beside the structure; reviewers want it
+there), section C `inv_mul_mem_comap_stabilizer`, `mulRight_inv_mul` (any two choices differ by
+`mulRight`), `inv_mul_mul_wignerElement` (Wigner elements of two choices),
+`representation_inv_mul_self_apply` and
+`representation_inv_mul_apply_inv_mul_apply` (spin-frame turns `D ((L' p)⁻¹ * L p)`
+compose; reviewers rejected repeating the `map_one`/`group` block, reuse these). Proof tips: build
+with `Representation.Equiv.mk`; in its intertwining goal `ext ψ k` gets stuck on metavariables, use
+`refine LinearMap.ext fun ψ => funext fun k => ?_`; `group` closes the `SL(2, ℂ)` identities.
+The intertwining is `inducedRepresentation_mulRight` with `R p = (L p)⁻¹ * L' p`, rewritten by
+`mulRight_inv_mul` and `simp only [mul_inv_rev, inv_inv]` (reviewers rejected re-proving it).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -668,9 +684,10 @@ harmonic waves is `(differentiable_harmonicWave …).add (…)` by defeq; in `co
 2. The Lorentz-invariant measure `d³p / p⁰` on the mass shell (and its pushforward to the orbit
    subtype), then the one-particle Hilbert space `L²(orbit, V)`: restrict
    `inducedRepresentation` to it (needs measurable standard transformations) and prove it
-   unitary from `norm_inducedRepresentation_apply` and invariance of the measure. Also: the
-   intertwiner of `inducedRepresentation_mulRight` as a bundled `LinearEquiv`, and
-   irreducibility of the induced representation for irreducible `D`.
+   unitary from `norm_inducedRepresentation_apply` and invariance of the measure (the
+   equivalence `inducedRepresentationEquiv` is pointwise norm-preserving, so it will restrict
+   to a unitary equivalence there). Also irreducibility of the induced representation for
+   irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
    covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
