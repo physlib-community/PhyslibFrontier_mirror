@@ -322,6 +322,18 @@ closed-access one. Avoid `rfl` for `momentumAction.smul`; use
 `η`, `c`, `m` symbols not in the statement; say "the square of the product of the mass and the
 speed of light".
 
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions.lean`: `momentumSpaceSolutions c m p`, the kernel
+of `gammaMatrix p - (m c) • 1` (the `u(p)`; `m < 0` gives the `v(p)`), `mem_..._iff`, nonzero only
+on the shell (`minkowskiProduct_self_eq_of_mem_momentumSpaceSolutions`, `momentumSpaceSolutions_eq_bot`),
+covariance (`rep_apply_mem_momentumSpaceSolutions_iff`, `map_rep_momentumSpaceSolutions`), the
+lifted little group preserves it (`rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer`),
+at rest `u.left.val = u.dualRight.val` (`mem_momentumSpaceSolutions_restMomentum_iff`, `m ≠ 0`),
+`momentumSpaceSolutionsRestMomentumEquiv c hm : … ≃ₗ[ℂ] LeftHandedWeyl` (`u ↦ u.1.left`), and
+`finrank = 2` at rest and on `massShell c m`. Cites Steane §VI.A (`steane2013_spinors`, ar5iv
+`#S6.SS1`) and Peskin–Schroeder §3.3. Tips: `Dirac`, `LeftHandedWeyl` have no ext lemma; use
+`obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u` and `Dirac.mk.injEq`; for orbits use `MulAction.mem_orbit_iff` before
+`obtain ⟨Λ, rfl⟩` (otherwise the beta-redex blocks `rw`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -341,20 +353,12 @@ speed of light".
    covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
    solution is such an expansion, needs the integral version of step 2); Lorentz invariance of
    `dAlembertian`; helicity ±1 and Maxwell. Spin 1/2: the gamma-matrix covariance is done.
-   Next, a new `Relativity/Fermions/Dirac/MomentumSpaceSolutions.lean`:
-   `momentumSpaceSolutions c m p := ker (gammaMatrix p - ((m * c.val : ℝ) : ℂ) • 1)` (the
-   `u(p)` spinors); nonzero only if `⟪p, p⟫ₘ = (m c)²` (apply `gammaMatrix_mul_self` to `u`);
-   covariance `rep A u ∈ sol (toLorentzGroup A • p) ↔ u ∈ sol p` (by `gammaMatrix_rep_apply`
-   and `rep.apply_bijective`) and `(sol p).map (rep A) = sol (toLorentzGroup A • p)`; at rest
-   (`m ≠ 0`) `u ∈ sol ↔ u.left.val = u.dualRight.val` (via `restMomentum_eq_smul_basis`,
-   `gammaMatrix_basis`, `gamma_inl_zero_apply`); a named `≃ₗ[ℂ] LeftHandedWeyl`,
-   `u ↦ u.1.left`, with simp lemmas both ways; the lifted little group preserves the rest
-   solutions; `finrank = 2` at rest and on `massShell c m` (`0 < m`, via
-   `massShell_eq_orbit_restMomentum`, `toRestrictedLorentzGroup_surjective`,
-   `Submodule.equivMapOfInjective`). After that: the position-space Dirac operator
+   The momentum-space solutions are done (see Done). Next: the spin representation of the
+   lifted little group on `momentumSpaceSolutions c m p` as a bundled `Representation` (restrict
+   `rep` with `rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer`; its own file), and
+   the proof that `momentumSpaceSolutionsRestMomentumEquiv` intertwines it at rest (`A` in
+   `SU(2)`) with `LeftHandedWeyl.rep`. After that: the position-space Dirac operator
    `i ℏ γ^μ ∂_μ` on `SpaceTime 3 → Dirac` (via `SpaceTime.deriv` and `gamma`), the Dirac
    equation for plane waves `u planeWave ℏ k` with `u ∈ momentumSpaceSolutions` (use
    `deriv_planeWave`), finite superpositions and their covariance under `inducedRepresentation`
-   with `D = rep` restricted to `SU(2)` acting on `rep (L k)⁻¹`-transported amplitudes; and the
-   proof that `momentumSpaceSolutionsRestMomentumEquiv` intertwines the little-group action
-   (`rep A`, `A` in `SU(2)`) with `LeftHandedWeyl.rep` restricted to `SU(2)`.
+   with `D` that little-group representation, on `rep (L k)⁻¹`-transported amplitudes.
