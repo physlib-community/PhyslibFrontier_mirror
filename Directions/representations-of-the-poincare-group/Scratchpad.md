@@ -1332,6 +1332,26 @@ with an unknown identifier. Docs: these results are for plain (often finitely su
 on the orbit, not for the `L²` one-particle space; reviewers reject calling them "one-particle
 states" or saying they cover `inducedUnitaryRepresentationSpinOneHalf`.
 
+Massless Dirac = two helicities: new `Fermions/Dirac/MomentumSpaceSolutions/HelicityEquiv.lean`,
+`Fermion.Dirac.helicityEquiv c hE : (littleGroupRep c 0 (masslessMomentum c E 2)).Equiv
+((helicityRepresentation c hE 1).prod (helicityRepresentation c hE (-1)))` (Mathlib's
+`Representation.prod`; the linear map is `momentumSpaceSolutionsMasslessMomentumEquiv`),
+`helicityEquiv_apply`, `coe_helicityEquiv_symm_apply` (both `rfl`),
+`helicityEquiv_littleGroupRep_apply` and `gamma5_coe_helicityEquiv_symm_apply` (`γ⁵` is
+`(-a.1, a.2)` on the amplitudes). `InducedRepresentation.lean` section F (old F, G are now G, H):
+`inducedRepresentation_prod_apply` (`rfl`: the induced representation of `D.prod D'` acts
+componentwise, so helicities are never mixed). `MomentumSpaceSolutions/PlaneWaveExpansion.lean`
+section F (any `L`, no finite support needed): `gamma5_planeWaveExpansion` (`m = 0`: `γ⁵` of the
+field is the expansion of `γ⁵ ψ`; via `AddEquiv.map_finsum` on `LinearEquiv.ofInvolutive gamma5`
+and `rep_mul_gamma5_eq_gamma5_mul_rep`), the explicit formula
+`planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm` (`rfl`), the helicity form
+`gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm` and its `_eq_neg`
+(`∀ k, (ψ k).2 = 0`: left-handed field) and `_eq_self` (`(ψ k).1 = 0`: right-handed).
+Tips: `Representation.prod_apply` is `Function.prod_apply`; use `Representation.prod_apply_apply`;
+after `IntertwiningMap.isIntertwining` the two coercions of the equivalence differ, close by `rfl`;
+`neg_smul` does not rewrite on Weyl spinors inside `Dirac.mk`, use
+`congrArg₂ Dirac.mk (neg_smul a.1 _).symm rfl`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1371,9 +1391,10 @@ states" or saying they cover `inducedUnitaryRepresentationSpinOneHalf`.
    Done; the Weyl versions at every massless `p` are done too). Next: possibly `adjointAction` as a group hom into
    `lorentzAlgebra ≃ₗ⁅ℝ⁆ lorentzAlgebra`; possibly the two spaces of definite chirality
    as bundled subrepresentations with `Representation.Equiv`s to the helicity representations
-   (the invariant-subspace classification, see Done, is stated without new definitions); a
-   massless Dirac plane-wave expansion over `massShell c 0` with
-   `lightFrontBoost`, split by chirality into the helicity `∓1/2` induced representations;
+   (the invariant-subspace classification, see Done, is stated without new definitions; the
+   split of the whole space as `helicityEquiv` and of the massless Dirac expansion by
+   chirality are done, see Done); the Weyl equation for the left-handed / right-handed field
+   of one helicity (needs a position-space Weyl operator, none yet);
    `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
    where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of

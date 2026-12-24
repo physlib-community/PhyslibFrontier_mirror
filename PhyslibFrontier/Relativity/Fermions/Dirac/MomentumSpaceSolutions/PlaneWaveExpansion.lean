@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 /-!
@@ -62,6 +63,18 @@ wave function. So these wave functions give solutions of the Dirac equation, and
 functions give different solutions. The same statements for the square-integrable wave functions
 of the one-particle Hilbert space are not proved here.
 
+For a massless particle the chirality `γ⁵`, written `gamma5`, maps solutions to solutions. It
+commutes with the Lorentz transformations, so it acts on the field through the spin states. Take
+the reference momentum along the z axis, with nonzero energy `E`. The equivalence
+`Fermion.Dirac.helicityEquiv` describes a massless solution there by two helicity amplitudes, of
+helicity `-1 / 2` and `1 / 2`. Each carries a one-dimensional helicity representation of the
+little group. Through `Lorentz.ISL2C.inducedRepresentationCongr`, a pair of helicity wave
+functions gives a solution of the massless Dirac equation. A wave function of helicity `-1 / 2`
+alone gives a left-handed field, with `γ⁵` equal to `-1`. A wave function of helicity `1 / 2` alone
+gives a right-handed field. So a massless Dirac field is a pair of Weyl fields, one for each
+helicity. Neither is mixed with the other by Poincaré transformations, by
+`Lorentz.ISL2C.inducedRepresentation_prod_apply`.
+
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
 nonzero at infinitely many momenta. The general superposition is an integral with the
 Lorentz-invariant measure on the orbit, a later step. The Dirac and Klein–Gordon equations need
@@ -85,6 +98,12 @@ finite support. So do the linearity under sums and the injectivity.
   a wave function in an equivalent spin space solves the Dirac equation.
 - `Fermion.Dirac.planeWaveExpansion_inducedRepresentationCongr_inj` : the expansion of a wave
   function in an equivalent spin space determines the wave function.
+- `Fermion.Dirac.gamma5_planeWaveExpansion` : for a massless particle, the chirality of the field
+  is that of its spin states.
+- `Fermion.Dirac.gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm_eq_neg` :
+  a massless wave function of helicity `-1 / 2` gives a left-handed field.
+- `Fermion.Dirac.gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm_eq_self` :
+  a massless wave function of helicity `1 / 2` gives a right-handed field.
 
 ## iii. Table of contents
 
@@ -93,6 +112,7 @@ finite support. So do the linearity under sums and the injectivity.
 - C. Poincaré covariance
 - D. The wave function is determined by its field
 - E. Wave functions in an equivalent spin space
+- F. Massless fields: chirality and helicity
 
 ## iv. References
 
@@ -105,6 +125,9 @@ finite support. So do the linearity under sums and the injectivity.
   [ref: wikipedia_dirac_equation]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.5, for the expansion
   of the Dirac field in plane waves with the spinors `u(p)`. [ref: peskin_schroeder_qft]
+* Wikipedia, Weyl equation, subsection Helicity, for the left-handed massless spinor having
+  helicity `-1 / 2` and the right-handed one `1 / 2`.
+  <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
 
 -/
 
@@ -401,6 +424,101 @@ lemma planeWaveExpansion_inducedRepresentationCongr_inj (hℏ : ℏ ≠ 0)
   rw [planeWaveExpansion_inj L hℏ _ _ (by rwa [Lorentz.ISL2C.support_inducedRepresentationCongr])
     (by rwa [Lorentz.ISL2C.support_inducedRepresentationCongr])]
   exact (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e).toLinearEquiv.injective.eq_iff
+
+/-!
+
+## F. Massless fields: chirality and helicity
+
+-/
+
+variable (ℏ)
+
+/-- For a massless particle, the chirality `γ⁵`, written `gamma5`, of the field is that of its spin
+states. Here `ψ` is a wave function with values in the massless solutions at the reference
+momentum `q`. The chirality maps these solutions to massless solutions. Applied to the plane-wave
+expansion at the event `x`, it gives the expansion of the wave function whose spin states are
+multiplied by `γ⁵`. This holds because the standard Lorentz transformation `L k`, which carries
+`q` to each momentum `k` of the orbit, acts on Dirac spinors by `rep (L k)`, and this commutes
+with `γ⁵`. -/
+lemma gamma5_planeWaveExpansion
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c 0 q) (x : SpaceTime 3) :
+    gamma5 (planeWaveExpansion ℏ L ψ x) = planeWaveExpansion ℏ L
+      (fun k => ⟨gamma5 (ψ k), gamma5_apply_mem_momentumSpaceSolutions_zero (ψ k).2⟩) x := by
+  let G : Dirac ≃+ Dirac := (LinearEquiv.ofInvolutive gamma5 fun u => by
+    rw [← mul_apply_eq_comp, gamma5_mul_self, one_apply_eq_self]).toAddEquiv
+  have hG (v : Dirac) : gamma5 v = G v := rfl
+  rw [planeWaveExpansion_def, planeWaveExpansion_def, hG, AddEquiv.map_finsum]
+  refine finsum_congr fun k => ?_
+  rw [← hG, map_smul, ← mul_apply_eq_comp, ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp]
+
+variable {E : ℝ}
+
+open Lorentz.Vector (masslessMomentum) in
+/-- The plane-wave expansion of a massless wave function `ψ` given by its two helicity amplitudes.
+Here `E` is the nonzero energy of the reference momentum along the z axis, and `c` the speed of
+light. The inverse of `helicityEquiv` sends the amplitudes `ψ k` at each momentum `k` to the
+massless solution along the z axis with these amplitudes. The standard Lorentz transformation
+`L k` carries it to `k`, where it is the amplitude of the plane wave of `k`. -/
+lemma planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ) (x : SpaceTime 3) :
+    planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x =
+      ∑ᶠ k : MulAction.orbit (restricted 3) (masslessMomentum c E 2),
+        SpaceTime.planeWave ℏ k x •
+          rep (L k) ⟨(ψ k).1 • LeftHandedWeyl.basis 1, (ψ k).2 • DualRightHandedWeyl.basis 0⟩ :=
+  rfl
+
+open Lorentz.Vector (masslessMomentum) in
+/-- The chirality `γ⁵`, written `gamma5`, of the field of a massless wave function `ψ` given by its
+two helicity amplitudes. Here `E` is the nonzero energy of the reference momentum along the z
+axis, and `c` the speed of light. The chirality changes the sign of the amplitude of helicity
+`-1 / 2` at every momentum. It keeps the amplitude of helicity `1 / 2`. -/
+lemma gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ) (x : SpaceTime 3) :
+    gamma5 (planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L
+        (helicityEquiv c hE).symm fun k => (-(ψ k).1, (ψ k).2)) x := by
+  rw [gamma5_planeWaveExpansion]
+  refine congrArg (fun φ => planeWaveExpansion ℏ L φ x) (funext fun k => Subtype.ext ?_)
+  exact gamma5_coe_helicityEquiv_symm_apply hE (ψ k)
+
+open Lorentz.Vector (masslessMomentum) in
+/-- A massless wave function `ψ` of helicity `-1 / 2` gives a left-handed field. Its amplitude of
+helicity `1 / 2` is zero at every momentum. The chirality `γ⁵`, written `gamma5`, then multiplies
+the field by `-1` at every event `x`. Here `E` is the nonzero energy of the reference momentum
+along the z axis, and `c` the speed of light. -/
+lemma gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm_eq_neg (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ)
+    (hψ : ∀ k, (ψ k).2 = 0) (x : SpaceTime 3) :
+    gamma5 (planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      -planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x := by
+  have h : (fun k => (-(ψ k).1, (ψ k).2)) = (-1 : ℂ) • ψ :=
+    funext fun k => by rw [Pi.smul_apply, neg_one_smul, Prod.neg_mk, hψ k, neg_zero]
+  rw [gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm, h, map_smul,
+    planeWaveExpansion_smul, Pi.smul_apply, neg_one_smul]
+
+open Lorentz.Vector (masslessMomentum) in
+/-- A massless wave function `ψ` of helicity `1 / 2` gives a right-handed field. Its amplitude of
+helicity `-1 / 2` is zero at every momentum. The chirality `γ⁵`, written `gamma5`, then keeps the
+field at every event `x`. Here `E` is the nonzero energy of the reference momentum along the z
+axis, and `c` the speed of light. -/
+lemma gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm_eq_self (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ)
+    (hψ : ∀ k, (ψ k).1 = 0) (x : SpaceTime 3) :
+    gamma5 (planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x := by
+  have h : (fun k => (-(ψ k).1, (ψ k).2)) = ψ :=
+    funext fun k => by rw [hψ k, neg_zero, ← hψ k]
+  rw [gamma5_planeWaveExpansion_inducedRepresentationCongr_helicityEquiv_symm, h]
 
 end Dirac
 

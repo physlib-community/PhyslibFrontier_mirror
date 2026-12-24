@@ -47,7 +47,9 @@ We prove what the construction needs from the algebra:
   differ by a turn of the spin frame at each momentum, which intertwines the two induced
   representations;
 - for spin zero there is no spin to turn: a transformation only moves the momentum and
-  multiplies by the translation phase.
+  multiplies by the translation phase;
+- a sum of two spin representations induces the sum of the two induced representations, so the
+  two kinds of spin states are never mixed.
 
 The one-particle Hilbert space consists of the square-integrable wave functions, for a
 Lorentz-invariant measure on the orbit. The last two sections prepare it. A Poincaré
@@ -76,6 +78,8 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
   of standard transformations are equivalent.
 - `Lorentz.ISL2C.inducedRepresentationEquiv_trans` : these equivalences compose.
 - `Lorentz.ISL2C.inducedRepresentation_trivial_apply` : the induced representation for spin zero.
+- `Lorentz.ISL2C.inducedRepresentation_prod_apply` : a sum of spin representations induces the
+  sum of the induced representations.
 - `Lorentz.ISL2C.inducedRepresentation_ae_eq` : wave functions equal almost everywhere stay so.
 - `Lorentz.ISL2C.eLpNorm_inducedRepresentation` : the `Lᵖ` norm of a wave function is kept.
 - `Lorentz.ISL2C.memLp_inducedRepresentation` : square-integrable wave functions stay square
@@ -90,8 +94,9 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 - C. Unitarity and changes of spin frame
 - D. Independence of the choice of standard transformations
 - E. Spin zero
-- F. Square-integrable wave functions
-- G. Changing the standard transformations of square-integrable wave functions
+- F. Sums of spin representations
+- G. Square-integrable wave functions
+- H. Changing the standard transformations of square-integrable wave functions
 
 ## iv. References
 
@@ -434,7 +439,28 @@ lemma inducedRepresentation_trivial_apply (g : ISL2C) (ψ : MulAction.orbit (res
 
 /-!
 
-## F. Square-integrable wave functions
+## F. Sums of spin representations
+
+-/
+
+/-- A sum of two spin representations induces the sum of the two induced representations. Here
+`D` and `D'` are spin representations on the spin spaces `V` and `V'`, and the wave function `ψ`
+takes values in pairs. A Poincaré transformation `g` turns each component of the pair separately,
+by the induced representation of `D` or of `D'`. So no Poincaré transformation mixes the two
+kinds of spin states. For example, the two helicities of a massless Dirac particle are never
+mixed. -/
+lemma inducedRepresentation_prod_apply {V' : Type*} [AddCommGroup V'] [Module ℂ V']
+    (D' : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V')
+    (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V × V')
+    (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L (D.prod D') g ψ k =
+      (inducedRepresentation ℏ L D g (fun p => (ψ p).1) k,
+        inducedRepresentation ℏ L D' g (fun p => (ψ p).2) k) := rfl
+
+/-!
+
+## G. Square-integrable wave functions
 
 -/
 
@@ -525,7 +551,7 @@ end SquareIntegrable
 
 /-!
 
-## G. Changing the standard transformations of square-integrable wave functions
+## H. Changing the standard transformations of square-integrable wave functions
 
 -/
 
