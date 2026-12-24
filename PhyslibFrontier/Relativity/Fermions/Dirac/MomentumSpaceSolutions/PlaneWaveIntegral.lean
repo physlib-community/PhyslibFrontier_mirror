@@ -50,7 +50,9 @@ We prove that the field
   with the measure `d³p / (2 p⁰)`. This needs the chiral components of the wave function's
   spinor amplitudes to be integrable. The values of the field at time zero already determine it.
   Each chiral component of the field is a spin-zero plane-wave integral, and
-  `Lorentz.ISL2C.ae_eq_zero_of_planeWaveIntegral_eq_zero` applies to it.
+  `Lorentz.ISL2C.ae_eq_zero_of_planeWaveIntegral_eq_zero` applies to it. The same holds on the
+  positive-energy massless shell with the measure `d³p / (2 ‖p‖)`, where `p` is the spatial
+  momentum.
 
 The derivatives need the amplitudes to fall off at large momenta. We ask that their chiral
 components, and `‖k‖` times their norm, are integrable, with `‖k‖` the Euclidean norm of the
@@ -101,6 +103,8 @@ function of helicity `1 / 2` alone gives a right-handed field.
   when the chiral components of its spinor amplitudes are integrable.
 - `Fermion.Dirac.planeWaveIntegral_inj` : on the positive-energy mass shell, the field determines
   the wave function, when the chiral components of the spinor amplitudes are integrable.
+- `Fermion.Dirac.planeWaveIntegral_masslessOrbitMeasure_inj` : the same on the positive-energy
+  massless shell.
 
 ## iii. Table of contents
 
@@ -705,9 +709,28 @@ lemma gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_
 
 -/
 
+variable {ℏ}
+
+/-- A spin-1/2 wave function `ψ` vanishes almost everywhere for a measure `ν` on the orbit if the
+chiral components of its spinor amplitudes do. Let `k` be the four-momentum on the orbit. The
+spinor amplitude at `k` is `rep (L k) (ψ k)`, with `L k` the standard Lorentz transformation. -/
+private lemma ae_eq_zero_of_forall_ae_chiralBasis_equivFun_eq_zero
+    {ν : Measure (MulAction.orbit (restricted 3) q)}
+    {ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (h : ∀ i : Fin 4, ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂ν,
+      chiralBasis.equivFun (rep (L k) (ψ k)) i = 0) :
+    ψ =ᵐ[ν] 0 := by
+  filter_upwards [ae_all_iff.2 h] with k hk
+  have h0 : rep (L k) (ψ k) = 0 :=
+    chiralBasis.equivFun.injective (by rw [map_zero]; exact funext hk)
+  rw [Pi.zero_apply, ← Submodule.coe_eq_zero, ← map_eq_zero_iff _ (rep.apply_bijective (L k)).1]
+  exact h0
+
+section MassiveOrbit
+
 open Lorentz.Vector (massiveOrbitMeasure)
 
-variable {ℏ} (hq : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
+variable (hq : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
 
 /-- The plane-wave integral at time zero determines the spin-1/2 wave function `ψ` on the
 positive-energy mass shell. The measure is the invariant measure `d³p / (2 p⁰)` of
@@ -723,17 +746,11 @@ lemma ae_eq_zero_of_planeWaveIntegral_eq_zero (hℏ : ℏ ≠ 0)
       chiralBasis.equivFun (rep (L k) (ψ k))) (massiveOrbitMeasure hq ht))
     (h : ∀ x : SpaceTime 3, x.timeComponent = 0 →
       planeWaveIntegral ℏ L (massiveOrbitMeasure hq ht) ψ x = 0) :
-    ψ =ᵐ[massiveOrbitMeasure hq ht] 0 := by
-  have hi (i : Fin 4) : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂massiveOrbitMeasure hq ht,
-      chiralBasis.equivFun (rep (L k) (ψ k)) i = 0 :=
+    ψ =ᵐ[massiveOrbitMeasure hq ht] 0 :=
+  ae_eq_zero_of_forall_ae_chiralBasis_equivFun_eq_zero L fun i =>
     Lorentz.ISL2C.ae_eq_zero_of_planeWaveIntegral_eq_zero hq ht hℏ (hψ.eval i) fun x hx => by
       rw [← chiralBasis_equivFun_planeWaveIntegral_apply ℏ L _ hψ x i, h x hx, map_zero,
         Pi.zero_apply]
-  filter_upwards [ae_all_iff.2 hi] with k hk
-  have h0 : rep (L k) (ψ k) = 0 :=
-    chiralBasis.equivFun.injective (by rw [map_zero]; exact funext hk)
-  rw [Pi.zero_apply, ← Submodule.coe_eq_zero, ← map_eq_zero_iff _ (rep.apply_bijective (L k)).1]
-  exact h0
 
 /-- A spin-1/2 wave function `ψ` on the positive-energy mass shell gives the zero field if and only
 if it vanishes almost everywhere. The measure is the invariant measure `d³p / (2 p⁰)` of
@@ -773,6 +790,77 @@ lemma planeWaveIntegral_inj (hℏ : ℏ ≠ 0)
     simp
   rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ L _ hψ hφ,
     planeWaveIntegral_eq_zero_iff L hq ht hℏ hd, sub_ae_eq_zero]
+
+end MassiveOrbit
+
+section MasslessOrbit
+
+open Lorentz.Vector (masslessOrbitMeasure)
+
+variable (hq : ⟪q, q⟫ₘ = 0) (ht : 0 < q.timeComponent)
+
+/-- The plane-wave integral at time zero determines the spin-1/2 wave function `ψ` on the
+positive-energy massless shell, for example of a massless Dirac particle. The measure is the
+invariant measure `d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial
+momentum. Let `k` be the four-momentum on the orbit. The standard Lorentz transformation `L k`
+gives the spinor amplitude `rep (L k) (ψ k)`. Its chiral components must be integrable. If the
+field vanishes at every event of time component zero, then `ψ` vanishes almost everywhere. Each
+chiral component of the field is a spin-zero plane-wave integral, and the spin-zero result
+applies to it. It needs a nonzero reduced Planck constant `ℏ`. -/
+lemma ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (ψ k))) (masslessOrbitMeasure hq ht))
+    (h : ∀ x : SpaceTime 3, x.timeComponent = 0 →
+      planeWaveIntegral ℏ L (masslessOrbitMeasure hq ht) ψ x = 0) :
+    ψ =ᵐ[masslessOrbitMeasure hq ht] 0 :=
+  ae_eq_zero_of_forall_ae_chiralBasis_equivFun_eq_zero L fun i =>
+    Lorentz.ISL2C.ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero hq ht hℏ
+      (hψ.eval i) fun x hx => by
+        rw [← chiralBasis_equivFun_planeWaveIntegral_apply ℏ L _ hψ x i, h x hx, map_zero,
+          Pi.zero_apply]
+
+/-- A spin-1/2 wave function `ψ` on the positive-energy massless shell gives the zero field if and
+only if it vanishes almost everywhere. The measure is the invariant measure `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. Let `k` be the
+four-momentum on the orbit. The chiral components of the spinor amplitude `rep (L k) (ψ k)` must
+be integrable. Here `L k` is the standard Lorentz transformation at `k`. It needs a nonzero
+reduced Planck constant `ℏ`. -/
+lemma planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (ψ k))) (masslessOrbitMeasure hq ht)) :
+    planeWaveIntegral ℏ L (masslessOrbitMeasure hq ht) ψ = 0 ↔
+      ψ =ᵐ[masslessOrbitMeasure hq ht] 0 := by
+  refine ⟨fun h => ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero L hq ht hℏ hψ
+    fun x _ => congrFun h x, fun h => funext fun x => ?_⟩
+  rw [planeWaveIntegral_def, Pi.zero_apply, integral_eq_zero_of_ae (h.mono fun k hk => by
+    simp [hk]), map_zero]
+
+/-- A spin-1/2 wave function on the positive-energy massless shell is determined by its field.
+Two wave functions `ψ` and `φ` give the same plane-wave integral if and only if they agree almost
+everywhere. The measure is the invariant measure `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. Let `k` be the
+four-momentum on the orbit. The chiral components of the spinor amplitudes `rep (L k) (ψ k)` and
+`rep (L k) (φ k)` must be integrable. Here `L k` is the standard Lorentz transformation at `k`.
+It needs a nonzero reduced Planck constant `ℏ`. -/
+lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (ψ k))) (masslessOrbitMeasure hq ht))
+    (hφ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (φ k))) (masslessOrbitMeasure hq ht)) :
+    planeWaveIntegral ℏ L (masslessOrbitMeasure hq ht) ψ =
+      planeWaveIntegral ℏ L (masslessOrbitMeasure hq ht) φ ↔
+        ψ =ᵐ[masslessOrbitMeasure hq ht] φ := by
+  have hd : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) ((ψ - φ) k))) (masslessOrbitMeasure hq ht) := by
+    refine (hψ.sub hφ).congr (ae_of_all _ fun k => ?_)
+    simp
+  rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ L _ hψ hφ,
+    planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff L hq ht hℏ hd, sub_ae_eq_zero]
+
+end MasslessOrbit
 
 end Dirac
 

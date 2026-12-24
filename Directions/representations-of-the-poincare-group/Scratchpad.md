@@ -1466,6 +1466,22 @@ Tips: after `integral_congr_ae (ae_of_all _ fun p => ?_)` use `beta_reduce`; wri
 `∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂…` with the binder type, else `k` is a vector;
 `MeasurableEmbedding.ae_map_iff` (there is no `MeasurableEquiv.ae_map_iff`).
 
+Fields determine wave functions (massless, integrals): `MasslessOrbitMeasure.lean` section C
+`ae_masslessOrbitMeasure_iff` (`∀ᵐ p, ∀ hp : p ≠ 0, r (masslessOrbitEquiv ⟨p, hp⟩)`),
+`integrable_masslessOrbitMeasure_iff`, `integral_masslessOrbitMeasure` (integrand
+`if hp : p = 0 then 0 else (1 / (2 ‖p‖)) • f (masslessOrbitEquiv ⟨p, hp⟩)` on all of `P`; reuse
+these for any massless orbit integral). `PlaneWave.lean`
+`exists_timeComponent_eq_zero_forall_planeWave_eq` (`ℏ ≠ 0`, any `d`: an event of time zero where
+every plane wave is the Fourier kernel `exp(-2π I ⟪k⃗, w⟫)`; both the massive and massless
+injectivity proofs now use it). Scalar `PlaneWaveIntegral.lean` section E (sections D, E are
+`section MassiveOrbit` / `MasslessOrbit`, since both name the shell hypothesis `hm`):
+`ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero`, `_eq_zero_iff`, `_inj`. Dirac
+`MomentumSpaceSolutions/PlaneWaveIntegral.lean` section F: the same three, and the massive and
+massless versions share the private `ae_eq_zero_of_forall_ae_chiralBasis_equivFun_eq_zero`.
+Tips: `{p : P // p ≠ 0}` and `↥({0}ᶜ : Set P)` are defeq but `rw` with Mathlib's subtype lemmas
+(`map_comap_subtypeVal`, `integral_subtype_comap`, `integrableOn_iff_comap_subtypeVal`) fails;
+use them through `.trans` / a `have` with the type written out.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1530,17 +1546,15 @@ Tips: after `integral_congr_ae (ae_of_all _ fun p => ?_)` use `beta_reduce`; wri
    transformation such as `lightFrontBoost`).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
-   The field determines an integrable wave function on the massive shell, for spin 0 and spin
-   1/2 (see Done). Next for spin 0: the same on the massless shell (`masslessOrbitMeasure` is a
-   `comap Subtype.val` on `{p ≠ 0}`, so it needs its own `integral_masslessOrbitMeasure`); the field of every L² state
-   (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
+   The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
+   the massless shell (see Done). Next for spin 0: the field of every L² state (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
    converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac
    plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
    Klein–Gordon for its chiral components is done too, and so are the `ℂ²` (`spinOneHalfEquiv`)
    and helicity versions and the covariance of the field of every `L²` state of
    `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
    field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
-   `L²` limit), and injectivity on the massless shell. The photon
+   `L²` limit). The photon
    expansion still has only finite sums: its integral version can follow `PlaneWaveIntegral.lean`
    (`ElectromagneticPotential` has no normed structure, so integrate components).
    Photon polarizations: the polarization space, its little-group representation and the linear

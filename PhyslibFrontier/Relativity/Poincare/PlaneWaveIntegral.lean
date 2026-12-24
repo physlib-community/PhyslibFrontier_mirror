@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 public import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
 /-!
 
 # The plane-wave integral of a spin-zero wave function
@@ -51,7 +52,9 @@ In this module we define the plane-wave integral and prove:
   integrable wave function up to a set of measure zero. Its values at time zero already do. At
   time zero the field is the spatial Fourier transform of the wave function divided by `2 p⁰`, a
   function of the spatial momentum `p`. The Fourier transform of an integrable function
-  determines it.
+  determines it;
+- the same holds on the positive-energy massless shell, with the measure `d³p / (2 ‖p‖)` of
+  `Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the spatial momentum.
 
 The derivatives need the wave function to fall off at large momenta. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
@@ -73,6 +76,8 @@ under the integral sign.
   everywhere.
 - `Lorentz.ISL2C.planeWaveIntegral_inj` : on the positive-energy mass shell, the field
   determines an integrable wave function.
+- `Lorentz.ISL2C.planeWaveIntegral_masslessOrbitMeasure_inj` : the same on the positive-energy
+  massless shell.
 
 ## iii. Table of contents
 
@@ -80,6 +85,7 @@ under the integral sign.
 - B. Poincaré covariance
 - C. Derivatives and the Klein–Gordon equation
 - D. The field determines the wave function
+- E. The field determines the wave function on the massless shell
 
 ## iv. References
 
@@ -444,6 +450,8 @@ lemma dAlembertian_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → 
 
 -/
 
+section MassiveOrbit
+
 open Lorentz.Vector (massiveOrbitMeasure massiveOrbitEquiv)
 
 variable {ℏ} (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
@@ -464,19 +472,12 @@ lemma ae_eq_zero_of_planeWaveIntegral_eq_zero (hℏ : ℏ ≠ 0)
     (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) • ψ (massiveOrbitEquiv hm ht p) with hF
   have hFi : Integrable F := (Lorentz.Vector.integrable_massiveOrbitMeasure_iff hm ht).1 hψ
   have hF0 : F =ᵐ[volume] 0 := hFi.ae_eq_zero_of_fourier_eq_zero fun w => by
-    have hx := h ⟨Sum.elim 0 fun i => -(2 * Real.pi * ℏ) * w i⟩ rfl
-    rw [planeWaveIntegral_def, Lorentz.Vector.integral_massiveOrbitMeasure] at hx
-    rw [Real.fourier_eq', ← hx]
+    obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
+    rw [Real.fourier_eq', ← h x hx0, planeWaveIntegral_def,
+      Lorentz.Vector.integral_massiveOrbitMeasure]
     refine integral_congr_ae (ae_of_all _ fun p => ?_)
     beta_reduce
-    have hs : (Lorentz.Vector.spatialPart ⟨Sum.elim 0 fun i => -(2 * Real.pi * ℏ) * w i⟩ :
-        EuclideanSpace ℝ (Fin 3)) = (-(2 * Real.pi * ℏ)) • w := by
-      ext i
-      simp
-    have harg : -(2 * Real.pi * ℏ) * inner ℝ p w / ℏ = -2 * Real.pi * inner ℝ p w := by
-      field_simp
-    rw [SpaceTime.planeWave_of_timeComponent_eq_zero ℏ _ rfl,
-      Lorentz.Vector.spatialPart_massiveOrbitEquiv, hs, inner_smul_right, harg, hF]
+    rw [hx, Lorentz.Vector.spatialPart_massiveOrbitEquiv, hF]
     simp only [Complex.real_smul, smul_eq_mul]
     ring
   rw [Filter.EventuallyEq, Lorentz.Vector.ae_massiveOrbitMeasure_iff hm ht]
@@ -507,5 +508,79 @@ lemma planeWaveIntegral_inj (hℏ : ℏ ≠ 0) {ψ φ : MulAction.orbit (restric
       planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) φ ↔ ψ =ᵐ[massiveOrbitMeasure hm ht] φ := by
   rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ _ hψ hφ,
     planeWaveIntegral_eq_zero_iff hm ht hℏ (hψ.sub hφ), sub_ae_eq_zero]
+
+end MassiveOrbit
+
+/-!
+
+## E. The field determines the wave function on the massless shell
+
+-/
+
+section MasslessOrbit
+
+open Lorentz.Vector (masslessOrbitMeasure masslessOrbitEquiv)
+
+variable {ℏ} (hm : ⟪q, q⟫ₘ = 0) (ht : 0 < q.timeComponent)
+
+/-- The plane-wave integral at time zero determines the wave function on the positive-energy
+massless shell, for example of a massless scalar particle. Here `ψ` is an integrable spin-zero
+wave function on the orbit of the null reference momentum `q`. The measure is the invariant
+measure `d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`. If the field vanishes at every
+event of time component zero, then `ψ` vanishes almost everywhere. At time zero the field is the
+spatial Fourier transform of `ψ / (2 ‖p‖)` in the nonzero spatial momentum `p`. It needs a
+nonzero reduced Planck constant `ℏ`. -/
+lemma ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ (masslessOrbitMeasure hm ht))
+    (h : ∀ x : SpaceTime 3, x.timeComponent = 0 →
+      planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ x = 0) :
+    ψ =ᵐ[masslessOrbitMeasure hm ht] 0 := by
+  set F : EuclideanSpace ℝ (Fin 3) → ℂ := fun p => if hp : p = 0 then 0 else
+    (1 / (2 * ‖p‖)) • ψ (masslessOrbitEquiv hm ht ⟨p, hp⟩) with hF
+  have hFi : Integrable F := (Lorentz.Vector.integrable_masslessOrbitMeasure_iff hm ht).1 hψ
+  have hF0 : F =ᵐ[volume] 0 := hFi.ae_eq_zero_of_fourier_eq_zero fun w => by
+    obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
+    rw [Real.fourier_eq', ← h x hx0, planeWaveIntegral_def,
+      Lorentz.Vector.integral_masslessOrbitMeasure]
+    refine integral_congr_ae (ae_of_all _ fun p => ?_)
+    by_cases hp : p = 0
+    · simp [hF, hp]
+    · simp only [hF, hp, ↓reduceDIte, hx, Lorentz.Vector.spatialPart_masslessOrbitEquiv,
+        Complex.real_smul, smul_eq_mul]
+      ring
+  rw [Filter.EventuallyEq, Lorentz.Vector.ae_masslessOrbitMeasure_iff hm ht]
+  filter_upwards [hF0] with p hp hp0
+  simp only [hF, hp0, ↓reduceDIte, Pi.zero_apply, smul_eq_zero] at hp
+  exact hp.resolve_left (one_div_ne_zero (mul_ne_zero two_ne_zero (norm_ne_zero_iff.2 hp0)))
+
+/-- An integrable spin-zero wave function on the positive-energy massless shell gives the zero
+field if and only if it vanishes almost everywhere. The measure is the invariant measure
+`d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. It
+needs a nonzero reduced Planck constant `ℏ`. -/
+lemma planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ (masslessOrbitMeasure hm ht)) :
+    planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ = 0 ↔
+      ψ =ᵐ[masslessOrbitMeasure hm ht] 0 := by
+  refine ⟨fun h => ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero hm ht hℏ hψ
+    fun x _ => congrFun h x, fun h => funext fun x => ?_⟩
+  rw [planeWaveIntegral_def, Pi.zero_apply]
+  exact integral_eq_zero_of_ae (h.mono fun k hk => by simp [hk])
+
+/-- A spin-zero wave function on the positive-energy massless shell is determined by its field.
+Two integrable wave functions give the same plane-wave integral if and only if they agree almost
+everywhere. The measure is the invariant measure `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. It needs a nonzero reduced
+Planck constant `ℏ`. -/
+lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ (masslessOrbitMeasure hm ht))
+    (hφ : Integrable φ (masslessOrbitMeasure hm ht)) :
+    planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ =
+      planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) φ ↔
+      ψ =ᵐ[masslessOrbitMeasure hm ht] φ := by
+  rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ _ hψ hφ,
+    planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff hm ht hℏ (hψ.sub hφ), sub_ae_eq_zero]
+
+end MasslessOrbit
 
 end Lorentz.ISL2C

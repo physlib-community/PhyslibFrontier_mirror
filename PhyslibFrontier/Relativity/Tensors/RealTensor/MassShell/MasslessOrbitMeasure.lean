@@ -27,17 +27,26 @@ has no volume, so they carry no measure. The light-front boost `Lorentz.ISL2C.li
 is continuous off the ray along the negative z axis. So it is continuous almost everywhere on the
 orbit.
 
+Integrals over the orbit are integrals over nonzero spatial momenta with the weight `1 / (2 ‖p‖)`.
+The weight is positive there, so the null sets are those of Lebesgue measure in spatial
+coordinates. This turns integrals of plane waves at time zero into spatial Fourier transforms, as
+on the massive orbits.
+
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
 - `masslessOrbitMeasure_setOf_add_nonpos` : the particles moving along the negative direction of
   an axis carry no measure.
 - `smulInvariantMeasure_masslessOrbitMeasure` : Lorentz invariance by change of variables.
+- `integral_masslessOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
+- `ae_masslessOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
+  coordinates.
 
 ## iii. Table of contents
 
 - A. The measure in spatial coordinates
 - B. Lorentz invariance
+- C. Integrals in spatial coordinates
 
 ## iv. References
 
@@ -168,5 +177,77 @@ instance smulInvariantMeasure_masslessOrbitMeasure :
       Set.image_preimage_eq _ (masslessOrbitEquiv hm ht).surjective,
       Set.image_preimage_eq _ (MulAction.surjective Λ),
       MeasurableEquiv.image_eq_preimage_symm, MeasurableEquiv.symm_symm]
+
+/-!
+## C. Integrals in spatial coordinates
+-/
+
+/-- A property holds for almost every four-momentum on the orbit if and only if it holds at the
+four-momenta of almost all nonzero spatial momenta `p`. The density of the measure is positive
+away from `p = 0`, and the single point `0` has no volume. So the measure has the same null sets
+as Lebesgue measure in spatial coordinates. -/
+lemma ae_masslessOrbitMeasure_iff {r : MulAction.orbit (restricted 3) q → Prop} :
+    (∀ᵐ k ∂masslessOrbitMeasure hm ht, r k) ↔
+      ∀ᵐ p : P, ∀ hp : p ≠ 0, r (masslessOrbitEquiv hm ht ⟨p, hp⟩) := by
+  have he : MeasurableEmbedding (Subtype.val : {p : P // p ≠ 0} → P) :=
+    .subtypeVal (measurableSet_singleton 0).compl
+  rw [masslessOrbitMeasure, (masslessOrbitEquiv hm ht).measurableEmbedding.ae_map_iff]
+  have hr : (∀ᵐ p ∂(volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).comap
+        (Subtype.val : {p : P // p ≠ 0} → P), r (masslessOrbitEquiv hm ht p)) ↔
+      ∀ᵐ p ∂(volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).comap
+        (Subtype.val : {p : P // p ≠ 0} → P),
+        ∀ hp : p.val ≠ 0, r (masslessOrbitEquiv hm ht ⟨p.val, hp⟩) :=
+    ⟨fun h => h.mono fun p hp _ => hp, fun h => h.mono fun p hp => hp p.2⟩
+  have hmap : ((volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).comap
+      (Subtype.val : {p : P // p ≠ 0} → P)).map Subtype.val =
+      (volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).restrict {0}ᶜ :=
+    map_comap_subtypeVal (measurableSet_singleton 0).compl _
+  rw [hr, ← he.ae_map_iff (p := fun p => ∀ hp : p ≠ 0, r (masslessOrbitEquiv hm ht ⟨p, hp⟩)),
+    hmap,
+    ae_restrict_iff' (measurableSet_singleton 0).compl, ae_withDensity_iff (by fun_prop)]
+  simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le, Set.mem_compl_iff, Set.mem_singleton_iff]
+  exact ⟨fun h => h.mono fun p hp hp0 =>
+      hp (one_div_pos.2 (mul_pos two_pos (norm_pos_iff.2 hp0))) hp0 hp0,
+    fun h => h.mono fun p hp _ hp0 => hp⟩
+
+/-- A function `f` on the orbit is integrable if and only if, in the nonzero spatial momentum
+coordinates `p`, the function `f` divided by twice the length `‖p‖` is integrable for Lebesgue
+measure. At the excluded point `p = 0` this function is set to zero. -/
+lemma integrable_masslessOrbitMeasure_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : MulAction.orbit (restricted 3) q → E} :
+    Integrable f (masslessOrbitMeasure hm ht) ↔
+      Integrable (fun p : P => if hp : p = 0 then 0 else
+        (1 / (2 * ‖p‖)) • f (masslessOrbitEquiv hm ht ⟨p, hp⟩)) := by
+  set G : P → E := fun p => if hp : p = 0 then 0 else f (masslessOrbitEquiv hm ht ⟨p, hp⟩)
+  have hG : f ∘ masslessOrbitEquiv hm ht = G ∘ (Subtype.val : {p : P // p ≠ 0} → P) :=
+    funext fun p => by simp [G, p.2]
+  have hS : Function.support G ⊆ {0}ᶜ := fun p hp h0 => hp (by
+    rw [Set.mem_singleton_iff] at h0
+    simp [G, h0])
+  rw [masslessOrbitMeasure, integrable_map_equiv, hG]
+  refine (integrableOn_iff_comap_subtypeVal (measurableSet_singleton (0 : P)).compl).symm.trans ?_
+  rw [integrableOn_iff_integrable_of_support_subset hS, integrable_withDensity_iff_integrable_smul'
+    (by fun_prop) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  refine integrable_congr (ae_of_all _ fun p => ?_)
+  by_cases hp : p = 0 <;> simp [G, hp]
+
+/-- The integral of a function `f` over the orbit is the Lebesgue integral over nonzero spatial
+momenta `p` of `f` divided by twice the length `‖p‖`. At the excluded point `p = 0` the integrand
+is set to zero. This is the familiar `∫ d³p / (2 ‖p‖)` of a massless particle. -/
+lemma integral_masslessOrbitMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : MulAction.orbit (restricted 3) q → E) :
+    ∫ k, f k ∂masslessOrbitMeasure hm ht =
+      ∫ p : P, if hp : p = 0 then 0 else
+        (1 / (2 * ‖p‖)) • f (masslessOrbitEquiv hm ht ⟨p, hp⟩) := by
+  set G : P → E := fun p => if hp : p = 0 then 0 else f (masslessOrbitEquiv hm ht ⟨p, hp⟩)
+  have hG : (fun p : {p : P // p ≠ 0} => f (masslessOrbitEquiv hm ht p)) =
+      fun p => G p.val := funext fun p => by simp [G, p.2]
+  rw [masslessOrbitMeasure, integral_map_equiv, hG]
+  refine (integral_subtype_comap (measurableSet_singleton (0 : P)).compl G).trans ?_
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero fun p hp => by simp_all [G],
+    integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+      (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  by_cases hp : p = 0 <;> simp [G, hp]
 
 end Lorentz.Vector

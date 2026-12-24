@@ -23,7 +23,8 @@ In this module we define the plane wave and prove its basic properties:
 - the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave;
 - it is a pure phase, of modulus one, and depends continuously on the four-momentum. So plane
   waves can be superposed by integrating over momenta;
-- at time zero it is the spatial wave `exp(i p⃗ · x⃗ / ℏ)`, a Fourier mode in space;
+- at time zero it is the spatial wave `exp(i p⃗ · x⃗ / ℏ)`, a Fourier mode in space. So the plane
+  waves at time zero give the kernel of the spatial Fourier transform in the momentum;
 - for a nonzero four-momentum, the real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` vanishes everywhere only
   if the complex amplitude `a` is zero;
 - translating the event multiplies it by a constant phase;
@@ -53,6 +54,8 @@ In this module we define the plane wave and prove its basic properties:
   conjugate.
 - `SpaceTime.planeWave_of_timeComponent_eq_zero` : at time zero the plane wave is a Fourier mode
   in space.
+- `SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq` : the plane waves at time zero
+  give the kernel of the spatial Fourier transform.
 - `SpaceTime.forall_re_mul_planeWave_eq_zero_iff` : a real wave of nonzero four-momentum
   vanishes everywhere only if its amplitude is zero.
 - `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
@@ -89,6 +92,9 @@ In this module we define the plane wave and prove its basic properties:
   of distinct characters of a group. Plane waves are characters of the translation group.
   <https://en.wikipedia.org/wiki/Character_(mathematics)#Multiplicative_character>.
   [ref: wikipedia_character_mathematics]
+* Wikipedia, Fourier transform, section Definition, the kernel `exp(-2 π i x ξ)` of the Fourier
+  transform. <https://en.wikipedia.org/wiki/Fourier_transform#Definition>.
+  [ref: wikipedia_fourier_transform]
 
 -/
 
@@ -150,6 +156,24 @@ lemma planeWave_of_timeComponent_eq_zero (k : Lorentz.Vector d) {x : SpaceTime d
       Complex.exp ((inner ℝ k.spatialPart x.spatialPart / ℏ : ℝ) * Complex.I) := by
   rw [planeWave_def, minkowskiProduct_eq_timeComponent_spatialPart, hx, mul_zero, zero_sub,
     neg_div, Complex.ofReal_neg, neg_neg]
+
+/-- The plane waves at time zero give the kernel of the spatial Fourier transform. Let `w` be a
+spatial vector. The reduced Planck constant `ℏ` must be nonzero. Take the event of time component
+zero at the position `-(2 π ℏ) w`. There the plane wave of every four-momentum `k` is
+`exp(-2 π I k⃗ · w)`. Here `k⃗` is the spatial momentum and `I` the imaginary unit. So the field of
+a superposition of plane waves at time zero is a Fourier transform in the spatial momentum. -/
+lemma exists_timeComponent_eq_zero_forall_planeWave_eq (hℏ : ℏ ≠ 0)
+    (w : EuclideanSpace ℝ (Fin d)) :
+    ∃ x : SpaceTime d, x.timeComponent = 0 ∧ ∀ k : Lorentz.Vector d,
+      planeWave ℏ k x = Complex.exp (↑(-2 * Real.pi * inner ℝ k.spatialPart w) * Complex.I) := by
+  refine ⟨⟨Sum.elim 0 fun i => -(2 * Real.pi * ℏ) * w i⟩, rfl, fun k => ?_⟩
+  have hs : (Lorentz.Vector.spatialPart ⟨Sum.elim 0 fun i => -(2 * Real.pi * ℏ) * w i⟩ :
+      EuclideanSpace ℝ (Fin d)) = (-(2 * Real.pi * ℏ)) • w := by
+    ext i
+    simp
+  rw [planeWave_of_timeComponent_eq_zero ℏ k rfl, hs, inner_smul_right]
+  congr 3
+  field_simp
 
 /-- The real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`, with a complex amplitude `a`, vanishes at every
 event `x` only if the amplitude is zero. This needs a nonzero four-momentum `k` and a nonzero
