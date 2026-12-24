@@ -55,7 +55,8 @@ they commute with `γ⁵` and keep the chirality of a fermion.
 
 Physlib's Dirac fermions carry no topology, so derivatives and integrals of spinor fields are
 taken in the chiral coordinates. The gamma matrices act on these coordinates through
-`Fermion.Dirac.gammaCoordCLM`. On a plane wave of four-momentum `k`, each derivative is a factor
+`Fermion.Dirac.gammaCoordCLM`, and the chirality through `Fermion.Dirac.gamma5CoordCLE`. On a
+plane wave of four-momentum `k`, each derivative is a factor
 proportional to a component of `k`. Here `ℏ` is the reduced Planck constant and `I` the imaginary
 unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the slash `k̸`.
 
@@ -82,6 +83,7 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
   spinor.
 - `Fermion.Dirac.rep_mul_gamma5_eq_gamma5_mul_rep` : Lorentz transformations keep the chirality.
 - `Fermion.Dirac.gammaCoordCLM` : the gamma matrices acting on the chiral coordinates.
+- `Fermion.Dirac.gamma5CoordCLE` : the chirality acting on the chiral coordinates.
 - `Fermion.Dirac.I_mul_smul_sum_smul_gamma_apply` : on a plane wave, the Dirac operator gives the
   slash of the four-momentum.
 
@@ -366,6 +368,27 @@ Dirac fermion with chiral coordinates `gammaCoordCLM μ w`. -/
 lemma gamma_chiralBasis_equivFun_symm (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ) :
     gamma μ (chiralBasis.equivFun.symm w) = chiralBasis.equivFun.symm (gammaCoordCLM μ w) := by
   rw [gammaCoordCLM_apply, LinearEquiv.symm_apply_apply]
+
+/-- The chirality `γ⁵`, which is `gamma5`, acting on the chiral coordinates of Dirac fermions, as a
+continuous linear equivalence of `Fin 4 → ℂ`. It is its own inverse, by `gamma5_mul_self`. Like
+the gamma matrices in `gammaCoordCLM`, it is moved through integrals of spinor fields in this
+form. -/
+noncomputable def gamma5CoordCLE : (Fin 4 → ℂ) ≃L[ℂ] (Fin 4 → ℂ) :=
+  (chiralBasis.equivFun.symm ≪≫ₗ LinearEquiv.ofLinearMap gamma5 gamma5 gamma5_mul_self
+    gamma5_mul_self ≪≫ₗ chiralBasis.equivFun).toContinuousLinearEquiv
+
+/-- The chirality acts on the chiral coordinates `w` by turning them into a Dirac fermion,
+applying `gamma5`, and taking the chiral coordinates again. -/
+lemma gamma5CoordCLE_apply (w : Fin 4 → ℂ) :
+    gamma5CoordCLE w = chiralBasis.equivFun (gamma5 (chiralBasis.equivFun.symm w)) := by
+  rw [gamma5CoordCLE, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, LinearEquiv.coe_ofLinearMap]
+
+/-- Applying the chirality `gamma5` to the Dirac fermion with chiral coordinates `w` gives the
+Dirac fermion with chiral coordinates `gamma5CoordCLE w`. -/
+lemma gamma5_chiralBasis_equivFun_symm (w : Fin 4 → ℂ) :
+    gamma5 (chiralBasis.equivFun.symm w) = chiralBasis.equivFun.symm (gamma5CoordCLE w) := by
+  rw [gamma5CoordCLE_apply, LinearEquiv.symm_apply_apply]
 
 /-- The Dirac operator on a plane wave gives the slash of its four-momentum `k`. Let `ℏ` be the
 reduced Planck constant, nonzero, and let `I` be the imaginary unit. On the plane wave of `k`, the

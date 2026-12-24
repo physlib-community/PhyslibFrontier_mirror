@@ -6,7 +6,10 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
-public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 /-!
@@ -48,6 +51,23 @@ The derivatives need the amplitudes to fall off at large momenta. We ask that th
 components, and `‖k‖` times their norm, are integrable, with `‖k‖` the Euclidean norm of the
 four-momentum. For the Klein–Gordon equation we ask the same with `‖k‖ ^ 2`.
 
+The spin states can also be taken in an equivalent spin space, through
+`Lorentz.ISL2C.inducedRepresentationCongr`. For a massive particle of spin one-half they are in
+`ℂ²`, and `Fermion.Dirac.spinOneHalfEquiv` sends a Dirac solution at rest `(ξ, ξ)` to `ξ`. The
+states of the one-particle Hilbert space `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`
+are square-integrable wave functions with values in `ℂ²`, for the invariant measure
+`d³p / (2 p⁰)`. Every state gives a plane-wave integral, which does not depend on the choice of
+wave function of the state. Poincaré transformations of the state act on it as on a Dirac
+spinor field. The Dirac equation holds for the wave functions whose spinor amplitudes satisfy
+the integrability conditions above. A square-integrable wave function need not satisfy them, so
+not every state is covered.
+
+For a massless particle the chirality `γ⁵`, written `gamma5`, acts on the field through the spin
+states, for every wave function. With the reference momentum along the z axis, the equivalence
+`Fermion.Dirac.helicityEquiv` describes a massless solution by its two helicity amplitudes. A wave
+function of helicity `-1 / 2` alone gives a left-handed field, with `γ⁵` equal to `-1`. A wave
+function of helicity `1 / 2` alone gives a right-handed field.
+
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveIntegral` : the plane-wave integral of a spin-1/2 wave function.
@@ -59,12 +79,26 @@ four-momentum. For the Klein–Gordon equation we ask the same with `‖k‖ ^ 2
 - `Fermion.Dirac.diracOperator_planeWaveIntegral` : it solves the Dirac equation.
 - `Fermion.Dirac.dAlembertian_planeWaveIntegral` : its chiral components solve the Klein–Gordon
   equation.
+- `Fermion.Dirac.planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation` : wave
+  functions in an equivalent spin space, such as `ℂ²`, give Dirac spinor fields.
+- `Fermion.Dirac.planeWaveIntegral_inducedUnitaryRepresentationSpinOneHalf` : the states of the
+  massive spin one-half Hilbert space give Dirac spinor fields.
+- `Fermion.Dirac.diracOperator_planeWaveIntegral_inducedRepresentationCongr` : the integral of a
+  wave function in an equivalent spin space solves the Dirac equation.
+- `Fermion.Dirac.gamma5_planeWaveIntegral` : for a massless particle, the chirality of the field
+  is that of its spin states.
+- `Fermion.Dirac.gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_neg` :
+  a massless wave function of helicity `-1 / 2` gives a left-handed field.
+- `Fermion.Dirac.gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_self` :
+  a massless wave function of helicity `1 / 2` gives a right-handed field.
 
 ## iii. Table of contents
 
 - A. The plane-wave integral
 - B. Poincaré covariance
 - C. Derivatives, the Dirac and Klein–Gordon equations
+- D. Wave functions in an equivalent spin space
+- E. Massless fields: chirality and helicity
 
 ## iv. References
 
@@ -78,6 +112,9 @@ four-momentum. For the Klein–Gordon equation we ask the same with `‖k‖ ^ 2
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.5, for the expansion
   of the Dirac field as an integral over momenta of plane waves with the spinors `u(p)`.
   [ref: peskin_schroeder_qft]
+* Wikipedia, Weyl equation, subsection Helicity, for the left-handed massless spinor having
+  helicity `-1 / 2` and the right-handed one `1 / 2`.
+  <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
 
 -/
 
@@ -396,6 +433,242 @@ lemma dAlembertian_planeWaveIntegral
     Finset.sum_apply, Pi.smul_apply]
   rw [← SpaceTime.dAlembertian_apply, Lorentz.ISL2C.dAlembertian_planeWaveIntegral ℏ ν (hψ.eval i)
     (hi₂ i), Pi.smul_apply]
+
+/-!
+
+## D. Wave functions in an equivalent spin space
+
+-/
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+  {D : Representation ℂ ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V}
+
+/-- The plane-wave integral of a wave function in an equivalent spin space is a Dirac spinor
+field. Here `m` is the mass and `c` the speed of light. The reference momentum is `q`. Here `D` is
+a spin representation on the space `V`, and `e` is an equivalence of `D` with the spin
+representation `littleGroupRep c m q` on the Dirac solutions. Here `ℏ` is the reduced Planck
+constant. The standard Lorentz transformation `L k` carries `q` to the momentum `k` of the orbit.
+The map `Lorentz.ISL2C.inducedRepresentationCongr ℏ L e` turns a wave function `ψ` with values in
+`V` into one with values in the Dirac solutions. Transform `ψ` by the Poincaré transformation `g`,
+through the induced representation of `D`. The plane-wave integral at the event `x` is then
+`rep g.lorentz` applied to the old one at the event `g⁻¹ • x`. The measure `ν` on the orbit must
+be Lorentz invariant. For spin one-half, `D` can be the representation
+`Lorentz.Vector.spinOneHalfRepresentation` on `ℂ²` and `e` the inverse of `spinOneHalfEquiv`. -/
+lemma planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) ν]
+    (e : D.Equiv (littleGroupRep c m q)) (g : Lorentz.ISL2C)
+    (ψ : MulAction.orbit (restricted 3) q → V) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e
+        (Lorentz.ISL2C.inducedRepresentation ℏ L D g ψ)) x =
+      rep g.lorentz (planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ) (g⁻¹ • x)) := by
+  rw [Lorentz.ISL2C.inducedRepresentationCongr_inducedRepresentation,
+    planeWaveIntegral_inducedRepresentation]
+
+/-- The plane-wave integral of a state of a one-particle Hilbert space is a Dirac spinor field.
+The Hilbert space is `Lorentz.ISL2C.inducedUnitaryRepresentation`. Its states are the
+square-integrable wave functions on the orbit, for the Lorentz-invariant measure `ν`. Their spin
+states lie in a Hilbert space `H`, with a continuous unitary spin representation `D`. The standard
+Lorentz transformation `L k` carries the reference momentum `q` to the momentum `k` of the orbit.
+Its matrix depends measurably on `k`. Here `m` is the mass and `c` the speed of light. Here `e` is
+an equivalence of `D` with the spin representation `littleGroupRep c m q` on the Dirac solutions.
+Through `e`, the wave function `⇑f` of any state `f` gives a plane-wave integral. Transform `f`
+by the Poincaré transformation `g`. The plane-wave integral at the event `x` is then `rep g.lorentz`
+applied to the old one at the event `g⁻¹ • x`. The integral does not depend on which wave function
+of the state is used, since two of them differ only on a set of measure zero. -/
+lemma planeWaveIntegral_inducedRepresentationCongr_inducedUnitaryRepresentation
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) ν]
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    {D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) H}
+    (hL : Measurable fun p => (L p).1)
+    (hD : Continuous fun y : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × H => D y.1 y.2)
+    (hD' : ∀ A v, ‖D A v‖ = ‖v‖) (e : D.Equiv (littleGroupRep c m q)) (g : Lorentz.ISL2C)
+    (f : Lp H 2 ν) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e
+        ⇑(Lorentz.ISL2C.inducedUnitaryRepresentation ℏ L hL D hD hD' ν g f)) x =
+      rep g.lorentz (planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ⇑f) (g⁻¹ • x)) := by
+  rw [← planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation, planeWaveIntegral_def,
+    planeWaveIntegral_def]
+  congr 1
+  refine integral_congr_ae ?_
+  filter_upwards [Lorentz.ISL2C.coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' ν g f]
+    with k hk
+  rw [Lorentz.ISL2C.inducedRepresentationCongr_apply,
+    Lorentz.ISL2C.inducedRepresentationCongr_apply, hk]
+
+open Lorentz.Vector (restMomentum) in
+/-- The plane-wave integral of a wave function `ψ` of spin states in `ℂ²`. Here `m` is the
+nonzero mass and `c` the speed of light. The inverse of `spinOneHalfEquiv` sends the spin state
+`ψ k` at each momentum `k` to the Dirac spinor `(ψ k, ψ k)` at rest, by
+`coe_spinOneHalfEquiv_symm_apply`. The standard Lorentz transformation `L k` carries it to `k`.
+There it is the amplitude of the plane wave of `k`. -/
+lemma planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm (hm : m ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (restMomentum c m : Lorentz.Vector))
+    (ν : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector)))
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2))
+    (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (spinOneHalfEquiv c hm).symm ψ) x =
+      chiralBasis.equivFun.symm (∫ k, SpaceTime.planeWave ℏ k x •
+        chiralBasis.equivFun (rep (L k) ⟨⟨(ψ k).ofLp⟩, ⟨(ψ k).ofLp⟩⟩) ∂ν) := rfl
+
+section SpinOneHalf
+
+open Lorentz.Vector (restMomentum massiveOrbitMeasure minkowskiProduct_self_eq_of_mem_massShell
+  restMomentum_mem_massShell timeComponent_pos_of_mem_massShell)
+
+variable (hm : 0 < m)
+
+/-- The Lorentz-invariant measure `d³p / (2 p⁰)` on the positive-energy mass shell of the positive
+mass `m`, as in `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`. -/
+local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+/-- The plane-wave integral of a state of a massive particle of spin one-half is a Dirac spinor
+field. The states form the one-particle Hilbert space
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`, with spin states in `ℂ²`. Here `m` is the
+positive mass and `c` the speed of light. Let `f` be a state, with wave function `⇑f`. The
+inverse of `spinOneHalfEquiv` turns `⇑f` into a wave function of Dirac solutions at rest. The
+standard boosts `Lorentz.ISL2C.standardBoost` carry them to each momentum, and the measure is
+`d³p / (2 p⁰)`. Transform `f` by the Poincaré transformation `g`. The plane-wave integral at
+the event `x` is then `rep g.lorentz` applied to the old one at the event `g⁻¹ • x`. -/
+lemma planeWaveIntegral_inducedUnitaryRepresentationSpinOneHalf (g : Lorentz.ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+          (spinOneHalfEquiv c hm.ne').symm
+          ⇑(Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf ℏ c hm g f)) x =
+      rep g.lorentz (planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+          (spinOneHalfEquiv c hm.ne').symm ⇑f) (g⁻¹ • x)) :=
+  planeWaveIntegral_inducedRepresentationCongr_inducedUnitaryRepresentation ℏ _ _ _ _ _ _ g f x
+
+end SpinOneHalf
+
+variable {ℏ}
+
+/-- The plane-wave integral of a wave function in an equivalent spin space solves the Dirac
+equation. Here `m` is the mass and `c` the speed of light. The reference momentum is `q`. Here
+`e` is an equivalence of the spin representation `D` with `littleGroupRep c m q`. The Dirac
+operator sends the field to `m * c.val` times the field. Let `ψ` be the wave function and `k` the
+four-momentum on the orbit. The standard Lorentz transformation `L k` gives the spinor amplitude
+`rep (L k) (e (ψ k))`. Its chiral components must be integrable. So must `‖k‖` times their norm,
+where `‖k‖` is the Euclidean norm of `k`. The reduced Planck constant `ℏ` must be nonzero. -/
+lemma diracOperator_planeWaveIntegral_inducedRepresentationCongr (hℏ : ℏ ≠ 0)
+    (e : D.Equiv (littleGroupRep c m q)) {ψ : MulAction.orbit (restricted 3) q → V}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (e (ψ k)))) ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Lorentz.Vector)‖ * ‖chiralBasis.equivFun (rep (L k) (e (ψ k)))‖) ν) :
+    diracOperator ℏ (planeWaveIntegral ℏ L ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ)) =
+      ((m * c.val : ℝ) : ℂ) •
+        planeWaveIntegral ℏ L ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ) :=
+  diracOperator_planeWaveIntegral L ν hℏ hψ hψ'
+
+/-!
+
+## E. Massless fields: chirality and helicity
+
+-/
+
+variable (ℏ)
+
+/-- For a massless particle, the chirality `γ⁵`, written `gamma5`, of the field is that of its spin
+states. Here `ψ` is a wave function with values in the massless solutions at the reference
+momentum `q`. The chirality maps these solutions to massless solutions. Applied to the plane-wave
+integral at the event `x`, it gives the integral of the wave function whose spin states are
+multiplied by `γ⁵`. This holds for every wave function and every measure `ν`. The standard Lorentz
+transformation `L k` carries `q` to the momentum `k` of the orbit. It acts on Dirac spinors by
+`rep (L k)`, which commutes with `γ⁵`. -/
+lemma gamma5_planeWaveIntegral
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c 0 q) (x : SpaceTime 3) :
+    gamma5 (planeWaveIntegral ℏ L ν ψ x) = planeWaveIntegral ℏ L ν
+      (fun k => ⟨gamma5 (ψ k), gamma5_apply_mem_momentumSpaceSolutions_zero (ψ k).2⟩) x := by
+  rw [planeWaveIntegral_def, planeWaveIntegral_def, gamma5_chiralBasis_equivFun_symm,
+    ← gamma5CoordCLE.integral_comp_comm]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [map_smul, gamma5CoordCLE_apply, LinearEquiv.symm_apply_apply, ← mul_apply_eq_comp,
+    ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp]
+
+variable {E : ℝ}
+
+open Lorentz.Vector (masslessMomentum) in
+/-- The plane-wave integral of a massless wave function `ψ` given by its two helicity amplitudes.
+Here `E` is the nonzero energy of the reference momentum along the z axis, and `c` the speed of
+light. The inverse of `helicityEquiv` sends the amplitudes `ψ k` at each momentum `k` to the
+massless solution along the z axis with these amplitudes. The standard Lorentz transformation
+`L k` carries it to `k`. There it is the amplitude of the plane wave of `k`. -/
+lemma planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2)))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x =
+      chiralBasis.equivFun.symm (∫ k, SpaceTime.planeWave ℏ k x • chiralBasis.equivFun
+        (rep (L k) ⟨(ψ k).1 • LeftHandedWeyl.basis 1, (ψ k).2 • DualRightHandedWeyl.basis 0⟩) ∂ν) :=
+  rfl
+
+open Lorentz.Vector (masslessMomentum) in
+/-- The chirality `γ⁵`, written `gamma5`, of the field of a massless wave function `ψ` given by its
+two helicity amplitudes. Here `E` is the nonzero energy of the reference momentum along the z
+axis, and `c` the speed of light. The chirality changes the sign of the amplitude of helicity
+`-1 / 2` at every momentum. It keeps the amplitude of helicity `1 / 2`. -/
+lemma gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2)))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ) (x : SpaceTime 3) :
+    gamma5 (planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      planeWaveIntegral ℏ L ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ L
+        (helicityEquiv c hE).symm fun k => (-(ψ k).1, (ψ k).2)) x := by
+  rw [gamma5_planeWaveIntegral]
+  refine congrArg (fun φ => planeWaveIntegral ℏ L ν φ x) (funext fun k => Subtype.ext ?_)
+  exact gamma5_coe_helicityEquiv_symm_apply hE (ψ k)
+
+open Lorentz.Vector (masslessMomentum) in
+/-- A massless wave function `ψ` of helicity `-1 / 2` gives a left-handed field. Its amplitude of
+helicity `1 / 2` is zero at every momentum. The chirality `γ⁵`, written `gamma5`, then multiplies
+the field by `-1` at every event `x`. Here `E` is the nonzero energy of the reference momentum
+along the z axis, and `c` the speed of light. -/
+lemma gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_neg (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2)))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ)
+    (hψ : ∀ k, (ψ k).2 = 0) (x : SpaceTime 3) :
+    gamma5 (planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      -planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x := by
+  have h : (fun k => (-(ψ k).1, (ψ k).2)) = (-1 : ℂ) • ψ :=
+    funext fun k => by rw [Pi.smul_apply, neg_one_smul, Prod.neg_mk, hψ k, neg_zero]
+  rw [gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm, h, map_smul,
+    planeWaveIntegral_smul, Pi.smul_apply, neg_one_smul]
+
+open Lorentz.Vector (masslessMomentum) in
+/-- A massless wave function `ψ` of helicity `1 / 2` gives a right-handed field. Its amplitude of
+helicity `-1 / 2` is zero at every momentum. The chirality `γ⁵`, written `gamma5`, then keeps the
+field at every event `x`. Here `E` is the nonzero energy of the reference momentum along the z
+axis, and `c` the speed of light. -/
+lemma gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_self (hE : E ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2))
+    (ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2)))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ)
+    (hψ : ∀ k, (ψ k).1 = 0) (x : SpaceTime 3) :
+    gamma5 (planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x) =
+      planeWaveIntegral ℏ L ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE).symm ψ) x := by
+  have h : (fun k => (-(ψ k).1, (ψ k).2)) = ψ :=
+    funext fun k => by rw [hψ k, neg_zero, ← hψ k]
+  rw [gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm, h]
 
 end Dirac
 

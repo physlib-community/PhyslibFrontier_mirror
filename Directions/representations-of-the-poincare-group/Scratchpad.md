@@ -1424,6 +1424,32 @@ Dirac operator on a plane wave; used by `diracOperator_sum_planeWave_smul` and
 writes `rep (L k) (ψ k)` must say what `ψ`, `k` and `L k` are, in separate short sentences, and
 `I` (not `i`) is the imaginary unit where `i` is a chiral index.
 
+`MomentumSpaceSolutions/PlaneWaveIntegral.lean` sections D, E (the integral versions of the
+finite expansion's sections E, F; the file now imports `HelicityEquiv`, `SpinOneHalfEquiv`,
+`InducedRepresentationCongr`, `InducedUnitaryRepresentationSpinOneHalf`): for any
+`e : D.Equiv (littleGroupRep c m q)`, covariance
+`planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation` (invariant `ν`, any `ψ`), the
+L² version `planeWaveIntegral_inducedRepresentationCongr_inducedUnitaryRepresentation` (any state
+of `inducedUnitaryRepresentation`, via `coeFn_inducedUnitaryRepresentation` and
+`integral_congr_ae`), its spin-one-half case `planeWaveIntegral_inducedUnitaryRepresentationSpinOneHalf`
+(`standardBoost`, the massive orbit measure written with a `local notation "μₘ"` in a `section`, as
+in the `InducedUnitaryRepresentation*` files), the explicit `ℂ²` formula
+`planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm` (`rfl`), the Dirac equation
+`diracOperator_planeWaveIntegral_inducedRepresentationCongr` (integrability of
+`rep (L k) (e (ψ k))`); massless: `gamma5_planeWaveIntegral` (any `ψ`, any `ν`, no integrability),
+the helicity formula `planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm` (`rfl`),
+`gamma5_…_helicityEquiv_symm`, `_eq_neg`, `_eq_self`. Helper: `GammaMatrices.lean` section G
+`gamma5CoordCLE` (`γ⁵` on chiral coordinates as a `≃L[ℂ]`, built with
+`LinearEquiv.ofLinearMap gamma5 gamma5 gamma5_mul_self gamma5_mul_self`), `gamma5CoordCLE_apply`,
+`gamma5_chiralBasis_equivFun_symm`. Tip: `rfl` for anything that unfolds through Physlib's
+`gamma5 = I • (γ⁰ γ¹ γ² γ³)` hits the maximum recursion depth (`ofInvolutive`, `ofBijective` and
+`toContinuousLinearMap` all fail); prove `_apply` by `rw [gamma5CoordCLE,
+LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+LinearEquiv.coe_ofLinearMap]`. In integral proofs add `beta_reduce` after
+`integral_congr_ae (ae_of_all _ fun k => ?_)` before `rw [map_smul]`. Docs: for `f : Lp H 2 ν`,
+call `f` the state and `⇑f` its wave function (reviewers reject "wave function `f`"); avoid
+"such" pointing back several sentences.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1493,9 +1519,11 @@ writes `rep (L k) (ψ k)` must say what `ψ`, `k` and `L k` are, in separate sho
    (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
    converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac
    plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
-   Klein–Gordon for its chiral components is done too. Next for it: the `ℂ²` (`spinOneHalfEquiv`)
-   and helicity
-   versions, and the field of `L²` states of `inducedUnitaryRepresentationSpinOneHalf`. The photon
+   Klein–Gordon for its chiral components is done too, and so are the `ℂ²` (`spinOneHalfEquiv`)
+   and helicity versions and the covariance of the field of every `L²` state of
+   `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
+   field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
+   `L²` limit), and injectivity (Fourier on the orbit). The photon
    expansion still has only finite sums: its integral version can follow `PlaneWaveIntegral.lean`
    (`ElectromagneticPotential` has no normed structure, so integrate components).
    Photon polarizations: the polarization space, its little-group representation and the linear
