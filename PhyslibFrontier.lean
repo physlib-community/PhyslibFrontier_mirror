@@ -125,6 +125,7 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
+import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
 import PhyslibFrontier.Relativity.LorentzGroup.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic

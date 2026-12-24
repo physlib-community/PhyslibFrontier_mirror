@@ -1,0 +1,244 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
+/-!
+
+# The square of the Pauli–Lubanski vector
+
+## i. Overview
+
+The square `W² = W_μ W^μ` of the Pauli–Lubanski vector is a Casimir of the Poincaré algebra. With
+the square `P² = P_μ P^μ` of the four-momentum it labels the irreducible representations in
+Wigner's classification. For a massive particle it measures the spin `s`, and for a massless
+particle of definite helicity it vanishes.
+
+On states of a fixed four-momentum `p`, the Pauli–Lubanski vector is a combination of Lorentz
+generators, `lorentzAlgebra.pauliLubanski p μ`, written `W^μ` here. The spin degrees of freedom
+carry a representation `ρ` of the Lorentz algebra. We let `ρ` take values in any real associative
+algebra, with the commutator as Lie bracket. For example, it may take values in the linear maps of
+a space of spin states. The square of the Pauli–Lubanski vector is then
+`lorentzAlgebra.pauliLubanskiSquare ρ p`, the sum over `μ` of `minkowskiMatrix μ μ` times
+`ρ(W^μ) * ρ(W^μ)`. The diagonal entries of the Minkowski matrix lower one index.
+
+Physlib's metric is mostly minus and its generators are real matrices, with no factor `i`.
+Write `J_j` for the rotation generator `rotation j` and `K_j` for the boost generator `boost j`.
+The Hermitian spin operators are the imaginary unit times the represented rotation generators
+`ρ(J_j)`. So the familiar `W² = -m² s(s + 1)` of a massive particle of spin `s` becomes
+`(m c)² s(s + 1)` here, with `m` the mass and `c` the speed of light. At rest only the spatial
+components contribute, and the square is `-(m c)² ∑ j, ρ(J_j)²`. For a massless four-momentum
+along `z`, the time component and the `z` component cancel. Only the two transverse generators of
+null rotations, `J₀ + K₁` and `J₁ - K₀`, remain. The square is `-(E / c)²` times the sum of their
+represented squares, with `E` the energy.
+
+The basic example is the defining representation of the Lorentz algebra on four-vectors, given by
+the inclusion `LieSubalgebra.incl lorentzAlgebra` into the `4 × 4` matrices. There `W²` sends a
+four-vector `v` to `2 ⟪p, p⟫ₘ v - 2 ⟪p, v⟫ₘ p`. So a four-vector splits into two parts with a
+definite spin. The direction of `p` has spin zero: `W²` annihilates it. The three directions
+orthogonal to a massive `p` have spin one: `W²` multiplies them by `2 (m c)²`, and
+`s(s + 1) = 2` for `s = 1`. For a nonzero massless `p`, `W²` annihilates the four-vectors
+orthogonal to `p`, the photon polarizations of `Lorentz.Vector.PolarizationSpace`. Under a
+Lorentz transformation of the four-momentum, `W²` is conjugated by the transformation.
+
+## ii. Key results
+
+- `lorentzAlgebra.pauliLubanskiSquare` : the square of the Pauli–Lubanski vector at a fixed
+  four-momentum, in a representation of the Lorentz algebra.
+- `lorentzAlgebra.pauliLubanskiSquare_restMomentum` : at rest it is minus the square of the product
+  of the mass and the speed of light, times the sum of the squared rotation generators.
+- `lorentzAlgebra.pauliLubanskiSquare_masslessMomentum` : for a massless four-momentum along `z`
+  only the generators of null rotations contribute.
+- `lorentzAlgebra.pauliLubanskiSquare_incl_mulVec` : its action on four-vectors in the defining
+  representation.
+- `lorentzAlgebra.pauliLubanskiSquare_incl_mulVec_of_mem_massShell` : the four-vectors orthogonal
+  to a massive four-momentum have spin one.
+- `lorentzAlgebra.pauliLubanskiSquare_incl_mulVec_self` : the four-momentum itself has spin zero.
+- `lorentzAlgebra.pauliLubanskiSquare_incl_mulVec_eq_zero_of_minkowskiProduct_self_eq_zero` :
+  for a massless four-momentum it annihilates the four-vectors orthogonal to it.
+- `lorentzAlgebra.pauliLubanskiSquare_incl_lorentzGroup_smul` : in the defining representation it
+  is Lorentz covariant.
+
+## iii. Table of contents
+
+- A. The square of the Pauli–Lubanski vector
+- B. At rest and for massless particles
+- C. The defining representation on four-vectors
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 1.2 (the Casimir operators of the Poincaré algebra, among them the square of
+  the Pauli–Lubanski vector).
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Pauli–Lubanski pseudovector, section Massive fields (the square at rest,
+  `W_μ W^μ = -m² s(s + 1)` with Hermitian generators).
+  <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
+  [ref: wikipedia_pauli_lubanski]
+* Wikipedia contributors, Pauli–Lubanski pseudovector, section Massless fields (the square
+  vanishes in the helicity representations).
+  <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massless_fields>.
+  [ref: wikipedia_pauli_lubanski]
+
+-/
+
+@[expose] public section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+attribute [local instance 100] LieAlgebra.ofAssociativeAlgebra
+
+open Matrix
+
+namespace lorentzAlgebra
+
+open Lorentz.Vector
+
+variable {A : Type*} [Ring A] [Algebra ℝ A]
+
+/-!
+
+## A. The square of the Pauli–Lubanski vector
+
+-/
+
+/-- The square `W_μ W^μ` of the Pauli–Lubanski vector on states of a fixed four-momentum `p`. The
+spin states carry the representation `ρ` of the Lorentz algebra. Write `W^μ` for the component
+`pauliLubanski p μ`. The square is the sum over `μ` of `minkowskiMatrix μ μ` times
+`ρ(W^μ) * ρ(W^μ)`. It is the Casimir of the Poincaré algebra that measures the spin. -/
+noncomputable def pauliLubanskiSquare (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) (p : Lorentz.Vector 3) : A :=
+  ∑ μ, minkowskiMatrix μ μ • (ρ (pauliLubanski p μ) * ρ (pauliLubanski p μ))
+
+/-- The square of the Pauli–Lubanski vector is the square of its time component minus the
+squares of its three spatial components. -/
+lemma pauliLubanskiSquare_eq (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare ρ p = ρ (pauliLubanski p (Sum.inl 0)) * ρ (pauliLubanski p (Sum.inl 0)) -
+      ∑ i, ρ (pauliLubanski p (Sum.inr i)) * ρ (pauliLubanski p (Sum.inr i)) := by
+  simp [pauliLubanskiSquare, Fintype.sum_sum_type, sub_eq_add_neg]
+
+/-- Rescaling the four-momentum by a factor rescales the square of the Pauli–Lubanski vector by
+the square of this factor. -/
+lemma pauliLubanskiSquare_smul (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) (a : ℝ) (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare ρ (a • p) = a ^ 2 • pauliLubanskiSquare ρ p := by
+  simp only [pauliLubanskiSquare, pauliLubanski_smul, map_smul, smul_mul_smul_comm,
+    Finset.smul_sum, smul_smul, sq]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [mul_comm]
+
+/-!
+
+## B. At rest and for massless particles
+
+-/
+
+variable {c : SpeedOfLight} {m E : ℝ}
+
+/-- For a particle of mass `m` at rest, take the representation `ρ` of the Lorentz algebra on its
+spin states. The square of the Pauli–Lubanski vector is minus the square of the product of the
+mass and the speed of light `c`, times the sum over `j` of `ρ (rotation j) * ρ (rotation j)`. The
+spin operators are the imaginary unit times `ρ (rotation j)`. So this is `(m c)² s(s + 1)` on
+states of spin `s`. -/
+lemma pauliLubanskiSquare_restMomentum (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) :
+    pauliLubanskiSquare ρ (restMomentum c m) =
+      -(m * c.val) ^ 2 • ∑ j, ρ (rotation j) * ρ (rotation j) := by
+  simp only [pauliLubanskiSquare_eq, pauliLubanski_restMomentum_inl,
+    pauliLubanski_restMomentum_inr, map_zero, map_smul, mul_zero, zero_sub,
+    smul_mul_smul_comm, ← Finset.smul_sum, _root_.neg_smul, sq]
+
+/-- For a massless particle of energy `E` moving along the `z` axis, take the representation `ρ` of
+the Lorentz algebra on its spin states. The time and `z` components of the Pauli–Lubanski vector
+cancel in its square. Only the two generators of null rotations, `rotation 0 + boost 1` and
+`rotation 1 - boost 0`, remain. The square is `-(E / c)²` times the sum of the squares of
+`ρ (rotation 0 + boost 1)` and `ρ (rotation 1 - boost 0)`, with `c` the speed of light. -/
+lemma pauliLubanskiSquare_masslessMomentum (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) :
+    pauliLubanskiSquare ρ (masslessMomentum c E 2) =
+      -(E / c.val) ^ 2 • (ρ (rotation 0 + boost 1) * ρ (rotation 0 + boost 1) +
+        ρ (rotation 1 - boost 0) * ρ (rotation 1 - boost 0)) := by
+  rw [_root_.smul_add]
+  simp only [pauliLubanskiSquare_eq, Fin.sum_univ_three, pauliLubanski_masslessMomentum_inl,
+    pauliLubanski_masslessMomentum_inr_zero, pauliLubanski_masslessMomentum_inr_one,
+    pauliLubanski_masslessMomentum_inr_two, map_smul, smul_mul_smul_comm, _root_.neg_smul, sq]
+  abel
+
+/-!
+
+## C. The defining representation on four-vectors
+
+-/
+
+/-- In the defining representation of the Lorentz algebra on four-vectors, the square of the
+Pauli–Lubanski vector at the four-momentum `p` sends a four-vector `v` to
+`2 ⟪p, p⟫ₘ v - 2 ⟪p, v⟫ₘ p`. -/
+lemma pauliLubanskiSquare_incl_mulVec (p v : Lorentz.Vector 3) :
+    (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val⟩ : Lorentz.Vector 3) =
+      (2 * ⟪p, p⟫ₘ) • v - (2 * ⟪p, v⟫ₘ) • p := by
+  ext μ
+  rcases μ with μ | μ <;> fin_cases μ <;>
+    simp [pauliLubanskiSquare, Fintype.sum_sum_type, Fin.sum_univ_three, mulVec, dotProduct,
+      pauliLubanski_inl, pauliLubanski_inr, Matrix.mul_apply, LieSubalgebra.coe_incl,
+      Matrix.sum_apply, rotationGenerator, boostGenerator, minkowskiProduct_toCoord] <;> ring
+
+/-- In the defining representation, the square of the Pauli–Lubanski vector annihilates the
+four-momentum itself. So the direction of the four-momentum carries spin zero. -/
+lemma pauliLubanskiSquare_incl_mulVec_self (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ p.val = 0 := by
+  have h := pauliLubanskiSquare_incl_mulVec p p
+  rw [sub_self] at h
+  exact congrArg Lorentz.Vector.val h
+
+/-- In the defining representation, the square of the Pauli–Lubanski vector multiplies every
+four-vector `v` orthogonal to the four-momentum `p` by `2 ⟪p, p⟫ₘ`. -/
+lemma pauliLubanskiSquare_incl_mulVec_of_minkowskiProduct_eq_zero {p v : Lorentz.Vector 3}
+    (hv : ⟪p, v⟫ₘ = 0) :
+    (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val⟩ : Lorentz.Vector 3) =
+      (2 * ⟪p, p⟫ₘ) • v := by
+  rw [pauliLubanskiSquare_incl_mulVec, hv, mul_zero, zero_smul, sub_zero]
+
+/-- In the defining representation, the four-vectors orthogonal to a four-momentum `p` on the
+positive-energy mass shell of mass `m` carry spin one. The square of the Pauli–Lubanski vector
+multiplies them by twice the square of the product of the mass and the speed of light `c`. This
+is `(m c)² s(s + 1)` with `s = 1`. -/
+lemma pauliLubanskiSquare_incl_mulVec_of_mem_massShell {p v : Lorentz.Vector 3}
+    (hp : p ∈ massShell c m) (hv : ⟪p, v⟫ₘ = 0) :
+    (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val⟩ : Lorentz.Vector 3) =
+      (2 * (m * c.val) ^ 2) • v := by
+  rw [pauliLubanskiSquare_incl_mulVec_of_minkowskiProduct_eq_zero hv,
+    minkowskiProduct_self_eq_of_mem_massShell hp]
+
+/-- In the defining representation, for a four-momentum `p` with `⟪p, p⟫ₘ = 0`, the square of the
+Pauli–Lubanski vector sends a four-vector `v` to a multiple of `p`, namely `-2 ⟪p, v⟫ₘ p`. -/
+lemma pauliLubanskiSquare_incl_mulVec_of_minkowskiProduct_self_eq_zero {p : Lorentz.Vector 3}
+    (hp : ⟪p, p⟫ₘ = 0) (v : Lorentz.Vector 3) :
+    (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val⟩ : Lorentz.Vector 3) =
+      -(2 * ⟪p, v⟫ₘ) • p := by
+  rw [pauliLubanskiSquare_incl_mulVec, hp, mul_zero, zero_smul, zero_sub, _root_.neg_smul]
+
+/-- In the defining representation, for a four-momentum `p` with `⟪p, p⟫ₘ = 0`, the square of the
+Pauli–Lubanski vector annihilates every four-vector `v` orthogonal to `p`. These are the
+polarizations of a massless vector particle, such as the photon, before the gauge modes along `p`
+are removed. As in the helicity representations, the square vanishes on them. -/
+lemma pauliLubanskiSquare_incl_mulVec_eq_zero_of_minkowskiProduct_self_eq_zero
+    {p v : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) (hv : ⟪p, v⟫ₘ = 0) :
+    pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val = 0 := by
+  have h := pauliLubanskiSquare_incl_mulVec_of_minkowskiProduct_eq_zero hv
+  rw [hp, mul_zero, zero_smul] at h
+  exact congrArg Lorentz.Vector.val h
+
+/-- In the defining representation, the square of the Pauli–Lubanski vector is Lorentz covariant.
+At the four-momentum transformed by a Lorentz transformation `Λ`, it is the square at the old
+four-momentum, conjugated by `Λ`: first `Λ⁻¹` acts, then the old square, then `Λ`. -/
+lemma pauliLubanskiSquare_incl_lorentzGroup_smul (Λ : LorentzGroup 3) (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) (Λ • p) =
+      Λ.1 * pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p * (Λ⁻¹).1 := by
+  refine Matrix.ext_iff_mulVec.2 fun v => Lorentz.Vector.mk.inj ?_
+  have hv : (⟨(Λ.1 * pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p * (Λ⁻¹).1) *ᵥ v⟩ :
+      Lorentz.Vector 3) = Λ • (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ
+        (Λ⁻¹ • (⟨v⟩ : Lorentz.Vector 3)).val⟩ : Lorentz.Vector 3) := by
+    rw [smul_eq_mulVec, smul_eq_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
+  rw [hv, pauliLubanskiSquare_incl_mulVec, pauliLubanskiSquare_incl_mulVec, _root_.smul_sub,
+    smul_comm Λ (2 * ⟪p, p⟫ₘ), smul_comm Λ (2 * ⟪p, Λ⁻¹ • _⟫ₘ), smul_inv_smul,
+    minkowskiProduct_invariant, ← minkowskiProduct_invariant p (Λ⁻¹ • ⟨v⟩) Λ, smul_inv_smul]
+
+end lorentzAlgebra

@@ -961,6 +961,19 @@ over `Fin 1 ⊕ Fin 3` expands with `← Matrix.det_reindex_self finSumFinEquiv`
 (`Matrix.ext_iff_mulVec`, `Vector.mk.inj`, `minkowskiProduct_eq_zero_forall_iff`); inside
 `namespace lorentzAlgebra`, write `Lorentz.Vector.basis` (bare `basis` is the algebra's basis).
 
+`Relativity/LorentzAlgebra/PauliLubanskiSquare.lean`: `lorentzAlgebra.pauliLubanskiSquare ρ p =
+∑ μ, η μ μ • (ρ W^μ * ρ W^μ)` for any `ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A` (`A` a real associative
+algebra; needs `attribute [local instance 100] LieRing.ofAssociativeRing` and
+`LieAlgebra.ofAssociativeAlgebra`, which are no longer global in Mathlib). Lemmas: `_eq`
+(`W⁰² - ∑ W^i²`), `_smul` (`a ^ 2`), `_restMomentum` (`-(m c)² ∑ ρ(J_i)²`; real generators, so
+spin `s` gives `+(m c)² s(s+1)`), `_masslessMomentum` (only `J₀ + K₁`, `J₁ - K₀`). Defining
+representation `LieSubalgebra.incl lorentzAlgebra`: `_incl_mulVec` (`W² v = 2⟪p,p⟫ v - 2⟪p,v⟫ p`,
+brute force `ext; fin_cases; simp; ring`), `_incl_mulVec_self` (spin zero along `p`),
+`_of_mem_massShell` (spin one: `2 (m c)²` on `⟪p, v⟫ = 0`), the null cases, and
+`_incl_lorentzGroup_smul` (conjugation by `Λ`, from the formula and `minkowskiProduct_invariant`).
+Docs: reviewers reject `i` as both an index and the imaginary unit (write "the imaginary unit",
+index `j`), want `ρ` introduced in each docstring, and want the exact scalar factor (`-(E / c)²`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -980,11 +993,12 @@ over `Fin 1 ⊕ Fin 3` expands with `← Matrix.det_reindex_self finSumFinEquiv`
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.
-3. The Pauli–Lubanski vector at fixed momentum and its Lorentz covariance (pseudovector) are
-   done, with its little-group form (see Done). Still to do: the Casimir
-   `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
-   `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); the Casimir
-   `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
+3. The Pauli–Lubanski vector at fixed momentum, its Lorentz covariance (pseudovector) and its
+   square `pauliLubanskiSquare` (general `ρ`, defining representation) are done (see Done).
+   Still to do: a Lie-algebra representation of `lorentzAlgebra` on Weyl spinors (none in
+   Physlib; `J_i ↦ -(I/2) σ_i`, `K_i ↦ ±(1/2) σ_i`), whose square at rest gives `(3/4) (m c)²`
+   (spin one half); `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each
+   orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
    `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
    see Done).
