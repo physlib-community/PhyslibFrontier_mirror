@@ -1,0 +1,209 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.Trace
+public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
+public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.ToFiniteTarget
+
+/-!
+# Heisenberg evolution of a finite canonical ensemble
+
+## i. Overview
+
+In the Heisenberg picture an observable `A` evolves in time `t` as `e^{itH/ℏ} A e^{-itH/ℏ}`,
+where `H` is the Hamiltonian. For a system with finitely many microstates this formula also
+makes sense at complex times. As in `hamiltonianMatrix`, the microstates label an orthonormal
+energy eigenbasis. At real times the evolution is conjugation by the unitary time evolution
+operator of the quantum system `toFiniteTarget` of the ensemble.
+
+Thermal equilibrium is a statement about this evolution. The Gibbs state does not change in
+time. Moreover, moving an observable from the left to the right of another inside a thermal
+correlation shifts its time by the imaginary amount `iℏβ`, where `β` is the inverse
+temperature. This is the KMS condition. For infinite systems it replaces the Gibbs density
+matrix as the definition of equilibrium.
+
+Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary time shift is `iℏβ`.
+
+## ii. Key results
+
+* `heisenbergEvolution` is the time evolution of observables at complex time.
+* `toEuclideanCLM_heisenbergEvolution` relates it to the time evolution operator.
+* `heisenbergEvolution_add` is the group law of the evolution.
+* `trace_gibbsDensityMatrix_mul_heisenbergEvolution` says that thermal expectations are
+  stationary.
+* `kms_condition` is the KMS condition for the Gibbs state.
+
+## iii. Table of contents
+
+- A. Heisenberg evolution
+- B. Conserved quantities
+- C. Thermal equilibrium
+
+## iv. References
+
+* L. Birke and J. Fröhlich, KMS, etc.,
+  [§2.1, equations (2.3)–(2.4)](https://arxiv.org/pdf/math-ph/0204023#page=4).
+  [ref: birke_frohlich_kms]
+-/
+
+@[expose] public section
+
+namespace CanonicalEnsemble
+
+open Constants Complex
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] (𝓒 : CanonicalEnsemble ι)
+
+/-! ## A. Heisenberg evolution -/
+
+/-- The Heisenberg-picture time evolution of observables at complex time `z`. It sends an
+observable `A` to `e^{izH/ℏ} A e^{-izH/ℏ}`, where `H` is the Hamiltonian, and it is an
+automorphism of the algebra of observables. -/
+noncomputable def heisenbergEvolution (z : ℂ) : Matrix ι ι ℂ ≃ₐ[ℂ] Matrix ι ι ℂ where
+  toFun A := NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
+    NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix)
+  invFun A := NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
+    NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix)
+  left_inv A := by
+    simp only [← mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul, one_mul]
+    simp only [mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul, mul_one]
+  right_inv A := by
+    simp only [← mul_assoc, exp_smul_hamiltonianMatrix_mul_exp_neg_smul, one_mul]
+    simp only [mul_assoc, exp_smul_hamiltonianMatrix_mul_exp_neg_smul, mul_one]
+  map_mul' A B := by
+    simp only [mul_assoc]
+    rw [← mul_assoc (NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix)),
+      exp_neg_smul_hamiltonianMatrix_mul_exp_smul, one_mul]
+  map_add' A B := by simp only [mul_add, add_mul]
+  map_smul' r A := by simp only [Matrix.mul_smul, Matrix.smul_mul]
+
+/-- The Heisenberg evolution at complex time `z` conjugates an observable `A` by exponentials
+of the Hamiltonian. -/
+lemma heisenbergEvolution_eq_exp_mul_mul_exp (z : ℂ) (A : Matrix ι ι ℂ) :
+    𝓒.heisenbergEvolution z A = NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
+      NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix) := rfl
+
+/-- At a real time `t`, the Heisenberg evolution conjugates the operator of an observable `A`
+by the time evolution operator of the quantum system of the ensemble. -/
+lemma toEuclideanCLM_heisenbergEvolution (t : ℝ) (A : Matrix ι ι ℂ) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) (𝓒.heisenbergEvolution t A) =
+      𝓒.toFiniteTarget.timeEvolution (-t) * Matrix.toEuclideanCLM (𝕜 := ℂ) A *
+        𝓒.toFiniteTarget.timeEvolution t := by
+  rw [toFiniteTarget_timeEvolution, toFiniteTarget_timeEvolution, ← map_mul, ← map_mul,
+    heisenbergEvolution_eq_exp_mul_mul_exp]
+  simp only [ofReal_neg, mul_neg, neg_div, neg_neg]
+
+/-- The matrix element of an evolved observable between energy eigenstates `i` and `j`
+oscillates with the Bohr frequency `(𝓒.energy i - 𝓒.energy j) / ℏ`. -/
+lemma heisenbergEvolution_apply (z : ℂ) (A : Matrix ι ι ℂ) (i j : ι) :
+    𝓒.heisenbergEvolution z A i j =
+      exp (I * z * (𝓒.energy i - 𝓒.energy j) / ℏ) * A i j := by
+  rw [heisenbergEvolution_eq_exp_mul_mul_exp, exp_smul_hamiltonianMatrix,
+    exp_smul_hamiltonianMatrix, Matrix.mul_diagonal, Matrix.diagonal_mul, mul_right_comm,
+    ← Complex.exp_add]
+  congr 2
+  ring
+
+/-- An observable does not change under evolution for zero time. -/
+@[simp] lemma heisenbergEvolution_zero (A : Matrix ι ι ℂ) : 𝓒.heisenbergEvolution 0 A = A := by
+  ext i j
+  simp [heisenbergEvolution_apply]
+
+/-- Evolving for the complex time `z + w` is evolving for `w` and then for `z`. -/
+lemma heisenbergEvolution_add (z w : ℂ) (A : Matrix ι ι ℂ) :
+    𝓒.heisenbergEvolution (z + w) A = 𝓒.heisenbergEvolution z (𝓒.heisenbergEvolution w A) := by
+  ext i j
+  simp only [heisenbergEvolution_apply, ← mul_assoc, ← Complex.exp_add]
+  congr 2
+  ring
+
+/-- Evolution for the complex time `-z` undoes evolution for `z`. -/
+lemma heisenbergEvolution_symm (z : ℂ) :
+    (𝓒.heisenbergEvolution z).symm = 𝓒.heisenbergEvolution (-z) := by
+  ext A : 1
+  rw [AlgEquiv.symm_apply_eq, ← heisenbergEvolution_add, add_neg_cancel, heisenbergEvolution_zero]
+
+/-- The adjoint of an observable evolved for complex time `z` is the adjoint observable
+evolved for the conjugate time. -/
+lemma conjTranspose_heisenbergEvolution (z : ℂ) (A : Matrix ι ι ℂ) :
+    (𝓒.heisenbergEvolution z A).conjTranspose =
+      𝓒.heisenbergEvolution (starRingEnd ℂ z) A.conjTranspose := by
+  ext i j
+  simp only [Matrix.conjTranspose_apply, heisenbergEvolution_apply, RCLike.star_def, map_mul,
+    ← Complex.exp_conj]
+  congr 2
+  simp only [map_div₀, map_mul, map_sub, conj_I, conj_ofReal]
+  ring
+
+/-- Evolution for a real time `t` commutes with taking the adjoint, so self-adjoint observables
+stay self-adjoint. -/
+lemma conjTranspose_heisenbergEvolution_ofReal (t : ℝ) (A : Matrix ι ι ℂ) :
+    (𝓒.heisenbergEvolution t A).conjTranspose = 𝓒.heisenbergEvolution t A.conjTranspose := by
+  rw [conjTranspose_heisenbergEvolution, conj_ofReal]
+
+/-! ## B. Conserved quantities -/
+
+/-- An observable that is diagonal in the energy eigenbasis is conserved. -/
+@[simp] lemma heisenbergEvolution_diagonal (z : ℂ) (d : ι → ℂ) :
+    𝓒.heisenbergEvolution z (Matrix.diagonal d) = Matrix.diagonal d := by
+  ext i j
+  rw [heisenbergEvolution_apply]
+  obtain rfl | hij := eq_or_ne i j
+  · simp
+  · simp [Matrix.diagonal_apply_ne d hij]
+
+/-- Energy is conserved. -/
+@[simp] lemma heisenbergEvolution_hamiltonianMatrix (z : ℂ) :
+    𝓒.heisenbergEvolution z 𝓒.hamiltonianMatrix = 𝓒.hamiltonianMatrix :=
+  𝓒.heisenbergEvolution_diagonal z _
+
+/-- The trace of an observable is conserved. -/
+lemma trace_heisenbergEvolution (z : ℂ) (A : Matrix ι ι ℂ) :
+    (𝓒.heisenbergEvolution z A).trace = A.trace :=
+  Matrix.trace_map (𝓒.heisenbergEvolution z) A
+
+/-! ## C. Thermal equilibrium -/
+
+variable (kB : BoltzmannConstant) (T : Temperature)
+
+/-- The Gibbs density matrix is conserved, so the Gibbs state is stationary. -/
+@[simp] lemma heisenbergEvolution_gibbsDensityMatrix (z : ℂ) :
+    𝓒.heisenbergEvolution z (𝓒.gibbsDensityMatrix kB T) = 𝓒.gibbsDensityMatrix kB T :=
+  𝓒.heisenbergEvolution_diagonal z _
+
+/-- The thermal expectation of an observable `A` does not depend on the time `z`. -/
+lemma trace_gibbsDensityMatrix_mul_heisenbergEvolution (z : ℂ) (A : Matrix ι ι ℂ) :
+    (𝓒.gibbsDensityMatrix kB T * 𝓒.heisenbergEvolution z A).trace =
+      (𝓒.gibbsDensityMatrix kB T * A).trace := by
+  rw [← 𝓒.trace_heisenbergEvolution z (𝓒.gibbsDensityMatrix kB T * A), map_mul,
+    heisenbergEvolution_gibbsDensityMatrix]
+
+variable [IsFinite 𝓒]
+
+/-- Moving the Gibbs density matrix from the left to the right of an observable `A` evolves
+`A` for the imaginary time `iℏβ`, where `β` is the inverse temperature. -/
+lemma gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (A : Matrix ι ι ℂ) :
+    𝓒.gibbsDensityMatrix kB T * A =
+      𝓒.heisenbergEvolution (I * ℏ * (T.β kB : ℝ)) A * 𝓒.gibbsDensityMatrix kB T := by
+  have hβ : I * (I * ℏ * (T.β kB : ℝ)) / ℏ = (-(T.β kB : ℝ) : ℂ) := by
+    field_simp [ℏ_ofReal_ne_zero]
+    simp
+  rw [gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix, heisenbergEvolution_eq_exp_mul_mul_exp,
+    hβ, Matrix.mul_smul, Matrix.smul_mul, mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul,
+    mul_one]
+
+/-- The KMS condition for the Gibbs state. In a thermal correlation of the observable `A` at
+complex time `z` with the observable `B`, moving `A` to the right of `B` shifts its time by
+`iℏβ`, where `β` is the inverse temperature. -/
+lemma kms_condition (z : ℂ) (A B : Matrix ι ι ℂ) :
+    (𝓒.gibbsDensityMatrix kB T * (𝓒.heisenbergEvolution z A * B)).trace =
+      (𝓒.gibbsDensityMatrix kB T *
+        (B * 𝓒.heisenbergEvolution (z + I * ℏ * (T.β kB : ℝ)) A)).trace := by
+  rw [← mul_assoc, ← mul_assoc, Matrix.trace_mul_cycle (𝓒.gibbsDensityMatrix kB T) B, add_comm z,
+    heisenbergEvolution_add, ← gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul]
+
+end CanonicalEnsemble

@@ -25,6 +25,8 @@ then averages its diagonal entries, even if the operator mixes energy levels.
 ## ii. Key results
 
 * `gibbsDensityMatrix_posSemidef` and `trace_gibbsDensityMatrix` verify the state conditions.
+* `gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix` writes the state as the normalized
+  Boltzmann factor of the Hamiltonian.
 * `trace_gibbsDensityMatrix_mul_hamiltonianMatrix` recovers the canonical mean energy.
 
 ## iii. Table of contents
@@ -64,6 +66,18 @@ lemma gibbsDensityMatrix_posSemidef : (𝓒.gibbsDensityMatrix kB T).PosSemidef 
 /-- The Gibbs density matrix has unit trace. -/
 @[simp] lemma trace_gibbsDensityMatrix : (𝓒.gibbsDensityMatrix kB T).trace = 1 := by
   simp [gibbsDensityMatrix, Matrix.trace, ← Complex.ofReal_sum, 𝓒.sum_probability_eq_one kB T]
+
+omit [Nonempty ι] [MeasurableSingletonClass ι] in
+/-- The Gibbs density matrix is the Boltzmann factor `e^{-βH}` divided by the partition
+function, where `H` is the Hamiltonian and `β` the inverse temperature. -/
+lemma gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix :
+    𝓒.gibbsDensityMatrix kB T = ((𝓒.partitionFunction kB T : ℂ))⁻¹ •
+      NormedSpace.exp ((-(T.β kB : ℝ) : ℂ) • 𝓒.hamiltonianMatrix) := by
+  rw [exp_smul_hamiltonianMatrix, ← Matrix.diagonal_smul, gibbsDensityMatrix,
+    𝓒.partitionFunction_dof_zero kB T IsFinite.dof_eq_zero]
+  congr 1
+  funext i
+  simp [probability, div_eq_inv_mul]
 
 /-! ## B. Thermal expectations -/
 
