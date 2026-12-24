@@ -39,6 +39,11 @@ of light `c` kept, `v²` has dimension `(√(Constants.ℏ * c) / L)²`, `μ²` 
 
 ## iv. References
 
+* Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
+  Model, section 1.1.2, equations (1.31) and (1.32). They give the Higgs potential and the
+  vacuum expectation value `v = (-μ² / λ)^(1/2)`. Djouadi's `μ²` is minus the `μ²` here.
+  <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
+
 -/
 @[expose] public section
 
@@ -61,7 +66,8 @@ namespace Potential
   expectation value `v2` has dimension `(√(Constants.ℏ * c) / L)²`. The squared mass parameter
   `mu2` has dimension `L⁻²`. The quartic coupling `lam` has dimension `(Constants.ℏ * c)⁻¹`.
   This form is stated on `WithDim` quantities so that the relation can be proved dimensionally
-  correct and linked to the vacuum expectation value. -/
+  correct and linked to the vacuum expectation value. The relation is Djouadi, section 1.1.2,
+  equation (1.32), where `μ²` has the opposite sign. -/
 def VacuumExpectationValueSqFormula
     (mu2 : WithDim squaredMassParameterDimension ℝ)
     (lam : WithDim quarticCouplingDimension ℝ)

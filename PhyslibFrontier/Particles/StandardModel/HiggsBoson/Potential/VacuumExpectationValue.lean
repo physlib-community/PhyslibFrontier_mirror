@@ -51,7 +51,12 @@ dimensionally correct.
 ## iv. References
 
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
-  Chapter 20, Section 20.1 (the Higgs potential and its minimum) [ref: peskin_schroeder_qft]
+  Chapter 20, Section 20.1 (the Higgs potential and its minimum). [ref: peskin_schroeder_qft]
+* Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
+  Model, section 1.1.2, equations (1.31) and (1.32). They give the Higgs potential and the
+  Higgs doublet `(0, v / √2)` in the vacuum, with `v = (-μ² / λ)^(1/2)`. Djouadi's `μ²` is minus
+  the `μ²` here.
+  <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
 
 -/
 
@@ -73,7 +78,8 @@ namespace Potential
 
 /-- The vacuum expectation value `v = √(μ² / λ)` of the Higgs potential `P`, where `μ² = P.μ2`
   is the squared mass parameter and `λ = P.𝓵` is the quartic coupling. For `μ² ≥ 0` and `λ > 0`,
-  the minimum of the potential is at `|Φ|² = μ² / (2 λ) = v² / 2`, where `Φ` is the Higgs field. -/
+  the minimum of the potential is at `|Φ|² = μ² / (2 λ) = v² / 2`, where `Φ` is the Higgs field.
+  This is Djouadi, section 1.1.2, equation (1.32), where `μ²` has the opposite sign. -/
 def vacuumExpectationValue (P : Potential) : ℝ := Real.sqrt (P.μ2 / P.𝓵)
 
 /-- For `μ² ≥ 0` and `λ > 0`, the square of the vacuum expectation value is `v² = μ² / λ`. -/

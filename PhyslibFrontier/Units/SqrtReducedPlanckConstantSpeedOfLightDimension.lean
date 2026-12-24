@@ -36,6 +36,17 @@ energy per volume, `M L⁻¹ T⁻²`, so the kinetic term `|∂Φ|²` of a field
 
 ## iv. References
 
+* International Bureau of Weights and Measures (BIPM), The International System of Units (SI):
+  Defining constants, the table of the seven defining constants. The Planck constant is given in
+  `J s` and the speed of light in `m s⁻¹`. Their product therefore has dimension `M L³ T⁻²`.
+  <https://www.bipm.org/en/measurement-units/si-defining-constants>.
+  [ref: bipm_si_defining_constants]
+* Brodsky and Hoyer, The ℏ expansion in quantum field theory, section II, the text after
+  equation (3). It gives the dimension of a boson field with Planck's constant kept. They set
+  `c = 1` and write it as `E^(1/2) L^(-1/2)` for an energy `E`. This is
+  `√(Constants.ℏ * c) / L`.
+  <https://ar5iv.labs.arxiv.org/html/1009.2313#S2.E3>. [ref: brodsky_hoyer_2011]
+
 -/
 @[expose] public section
 

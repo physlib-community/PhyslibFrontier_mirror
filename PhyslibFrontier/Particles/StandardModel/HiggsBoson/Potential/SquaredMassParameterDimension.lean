@@ -34,6 +34,11 @@ kept, `μ` is an inverse length: `μ = m c / Constants.ℏ` for a mass `m`.
 
 ## iv. References
 
+* Brodsky and Hoyer, The ℏ expansion in quantum field theory, section II, equations (3) and (7).
+  They keep Planck's constant and set `c = 1`. The mass term of a scalar field then contains the
+  mass divided by Planck's constant. This ratio has the dimension of a wavenumber.
+  <https://ar5iv.labs.arxiv.org/html/1009.2313#S2.E7>. [ref: brodsky_hoyer_2011]
+
 -/
 @[expose] public section
 

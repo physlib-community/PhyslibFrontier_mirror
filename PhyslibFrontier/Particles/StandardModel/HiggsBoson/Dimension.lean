@@ -34,6 +34,16 @@ is the dimension named `StandardModel.HiggsField.dimension`, built from
 
 ## iv. References
 
+* Brodsky and Hoyer, The ℏ expansion in quantum field theory, section II, the text after
+  equation (3). It gives the dimension of a scalar field with Planck's constant kept. They set
+  `c = 1` and write it as `E^(1/2) L^(-1/2)` for an energy `E`. This is
+  `√(Constants.ℏ * c) / L`.
+  <https://ar5iv.labs.arxiv.org/html/1009.2313#S2.E3>. [ref: brodsky_hoyer_2011]
+* Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
+  Model, section 1.1.2, equation (1.32). The vacuum expectation value is the size of the Higgs
+  doublet in the vacuum. It therefore has the dimension of the doublet.
+  <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
+
 -/
 @[expose] public section
 
