@@ -38,6 +38,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
+import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
@@ -155,6 +156,7 @@ import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveExpansion
+import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase

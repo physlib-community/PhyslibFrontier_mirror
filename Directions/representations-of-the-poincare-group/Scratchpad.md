@@ -1352,6 +1352,36 @@ after `IntertwiningMap.isIntertwining` the two coercions of the equivalence diff
 `neg_smul` does not rewrite on Weyl spinors inside `Dirac.mk`, use
 `congrArg₂ Dirac.mk (neg_smul a.1 _).symm rfl`.
 
+Spin-zero field as an integral (not only finite sums): new `Poincare/PlaneWaveIntegral.lean`,
+`ISL2C.planeWaveIntegral ℏ ν ψ x = ∫ k, ψ k * planeWave ℏ k x ∂ν` (`ν` any measure on the orbit;
+`_def` is `rfl`). Lemmas: `integrable_mul_planeWave`, `norm_planeWaveIntegral_le` (`≤ ∫ ‖ψ‖`),
+`_add` (integrable), `_smul`; covariance for every `ψ` with `[SMulInvariantMeasure]`
+(`planeWaveIntegral_inducedRepresentation_trivial`, via Mathlib's `integral_smul_eq_self`, same
+per-momentum step as the finite version) and for L² states
+(`planeWaveIntegral_inducedUnitaryRepresentation_trivial`, by `integral_congr_ae`);
+`hasFDerivAt_planeWaveIntegral` and `deriv_planeWaveIntegral` (`ψ`, `‖k‖ ‖ψ k‖` integrable:
+factor `-(I/ℏ) (η μ μ k μ)`, via `hasFDerivAt_integral_of_dominated_of_fderiv_le` with bound
+`‖minkowskiProduct‖ |ℏ|⁻¹ ‖k‖ ‖ψ k‖`), `deriv_deriv_planeWaveIntegral` (factor `-(k μ / ℏ)²`)
+and the Klein–Gordon equation `dAlembertian_planeWaveIntegral` (`ψ`, `‖k‖² ‖ψ k‖` integrable).
+The step from `‖k‖² ‖ψ k‖` to `‖k‖ ‖ψ k‖` integrable is the general
+`MeasureTheory.Integrable.mul_norm_of_integrable_sq_mul_norm` (any measure, real weight `g`,
+normed-group-valued `f`) in the new ForMathlib `MeasureTheory/Function/L1Space/Integrable.lean`
+(cites Wikipedia Lp space `#Embeddings`); reviewers rejected an orbit/`ℂ`-only version in the
+physics file, reuse the general one for the Dirac and photon integrals. They also rejected a
+single-use private integrability lemma: it is now a `have` in `dAlembertian_planeWaveIntegral`.
+Every docstring must say what `ψ` (the wave function) and `k` (the four-momentum on the orbit) are
+before using `‖k‖ * ‖ψ k‖`. Docs must not call `planeWaveIntegral` of an L² state its field: the
+mass-shell measure `d³p / (2 p⁰)` is infinite, so L² states need not be integrable (then the
+integral is 0). Reviewers reject "the orbit measures are infinite" (the orbit of 0 is a point)
+and calling the finite sums a special case except for the counting measure.
+`‖k‖` is Physlib's Euclidean norm on `Lorentz.Vector`; `abs_component_le_norm` bounds components.
+Helpers in `PlaneWave.lean`: `norm_planeWave` (`= 1`, `@[simp]`), `continuous_planeWave_momentum`.
+Cites Wikipedia Klein–Gordon equation `#Plane-wave_solutions` (`wikipedia_klein_gordon_equation`).
+Proof tips: `HasFDerivAt.const_mul` as a term against an expected type times out; use
+`have h := …; exact h`; give `integral_finsetSum` its `(f := fun μ (k : orbit) => …)`, then
+`beta_reduce` before rewriting inside the integrand; the orbit binder needs the type ascription
+`fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖` (else `k` is a vector).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1415,8 +1445,13 @@ after `IntertwiningMap.isIntertwining` the two coercions of the equivalence diff
    continuity of `continuousSpinL2Representation`, and an explicit measurable standard
    transformation such as `lightFrontBoost`).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
-   covariance, Klein–Gordon). Still to do: the converse (every positive-frequency Klein–Gordon
-   solution is such an expansion, needs the integral version of step 2).
+   covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
+   Next for spin 0: the field determines the wave function (Fourier injectivity; push `ν` to
+   `Vector 3` or to spatial momenta by `massiveOrbitEquiv`), the field of every L² state
+   (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
+   converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac and
+   photon expansions still have only finite sums: their integral versions can follow
+   `PlaneWaveIntegral.lean`.
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

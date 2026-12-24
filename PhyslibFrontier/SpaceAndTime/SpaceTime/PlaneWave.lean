@@ -21,6 +21,8 @@ frequency in time.
 In this module we define the plane wave and prove its basic properties:
 
 - the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave;
+- it is a pure phase, of modulus one, and depends continuously on the four-momentum. So plane
+  waves can be superposed by integrating over momenta;
 - for a nonzero four-momentum, the real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` vanishes everywhere only
   if the complex amplitude `a` is zero;
 - translating the event multiplies it by a constant phase;
@@ -122,6 +124,19 @@ lemma planeWave_neg (k : Lorentz.Vector d) (x : SpaceTime d) :
     planeWave ℏ (-k) x = starRingEnd ℂ (planeWave ℏ k x) := by
   rw [planeWave_def, planeWave_def, ← Complex.exp_conj, map_neg, _root_.neg_apply, map_mul,
     Complex.conj_I, map_neg, Complex.conj_ofReal, neg_div, Complex.ofReal_neg, neg_neg, neg_mul_neg]
+
+/-- A plane wave is a pure phase: its modulus is one at every event `x`, for every four-momentum
+`k`. -/
+@[simp]
+lemma norm_planeWave (k : Lorentz.Vector d) (x : SpaceTime d) : ‖planeWave ℏ k x‖ = 1 := by
+  rw [planeWave_def, ← Complex.ofReal_neg, Complex.norm_exp_ofReal_mul_I]
+
+/-- At a fixed event `x`, the plane wave depends continuously on the four-momentum. So plane
+waves can be superposed by integrating over momenta. -/
+lemma continuous_planeWave_momentum (x : SpaceTime d) :
+    Continuous fun k : Lorentz.Vector d => planeWave ℏ k x := by
+  simp only [planeWave_def]
+  fun_prop
 
 /-- The real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`, with a complex amplitude `a`, vanishes at every
 event `x` only if the amplitude is zero. This needs a nonzero four-momentum `k` and a nonzero

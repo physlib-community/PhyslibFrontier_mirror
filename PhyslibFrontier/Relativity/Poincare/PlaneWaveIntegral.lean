@@ -1,0 +1,387 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.OperatorNorm
+public import Mathlib.MeasureTheory.Group.Integral
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
+/-!
+
+# The plane-wave integral of a spin-zero wave function
+
+## i. Overview
+
+A one-particle state of spin zero is a wave function `ψ` on an orbit of four-momenta. To see the
+particle in spacetime one superposes plane waves of all the momenta on the orbit, weighted by the
+wave function. The superposition is an integral with a Lorentz-invariant measure `ν` on the orbit:
+
+`∫ ψ k * exp(-i ⟪k, x⟫ₘ / ℏ) dν(k)` at the event `x`.
+
+Here `ℏ` is the reduced Planck constant and `exp(-i ⟪k, x⟫ₘ / ℏ)` is `SpaceTime.planeWave ℏ k x`.
+On the positive-energy mass shell, with the measure `d³p / (2 p⁰)` of
+`Lorentz.Vector.massiveOrbitMeasure`, this is the usual positive-frequency solution of the
+Klein–Gordon equation. With the counting measure on the orbit, the integral of a wave function
+that is nonzero at only finitely many momenta is the finite superposition
+`Lorentz.ISL2C.planeWaveExpansion`.
+
+In this module we define the plane-wave integral and prove:
+
+- for an integrable wave function it is linear, and bounded by the integral of `‖ψ k‖`;
+- it is a scalar field: after transforming the wave function by a Poincaré transformation `g`
+  with the spin-zero induced representation, the field at the event `x` is the old field at the
+  event `g⁻¹ • x`. This holds for every wave function, and so for every state of the one-particle
+  Hilbert space `Lp ℂ 2 ν`. It needs the invariance of the measure `ν`. The integral is a genuine
+  superposition only for integrable wave functions. Otherwise it is zero by convention. The
+  invariant measure `d³p / (2 p⁰)` on a mass shell is infinite, so a square-integrable state
+  need not be integrable;
+- its derivatives are again plane-wave integrals. The derivative along the coordinate `μ`
+  multiplies the wave function by `-i/ℏ` times the covariant component
+  `minkowskiMatrix μ μ * k μ` of the momentum;
+- it solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`, where `q` is the
+  reference momentum of the orbit. On a mass shell `⟪q, q⟫ₘ` is the square of the product of the
+  mass and the speed of light.
+
+The derivatives need the wave function to fall off at large momenta. We ask that
+`‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
+Physlib's Euclidean norm of the components of the four-momentum. Then one may differentiate
+under the integral sign.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.planeWaveIntegral` : the plane-wave integral of a spin-zero wave function.
+- `Lorentz.ISL2C.planeWaveIntegral_inducedRepresentation_trivial` : it transforms as a scalar
+  field.
+- `Lorentz.ISL2C.planeWaveIntegral_inducedUnitaryRepresentation_trivial` : the same for the
+  states of the one-particle Hilbert space.
+- `Lorentz.ISL2C.deriv_planeWaveIntegral` : its derivatives.
+- `Lorentz.ISL2C.dAlembertian_planeWaveIntegral` : it solves the Klein–Gordon equation with the
+  mass term of the orbit.
+
+## iii. Table of contents
+
+- A. The plane-wave integral
+- B. Poincaré covariance
+- C. Derivatives and the Klein–Gordon equation
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, the remark that the Fourier transform of a wave function on a mass
+  shell obeys the Klein–Gordon equation.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia, Klein–Gordon equation, section Plane-wave solutions, the general solution as an
+  integral of plane waves with the measure `d³p / (2 E)`.
+  <https://en.wikipedia.org/wiki/Klein%E2%80%93Gordon_equation#Plane-wave_solutions>.
+  [ref: wikipedia_klein_gordon_equation]
+
+-/
+
+@[expose] public noncomputable section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup MeasureTheory
+open Lorentz.Vector (minkowskiProduct minkowskiProduct_basis_right
+  minkowskiProduct_toCoord_minkowskiMatrix)
+open scoped Lorentz.Vector
+
+variable {q : Vector 3}
+
+/-!
+
+## A. The plane-wave integral
+
+-/
+
+/-- The plane-wave integral of the spin-zero wave function `ψ` on the momentum orbit of `q`. At the
+event `x` it is the superposition `∫ ψ k * SpaceTime.planeWave ℏ k x dν(k)` of the plane waves of
+the momenta on the orbit. Here `ν` is a measure on the orbit and `ℏ` is the reduced Planck
+constant. The integral is zero by convention if the integrand is not integrable. -/
+def planeWaveIntegral (ℏ : ℝ) (ν : Measure (MulAction.orbit (restricted 3) q))
+    (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) : ℂ :=
+  ∫ k, ψ k * SpaceTime.planeWave ℏ k x ∂ν
+
+variable (ℏ : ℝ) (ν : Measure (MulAction.orbit (restricted 3) q))
+
+/-- The plane-wave integral is the integral of the wave function times the plane waves. -/
+lemma planeWaveIntegral_def (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν ψ x = ∫ k, ψ k * SpaceTime.planeWave ℏ k x ∂ν := rfl
+
+/-- An integrable wave function times the plane waves is integrable at each event `x`. Plane waves
+are pure phases, so they do not change the modulus of the wave function. -/
+lemma integrable_mul_planeWave {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ ν)
+    (x : SpaceTime 3) : Integrable (fun k => ψ k * SpaceTime.planeWave ℏ k x) ν :=
+  hψ.norm.mono' (hψ.aestronglyMeasurable.mul
+    ((SpaceTime.continuous_planeWave_momentum ℏ x).comp
+      continuous_subtypeVal).aestronglyMeasurable)
+    (ae_of_all _ fun k => by simp)
+
+/-- The field is bounded: at every event its modulus is at most the integral of the modulus of the
+wave function. -/
+lemma norm_planeWaveIntegral_le (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    ‖planeWaveIntegral ℏ ν ψ x‖ ≤ ∫ k, ‖ψ k‖ ∂ν := by
+  rw [planeWaveIntegral_def]
+  refine (norm_integral_le_integral_norm _).trans_eq ?_
+  simp
+
+/-- The superposition principle: the plane-wave integral of the sum of two integrable wave
+functions is the sum of their plane-wave integrals. -/
+lemma planeWaveIntegral_add {ψ φ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ ν)
+    (hφ : Integrable φ ν) :
+    planeWaveIntegral ℏ ν (ψ + φ) = planeWaveIntegral ℏ ν ψ + planeWaveIntegral ℏ ν φ := by
+  funext x
+  simp only [planeWaveIntegral_def, Pi.add_apply, add_mul]
+  exact integral_add (integrable_mul_planeWave ℏ ν hψ x) (integrable_mul_planeWave ℏ ν hφ x)
+
+/-- Multiplying the wave function by the complex number `a` multiplies its plane-wave integral by
+`a`. -/
+lemma planeWaveIntegral_smul (a : ℂ) (ψ : MulAction.orbit (restricted 3) q → ℂ) :
+    planeWaveIntegral ℏ ν (a • ψ) = a • planeWaveIntegral ℏ ν ψ := by
+  funext x
+  simp only [planeWaveIntegral_def, Pi.smul_apply, smul_eq_mul, mul_assoc]
+  exact integral_const_mul a _
+
+/-!
+
+## B. Poincaré covariance
+
+-/
+
+/-- The plane-wave integral is a scalar field. Transform the spin-zero wave function `ψ` by the
+Poincaré transformation `g`, using any standard Lorentz transformations `L`. Its plane-wave
+integral at the event `x` is the old one at the event `g⁻¹ • x`, which `g` moves to `x`. This
+holds for every wave function. The measure `ν` must be Lorentz invariant, so that relabelling the
+momenta does not change the integral. The translation phase of each momentum is absorbed into
+its plane wave. -/
+lemma planeWaveIntegral_inducedRepresentation_trivial
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) ν]
+    (L : StandardLorentzTransformation q) (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν (inducedRepresentation ℏ L (Representation.trivial ℂ _ ℂ) g ψ) x =
+      planeWaveIntegral ℏ ν ψ (g⁻¹ • x) := by
+  rw [planeWaveIntegral_def, planeWaveIntegral_def,
+    ← integral_smul_eq_self (μ := ν) _ (g := toRestrictedLorentzGroup g.lorentz)]
+  congr 1
+  funext k
+  have hk : toRestrictedLorentzGroup g⁻¹.lorentz • (toRestrictedLorentzGroup g.lorentz • k) =
+      k := by
+    rw [lorentz_inv, map_inv, inv_smul_smul]
+  have hk' : toRestrictedLorentzGroup g⁻¹.lorentz •
+      ((toRestrictedLorentzGroup g.lorentz • k : MulAction.orbit (restricted 3) q) : Vector 3) =
+      k := congrArg Subtype.val hk
+  have he : ((toRestrictedLorentzGroup g.lorentz • k : MulAction.orbit (restricted 3) q) :
+      Vector 3) = momentumAction.smul g k := by
+    rw [MulAction.orbit.coe_smul, momentumAction_smul]
+  rw [inducedRepresentation_trivial_apply, hk, hk', smul_eq_mul,
+    mul_comm (translationPhase ℏ g k : ℂ), mul_assoc, he, coe_translationPhase_mul_planeWave]
+
+/-- The plane-wave integral of a one-particle state of spin zero transforms as a scalar field.
+Transform the state `f` of the Hilbert space `Lp ℂ 2 ν` by the Poincaré transformation `g`, with
+the unitary induced representation of spin zero. Its plane-wave integral at the event `x` is the
+old one at the event `g⁻¹ • x`. For a state that is also integrable this is its spacetime field.
+Otherwise the integral is zero by convention. -/
+lemma planeWaveIntegral_inducedUnitaryRepresentation_trivial
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) ν]
+    (L : StandardLorentzTransformation q) (hL : Measurable fun p => (L p).1) (g : ISL2C)
+    (f : Lp ℂ 2 ν) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν (inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ)
+      continuous_snd (fun _ _ => rfl) ν g f) x = planeWaveIntegral ℏ ν f (g⁻¹ • x) := by
+  rw [← planeWaveIntegral_inducedRepresentation_trivial ℏ ν L g, planeWaveIntegral_def,
+    planeWaveIntegral_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ)
+    continuous_snd (fun _ _ => rfl) ν g f] with k hk
+  rw [hk]
+
+/-!
+
+## C. Derivatives and the Klein–Gordon equation
+
+-/
+
+/-- Let `ψ` be the spin-zero wave function and `k` a four-momentum on the orbit. The derivative of
+the plane wave of `k`, weighted by `ψ k`, is bounded by a constant times `‖k‖ * ‖ψ k‖`, at every
+event. Here `‖k‖` is the Euclidean norm of the four-momentum. -/
+private lemma norm_smul_planeWave_smul_le (ψ : MulAction.orbit (restricted 3) q → ℂ)
+    (k : MulAction.orbit (restricted 3) q) (x : SpaceTime 3) :
+    ‖ψ k • (SpaceTime.planeWave ℏ k x • (-(Complex.I / ℏ)) •
+      (Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3))))‖ ≤
+      ‖minkowskiProduct (d := 3)‖ * |ℏ|⁻¹ * (‖(k : Vector 3)‖ * ‖ψ k‖) := by
+  have h1 : ‖Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3))‖ ≤
+      ‖minkowskiProduct (d := 3)‖ * ‖(k : Vector 3)‖ :=
+    (Complex.ofRealCLM.opNorm_comp_le _).trans
+      (by rw [Complex.ofRealCLM_norm, one_mul]; exact minkowskiProduct.le_opNorm _)
+  rw [norm_smul, norm_smul, norm_smul, SpaceTime.norm_planeWave, norm_neg, norm_div,
+    Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, one_mul]
+  calc ‖ψ k‖ * (1 / |ℏ| * ‖Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3))‖)
+      ≤ ‖ψ k‖ * (1 / |ℏ| * (‖minkowskiProduct (d := 3)‖ * ‖(k : Vector 3)‖)) := by gcongr
+    _ = _ := by ring
+
+/-- Let `ψ` be an integrable spin-zero wave function, and `k` the four-momentum on the orbit. If
+`‖k‖ * ‖ψ k‖` is integrable, so are the derivatives of the weighted plane waves at the event
+`x`. -/
+private lemma integrable_smul_planeWave_smul {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν)
+    (x : SpaceTime 3) :
+    Integrable (fun k : MulAction.orbit (restricted 3) q => ψ k •
+      (SpaceTime.planeWave ℏ k x • (-(Complex.I / ℏ)) •
+        (Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3))))) ν := by
+  refine (hψ'.const_mul _).mono' (hψ.aestronglyMeasurable.smul (Continuous.aestronglyMeasurable
+    ?_)) (ae_of_all _ fun k => norm_smul_planeWave_smul_le ℏ ψ k x)
+  have h : Continuous fun k : Vector 3 => Complex.ofRealCLM.comp (minkowskiProduct k) :=
+    (ContinuousLinearMap.compL ℝ (Vector 3) ℝ ℂ Complex.ofRealCLM).continuous.comp
+      minkowskiProduct.continuous
+  exact ((SpaceTime.continuous_planeWave_momentum ℏ x).comp continuous_subtypeVal).smul
+    ((h.comp continuous_subtypeVal).const_smul (-(Complex.I / ℏ)))
+
+/-- Let `ψ` be the spin-zero wave function, and `k` the four-momentum on the orbit. The plane-wave
+integral is differentiable if `ψ` and `‖k‖ * ‖ψ k‖` are integrable. Its derivative at the event
+`x` is the integral of the derivatives of the weighted plane waves. -/
+lemma hasFDerivAt_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν)
+    (x : SpaceTime 3) :
+    HasFDerivAt (planeWaveIntegral ℏ ν ψ)
+      (∫ k, ψ k • (SpaceTime.planeWave ℏ k x • (-(Complex.I / ℏ)) •
+        (Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3)))) ∂ν) x := by
+  have hd (k : MulAction.orbit (restricted 3) q) (y : SpaceTime 3) :
+      HasFDerivAt (fun y => ψ k * SpaceTime.planeWave ℏ k y)
+        (ψ k • (SpaceTime.planeWave ℏ k y • (-(Complex.I / ℏ)) •
+        (Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3))))) y := by
+    have h := (SpaceTime.hasFDerivAt_planeWave ℏ k y).const_mul (ψ k)
+    exact h
+  have h := hasFDerivAt_integral_of_dominated_of_fderiv_le (μ := ν) (x₀ := x) (s := Set.univ)
+    (F := fun y k => ψ k * SpaceTime.planeWave ℏ k y)
+    (F' := fun y k => ψ k • (SpaceTime.planeWave ℏ k y • (-(Complex.I / ℏ)) •
+        (Complex.ofRealCLM.comp (minkowskiProduct (k : Vector 3)))))
+    (bound := fun k => ‖minkowskiProduct (d := 3)‖ * |ℏ|⁻¹ * (‖(k : Vector 3)‖ * ‖ψ k‖))
+    Filter.univ_mem
+    (Filter.Eventually.of_forall fun y => (integrable_mul_planeWave ℏ ν hψ y).aestronglyMeasurable)
+    (integrable_mul_planeWave ℏ ν hψ x)
+    (integrable_smul_planeWave_smul ℏ ν hψ hψ' x).aestronglyMeasurable
+    (ae_of_all _ fun k y _ => norm_smul_planeWave_smul_le ℏ ψ k y) (hψ'.const_mul _)
+    (ae_of_all _ fun k y _ => hd k y)
+  exact h
+
+/-- The derivative of the plane-wave integral along the coordinate `μ` is again a plane-wave
+integral. The wave function `ψ` is multiplied by `-i/ℏ` times the covariant component
+`minkowskiMatrix μ μ * k μ` of the four-momentum `k` on the orbit. This needs `ψ` and
+`‖k‖ * ‖ψ k‖` to be integrable. So the momentum operator `i ℏ ∂_ μ` acts on the field by
+multiplying the wave function by the covariant momentum. -/
+lemma deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν) :
+    SpaceTime.deriv μ (planeWaveIntegral ℏ ν ψ) = planeWaveIntegral ℏ ν
+      (fun k => -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k) := by
+  funext x
+  rw [SpaceTime.deriv_eq, (hasFDerivAt_planeWaveIntegral ℏ ν hψ hψ' x).fderiv,
+    ContinuousLinearMap.integral_apply (integrable_smul_planeWave_smul ℏ ν hψ hψ' x),
+    planeWaveIntegral_def]
+  congr 1
+  funext k
+  simp [minkowskiProduct_basis_right]
+  ring
+
+/-- Multiplying by `-i/ℏ` times the covariant component `minkowskiMatrix μ μ * k μ` of the momentum
+`k` multiplies the modulus by at most `‖k‖ / |ℏ|`. -/
+private lemma norm_mul_mul_le (μ : Fin 1 ⊕ Fin 3) (k : MulAction.orbit (restricted 3) q) (z : ℂ) :
+    ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * z‖ ≤
+      |ℏ|⁻¹ * (‖(k : Vector 3)‖ * ‖z‖) := by
+  have hη : |minkowskiMatrix μ μ| = 1 := by
+    have h : |minkowskiMatrix μ μ| * |minkowskiMatrix μ μ| = 1 := by
+      rw [← abs_mul, minkowskiMatrix.η_apply_mul_η_apply_diag, abs_one]
+    nlinarith [abs_nonneg (minkowskiMatrix μ μ)]
+  rw [norm_mul, norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real, Complex.norm_real,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, hη, one_mul, one_div, mul_assoc]
+  gcongr
+  exact Lorentz.Vector.abs_component_le_norm _ μ
+
+/-- The second derivative of the plane-wave integral along the coordinate `μ` multiplies the wave
+function `ψ` by `-(k μ / ℏ)²`, where `k μ` is the `μ` component of the four-momentum `k` on the
+orbit. This needs `ψ` and `‖k‖ ^ 2 * ‖ψ k‖` to be integrable. Then `‖k‖ * ‖ψ k‖` is integrable
+too, so the field can also be differentiated once. -/
+lemma deriv_deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ ν)
+    (hψ₂ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖ψ k‖) ν) :
+    SpaceTime.deriv μ (SpaceTime.deriv μ (planeWaveIntegral ℏ ν ψ)) =
+      planeWaveIntegral ℏ ν (fun k => (-(((k : Vector 3) μ / ℏ) ^ 2 : ℝ) : ℂ) * ψ k) := by
+  have hm : AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖) ν :=
+    (continuous_norm.comp continuous_subtypeVal).aestronglyMeasurable
+  have hc : AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ)) ν :=
+    (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul
+      ((Lorentz.Vector.coordCLM μ).continuous.comp continuous_subtypeVal)))).aestronglyMeasurable
+  have h₁ := hψ.mul_norm_of_integrable_sq_mul_norm hm hψ₂
+  have h1 : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k) ν :=
+    (h₁.const_mul |ℏ|⁻¹).mono' (hc.mul hψ.aestronglyMeasurable)
+      (ae_of_all _ fun k => norm_mul_mul_le ℏ μ k (ψ k))
+  have h2 : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ *
+      ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k‖) ν :=
+    (hψ₂.const_mul |ℏ|⁻¹).mono' (hm.mul h1.aestronglyMeasurable.norm)
+      (ae_of_all _ fun k => by
+        rw [norm_mul _ ‖_‖, norm_norm, norm_norm]
+        exact (mul_le_mul_of_nonneg_left (norm_mul_mul_le ℏ μ k (ψ k))
+          (norm_nonneg (k : Vector 3))).trans_eq (by ring))
+  rw [deriv_planeWaveIntegral ℏ ν μ hψ h₁, deriv_planeWaveIntegral ℏ ν μ h1 h2]
+  congr 1
+  funext k
+  have hη : (minkowskiMatrix μ μ : ℂ) * minkowskiMatrix μ μ = 1 := by
+    exact_mod_cast minkowskiMatrix.η_apply_mul_η_apply_diag μ
+  push_cast
+  linear_combination (((k : Vector 3) μ : ℂ) ^ 2 * ψ k / ℏ ^ 2) *
+    (minkowskiMatrix μ μ ^ 2 * Complex.I_sq - hη)
+
+/-- The plane-wave integral solves the Klein–Gordon equation. The d'Alembertian sends the field to
+`-⟪q, q⟫ₘ / ℏ²` times itself. Every momentum on the orbit of `q` has the same square
+`⟪q, q⟫ₘ`, so each plane wave solves the same equation. On a mass shell, `⟪q, q⟫ₘ` is the square
+of the product of the mass and the speed of light. This needs the wave function `ψ` and
+`‖k‖ ^ 2 * ‖ψ k‖` to be integrable, where `k` is the four-momentum on the orbit. Then the field
+can be differentiated twice under the integral sign. -/
+lemma dAlembertian_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ₂ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖ψ k‖) ν) :
+    SpaceTime.dAlembertian (planeWaveIntegral ℏ ν ψ) =
+      (-(⟪q, q⟫ₘ / ℏ ^ 2)) • planeWaveIntegral ℏ ν ψ := by
+  have hi (μ : Fin 1 ⊕ Fin 3) : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      (-(((k : Vector 3) μ / ℏ) ^ 2 : ℝ) : ℂ) * ψ k) ν :=
+    (hψ₂.const_mul (ℏ ^ 2)⁻¹).mono'
+      ((Complex.continuous_ofReal.comp ((((Lorentz.Vector.coordCLM μ).continuous.comp
+        continuous_subtypeVal).div_const ℏ).pow 2)).neg.aestronglyMeasurable.mul
+        hψ.aestronglyMeasurable)
+      (ae_of_all _ fun k => by
+        have hk : ((k : Vector 3) μ) ^ 2 ≤ ‖(k : Vector 3)‖ ^ 2 :=
+          sq_le_sq' (abs_le.mp (Lorentz.Vector.abs_component_le_norm _ μ)).1
+            (abs_le.mp (Lorentz.Vector.abs_component_le_norm _ μ)).2
+        rw [norm_mul, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_pow, sq_abs, div_pow,
+          div_eq_inv_mul, mul_assoc]
+        gcongr)
+  funext x
+  simp only [SpaceTime.dAlembertian_apply, deriv_deriv_planeWaveIntegral ℏ ν _ hψ hψ₂,
+    planeWaveIntegral_def, Pi.smul_apply]
+  simp_rw [← integral_smul]
+  rw [← integral_finsetSum (f := fun μ (k : MulAction.orbit (restricted 3) q) =>
+    minkowskiMatrix μ μ • ((-(((k : Vector 3) μ / ℏ) ^ 2 : ℝ) : ℂ) * ψ k *
+      SpaceTime.planeWave ℏ k x)) _
+    fun μ _ => (integrable_mul_planeWave ℏ ν (hi μ) x).smul
+      (minkowskiMatrix μ μ)]
+  refine integral_congr_ae (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [← Lorentz.Vector.minkowskiProduct_self_eq_of_mem_orbit k.2,
+    minkowskiProduct_toCoord_minkowskiMatrix, Finset.sum_div, ← Finset.sum_neg_distrib,
+    Finset.sum_smul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  simp only [Complex.real_smul]
+  push_cast
+  ring
+
+end Lorentz.ISL2C

@@ -36,9 +36,9 @@ positive-energy Klein–Gordon solutions, on which the Poincaré cover acts as o
 Different wave functions give different solutions.
 
 Here the superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function
-is nonzero at infinitely many momenta. The general superposition is an integral with the
-Lorentz-invariant measure on the orbit, a later step. The Klein–Gordon equation needs finite
-support. So do the linearity under sums and the injectivity.
+is nonzero at infinitely many momenta. For these finite sums the Klein–Gordon equation needs
+finite support. So do the linearity under sums and the injectivity. The general superposition is
+an integral with a Lorentz-invariant measure on the orbit, `Lorentz.ISL2C.planeWaveIntegral`.
 
 ## ii. Key results
 
