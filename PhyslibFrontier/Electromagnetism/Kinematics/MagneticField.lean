@@ -40,7 +40,24 @@ magnetic field of a wave and that of its image in a mirror.
 
 ## iv. References
 
-* None.
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 6.2 (the magnetic field as the
+  curl of the vector potential). [ref: jackson1999classical]
+* Wikipedia contributors, Electromagnetic four-potential, section Definition, the magnetic field
+  `B = ∇ × A` in terms of the vector potential.
+  <https://en.wikipedia.org/wiki/Electromagnetic_four-potential#Definition>.
+  [ref: wikipedia_electromagnetic_four_potential]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 5.15, pp. 208–212 (Faraday's law
+  of induction). Its differential form, which contains `∂B/∂t`, is eq. (5.143) on p. 211.
+  [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the decay of
+  the magnetic field with depth into a superconductor). [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., Introduction, section I.3 (linear
+  superposition). [ref: jackson1999classical]
+* Wikipedia contributors, Electromagnetic tensor, section Definition, subsection Relationship
+  with the classical fields, the magnetic field as the space-space components of the field
+  strength.
+  <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Relationship_with_the_classical_fields>.
+  [ref: wikipedia_electromagnetic_tensor]
 
 -/
 
@@ -67,7 +84,7 @@ lemma magneticField_space_contDiff {n : WithTop ℕ∞} {c : SpeedOfLight}
 
 /-- At a fixed point of space, the magnetic field of a twice differentiable electromagnetic
 potential is differentiable in time. This is needed to take its time derivative, for example in
-Faraday's law. -/
+Faraday's law (Jackson, section 5.15). -/
 lemma magneticField_differentiable_time {c : SpeedOfLight} (A : ElectromagneticPotential)
     (hA : ContDiff ℝ 2 A) (x : Space) :
     Differentiable ℝ (fun t => A.magneticField c t x) := by
@@ -93,8 +110,8 @@ lemma contDiff_of_magneticField_eq_comp_eval {n : WithTop ℕ∞} {c : SpeedOfLi
 -/
 
 /-- The magnetic field matrix of the sum of two potentials is the sum of their magnetic field
-matrices. This is the superposition principle for the magnetic field, in any number of space
-dimensions. -/
+matrices. This is the superposition principle for the magnetic field (Jackson, section I.3), in
+any number of space dimensions. -/
 lemma magneticFieldMatrix_add {d : ℕ} {c : SpeedOfLight} {A B : ElectromagneticPotential d}
     (hA : Differentiable ℝ A) (hB : Differentiable ℝ B) :
     (A + B).magneticFieldMatrix c = A.magneticFieldMatrix c + B.magneticFieldMatrix c := by
