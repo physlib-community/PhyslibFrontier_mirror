@@ -50,7 +50,6 @@ functions.
 
 - A. Return to the reference momentum
 - B. Measurability
-- C. Independence of units
 
 ## iv. References
 
@@ -166,8 +165,8 @@ lemma wignerElement_ofTranslation (a : SpaceTime 3) (p : Vector 3) :
 lemma wignerElement_one (p : Vector 3) : wignerElement L 1 p = 1 := by
   rw [← ofTranslation_zero, wignerElement_ofTranslation]
 
-/-- The cocycle law: the Wigner element of the composite transformation `g * h` at
-momentum `p` acts by the Wigner element of `h` at `p`, followed by that of `g` at the
+/-- The cocycle law for Wigner elements. The Wigner element of the composite transformation
+`g * h` at momentum `p` acts by the Wigner element of `h` at `p`, followed by that of `g` at the
 momentum produced by `h`. -/
 lemma wignerElement_mul (g h : ISL2C) (p : Vector 3) :
     wignerElement L (g * h) p = wignerElement L g (momentumAction.smul h p) *
@@ -232,109 +231,5 @@ lemma measurable_coe_wignerElement (hL : Measurable fun p => (L p).1) (g : ISL2C
     Matrix.mul_apply]
   exact Finset.measurable_sum _ fun k _ => (Finset.measurable_sum _ fun l _ =>
     hA.eval_matrix.mul measurable_const).mul hL.eval_matrix
-
-/-!
-
-## C. Independence of units
-
--/
-
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- Little-group membership holds in any momentum units, with the standard transformations
-chosen for the numerical momenta in those units. -/
-lemma wignerElement_mem_comap_stabilizer_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (q p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      toRestrictedLorentzGroup (L p.val) • q.val = p.val →
-      toRestrictedLorentzGroup (L (momentumAction.smul g p.val)) • q.val =
-        momentumAction.smul g p.val →
-      wignerElement L g p.val ∈ (MulAction.stabilizer (restricted 3) q.val).comap
-        toRestrictedLorentzGroup) := by
-  intro u v
-  funext q p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => wignerElement_mem_comap_stabilizer L g _ _,
-    fun _ => wignerElement_mem_comap_stabilizer L g _ _⟩
-
-/-- Reconstructing the lifted Lorentz transformation works in any momentum units. -/
-lemma lorentz_eq_mul_wignerElement_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      g.lorentz = L (momentumAction.smul g p.val) * wignerElement L g p.val * (L p.val)⁻¹) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, ← lorentz_eq_mul_wignerElement]
-
-/-- The test for an identity Wigner element works in any momentum units. -/
-lemma wignerElement_eq_one_iff_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      (wignerElement L g p.val = 1 ↔
-        L (momentumAction.smul g p.val) = g.lorentz * L p.val)) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, wignerElement_eq_one_iff]
-
-/-- The test for a given Wigner element works in any momentum units. -/
-lemma wignerElement_eq_iff_isDimensionallyCorrect (g : ISL2C) (W : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      (wignerElement L g p.val = W ↔
-        L (momentumAction.smul g p.val) = g.lorentz * L p.val * W⁻¹)) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, wignerElement_eq_iff]
-
-/-- In any momentum units, each lifted little-group element determines a unique
-lifted Lorentz transformation between two fixed momenta on the orbit. -/
-lemma existsUnique_wignerElement_eq_iff_mem_comap_stabilizer_isDimensionallyCorrect (W : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (q p r : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      toRestrictedLorentzGroup (L p.val) • q.val = p.val →
-      toRestrictedLorentzGroup (L r.val) • q.val = r.val →
-      ((∃! A : SL(2, ℂ), momentumAction.smul (ofSL2C A) p.val = r.val ∧
-        wignerElement L (ofSL2C A) p.val = W) ↔
-        W ∈ (MulAction.stabilizer (restricted 3) q.val).comap toRestrictedLorentzGroup)) := by
-  intro u v
-  funext q p r
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => existsUnique_wignerElement_eq_iff_mem_comap_stabilizer L _ _ _ W,
-    fun _ => existsUnique_wignerElement_eq_iff_mem_comap_stabilizer L _ _ _ W⟩
-
-/-- Translation triviality holds in every system of length and momentum units. -/
-lemma wignerElement_ofTranslation_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (a : WithDim L𝓭 (SpaceTime 3))
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      wignerElement L (ofTranslation a.val) p.val = 1) := by
-  intro u v
-  funext a p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, wignerElement_ofTranslation]
-
-/-- The cocycle law holds in every system of momentum units. -/
-lemma wignerElement_mul_isDimensionallyCorrect (g h : ISL2C) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      wignerElement L (g * h) p.val = wignerElement L g (momentumAction.smul h p.val) *
-        wignerElement L h p.val) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, wignerElement_mul]
-
-/-- Normalized choices exist for reference momenta in any momentum units. -/
-lemma exists_wignerElement_mem_comap_stabilizer_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      ∃ L : Vector 3 → SL(2, ℂ), L q.val = 1 ∧ ∀ p ∈ MulAction.orbit (restricted 3) q.val,
-        toRestrictedLorentzGroup (L p) • q.val = p ∧ ∀ g : ISL2C,
-          wignerElement L g p ∈ (MulAction.stabilizer (restricted 3) q.val).comap
-            toRestrictedLorentzGroup) := by
-  intro u v
-  funext q
-  simp only [scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => exists_wignerElement_mem_comap_stabilizer _,
-    fun _ => exists_wignerElement_mem_comap_stabilizer _⟩
-
-/-- The change of spin frame law holds in any momentum units. -/
-lemma wignerElement_mul_right_isDimensionallyCorrect (R : Vector 3 → SL(2, ℂ)) (g : ISL2C) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      wignerElement (fun k => L k * R k) g p.val =
-        (R (momentumAction.smul g p.val))⁻¹ * wignerElement L g p.val * R p.val) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, wignerElement_mul_right]
 
 end Lorentz.ISL2C
