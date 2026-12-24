@@ -1233,6 +1233,20 @@ through the equivalence to `ℂ × ℂ`). Reviewers reject "chirality lines" as 
 `u ∈ W` works and `W.toSubmodule.smul_mem` accepts it; `h.eq_bot_or_eq_top W` for
 `h : IsIrreducible`; `Submodule.mem_bot` on `x ∈ ⊥` after `rw [h'] at hx`.
 
+Dirac exponentials: `DiracRepresentation.lean` section E. `exp_toMatrix_diracRepresentation`
+(`exp (toMatrix (ρ_D X)) = toMatrix (rep (SpecialLinearGroup.mk (exp ρ_L X) _))`, in the chiral
+basis since `Dirac` has no topology), `_smul_rotation` (`rep (rotationAxis i θ)`), `_smul_boost`
+(`rep (boostAxis i (exp (-η / 2)))`), `_two_pi_smul_rotation` (`= -1`) and
+`exp_toMatrix_diracRepresentation_mul_toMatrix_gammaMatrix` (`S v̸ = (exp X v)̸ S`). Helpers:
+new ForMathlib `Analysis/Normed/Algebra/MatrixExponential.lean` (`Matrix.exp_submatrix_equiv_self`,
+`Matrix.exp_fromBlocks_zero_zero`, via `map_exp` with `open scoped Norms.Operator`, needs
+`set_option backward.isDefEq.respectTransparency false in` as in Mathlib; a general
+topological-ring `exp_fromBlocks` is false without summability); `Dirac/Basic.lean` `rep_neg_one`
+(`rep (-1) = -1`); `LeftHandedWeylRepresentation.lean` section E
+`mk_exp_leftHandedWeylRepresentation_smul_rotation` / `_smul_boost` (the `SL(2, ℂ)` elements are
+`rotationAxis` / `boostAxis`; reuse them). Tip: `congr` into `SpecialLinearGroup.mk` unfolds
+`rotationAxis`; rewrite with these `mk_` lemmas instead.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1261,13 +1275,8 @@ through the equivalence to `ℂ × ℂ`). Reviewers reject "chirality lines" as 
    generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
    general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`. The exponentials of the Weyl
    rotation and boost generators (`rotationAxis`, `boostAxis`), and the spin lift
-   `toLorentzGroup (exp ρ_L(X)) = exp X` for every `X`, are done (see Done); still open: the
-   Dirac `diracRepresentation` exponentials
-   (`exp (toMatrix (ρ_D X)) = toMatrix (Dirac.rep (SpecialLinearGroup.mk (exp ρ_L X) _))`, from
-   `exp_dualRightHandedWeylRepresentation` and `Dirac.rep_toMatrix`; needs exp of a
-   `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
-   `exp_fromBlocks`);
-   the massless Weyl spinors of definite helicity are done on the group side and on the
+   `toLorentzGroup (exp ρ_L(X)) = exp X` for every `X`, and the Dirac exponentials
+   `exp (toMatrix (ρ_D X)) = toMatrix (Dirac.rep (exp ρ_L X))`, are done (see Done); the massless Weyl spinors of definite helicity are done on the group side and on the
    Lie-algebra side (`W^μ = λ p^μ`, see Done), and the massless Dirac solutions with
    helicity = chirality / 2 on the group side and, for the reference momentum along z, on the
    Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, see Done). Next: the same at every

@@ -62,8 +62,9 @@ exponentiating in the spinor representation and then mapping to the Lorentz grou
 exponentiating the generator itself.
 
 This holds for every element `X` of the Lorentz algebra, not only for the generators. Since
-`ρ(X)` is traceless, `exp(ρ(X))` has determinant one, so it is an `SL(2, ℂ)` matrix. Its Lorentz
-image `Lorentz.SL2C.toLorentzGroup` is `exp X`. Take a four-vector `v` and a real number `t`.
+`ρ(X)` is traceless, `exp(ρ(X))` has determinant one, so it is an `SL(2, ℂ)` matrix. The Lorentz
+image of `exp(ρ(X))` under `Lorentz.SL2C.toLorentzGroup` is `exp X`. Take a four-vector `v` and a
+real number `t`.
 The proof differentiates `exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ` in `t`, where `V(w)` is
 the matrix `w⁰ - w⃗·σ⃗` of a four-vector `w`. In Lean, `V(w)` is
 `Lorentz.Vector.toHermitianMatrix w`, which depends linearly on `w`. So the derivative of `V`
@@ -119,6 +120,10 @@ spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down 
   massless particle it vanishes.
 - `lorentzAlgebra.det_exp_leftHandedWeylRepresentation` : `exp(ρ(X))` has determinant one for
   every element `X` of the Lorentz algebra, so it is an `SL(2, ℂ)` matrix.
+- `lorentzAlgebra.mk_exp_leftHandedWeylRepresentation_smul_rotation` and
+  `lorentzAlgebra.mk_exp_leftHandedWeylRepresentation_smul_boost` : as elements of `SL(2, ℂ)`,
+  the exponentials of the rotation and boost generators are `Lorentz.SL2C.rotationAxis` and
+  `Lorentz.SL2C.boostAxis`.
 - `lorentzAlgebra.toLorentzGroup_exp_leftHandedWeylRepresentation` : the Lorentz image of
   `exp(ρ(X))` is `exp X`, for every element `X` of the Lorentz algebra.
 - `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer` : the
@@ -430,6 +435,25 @@ square complex matrix `A`. So
 lemma det_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
     (NormedSpace.exp (leftHandedWeylRepresentation X)).det = 1 := by
   rw [Matrix.det_exp_of_fintype, trace_leftHandedWeylRepresentation, NormedSpace.exp_zero]
+
+/-- The rotation by the angle `θ` about the axis `i`, as an element of `SL(2, ℂ)`. The matrix
+`exp(ρ(θ J_i))`, with `ρ(θ J_i)` the left-handed matrix of `θ` times the rotation generator, is the
+spin rotation `rotationAxis i θ`. -/
+lemma mk_exp_leftHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
+    Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation (θ • rotation i)))
+      (det_exp_leftHandedWeylRepresentation _) = Lorentz.SL2C.rotationAxis i θ := by
+  refine Subtype.ext ?_
+  exact exp_leftHandedWeylRepresentation_smul_rotation i θ
+
+/-- The boost of rapidity `η` along the axis `i`, as an element of `SL(2, ℂ)`. The matrix
+`exp(ρ(η K_i))`, with `ρ(η K_i)` the left-handed matrix of `η` times the boost generator, is
+Physlib's lifted boost `boostAxis i t` with `t = exp(-η / 2)`. -/
+lemma mk_exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
+    Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation (η • boost i)))
+      (det_exp_leftHandedWeylRepresentation _) =
+      Lorentz.SL2C.boostAxis i (Real.exp (-η / 2)) (Real.exp_pos _).ne' := by
+  refine Subtype.ext ?_
+  exact exp_leftHandedWeylRepresentation_smul_boost i η
 
 section
 

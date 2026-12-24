@@ -18,7 +18,8 @@ the left-handed spinor, then the two of the dual right-handed one. In this modul
 coordinates of a Dirac fermion in this basis, and the matrix of the action of `SL(2, ℂ)`. The
 left-handed spinor transforms with the matrix `A` itself, and the dual right-handed one with
 `(A⁻¹)ᴴ`. These two formulas turn statements about Dirac fermions into statements about `4 × 4`
-matrices, as Physlib already does for the gamma matrices. We also note that a Dirac fermion is
+matrices, as Physlib already does for the gamma matrices. The matrix `-1` of `SL(2, ℂ)`, the lift
+of the rotation by `2 π`, acts as minus the identity. We also note that a Dirac fermion is
 zero exactly when both of its Weyl components are. The negative of a Dirac fermion negates both
 of its Weyl components, and a complex multiple of a Dirac fermion multiplies each component.
 
@@ -26,6 +27,7 @@ of its Weyl components, and a complex multiple of a Dirac fermion multiplies eac
 
 - `Fermion.Dirac.chiralBasis_repr_mk` : the chiral coordinates of a Dirac fermion.
 - `Fermion.Dirac.rep_toMatrix` : the action of `SL(2, ℂ)` is block diagonal in the chiral basis.
+- `Fermion.Dirac.rep_neg_one` : the matrix `-1` acts as minus the identity.
 - `Fermion.Dirac.mk_eq_zero_iff` : a Dirac fermion is zero exactly when both Weyl components are.
 
 ## iii. Table of contents
@@ -102,6 +104,18 @@ lemma rep_toMatrix (A : SL(2, ℂ)) :
       DualRightHandedWeyl.rep_apply, DualRightHandedWeyl.basis_val, map_zero, hL]
     rcases i with i | i <;> simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right] <;>
       fin_cases i <;> fin_cases j <;> simp
+
+/-- The `SL(2, ℂ)` matrix `-1` acts on Dirac fermions as minus the identity. It is a lift of the
+identity Lorentz transformation, and it is the lift of the rotation by `2 π`. So a Dirac fermion
+changes sign under a full turn. -/
+lemma rep_neg_one : rep (-1 : SL(2, ℂ)) = -1 := by
+  refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
+  have h : (-1 : Matrix (Fin 2) (Fin 2) ℂ)⁻¹ = -1 := inv_eq_left_inv (by simp)
+  rw [rep_toMatrix, map_neg, LinearMap.toMatrix_one, SpecialLinearGroup.coe_neg,
+    SpecialLinearGroup.coe_one, h]
+  refine (reindex (finSumFinEquiv (m := 2) (n := 2)).symm
+    (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
+  rintro (a | a) (b | b) <;> simp [Matrix.one_apply, eq_comm]
 
 /-!
 
