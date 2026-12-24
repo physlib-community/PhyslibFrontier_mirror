@@ -26,6 +26,11 @@ times the identity plus the Pauli vector of its spatial components, the matrix `
 Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-vector, in
 `PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix`.
 
+Finally, the product of the Pauli matrices of two consecutive axes, taken in cyclic order, is the
+imaginary unit times the Pauli matrix of the third axis: `σ_x σ_y = I σ_z` and its cyclic
+permutations. It gives the rotation generators on Dirac spinors as products of two spatial gamma
+matrices, in `PhyslibFrontier.Relativity.LorentzAlgebra.DiracRepresentation`.
+
 ## ii. Key results
 
 - `PauliMatrix.vectorMatrix_zero` : the Pauli vector of the zero three-vector is zero.
@@ -36,11 +41,14 @@ Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-v
 - `PauliMatrix.conjTranspose_vectorMatrix` : the Pauli vector is Hermitian.
 - `PauliMatrix.sum_pauliMatrix_eq_smul_one_add_vectorMatrix` : `v⁰ + v⃗·σ⃗` written with
   Physlib's Pauli vector `vectorMatrix`.
+- `PauliMatrix.pauliMatrix_inr_add_one_mul_inr_add_two` : `σ_x σ_y = I σ_z` and its cyclic
+  permutations.
 
 ## iii. Table of contents
 
 - A. The Pauli vector of a three-vector
 - B. Contractions with four-vector components
+- C. Products of Pauli matrices
 
 ## iv. References
 
@@ -116,5 +124,25 @@ lemma sum_pauliMatrix_eq_smul_one_add_vectorMatrix (v : Fin 1 ⊕ Fin 3 → ℝ)
     ∑ μ, v μ • σ μ = v (Sum.inl 0) • 1 + vectorMatrix (fun i => v (Sum.inr i)) := by
   simp only [Fintype.sum_sum_type, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
     pauliMatrix_inl_zero_eq_one, vectorMatrix, Complex.coe_smul]
+
+/-!
+
+## C. Products of Pauli matrices
+
+-/
+
+/-- The Pauli matrices of two consecutive axes, in the cyclic order `x, y, z`, multiply to the
+imaginary unit `I` times the Pauli matrix of the remaining axis. The axis `i` is that remaining
+axis. So `σ_x σ_y = I σ_z`, `σ_y σ_z = I σ_x` and `σ_z σ_x = I σ_y`. -/
+lemma pauliMatrix_inr_add_one_mul_inr_add_two (i : Fin 3) :
+    σ (Sum.inr (i + 1)) * σ (Sum.inr (i + 2)) = Complex.I • σ (Sum.inr i) := by
+  rw [← vectorMatrix_single, ← vectorMatrix_single, ← vectorMatrix_single,
+    vectorMatrix_mul_vectorMatrix]
+  have hd : (Pi.single (i + 1) (1 : ℝ) : Fin 3 → ℝ) ⬝ᵥ Pi.single (i + 2) 1 = 0 := by
+    fin_cases i <;> simp [dotProduct, Pi.single_apply]
+  have hc : (Pi.single (i + 1) (1 : ℝ) : Fin 3 → ℝ) ⨯₃ Pi.single (i + 2) 1 = Pi.single i 1 := by
+    fin_cases i <;> ext j <;> fin_cases j <;> simp [cross_apply]
+  rw [hd, hc]
+  simp
 
 end PauliMatrix

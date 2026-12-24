@@ -39,6 +39,11 @@ Finally, the anticommutation relations `{γ^μ, γ^ν} = 2 η^μν` turn a doubl
 `(γ^μ ∂_μ)² = ∂^μ ∂_μ` showing that solutions of the Dirac equation obey the Klein–Gordon
 equation.
 
+In the chiral basis each upper-index gamma matrix `γ^μ` has two off-diagonal blocks. The upper
+right block is the Pauli matrix `σ μ`, and the lower left block is `σ μ` times the diagonal entry
+`minkowskiMatrix μ μ` of the metric. So `γ⁰` has the identity in both blocks, and a spatial `γ^i`
+has `σ_i` and `-σ_i`. Products of gamma matrices then become products of Pauli matrices.
+
 ## ii. Key results
 
 - `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
@@ -47,15 +52,19 @@ equation.
   `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`.
 - `Fermion.Dirac.gammaMatrix_rep_apply` : the slash of the transformed vector, applied to the
   transformed spinor, is the transform of the original slash applied to the original spinor.
+- `Fermion.Dirac.gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis` : the upper-index gamma matrix
+  is the slash of a basis vector, up to the sign of the metric.
 - `Fermion.Dirac.rep_mul_gamma` : the Lorentz covariance of the upper-index gamma matrices.
 - `Fermion.Dirac.sum_sum_gamma_mul_gamma_apply` : the contraction `γ^μ γ^ν v_μν` with symmetric
   coefficients is `η^μμ v_μμ`.
+- `Fermion.Dirac.gamma_toMatrix_eq_fromBlocks` : the upper-index gamma matrices in chiral blocks.
 
 ## iii. Table of contents
 
 - A. The time gamma matrix
 - B. Lorentz covariance
 - C. Contraction with symmetric coefficients
+- D. The gamma matrices in chiral blocks
 
 ## iv. References
 
@@ -140,6 +149,13 @@ lemma gammaMatrix_rep_apply (A : SL(2, ℂ)) (v : Lorentz.Vector) (u : Dirac) :
     gammaMatrix (Lorentz.SL2C.toLorentzGroup A • v) (rep A u) = rep A (gammaMatrix v u) := by
   rw [← mul_apply_eq_comp, ← rep_mul_gammaMatrix, mul_apply_eq_comp]
 
+/-- The upper-index gamma matrix `γ^μ`, which is `gamma μ`, is the diagonal entry
+`minkowskiMatrix μ μ` of the metric times the slash of the basis four-vector of the axis `μ`.
+Raising the index of `γ_μ` only changes the sign of the spatial gamma matrices. -/
+lemma gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis (μ : Fin 1 ⊕ Fin 3) :
+    gamma μ = minkowskiMatrix μ μ • gammaMatrix (Lorentz.Vector.basis μ) := by
+  rw [gammaMatrix_basis, smul_smul, minkowskiMatrix.η_apply_mul_η_apply_diag, one_smul]
+
 /-- The Lorentz covariance of the upper-index gamma matrices `γ^ν`, which are `gamma ν`. Take an
 `SL(2, ℂ)` matrix `A` with Lorentz transformation `Λ`, which is `toLorentzGroup A`. Applying
 `γ^ν` and then transforming with `rep A` is the same as transforming first and then applying the
@@ -148,9 +164,7 @@ sum over `μ` of `(Λ⁻¹).1 ν μ` times `γ^μ`. This is the textbook identit
 lemma rep_mul_gamma (A : SL(2, ℂ)) (ν : Fin 1 ⊕ Fin 3) :
     rep A * gamma ν =
       (∑ μ, (Lorentz.SL2C.toLorentzGroup A)⁻¹.1 ν μ • gamma μ) * rep A := by
-  have hγ : gamma ν = minkowskiMatrix ν ν • gammaMatrix (Lorentz.Vector.basis ν) := by
-    rw [gammaMatrix_basis, smul_smul, minkowskiMatrix.η_apply_mul_η_apply_diag, one_smul]
-  rw [hγ, mul_smul_comm, rep_mul_gammaMatrix,
+  rw [gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis, mul_smul_comm, rep_mul_gammaMatrix,
     Lorentz.Vector.smul_basis, map_sum, Finset.sum_mul, Finset.smul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [LinearMap.map_smul_of_tower, gammaMatrix_basis]
@@ -187,6 +201,32 @@ lemma sum_sum_gamma_mul_gamma_apply {v : Fin 1 ⊕ Fin 3 → Fin 1 ⊕ Fin 3 →
   rw [Fintype.sum_eq_single μ fun ν h => by
     simp [minkowskiMatrix.off_diag_zero (Ne.symm h)]]
   simp only [LinearMap.smul_apply, one_apply_eq_self, smul_smul]
+
+/-!
+
+## D. The gamma matrices in chiral blocks
+
+-/
+
+/-- In the chiral basis, the upper-index gamma matrix `γ^μ`, which is `gamma μ`, has two
+off-diagonal `2 × 2` blocks. The upper right block is the Pauli matrix `σ μ`. The lower left block
+is `minkowskiMatrix μ μ` times `σ μ`. -/
+lemma gamma_toMatrix_eq_fromBlocks (μ : Fin 1 ⊕ Fin 3) :
+    LinearMap.toMatrix chiralBasis chiralBasis (gamma μ) =
+      (fromBlocks 0 (σ μ) ((minkowskiMatrix μ μ : ℂ) • σ μ) 0).submatrix
+        (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv (m := 2) (n := 2)).symm := by
+  have h1 : ∑ ν, (minkowskiMatrix ν ν * Lorentz.Vector.basis μ ν) • σ ν =
+      minkowskiMatrix μ μ • σ μ := by
+    simp [Lorentz.Vector.basis_apply]
+  have h2 : ∑ ν, Lorentz.Vector.basis μ ν • σ ν = σ μ := by
+    simp [Lorentz.Vector.basis_apply]
+  rw [gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis, ← Complex.coe_smul, map_smul,
+    gammaMatrix_toMatrix, h1, h2]
+  refine (reindex (finSumFinEquiv (m := 2) (n := 2)).symm
+    (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
+  rintro (i | i) (j | j) <;> simp
+  rw [← mul_assoc, ← Complex.ofReal_mul, minkowskiMatrix.η_apply_mul_η_apply_diag,
+    Complex.ofReal_one, one_mul]
 
 end Dirac
 

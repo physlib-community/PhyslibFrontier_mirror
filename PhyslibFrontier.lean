@@ -124,6 +124,7 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 import PhyslibFrontier.Relativity.LorentzAlgebra.Coordinates
+import PhyslibFrontier.Relativity.LorentzAlgebra.DiracRepresentation
 import PhyslibFrontier.Relativity.LorentzAlgebra.DualRightHandedWeylRepresentation
 import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 import PhyslibFrontier.Relativity.LorentzAlgebra.LeftHandedWeylRepresentation

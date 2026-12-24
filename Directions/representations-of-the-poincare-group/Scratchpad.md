@@ -1016,6 +1016,28 @@ Bispinor `#Choosing_Dirac_matrices` (the two blocks share rotations, boosts have
 The conjugate (Physlib "right-handed") one, `X ↦ conj (ρ_L X)`, is not done (needs
 `(vectorMatrix a).map star`, with `σ_y` changing sign).
 
+`Relativity/LorentzAlgebra/DiracRepresentation.lean`: `lorentzAlgebra.diracRepresentation :
+lorentzAlgebra →ₗ⁅ℝ⁆ Module.End ℂ Dirac`, `Matrix.toLin chiralBasis` of the chiral block matrix
+`fromBlocks ρ_L 0 0 ρ_R'` (reindexed by `finSumFinEquiv.symm`, as in Physlib's `gammaMatrix`).
+Lemmas: `_toMatrix`, `_apply_mk` (acts on `⟨ψ, χ⟩` componentwise), `_boost`
+(`(1/2) γ⁰ γ^i`), `_rotation` (`(1/2) γ^{i+1} γ^{i+2}`), the infinitesimal covariance
+`diracRepresentation_mul_gammaMatrix_sub_gammaMatrix_mul` (`[ρX, v̸] = (X v)̸`, from the two Weyl
+`_mul_add_mul_conjTranspose` lemmas) and `_mul_gamma_sub_gamma_mul` (`[ρX, γ^ν] = -∑ μ, X ν μ γ^μ`,
+via Physlib's `diag_comp`, `time_comps`, `space_comps`), `_mul_gamma5_eq_gamma5_mul` (chirality kept),
+`pauliLubanskiSquare_diracRepresentation_toMatrix` (blocks are the Weyl `W²`), `_restMomentum`
+(`(3/4)(m c)²`), `_masslessMomentum` (`0`). Helpers: `GammaMatrices.lean` section D
+`gamma_toMatrix_eq_fromBlocks` (`γ^μ` = blocks `σ μ` upper right, `η μ μ • σ μ` lower left; use it
+instead of Physlib's explicit `gamma_toMatrix` for block products); `PauliMatrices/Basic.lean`
+section C `pauliMatrix_inr_add_one_mul_inr_add_two` (`σ_{i+1} σ_{i+2} = I σ_i`). Proof pattern for
+chiral matrix identities: `toMatrix` injectivity, block lemmas, then
+Mathlib's `(reindex (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv …).symm).injective
+(ext ?_)` and `rintro (a | a) (b | b) <;> simp` (reviewers rejected a Fin-4 matrix ext lemma in
+`Fermions/Dirac/Basic.lean` as a little math result). Name commutation lemmas `_eq_` (e.g.
+`a_mul_b_eq_b_mul_a`), not after the left side only. `GammaMatrices.lean` also gained
+`gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis` (reviewers rejected repeating it as a `have`). Cites Wikipedia Bispinor `#Gamma_matrices`
+(eq. (C2)) and Weinberg §5.4. The general textbook form `ρ(X) = (1/8) X_{μν} [γ^μ, γ^ν]` for every
+`X` is not stated (only on the generators); it would follow from Physlib's `eq_sum_generators`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1040,9 +1062,9 @@ The conjugate (Physlib "right-handed") one, `X ↦ conj (ρ_L X)`, is not done (
    The left-handed Weyl representation of `lorentzAlgebra` and its `W²` at rest and for massless
    momenta are done (see Done). Still to do: `W² = (3/4) ⟪p, p⟫ₘ • 1` for every `p` in that
    representation (brute force needs Pauli products, or a Lorentz covariance of `ρ` under
-   conjugation by `SL(2, ℂ)`). The dual right-handed one (`-ρ(X)ᴴ`) is done (see Done); next the
-   Dirac one as the block sum `fromBlocks ρ_L 0 0 ρ_R'` in the chiral basis (matching
-   `Dirac.rep_toMatrix`, and ideally `-(1/4)[γ^μ, γ^ν]` form via `gammaMatrix`); the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
+   conjugation by `SL(2, ℂ)`). The dual right-handed and the Dirac representations (with
+   generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
+   general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`; the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
    `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` (from `_mul_add_mul_conjTranspose`);
    the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
    `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
