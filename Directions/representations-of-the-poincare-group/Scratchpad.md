@@ -1799,6 +1799,41 @@ equivalent). Tips: `rw [OneMemClass.coe_one]` inside `⟨toLorentzGroup (1 : H).
 `exact_mod_cast` with that lemma; real to complex matrices with `Matrix.map Complex.ofRealHom`
 (`Matrix.map_mul` needs a ring hom).
 
+Spin one, vectors = spin states: `RestMomentum/SpinOneEquiv.lean`,
+`Lorentz.Vector.spinOneEquiv c hm : (spinOneRepresentation c hm).Equiv (spinRepresentation c m 2)`,
+the `Unitary.linearIsometryEquiv` of `Matrix.toEuclideanCLM sphericalBasisMatrix`.
+New `Mathematics/Modules/SphericalBasisMatrix.lean` (namespace `Matrix`, like Physlib's
+`crossProductMatrix`; reviewers rejected it in `RestMomentum/`, since no statement mentions the
+rest momentum, and in `PauliMatrices/`, since the matrix is not built from Pauli matrices):
+`Matrix.sphericalBasisMatrix` (Cartesian to spherical components
+`-(w 0 - I w 1)/√2`, `w 2`, `(w 0 + I w 1)/√2`, the amplitudes of `J_z = 1, 0, -1`),
+`sphericalBasisMatrix_mulVec`, `_mem_unitaryGroup`, `conjTranspose_sphericalBasisMatrix_mulVec`
+(explicit inverse; reviewers rejected the name `_mulVec_inverse` for a statement without an
+inverse), `sphericalBasisMatrix_mulVec_conjTranspose_mulVec`, `_mulVec_one_I_zero`,
+`_mulVec_one_neg_I_zero` (mathematical docs only, no physics); and in
+`PauliMatrices/Basic.lean` section E `PauliMatrix.smul_sum_pauliMatrix_mul_pauliMatrix_inr_one`
+(the spinor `(I/2) (w⃗·σ⃗) σ_y` has entries the spherical components over `√2` or `2`; that
+file now imports the mathematics one). `√2² = 2` is done
+inline with Mathlib's `← ofReal_pow`, `Real.sq_sqrt zero_le_two` (reviewers rejected a private
+helper for it, a little math result). Lemmas in `SpinOneEquiv.lean`:
+`ofLp_spinOneEquiv_apply` (`rfl`), `spinOneEquiv_apply` (components),
+`spinOneEquiv_symm_apply`, `norm_…`, `inner_…`, `spinOneEquiv_single_two` (`e_z ↦ single 1 1`),
+`spinOneEquiv_toLp_one_I_zero` (`e_x + I e_y ↦ -√2 • single 0 1`) and `_one_neg_I_zero`
+(`e_x - I e_y ↦ √2 • single 2 1`). Reviewers wanted the definition's proof short: the
+intertwining writes `w` as that spinor and uses these helpers (`σ_y Aᵀ = Aᴴ σ_y` on the lifted
+little group is a local `have` there, from `SL2C.mul_pauliMatrix_inr_one_mul_transpose` and
+unitarity: reviewers rejected it as a single-use lemma in `RestMomentum/Basic.lean`),
+`HomogeneousPolynomialRepresentation/Basic.lean`
+`coe_homogeneousPolynomialRepresentation_two_of_eq_sum_smul_X_mul_X` (`A` acts on the matrix of a
+quadratic polynomial by `A N Aᵀ`), `SpinStateBasis.lean` section F
+`coe_spinStateBasis_two_equivFun_symm` (coordinates `v` give `N = !![v0/√2, v1/2; v1/2, v2/√2]`),
+and `RestMomentum/Basic.lean` (now imports frontier `SL2C/Basic.lean`)
+`mul_sum_pauliMatrix_mul_conjTranspose` (`A (w⃗·σ⃗) Aᴴ = (R w⃗)·σ⃗` for complex `w`, `R` the spatial
+block). Tips: `Unitary.coe_linearIsometryEquiv_apply` is an equality of CLMs; apply it with
+`DFunLike.congr_fun`; docstrings of lemmas: one plain sentence, no proof sketch, no inserted
+clauses (put the placement of matrix entries in the overview); there is no
+`Representation.Equiv.symm_apply_eq`, use `congrArg e.symm h` and `symm_apply_apply`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1870,17 +1905,15 @@ equivalent). Tips: `rw [OneMemClass.coe_one]` inside `⟨toLorentzGroup (1 : H).
    little group on `EuclideanSpace ℂ (Fin (n + 1))` and its induced `L²` representation
    `inducedUnitaryRepresentationSpin` are done (see Done), and so is its `n = 0` comparison with
    `inducedUnitaryRepresentationSpinZero` (see Done). The vector realization of spin one,
-   `spinOneRepresentation`, is done (see Done). Next for massive spin `j`: the equivalence
-   `(spinOneRepresentation c hm).Equiv (spinRepresentation c m 2)`. Plan: send `w ∈ ℂ³` to the
-   polynomial `Xᵀ (W ε) X / 2` with `W = ∑ w_i σ_i`, `ε = !![0, 1; -1, 0]` (coefficients
-   `-(w₁ - I w₂)/2`, `w₃`, `(w₁ + I w₂)/2`, whose `spinStateBasis` coordinates are the spherical
-   components `-(w₁ - I w₂)/√2`, `w₃`, `(w₁ + I w₂)/√2`, an isometry); substitution by `A` sends
-   `Xᵀ N X` to `Xᵀ (A N Aᵀ) X`, `A ε Aᵀ = ε` (`mul_pauliMatrix_inr_one_mul_transpose`), and
-   `A W A⁻¹ = (R w)·σ` for `A ∈ SU(2)` (Physlib's `toSelfAdjointMap`, sign of `σ⃗` cancels);
-   then use `spinRepresentation_toLp_equivFun`. After it: irreducibility of
-   `spinOneRepresentation` from `isIrreducible_spinRepresentation`, its induced `L²`
-   representation compared with `inducedUnitaryRepresentationSpin` for `n = 2` through
-   `inducedUnitaryRepresentationCongr`, and the link to
+   `spinOneRepresentation`, and its unitary equivalence `spinOneEquiv` with
+   `spinRepresentation c m 2` are done (see Done). Next for massive spin `j`: irreducibility of
+   `spinOneRepresentation` from `isIrreducible_spinRepresentation` through `spinOneEquiv` (a
+   general "irreducibility transfers along `Representation.Equiv`" lemma would go to ForMathlib;
+   the statement mentions only `spinOneRepresentation`, but it can only live in
+   `SpinOneEquiv.lean` or later, because of imports: say so in the description), its induced
+   `L²` representation compared with `inducedUnitaryRepresentationSpin` for `n = 2` through
+   `inducedUnitaryRepresentationCongr` (`norm_spinOneEquiv_apply` is the isometry hypothesis),
+   and the link to
    `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (Proca polarizations). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by

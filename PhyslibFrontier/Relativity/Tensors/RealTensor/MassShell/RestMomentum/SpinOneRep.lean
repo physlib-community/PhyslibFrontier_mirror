@@ -35,7 +35,7 @@ continuous. These are the two conditions for inducing it to a unitary
 representation of the Poincaré cover with `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 
 The z axis `EuclideanSpace.single 2 1` is unchanged by rotations about the z axis. So it has spin
-component `J_z = 0`. The circular vectors `e_x + s I e_y`, with the sign `s = ± 1`, pick up the
+component `J_z = 0`. The circular vectors `![1, s I, 0]`, with the sign `s = ± 1`, pick up the
 phase `exp(-s I θ)` under the rotation by the angle `θ`. So they have `J_z = s`, writing the
 rotation as `exp(-I θ J_z)`. Up to normalization and sign these are the spherical basis vectors.
 Unlike spin one-half, a rotation by `2 π` leaves every polarization vector unchanged. Its lift is
@@ -46,7 +46,8 @@ four-vector, and its little group is the whole of `SL(2, ℂ)`.
 
 Spin one is also the case `n = 2` of `Lorentz.Vector.spinRepresentation`. It acts on
 `EuclideanSpace ℂ (Fin 3)` in the basis of spin states `Lorentz.SL2C.spinStateBasis` of
-degree-two polynomials. That the two representations are equivalent is not proved here.
+degree-two polynomials. The two representations are equivalent by a unitary change to the
+spherical basis, `Lorentz.Vector.spinOneEquiv` in the module `RestMomentum.SpinOneEquiv`.
 
 The same little group also acts on the complex polarizations of a massive vector field at rest,
 by `Lorentz.Vector.PolarizationSpace.complexLittleGroupRep (restMomentum c m)`. There the
@@ -81,8 +82,7 @@ representations are equivalent is not yet proved.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations and their little group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
-* Wikipedia, Spherical basis, section "Basis definition", the vectors `-(e_x + I e_y) / √2`,
-  `e_z` and `(e_x - I e_y) / √2`.
+* Wikipedia, Spherical basis, section "Basis definition", the spherical basis vectors.
   <https://en.wikipedia.org/wiki/Spherical_basis#Basis_definition>.
   [ref: wikipedia_spherical_basis]
 
@@ -218,9 +218,8 @@ lemma spinOneRepresentation_rotationAxis_two_single_two (hm : m ≠ 0) (θ : ℝ
   fin_cases j <;> simp [Matrix.mulVec, dotProduct, toLorentzGroup_rotationAxis_inr_inr]
 
 /-- The lifted rotation by the angle `θ` about the z axis multiplies the circular polarization
-vector `e_x + s I e_y`, with components `(1, s I, 0)` and the sign `s = ± 1`, by the phase
-`exp(-s I θ)`. So it has spin
-component `J_z = s`. The mass is nonzero. -/
+vector `![1, s I, 0]`, with the sign `s = ± 1`, by the phase `exp(-s I θ)`. So it has spin
+component `J_z = s`. Here `I` is the imaginary unit. The mass is nonzero. -/
 lemma spinOneRepresentation_rotationAxis_two_toLp (hm : m ≠ 0) (θ : ℝ) (s : ℤˣ) :
     spinOneRepresentation c hm ⟨rotationAxis 2 θ,
       rotationAxis_mem_comap_stabilizer_restMomentum hm 2 θ⟩ (WithLp.toLp 2 ![1, s * I, 0]) =

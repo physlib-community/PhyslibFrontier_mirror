@@ -38,7 +38,9 @@ coordinate axis multiplies every state by `(-1) ^ n`: states of half-integer spi
 subspace other than zero and all of `ℂⁿ⁺¹` is kept by all rotations, so the representation is
 irreducible. For `n = 1` this is the spin one-half representation
 `Lorentz.Vector.spinOneHalfRepresentation`. For `n = 0` there is a single spin state, which no
-rotation changes.
+rotation changes. For `n = 2` it is equivalent to the rotation of polarization vectors,
+`Lorentz.Vector.spinOneRepresentation`, by `Lorentz.Vector.spinOneEquiv` in the module
+`RestMomentum.SpinOneEquiv`.
 
 ## ii. Key results
 

@@ -26,7 +26,9 @@ independent components. It is the same as a homogeneous polynomial of degree `n`
 component with `a` indices equal to `0` and `b` indices equal to `1`. The matrix `A` acts by the
 linear substitution `X i ↦ ∑ k, A.1 k i • X k`. On the polynomials of degree one this is the
 action `ψ ↦ A ψ` on Weyl spinors. In general it is the product of `n` such actions, one for each
-index.
+index. For example, a polynomial of degree two can be written `∑ i, ∑ j, N i j • (X i * X j)` with
+a two by two matrix `N` of components. The matrix `A` changes `N` to `A.1 * N * A.1ᵀ`, the
+transformation law of a spinor with two indices.
 
 This is `Lorentz.SL2C.homogeneousPolynomialRepresentation n`, on Mathlib's homogeneous
 polynomials `MvPolynomial.homogeneousSubmodule (Fin 2) ℂ n`. It is the `(n / 2, 0)`
@@ -73,6 +75,9 @@ square of the Pauli–Lubanski vector gives spin `n / 2`.
   `SL(2, ℂ)` on the homogeneous polynomials of degree `n` in two variables.
 - `Lorentz.SL2C.coe_homogeneousPolynomialRepresentation_X_pow_mul_X_pow` : its action on a
   monomial.
+- `Lorentz.SL2C.coe_homogeneousPolynomialRepresentation_two_of_eq_sum_smul_X_mul_X` : on the
+  polynomials of degree two, the matrix `A` acts on the matrix of coefficients `N` by
+  `A.1 * N * A.1ᵀ`.
 - `Lorentz.SL2C.homogeneousPolynomialRepresentation_zero_apply` : spin zero is the trivial
   representation.
 - `Lorentz.SL2C.homogeneousPolynomialRepresentation_neg_one_apply` : the matrix `-1` acts by
@@ -122,6 +127,7 @@ namespace Lorentz
 namespace SL2C
 
 open MatrixGroups MvPolynomial
+open scoped Matrix
 
 /-!
 
@@ -175,6 +181,18 @@ lemma coe_homogeneousPolynomialRepresentation_X_pow_mul_X_pow (a b : ℕ) (A : S
       (A.1 0 0 • X 0 + A.1 1 0 • X 1) ^ a * (A.1 0 1 • X 0 + A.1 1 1 • X 1) ^ b := by
   rw [coe_homogeneousPolynomialRepresentation_apply, map_mul, map_pow, map_pow, aeval_X, aeval_X,
     Fin.sum_univ_two, Fin.sum_univ_two]
+
+/-- The matrix `A` sends the polynomial `∑ i, ∑ j, N i j • (X i * X j)` of a spinor with two
+left-handed indices to the polynomial of the spinor with components `A.1 * N * A.1ᵀ`. -/
+lemma coe_homogeneousPolynomialRepresentation_two_of_eq_sum_smul_X_mul_X (A : SL(2, ℂ))
+    (N : Matrix (Fin 2) (Fin 2) ℂ) (f : homogeneousSubmodule (Fin 2) ℂ 2)
+    (hf : (f : MvPolynomial (Fin 2) ℂ) = ∑ i, ∑ j, N i j • (X i * X j)) :
+    (homogeneousPolynomialRepresentation 2 A f : MvPolynomial (Fin 2) ℂ) =
+      ∑ i, ∑ j, (A.1 * N * A.1ᵀ) i j • (X i * X j) := by
+  rw [coe_homogeneousPolynomialRepresentation_apply, hf]
+  simp only [smul_eq_C_mul, map_mul, aeval_X, aeval_C, algebraMap_eq, Fin.sum_univ_two,
+    Matrix.mul_apply, Matrix.transpose_apply, map_add]
+  ring
 
 /-!
 

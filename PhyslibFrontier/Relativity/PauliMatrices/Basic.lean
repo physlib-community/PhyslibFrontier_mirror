@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.PauliMatrices.Basic
+public import PhyslibFrontier.Mathematics.Modules.SphericalBasisMatrix
 /-!
 
 # The Pauli vector
@@ -41,6 +42,14 @@ with the Pauli matrix of their axis
 (`Lorentz.SL2C.coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix` and
 `Lorentz.SL2C.coe_boostAxis_eq_smul_one_add_smul_pauliMatrix`).
 
+A complex polarization vector `u` of a massive spin-one particle at rest gives the matrix
+`(I / 2) • ((∑ i, u i • σ (Sum.inr i)) * σ (Sum.inr 1))`, with `I` the imaginary unit. It is a
+symmetric spinor with two left-handed indices. Its entries are the spherical components
+`Matrix.sphericalBasisMatrix *ᵥ u` of `u`. The first and last spherical components, divided by
+`√2`, are on its diagonal. The middle one, divided by `2`, is off the diagonal. This matches the
+spin-one representation on polarization vectors with the spin `1` representation on spin states,
+in `Lorentz.Vector.spinOneEquiv`.
+
 ## ii. Key results
 
 - `PauliMatrix.vectorMatrix_zero` : the Pauli vector of the zero three-vector is zero.
@@ -54,6 +63,8 @@ with the Pauli matrix of their axis
 - `PauliMatrix.pauliMatrix_inr_add_one_mul_inr_add_two` : `σ_x σ_y = I σ_z` and its cyclic
   permutations.
 - `PauliMatrix.pauliMatrix_pow_three` : the cube of a Pauli matrix is the Pauli matrix.
+- `PauliMatrix.smul_sum_pauliMatrix_mul_pauliMatrix_inr_one` : the spinor of a polarization
+  vector in terms of its spherical components.
 
 ## iii. Table of contents
 
@@ -61,12 +72,17 @@ with the Pauli matrix of their axis
 - B. Contractions with four-vector components
 - C. Products of Pauli matrices
 - D. The explicit spatial Pauli matrices and their cubes
+- E. The spinor of a polarization vector
 
 ## iv. References
 
 * Wikipedia, Pauli matrices, section Pauli vectors, for the Pauli vector `a⃗·σ⃗` and, in its
   subsection Pauli 4-vector, for writing a four-vector with all four Pauli matrices.
   <https://en.wikipedia.org/wiki/Pauli_matrices#Pauli_vectors>. [ref: wikipedia_pauli_matrices]
+* Wikipedia, Spherical basis, section "Basis definition", for the spherical components of a
+  polarization vector.
+  <https://en.wikipedia.org/wiki/Spherical_basis#Basis_definition>.
+  [ref: wikipedia_spherical_basis]
 
 -/
 
@@ -177,5 +193,30 @@ exponential of a real multiple of a spatial Pauli matrix is a hyperbolic cosine 
 of spinors. -/
 lemma pauliMatrix_pow_three (μ : Fin 1 ⊕ Fin 3) : σ μ ^ 3 = σ μ := by
   rw [pow_succ, sq, pauliMatrix_mul_self, one_mul]
+
+/-!
+
+## E. The spinor of a polarization vector
+
+-/
+
+open Complex in
+/-- The symmetric spinor `(I / 2) • ((∑ i, u i • σ (Sum.inr i)) * σ (Sum.inr 1))` of the
+polarization vector `u` has entries given by the spherical components `sphericalBasisMatrix *ᵥ u`
+of `u`. Here `I` is the imaginary unit. -/
+lemma smul_sum_pauliMatrix_mul_pauliMatrix_inr_one (u : Fin 3 → ℂ) :
+    (I / 2) • ((∑ i, u i • σ (Sum.inr i)) * σ (Sum.inr 1)) =
+      !![(sphericalBasisMatrix *ᵥ u) 0 / ((√2 : ℝ) : ℂ), (sphericalBasisMatrix *ᵥ u) 1 / 2;
+        (sphericalBasisMatrix *ᵥ u) 1 / 2, (sphericalBasisMatrix *ᵥ u) 2 / ((√2 : ℝ) : ℂ)] := by
+  have h0 : ((√2 : ℝ) : ℂ) ≠ 0 := by simp
+  rw [sphericalBasisMatrix_mulVec]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, pauliMatrix_inr_zero, pauliMatrix_inr_one,
+      pauliMatrix_inr_two]
+  all_goals field_simp
+  all_goals ring_nf
+  all_goals simp only [I_sq, I_pow_three, ← ofReal_pow, Real.sq_sqrt zero_le_two, ofReal_ofNat]
+  all_goals ring
 
 end PauliMatrix
