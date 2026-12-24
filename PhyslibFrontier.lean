@@ -221,6 +221,4 @@ import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
-import PhyslibFrontier.Units.Basic
 import PhyslibFrontier.Units.SqrtReducedPlanckConstantSpeedOfLightDimension
-import PhyslibFrontier.Units.WithDim.DimensionallyCorrectProp
