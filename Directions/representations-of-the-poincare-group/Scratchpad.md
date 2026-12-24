@@ -1482,6 +1482,29 @@ Tips: `{p : P // p ≠ 0}` and `↥({0}ᶜ : Set P)` are defeq but `rw` with Mat
 (`map_comap_subtypeVal`, `integral_subtype_comap`, `integrableOn_iff_comap_subtypeVal`) fails;
 use them through `.trans` / a `have` with the type written out.
 
+`W²` is a Casimir of the little algebra (any `ρ`): `PauliLubanski.lean` section H
+`lie_pauliLubanski` (`⁅X, W^ν(p)⁆ = W^ν(⟨X.1 *ᵥ p.val⟩) - ∑ μ, X.1 ν μ • W^μ(p)`, any `X`, `p`),
+`lie_pauliLubanski_of_mulVec_eq_zero` (`X p = 0`) and `lie_pauliLubanski_pauliLubanski`
+(`⁅W^μ, W^ν⁆ = -∑ σ, (W^μ).1 ν σ • W^σ`: the components close); section B gained
+`pauliLubanski_zero`. `PauliLubanskiSquare.lean` section D:
+`mul_pauliLubanskiSquare_sub_pauliLubanskiSquare_mul` (commutator with `ρ X` only sees the moved
+momentum), `commute_pauliLubanskiSquare_of_mulVec_eq_zero` and
+`commute_pauliLubanski_pauliLubanskiSquare`. Helpers: `Coordinates.lean`
+`eq_of_boostCoordinates_eq_of_rotationCoordinates_eq` (ext by coordinates), new
+`LorentzAlgebra/Basic.lean` `minkowskiMatrix_mul_apply_eq_neg` (`η νν X ν μ = -(η μμ X μ ν)`;
+proved via `minkowskiMatrix.as_diagonal`, reviewers reject unfolding `minkowskiMatrix`) and
+`sum_sum_minkowskiMatrix_mul_smul_eq_zero` (contraction with any symmetric family `S μ ν` in an
+ℝ-module vanishes; reviewers wanted it out of the `W²` proof; reuse it); cites Wikipedia Lorentz
+group `#Lie_algebra`. `Vector/Basic.lean` `val_eq_zero_iff` (`v.val = 0 ↔ v = 0`; use
+`(val_eq_zero_iff ⟨X.1 *ᵥ p.val⟩).1 h`, reviewers rejected a repeated `have`; the name
+`mk_eq_zero_iff` clashes with `PolarizationSpace.mk_eq_zero_iff` where that is opened). Proof tip: brute-force `4 × 4` bracket identities
+with a general `X` time out entrywise (even per generator); compare boost/rotation coordinates
+instead (`boostCoordinates_lie`, `rotationCoordinates_lie`, a first `simp only` pushing the
+linear maps through and using the generator values, then `simp` with `basis_repr_boost`,
+`basis_repr_rotation`, `space_comps`; ~1 s). `rw [Finset.sum_comm]` rewrites both sides of
+`T = -T`; use `conv_lhs`. `set W := fun μ => …` does not abstract under binders: rewrite the
+`have`s back with `simp only [hW] at …` before the final `simp`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1525,8 +1548,9 @@ use them through `.trans` / a `have` with the type written out.
    split of the whole space as `helicityEquiv` and of the massless Dirac expansion by
    chirality are done, see Done); the Weyl equation for the left-handed / right-handed field
    of one helicity (needs a position-space Weyl operator, none yet);
-   `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
-   where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
+   the Casimir `P² = ⟪p, p⟫ₘ` on each orbit (`W²` commuting with the little algebra for every
+   `ρ` is done, see Done); possibly the contracted form
+   `⁅X, ∑ μ, (η u) μ • W^μ(p)⁆ = (same at X p) + (same with X u)`. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
    `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
    see Done).

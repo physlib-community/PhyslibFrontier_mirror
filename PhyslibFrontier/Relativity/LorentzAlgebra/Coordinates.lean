@@ -18,7 +18,8 @@ Every element `X` of the Lorentz algebra is a combination `a⃗·K⃗ + b⃗·J�
 `K_i` (`lorentzAlgebra.boost i`) and the rotation generators `J_i` (`lorentzAlgebra.rotation i`).
 The three-vector `a⃗` of boost coordinates is `lorentzAlgebra.boostCoordinates X`, and the
 three-vector `b⃗` of rotation coordinates is `lorentzAlgebra.rotationCoordinates X`. Both are
-linear maps, read off from Physlib's `lorentzAlgebra.basis`.
+linear maps, read off from Physlib's `lorentzAlgebra.basis`. Together they determine the
+generator, so two generators are equal once their coordinates agree.
 
 In these coordinates the generator `X` changes a four-vector `(v⁰, v⃗)` by
 `(a⃗·v⃗, v⁰ a⃗ + b⃗ × v⃗)`. The infinitesimal boost mixes time and space, and the infinitesimal
@@ -33,6 +34,8 @@ to check that a map out of it is a Lie algebra representation.
   rotation coordinates of an element of the Lorentz algebra.
 - `lorentzAlgebra.boostCoordinates_boost`, `lorentzAlgebra.rotationCoordinates_rotation` and
   their companions : the coordinates of the generators.
+- `lorentzAlgebra.eq_of_boostCoordinates_eq_of_rotationCoordinates_eq` : the coordinates
+  determine the generator.
 - `lorentzAlgebra.mulVec_inl_zero` and `lorentzAlgebra.mulVec_inr` : how a generator acts on a
   four-vector, in boost and rotation coordinates.
 - `lorentzAlgebra.boostCoordinates_lie` and `lorentzAlgebra.rotationCoordinates_lie` : the boost
@@ -119,6 +122,17 @@ lemma rotationCoordinates_rotation (i : Fin 3) :
   ext j
   rw [rotationCoordinates_apply, ← basis_rotation, Module.Basis.repr_self]
   simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
+
+/-- Two elements of the Lorentz algebra with the same boost coordinates and the same rotation
+coordinates are equal. -/
+lemma eq_of_boostCoordinates_eq_of_rotationCoordinates_eq {X Y : lorentzAlgebra}
+    (hb : boostCoordinates X = boostCoordinates Y)
+    (hr : rotationCoordinates X = rotationCoordinates Y) : X = Y := by
+  refine basis.ext_elem fun k => ?_
+  obtain ⟨a, i⟩ := k
+  fin_cases a
+  · exact congrFun hb i
+  · exact congrFun hr i
 
 /-!
 

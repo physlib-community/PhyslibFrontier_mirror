@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
 public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
 /-!
 
@@ -44,6 +45,13 @@ orthogonal to a massive `p` have spin one: `W²` multiplies them by `2 (m c)²`,
 orthogonal to `p`, the photon polarizations of `Lorentz.Vector.PolarizationSpace`. Under a
 Lorentz transformation of the four-momentum, `W²` is conjugated by the transformation.
 
+In every representation `ρ`, `W²` commutes with `ρ(X)` for each generator `X` of the little group
+of `p`, in particular with each `ρ(W^μ)`. The reason is that such a generator mixes the components
+of `W` like those of a four-vector, which keeps the Minkowski square fixed. So `W²` is a
+Casimir of the little algebra. On an irreducible representation of the little group it acts as a
+number, by Schur's lemma, and this number is the spin or helicity label of Wigner's
+classification.
+
 ## ii. Key results
 
 - `lorentzAlgebra.pauliLubanskiSquare` : the square of the Pauli–Lubanski vector at a fixed
@@ -61,12 +69,19 @@ Lorentz transformation of the four-momentum, `W²` is conjugated by the transfor
   for a massless four-momentum it annihilates the four-vectors orthogonal to it.
 - `lorentzAlgebra.pauliLubanskiSquare_incl_lorentzGroup_smul` : in the defining representation it
   is Lorentz covariant.
+- `lorentzAlgebra.mul_pauliLubanskiSquare_sub_pauliLubanskiSquare_mul` : the commutator of a
+  represented Lorentz generator with the square.
+- `lorentzAlgebra.commute_pauliLubanskiSquare_of_mulVec_eq_zero` : the square commutes with the
+  generators of the little group, in every representation.
+- `lorentzAlgebra.commute_pauliLubanski_pauliLubanskiSquare` : the square commutes with each
+  component of the Pauli–Lubanski vector.
 
 ## iii. Table of contents
 
 - A. The square of the Pauli–Lubanski vector
 - B. At rest and for massless particles
 - C. The defining representation on four-vectors
+- D. The square commutes with the little group
 
 ## iv. References
 
@@ -74,6 +89,10 @@ Lorentz transformation of the four-momentum, `W²` is conjugated by the transfor
   dimension, section 1.2 (the Casimir operators of the Poincaré algebra, among them the square of
   the Pauli–Lubanski vector).
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Pauli–Lubanski pseudovector, section Definition (the commutator
+  `[J_μν, W_ρ]`, from which the square is Lorentz invariant).
+  <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Definition>.
+  [ref: wikipedia_pauli_lubanski]
 * Wikipedia contributors, Pauli–Lubanski pseudovector, section Massive fields (the square at rest,
   `W_μ W^μ = -m² s(s + 1)` with Hermitian generators).
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
@@ -240,5 +259,60 @@ lemma pauliLubanskiSquare_incl_lorentzGroup_smul (Λ : LorentzGroup 3) (p : Lore
   rw [hv, pauliLubanskiSquare_incl_mulVec, pauliLubanskiSquare_incl_mulVec, _root_.smul_sub,
     smul_comm Λ (2 * ⟪p, p⟫ₘ), smul_comm Λ (2 * ⟪p, Λ⁻¹ • _⟫ₘ), smul_inv_smul,
     minkowskiProduct_invariant, ← minkowskiProduct_invariant p (Λ⁻¹ • ⟨v⟩) Λ, smul_inv_smul]
+
+/-!
+
+## D. The square commutes with the little group
+
+-/
+
+/-- The commutator of a Lorentz generator `X` with the square `W²` of the Pauli–Lubanski vector.
+The spin states carry the representation `ρ`, and `p` is the four-momentum. Write `W^μ` for
+`pauliLubanski p μ`. Write `V^μ` for the Pauli–Lubanski vector at the four-vector
+`⟨X.1 *ᵥ p.val⟩`, the change of `p` under `X`. Then `ρ X * W² - W² * ρ X` is the sum over `μ` of
+`minkowskiMatrix μ μ` times `ρ(V^μ) * ρ(W^μ) + ρ(W^μ) * ρ(V^μ)`. Only the change of the
+four-momentum contributes. The action of `X` on the index of `W` drops out, because the
+Minkowski square of a four-vector is Lorentz invariant. -/
+lemma mul_pauliLubanskiSquare_sub_pauliLubanskiSquare_mul (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A)
+    (X : lorentzAlgebra) (p : Lorentz.Vector 3) :
+    ρ X * pauliLubanskiSquare ρ p - pauliLubanskiSquare ρ p * ρ X =
+      ∑ μ, minkowskiMatrix μ μ • (ρ (pauliLubanski ⟨X.1 *ᵥ p.val⟩ μ) * ρ (pauliLubanski p μ) +
+        ρ (pauliLubanski p μ) * ρ (pauliLubanski ⟨X.1 *ᵥ p.val⟩ μ)) := by
+  rw [pauliLubanskiSquare, Finset.mul_sum, Finset.sum_mul, ← Finset.sum_sub_distrib]
+  set W : Fin 1 ⊕ Fin 3 → A := fun μ => ρ (pauliLubanski p μ) with hW
+  set V : Fin 1 ⊕ Fin 3 → A := fun μ => ρ (pauliLubanski ⟨X.1 *ᵥ p.val⟩ μ) with hV
+  have hc (μ : Fin 1 ⊕ Fin 3) : ρ X * W μ - W μ * ρ X = V μ - ∑ ν, X.1 μ ν • W ν := by
+    rw [hW, hV, ← Ring.lie_def, ← LieHom.map_lie, lie_pauliLubanski, map_sub, map_sum]
+    simp only [map_smul]
+  have hS := sum_sum_minkowskiMatrix_mul_smul_eq_zero X (fun μ ν => W ν * W μ + W μ * W ν)
+    fun μ ν => add_comm _ _
+  have hsq (μ : Fin 1 ⊕ Fin 3) : ρ X * (W μ * W μ) - W μ * W μ * ρ X =
+      (V μ * W μ + W μ * V μ) - ∑ ν, X.1 μ ν • (W ν * W μ + W μ * W ν) := by
+    have h : ρ X * (W μ * W μ) - W μ * W μ * ρ X =
+        (ρ X * W μ - W μ * ρ X) * W μ + W μ * (ρ X * W μ - W μ * ρ X) := by
+      noncomm_ring
+    rw [h, hc, sub_mul, mul_sub, Finset.sum_mul, Finset.mul_sum]
+    simp only [smul_mul_assoc, mul_smul_comm, _root_.smul_add, Finset.sum_add_distrib]
+    abel
+  simp only [hW, hV] at hsq hS
+  simp only [mul_smul_comm, smul_mul_assoc, ← _root_.smul_sub, hsq]
+  simp only [_root_.smul_sub, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul, hS, sub_zero]
+
+/-- The square of the Pauli–Lubanski vector commutes with every generator `X` of the little group
+of the four-momentum `p`, in any representation `ρ` of the Lorentz algebra. So it is a Casimir of
+the little algebra. On an irreducible representation of the little group it acts as a number, by
+Schur's lemma, and this number labels the spin or the helicity. -/
+lemma commute_pauliLubanskiSquare_of_mulVec_eq_zero (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A)
+    {X : lorentzAlgebra} {p : Lorentz.Vector 3} (h : X.1 *ᵥ p.val = 0) :
+    Commute (ρ X) (pauliLubanskiSquare ρ p) := by
+  refine sub_eq_zero.1 ?_
+  simp [mul_pauliLubanskiSquare_sub_pauliLubanskiSquare_mul, (val_eq_zero_iff ⟨X.1 *ᵥ p.val⟩).1 h]
+
+/-- The square of the Pauli–Lubanski vector commutes with each of its components at the same
+four-momentum `p`, in any representation `ρ` of the Lorentz algebra. -/
+lemma commute_pauliLubanski_pauliLubanskiSquare (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A)
+    (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
+    Commute (ρ (pauliLubanski p μ)) (pauliLubanskiSquare ρ p) :=
+  commute_pauliLubanskiSquare_of_mulVec_eq_zero ρ (pauliLubanski_mulVec_eq_zero p μ)
 
 end lorentzAlgebra

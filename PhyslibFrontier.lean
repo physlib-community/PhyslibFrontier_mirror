@@ -131,6 +131,7 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
+import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 import PhyslibFrontier.Relativity.LorentzAlgebra.Coordinates
 import PhyslibFrontier.Relativity.LorentzAlgebra.DiracRepresentation

@@ -22,7 +22,8 @@ at least one dimension of space, we also write the spatial part of any Lorentz v
 times a unit vector.
 
 We also compute the parts of Physlib's `ofTemporalComponent t` and `ofSpatialComponent x`. Their
-sum is the Lorentz vector with time component `t` and spatial part `x`.
+sum is the Lorentz vector with time component `t` and spatial part `x`. A Lorentz vector is
+zero exactly when all its components are.
 
 To integrate over momentum orbits, we give Lorentz vectors their usual Borel measurable sets.
 
@@ -178,6 +179,13 @@ lemma spatialPart_ofTemporalComponent_add_ofSpatialComponent (t : ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
     (ofTemporalComponent t + ofSpatialComponent x).spatialPart = x := by
   simp [spatialPart_add]
+
+/-- The components of a Lorentz vector all vanish exactly when the vector is zero. -/
+lemma val_eq_zero_iff (v : Vector d) : v.val = 0 ↔ v = 0 := by
+  refine ⟨fun h => ?_, fun h => funext fun i => ?_⟩
+  · ext i
+    exact (congrFun h i).trans (zero_apply i).symm
+  · exact (congrArg (fun w : Vector d => w i) h).trans (zero_apply i)
 
 end Vector
 
