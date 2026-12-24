@@ -1793,8 +1793,8 @@ does not mention the representation),
 `J_z = s`), `_rotationAxis_two_pi` (`= v`, bosonic). Helper `SL2C/Basic.lean`
 `continuous_toLorentzGroup` (entries via Physlib's `toLorentzGroup_eq_trace`; reuse it). Cites
 Wikipedia Spherical basis `#Basis_definition` (`wikipedia_spherical_basis`). The overview relates it
-to `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (same action, not yet proved
-equivalent). Tips: `rw [OneMemClass.coe_one]` inside `⟨toLorentzGroup (1 : H).1, proof⟩` fails
+to `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (equivalent by
+`polarizationEquiv`, see below). Tips: `rw [OneMemClass.coe_one]` inside `⟨toLorentzGroup (1 : H).1, proof⟩` fails
 (motive), so go through `littleGroupToRotations` and its `map_one`;
 `spatialPart` is an `abbrev`, so `simp` unfolds it before `spatialPart_rotation_smul` fires: use
 `exact_mod_cast` with that lemma; real to complex matrices with `Matrix.map Complex.ofRealHom`
@@ -1853,6 +1853,34 @@ the same `local notation "μₘ"`, `spinOneRepresentation c hm.ne'`), `coeFn_…
 `spinOneEquiv` at each momentum intertwines it with `inducedUnitaryRepresentationSpin ℏ c hm 2`;
 `Fin (2 + 1)` and `Fin 3` unify, so the statement typechecks directly). Proofs copy the spin `j`
 file with the `spinOneRepresentation` lemmas.
+
+Proca polarizations at rest = spin one: `RestMomentum/Basic.lean` section A (now imports
+`PolarizationSpace/Basic.lean`) `bijective_lift_spatialCLM_restMomentum` (`m ≠ 0`: the spatial
+part `lift (spatialCLM 3) _` is a bijection from real polarizations at rest; reviewers wanted it
+out of the definition body, and then out of `PolarizationEquiv.lean`, since its statement never
+mentions `polarizationEquiv`). New `RestMomentum/PolarizationEquiv.lean` (starts with its
+definition): `Lorentz.Vector.polarizationEquiv c hm : (PolarizationSpace.complexLittleGroupRep (restMomentum c
+m)).Equiv (spinOneRepresentation c hm)` (`a ⊗ [ε] ↦ a • (spatial part of ε)`; built as
+`LinearEquiv.baseChange` of that `ofBijective` and `WithLp.linearEquiv`, then Mathlib's
+`TensorProduct.piScalarRight` and `WithLp.linearEquiv`), `polarizationEquiv_tmul_mk`,
+`_tmul_mk_basis_inr` (`↦ a • single i 1`), `_symm_apply` (`v ↦ ∑ i, v i ⊗ₜ mk (basis (inr i))`),
+`_one_tmul_mk_add_tmul_mk` (circular `e_x + s I e_y ↦ ![1, s I, 0]`, `J_z = s`).
+New `RestMomentum/PolarizationIrreducible.lean`: `isIrreducible_complexLittleGroupRep_restMomentum`
+(reviewers rejected it inside `SpinOneRep/`, since its statement never mentions
+`spinOneRepresentation`, and in `PolarizationEquiv.lean`, since a named property gets its own
+file). Docs: say that `e_x`, `e_y` stand for
+`basis (Sum.inr 0)`, `basis (Sum.inr 1)` before using them.
+Helpers: `PolarizationSpace/Basic.lean` `PolarizationSpace.lift f hf` (linear maps on four-vectors
+vanishing on `k` descend; `lift_mk` is `rfl`; use it instead of `Submodule.liftQ`, which gives the
+quotient type and instance mismatches with `PolarizationSpace`), `RestMomentum/Basic.lean`
+`minkowskiProduct_restMomentum_left` (`= m c v⁰`) and `minkowskiProduct_restMomentum_eq_zero_iff`
+(`m ≠ 0`: Lorenz condition at rest iff `v⁰ = 0`), each with a unit check. Cites Wikipedia Proca
+action `#Equation` (`wikipedia_proca_action`). Tips: `simp`/`rw` with
+`LinearEquiv.ofBijective_apply` does not fire on the base-changed equivalence; close intertwining
+goals with `exact` and defeq (as in `polarizationEquiv_tmul_mk`); give the
+`baseChange` the type `PolarizationSpace …` only via `lift` (explicit `M :=` fails to synthesize
+the module instance); `mk_eq_zero_iff` and `lift_mk` are ambiguous here (`Vector.mk_eq_zero_iff`,
+`TensorProduct.lift_mk`): qualify with `PolarizationSpace.`.
 
 ## Next steps
 
@@ -1928,10 +1956,10 @@ file with the `spinOneRepresentation` lemmas.
    `spinOneRepresentation`, and its unitary equivalence `spinOneEquiv` with
    `spinRepresentation c m 2` are done (see Done), and so are the irreducibility of
    `spinOneRepresentation` and its induced `L²` action `inducedUnitaryRepresentationSpinOne`
-   with its comparison to `inducedUnitaryRepresentationSpin` for `n = 2` (see Done). Next for
-   massive spin one: the link to
-   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (Proca polarizations), and
-   then a Proca plane-wave expansion of `inducedUnitaryRepresentationSpinOne` states (massive
+   with its comparison to `inducedUnitaryRepresentationSpin` for `n = 2` (see Done), and its
+   equivalence `polarizationEquiv` with the Proca polarizations at rest,
+   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (see Done). Next for massive
+   spin one: a Proca plane-wave expansion of `inducedUnitaryRepresentationSpinOne` states (massive
    analogue of the photon expansion, with `⟪k, ε⟫ₘ = 0` and Klein–Gordon mass term). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by

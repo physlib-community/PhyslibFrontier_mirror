@@ -12,6 +12,7 @@ public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 /-!
 
 # The four-momentum at rest
@@ -24,10 +25,15 @@ of the particles. The Lorentz transformations that fix it form the little group 
 particle.
 
 In this module we define the four-momentum at rest and show that, for a positive mass, it lies on
-the mass shell. A boost from rest gives the four-momentum of a particle moving with any given
-four-velocity. So every four-momentum on the mass shell is obtained from the four-momentum at rest
-by a boost. The mass shell is therefore the orbit of the four-momentum at rest under the restricted
-Lorentz group.
+the mass shell. Its Minkowski product with a four-vector is `m c` times the time component of
+that four-vector. So for a nonzero mass, a polarization satisfies the Lorenz condition at rest
+exactly when it has no time component. The rest momentum does not satisfy its own Lorenz
+condition, so no two polarizations at rest are gauge equivalent. A real polarization at rest is
+therefore the same as a real spatial vector.
+
+A boost from rest gives the four-momentum of a particle moving with any given four-velocity. So
+every four-momentum on the mass shell is obtained from the four-momentum at rest by a boost. The
+mass shell is therefore the orbit of the four-momentum at rest under the restricted Lorentz group.
 
 For a four-momentum `p` on the mass shell, the sum `p + restMomentum c m` is timelike, with
 Minkowski square `2 m c (p⁰ + m c)`. In 3+1 dimensions this gives the boost from rest to `p` as
@@ -55,6 +61,10 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 - `Lorentz.Vector.restMomentum` : the four-momentum of the particle at rest.
 - `Lorentz.Vector.minkowskiProduct_restMomentum_self` : the Minkowski square of the four-momentum
   at rest is the square of the product of the mass and the speed of light, for every mass.
+- `Lorentz.Vector.minkowskiProduct_restMomentum_eq_zero_iff` : for a nonzero mass, a four-vector
+  satisfies the Lorenz condition at rest exactly when it has no time component.
+- `Lorentz.Vector.bijective_lift_spatialCLM_restMomentum` : for a nonzero mass, a real polarization
+  at rest is determined by its spatial part, and every real spatial vector occurs.
 - `Lorentz.Vector.restMomentum_mem_massShell` : for a positive mass, the four-momentum at rest is
   on the mass shell.
 - `Lorentz.Vector.generalizedBoost_smul_restMomentum` : a boost from rest gives the four-momentum of
@@ -97,6 +107,9 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia, Proca action, section Equation, the Lorenz condition of a massive vector field as a
+  consequence of its field equations. <https://en.wikipedia.org/wiki/Proca_action#Equation>.
+  [ref: wikipedia_proca_action]
 
 -/
 
@@ -163,6 +176,58 @@ lemma minkowskiProduct_restMomentum_self_isDimensionallyCorrect (d : ℕ) :
   intro u v
   funext c m
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, minkowskiProduct_restMomentum_self]
+
+/-- The Minkowski product of the four-momentum at rest with a four-vector `v` is the mass `m` times
+the speed of light `c` times the time component of `v`. -/
+lemma minkowskiProduct_restMomentum_left (v : Vector d) :
+    ⟪(restMomentum c m : Vector d), v⟫ₘ = m * c.val * v.timeComponent := by
+  rw [restMomentum_eq_smul_basis, minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left]
+
+/-- The Minkowski product of the four-momentum at rest with a four-vector `v` is the mass times the
+speed of light times the time component of `v`, in any units of mass and velocity. -/
+lemma minkowskiProduct_restMomentum_left_isDimensionallyCorrect (d : ℕ) (v : Vector d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      ⟪(restMomentum c m.val : Vector d), v⟫ₘ = m.val * c.val * v.timeComponent) := by
+  intro u u'
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, minkowskiProduct_restMomentum_left]
+
+/-- For a particle of nonzero mass `m` at rest, a four-vector `v` satisfies the Lorenz condition
+`⟪restMomentum c m, v⟫ₘ = 0` exactly when its time component vanishes. Here `c` is the speed of
+light. -/
+lemma minkowskiProduct_restMomentum_eq_zero_iff (hm : m ≠ 0) (v : Vector d) :
+    ⟪(restMomentum c m : Vector d), v⟫ₘ = 0 ↔ v.timeComponent = 0 := by
+  rw [minkowskiProduct_restMomentum_left, mul_eq_zero,
+    or_iff_right (mul_ne_zero hm c.val_ne_zero)]
+
+/-- For a nonzero mass, a four-vector satisfies the Lorenz condition at rest exactly when its time
+component vanishes, in any units of mass and velocity. -/
+lemma minkowskiProduct_restMomentum_eq_zero_iff_isDimensionallyCorrect (d : ℕ) (v : Vector d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      (m.val ≠ 0 → (⟪(restMomentum c m.val : Vector d), v⟫ₘ = 0 ↔ v.timeComponent = 0))) := by
+  intro u u'
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hm => minkowskiProduct_restMomentum_eq_zero_iff hm v,
+    fun _ hm => minkowskiProduct_restMomentum_eq_zero_iff hm v⟩
+
+open PolarizationSpace in
+/-- For a particle of nonzero mass at rest, a real polarization is determined by its spatial part,
+and every real spatial vector is the spatial part of some polarization. -/
+lemma bijective_lift_spatialCLM_restMomentum (hm : m ≠ 0) :
+    Function.Bijective (lift (k := (restMomentum c m : Vector 3)) (spatialCLM 3).toLinearMap
+      (by exact spatialPart_restMomentum)) := by
+  refine ⟨(injective_iff_map_eq_zero _).2 fun x hx => ?_, fun x => ?_⟩
+  · obtain ⟨ε, hε, rfl⟩ := exists_mk_eq x
+    rw [PolarizationSpace.lift_mk, ContinuousLinearMap.coe_coe] at hx
+    have h0 : ε = 0 := eq_zero_of_timeComponent_of_spatialPart
+      ((minkowskiProduct_restMomentum_eq_zero_iff hm ε).1 hε) hx
+    exact (PolarizationSpace.mk_eq_zero_iff hε).2 ⟨0, by rw [h0, zero_smul]⟩
+  · refine ⟨PolarizationSpace.mk _ (⟨Sum.elim 0 x⟩ : Vector 3)
+      ((minkowskiProduct_restMomentum_eq_zero_iff hm _).2 (by rfl)), ?_⟩
+    rw [PolarizationSpace.lift_mk]
+    ext i
+    rfl
 
 /-- For a positive mass, the four-momentum at rest is on the mass shell. -/
 lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m :=

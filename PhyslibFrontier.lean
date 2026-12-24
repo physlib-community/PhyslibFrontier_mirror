@@ -212,6 +212,8 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeas
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationEquiv
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationIrreducible
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic

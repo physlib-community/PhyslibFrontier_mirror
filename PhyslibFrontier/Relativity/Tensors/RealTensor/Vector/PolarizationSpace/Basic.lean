@@ -24,7 +24,9 @@ Two conditions restrict the polarizations that describe physical states.
 
 In this module we define the polarization space `Lorentz.Vector.PolarizationSpace k`. It is the
 space of four-vectors `ε` with `⟪k, ε⟫ₘ = 0`, with two of them identified when they differ by a
-multiple of `k`. The class of `ε` is `Lorentz.Vector.PolarizationSpace.mk k ε`.
+multiple of `k`. The class of `ε` is `Lorentz.Vector.PolarizationSpace.mk k ε`. A linear map on
+four-vectors which vanishes on `k` does not see gauge transformations. So it gives a linear map on
+polarizations, `Lorentz.Vector.PolarizationSpace.lift`.
 
 The definition covers both the massive and the massless case.
 - If `⟪k, k⟫ₘ ≠ 0`, the four-momentum `k` does not satisfy its own Lorenz condition. So no two
@@ -46,6 +48,8 @@ This gives the spin representation of a vector particle used in Wigner's constru
 
 - `Lorentz.Vector.PolarizationSpace` : the polarizations satisfying the Lorenz condition, up to
   gauge transformations.
+- `Lorentz.Vector.PolarizationSpace.lift` : a linear map on four-vectors vanishing on the
+  four-momentum, as a linear map on polarizations.
 - `Lorentz.Vector.PolarizationSpace.mk_eq_mk_iff` : two polarizations have the same class exactly
   when they differ by a gauge transformation.
 - `Lorentz.Vector.PolarizationSpace.mk_eq_zero_iff_forall_apply_mul_eq` : a polarization is a pure
@@ -136,6 +140,23 @@ lemma mk_add {ε ε' : Vector d} (hε : ⟪k, ε⟫ₘ = 0) (hε' : ⟪k, ε'⟫
 /-- The class of a multiple of a polarization is the multiple of its class. -/
 lemma mk_smul (a : ℝ) {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0) (h : ⟪k, a • ε⟫ₘ = 0) :
     mk k (a • ε) h = a • mk k ε hε := rfl
+
+/-- A linear map on four-vectors which vanishes on the four-momentum `k` does not see gauge
+transformations. So it gives a linear map on the polarizations. -/
+noncomputable def lift {M : Type*} [AddCommGroup M] [Module ℝ M] (f : Vector d →ₗ[ℝ] M)
+    (hf : f k = 0) : PolarizationSpace k →ₗ[ℝ] M :=
+  Submodule.liftQ _ (f ∘ₗ (LinearMap.ker (minkowskiProduct k : Vector d →ₗ[ℝ] ℝ)).subtype)
+    fun ε hε => by
+      obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp hε
+      rw [Submodule.subtype_apply] at ha
+      rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.subtype_apply, ← ha, map_smul, hf,
+        _root_.smul_zero]
+
+/-- The linear map on polarizations given by a linear map `f` on four-vectors sends the class of
+a polarization `ε` to `f ε`. -/
+@[simp]
+lemma lift_mk {M : Type*} [AddCommGroup M] [Module ℝ M] (f : Vector d →ₗ[ℝ] M) (hf : f k = 0)
+    {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0) : lift f hf (mk k ε hε) = f ε := rfl
 
 /-!
 

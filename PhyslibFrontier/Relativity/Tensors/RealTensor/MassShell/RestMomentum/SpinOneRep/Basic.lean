@@ -56,8 +56,9 @@ The same little group also acts on the complex polarizations of a massive vector
 by `Lorentz.Vector.PolarizationSpace.complexLittleGroupRep (restMomentum c m)`. There the
 polarizations are four-vectors orthogonal to the rest momentum, which are spatial vectors. The
 physical action is the same rotation. Here it acts on `EuclideanSpace ℂ (Fin 3)`, which carries
-the inner product of a Hilbert space, so the representation can be induced. That the two
-representations are equivalent is not yet proved.
+the inner product of a Hilbert space, so the representation can be induced. The two
+representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the module
+`RestMomentum.PolarizationEquiv`.
 
 ## ii. Key results
 
