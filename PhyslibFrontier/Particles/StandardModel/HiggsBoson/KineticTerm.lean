@@ -31,6 +31,11 @@ written out, `w μ 0 = g W^1_μ`, `w μ 1 = g W^2_μ`, `w μ 2 = g W^3_μ` and `
 labels the Pauli matrices `σ1, σ2, σ3` from `0`, as `pauliBasis 0, pauliBasis 1, pauliBasis 2`.
 The mass term is then
 `v² / 8 * (g² W^1_μ W^{1 μ} + g² W^2_μ W^{2 μ} + (g W^3_μ - g' B_μ) (g W^{3 μ} - g' B^μ))`.
+This is proved for the gauge field `ElectroweakGaugeBosons.toGaugeField`, which is built from
+the electroweak gauge bosons and the couplings.
+
+A real vector field `V_μ` of mass `m` has the mass term `m² / 2 * V_μ V^μ`. With no hypercharge
+coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m = g v / 2`.
 
 ## ii. Key results
 
@@ -38,11 +43,16 @@ The mass term is then
 - `HiggsField.kineticTerm_const` : on a constant Higgs field, the kinetic term is a mass term
   for the gauge field.
 - `HiggsField.kineticTerm_const_ofReal_sq_div_two` : the mass term on the vacuum.
+- `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two` : the mass term of the
+  electroweak gauge bosons on the vacuum, with the couplings `g` and `g'`.
+- `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero` :
+  with `g' = 0`, each weak isospin boson has mass `g v / 2`.
 
 ## iii. Table of contents
 
 - A. The kinetic term
 - B. The kinetic term of a constant Higgs field
+- C. The mass term of the electroweak gauge bosons
 
 ## iv. References
 
@@ -121,6 +131,50 @@ lemma kineticTerm_const_ofReal_sq_div_two (A : GaugeField) (v : ℝ) (x : SpaceT
   rw [kineticTerm_const, Finset.mul_sum]
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [hA, norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal_sq_div_two]
+  ring
+
+/-!
+
+## C. The mass term of the electroweak gauge bosons
+
+The electroweak gauge bosons `G` and the gauge couplings `c` give the gauge field
+`G.toGaugeField c`. For it the kinetic term on the vacuum shows the couplings `g` and `g'`. In
+Lean these are `c.weakIsospinCoupling` and `c.hyperchargeCoupling`. At the spacetime point `x`
+and for the Lorentz index `μ`, the bosons `W^1_μ, W^2_μ, W^3_μ` are `G.weakIsospinBoson 0 x μ`,
+`G.weakIsospinBoson 1 x μ` and `G.weakIsospinBoson 2 x μ`. The boson `B_μ` is
+`G.hyperchargeBoson x μ`.
+
+The kinetic term on the vacuum is a mass term for `W^1_μ`, `W^2_μ` and the combination
+`g W^3_μ - g' B_μ`. The orthogonal combination `g' W^3_μ + g B_μ` does not appear in it.
+
+-/
+
+/-- The Higgs vacuum `ofReal (v ^ 2 / 2)`, with vacuum expectation value `v`, gives a mass term
+  to the first two weak isospin bosons, and to one combination of the third weak isospin boson
+  and the hypercharge boson, weighted by their gauge couplings. -/
+lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two (G : ElectroweakGaugeBosons)
+    (c : ElectroweakCouplings) (v : ℝ) (x : SpaceTime) :
+    kineticTerm (G.toGaugeField c) (const (ofReal (v ^ 2 / 2))) x =
+      v ^ 2 / 8 * ∑ μ, η μ μ * (c.weakIsospinCoupling ^ 2 * G.weakIsospinBoson 0 x μ ^ 2 +
+        c.weakIsospinCoupling ^ 2 * G.weakIsospinBoson 1 x μ ^ 2 +
+        (c.weakIsospinCoupling * G.weakIsospinBoson 2 x μ -
+          c.hyperchargeCoupling * G.hyperchargeBoson x μ) ^ 2) := by
+  rw [kineticTerm_const_ofReal_sq_div_two (G.toGaugeField c) v x (G.toGaugeField_apply c x)]
+  simp only [mul_pow]
+
+/-- With no hypercharge coupling, `c.hyperchargeCoupling = 0`, the Higgs vacuum
+  `ofReal (v ^ 2 / 2)`, with vacuum expectation value `v`, gives each of the three weak isospin
+  bosons `G.weakIsospinBoson i` the mass term of a real vector field of mass
+  `c.weakIsospinCoupling * v / 2`. -/
+lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero
+    (G : ElectroweakGaugeBosons) {c : ElectroweakCouplings} (hc : c.hyperchargeCoupling = 0)
+    (v : ℝ) (x : SpaceTime) :
+    kineticTerm (G.toGaugeField c) (const (ofReal (v ^ 2 / 2))) x =
+      (c.weakIsospinCoupling * v / 2) ^ 2 / 2 * ∑ μ, η μ μ * (G.weakIsospinBoson 0 x μ ^ 2 +
+        G.weakIsospinBoson 1 x μ ^ 2 + G.weakIsospinBoson 2 x μ ^ 2) := by
+  rw [kineticTerm_toGaugeField_const_ofReal_sq_div_two, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [hc]
   ring
 
 end HiggsField

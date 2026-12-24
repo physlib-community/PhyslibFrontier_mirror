@@ -82,8 +82,56 @@
   value at the point has weak isospin part `∑ i, (w μ i / 2) • pauliBasis i` and hypercharge
   part `y μ`).
 
+- `PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings.lean`:
+  `StandardModel.ElectroweakCouplings`, a structure with the real fields `weakIsospinCoupling`
+  (the coupling `g`) and `hyperchargeCoupling` (the coupling `g'`). No sign is assumed, so
+  `g' = 0` (weak isospin only) is allowed.
+- `PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/Basic.lean`:
+  `StandardModel.ElectroweakGaugeBosons`, a structure with the fields
+  `weakIsospinBoson : Fin 3 → SpaceTime → Fin 1 ⊕ Fin 3 → ℝ` and
+  `hyperchargeBoson : SpaceTime → Fin 1 ⊕ Fin 3 → ℝ`, in the usual normalization. The fields
+  `W^1, W^2, W^3` are `G.weakIsospinBoson 0, G.weakIsospinBoson 1, G.weakIsospinBoson 2`, and
+  `B` is `G.hyperchargeBoson`.
+- `PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/ToGaugeField.lean`:
+  `ElectroweakGaugeBosons.toGaugeField G c`, the `GaugeField` with value
+  `(0, ∑ i, (c.weakIsospinCoupling * G.weakIsospinBoson i x μ / 2) • pauliBasis i,
+  c.hyperchargeCoupling * G.hyperchargeBoson x μ)`. With `toGaugeField_apply`
+  (by `rfl`), its three parts, and `val_toGaugeField_apply_snd_fst`, the weak isospin part as
+  the matrix `g / 2 * !![W^3, W^1 - i W^2; W^1 + i W^2, -W^3]`.
+- `GaugeAlgebraRepresentation.lean`, section A:
+  `HiggsVec.gaugeAlgebraRepresentation_sum_pauliBasis_apply`, the action of a generator on any
+  Higgs doublet written with the Pauli matrices.
+- `CovariantDerivative.lean`, section C: `HiggsField.covariantDerivative_toGaugeField`, the
+  covariant derivative with `g` and `g'` written out, and
+  `covariantDerivative_toGaugeField_const_ofReal`, its value on the vacuum `(0, √r)`. The first
+  entry is `g (W^1_μ - i W^2_μ) / 2 * √r` and the second is `(g' B_μ - g W^3_μ) / 2 * √r`, both
+  times `-i`.
+- `KineticTerm.lean`, section C: `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two`,
+  the kinetic term on the vacuum is
+  `v² / 8 * ∑ μ, η μ μ * (g² W^1_μ² + g² W^2_μ² + (g W^3_μ - g' B_μ)²)`. And
+  `kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero`, for
+  `g' = 0` it is
+  `(g v / 2)² / 2 * ∑ μ, η μ μ * (W^1_μ² + W^2_μ² + W^3_μ²)`.
+
 ## Notes
 
+- For `G.toGaugeField c` the hypothesis `hA` of `kineticTerm_const_ofReal_sq_div_two` is
+  `G.toGaugeField_apply c x`. Rewrite with `G.toGaugeField_apply` and then use the lemmas on
+  generators of the form `(X, ∑ i, (w i / 2) • pauliBasis i, U1LieAlgebra.toReal.symm y)`.
+  After that the real casts are of products, such as
+  `((c.weakIsospinCoupling * G.weakIsospinBoson 0 x μ : ℝ) : ℂ)`; `push_cast` splits them.
+- Review feedback on names and documentation. Structure fields and lemma names spell the
+  quantity out in lowerCamelCase, never a single letter: `weakIsospinCoupling` and
+  `hyperchargeCoupling`, not `g` and `g'`; `weakIsospinBoson` and `hyperchargeBoson`, not `W`
+  and `B`. Name the mass eigenstates and the masses the same way, for example `chargedWBoson`,
+  `zBoson`, `photon`, `wBosonMass` and `zBosonMass`, not `Wplus`, `Z`, `mW` and `mZ`. A lemma's
+  docstring is one physics sentence in words. It does not repeat the formula of the statement,
+  also not for the `rfl` lemmas such as `toGaugeField_apply`. Where it names a term, it uses
+  the Lean name of the statement (`c.weakIsospinCoupling`, `G.weakIsospinBoson i`), not `g`,
+  `W^1_μ`, `B_μ`; the physics symbols go in the module and section documentation, with the
+  mapping stated. Say what every variable in it is (`μ`, `v`, `r`), and do not write `i` for
+  the imaginary unit where `i` is also an index.
+- `ElectroweakGaugeBosons` has no vector space structure yet. Nothing so far needs it.
 - `GaugeField` is a `def`, not a `structure`, following the handbook page on types: every
   function of that type is a gauge field. Its `FunLike` instance is needed. A `CoeFun` instance
   with the identity coercion gave terms `A x μ` that Lean reported as not type-correct at
@@ -95,11 +143,9 @@
   `HiggsBoson/ToHiggsVec.lean`. Write `SpaceTime.deriv_const` and `SpaceTime.deriv_add` in full: the
   short names clash with Mathlib's `deriv_const` and `deriv_add`.
 - The covariant derivative and the kinetic term take the gauge field with the couplings
-  absorbed. The couplings `g` and `g'` enter in the next step, through the gauge field built
-  from the gauge bosons.
-- The generator-level lemmas have no couplings. The mass term follows by putting
-  `w 0 = g W^1_μ`, `w 1 = g W^2_μ`, `w 2 = g W^3_μ` and `y = g' B_μ`. The Lorentz index and
-  the spacetime dependence are now in `GaugeField`. The couplings are still to add.
+  absorbed. The couplings `g` and `g'` enter through `ElectroweakGaugeBosons.toGaugeField`.
+- The generator-level lemmas have no couplings. `toGaugeField` puts `w 0 = g W^1_μ`,
+  `w 1 = g W^2_μ`, `w 2 = g W^3_μ` and `y = g' B_μ`.
 - Lean labels the Pauli basis from `0`: `pauliBasis 0, pauliBasis 1, pauliBasis 2` are
   `σ1, σ2, σ3`. In documentation, write the field labels `W^1, W^2, W^3` and the Lean indices
   `w 0, w 1, w 2` with this mapping stated, never one index `i` for both.
@@ -111,10 +157,10 @@
   `GaugeGroupI.electromagnetismU1`. That the two forms agree is now proved
   (`repGaugeGroupI_exp_apply`, `exp_smul_electricCharge`). In Physlib the `U(1)` factor acts on
   the Higgs doublet by its third power (`6Y = 3`), so the hypercharge part `y` here corresponds
-  to the phase `exp(i y / 6)` there. `GaugeAlgebra.exp` has this factor `1 / 6` built in. When
-  the coupling `g'` is added, keep the generator `(0, W, g' B_μ)` in `GaugeAlgebra` and reach
-  the group only through `GaugeAlgebra.exp`. Physlib's `repGaugeGroupI` has a TODO on fixing the
-  normalization of `g'` against `6Y`; this route should need no further factor.
+  to the phase `exp(i y / 6)` there. `GaugeAlgebra.exp` has this factor `1 / 6` built in. The
+  generator `(0, W, g' B_μ)` of `toGaugeField` is in `GaugeAlgebra`; reach the group only
+  through `GaugeAlgebra.exp`. Physlib's `repGaugeGroupI` has a TODO on fixing the normalization
+  of `g'` against `6Y`; this route should need no further factor.
 - Not done, and not needed for the masses: `GaugeAlgebra.exp ((X, 0, 0) + θ • electricCharge)`
   is `UnbrokenGaugeGroupI.incl (SULieAlgebra.exp X, exp(i θ / 6))`, which would link
   `gaugeAlgebraRepresentation_ofReal_eq_zero_iff` to Physlib's `HiggsVec.stabilizer_ofReal`.
@@ -138,16 +184,19 @@
 
 ## Next steps
 
-- Add the electroweak couplings structure (`g`, `g'`) and the gauge bosons `W¹, W², W³, B` in
-  their usual normalization, as functions of the spacetime point and Lorentz index. Build from
-  them the `GaugeField` with value `(0, ∑ i, (w μ i / 2) • pauliBasis i, g' B_μ)`, where
-  `w μ 0 = g W^1_μ`, `w μ 1 = g W^2_μ` and `w μ 2 = g W^3_μ`. For this gauge field the hypothesis
-  `hA` of `kineticTerm_const_ofReal_sq_div_two` holds by `rfl`.
-- Add the `W^±`, `Z` and photon fields, the `Z` and photon mixing, and the mass eigenstate
-  decomposition of the kinetic term on the vacuum, with `m_W = g v / 2` and
-  `m_Z = √(g² + g'²) v / 2`.
+- Add the mass eigenstates, as definitions on `ElectroweakGaugeBosons` in new files of the
+  folder `ElectroweakGaugeBosons/`: the charged field `W^+_μ = (W^1_μ - i W^2_μ) / √2` (complex),
+  the `Z` field `(g W^3_μ - g' B_μ) / √(g² + g'²)` and the photon field
+  `(g' W^3_μ + g B_μ) / √(g² + g'²)`. Add the masses `m_W = g v / 2` and
+  `m_Z = √(g² + g'²) v / 2` on `ElectroweakCouplings`. Then prove that the kinetic term on the
+  vacuum is `m_W² * ∑ μ, η μ μ * ‖W^+_μ‖² + m_Z² / 2 * ∑ μ, η μ μ * Z_μ²`, from
+  `kineticTerm_toGaugeField_const_ofReal_sq_div_two`. The photon does not appear. This identity
+  needs no hypothesis on `g` and `g'`: for `g = g' = 0` both sides vanish, since Lean's division
+  by zero gives `Z = 0`.
 - State the challenge in Lean, as the value of `HiggsField.kineticTerm` on the constant vacuum
-  in terms of `m_W`, `m_Z` and the mass eigenstates, and prove it.
+  in terms of `m_W`, `m_Z` and the mass eigenstates, and prove it. Take `v` to be
+  `Potential.vacuumExpectationValue`, with `μ² ≥ 0` and `λ > 0`, so that the vacuum is the
+  minimizer given by `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`.
 - Optional: define the weak isospin and hypercharge components of a generator of `GaugeAlgebra`
   (twice `pauliBasis.repr`, and `U1LieAlgebra.toReal`). With them
   `kineticTerm_const_ofReal_sq_div_two` can be stated for every gauge field, without `hA`.

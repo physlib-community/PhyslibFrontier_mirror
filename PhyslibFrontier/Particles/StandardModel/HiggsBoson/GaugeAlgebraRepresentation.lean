@@ -43,6 +43,8 @@ These are the generators of the gluons and the photon. The gluons and the photon
 ## ii. Key results
 
 - `HiggsVec.gaugeAlgebraRepresentation` : the gauge algebra acting on the Higgs doublet.
+- `HiggsVec.gaugeAlgebraRepresentation_sum_pauliBasis_apply` : the action written with the
+  Pauli matrices.
 - `HiggsVec.inner_gaugeAlgebraRepresentation` : each generator acts by a hermitian matrix.
 - `HiggsVec.gaugeAlgebraRepresentation_lie` : the action obeys the commutation relations.
 - `HiggsVec.gaugeAlgebraRepresentation_electricCharge_apply` : the electric charge acts on the
@@ -118,6 +120,18 @@ lemma gaugeAlgebraRepresentation_apply (a : GaugeAlgebra) (φ : HiggsVec) :
       WithLp.toLp 2 (a.2.1.1 *ᵥ φ.ofLp) + (U1LieAlgebra.toReal a.2.2 / 2) • φ := by
   ext i
   simp [gaugeAlgebraRepresentation_eq_toEuclideanLin, smul_mulVec]
+
+/-- A generator with weak isospin components `w i` and hypercharge component `y` acts on the
+  Higgs doublet `φ` as `w i / 2` times the Pauli matrices `σ (Sum.inr i)` plus `y / 2` times
+  the identity, where `1/2` is the hypercharge of the doublet. -/
+lemma gaugeAlgebraRepresentation_sum_pauliBasis_apply (X : SULieAlgebra 3 ℂ) (w : Fin 3 → ℝ)
+    (y : ℝ) (φ : HiggsVec) :
+    gaugeAlgebraRepresentation
+        (X, ∑ i, (w i / 2) • pauliBasis i, U1LieAlgebra.toReal.symm y) φ =
+      ∑ i, (w i / 2 : ℂ) • toEuclideanLin (σ (Sum.inr i)) φ + (y / 2 : ℂ) • φ := by
+  rw [gaugeAlgebraRepresentation_apply]
+  ext j
+  simp [Fin.sum_univ_three, add_mulVec, smul_mulVec]
 
 /-- The Higgs doublet is a color singlet. The color generator `X` acts on it by zero. -/
 @[simp]
