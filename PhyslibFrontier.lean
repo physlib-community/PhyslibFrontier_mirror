@@ -43,6 +43,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
+import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
@@ -192,6 +193,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic

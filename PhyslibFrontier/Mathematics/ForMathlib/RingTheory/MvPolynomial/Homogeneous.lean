@@ -16,8 +16,9 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 A homogeneous polynomial of degree `n` in the two variables `X 0` and `X 1` is a linear
 combination of the `n + 1` monomials `X 0 ^ (n - k) * X 1 ^ k`, for `k = 0, 1, …, n`. These
 monomials are linearly independent. So they form a basis of the homogeneous polynomials of
-degree `n`, which therefore have dimension `n + 1` over a field. The coordinate of a polynomial
-along `X 0 ^ n` in this basis is its value at the point `(1, 0)`.
+degree `n`, which therefore have dimension `n + 1` over a field. The coordinates of a polynomial
+in this basis are its coefficients. Its coordinate along `X 0 ^ n` is also its value at the point
+`(1, 0)`.
 
 ## ii. Key results
 
@@ -29,6 +30,8 @@ along `X 0 ^ n` in this basis is its value at the point `(1, 0)`.
   dimension `n + 1`.
 - `MvPolynomial.homogeneousSubmoduleFinTwoBasis` : the basis of monomials, over a commutative
   ring.
+- `MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply` : the coordinates are the
+  coefficients of the monomials.
 - `MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval` : the coordinate along
   `X 0 ^ n` is the value of the polynomial at `(1, 0)`.
 
@@ -140,6 +143,25 @@ lemma homogeneousSubmoduleFinTwoBasis_last (n : ℕ) :
   refine Subtype.ext ?_
   rw [coe_homogeneousSubmoduleFinTwoBasis]
   simp
+
+/-- The coordinate of a homogeneous polynomial of degree `n` along the basis vector with index `k`
+is its coefficient of the monomial `X 0 ^ (n - k) * X 1 ^ k`. -/
+lemma homogeneousSubmoduleFinTwoBasis_repr_apply (n : ℕ) (f : homogeneousSubmodule (Fin 2) S n)
+    (k : Fin (n + 1)) :
+    (homogeneousSubmoduleFinTwoBasis S n).repr f k =
+      (f : MvPolynomial (Fin 2) S).coeff (Finsupp.single 0 (n - k) + Finsupp.single 1 (k : ℕ)) := by
+  conv_rhs => rw [← (homogeneousSubmoduleFinTwoBasis S n).sum_repr f]
+  rw [Submodule.coe_sum, coeff_sum, Finset.sum_eq_single k]
+  · simp [coe_homogeneousSubmoduleFinTwoBasis, X_pow_eq_monomial]
+  · intro l _ hl
+    have h : Finsupp.single 0 (n - k) + Finsupp.single 1 (k : ℕ) ≠
+        Finsupp.single (0 : Fin 2) (n - l) + Finsupp.single 1 (l : ℕ) := fun h =>
+      hl (Fin.ext (by simpa using (congrArg (fun d : Fin 2 →₀ ℕ => d 1) h).symm))
+    rw [Submodule.coe_smul, coe_homogeneousSubmoduleFinTwoBasis, X_pow_eq_monomial,
+      X_pow_eq_monomial, monomial_mul_monomial, one_mul, AddMonoidAlgebra.coeff_smul_apply,
+      coeff_monomial]
+    simp only [h, ↓reduceIte, smul_zero]
+  · simp
 
 /-- The coordinate of a homogeneous polynomial of degree `n` along the first basis vector
 `X 0 ^ n` is its value at the point `(1, 0)`. All the other monomials vanish there. -/

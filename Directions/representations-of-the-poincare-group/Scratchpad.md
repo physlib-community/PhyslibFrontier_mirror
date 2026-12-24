@@ -1618,6 +1618,30 @@ on its own line; the `SU(2)` irreducibility lemma name only fits alone at column
 `mk₂'ₛₗ` form (instance mismatch), so the form is built from `innerₛₗ` and unfolded by `simp only`
 with `innerₛₗ_apply_apply`, `WithLp.coe_symm_linearEquiv`, `EuclideanSpace.inner_toLp_toLp`.
 
+Massive spin `j` little-group representation: `MassShell/RestMomentum/SpinRep.lean`,
+`Lorentz.Vector.spinRepresentation c m n` (lifted little group of `restMomentum c m` on
+`EuclideanSpace ℂ (Fin (n + 1))`, `A ↦ Matrix.toEuclideanCLM (LinearMap.toMatrix (spinStateBasis n)
+(spinStateBasis n) (homogeneousPolynomialRepresentation n A.1))`; no mass hypothesis in the
+definition). Lemmas: `_apply` (`rfl`), `ofLp_…_apply` (`Matrix.mulVec`; write it, not `*ᵥ`, which
+is ambiguous with Physlib's `CoMod`/`ContrMod` notation under `namespace Lorentz`),
+`spinRepresentation_toLp_equivFun` (acts on `spinStateBasis` coordinates of polynomials; reuse it
+to move between the two pictures), `continuous_spinRepresentation_apply` (joint, as
+`inducedUnitaryRepresentation` needs), `norm_…`, `inner_…` (`m ≠ 0`, via
+`toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup` and `Unitary.map_mem`), `…_rotationAxis_two_single` (phase `exp(((2k - n) θ / 2) I)`),
+`…_rotationAxis_two_pi` (`(-1) ^ n • v`), `isIrreducible_spinRepresentation` (`m ≠ 0`, via the
+`SU(2)` lemma) and `spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply` (`n = 1`;
+reviewers read a bare `_one` as evaluation at the identity, so say `n = 1` in the name). Helpers:
+`SpinStateBasis.lean` section D `continuous_toMatrix_homogeneousPolynomialRepresentation` and
+section E `toMatrix_homogeneousPolynomialRepresentation_one_eq_coe` (`= A.1`); ForMathlib
+`MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply` (coordinate = coefficient of
+`single 0 (n - k) + single 1 k`) and the new `Mathematics/ForMathlib/Topology/Algebra/MvPolynomial.lean`
+`MvPolynomial.continuous_coeff_aeval` (coefficients of `aeval (f t) p` are continuous when those of
+`f t i` are; induction on `p`). Tips: Mathlib's `coeff` now takes the polynomial first
+(`p.coeff s`); `coeff_add`/`coeff_smul` are `AddMonoidAlgebra.coeff_add`/`coeff_smul_apply`;
+`if_neg`, `ite_cond_eq_false`, `LinearEquiv.coe_coe`, `continuous_subtype_val` are deprecated
+(use `simp only [h, ↓reduceIte]`, `LinearEquiv.coe_toLinearMap`, `continuous_subtypeVal`).
+`EuclideanSpace ℂ (Fin 2)` and `Fin (1 + 1)` unify, so `n = 1` statements typecheck directly.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1678,16 +1702,13 @@ with `innerₛₗ_apply_apply`, `WithLp.coe_symm_linearEquiv`, `EuclideanSpace.i
    the identification with `LeftHandedWeyl.rep` for `n = 1`, and the monomial basis of the
    `2 j + 1` states with its one-dimensional z weight spaces, and irreducibility under `SU(2)`
    and `SL(2, ℂ)` (see Done). The orthonormal basis
-   `spinStateBasis` and the unitarity of `SU(2)` in it are done (see Done). Next for massive
-   spin `j`: the restriction to the lifted little group of `restMomentum` as a unitary
-   representation on `EuclideanSpace ℂ (Fin (n + 1))` (e.g. `Matrix.toEuclideanCLM` of
-   `LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n) (ρ A)`, like
-   `spinOneHalfRepresentation`; unitarity from
-   `toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup` and `Unitary.map_mem`;
-   irreducibility from the `SU(2)` lemma via `mem_comap_stabilizer_restMomentum_iff`; the hard
-   part is joint continuity in `A`, needed by `inducedUnitaryRepresentation`: the matrix entries
-   are polynomials in the entries of `A`), then its induced `L²` representation (massive spin
-   `j`); the equivalence with `n = 2` and the vector representation
+   `spinStateBasis` and the unitarity of `SU(2)` in it are done (see Done). The unitary,
+   continuous, irreducible spin `j` representation `spinRepresentation` of the lifted massive
+   little group on `EuclideanSpace ℂ (Fin (n + 1))` is done (see Done). Next for massive spin `j`:
+   its induced `L²` representation (a new `Poincare/InducedUnitaryRepresentationSpin.lean`
+   following `InducedUnitaryRepresentationSpinOneHalf.lean`, with `standardBoost`,
+   `massiveOrbitMeasure`, `continuous_spinRepresentation_apply`, `norm_spinRepresentation_apply`;
+   rotations act by `spinRepresentation`, `2 π` by `(-1) ^ n`); the equivalence with `n = 2` and the vector representation
    on the rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`

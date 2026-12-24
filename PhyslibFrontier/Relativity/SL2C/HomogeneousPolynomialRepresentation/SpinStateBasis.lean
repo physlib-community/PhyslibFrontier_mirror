@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.Group.Matrix
+public import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 public import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Irreducible
 /-!
 
@@ -38,7 +40,10 @@ states `A ψ` and `B ψ`, for the spin-up spinor `ψ`. Multiplying both `A` and 
 irreducibility of the representation under rotations. So rotations keep the overlap of any two
 states, and act by unitary matrices.
 
-This prepares the unitary spin `j` representation of the massive little group on a Hilbert space.
+The entries of the matrix of `A` in this basis are polynomials in the entries of `A`, so they
+depend continuously on `A`. For spin one-half the matrix is `A` itself. These results give the
+unitary spin `j` representation of the massive little group on a Hilbert space,
+`Lorentz.Vector.spinRepresentation`.
 
 ## ii. Key results
 
@@ -55,12 +60,18 @@ This prepares the unitary spin `j` representation of the massive little group on
   the overlap of any two spin states (in the namespace `Lorentz.SL2C`).
 - `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup` : every `SU(2)`
   matrix acts on the basis of spin states by a unitary matrix.
+- `Lorentz.SL2C.continuous_toMatrix_homogeneousPolynomialRepresentation` : this matrix depends
+  continuously on the `SL(2, ℂ)` matrix.
+- `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_one_eq_coe` : for spin one-half it
+  is the `SL(2, ℂ)` matrix itself.
 
 ## iii. Table of contents
 
 - A. The basis of spin states
 - B. Rotated spin-up states
 - C. Unitarity
+- D. Continuity
+- E. Spin one-half
 
 ## iv. References
 
@@ -279,6 +290,46 @@ lemma toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup (n : ℕ) {A
   simp only [Matrix.star_apply, LinearMap.toMatrix_apply, h]
   rw [Finset.sum_eq_single k (fun x _ hx => by simp [Finsupp.single_apply, Ne.symm hx]) (by simp),
     Finsupp.single_eq_same, star_one, one_mul, Finsupp.single_apply, Matrix.one_apply]
+
+/-!
+
+## D. Continuity
+
+-/
+
+/-- The matrix of the spin `n / 2` representation in the basis of spin states depends continuously
+on the `SL(2, ℂ)` matrix `A`. Its entries are polynomials in the entries of `A`. -/
+lemma continuous_toMatrix_homogeneousPolynomialRepresentation (n : ℕ) :
+    Continuous fun A : SL(2, ℂ) => LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+      (homogeneousPolynomialRepresentation n A) := by
+  have hf (i : Fin 2) (s : Fin 2 →₀ ℕ) : Continuous fun A : SL(2, ℂ) =>
+      (∑ j, A.1 j i • (X j : MvPolynomial (Fin 2) ℂ)).coeff s := by
+    simp only [coeff_sum, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
+    fun_prop
+  refine continuous_pi fun k => continuous_pi fun l => ?_
+  simp only [LinearMap.toMatrix_apply, spinStateBasis_repr_apply,
+    homogeneousSubmoduleFinTwoBasis_repr_apply, coe_homogeneousPolynomialRepresentation_apply]
+  exact continuous_const.mul (continuous_coeff_aeval hf _ _)
+
+/-!
+
+## E. Spin one-half
+
+-/
+
+/-- For spin one-half, `n = 1`, the matrix of the representation in the basis of spin states is
+the `SL(2, ℂ)` matrix `A` itself. The basis vectors are the variables `X 0` and `X 1`, spin up and
+spin down along the z axis. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_one_eq_coe (A : SL(2, ℂ)) :
+    LinearMap.toMatrix (spinStateBasis 1) (spinStateBasis 1)
+      (homogeneousPolynomialRepresentation 1 A) = A.1 := by
+  have h : Finsupp.single (0 : Fin 2) 1 ≠ Finsupp.single 1 1 :=
+    (Finsupp.single_left_injective one_ne_zero).ne (by decide)
+  ext k l
+  rw [LinearMap.toMatrix_apply, spinStateBasis_repr_apply,
+    homogeneousSubmoduleFinTwoBasis_repr_apply, coe_homogeneousPolynomialRepresentation_apply,
+    spinStateBasis_apply, Submodule.coe_smul, coe_homogeneousSubmoduleFinTwoBasis]
+  fin_cases k <;> fin_cases l <;> simp [coeff_X, h, h.symm]
 
 end SL2C
 
