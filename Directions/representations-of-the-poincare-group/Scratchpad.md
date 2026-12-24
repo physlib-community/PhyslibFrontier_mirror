@@ -1247,6 +1247,28 @@ topological-ring `exp_fromBlocks` is false without summability); `Dirac/Basic.le
 `rotationAxis` / `boostAxis`; reuse them). Tip: `congr` into `SpecialLinearGroup.mk` unfolds
 `rotationAxis`; rewrite with these `mk_` lemmas instead.
 
+Finite covariance of the spinor representations: new `LorentzAlgebra/AdjointAction.lean`,
+`lorentzAlgebra.adjointAction Λ : lorentzAlgebra →ₗ⁅ℝ⁆ lorentzAlgebra` (`X ↦ Λ X Λ⁻¹`, any
+`Λ : LorentzGroup 3`; `mul_mul_inv_mem`, `coe_adjointAction_apply` (`rfl`), `adjointAction_mulVec`
+(`(Λ X Λ⁻¹)(Λ v) = Λ (X v)`), `_one_apply`, `_mul_apply`,
+`exp_adjointAction` via Mathlib's `Matrix.exp_conj`). `PauliLubanski.lean`
+`pauliLubanski_lorentzGroup_smul_of_isProper` (the covariance in the Lorentz algebra, via
+`adjointAction`). `LeftHandedWeylRepresentation.lean` section A (beside the infinitesimal
+covariance, of which it is the converse; reviewers rejected it in section G above its use):
+`eq_leftHandedWeylRepresentation_of_trace_eq_zero` (a traceless `M` with
+`M V(v) + V(v) Mᴴ = V(X v)` for all `v` is `ρ_L X`; reuse it for any finite covariance); section G:
+`leftHandedWeylRepresentation_adjointAction` (`= A ρ_L X A⁻¹` for `Λ = toLorentzGroup A`),
+`_pauliLubanski_toLorentzGroup_smul`; same pair in `DualRightHandedWeylRepresentation.lean`
+section F (`(A⁻¹)ᴴ ρ_R X Aᴴ`) and `DiracRepresentation.lean` section F
+(`rep A * ρ_D X * rep A⁻¹`, one `simp only` on blocks). `Vector/PauliMatrix.lean`
+`toHermitianMatrix_basis`. `MomentumSpaceSolutions/Helicity.lean`: the iff proof is now the shared
+`forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq` (hypothesis: the
+`(1/2) p^μ γ⁵` formula and `p⁰ ≠ 0`); section C
+`I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero` (every massless `p`) and
+`forall_…_apply_eq_iff_of_mem_massShell_zero`. Tips: `SL(2, ℂ)` needs `open MatrixGroups`;
+`mul_apply_eq_comp` is root-level; `LinearMap.sum_apply` for sums of linear maps; `rw` with
+`← (rep A).map_smul` (not bare `map_smul`) to avoid a timeout.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1279,9 +1301,12 @@ topological-ring `exp_fromBlocks` is false without summability); `Dirac/Basic.le
    `exp (toMatrix (ρ_D X)) = toMatrix (Dirac.rep (exp ρ_L X))`, are done (see Done); the massless Weyl spinors of definite helicity are done on the group side and on the
    Lie-algebra side (`W^μ = λ p^μ`, see Done), and the massless Dirac solutions with
    helicity = chirality / 2 on the group side and, for the reference momentum along z, on the
-   Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, see Done). Next: the same at every
-   massless `p` (needs the finite covariance of `diracRepresentation` under `Dirac.rep A`, the
-   Dirac analogue of `val_pauliLubanski_lorentzGroup_smul`); possibly the two spaces of definite chirality
+   Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, now at every massless `p`, with the
+   finite covariance `ρ(Λ X Λ⁻¹) = S(A) ρ(X) S(A)⁻¹` of all three spinor representations, see
+   Done). Next: the Weyl versions at every massless `p` (the left- and dual right-handed
+   `W^μ = ∓(1/2) p^μ` on the images of `basis 1` / `basis 0`, from the new
+   `_pauliLubanski_toLorentzGroup_smul` lemmas); possibly `adjointAction` as a group hom into
+   `lorentzAlgebra ≃ₗ⁅ℝ⁆ lorentzAlgebra`; possibly the two spaces of definite chirality
    as bundled subrepresentations with `Representation.Equiv`s to the helicity representations
    (the invariant-subspace classification, see Done, is stated without new definitions); a
    massless Dirac plane-wave expansion over `massShell c 0` with

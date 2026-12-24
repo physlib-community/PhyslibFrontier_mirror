@@ -96,6 +96,13 @@ it has helicity `-1 / 2`, as found from the massless little group in
 spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down spinor, and `h` is
 `-1 / 2`. So a massless left-handed spinor has the single helicity `-1 / 2`.
 
+The representation is covariant under finite Lorentz transformations. Let `A` be an `SL(2, ℂ)`
+matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Conjugating a generator
+`X` by `Λ` gives the generator `Λ X Λ⁻¹`, the adjoint action `adjointAction Λ X`. Its matrix is
+`A ρ(X) A⁻¹`. This covariance carries the Pauli–Lubanski matrices from `p` to `Λ • p`. The proof
+uses that a traceless matrix `M` with `M V(v) + V(v) Mᴴ = V(X v)` for every four-vector `v` is
+`ρ(X)`. Here `V(v)` is again the Hermitian matrix `Lorentz.Vector.toHermitianMatrix v`.
+
 ## ii. Key results
 
 - `lorentzAlgebra.leftHandedWeylRepresentation` : the representation of the Lorentz algebra on
@@ -105,6 +112,8 @@ spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down 
   generators.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
   the infinitesimal version of the action of `SL(2, ℂ)` on four-vectors.
+- `lorentzAlgebra.eq_leftHandedWeylRepresentation_of_trace_eq_zero` : conversely, the
+  infinitesimal covariance determines the matrix of a generator.
 - `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation` and
   `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_boost` : the exponentials of the rotation
   and boost generators are the lifted rotations `Lorentz.SL2C.rotationAxis` and Physlib's lifted
@@ -137,6 +146,10 @@ spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down 
 - `forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff` :
   the multiples of the spin-down spinor are the only left-handed spinors of definite helicity,
   and `-1 / 2` is the only helicity.
+- `lorentzAlgebra.leftHandedWeylRepresentation_adjointAction` : the finite Lorentz covariance of
+  the representation, `A ρ(X) A⁻¹` for the conjugated generator.
+- `lorentzAlgebra.leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul` : the
+  Pauli–Lubanski vector at a transformed four-momentum.
 
 ## iii. Table of contents
 
@@ -146,6 +159,7 @@ spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down 
 - D. Finite rotations and boosts
 - E. Finite Lorentz transformations and their spin lifts
 - F. The helicity of massless spinors
+- G. Lorentz covariance
 
 ## iv. References
 
@@ -280,6 +294,50 @@ lemma toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjT
         Lorentz.Vector.toHermitianMatrix v * (leftHandedWeylRepresentation X)ᴴ := by
   rw [Lorentz.Vector.toHermitianMatrix_apply, Lorentz.Vector.toHermitianMatrix_apply,
     leftHandedWeylRepresentation_mul_add_mul_conjTranspose]
+
+/-- The left-handed matrix of a generator is fixed by the infinitesimal covariance. Let `X` be an
+element of the Lorentz algebra and `M` a traceless two by two complex matrix. Write `V(v)` for the
+matrix `Lorentz.Vector.toHermitianMatrix v` of a four-vector `v`. Suppose
+`M V(v) + V(v) Mᴴ = V(X v)` for every `v`. Then `M` is the matrix
+`leftHandedWeylRepresentation X`. The time basis vector shows that the difference `D` of the two
+matrices is anti-Hermitian. The spatial basis vectors then show that `D` commutes with the Pauli
+matrices, so `D` is a multiple of the identity. Its trace vanishes, so `D` is zero. -/
+lemma eq_leftHandedWeylRepresentation_of_trace_eq_zero (X : lorentzAlgebra)
+    {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M.trace = 0)
+    (h : ∀ v, M * Lorentz.Vector.toHermitianMatrix v + Lorentz.Vector.toHermitianMatrix v * Mᴴ =
+      Lorentz.Vector.toHermitianMatrix ⟨X.1 *ᵥ v.val⟩) :
+    M = leftHandedWeylRepresentation X := by
+  rw [← sub_eq_zero]
+  have hD : (M - leftHandedWeylRepresentation X).trace = 0 := by
+    rw [trace_sub, hM, trace_leftHandedWeylRepresentation, sub_zero]
+  have h' (v : Lorentz.Vector 3) : (M - leftHandedWeylRepresentation X) *
+      Lorentz.Vector.toHermitianMatrix v + Lorentz.Vector.toHermitianMatrix v *
+      (M - leftHandedWeylRepresentation X)ᴴ = 0 := by
+    rw [sub_mul, conjTranspose_sub, mul_sub, sub_add_sub_comm, h,
+      toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
+      sub_self]
+  generalize M - leftHandedWeylRepresentation X = D at hD h' ⊢
+  have h0 := h' (Lorentz.Vector.basis (Sum.inl 0))
+  have hx := h' (Lorentz.Vector.basis (Sum.inr 0))
+  have hz := h' (Lorentz.Vector.basis (Sum.inr 2))
+  rw [Lorentz.Vector.toHermitianMatrix_basis, pauliSelfAdjoint'_inl_val,
+    pauliMatrix_inl_zero_eq_one] at h0
+  rw [Lorentz.Vector.toHermitianMatrix_basis, pauliSelfAdjoint'_inr_val, pauliMatrix_inr_zero] at hx
+  rw [Lorentz.Vector.toHermitianMatrix_basis, pauliSelfAdjoint'_inr_val, pauliMatrix_inr_two] at hz
+  have e1 := congrFun (congrFun h0 0) 1
+  have e2 := congrFun (congrFun h0 1) 0
+  have e3 := congrFun (congrFun h0 1) 1
+  have e4 := congrFun (congrFun hz 0) 1
+  have e5 := congrFun (congrFun hz 1) 0
+  have e6 := congrFun (congrFun hx 0) 1
+  rw [trace_fin_two] at hD
+  simp [Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct] at e1 e2 e3 e4 e5 e6
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp
+  · linear_combination (-e6 - e3 + hD) / 2
+  · linear_combination (e1 + e4) / 2
+  · linear_combination (e2 - e5) / 2
+  · linear_combination (hD + e6 + e3) / 2
 
 /-!
 
@@ -691,5 +749,54 @@ lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_
     rw [Fermion.LeftHandedWeyl.val_smul, mulVec_smul,
       I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_one,
       smul_comm]
+
+/-!
+
+## G. Lorentz covariance
+
+-/
+
+/-- The representation on left-handed Weyl spinors is Lorentz covariant. Let `A` be an
+`SL(2, ℂ)` matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `X` be
+an element of the Lorentz algebra, and write `ρ(X)` for its matrix
+`leftHandedWeylRepresentation X`. The matrix of the conjugated generator `Λ X Λ⁻¹`, the adjoint
+action `adjointAction Λ X`, is `A ρ(X) A⁻¹`. So the spin lift `A` conjugates the spinor matrix of
+a generator as `Λ` conjugates the generator. -/
+lemma leftHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAlgebra) :
+    leftHandedWeylRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) X) =
+      A.1 * leftHandedWeylRepresentation X * (A⁻¹).1 := by
+  have hA : (A⁻¹).1 * A.1 = 1 := by
+    rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
+  have hA' : A.1ᴴ * (A⁻¹).1ᴴ = 1 := by
+    rw [← conjTranspose_mul, hA, conjTranspose_one]
+  have hV (u : Lorentz.Vector 3) : Lorentz.Vector.toHermitianMatrix
+      (Lorentz.SL2C.toLorentzGroup A • u) =
+      A.1 * Lorentz.Vector.toHermitianMatrix u * A.1ᴴ := by
+    rw [Lorentz.Vector.toHermitianMatrix_apply, Lorentz.Vector.toHermitianMatrix_apply,
+      Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose]
+  refine (eq_leftHandedWeylRepresentation_of_trace_eq_zero _ ?_ fun v => ?_).symm
+  · rw [trace_mul_cycle, hA, one_mul, trace_leftHandedWeylRepresentation]
+  · obtain ⟨w, rfl⟩ : ∃ w, v = Lorentz.SL2C.toLorentzGroup A • w :=
+      ⟨(Lorentz.SL2C.toLorentzGroup A)⁻¹ • v, (smul_inv_smul _ v).symm⟩
+    rw [adjointAction_mulVec, hV, hV,
+      toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
+      conjTranspose_mul, conjTranspose_mul]
+    simp only [mul_assoc, mul_add, add_mul]
+    rw [← mul_assoc (A⁻¹).1 A.1, hA, one_mul, ← mul_assoc A.1ᴴ (A⁻¹).1ᴴ, hA', one_mul]
+
+/-- On left-handed Weyl spinors, the Pauli–Lubanski vector transforms as a four-vector, with its
+components conjugated by the spin lift. Let `A` be an `SL(2, ℂ)` matrix and `Λ` its Lorentz
+transformation `Lorentz.SL2C.toLorentzGroup A`. Write `ρ(W^ν(p))` for the matrix of the component
+`pauliLubanski p ν` at a four-momentum `p`. Then `ρ(W^μ(Λ • p))` is the sum over `ν` of the matrix
+entry `Λ.1 μ ν` times `A ρ(W^ν(p)) A⁻¹`. This carries results at one four-momentum, for example
+along the z axis, to its whole orbit. -/
+lemma leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, ℂ))
+    (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
+    leftHandedWeylRepresentation (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ) =
+      ∑ ν, (Lorentz.SL2C.toLorentzGroup A).1 μ ν •
+        (A.1 * leftHandedWeylRepresentation (pauliLubanski p ν) * (A⁻¹).1) := by
+  rw [pauliLubanski_lorentzGroup_smul_of_isProper _ (Lorentz.SL2C.toLorentzGroup_det_one A),
+    map_sum]
+  simp only [map_smul, leftHandedWeylRepresentation_adjointAction]
 
 end lorentzAlgebra

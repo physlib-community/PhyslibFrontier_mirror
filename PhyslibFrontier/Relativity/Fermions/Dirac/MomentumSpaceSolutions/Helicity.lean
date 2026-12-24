@@ -35,18 +35,33 @@ right-handed solutions, with `γ⁵ u = u`, have helicity `1 / 2`. The same spli
 the massless little group, in the lemma
 `Fermion.Dirac.coe_littleGroupRep_masslessMomentum_apply_of_gamma5_apply_eq`.
 
+The same holds at every four-momentum `p` on the positive-energy massless shell. Such a `p` is
+`Λ • q`, with `q` the reference momentum along the z axis and `Λ` the Lorentz transformation of an
+`SL(2, ℂ)` matrix `A`. The Pauli–Lubanski vector is covariant
+(`lorentzAlgebra.diracRepresentation_pauliLubanski_toLorentzGroup_smul`), and
+`Fermion.Dirac.rep A` commutes with `γ⁵`. So `I ρ(W^μ) u = (1 / 2) p^μ γ⁵ u` carries over from `q`
+to `p`.
+
 ## ii. Key results
 
 - `Fermion.Dirac.I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem` : on the
   massless solutions along the z axis, `I ρ(W^μ)` is `1 / 2` times the four-momentum times `γ⁵`.
+- `Fermion.Dirac.forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq` :
+  where `I ρ(W^μ)` is half the four-momentum times `γ⁵`, definite helicity is definite chirality.
 - `Fermion.Dirac.forall_I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_eq_iff` :
   a nonzero massless solution has a definite helicity exactly when it has a definite chirality,
   and its helicity is then half its chirality.
+- `Fermion.Dirac.I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero` : at every
+  massless four-momentum, `I ρ(W^μ)` is `1 / 2` times the four-momentum times `γ⁵`.
+- The same helicity and chirality statement at every massless four-momentum, for all components
+  `μ` at once, is the lemma below.
+`Fermion.Dirac.forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_mem_massShell_zero`
 
 ## iii. Table of contents
 
 - A. The Pauli–Lubanski vector on massless solutions
 - B. Helicity and chirality
+- C. Every massless four-momentum
 
 ## iv. References
 
@@ -125,31 +140,28 @@ lemma I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem (hE
 
 -/
 
-/-- A massless Dirac fermion has a definite helicity exactly when it has a definite chirality.
-Take a massless particle of nonzero energy `E` moving along the z axis, with four-momentum
-`p = masslessMomentum c E 2`, where `c` is the speed of light. Let `u` be a nonzero solution of the
-massless Dirac equation at `p`, and `h` a real number. Write `ρ(W^μ)` for the linear map of the
-component `μ` of the Pauli–Lubanski vector on Dirac spinors, and `I` for the imaginary unit. Then
-`I ρ(W^μ) u = h p^μ u` for every `μ` exactly in two cases. Either `h = -1 / 2` and `u` is
-left-handed, `γ⁵ u = -u`. Or `h = 1 / 2` and `u` is right-handed, `γ⁵ u = u`. Here `γ⁵` is the
-chirality `gamma5`. -/
-lemma forall_I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_eq_iff
-    (hE : E ≠ 0) {u : Dirac}
-    (hu : u ∈ momentumSpaceSolutions c 0 (Lorentz.Vector.masslessMomentum c E 2)) (hu0 : u ≠ 0)
-    (h : ℝ) :
-    (∀ μ, (I • diracRepresentation (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) u =
-      (h * Lorentz.Vector.masslessMomentum c E 2 μ : ℂ) • u) ↔
+/-- Definite helicity is definite chirality, wherever the Pauli–Lubanski vector is half the
+four-momentum times the chirality. Let `p` be a four-momentum with nonzero time component, and `u`
+a nonzero Dirac spinor. Write `ρ(W^μ)` for the linear map of the component `μ` of the
+Pauli–Lubanski vector at `p` on Dirac spinors, and `I` for the imaginary unit. Suppose
+`I ρ(W^μ) u = (1 / 2) p^μ γ⁵ u` for every `μ`, with `γ⁵` the chirality `gamma5`. Let `h` be a real
+number. Then `I ρ(W^μ) u = h p^μ u` for every `μ` exactly in two cases. Either `h = -1 / 2` and `u`
+is left-handed, `γ⁵ u = -u`. Or `h = 1 / 2` and `u` is right-handed, `γ⁵ u = u`. -/
+lemma forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq
+    {p : Lorentz.Vector 3} (hp : p (Sum.inl 0) ≠ 0) {u : Dirac} (hu0 : u ≠ 0)
+    (hW : ∀ μ, (I • diracRepresentation (pauliLubanski p μ)) u =
+      ((1 / 2) * p μ : ℂ) • gamma5 u) (h : ℝ) :
+    (∀ μ, (I • diracRepresentation (pauliLubanski p μ)) u = (h * p μ : ℂ) • u) ↔
       (h = -(1 / 2) ∧ gamma5 u = -u) ∨ (h = 1 / 2 ∧ gamma5 u = u) := by
-  simp only [I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem hE _ hu]
+  simp only [hW]
   constructor
   · intro H
-    have hEc : (E / c.val : ℂ) ≠ 0 :=
-      div_ne_zero (ofReal_ne_zero.mpr hE) (ofReal_ne_zero.mpr c.val_pos.ne')
+    have hp' : (p (Sum.inl 0) : ℂ) ≠ 0 := ofReal_ne_zero.mpr hp
     have h5 : gamma5 u = ((2 * h : ℝ) : ℂ) • u := by
-      have h' := congrArg ((2 / (E / c.val : ℂ)) • ·) (H (Sum.inl 0))
-      simp only [Lorentz.Vector.masslessMomentum_apply_inl, smul_smul, ofReal_div] at h'
-      rwa [show 2 / (E / c.val : ℂ) * (1 / 2 * (E / c.val)) = 1 by field_simp, one_smul,
-        show 2 / (E / c.val : ℂ) * (h * (E / c.val)) = ((2 * h : ℝ) : ℂ) by
+      have h' := congrArg ((2 / (p (Sum.inl 0) : ℂ)) • ·) (H (Sum.inl 0))
+      simp only [smul_smul] at h'
+      rwa [show 2 / (p (Sum.inl 0) : ℂ) * (1 / 2 * p (Sum.inl 0)) = 1 by field_simp, one_smul,
+        show 2 / (p (Sum.inl 0) : ℂ) * (h * p (Sum.inl 0)) = ((2 * h : ℝ) : ℂ) by
           push_cast; field_simp] at h'
     rcases eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul hu0 h5 with h2 | h2
     · obtain rfl : h = 1 / 2 := by
@@ -169,6 +181,84 @@ lemma forall_I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_eq_
       congr 1
       push_cast
       ring
+
+/-- A massless Dirac fermion has a definite helicity exactly when it has a definite chirality.
+Take a massless particle of nonzero energy `E` moving along the z axis, with four-momentum
+`p = masslessMomentum c E 2`, where `c` is the speed of light. Let `u` be a nonzero solution of the
+massless Dirac equation at `p`, and `h` a real number. Write `ρ(W^μ)` for the linear map of the
+component `μ` of the Pauli–Lubanski vector on Dirac spinors, and `I` for the imaginary unit. Then
+`I ρ(W^μ) u = h p^μ u` for every `μ` exactly in two cases. Either `h = -1 / 2` and `u` is
+left-handed, `γ⁵ u = -u`. Or `h = 1 / 2` and `u` is right-handed, `γ⁵ u = u`. Here `γ⁵` is the
+chirality `gamma5`. -/
+lemma forall_I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_eq_iff
+    (hE : E ≠ 0) {u : Dirac}
+    (hu : u ∈ momentumSpaceSolutions c 0 (Lorentz.Vector.masslessMomentum c E 2)) (hu0 : u ≠ 0)
+    (h : ℝ) :
+    (∀ μ, (I • diracRepresentation (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) u =
+      (h * Lorentz.Vector.masslessMomentum c E 2 μ : ℂ) • u) ↔
+      (h = -(1 / 2) ∧ gamma5 u = -u) ∨ (h = 1 / 2 ∧ gamma5 u = u) :=
+  forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq
+    (by rw [Lorentz.Vector.masslessMomentum_apply_inl]; exact div_ne_zero hE c.val_pos.ne') hu0
+    (fun μ => I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem hE μ hu) h
+
+/-!
+
+## C. Every massless four-momentum
+
+-/
+
+/-- On massless Dirac fermions the Pauli–Lubanski vector is half the four-momentum times the
+chirality, at every massless four-momentum. Let `p` be a four-momentum on the positive-energy
+massless shell, with `c` the speed of light, and `u` a solution of the massless Dirac equation at
+`p`. Write `ρ(W^μ)` for the linear map of the component `μ` of the Pauli–Lubanski vector at `p` on
+Dirac spinors, and `I` for the imaginary unit. Then `I ρ(W^μ) u = (1 / 2) p^μ γ⁵ u` for every `μ`,
+with `γ⁵` the chirality `gamma5`. The proof writes `p` as `Λ • q`, with `q` the reference momentum
+along the z axis and `Λ` the Lorentz transformation of an `SL(2, ℂ)` matrix `A`. The covariance of
+the Pauli–Lubanski vector carries the result at `q` to `p`, and `Fermion.Dirac.rep A` commutes
+with `γ⁵`. -/
+lemma I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero
+    {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c 0) (μ : Fin 1 ⊕ Fin 3) {u : Dirac}
+    (hu : u ∈ momentumSpaceSolutions c 0 p) :
+    (I • diracRepresentation (pauliLubanski p μ)) u = ((1 / 2) * p μ : ℂ) • gamma5 u := by
+  rw [Lorentz.Vector.massShell_zero_eq_orbit_masslessMomentum one_pos,
+    MulAction.mem_orbit_iff] at hp
+  obtain ⟨Λ, rfl⟩ := hp
+  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
+  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup] at hu ⊢
+  obtain ⟨u, rfl⟩ : ∃ u', u = rep A u' :=
+    ⟨rep A⁻¹ u, (Representation.self_inv_apply rep A u).symm⟩
+  rw [rep_apply_mem_momentumSpaceSolutions_iff] at hu
+  have key (ν : Fin 1 ⊕ Fin 3) :=
+    I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem one_ne_zero ν hu
+  simp only [LinearMap.smul_apply] at key
+  rw [← mul_apply_eq_comp gamma5, ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp,
+    diracRepresentation_pauliLubanski_toLorentzGroup_smul, LinearMap.smul_apply,
+    LinearMap.sum_apply, Lorentz.Vector.smul_eq_sum, ofReal_sum, Finset.mul_sum, Finset.sum_smul,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [LinearMap.smul_apply, mul_apply_eq_comp, mul_apply_eq_comp, Representation.inv_self_apply,
+    smul_comm I ((Lorentz.SL2C.toLorentzGroup A).1 μ ν), ← (rep A).map_smul, key,
+    (rep A).map_smul, ← Complex.coe_smul, smul_smul]
+  congr 1
+  push_cast
+  ring
+
+/-- At every massless four-momentum, a massless Dirac fermion has a definite helicity exactly
+when it has a definite chirality. Let `p` be a four-momentum on the positive-energy massless
+shell, with `c` the speed of light. Let `u` be a nonzero solution of the massless Dirac equation
+at `p`, and `h` a real number. Write `ρ(W^μ)` for the linear map of the component `μ` of the
+Pauli–Lubanski vector at `p` on Dirac spinors, and `I` for the imaginary unit. Then
+`I ρ(W^μ) u = h p^μ u` for every `μ` exactly in two cases. Either `h = -1 / 2` and `u` is
+left-handed, `γ⁵ u = -u`. Or `h = 1 / 2` and `u` is right-handed, `γ⁵ u = u`. Here `γ⁵` is the
+chirality `gamma5`. -/
+lemma forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_mem_massShell_zero
+    {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c 0) {u : Dirac}
+    (hu : u ∈ momentumSpaceSolutions c 0 p) (hu0 : u ≠ 0) (h : ℝ) :
+    (∀ μ, (I • diracRepresentation (pauliLubanski p μ)) u = (h * p μ : ℂ) • u) ↔
+      (h = -(1 / 2) ∧ gamma5 u = -u) ∨ (h = 1 / 2 ∧ gamma5 u = u) :=
+  forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq
+    (Lorentz.Vector.timeComponent_pos_of_mem_massShell hp).ne' hu0
+    (fun μ => I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero hp μ hu) h
 
 end Dirac
 

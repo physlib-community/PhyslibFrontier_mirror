@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzAlgebra.Basis
+public import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
 public import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
@@ -105,6 +106,8 @@ Pauli–Lubanski vector into combinations of each other.
   transformed four-momentum, in components: a pseudovector.
 - `lorentzAlgebra.val_pauliLubanski_lorentzGroup_smul_of_isProper` : under proper Lorentz
   transformations it transforms as a four-vector.
+- `lorentzAlgebra.pauliLubanski_lorentzGroup_smul_of_isProper` : the same, in the Lorentz
+  algebra, with the generators moved by the adjoint action `lorentzAlgebra.adjointAction`.
 - `lorentzAlgebra.mul_val_pauliLubanski_mul_inv` : the same covariance, solved for the
   conjugated components.
 - `lorentzAlgebra.mul_val_pauliLubanski_mul_inv_of_smul_eq` : the little group of the
@@ -530,6 +533,17 @@ lemma val_pauliLubanski_lorentzGroup_smul_of_isProper (Λ : LorentzGroup 3)
     (hΛ : LorentzGroup.IsProper Λ) (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
     (pauliLubanski (Λ • p) μ).1 = ∑ ν, Λ.1 μ ν • (Λ.1 * (pauliLubanski p ν).1 * (Λ⁻¹).1) := by
   rw [val_pauliLubanski_lorentzGroup_smul, hΛ, one_smul]
+
+/-- Under a proper Lorentz transformation `Λ` the Pauli–Lubanski vector transforms as a
+four-vector, stated in the Lorentz algebra. Write `W^ν(p)` for `pauliLubanski p ν`. Then
+`W^μ(Λ • p)` is the sum over `ν` of the matrix entry `Λ.1 μ ν` times the adjoint action of `Λ`
+on `W^ν(p)`. -/
+lemma pauliLubanski_lorentzGroup_smul_of_isProper (Λ : LorentzGroup 3)
+    (hΛ : LorentzGroup.IsProper Λ) (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
+    pauliLubanski (Λ • p) μ = ∑ ν, Λ.1 μ ν • adjointAction Λ (pauliLubanski p ν) := by
+  refine Subtype.ext ?_
+  rw [val_pauliLubanski_lorentzGroup_smul_of_isProper Λ hΛ]
+  simp only [AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, coe_adjointAction_apply]
 
 /-- The inverse form of the covariance of the Pauli–Lubanski vector. Let `Λ` be a Lorentz
 transformation, and write `W^μ(p)` for `pauliLubanski p μ`. Conjugating `W^ν(p)` by `Λ` gives the

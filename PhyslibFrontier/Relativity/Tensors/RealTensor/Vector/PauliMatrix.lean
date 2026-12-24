@@ -90,6 +90,13 @@ noncomputable def toHermitianMatrix : Vector 3 →ₗ[ℝ] Matrix (Fin 2) (Fin 2
 lemma toHermitianMatrix_apply (v : Vector 3) :
     toHermitianMatrix v = ∑ μ, v μ • (pauliSelfAdjoint' μ).1 := rfl
 
+/-- The matrix of the basis four-vector of the direction `μ` is the covariant Pauli matrix
+`pauliSelfAdjoint' μ`. So the time basis vector gives the identity, and the spatial basis vector of
+the axis `i` gives minus the Pauli matrix `σ_i`. -/
+lemma toHermitianMatrix_basis (μ : Fin 1 ⊕ Fin 3) :
+    toHermitianMatrix (basis μ) = (pauliSelfAdjoint' μ).1 := by
+  simp [basis_apply]
+
 /-!
 
 ## B. The matrix is Hermitian and determines the four-vector

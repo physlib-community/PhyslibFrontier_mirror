@@ -67,6 +67,11 @@ right-handed spinor with `I ρ'(W^μ) = h p^μ` for every `μ` is a multiple of 
 and `h` is `1 / 2`. The two chiralities of a massless Dirac spinor therefore have opposite
 helicities.
 
+The representation is covariant under finite Lorentz transformations. Let `A` be an `SL(2, ℂ)`
+matrix and `Λ` its Lorentz transformation. The matrix of the conjugated generator `Λ X Λ⁻¹`, the
+adjoint action `adjointAction Λ X`, is `(A⁻¹)ᴴ ρ'(X) Aᴴ`. This follows from the left-handed
+covariance, since `ρ'(X) = -ρ(X)ᴴ`.
+
 ## ii. Key results
 
 - `lorentzAlgebra.dualRightHandedWeylRepresentation` : the representation of the Lorentz algebra
@@ -104,6 +109,10 @@ helicities.
   spinor are the only dual right-handed spinors of definite helicity, and `1 / 2` is the only
   helicity.
 `forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff`
+- `lorentzAlgebra.dualRightHandedWeylRepresentation_adjointAction` : the finite Lorentz
+  covariance of the representation.
+- `lorentzAlgebra.dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul` : the
+  Pauli–Lubanski vector at a transformed four-momentum.
 
 ## iii. Table of contents
 
@@ -112,6 +121,7 @@ helicities.
 - C. The square of the Pauli–Lubanski vector
 - D. Finite rotations and boosts
 - E. The helicity of massless spinors
+- F. Lorentz covariance
 
 ## iv. References
 
@@ -141,7 +151,7 @@ helicities.
 attribute [local instance 100] LieRing.ofAssociativeRing
 attribute [local instance 100] LieAlgebra.ofAssociativeAlgebra
 
-open Matrix Complex PauliMatrix
+open Matrix Complex PauliMatrix MatrixGroups
 
 namespace lorentzAlgebra
 
@@ -507,5 +517,39 @@ lemma
     rw [Fermion.DualRightHandedWeyl.val_smul, mulVec_smul,
       I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero,
       smul_comm]
+
+/-!
+
+## F. Lorentz covariance
+
+-/
+
+/-- The representation on dual right-handed Weyl spinors is Lorentz covariant. Let `A` be an
+`SL(2, ℂ)` matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `X` be
+an element of the Lorentz algebra, and write `ρ'(X)` for its matrix
+`dualRightHandedWeylRepresentation X`. The matrix of the conjugated generator `Λ X Λ⁻¹`, the
+adjoint action `adjointAction Λ X`, is `(A⁻¹)ᴴ ρ'(X) Aᴴ`. Here `(A⁻¹)ᴴ` is the matrix by which
+Physlib's `Fermion.DualRightHandedWeyl.rep` lets `A` act, and `Aᴴ` is its inverse. -/
+lemma dualRightHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAlgebra) :
+    dualRightHandedWeylRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) X) =
+      (A⁻¹).1ᴴ * dualRightHandedWeylRepresentation X * A.1ᴴ := by
+  rw [dualRightHandedWeylRepresentation_eq_neg_conjTranspose,
+    dualRightHandedWeylRepresentation_eq_neg_conjTranspose,
+    leftHandedWeylRepresentation_adjointAction, conjTranspose_mul, conjTranspose_mul, mul_neg,
+    neg_mul, mul_assoc]
+
+/-- On dual right-handed Weyl spinors, the Pauli–Lubanski vector transforms as a four-vector,
+with its components conjugated by the spin lift. Let `A` be an `SL(2, ℂ)` matrix and `Λ` its
+Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Write `ρ'(W^ν(p))` for the matrix of the
+component `pauliLubanski p ν` at a four-momentum `p`. Then `ρ'(W^μ(Λ • p))` is the sum over `ν` of
+the matrix entry `Λ.1 μ ν` times `(A⁻¹)ᴴ ρ'(W^ν(p)) Aᴴ`. -/
+lemma dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, ℂ))
+    (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
+    dualRightHandedWeylRepresentation (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ) =
+      ∑ ν, (Lorentz.SL2C.toLorentzGroup A).1 μ ν •
+        ((A⁻¹).1ᴴ * dualRightHandedWeylRepresentation (pauliLubanski p ν) * A.1ᴴ) := by
+  rw [pauliLubanski_lorentzGroup_smul_of_isProper _ (Lorentz.SL2C.toLorentzGroup_det_one A),
+    map_sum]
+  simp only [map_smul, dualRightHandedWeylRepresentation_adjointAction]
 
 end lorentzAlgebra

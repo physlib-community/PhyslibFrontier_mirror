@@ -57,6 +57,12 @@ by `2 π` about any axis is `-1`: a Dirac spinor changes sign under a full turn,
 one-half. The finite transformations
 move the slash of a four-vector `v` to the slash of `exp X v`.
 
+The representation is also covariant under finite Lorentz transformations. Let `A` be an
+`SL(2, ℂ)` matrix and `Λ` its Lorentz transformation. Conjugating a generator `X` by `Λ` gives the
+generator `Λ X Λ⁻¹`, the adjoint action `adjointAction Λ X`. Its linear map on Dirac spinors is
+`S(A) ρ(X) S(A⁻¹)`, with `S(A)` the action `Fermion.Dirac.rep A`. Applied to the Pauli–Lubanski
+vector, this carries its action at one four-momentum `p` to every four-momentum `Λ • p`.
+
 ## ii. Key results
 
 - `lorentzAlgebra.diracRepresentation` : the representation of the Lorentz algebra on Dirac
@@ -88,6 +94,10 @@ move the slash of a four-vector `v` to the slash of `exp X v`.
   is `-1`.
 - `lorentzAlgebra.exp_toMatrix_diracRepresentation_mul_toMatrix_gammaMatrix` : the finite Lorentz
   covariance of the gamma matrices.
+- `lorentzAlgebra.diracRepresentation_adjointAction` : the finite Lorentz covariance of the
+  representation, `S(A) ρ(X) S(A⁻¹)` for the conjugated generator.
+- `lorentzAlgebra.diracRepresentation_pauliLubanski_toLorentzGroup_smul` : the Pauli–Lubanski
+  vector on Dirac spinors at a transformed four-momentum.
 
 ## iii. Table of contents
 
@@ -96,6 +106,7 @@ move the slash of a four-vector `v` to the slash of `exp X v`.
 - C. Lorentz covariance of the gamma matrices
 - D. The square of the Pauli–Lubanski vector
 - E. Finite Lorentz transformations
+- F. Lorentz covariance
 
 ## iv. References
 
@@ -124,7 +135,7 @@ move the slash of a four-vector `v` to the slash of `exp X v`.
 attribute [local instance 100] LieRing.ofAssociativeRing
 attribute [local instance 100] LieAlgebra.ofAssociativeAlgebra
 
-open Matrix Complex PauliMatrix Fermion Fermion.Dirac
+open Matrix Complex PauliMatrix Fermion Fermion.Dirac MatrixGroups
 
 namespace lorentzAlgebra
 
@@ -437,5 +448,41 @@ lemma exp_toMatrix_diracRepresentation_mul_toMatrix_gammaMatrix (X : lorentzAlge
   rw [exp_toMatrix_diracRepresentation, ← LinearMap.toMatrix_mul, ← LinearMap.toMatrix_mul,
     rep_mul_gammaMatrix, toLorentzGroup_exp_leftHandedWeylRepresentation,
     Lorentz.Vector.smul_eq_mulVec]
+
+/-!
+
+## F. Lorentz covariance
+
+-/
+
+/-- The representation on Dirac spinors is Lorentz covariant. Let `A` be an `SL(2, ℂ)` matrix and
+`Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `X` be an element of the
+Lorentz algebra, and write `ρ(X)` for the linear map `diracRepresentation X`. Write `S(A)` for
+Physlib's action `Fermion.Dirac.rep A`. The linear map of the conjugated generator `Λ X Λ⁻¹`, the
+adjoint action `adjointAction Λ X`, is `S(A) ρ(X) S(A⁻¹)`. In the chiral basis this holds block
+by block, by the covariance of the two Weyl representations. -/
+lemma diracRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAlgebra) :
+    diracRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) X) =
+      rep A * diracRepresentation X * rep A⁻¹ := by
+  refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
+  simp only [LinearMap.toMatrix_mul, diracRepresentation_toMatrix, rep_toMatrix,
+    submatrix_mul_equiv, fromBlocks_multiply, leftHandedWeylRepresentation_adjointAction,
+    dualRightHandedWeylRepresentation_adjointAction, Lorentz.SL2C.inverse_coe, inv_inv,
+    Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
+
+/-- On Dirac spinors, the Pauli–Lubanski vector transforms as a four-vector, with its components
+conjugated by the spin lift. Let `A` be an `SL(2, ℂ)` matrix and `Λ` its Lorentz transformation
+`Lorentz.SL2C.toLorentzGroup A`. Write `ρ(W^ν(p))` for the linear map of the component
+`pauliLubanski p ν` at a four-momentum `p`, and `S(A)` for `Fermion.Dirac.rep A`. Then
+`ρ(W^μ(Λ • p))` is the sum over `ν` of the matrix entry `Λ.1 μ ν` times
+`S(A) ρ(W^ν(p)) S(A⁻¹)`. -/
+lemma diracRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, ℂ))
+    (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
+    diracRepresentation (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ) =
+      ∑ ν, (Lorentz.SL2C.toLorentzGroup A).1 μ ν •
+        (rep A * diracRepresentation (pauliLubanski p ν) * rep A⁻¹) := by
+  rw [pauliLubanski_lorentzGroup_smul_of_isProper _ (Lorentz.SL2C.toLorentzGroup_det_one A),
+    map_sum]
+  simp only [map_smul, diracRepresentation_adjointAction]
 
 end lorentzAlgebra
