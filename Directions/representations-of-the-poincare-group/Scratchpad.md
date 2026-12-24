@@ -1002,6 +1002,17 @@ Steane §III eq. (40) (ar5iv `#S3.E40`) writes boosts as `exp(-ρ σ/2)` but wit
 cite Bekaert–Boulanger §1.2 eq. (1) (`#S1.E1`); Wikipedia's Representation theory of the Lorentz
 group page could not be checked for the explicit Weyl matrices.
 
+`W²` at every four-momentum in the spinor representations: `LeftHandedWeylRepresentation.lean`
+section C `pauliLubanskiSquare_leftHandedWeylRepresentation` (`= ((3/4) ⟪p, p⟫ₘ) • 1`, brute force:
+`pauliLubanskiSquare_eq`, `minkowskiProduct_toCoord`, generator lemmas, `Fin.reduceAdd`, the
+explicit `pauliMatrix_inr_zero/_one/_two`, `ext a b; fin_cases; simp; ring_nf; simp [I_sq]`, ~3 s),
+`_of_mem_massShell` (`(3/4)(m c)²`), `_eq_zero` (`⟪p, p⟫ₘ = 0`: `= 0`); the same three in
+`DualRightHandedWeylRepresentation.lean` (via `pauliLubanskiSquare_dualRightHandedWeylRepresentation_eq_conjTranspose`,
+`W²_R = (W²_L)ᴴ`) and `DiracRepresentation.lean` (via the block lemma). The three `_masslessMomentum`
+and three `_restMomentum` lemmas are now one-line corollaries (reviewers rejected keeping the
+duplicated block proofs), the latter via the new `RestMomentum/Basic.lean`
+`minkowskiProduct_restMomentum_self` (`= (m c)²` for every `m`, with unit check; reuse it).
+
 `Relativity/LorentzAlgebra/DualRightHandedWeylRepresentation.lean`:
 `lorentzAlgebra.dualRightHandedWeylRepresentation`, `X ↦ (a⃗·σ⃗ - I b⃗·σ⃗) / 2` (`J_i ↦ -(I/2) σ_i`,
 `K_i ↦ +(1/2) σ_i`). Named "dual right-handed" because Physlib's `RightHandedWeyl.rep` is the
@@ -1118,9 +1129,9 @@ fails); `one_mulVec` is needed in the final `simp only` (not defeq in a `module`
 3. The Pauli–Lubanski vector at fixed momentum, its Lorentz covariance (pseudovector) and its
    square `pauliLubanskiSquare` (general `ρ`, defining representation) are done (see Done).
    The left-handed Weyl representation of `lorentzAlgebra` and its `W²` at rest and for massless
-   momenta are done (see Done). Still to do: `W² = (3/4) ⟪p, p⟫ₘ • 1` for every `p` in that
-   representation (brute force needs Pauli products, or a Lorentz covariance of `ρ` under
-   conjugation by `SL(2, ℂ)`). The dual right-handed and the Dirac representations (with
+   momenta are done (see Done), and so is `W² = (3/4) ⟪p, p⟫ₘ • 1` at every `p` in the
+   left-handed, dual right-handed and Dirac representations (see Done; so `W²` commutes with
+   every `ρ(W^ν)` there trivially). The dual right-handed and the Dirac representations (with
    generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
    general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`. The exponentials of the Weyl
    rotation and boost generators (`rotationAxis`, `boostAxis`), and the spin lift
@@ -1131,7 +1142,8 @@ fails); `one_mulVec` is needed in the final `simp only` (not defeq in a `module`
    `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
    `exp_fromBlocks`);
    the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
-   `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
+   `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
+   where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
    `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
    see Done).

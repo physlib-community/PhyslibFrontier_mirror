@@ -40,9 +40,10 @@ commute with the chirality matrix `γ⁵`, so Lorentz transformations do not mix
 chiralities.
 
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, is block diagonal too, with the
-left-handed and dual right-handed squares as blocks. So at rest it is `(3 / 4) (m c)²` times the
-identity, with `m` the mass and `c` the speed of light: both chiral parts have spin one-half. For
-a massless particle moving along `z` it vanishes.
+left-handed and dual right-handed squares as blocks. So it is `(3 / 4) ⟪p, p⟫ₘ` times the identity
+at every four-momentum `p`. For a particle of mass `m` this is `(3 / 4) (m c)²`, with `c` the speed
+of light, at rest and in every other frame: both chiral parts have spin one-half. For a massless
+particle it vanishes.
 
 ## ii. Key results
 
@@ -57,9 +58,13 @@ a massless particle moving along `z` it vanishes.
   covariance of the gamma matrices.
 - `lorentzAlgebra.diracRepresentation_mul_gamma5_eq_gamma5_mul` : the generators commute with
   `γ⁵`.
-- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_restMomentum` : at rest the square of
-  the Pauli–Lubanski vector gives spin one-half.
-- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_masslessMomentum` : for a massless
+- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation` : the square of the Pauli–Lubanski
+  vector is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`.
+- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_of_mem_massShell` and
+  `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_restMomentum` : it gives spin one-half
+  on a positive-energy mass shell, in particular at rest.
+- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_eq_zero` and
+  `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_masslessMomentum` : for a massless
   particle it vanishes.
 
 ## iii. Table of contents
@@ -288,30 +293,53 @@ lemma pauliLubanskiSquare_diracRepresentation_toMatrix (p : Lorentz.Vector 3) :
 
 variable {c : SpeedOfLight} {m E : ℝ}
 
-/-- On Dirac spinors, the square of the Pauli–Lubanski vector of a particle at rest is
-`(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the speed of light. This is
-`(m c)² s (s + 1)` for the spin `s = 1 / 2`. -/
-lemma pauliLubanskiSquare_diracRepresentation_restMomentum :
-    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.restMomentum c m) =
-      ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
+open Lorentz.Vector in
+/-- On Dirac spinors, the square of the Pauli–Lubanski vector at any four-momentum `p` is
+`(3 / 4) ⟪p, p⟫ₘ` times the identity, as on each of the two Weyl parts. For a particle of mass `m`
+this is `(3 / 4) (m c)²`, with `c` the speed of light: both chiral parts have spin one-half in
+every frame. -/
+lemma pauliLubanskiSquare_diracRepresentation (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare diracRepresentation p = ((3 / 4 : ℝ) * ⟪p, p⟫ₘ) • 1 := by
   refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
   rw [pauliLubanskiSquare_diracRepresentation_toMatrix,
-    pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum,
-    pauliLubanskiSquare_dualRightHandedWeylRepresentation_restMomentum,
+    pauliLubanskiSquare_leftHandedWeylRepresentation,
+    pauliLubanskiSquare_dualRightHandedWeylRepresentation,
     LinearMapClass.map_smul_of_tower (LinearMap.toMatrix chiralBasis chiralBasis),
     LinearMap.toMatrix_one]
   refine (reindex (finSumFinEquiv (m := 2) (n := 2)).symm
     (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
   rintro (a | a) (b | b) <;> simp [Matrix.one_apply]
 
+/-- On Dirac spinors, the square of the Pauli–Lubanski vector at every four-momentum `p` on the
+positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, with `c` the speed
+of light. So the whole orbit carries spin one-half. -/
+lemma pauliLubanskiSquare_diracRepresentation_of_mem_massShell {p : Lorentz.Vector 3}
+    (hp : p ∈ Lorentz.Vector.massShell c m) :
+    pauliLubanskiSquare diracRepresentation p = ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
+  rw [pauliLubanskiSquare_diracRepresentation,
+    Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
+
+open Lorentz.Vector in
+/-- On Dirac spinors, the square of the Pauli–Lubanski vector vanishes at every four-momentum `p`
+with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
+lemma pauliLubanskiSquare_diracRepresentation_eq_zero
+    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
+    pauliLubanskiSquare diracRepresentation p = 0 := by
+  rw [pauliLubanskiSquare_diracRepresentation, hp, mul_zero, zero_smul]
+
+/-- On Dirac spinors, the square of the Pauli–Lubanski vector of a particle at rest is
+`(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the speed of light. This is
+`(m c)² s (s + 1)` for the spin `s = 1 / 2`. -/
+lemma pauliLubanskiSquare_diracRepresentation_restMomentum :
+    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.restMomentum c m) =
+      ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
+  rw [pauliLubanskiSquare_diracRepresentation, Lorentz.Vector.minkowskiProduct_restMomentum_self]
+
 /-- On Dirac spinors, the square of the Pauli–Lubanski vector of a massless particle of energy `E`
-moving along the `z` axis vanishes, as on each of the two Weyl parts. -/
+moving along the `z` axis vanishes, as for every massless four-momentum. -/
 lemma pauliLubanskiSquare_diracRepresentation_masslessMomentum :
-    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.masslessMomentum c E 2) = 0 := by
-  refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
-  rw [pauliLubanskiSquare_diracRepresentation_toMatrix,
-    pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum,
-    pauliLubanskiSquare_dualRightHandedWeylRepresentation_masslessMomentum]
-  simp
+    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.masslessMomentum c E 2) = 0 :=
+  pauliLubanskiSquare_diracRepresentation_eq_zero
+    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 end lorentzAlgebra

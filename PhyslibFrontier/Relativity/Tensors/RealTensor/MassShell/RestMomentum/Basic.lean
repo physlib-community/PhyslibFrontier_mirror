@@ -47,6 +47,8 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 ## ii. Key results
 
 - `Lorentz.Vector.restMomentum` : the four-momentum of the particle at rest.
+- `Lorentz.Vector.minkowskiProduct_restMomentum_self` : the Minkowski square of the four-momentum
+  at rest is the square of the product of the mass and the speed of light, for every mass.
 - `Lorentz.Vector.restMomentum_mem_massShell` : for a positive mass, the four-momentum at rest is
   on the mass shell.
 - `Lorentz.Vector.generalizedBoost_smul_restMomentum` : a boost from rest gives the four-momentum of
@@ -132,11 +134,25 @@ lemma timeComponent_restMomentum : (restMomentum c m : Vector d).timeComponent =
 lemma spatialPart_restMomentum : (restMomentum c m : Vector d).spatialPart = 0 := by
   rw [restMomentum_eq_smul_basis, spatialPart_smul, spatialPart_basis_inl, _root_.smul_zero]
 
-/-- For a positive mass, the four-momentum at rest is on the mass shell. -/
-lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m := by
-  refine ⟨?_, by simpa using mul_pos hm c.pos⟩
+/-- The Minkowski square of the four-momentum at rest is the square of the product of the mass and
+the speed of light `c`, for every mass `m`. -/
+lemma minkowskiProduct_restMomentum_self :
+    ⟪(restMomentum c m : Vector d), restMomentum c m⟫ₘ = (m * c.val) ^ 2 := by
   rw [minkowskiProduct_self_eq_sq_sub, timeComponent_restMomentum, spatialPart_restMomentum,
     norm_zero, zero_pow two_ne_zero, sub_zero]
+
+/-- The Minkowski square of the four-momentum at rest is the square of the product of the mass and
+the speed of light in any units of mass and velocity. -/
+lemma minkowskiProduct_restMomentum_self_isDimensionallyCorrect (d : ℕ) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      ⟪(restMomentum c m.val : Vector d), restMomentum c m.val⟫ₘ = (m.val * c.val) ^ 2) := by
+  intro u v
+  funext c m
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, minkowskiProduct_restMomentum_self]
+
+/-- For a positive mass, the four-momentum at rest is on the mass shell. -/
+lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m :=
+  ⟨minkowskiProduct_restMomentum_self, by simpa using mul_pos hm c.pos⟩
 
 /-!
 

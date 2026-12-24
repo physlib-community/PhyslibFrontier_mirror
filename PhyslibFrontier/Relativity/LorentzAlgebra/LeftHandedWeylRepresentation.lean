@@ -75,9 +75,10 @@ generator that annihilates a four-momentum `p` exponentiates into the little gro
 `SL(2, ℂ)`. This applies to each component of the Pauli–Lubanski vector at `p`.
 
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. In this
-representation at rest it is `(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the
-speed of light. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle
-moving along `z` it vanishes, as it does in every helicity representation.
+representation it is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`. For a
+particle of mass `m` this is `(3 / 4) (m c)²`, with `c` the speed of light, at rest and in every
+other frame. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle it
+vanishes, as it does in every helicity representation.
 
 ## ii. Key results
 
@@ -92,9 +93,14 @@ moving along `z` it vanishes, as it does in every helicity representation.
   `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_boost` : the exponentials of the rotation
   and boost generators are the lifted rotations `Lorentz.SL2C.rotationAxis` and Physlib's lifted
   boosts `Lorentz.SL2C.boostAxis`.
+- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation` : the square of the
+  Pauli–Lubanski vector is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`.
+- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell` : it gives
+  spin one-half at every four-momentum on a positive-energy mass shell.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum` : at rest the
   square of the Pauli–Lubanski vector gives spin one-half.
-- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum` : for a
+- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero` and
+  `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum` : for a
   massless particle it vanishes.
 - `lorentzAlgebra.det_exp_leftHandedWeylRepresentation` : `exp(ρ(X))` has determinant one for
   every element `X` of the Lorentz algebra, so it is an `SL(2, ℂ)` matrix.
@@ -282,35 +288,54 @@ lemma leftHandedWeylRepresentation_rotation_mul_self (i : Fin 3) :
 
 variable {c : SpeedOfLight} {m E : ℝ}
 
+open Lorentz.Vector in
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at any four-momentum `p`
+is `(3 / 4) ⟪p, p⟫ₘ` times the identity. For a particle of mass `m` this is `(3 / 4) (m c)²`, with
+`c` the speed of light: spin one-half in every frame. The proof computes the matrices of the four
+components of the Pauli–Lubanski vector from the Pauli matrices. -/
+lemma pauliLubanskiSquare_leftHandedWeylRepresentation (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * ⟪p, p⟫ₘ) • 1 := by
+  rw [pauliLubanskiSquare_eq, minkowskiProduct_toCoord]
+  simp only [pauliLubanski_inl, pauliLubanski_inr, map_add, map_sub, map_smul,
+    leftHandedWeylRepresentation_rotation, leftHandedWeylRepresentation_boost, Fin.sum_univ_three]
+  simp only [Fin.isValue, Fin.reduceAdd, pauliMatrix_inr_zero, pauliMatrix_inr_one,
+    pauliMatrix_inr_two]
+  ext a b
+  fin_cases a <;> fin_cases b <;> simp <;> ring_nf <;> simp [I_sq] <;> ring_nf
+
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at every four-momentum
+`p` on the positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, with
+`c` the speed of light. So the whole orbit carries spin one-half, not only the rest momentum. -/
+lemma pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell {p : Lorentz.Vector 3}
+    (hp : p ∈ Lorentz.Vector.massShell c m) :
+    pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
+  rw [pauliLubanskiSquare_leftHandedWeylRepresentation,
+    Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
+
+open Lorentz.Vector in
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes at every
+four-momentum `p` with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
+lemma pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero
+    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
+    pauliLubanskiSquare leftHandedWeylRepresentation p = 0 := by
+  rw [pauliLubanskiSquare_leftHandedWeylRepresentation, hp, mul_zero, zero_smul]
+
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a particle at rest is
 `(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the speed of light. This is
 `(m c)² s (s + 1)` for the spin `s = 1 / 2`. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum :
     pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.restMomentum c m) =
       ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_restMomentum]
-  simp only [leftHandedWeylRepresentation_rotation_mul_self, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin]
-  match_scalars
-  ring
+  rw [pauliLubanskiSquare_leftHandedWeylRepresentation,
+    Lorentz.Vector.minkowskiProduct_restMomentum_self]
 
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a massless particle
-of energy `E` moving along the `z` axis vanishes. The two generators of null rotations go to
-matrices that square to zero. -/
+of energy `E` moving along the `z` axis vanishes, as for every massless four-momentum. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum :
     pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2) =
-      0 := by
-  have h01 : σ (Sum.inr 1) * σ (Sum.inr 0) = -(σ (Sum.inr 0) * σ (Sum.inr 1)) := by
-    refine eq_neg_of_add_eq_zero_right ?_
-    rw [pauliMatrix_anticommutator, KroneckerDelta.eq_zero_of_ne (by decide)]
-    simp
-  rw [pauliLubanskiSquare_masslessMomentum, map_add, map_sub,
-    leftHandedWeylRepresentation_rotation, leftHandedWeylRepresentation_rotation,
-    leftHandedWeylRepresentation_boost, leftHandedWeylRepresentation_boost]
-  simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_smul_comm, pauliMatrix_mul_self, h01]
-  match_scalars <;> ring_nf
-  simp only [I_sq]
-  ring
+      0 :=
+  pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero
+    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 
