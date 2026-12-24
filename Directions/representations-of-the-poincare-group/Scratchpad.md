@@ -974,6 +974,34 @@ brute force `ext; fin_cases; simp; ring`), `_incl_mulVec_self` (spin zero along 
 Docs: reviewers reject `i` as both an index and the imaginary unit (write "the imaginary unit",
 index `j`), want `ρ` introduced in each docstring, and want the exact scalar factor (`-(E / c)²`).
 
+`Relativity/LorentzAlgebra/LeftHandedWeylRepresentation.lean`:
+`lorentzAlgebra.leftHandedWeylRepresentation : lorentzAlgebra →ₗ⁅ℝ⁆ Matrix (Fin 2) (Fin 2) ℂ`,
+`X ↦ -(a⃗·σ⃗ + I b⃗·σ⃗) / 2` with `a⃗ = boostCoordinates X` and `b⃗ = rotationCoordinates X`
+(linear maps `lorentzAlgebra →ₗ[ℝ] (Fin 3 → ℝ)` in their own file `LorentzAlgebra/Coordinates.lean`
+(reviewers rejected them as a section of `Basis.lean`), built
+from `basis.repr`; reviewers rejected writing `fun i => basis.repr X (0, i)` by hand: use these,
+with `_apply` (`rfl`; then Physlib's `basis_repr_boost` for the matrix entry), the `@[simp]` values on `boost i` /
+`rotation i`, and `map_add`/`map_smul` for linearity), so `J_i ↦ -(I/2) σ_i`,
+`K_i ↦ -(1/2) σ_i` (`_boost`, `_rotation`, `_apply` is `rfl`), traceless
+(`trace_leftHandedWeylRepresentation`), and the sign check against Physlib's `toLorentzGroup`
+(`_mul_add_mul_conjTranspose`: `ρX P(v) + P(v) ρXᴴ = P(X v)`, `P(v) = ∑ μ, v μ •
+pauliSelfAdjoint' μ`). Pauli–Lubanski: `_rotation_mul_self` (`-(1/4) • 1`),
+`pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum` (`(3/4 (m c)²) • 1`, spin one
+half) and `_masslessMomentum` (`= 0`). Helpers: `LorentzAlgebra/Coordinates.lean`
+(`mulVec_inl_zero`, `mulVec_inr`, for `v : Lorentz.Vector 3` and `⟨X.1 *ᵥ v.val⟩`, as reviewers
+want four-vectors rather than raw components: `X (v⁰, v⃗) = (a⃗·v⃗, v⁰ a⃗ + b⃗ × v⃗)`; `boostCoordinates_lie`
+`= a × b' + b × a'`, `rotationCoordinates_lie` `= b × b' - a × a'`; proofs: `space_comps` for
+the three pairs, `diag_comp`, `time_comps`, `fin_cases`, `simp`, `ring`);
+`PauliMatrices/Basic.lean` `vectorMatrix_add/_sub/_smul/_single`, `trace_vectorMatrix`,
+`conjTranspose_vectorMatrix`. Proof tips: the Lie bracket in `Matrix` needs the local
+`LieRing.ofAssociativeRing` instance, then `rw [Ring.lie_def]`; expand products in a local
+`have key (A B …)` on abstract matrices, apply Physlib's `vectorMatrix_commutator` /
+`_anticommutator`, then `match_scalars <;> ring_nf <;> simp only [I_sq, I_pow_three] <;> ring`.
+Steane §III eq. (40) (ar5iv `#S3.E40`) writes boosts as `exp(-ρ σ/2)` but with four-vectors
+`t + x⃗·σ⃗`, so his signs differ; the sign here is fixed by the covariance lemma. The Coordinates lemmas
+cite Bekaert–Boulanger §1.2 eq. (1) (`#S1.E1`); Wikipedia's Representation theory of the Lorentz
+group page could not be checked for the explicit Weyl matrices.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -995,10 +1023,14 @@ index `j`), want `ρ` introduced in each docstring, and want the exact scalar fa
    irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum, its Lorentz covariance (pseudovector) and its
    square `pauliLubanskiSquare` (general `ρ`, defining representation) are done (see Done).
-   Still to do: a Lie-algebra representation of `lorentzAlgebra` on Weyl spinors (none in
-   Physlib; `J_i ↦ -(I/2) σ_i`, `K_i ↦ ±(1/2) σ_i`), whose square at rest gives `(3/4) (m c)²`
-   (spin one half); `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each
-   orbit. The massless and massive exponentials are done (see Done);
+   The left-handed Weyl representation of `lorentzAlgebra` and its `W²` at rest and for massless
+   momenta are done (see Done). Still to do: `W² = (3/4) ⟪p, p⟫ₘ • 1` for every `p` in that
+   representation (brute force needs Pauli products, or a Lorentz covariance of `ρ` under
+   conjugation by `SL(2, ℂ)`); the right-handed one (`K_i ↦ +(1/2) σ_i`, i.e. `-ρ(X)ᴴ`) and the
+   Dirac one as their sum; the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
+   `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` (from `_mul_add_mul_conjTranspose`);
+   the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
+   `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
    `rotationAxis` on the Dirac `littleGroupRep` (done on `ℂ²` for `spinOneHalfRepresentation`,
    see Done).

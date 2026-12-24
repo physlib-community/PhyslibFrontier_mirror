@@ -16,7 +16,11 @@ Physlib's `PauliMatrix.vectorMatrix` is the Pauli vector `a⃗·σ⃗` of a real
 sum of the spatial Pauli matrices weighted by the components of `a⃗`. With the identity Pauli
 matrix it writes a four-vector as a two by two complex matrix.
 
-In this module we record that the Pauli vector of the zero three-vector is zero. We also show that
+In this module we record that the Pauli vector is linear in the three-vector, traceless and
+Hermitian, and that the Pauli vector of a unit vector along an axis is the Pauli matrix of that
+axis. Together with Physlib's commutator and anticommutator of Pauli vectors, these facts give
+the representation of the Lorentz algebra on left-handed Weyl spinors. It is in
+`PhyslibFrontier.Relativity.LorentzAlgebra.LeftHandedWeylRepresentation`. We also show that
 contracting the components `v μ` of a four-vector with all four Pauli matrices `σ μ` gives `v⁰`
 times the identity plus the Pauli vector of its spatial components, the matrix `v⁰ + v⃗·σ⃗`. With
 Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-vector, in
@@ -25,6 +29,11 @@ Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-v
 ## ii. Key results
 
 - `PauliMatrix.vectorMatrix_zero` : the Pauli vector of the zero three-vector is zero.
+- `PauliMatrix.vectorMatrix_add`, `PauliMatrix.vectorMatrix_sub` and
+  `PauliMatrix.vectorMatrix_smul` : the Pauli vector is linear in the three-vector.
+- `PauliMatrix.vectorMatrix_single` : the Pauli vector of a unit vector is a Pauli matrix.
+- `PauliMatrix.trace_vectorMatrix` : the Pauli vector is traceless.
+- `PauliMatrix.conjTranspose_vectorMatrix` : the Pauli vector is Hermitian.
 - `PauliMatrix.sum_pauliMatrix_eq_smul_one_add_vectorMatrix` : `v⁰ + v⃗·σ⃗` written with
   Physlib's Pauli vector `vectorMatrix`.
 
@@ -43,6 +52,8 @@ Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-v
 
 @[expose] public section
 
+open Matrix
+
 namespace PauliMatrix
 
 /-!
@@ -55,6 +66,43 @@ namespace PauliMatrix
 @[simp]
 lemma vectorMatrix_zero : vectorMatrix 0 = 0 := by
   simp [vectorMatrix]
+
+/-- The Pauli vector of a sum of two three-vectors is the sum of their Pauli vectors. -/
+lemma vectorMatrix_add (a b : Fin 3 → ℝ) :
+    vectorMatrix (a + b) = vectorMatrix a + vectorMatrix b := by
+  simp [vectorMatrix, Finset.sum_add_distrib, add_smul]
+
+/-- The Pauli vector of a difference of two three-vectors is the difference of their Pauli
+vectors. -/
+lemma vectorMatrix_sub (a b : Fin 3 → ℝ) :
+    vectorMatrix (a - b) = vectorMatrix a - vectorMatrix b := by
+  simp [vectorMatrix, Finset.sum_sub_distrib, sub_smul]
+
+/-- Rescaling a three-vector by a real number rescales its Pauli vector by the same number. -/
+lemma vectorMatrix_smul (r : ℝ) (a : Fin 3 → ℝ) :
+    vectorMatrix (r • a) = (r : ℂ) • vectorMatrix a := by
+  simp only [vectorMatrix, Finset.smul_sum, smul_smul, Pi.smul_apply, smul_eq_mul,
+    Complex.ofReal_mul]
+
+/-- The Pauli vector of the unit three-vector along the axis `i` is the Pauli matrix of that
+axis. -/
+lemma vectorMatrix_single (i : Fin 3) : vectorMatrix (Pi.single i 1) = σ (Sum.inr i) := by
+  simp [vectorMatrix, Pi.single_apply]
+
+/-- The Pauli vector of a three-vector is traceless, since each spatial Pauli matrix is. -/
+lemma trace_vectorMatrix (a : Fin 3 → ℝ) : (vectorMatrix a).trace = 0 := by
+  have h (i : Fin 3) : (σ (Sum.inr i)).trace = 0 := by
+    rw [← one_mul (σ (Sum.inr i)), ← pauliMatrix_inl_zero_eq_one]
+    fin_cases i
+    · exact σ0_σ1_trace
+    · exact σ0_σ2_trace
+    · exact σ0_σ3_trace
+  simp [vectorMatrix, Matrix.trace_sum, Matrix.trace_smul, h]
+
+/-- The Pauli vector of a real three-vector is a Hermitian matrix, since each Pauli matrix is. -/
+lemma conjTranspose_vectorMatrix (a : Fin 3 → ℝ) : (vectorMatrix a)ᴴ = vectorMatrix a := by
+  simp [vectorMatrix, Matrix.conjTranspose_sum, Matrix.conjTranspose_smul,
+    pauliMatrix_selfAdjoint]
 
 /-!
 
