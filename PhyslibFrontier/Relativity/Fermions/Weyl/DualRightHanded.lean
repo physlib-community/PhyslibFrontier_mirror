@@ -42,8 +42,13 @@ field therefore describes a particle of the single helicity `1 / 2`.
 
 ## ii. Key results
 
+- `Fermion.DualRightHandedWeyl.val_smul` : the components of a multiple of a spinor.
 - `Fermion.DualRightHandedWeyl.eq_basis_zero_add_basis_one` : every spinor is a combination of
   spin up and spin down.
+- `Fermion.DualRightHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero` : a spinor with
+  both components zero is zero.
+- `Fermion.DualRightHandedWeyl.mem_span_basis_zero_iff` : the multiples of the spin-up spinor are
+  the spinors with zero spin-down component.
 - `Fermion.DualRightHandedWeyl.rep_apply_basis_zero_eq_star_helicityPhase_smul` : the massless
   little group multiplies the spin-up spinor by the complex conjugate of the helicity phase.
 - `Fermion.DualRightHandedWeyl.rep_apply_smul_basis_zero_eq_helicityRepresentation_smul` : the
@@ -87,11 +92,38 @@ variable {c : SpeedOfLight} {E : ℝ}
 
 -/
 
+/-- The components of a complex multiple of a dual right-handed Weyl spinor are that multiple of
+its components. -/
+@[simp]
+lemma val_smul (a : ℂ) (ψ : DualRightHandedWeyl) : (a • ψ).val = a • ψ.val := rfl
+
 /-- Every dual right-handed Weyl spinor is its spin-up component times the spin-up spinor
 `basis 0` plus its spin-down component times the spin-down spinor `basis 1`. -/
 lemma eq_basis_zero_add_basis_one (ψ : DualRightHandedWeyl) :
     ψ = ψ.1 0 • basis 0 + ψ.1 1 • basis 1 := by
   simpa [Fin.sum_univ_two] using eq_sum_basis ψ
+
+/-- A dual right-handed Weyl spinor with zero spin-down component is its spin-up component times
+the spin-up spinor `basis 0`. -/
+lemma eq_val_zero_smul_basis_zero_of_val_one_eq_zero {ψ : DualRightHandedWeyl} (h : ψ.1 1 = 0) :
+    ψ = ψ.1 0 • basis 0 := by
+  simpa [h] using eq_basis_zero_add_basis_one ψ
+
+/-- A dual right-handed Weyl spinor whose spin-up and spin-down components are both zero is
+zero. -/
+lemma eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero {ψ : DualRightHandedWeyl} (h0 : ψ.1 0 = 0)
+    (h1 : ψ.1 1 = 0) : ψ = 0 := by
+  rw [eq_val_zero_smul_basis_zero_of_val_one_eq_zero h1, h0, zero_smul]
+
+/-- A dual right-handed Weyl spinor is a multiple of the spin-up spinor `basis 0` exactly when its
+spin-down component is zero. -/
+lemma mem_span_basis_zero_iff {ψ : DualRightHandedWeyl} :
+    ψ ∈ Submodule.span ℂ {basis 0} ↔ ψ.1 1 = 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp h
+    simp [basis_val]
+  · rw [eq_val_zero_smul_basis_zero_of_val_one_eq_zero h]
+    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
 /-- A subspace of dual right-handed Weyl spinors containing both the spin-up and the spin-down
 spinor is the whole space. -/
@@ -105,15 +137,14 @@ is zero or the line of the spin-up spinor `basis 0`. -/
 lemma eq_bot_or_eq_span_basis_zero_of_forall_val_one_eq_zero
     (P : Submodule ℂ DualRightHandedWeyl) (h : ∀ ψ ∈ P, ψ.1 1 = 0) :
     P = ⊥ ∨ P = Submodule.span ℂ {basis 0} := by
-  have hψ (ψ : DualRightHandedWeyl) (hψ : ψ ∈ P) : ψ = ψ.1 0 • basis 0 := by
-    simpa [h ψ hψ] using eq_basis_zero_add_basis_one ψ
   refine (eq_or_ne P ⊥).imp_right fun hP => ?_
   obtain ⟨ψ, hψP, hψ0⟩ := (Submodule.ne_bot_iff P).mp hP
-  have h0 : ψ.1 0 ≠ 0 := fun h0 => hψ0 (by rw [hψ ψ hψP, h0, zero_smul])
-  have hb : basis 0 ∈ P := (P.smul_mem_iff h0).mp (hψ ψ hψP ▸ hψP)
-  refine le_antisymm (fun φ hφ => ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr hb)
-  rw [hψ φ hφ]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+  have h0 : ψ.1 0 ≠ 0 := fun h0 =>
+    hψ0 (eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero h0 (h ψ hψP))
+  have hb : basis 0 ∈ P :=
+    (P.smul_mem_iff h0).mp (eq_val_zero_smul_basis_zero_of_val_one_eq_zero (h ψ hψP) ▸ hψP)
+  exact le_antisymm (fun φ hφ => mem_span_basis_zero_iff.mpr (h φ hφ))
+    ((Submodule.span_singleton_le_iff_mem _ _).mpr hb)
 
 /-!
 

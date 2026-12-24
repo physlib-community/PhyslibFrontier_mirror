@@ -1131,6 +1131,33 @@ changed to say so; the photon files already used it). Left-handed `basis 1` is `
 Wikipedia's Weyl equation `#Helicity` (`wikipedia_weyl_equation`; left-handed
 `(E + σ⃗·p⃗) χ = 0`). Tip: `push_neg` is deprecated, use `push Not`.
 
+Massless helicity from the Pauli–Lubanski vector (Lie-algebra side): `LeftHandedWeylRepresentation.lean`
+section F (now imports `Fermions/Weyl/LeftHanded.lean`) and `DualRightHandedWeylRepresentation.lean`
+section E (imports `Fermions/Weyl/DualRightHanded.lean`). Matrices of `ρ(W^μ)` at
+`masslessMomentum c E 2`: `_pauliLubanski_masslessMomentum_inl`/`_inr_two`
+(`(E / c) • !![-(I/2), 0; 0, I/2]`, both chiralities), `_inr_zero`/`_inr_one` (left
+`!![0,0;-I,0]`, `!![0,0;1,0]`; dual right `!![0,-I;0,0]`, `!![0,-1;0,0]`).
+`I_smul_…_pauliLubanski_masslessMomentum_mulVec_basis_one` (left, `I ρ(W^μ) = -(1/2) p^μ` on
+`basis 1`) and `_mulVec_basis_zero` (dual right, `+(1/2) p^μ` on `basis 0`), and the converse
+`forall_I_smul_…_mulVec_eq_smul_iff` (`E ≠ 0`, `ψ ≠ 0`: `I ρ(W^μ) ψ = h p^μ ψ` for all `μ` iff
+`h = ∓1/2` and `ψ ∈ span {basis _}`). Reviewers require the `forall_` prefix for a left side
+quantified over `μ`. To stay within 100 characters, the dual right-handed name sits on its own
+line after `lemma`, its key-results entry ends with the bare name, and key-results entries have
+no `lorentzAlgebra.` prefix. Cites Wikipedia Pauli–Lubanski
+`#Helicity_representations` (subsection 4.2 of "Massless fields", which states `W^μ = λ P^μ`;
+a reviewer doubted this subsection exists, so the entries name both section and subsection;
+Bekaert–Boulanger never writes `W = λ p`). Tips: matrix lemmas by
+`congr 1; ext a b; fin_cases a <;> fin_cases b; all_goals simp; all_goals ring_nf; all_goals
+norm_num [I_sq]`; after `simp [mulVec, dotProduct] at h'` the component equation may or may not
+be split into `… ∨ ψ.val _ = 0`; for the negated form multiply out with `linear_combination` and
+use `mul_eq_zero` twice. `Fermions/Weyl/LeftHanded.lean` and `DualRightHanded.lean` section A
+gained `@[simp] val_smul` (`(a • ψ).val = a • ψ.val`): reviewers rejected a local `rfl` `have`
+for it as a disguised `change`; rewrite with it. Section A also gained (reviewers rejected
+rebuilding them from `eq_basis_zero_add_basis_one` inline): `eq_val_one_smul_basis_one_of_val_zero_eq_zero`
+(dual: `eq_val_zero_smul_basis_zero_of_val_one_eq_zero`), `eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero`
+(both files) and `mem_span_basis_one_iff` (`↔ ψ.1 0 = 0`; dual: `mem_span_basis_zero_iff`,
+`↔ ψ.1 1 = 0`). Use these for any "zero component" spinor argument.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1165,21 +1192,9 @@ Wikipedia's Weyl equation `#Helicity` (`wikipedia_weyl_equation`; left-handed
    `exp_dualRightHandedWeylRepresentation` and `Dirac.rep_toMatrix`; needs exp of a
    `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
    `exp_fromBlocks`);
-   the massless Weyl spinors of definite helicity are done on the group side (see Done). Next
-   for them (left out of that change for size, tested and working): the Lie-algebra side, in
-   `LeftHandedWeylRepresentation.lean` (new section F) and `DualRightHandedWeylRepresentation.lean`
-   (new section E): the matrices of `ρ(W^μ)` at `masslessMomentum c E 2` (`W⁰ = W_z`:
-   `(E / c) • !![-(I/2), 0; 0, I/2]`, from `pauliLubanski_masslessMomentum_inl`/`_inr_two`; left
-   `W_x = (E / c) • !![0,0;-I,0]`, `W_y = (E / c) • !![0,0;1,0]`; dual right `!![0,-I;0,0]`,
-   `!![0,-1;0,0]`) and one covariant helicity lemma per chirality,
-   `(I • ρ(W^μ)) *ᵥ (basis _).val = (∓(1/2) * masslessMomentum c E 2 μ) • (basis _).val` for all
-   `μ` (`W^μ = λ p^μ`, `λ = ∓1/2`; prove by `rw [basis_val]; ext a; match μ with | Sum.inl _ |
-   Sum.inr 0 | 1 | 2`, each branch `rw` the matrix lemma and `masslessMomentum_apply_inl/_inr`,
-   then `fin_cases a` and `simp [mulVec, dotProduct]`, closing the `I²` case with
-   `linear_combination (E / c.val / 2 : ℂ) * I_sq`). Matrix proof tip: `congr 1` first (removes
-   the `E / c` factor, else `simp` makes `E = 0 ∨ …` goals), then `fin_cases a <;> fin_cases b`,
-   `all_goals simp`, `all_goals ring_nf`, `all_goals norm_num [I_sq]` (chained `<;>` trips the
-   unused-tactic linters). Then: the
+   the massless Weyl spinors of definite helicity are done on the group side and on the
+   Lie-algebra side (`W^μ = λ p^μ`, see Done). Next: the Dirac version (`diracRepresentation`
+   blocks, `γ⁵` eigenvalue times helicity), then the
    massless Dirac solutions at the reference momentum, `momentumSpaceSolutions c 0
    (masslessMomentum c E 2)` = left part in the line of `LeftHandedWeyl.basis 1` (helicity
    `-1/2`) and right part in the line of `DualRightHandedWeyl.basis 0` (`+1/2`), with

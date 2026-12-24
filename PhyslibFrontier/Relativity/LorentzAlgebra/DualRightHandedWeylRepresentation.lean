@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 public import PhyslibFrontier.Relativity.LorentzAlgebra.LeftHandedWeylRepresentation
 /-!
 
@@ -51,6 +52,21 @@ one on left-handed spinors, since the sign of `-ρ(X)ᴴ` cancels in its product
 `(3 / 4) (m c)²`, with `c` the speed of light: spin one-half in every frame. For a massless
 particle it vanishes.
 
+For a massless particle the Pauli–Lubanski vector itself gives the helicity. On a state of
+helicity `h`, the Pauli–Lubanski vector is `h` times the four-momentum. This uses the physicists'
+convention. There the generators carry a factor of the imaginary unit `I`. This makes the
+rotation generators Hermitian. In this convention the Pauli–Lubanski vector is `I ρ'(W^μ)`,
+with `W^μ` the component `pauliLubanski p μ`. Take a particle of energy `E` moving along the z
+axis, with four-momentum `masslessMomentum c E 2`. The time and z components of `ρ'(W^μ)` are the
+same as on left-handed spinors. The transverse components have the opposite triangular form:
+they raise spin down to spin up. So now the spin-up spinor
+`Fermion.DualRightHandedWeyl.basis 0` satisfies `I ρ'(W^μ) = (1 / 2) p^μ` for every `μ`. It has
+helicity `1 / 2`, as found from the massless little group in
+`PhyslibFrontier/Relativity/Fermions/Weyl/DualRightHanded.lean`. Conversely, a nonzero dual
+right-handed spinor with `I ρ'(W^μ) = h p^μ` for every `μ` is a multiple of the spin-up spinor,
+and `h` is `1 / 2`. The two chiralities of a massless Dirac spinor therefore have opposite
+helicities.
+
 ## ii. Key results
 
 - `lorentzAlgebra.dualRightHandedWeylRepresentation` : the representation of the Lorentz algebra
@@ -78,6 +94,16 @@ particle it vanishes.
 - `lorentzAlgebra.pauliLubanskiSquare_dualRightHandedWeylRepresentation_eq_zero` and
   `lorentzAlgebra.pauliLubanskiSquare_dualRightHandedWeylRepresentation_masslessMomentum` : for a
   massless particle it vanishes.
+- `lorentzAlgebra.dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl` and the
+  `_inr_zero`, `_inr_one`, `_inr_two` versions : the matrices of the components of the
+  Pauli–Lubanski vector for a massless particle moving along the z axis.
+- `I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero` :
+  on the spin-up spinor, `I ρ'(W^μ)` is `1 / 2` times the four-momentum. So its helicity is
+  `1 / 2`.
+- The converse, for all components `μ` at once, is the lemma below. The multiples of the spin-up
+  spinor are the only dual right-handed spinors of definite helicity, and `1 / 2` is the only
+  helicity.
+`forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff`
 
 ## iii. Table of contents
 
@@ -85,6 +111,7 @@ particle it vanishes.
 - B. The boost and rotation generators
 - C. The square of the Pauli–Lubanski vector
 - D. Finite rotations and boosts
+- E. The helicity of massless spinors
 
 ## iv. References
 
@@ -99,6 +126,13 @@ particle it vanishes.
   `W_μ W^μ = -m² s(s + 1)` with Hermitian generators).
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
   [ref: wikipedia_pauli_lubanski]
+* Wikipedia contributors, Pauli–Lubanski pseudovector, section Massless fields, subsection
+  Helicity representations (for massless particles `W^μ = λ P^μ`, with the helicity `λ`).
+  <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Helicity_representations>.
+  [ref: wikipedia_pauli_lubanski]
+* Wikipedia contributors, Weyl equation, subsection Helicity (the two chiralities of a massless
+  spinor have opposite helicities).
+  <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
 
 -/
 
@@ -330,5 +364,148 @@ lemma exp_dualRightHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
     module
   rw [h, exp_leftHandedWeylRepresentation_smul_boost]
   simp only [neg_neg]
+
+/-!
+
+## E. The helicity of massless spinors
+
+-/
+
+/-- On dual right-handed Weyl spinors, the time component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis is `E / c` times
+`!![-(I / 2), 0; 0, I / 2]`. Here `c` is the speed of light and `I` is the imaginary unit. It is
+the same matrix as on left-handed spinors, since the two chiralities share the rotation
+generators. -/
+lemma dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl (μ : Fin 1) :
+    dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inl μ)) =
+      (E / c.val) • !![-(I / 2), 0; 0, I / 2] := by
+  rw [pauliLubanski_masslessMomentum_inl, map_smul, dualRightHandedWeylRepresentation_rotation,
+    ← leftHandedWeylRepresentation_rotation, ← map_smul, ← pauliLubanski_masslessMomentum_inl μ,
+    leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl]
+
+/-- On dual right-handed Weyl spinors, the z component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis equals its time component. It is `E / c`
+times `!![-(I / 2), 0; 0, I / 2]`, with `c` the speed of light and `I` the imaginary unit. -/
+lemma dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_two :
+    dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 2)) =
+      (E / c.val) • !![-(I / 2), 0; 0, I / 2] := by
+  rw [pauliLubanski_masslessMomentum_inr_two, ← pauliLubanski_masslessMomentum_inl 0,
+    dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl]
+
+/-- On dual right-handed Weyl spinors, the x component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis is `E / c` times `!![0, -I; 0, 0]`. Here
+`c` is the speed of light and `I` is the imaginary unit. This matrix sends spin down to spin up
+and spin up to zero, the opposite of the left-handed one. -/
+lemma dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero :
+    dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 0)) =
+      (E / c.val) • !![0, -I; 0, 0] := by
+  rw [pauliLubanski_masslessMomentum_inr_zero, map_smul, map_add,
+    dualRightHandedWeylRepresentation_rotation, dualRightHandedWeylRepresentation_boost,
+    pauliMatrix_inr_zero, pauliMatrix_inr_one]
+  congr 1
+  ext a b
+  fin_cases a <;> fin_cases b
+  all_goals simp
+  all_goals ring_nf
+
+/-- On dual right-handed Weyl spinors, the y component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis is `E / c` times `!![0, -1; 0, 0]`, with
+`c` the speed of light. This matrix sends spin down to spin up and spin up to zero. -/
+lemma dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one :
+    dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 1)) =
+      (E / c.val) • !![0, -1; 0, 0] := by
+  rw [pauliLubanski_masslessMomentum_inr_one, map_smul, map_sub,
+    dualRightHandedWeylRepresentation_rotation, dualRightHandedWeylRepresentation_boost,
+    pauliMatrix_inr_zero, pauliMatrix_inr_one]
+  congr 1
+  ext a b
+  fin_cases a <;> fin_cases b
+  all_goals simp
+  all_goals ring_nf
+  all_goals norm_num [I_sq]
+
+/-- The spin-up spinor `basis 0` has helicity `1 / 2`. Take a massless particle of energy `E`
+moving along the z axis, with four-momentum `p = masslessMomentum c E 2`, where `c` is the speed of
+light. Write `ρ'(W^μ)` for the matrix of the component `μ` of its Pauli–Lubanski vector on dual
+right-handed spinors, and `I` for the imaginary unit. On the spin-up spinor, the matrix
+`I ρ'(W^μ)` acts as `(1 / 2) p^μ`, for every `μ`. The factor `I` is the physicists' convention.
+It makes the rotation generators Hermitian. -/
+lemma I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero
+    (μ : Fin 1 ⊕ Fin 3) :
+    (I • dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) *ᵥ
+      (Fermion.DualRightHandedWeyl.basis 0).val =
+      ((1 / 2) * Lorentz.Vector.masslessMomentum c E 2 μ) •
+        (Fermion.DualRightHandedWeyl.basis 0).val := by
+  rw [Fermion.DualRightHandedWeyl.basis_val]
+  ext a
+  match μ with
+  | Sum.inl μ =>
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl,
+      Lorentz.Vector.masslessMomentum_apply_inl]
+    fin_cases a
+    all_goals simp [mulVec, dotProduct]
+    linear_combination (-(E / c.val / 2) : ℂ) * I_sq
+  | Sum.inr 0 =>
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero,
+      Lorentz.Vector.masslessMomentum_apply_inr]
+    fin_cases a <;> simp [mulVec, dotProduct]
+  | Sum.inr 1 =>
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one,
+      Lorentz.Vector.masslessMomentum_apply_inr]
+    fin_cases a <;> simp [mulVec, dotProduct]
+  | Sum.inr 2 =>
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_two,
+      Lorentz.Vector.masslessMomentum_apply_inr]
+    fin_cases a
+    all_goals simp [mulVec, dotProduct]
+    linear_combination (-(E / c.val / 2) : ℂ) * I_sq
+
+/-- A massless dual right-handed spinor has the single helicity `1 / 2`. Take a massless particle
+of nonzero energy `E` moving along the z axis, with four-momentum `p = masslessMomentum c E 2`,
+where `c` is the speed of light. Write `ρ'(W^μ)` for the matrix of the component `μ` of its
+Pauli–Lubanski vector on dual right-handed spinors, and `I` for the imaginary unit. Let `ψ` be a
+nonzero dual right-handed spinor and `h` a real number. Then `I ρ'(W^μ) ψ = h p^μ ψ` for every `μ`
+exactly when `h = 1 / 2` and `ψ` is a multiple of the spin-up spinor `basis 0`. -/
+lemma
+  forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff
+    (hE : E ≠ 0) {ψ : Fermion.DualRightHandedWeyl} (hψ : ψ ≠ 0) (h : ℝ) :
+    (∀ μ, (I • dualRightHandedWeylRepresentation
+      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) *ᵥ ψ.val =
+      (h * Lorentz.Vector.masslessMomentum c E 2 μ) • ψ.val) ↔
+      h = 1 / 2 ∧ ψ ∈ Submodule.span ℂ {Fermion.DualRightHandedWeyl.basis 0} := by
+  have hEc : (E / c.val : ℂ) ≠ 0 :=
+    div_ne_zero (ofReal_ne_zero.mpr hE) (ofReal_ne_zero.mpr c.val_pos.ne')
+  constructor
+  · intro H
+    have h1 : ψ.val 1 = 0 := by
+      have h' := congrFun (H (Sum.inr 0)) 0
+      rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero,
+        Lorentz.Vector.masslessMomentum_apply_inr] at h'
+      simp [mulVec, dotProduct] at h'
+      tauto
+    have h0 : ψ.val 0 ≠ 0 := fun h0 =>
+      hψ (Fermion.DualRightHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero h0 h1)
+    have h' := congrFun (H (Sum.inl 0)) 0
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl,
+      Lorentz.Vector.masslessMomentum_apply_inl] at h'
+    simp [mulVec, dotProduct] at h'
+    refine ⟨?_, Fermion.DualRightHandedWeyl.mem_span_basis_zero_iff.mpr h1⟩
+    have h3 : ((h : ℂ) - 1 / 2) * (E / c.val) * ψ.val 0 = 0 := by
+      linear_combination -h' - (E / c.val / 2 * ψ.val 0 : ℂ) * I_sq
+    have h4 : (h : ℂ) = ((1 / 2 : ℝ) : ℂ) := by
+      push_cast
+      linear_combination
+        (mul_eq_zero.mp ((mul_eq_zero.mp h3).resolve_right h0)).resolve_right hEc
+    exact_mod_cast h4
+  · rintro ⟨rfl, hmem⟩ μ
+    obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hmem
+    rw [Fermion.DualRightHandedWeyl.val_smul, mulVec_smul,
+      I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero,
+      smul_comm]
 
 end lorentzAlgebra

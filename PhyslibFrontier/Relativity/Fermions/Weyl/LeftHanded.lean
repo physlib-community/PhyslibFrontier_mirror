@@ -51,8 +51,13 @@ therefore describes a particle of the single helicity `-1 / 2`.
 
 ## ii. Key results
 
+- `Fermion.LeftHandedWeyl.val_smul` : the components of a multiple of a spinor.
 - `Fermion.LeftHandedWeyl.eq_basis_zero_add_basis_one` : every spinor is a combination of spin up
   and spin down.
+- `Fermion.LeftHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero` : a spinor with both
+  components zero is zero.
+- `Fermion.LeftHandedWeyl.mem_span_basis_one_iff` : the multiples of the spin-down spinor are the
+  spinors with zero spin-up component.
 - `Fermion.LeftHandedWeyl.rep_cayleyKlein_I_zero_apply_basis_zero` and `_one` : the rotation by
   `π` about the z axis multiplies spin up by `I` and spin down by `-I`.
 - `Fermion.LeftHandedWeyl.rep_cayleyKlein_zero_neg_one_apply_basis_zero` and `_one` : the rotation
@@ -105,11 +110,37 @@ open MatrixGroups Complex Lorentz.SL2C
 
 -/
 
+/-- The components of a complex multiple of a left-handed Weyl spinor are that multiple of its
+components. -/
+@[simp]
+lemma val_smul (a : ℂ) (ψ : LeftHandedWeyl) : (a • ψ).val = a • ψ.val := rfl
+
 /-- Every left-handed Weyl spinor is its spin-up component times the spin-up spinor `basis 0`
 plus its spin-down component times the spin-down spinor `basis 1`. -/
 lemma eq_basis_zero_add_basis_one (ψ : LeftHandedWeyl) :
     ψ = ψ.1 0 • basis 0 + ψ.1 1 • basis 1 := by
   simpa [Fin.sum_univ_two] using eq_sum_basis ψ
+
+/-- A left-handed Weyl spinor with zero spin-up component is its spin-down component times the
+spin-down spinor `basis 1`. -/
+lemma eq_val_one_smul_basis_one_of_val_zero_eq_zero {ψ : LeftHandedWeyl} (h : ψ.1 0 = 0) :
+    ψ = ψ.1 1 • basis 1 := by
+  simpa [h] using eq_basis_zero_add_basis_one ψ
+
+/-- A left-handed Weyl spinor whose spin-up and spin-down components are both zero is zero. -/
+lemma eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero {ψ : LeftHandedWeyl} (h0 : ψ.1 0 = 0)
+    (h1 : ψ.1 1 = 0) : ψ = 0 := by
+  rw [eq_val_one_smul_basis_one_of_val_zero_eq_zero h0, h1, zero_smul]
+
+/-- A left-handed Weyl spinor is a multiple of the spin-down spinor `basis 1` exactly when its
+spin-up component is zero. -/
+lemma mem_span_basis_one_iff {ψ : LeftHandedWeyl} :
+    ψ ∈ Submodule.span ℂ {basis 1} ↔ ψ.1 0 = 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp h
+    simp [basis_val]
+  · rw [eq_val_one_smul_basis_one_of_val_zero_eq_zero h]
+    exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
 /-- A subspace of left-handed Weyl spinors containing both the spin-up and the spin-down spinor
 is the whole space. -/
@@ -122,15 +153,14 @@ lemma eq_top_of_basis_zero_mem_of_basis_one_mem (P : Submodule ℂ LeftHandedWey
 or the line of the spin-down spinor `basis 1`. -/
 lemma eq_bot_or_eq_span_basis_one_of_forall_val_zero_eq_zero (P : Submodule ℂ LeftHandedWeyl)
     (h : ∀ ψ ∈ P, ψ.1 0 = 0) : P = ⊥ ∨ P = Submodule.span ℂ {basis 1} := by
-  have hψ (ψ : LeftHandedWeyl) (hψ : ψ ∈ P) : ψ = ψ.1 1 • basis 1 := by
-    simpa [h ψ hψ] using eq_basis_zero_add_basis_one ψ
   refine (eq_or_ne P ⊥).imp_right fun hP => ?_
   obtain ⟨ψ, hψP, hψ0⟩ := (Submodule.ne_bot_iff P).mp hP
-  have h1 : ψ.1 1 ≠ 0 := fun h0 => hψ0 (by rw [hψ ψ hψP, h0, zero_smul])
-  have hb : basis 1 ∈ P := (P.smul_mem_iff h1).mp (hψ ψ hψP ▸ hψP)
-  refine le_antisymm (fun φ hφ => ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr hb)
-  rw [hψ φ hφ]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+  have h1 : ψ.1 1 ≠ 0 := fun h1 =>
+    hψ0 (eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero (h ψ hψP) h1)
+  have hb : basis 1 ∈ P :=
+    (P.smul_mem_iff h1).mp (eq_val_one_smul_basis_one_of_val_zero_eq_zero (h ψ hψP) ▸ hψP)
+  exact le_antisymm (fun φ hφ => mem_span_basis_one_iff.mpr (h φ hφ))
+    ((Submodule.span_singleton_le_iff_mem _ _).mpr hb)
 
 /-!
 
@@ -189,7 +219,7 @@ lemma eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem
       match_scalars <;> ring_nf <;> simp only [I_sq] <;> ring
   obtain ⟨i, hi⟩ : ∃ i, ψ.1 i ≠ 0 := by
     by_contra! h0
-    exact hψ (by rw [hsum, h0, h0, zero_smul, zero_smul, add_zero])
+    exact hψ (eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero (h0 0) (h0 1))
   have hb : basis 0 ∈ P ∧ basis 1 ∈ P := by
     fin_cases i
     · have h0 : basis 0 ∈ P := (P.smul_mem_iff (by simpa using hi)).mp
