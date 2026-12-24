@@ -41,6 +41,13 @@ element of the lifted little group `SU(2)`, gives the standard boost at the rota
 the Wigner element of a rotation is the rotation itself, at every momentum. Under rotations, the
 spin of a moving massive particle turns exactly as at rest.
 
+The inverse of the standard boost, the boost from `p` back to rest, is the adjugate
+`(P̄ + m c) / √⟪p + q, p + q⟫ₘ`. Here `P̄` is the matrix `p⁰ + p⃗·σ⃗` of `p`, in Lean
+`∑ μ, p μ • σ μ`. The inverse is a Hermitian square root of `P̄ / (m c)`. An `SL(2, ℂ)` matrix
+acts on the left-handed component of a Dirac spinor by itself. It acts on the dual right-handed
+component by the inverse of its conjugate transpose. So the standard boost acts on the two
+components by these two square roots.
+
 The standard boost depends continuously on the four-momentum on the positive-energy mass shell.
 This shell is a measurable set. Off the shell the standard boost is the identity. So it is a
 measurable function of the four-momentum, as needed to integrate wave functions over the massive
@@ -52,6 +59,9 @@ orbit.
   transformations of the massive orbit.
 - `Lorentz.ISL2C.coe_standardBoost` : its matrix on the positive-energy mass shell.
 - `Lorentz.ISL2C.conjTranspose_standardBoost` : it is Hermitian, so it is a pure boost.
+- `Lorentz.ISL2C.coe_standardBoost_mul_self` : it is a square root of `P / (m c)`.
+- `Lorentz.ISL2C.coe_standardBoost_inv` : the matrix of its inverse.
+- `Lorentz.ISL2C.coe_standardBoost_inv_mul_self` : its inverse is a square root of `P̄ / (m c)`.
 - `Lorentz.ISL2C.standardBoost_restMomentum` : at rest it is the identity.
 - `Lorentz.ISL2C.mul_standardBoost_mul_inv` : rotations conjugate it into the standard boost at
   the rotated momentum.
@@ -64,7 +74,7 @@ orbit.
 ## iii. Table of contents
 
 - A. The standard boost
-- B. The standard boost is a pure boost
+- B. The standard boost is a pure boost and a square root
 - C. Wigner elements of rotations
 - D. Continuity and measurability
 
@@ -139,7 +149,7 @@ lemma standardBoost_of_notMem (hp : p ∉ Vector.massShell c m) : standardBoost 
 
 /-!
 
-## B. The standard boost is a pure boost
+## B. The standard boost is a pure boost and a square root
 
 -/
 
@@ -151,6 +161,43 @@ lemma conjTranspose_standardBoost (p : Vector 3) :
   · rw [coe_standardBoost hm hp, conjTranspose_smul, Vector.conjTranspose_sum_pauliSelfAdjoint',
       star_inv₀, Complex.star_def, Complex.conj_ofReal]
   · rw [standardBoost_of_notMem hm hp, SpecialLinearGroup.coe_one, conjTranspose_one]
+
+/-- The inverse of the standard boost at a four-momentum `p` is Hermitian too. It is the pure
+boost from `p` back to the rest momentum. -/
+lemma conjTranspose_coe_standardBoost_inv (p : Vector 3) :
+    ((standardBoost c hm p)⁻¹).1ᴴ = ((standardBoost c hm p)⁻¹).1 := by
+  rw [← inverse_coe, conjTranspose_nonsing_inv, conjTranspose_standardBoost]
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell. Write `P` for its matrix
+`p⁰ - p⃗·σ⃗`. The matrix of the standard boost at `p` squares to `P / (m c)`, with `m` the mass and
+`c` the speed of light. So it is a Hermitian square root of `P / (m c)`. -/
+lemma coe_standardBoost_mul_self (hp : p ∈ Vector.massShell c m) :
+    (standardBoost c hm p).1 * (standardBoost c hm p).1 =
+      (m * c.val)⁻¹ • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
+  rw [coe_standardBoost hm hp,
+    Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hm hp]
+
+/-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. The
+matrix of the inverse of the standard boost at `p` is `X̄ / √⟪p + q, p + q⟫ₘ`. Here `X̄` is the
+matrix `∑ μ, (p + q) μ • σ μ` of the four-vector `p + q` with the Pauli matrices `σ μ`, that is
+`(p + q)⁰ + (p⃗ + q⃗)·σ⃗`. It is the adjugate of the matrix of the standard boost. -/
+lemma coe_standardBoost_inv (hp : p ∈ Vector.massShell c m) :
+    ((standardBoost c hm p)⁻¹).1 =
+      (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
+        ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • σ μ) := by
+  rw [SpecialLinearGroup.coe_inv, coe_standardBoost hm hp, adjugate_smul, Fintype.card_fin,
+    pow_one, adjugate_sum_pauliSelfAdjoint']
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell. Write `P̄` for the matrix
+`∑ μ, p μ • σ μ` of `p` with the Pauli matrices `σ μ`, that is `p⁰ + p⃗·σ⃗`. The matrix of the
+inverse of the standard boost at `p` squares to `P̄ / (m c)`, with `m` the mass and `c` the speed
+of light. So it is a Hermitian square root of `P̄ / (m c)`. -/
+lemma coe_standardBoost_inv_mul_self (hp : p ∈ Vector.massShell c m) :
+    ((standardBoost c hm p)⁻¹).1 * ((standardBoost c hm p)⁻¹).1 =
+      (m * c.val)⁻¹ • ∑ μ, p μ • σ μ := by
+  rw [SpecialLinearGroup.coe_inv, ← adjugate_mul_distrib, coe_standardBoost_mul_self hm hp,
+    ← Complex.coe_smul, adjugate_smul, Fintype.card_fin, pow_one, adjugate_sum_pauliSelfAdjoint',
+    Complex.coe_smul]
 
 /-- A particle at rest needs no boost: the standard boost at the rest momentum is the
 identity. -/

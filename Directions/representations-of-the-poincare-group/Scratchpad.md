@@ -1687,6 +1687,30 @@ on `ℂ` ≅ `spinRepresentation c m 0` on `ℂ¹`, via `LinearEquiv.funUnique` 
 `inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr` (spin `0` = scalar action
 through `spinZeroEquiv`).
 
+The explicit massive Dirac spinors: `StandardBoost.lean` section B gained
+`conjTranspose_coe_standardBoost_inv`, `coe_standardBoost_mul_self` (`= (m c)⁻¹ • P`),
+`coe_standardBoost_inv` (`(L p)⁻¹ = s⁻¹ • ∑ (p + q) μ • σ μ`, via `SpecialLinearGroup.coe_inv`,
+Mathlib's `adjugate_smul` and `adjugate_sum_pauliSelfAdjoint'`) and
+`coe_standardBoost_inv_mul_self` (`= (m c)⁻¹ • P̄`, via `adjugate_mul_distrib`). New
+`Fermions/Dirac/MomentumSpaceSolutions/USpinor.lean`: `Fermion.Dirac.uSpinor c hm p :
+EuclideanSpace ℂ (Fin 2) →ₗ[ℂ] Dirac` (`0 < m`; `rep (standardBoost c hm p)` of
+`(spinOneHalfEquiv c hm.ne').symm ξ`, i.e. `(ξ, ξ)` boosted; no `√(m c)` factor, so `u = (ξ, ξ)` at
+rest), `uSpinor_apply` (`rfl`), `uSpinor_restMomentum`, `uSpinor_mem_momentumSpaceSolutions`,
+`existsUnique_uSpinor_eq` (every solution at `p` is `u(p)` of one spin state),
+`uSpinor_apply_eq_mk` (`(B ξ, B⁻¹ ξ)` for every `p`), `uSpinor_apply_of_mem_massShell`
+(`(X ξ / s, X̄ ξ / s)` with the `(p + q)` Pauli sums, Peskin–Schroeder's form up to `√(m c)`),
+`rep_uSpinor_apply` (an `SU(2)` rotation gives
+the spinor at the rotated momentum with the rotated spin state), `star_left_dotProduct_dualRight_uSpinor`
+(`ψ†χ = ‖ξ‖²` at every `p`, so `ū u = 2 ‖ξ‖²`) and
+`star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor` (`u†u = 2 p⁰/(m c) ‖ξ‖²`).
+Cites Steane eqs. (80), (82), (92) (ar5iv `#S6.E80`, `#S6.E82`, `#S6.E92`). Tips: `inner_self_eq_norm_sq_to_K`
+gives an `RCLike.ofReal` cast; rewrite with `RCLike.ofReal_eq_complex_ofReal` before
+`Complex.ofReal_pow`; in this file `smul_add` is ambiguous, use `_root_.smul_add`; `Matrix.smul_mulVec`
+for `(a • M) *ᵥ v`. Positive definiteness of the boost matrices (so they are *the* positive square
+roots in Mathlib's sense, e.g. `CFC.sqrt`) is not proved. Reviewers want docs to write `‖ξ‖²`
+(as the Lean statements do), not `ξ†ξ`, and each key-results entry to describe exactly the
+statement of the lemma it names.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1699,9 +1723,11 @@ through `spinZeroEquiv`).
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
    as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Spin
    one-half on L² and its link to the Dirac plane-wave expansion for finitely supported
-   functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). Still open:
-   the explicit `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's
-   `(√(p·σ) ξ, √(p·σ̄) ξ) / √m`. The general `L²` version for isometric `e`,
+   functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). The explicit
+   `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's `(√(p·σ) ξ, √(p·σ̄) ξ) / √(m c)`
+   (`uSpinor`) is done (see Done); possible additions: positive definiteness of the boost matrices,
+   the `v(p)` spinors (negative-energy shell), and `uSpinor` in the Dirac plane-wave integral of
+   `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
    `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
