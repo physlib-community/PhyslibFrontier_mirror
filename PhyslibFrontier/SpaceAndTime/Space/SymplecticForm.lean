@@ -44,7 +44,20 @@ real vector space with a symplectic form `ω`. One can then always choose canoni
 
 ## iv. References
 
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
+* B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the Weyl relations).
+  [ref: hall2013quantum]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.2 (the symplectic form `(η₁, q₁) ω (η₂, q₂) = η₁ q₂ - η₂ q₁`, and the
+  identification of every finite-dimensional symplectic space with a space carrying this form).
+  Dereziński's `(η, q)` are the `(q, p)` of this file.
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS2>. [ref: derezinski2006]
+* V. I. Arnold, Mathematical Methods of Classical Mechanics, 2nd ed., section 41 (the symplectic
+  basis, whose coordinates bring a symplectic form to its standard expression).
+  [ref: arnold_mechanics]
+* Wikipedia contributors, Symplectic vector space, section Standard symplectic space (the
+  standard symplectic form on `ℝ²ⁿ`, and the basis in which a symplectic form becomes standard).
+  <https://en.wikipedia.org/wiki/Symplectic_vector_space#Standard_symplectic_space>.
+  [ref: wikipedia_symplectic_vector_space]
 
 -/
 
@@ -63,7 +76,7 @@ open scoped InnerProductSpace
 -/
 
 /-- The standard symplectic form on the phase space `ℝ²ⁿ = ℝⁿ × ℝⁿ`,
-`Π((q, p), (q', p')) = q·p' - p·q'`. -/
+`Π((q, p), (q', p')) = q·p' - p·q'` (Dereziński, Section 3.2). -/
 def symplecticForm (n : ℕ) : LinearMap.BilinForm ℝ (Space n × Space n) :=
   (innerₗ (Space n)).compl₁₂ (LinearMap.fst ℝ _ _) (LinearMap.snd ℝ _ _) -
     (innerₗ (Space n)).compl₁₂ (LinearMap.snd ℝ _ _) (LinearMap.fst ℝ _ _)
@@ -96,7 +109,8 @@ lemma symplecticForm_nondegenerate (n : ℕ) : (symplecticForm n).Nondegenerate 
 coordinates. These are a linear isomorphism `φ` from `V` to the phase space `ℝⁿ × ℝⁿ`, for some `n`,
 that turns `ω` into the standard symplectic form `Π((q, p), (q', p')) = q·p' - p·q'`. This means
 `Π(φ(x), φ(y)) = ω(x, y)` for all vectors `x` and `y` of `V`. The basis vectors of `V` that `φ`
-sends to the unit vectors of position and momentum form a symplectic basis. -/
+sends to the unit vectors of position and momentum form a symplectic basis. Arnold, section 41,
+proves that such a basis exists. -/
 lemma exists_linearEquiv_symplecticForm_eq {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] {ω : LinearMap.BilinForm ℝ V} (hω : ω.IsAlt) (h : ω.Nondegenerate) :
     ∃ (n : ℕ) (φ : V ≃ₗ[ℝ] Space n × Space n),

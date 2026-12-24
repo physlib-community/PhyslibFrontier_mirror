@@ -49,6 +49,9 @@ integral of `f` against every smooth function of compact support vanishes.
   of the proof here.
   <https://en.wikipedia.org/wiki/Fourier_transform#Tempered_distributions>.
   [ref: wikipedia_fourier_transform]
+* M. Reed, B. Simon, Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness,
+  Section IX.1 (the Fourier transform on Schwartz functions and on tempered distributions).
+  [ref: Reed1975]
 
 -/
 
