@@ -1185,6 +1185,25 @@ massless component computation after `gammaMatrix_apply_mk` with `Fintype.sum_su
 by mass only in its introduction (no anchor); Gamma matrices `#Weyl_(chiral)_basis` has
 `γ⁵ = diag(-1, 1)`.
 
+Massless Dirac helicity (Lie-algebra side): new `Fermions/Dirac/MomentumSpaceSolutions/Helicity.lean`
+(imports `MomentumSpaceSolutions/Basic.lean` and `LorentzAlgebra/DiracRepresentation.lean`;
+reviewers rejected these lemmas in `DiracRepresentation.lean`, since importing the solution
+spaces there inverts the hierarchy): `Fermion.Dirac.I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem`
+(`E ≠ 0`, `u` a massless solution at `masslessMomentum c E 2`: `(I • ρ_D(W^μ)) u = ((1/2) p^μ) • γ⁵ u`,
+from the two Weyl `I_smul_…_basis_one/_zero` lemmas) and
+`forall_I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_eq_iff` (`u ≠ 0`:
+definite helicity `h` for all `μ` iff `h = -1/2 ∧ γ⁵ u = -u` or `h = 1/2 ∧ γ⁵ u = u`; named
+`_apply_eq_iff`, not `_apply_eq_smul_iff`, so its full name fits one key-results line, which
+reviewers want with the `Fermion.Dirac.` prefix). Helper
+`GammaMatrices.lean` section F `eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul` (`γ⁵ u = a u`,
+`u ≠ 0` gives `a = ±1`; reviewers wanted it split out of the helicity proof, reuse it). Only for
+the reference momentum along z; a general massless `p` needs the finite covariance
+`rep A * ρ_D(X) * rep A⁻¹ = ρ_D(Λ X Λ⁻¹)`, not yet proved. Proof tips: Weyl spinors have no ext
+lemma; state the component identity as a `have` on `I • (M *ᵥ ψ.val)` and close with
+`congrArg₂ Dirac.mk (congrArg LeftHandedWeyl.mk hl) (congrArg DualRightHandedWeyl.mk hr)` (a `by`
+block inside `congrArg` elaborates against the unfolded `toFin2ℂAddEquiv` and `rw` fails); the
+Weyl lemmas have real scalars, so `← Complex.coe_smul` then `match_scalars; ring`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1221,9 +1240,10 @@ by mass only in its introduction (no anchor); Gamma matrices `#Weyl_(chiral)_bas
    `exp_fromBlocks`);
    the massless Weyl spinors of definite helicity are done on the group side and on the
    Lie-algebra side (`W^μ = λ p^μ`, see Done), and the massless Dirac solutions with
-   helicity = chirality / 2 on the group side (see Done). Next: the Lie-algebra Dirac version
-   (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u` on `momentumSpaceSolutions c 0 p`, from the two Weyl
-   `forall_I_smul_…` lemmas and `diracRepresentation_apply_mk`); the invariant subspaces of
+   helicity = chirality / 2 on the group side and, for the reference momentum along z, on the
+   Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, see Done). Next: the same at every
+   massless `p` (needs the finite covariance of `diracRepresentation` under `Dirac.rep A`, the
+   Dirac analogue of `val_pauliLubanski_lorentzGroup_smul`); the invariant subspaces of
    `littleGroupRep c 0 (masslessMomentum c E 2)` (`⊥`, the two chirality lines, `⊤`; not
    irreducible); a massless Dirac plane-wave expansion over `massShell c 0` with
    `lightFrontBoost`, split by chirality into the helicity `∓1/2` induced representations;

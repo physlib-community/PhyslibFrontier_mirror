@@ -67,6 +67,8 @@ Dirac equation splits into two separate equations, one for each chirality.
 - `Fermion.Dirac.gammaMatrix_apply_mk` : the slash exchanges the two Weyl components.
 - `Fermion.Dirac.gamma5_apply_mk` : the chirality is minus one on the left-handed and plus one on
   the dual right-handed component.
+- `Fermion.Dirac.eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul` : a Dirac fermion of definite
+  chirality has chirality `1` or `-1`.
 
 ## iii. Table of contents
 
@@ -75,6 +77,7 @@ Dirac equation splits into two separate equations, one for each chirality.
 - C. Contraction with symmetric coefficients
 - D. The gamma matrices in chiral blocks
 - E. Action on the Weyl components
+- F. The two chiralities
 
 ## iv. References
 
@@ -276,6 +279,24 @@ lemma gamma5_apply_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
   rw [← LinearMap.toMatrix_mulVec_repr chiralBasis chiralBasis, gamma5_toMatrix,
     chiralBasis_repr_mk, chiralBasis_repr_mk]
   fin_cases i <;> simp [mulVec, dotProduct, diagonal]
+
+/-!
+
+## F. The two chiralities
+
+-/
+
+/-- A Dirac fermion of definite chirality is either right-handed or left-handed. Let `u` be a
+nonzero Dirac fermion with `γ⁵ u = a u`, where `γ⁵` is the chirality `gamma5` and `a` a complex
+number. Then `a` is `1` or `-1`, since `γ⁵` squares to the identity (Physlib's
+`gamma5_mul_self`). -/
+lemma eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul {u : Dirac} (hu : u ≠ 0) {a : ℂ}
+    (h : gamma5 u = a • u) : a = 1 ∨ a = -1 := by
+  have h' := congrArg gamma5 h
+  rw [← mul_apply_eq_comp, gamma5_mul_self, one_apply_eq_self, map_smul, h, smul_smul] at h'
+  have h2 : (a * a - 1) • u = 0 := by
+    rw [sub_smul, one_smul, ← h', sub_self]
+  exact mul_self_eq_one_iff.mp (sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hu))
 
 end Dirac
 
