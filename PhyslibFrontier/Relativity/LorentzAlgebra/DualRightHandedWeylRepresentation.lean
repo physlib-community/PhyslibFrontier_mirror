@@ -29,7 +29,14 @@ opposite sign, which is what tells the two chiralities apart.
 
 Since `(exp M)⁻¹ = exp (-M)`, the matrix `(A⁻¹)ᴴ` of `A = exp(t ρ(X))` is `exp(-t ρ(X)ᴴ)`. Here
 `ρ(X)` is the left-handed matrix `leftHandedWeylRepresentation X`. So the dual right-handed matrix
-of `X` should be `-ρ(X)ᴴ`, and we prove that it is.
+of `X` should be `-ρ(X)ᴴ`, and we prove that it is. The exponential of the dual right-handed
+matrix of `X` is then `(A⁻¹)ᴴ` for `A = exp(ρ(X))`, the matrix by which Physlib's
+`Fermion.DualRightHandedWeyl.rep` lets `A` act. The spin rotations are unitary, so `(A⁻¹)ᴴ = A`
+for them. The finite rotation by the angle `θ` about the axis `j` is therefore again
+`Lorentz.SL2C.rotationAxis j θ`, as on left-handed spinors. The lifted boosts are Hermitian, so
+`(A⁻¹)ᴴ = A⁻¹` for them. The finite boost of rapidity `η` along the axis `j` is therefore the
+inverse of the left-handed one, the lifted boost `Lorentz.SL2C.boostAxis j t` with
+`t = exp(η / 2)`.
 
 The sign check against Physlib's conventions uses the matrix `v⁰ + v⃗·σ⃗` of a four-vector `v`,
 in Lean `∑ μ, v μ • σ μ`. It is the adjugate of the matrix `v⁰ - v⃗·σ⃗` used for left-handed
@@ -54,6 +61,11 @@ light: spin one-half. For a massless particle moving along `z` it vanishes.
   rotation generators.
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_mul_add_mul_conjTranspose` : the
   representation is the infinitesimal version of the action of `(A⁻¹)ᴴ` on four-vectors.
+- `lorentzAlgebra.exp_dualRightHandedWeylRepresentation` : its exponentials are the matrices
+  `(A⁻¹)ᴴ` for the left-handed exponentials `A`.
+- `lorentzAlgebra.exp_dualRightHandedWeylRepresentation_smul_rotation` and
+  `lorentzAlgebra.exp_dualRightHandedWeylRepresentation_smul_boost` : the finite rotations and
+  boosts.
 - `lorentzAlgebra.pauliLubanskiSquare_dualRightHandedWeylRepresentation_restMomentum` : at rest
   the square of the Pauli–Lubanski vector gives spin one-half.
 - `lorentzAlgebra.pauliLubanskiSquare_dualRightHandedWeylRepresentation_masslessMomentum` : for a
@@ -64,6 +76,7 @@ light: spin one-half. For a massless particle moving along `z` it vanishes.
 - A. The representation
 - B. The boost and rotation generators
 - C. The square of the Pauli–Lubanski vector
+- D. Finite rotations and boosts
 
 ## iv. References
 
@@ -242,5 +255,45 @@ lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation_masslessMomentum :
   match_scalars <;> ring_nf
   simp only [I_sq]
   ring
+
+/-!
+
+## D. Finite rotations and boosts
+
+-/
+
+/-- The exponential of the dual right-handed matrix of an element `X` of the Lorentz algebra is
+`(A⁻¹)ᴴ`, with `A` the exponential of the left-handed matrix of `X`. This is the matrix by which
+Physlib's `Fermion.DualRightHandedWeyl.rep` lets `A` act on dual right-handed Weyl spinors. -/
+lemma exp_dualRightHandedWeylRepresentation (X : lorentzAlgebra) :
+    NormedSpace.exp (dualRightHandedWeylRepresentation X) =
+      (NormedSpace.exp (leftHandedWeylRepresentation X))⁻¹ᴴ := by
+  rw [dualRightHandedWeylRepresentation_eq_neg_conjTranspose, Matrix.exp_neg,
+    Matrix.exp_conjTranspose, conjTranspose_nonsing_inv]
+
+/-- On dual right-handed Weyl spinors, the rotation by the angle `θ` about the axis `i` is
+`exp(-I θ σ_i / 2)`, with `σ_i` the Pauli matrix of the axis `i` and `I` the imaginary unit. It is
+the spin rotation `rotationAxis i θ`, as on left-handed spinors. -/
+lemma exp_dualRightHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
+    NormedSpace.exp (dualRightHandedWeylRepresentation (θ • rotation i)) =
+      (Lorentz.SL2C.rotationAxis i θ).1 := by
+  rw [map_smul, dualRightHandedWeylRepresentation_rotation,
+    ← leftHandedWeylRepresentation_rotation, ← map_smul,
+    exp_leftHandedWeylRepresentation_smul_rotation]
+
+/-- On dual right-handed Weyl spinors, the boost of rapidity `η` along the axis `i` is
+`exp(η σ_i / 2)`, with `σ_i` the Pauli matrix of the axis `i`. It is Physlib's lifted boost
+`boostAxis i t` with `t = exp(η / 2)`, the inverse of the left-handed one. The two
+chiralities are boosted in opposite ways. -/
+lemma exp_dualRightHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
+    NormedSpace.exp (dualRightHandedWeylRepresentation (η • boost i)) =
+      (Lorentz.SL2C.boostAxis i (Real.exp (η / 2)) (Real.exp_pos _).ne').1 := by
+  have h : dualRightHandedWeylRepresentation (η • boost i) =
+      leftHandedWeylRepresentation ((-η) • boost i) := by
+    rw [map_smul, map_smul, dualRightHandedWeylRepresentation_boost,
+      leftHandedWeylRepresentation_boost]
+    module
+  rw [h, exp_leftHandedWeylRepresentation_smul_boost]
+  simp only [neg_neg]
 
 end lorentzAlgebra

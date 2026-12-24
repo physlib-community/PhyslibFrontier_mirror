@@ -1038,6 +1038,42 @@ Mathlib's `(reindex (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv …)
 (eq. (C2)) and Weinberg §5.4. The general textbook form `ρ(X) = (1/8) X_{μν} [γ^μ, γ^ν]` for every
 `X` is not stated (only on the generators); it would follow from Physlib's `eq_sum_generators`.
 
+Finite spin transformations from the Weyl generators: `LeftHandedWeylRepresentation.lean` section D
+`exp_leftHandedWeylRepresentation_smul_rotation` (`exp(ρ_L(θ • rotation i)) = (rotationAxis i θ).1`)
+and `_smul_boost` (`exp(ρ_L(η • boost i)) = (SL2C.boostAxis i (Real.exp (-η / 2)) _).1`);
+`DualRightHandedWeylRepresentation.lean` section D `exp_dualRightHandedWeylRepresentation`
+(`= (exp(ρ_L X))⁻¹ᴴ` for every `X`, Physlib's `DualRightHandedWeyl.rep` form, via Mathlib's
+`Matrix.exp_neg`, `exp_conjTranspose`, `conjTranspose_nonsing_inv`), `_smul_rotation` (same
+`rotationAxis`) and `_smul_boost` (`boostAxis i (exp (η / 2))`). Shared series argument (reviewers
+rejected copying the even/odd `HasSum` proof): new
+`Mathematics/ForMathlib/Analysis/Normed/Algebra/Exponential.lean`,
+`NormedSpace.exp_smul_of_pow_three_eq_self` (`A³ = A`: `1 + sinh t A + (cosh t - 1) A²`) and
+`_eq_neg` (`A³ = -A`: `1 + sin t A + (1 - cos t) A²`), for any real topological algebra
+(reviewers reject any physics, even boosts, spinors or Pauli matrices, in ForMathlib docs: use
+mathematical examples such as the cross-product matrix for Rodrigues' formula);
+`exp_smul_rotation` (Rodrigues) and the new `exp_smul_boost` (`ExponentialMap.lean` section C) are
+now one-liners from them, and the spinor proofs apply them to `σ_i` and `I • σ_i` (complex
+matrices as a real algebra). Helpers: `PauliMatrices/Basic.lean` section D
+`pauliMatrix_inr_zero/_one/_two` (explicit matrices, `rfl`; use them instead of unfolding
+`pauliMatrix`) and `pauliMatrix_pow_three`; `SL2C/RotationAxis.lean`
+`coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix` (`cos(θ/2) - I sin(θ/2) σ_i`); new
+`SL2C/BoostAxis.lean` `coe_boostAxis_eq_smul_one_add_smul_pauliMatrix` (reviewers rejected it in
+`LorentzGroup/Boosts/Axis.lean`, which must keep one namespace); `Basis.lean` `boost_val_apply`
+(entries of `boost i`; use it with `simp [..., boost_val_apply, -boost_val]` instead of unfolding
+`boostGenerator`) and `boost_pow_three` (`K³ = K`); `LorentzGroup/Boosts/Axis.lean`
+`coe_boostAxis_exp_neg_div_two_eq_exp_smul_boost` (`boostAxis i (exp(-η/2)) = exp(η K_i)`, so
+Physlib's `t` is `exp(-rapidity / 2)`; `exp(η K_i)` takes rest to motion along `+i`, while
+Physlib's `LorentzGroup.boost i (tanh η)` has tangent `-K_i`). Docs: write `exp(ρ(θ J_i))`, as
+the Lean statement has `ρ (θ • rotation i)`; write the imaginary unit as `I` where `i` is an axis
+(RotationAxis.lean now does so throughout); `SL2C.rotationAxis` is ours, not Physlib's (only
+`SL2C.boostAxis` is Physlib's): reviewers reject calling it "Physlib's". Physlib defines
+`LorentzGroup.boostAxis i t` as `toLorentzGroup (SL2C.boostAxis i t)` (no separate lemma); say so
+when relating spinor and Lorentz boosts. Reviewers want every symbol in a docstring explained
+(e.g. "`σ_i` the Pauli matrix of the axis `i`", "`A` an element of the algebra, `t` real") and
+reject loose phrases like "the parameter carries half the rapidity": write `t = exp(-η / 2)`.
+Proof tip: mixed real/complex scalars close with `← Complex.coe_smul`, then
+`match_scalars <;> ring`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1064,8 +1100,11 @@ Mathlib's `(reindex (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv …)
    representation (brute force needs Pauli products, or a Lorentz covariance of `ρ` under
    conjugation by `SL(2, ℂ)`). The dual right-handed and the Dirac representations (with
    generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
-   general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`; the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
-   `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` (from `_mul_add_mul_conjTranspose`);
+   general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`. The exponentials of the Weyl
+   rotation and boost generators (`rotationAxis`, `boostAxis`) are done (see Done); still open:
+   `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` for every `X` (from
+   `_mul_add_mul_conjTranspose`, e.g. by uniqueness of solutions of the linear ODE), and the
+   Dirac `diracRepresentation` exponentials (block diagonal of the two Weyl ones);
    the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
    `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of

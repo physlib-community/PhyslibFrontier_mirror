@@ -28,6 +28,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
@@ -152,6 +153,7 @@ import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
 import PhyslibFrontier.Relativity.SL2C.Basic
+import PhyslibFrontier.Relativity.SL2C.BoostAxis
 import PhyslibFrontier.Relativity.SL2C.CayleyKlein
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic

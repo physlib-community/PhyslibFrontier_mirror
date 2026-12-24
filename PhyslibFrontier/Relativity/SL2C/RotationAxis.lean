@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
+public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 public import PhyslibFrontier.Relativity.SL2C.CayleyKlein
 /-!
 
@@ -19,10 +20,14 @@ of the restricted Lorentz group. In this module we pick the one that depends con
 and is the identity at `θ = 0`. This is the rotation matrix of a spin one-half particle, built
 from the cosine and sine of the half angle `θ / 2`. We call it `Lorentz.SL2C.rotationAxis i θ`, in
 analogy with Physlib's lifted boosts `Lorentz.SL2C.boostAxis`. Spatial indices `0`, `1` and `2`
-are the `x`, `y` and `z` axes. Its matrices are
-- about `x`: `!![cos (θ / 2), -i sin (θ / 2); -i sin (θ / 2), cos (θ / 2)]`,
+are the `x`, `y` and `z` axes. Its matrices are, with `I` the imaginary unit,
+- about `x`: `!![cos (θ / 2), -I sin (θ / 2); -I sin (θ / 2), cos (θ / 2)]`,
 - about `y`: `!![cos (θ / 2), -sin (θ / 2); sin (θ / 2), cos (θ / 2)]`,
-- about `z`: `!![cos (θ / 2) - i sin (θ / 2), 0; 0, cos (θ / 2) + i sin (θ / 2)]`.
+- about `z`: `!![cos (θ / 2) - I sin (θ / 2), 0; 0, cos (θ / 2) + I sin (θ / 2)]`.
+
+In terms of the Pauli matrix `σ_i` of the axis `i`, all three are
+`cos (θ / 2) - I sin (θ / 2) σ_i`. This is the exponential `exp(-I θ σ_i / 2)` of the spin
+one-half rotation generator, see `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation`.
 
 We define them as Physlib's Cayley–Klein elements `Lorentz.SL2C.cayleyKlein`, so they lie in
 `SU(2)`. Their Lorentz images are the exponentials `exp(θ J_i)` of Physlib's rotation generators
@@ -39,6 +44,8 @@ see `lorentzAlgebra.exp_smul_pauliLubanski_restMomentum_inr`.
 ## ii. Key results
 
 - `Lorentz.SL2C.rotationAxis` : the lift of the rotation by `θ` about a coordinate axis.
+- `Lorentz.SL2C.coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix` : the lift as
+  `cos (θ / 2) - I sin (θ / 2) σ_i`.
 - `Lorentz.SL2C.rotationAxis_mem_specialUnitaryGroup` : these lifts lie in `SU(2)`.
 - `Lorentz.SL2C.rotationAxis_add` : the angles of rotations about a fixed axis add.
 - `Lorentz.SL2C.rotationAxis_two_pi` : the rotation by `2 π` lifts to `-1`.
@@ -96,7 +103,7 @@ noncomputable def rotationAxis : Fin 3 → ℝ → SL(2, ℂ)
       simpa [normSq_apply, -ofReal_cos, -ofReal_sin] using normSq_cos_half_add_normSq_sin_half θ)
 
 /-- The lifted rotation by `θ` about the `x` axis is
-`!![cos (θ / 2), -i sin (θ / 2); -i sin (θ / 2), cos (θ / 2)]`. -/
+`!![cos (θ / 2), -I sin (θ / 2); -I sin (θ / 2), cos (θ / 2)]`, with `I` the imaginary unit. -/
 lemma coe_rotationAxis_zero (θ : ℝ) :
     (rotationAxis 0 θ).1 = !![(Real.cos (θ / 2) : ℂ), -(Real.sin (θ / 2) * I);
       -(Real.sin (θ / 2) * I), Real.cos (θ / 2)] := by
@@ -112,7 +119,8 @@ lemma coe_rotationAxis_one (θ : ℝ) :
   simp [-ofReal_cos, -ofReal_sin, conj_ofReal]
 
 /-- The lifted rotation by `θ` about the `z` axis is the diagonal matrix with the phases
-`cos (θ / 2) - i sin (θ / 2)` and `cos (θ / 2) + i sin (θ / 2)`. -/
+`cos (θ / 2) - I sin (θ / 2)` and `cos (θ / 2) + I sin (θ / 2)`, with `I` the imaginary
+unit. -/
 lemma coe_rotationAxis_two (θ : ℝ) :
     (rotationAxis 2 θ).1 = !![(Real.cos (θ / 2) : ℂ) - Real.sin (θ / 2) * I, 0;
       0, Real.cos (θ / 2) + Real.sin (θ / 2) * I] := by
@@ -124,13 +132,28 @@ lemma coe_rotationAxis_two_one_zero (θ : ℝ) : (rotationAxis 2 θ).1 1 0 = 0 :
   simp [coe_rotationAxis_two]
 
 /-- The bottom-right entry of the lifted rotation by `θ` about the `z` axis is the phase
-`exp(i θ / 2)`. -/
+`exp(I θ / 2)`, with `I` the imaginary unit. -/
 lemma coe_rotationAxis_two_one_one (θ : ℝ) :
     (rotationAxis 2 θ).1 1 1 = Complex.exp ((θ / 2 : ℝ) * I) := by
   rw [coe_rotationAxis_two]
   apply Complex.ext <;>
     simp [Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, -ofReal_div, -ofReal_cos,
       -ofReal_sin]
+
+/-- The lifted rotation by `θ` about the axis `i` is `cos (θ / 2) - I sin (θ / 2) σ_i`. Here
+`σ_i` is the Pauli matrix of that axis. `I` is the imaginary unit. This single formula covers the
+three axes. -/
+lemma coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix (i : Fin 3) (θ : ℝ) :
+    (rotationAxis i θ).1 = (Real.cos (θ / 2) : ℂ) • 1 -
+      ((Real.sin (θ / 2) : ℂ) * I) • PauliMatrix.pauliMatrix (Sum.inr i) := by
+  match i with
+  | 0 | 1 | 2 =>
+    simp only [coe_rotationAxis_zero, coe_rotationAxis_one, coe_rotationAxis_two,
+      PauliMatrix.pauliMatrix_inr_zero, PauliMatrix.pauliMatrix_inr_one,
+      PauliMatrix.pauliMatrix_inr_two]
+    ext j k
+    fin_cases j <;> fin_cases k <;> simp [-ofReal_cos, -ofReal_sin] <;> ring_nf <;>
+      simp [I_sq, -ofReal_cos, -ofReal_sin]
 
 /-- The lifted rotations about the coordinate axes are spin rotations: they lie in `SU(2)`. -/
 lemma rotationAxis_mem_specialUnitaryGroup (i : Fin 3) (θ : ℝ) :

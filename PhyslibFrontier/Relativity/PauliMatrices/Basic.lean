@@ -26,10 +26,20 @@ times the identity plus the Pauli vector of its spatial components, the matrix `
 Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-vector, in
 `PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix`.
 
-Finally, the product of the Pauli matrices of two consecutive axes, taken in cyclic order, is the
+The product of the Pauli matrices of two consecutive axes, taken in cyclic order, is the
 imaginary unit times the Pauli matrix of the third axis: `σ_x σ_y = I σ_z` and its cyclic
 permutations. It gives the rotation generators on Dirac spinors as products of two spatial gamma
 matrices, in `PhyslibFrontier.Relativity.LorentzAlgebra.DiracRepresentation`.
+
+Each Pauli matrix squares to the identity, so its cube is itself. The exponential of a real
+multiple of a Pauli matrix then collects into a hyperbolic cosine and sine: these are the boosts
+of Weyl spinors. The exponential of the imaginary unit `I` times a real multiple collects into a
+cosine and sine: these are the spin rotations. Both are in
+`PhyslibFrontier.Relativity.LorentzAlgebra.LeftHandedWeylRepresentation`. We also write the three
+spatial Pauli matrices out explicitly. They are used to write the lifted rotations and boosts
+with the Pauli matrix of their axis
+(`Lorentz.SL2C.coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix` and
+`Lorentz.SL2C.coe_boostAxis_eq_smul_one_add_smul_pauliMatrix`).
 
 ## ii. Key results
 
@@ -43,12 +53,14 @@ matrices, in `PhyslibFrontier.Relativity.LorentzAlgebra.DiracRepresentation`.
   Physlib's Pauli vector `vectorMatrix`.
 - `PauliMatrix.pauliMatrix_inr_add_one_mul_inr_add_two` : `σ_x σ_y = I σ_z` and its cyclic
   permutations.
+- `PauliMatrix.pauliMatrix_pow_three` : the cube of a Pauli matrix is the Pauli matrix.
 
 ## iii. Table of contents
 
 - A. The Pauli vector of a three-vector
 - B. Contractions with four-vector components
 - C. Products of Pauli matrices
+- D. The explicit spatial Pauli matrices and their cubes
 
 ## iv. References
 
@@ -144,5 +156,26 @@ lemma pauliMatrix_inr_add_one_mul_inr_add_two (i : Fin 3) :
     fin_cases i <;> ext j <;> fin_cases j <;> simp [cross_apply]
   rw [hd, hc]
   simp
+
+/-!
+
+## D. The explicit spatial Pauli matrices and their cubes
+
+-/
+
+/-- The Pauli matrix of the `x` axis is `!![0, 1; 1, 0]`. -/
+lemma pauliMatrix_inr_zero : σ (Sum.inr 0) = !![0, 1; 1, 0] := rfl
+
+/-- The Pauli matrix of the `y` axis is `!![0, -I; I, 0]`, with `I` the imaginary unit. -/
+lemma pauliMatrix_inr_one : σ (Sum.inr 1) = !![0, -Complex.I; Complex.I, 0] := rfl
+
+/-- The Pauli matrix of the `z` axis is `!![1, 0; 0, -1]`. -/
+lemma pauliMatrix_inr_two : σ (Sum.inr 2) = !![1, 0; 0, -1] := rfl
+
+/-- The cube of a Pauli matrix is the Pauli matrix itself, since its square is the identity. So the
+exponential of a real multiple of a spatial Pauli matrix is a hyperbolic cosine and sine, a boost
+of spinors. -/
+lemma pauliMatrix_pow_three (μ : Fin 1 ⊕ Fin 3) : σ μ ^ 3 = σ μ := by
+  rw [pow_succ, sq, pauliMatrix_mul_self, one_mul]
 
 end PauliMatrix

@@ -7,8 +7,11 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzAlgebra.Coordinates
 public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
+public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
+public import PhyslibFrontier.Relativity.SL2C.BoostAxis
+public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 /-!
 
 # The Lorentz algebra on left-handed Weyl spinors
@@ -42,6 +45,18 @@ The matrices `ρ(X)` are traceless, so they lie in the Lie algebra of `SL(2, ℂ
 generators go to anti-Hermitian matrices, so rotations act unitarily. The boost generators go to
 Hermitian matrices, so boosts do not act unitarily.
 
+Exponentiating the generators gives the finite spin transformations. The rotation by the angle `θ`
+about the axis `j` becomes `exp(ρ(θ J_j)) = exp(-I θ σ_j / 2)`, the spin rotation
+`Lorentz.SL2C.rotationAxis j θ`. The boost of rapidity `η` along the axis `j` becomes
+`exp(ρ(η K_j)) = exp(-η σ_j / 2)`, Physlib's lifted boost `Lorentz.SL2C.boostAxis j t` with
+`t = exp(-η / 2)`. The Lorentz image of the spin rotation is `exp(θ J_j)`
+(`Lorentz.SL2C.toLorentzGroup_rotationAxis`). Physlib defines its Lorentz boost
+`LorentzGroup.boostAxis j t` as the image of the lifted boost,
+`Lorentz.SL2C.toLorentzGroup (Lorentz.SL2C.boostAxis j t)`. For `t = exp(-η / 2)` this Lorentz
+boost is `exp(η K_j)` (`LorentzGroup.coe_boostAxis_exp_neg_div_two_eq_exp_smul_boost`). So
+exponentiating in the spinor representation and then mapping to the Lorentz group agrees with
+exponentiating the generator itself.
+
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. In this
 representation at rest it is `(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the
 speed of light. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle
@@ -56,6 +71,10 @@ moving along `z` it vanishes, as it does in every helicity representation.
   generators.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
   the infinitesimal version of the action of `SL(2, ℂ)` on four-vectors.
+- `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation` and
+  `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_boost` : the exponentials of the rotation
+  and boost generators are the lifted rotations `Lorentz.SL2C.rotationAxis` and Physlib's lifted
+  boosts `Lorentz.SL2C.boostAxis`.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum` : at rest the
   square of the Pauli–Lubanski vector gives spin one-half.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum` : for a
@@ -66,6 +85,7 @@ moving along `z` it vanishes, as it does in every helicity representation.
 - A. The representation
 - B. The boost and rotation generators
 - C. The square of the Pauli–Lubanski vector
+- D. Finite rotations and boosts
 
 ## iv. References
 
@@ -80,6 +100,10 @@ moving along `z` it vanishes, as it does in every helicity representation.
 * Wikipedia contributors, Pauli matrices, section Pauli vectors (the products, commutators and
   anticommutators of Pauli vectors used here).
   <https://en.wikipedia.org/wiki/Pauli_matrices#Pauli_vectors>. [ref: wikipedia_pauli_matrices]
+* Wikipedia contributors, Pauli matrices, subsection Exponential of a Pauli vector (the
+  exponentials of the generators as `cos + I sin σ`).
+  <https://en.wikipedia.org/wiki/Pauli_matrices#Exponential_of_a_Pauli_vector>.
+  [ref: wikipedia_pauli_matrices]
 
 -/
 
@@ -241,5 +265,53 @@ lemma pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum :
   match_scalars <;> ring_nf
   simp only [I_sq]
   ring
+
+/-!
+
+## D. Finite rotations and boosts
+
+-/
+
+/-- On left-handed Weyl spinors, the rotation by the angle `θ` about the axis `i` is
+`exp(ρ(θ J_i)) = exp(-I θ σ_i / 2)`. Here `ρ(θ J_i)` is the matrix of `θ` times the rotation
+generator, `σ_i` is the Pauli matrix of the axis `i`, and `I` is the imaginary unit. It is the
+spin rotation `rotationAxis i θ`, whose Lorentz image is `exp(θ J_i)`. -/
+lemma exp_leftHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
+    NormedSpace.exp (leftHandedWeylRepresentation (θ • rotation i)) =
+      (Lorentz.SL2C.rotationAxis i θ).1 := by
+  have h : leftHandedWeylRepresentation (θ • rotation i) = (-(θ / 2)) • (I • σ (Sum.inr i)) := by
+    rw [map_smul, leftHandedWeylRepresentation_rotation, ← Complex.coe_smul, ← Complex.coe_smul,
+      smul_smul, smul_smul]
+    congr 1
+    push_cast
+    ring
+  have hA : (I • σ (Sum.inr i)) ^ 3 = -(I • σ (Sum.inr i)) := by
+    rw [smul_pow, pauliMatrix_pow_three, I_pow_three, neg_smul]
+  rw [h, NormedSpace.exp_smul_of_pow_three_eq_neg hA, smul_pow, sq (σ _), pauliMatrix_mul_self,
+    I_sq, Real.sin_neg, Real.cos_neg,
+    Lorentz.SL2C.coe_rotationAxis_eq_smul_one_sub_smul_pauliMatrix, ← Complex.coe_smul,
+    ← Complex.coe_smul, smul_smul]
+  match_scalars <;> ring
+
+/-- On left-handed Weyl spinors, the boost of rapidity `η` along the axis `i` is
+`exp(ρ(η K_i)) = exp(-η σ_i / 2)`. Here `ρ(η K_i)` is the matrix of `η` times the boost generator,
+and `σ_i` is the Pauli matrix of the axis `i`. It is Physlib's lifted boost `boostAxis i t` with
+`t = exp(-η / 2)`, whose Lorentz image is `exp(η K_i)`. -/
+lemma exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
+    NormedSpace.exp (leftHandedWeylRepresentation (η • boost i)) =
+      (Lorentz.SL2C.boostAxis i (Real.exp (-η / 2)) (Real.exp_pos _).ne').1 := by
+  have h : leftHandedWeylRepresentation (η • boost i) = (-(η / 2)) • σ (Sum.inr i) := by
+    rw [map_smul, leftHandedWeylRepresentation_boost, ← Complex.coe_smul, ← Complex.coe_smul,
+      smul_smul]
+    congr 1
+    push_cast
+    ring
+  have ht : (Real.exp (-η / 2))⁻¹ = Real.exp (η / 2) := by
+    rw [← Real.exp_neg, neg_div, neg_neg]
+  rw [h, NormedSpace.exp_smul_of_pow_three_eq_self (pauliMatrix_pow_three _), sq (σ _),
+    pauliMatrix_mul_self, Real.sinh_eq, Real.cosh_eq,
+    Lorentz.SL2C.coe_boostAxis_eq_smul_one_add_smul_pauliMatrix, ← ofReal_inv, ht,
+    ← Complex.coe_smul, ← Complex.coe_smul]
+  match_scalars <;> ring_nf
 
 end lorentzAlgebra
