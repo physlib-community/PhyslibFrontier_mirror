@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RepresentationTheory.Basic
 public import PhyslibFrontier.Relativity.Poincare.WignerElement
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.Topology.Algebra.Group.Matrix
 /-!
@@ -25,13 +26,17 @@ transformations in the double cover `SL(2, ℂ)`.
 In this module we bundle such a choice, `Lorentz.ISL2C.StandardLorentzTransformation`. Every
 orbit has one, and it may be taken to be the identity at the reference momentum. It carries
 Minkowski products with `q` to Minkowski products with `p`. So it carries polarizations satisfying
-the Lorenz condition at `q` to polarizations satisfying it at `p`. With it, the
-Wigner element of any transformation at any momentum on the orbit is in the lifted little group
-of `q`. Multiplying the choice on the right by little-group elements gives another choice, which
-changes the spin frame at each momentum. Conversely, any two choices differ by such a change of
-spin frame, and we record how their Wigner elements are related. In a spin representation of the
-little group, these turns of the spin frame compose. This is what makes the induced representation
-independent of the choice, up to equivalence.
+the Lorenz condition at `q` to polarizations satisfying it at `p`. For a light-like `q`, a
+polarization with nonzero Minkowski square stays a physical polarization at `p`, not a pure gauge
+mode.
+
+With a choice of standard transformations, the Wigner element of any transformation at any
+momentum on the orbit is in the lifted little group of `q`. Multiplying the choice on the right
+by little-group elements gives another choice, which changes the spin frame at each momentum.
+Conversely, any two choices differ by such a change of spin frame, and we record how their Wigner
+elements are related. In a spin representation of the little group, these turns of the spin frame
+compose. This is what makes the induced representation independent of the choice, up to
+equivalence.
 
 The one-particle Hilbert space uses integrals over the orbit. There the Wigner elements must
 depend measurably on the momentum. This holds when the matrices of the standard transformations do.
@@ -45,6 +50,9 @@ The turn of the spin frame between two such choices is then measurable too.
   the identity at the reference momentum.
 - `Lorentz.ISL2C.StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul` : Minkowski
   products with the reference momentum are carried to Minkowski products with each momentum.
+- `Lorentz.ISL2C.StandardLorentzTransformation.exists_apply_mul_toLorentzGroup_smul_ne` : for a
+  light-like reference momentum, a polarization with nonzero square is carried to one that is not
+  a pure gauge mode.
 - `Lorentz.ISL2C.StandardLorentzTransformation.wignerElement_mem_comap_stabilizer` : the Wigner
   elements lie in the lifted little group.
 - `Lorentz.ISL2C.StandardLorentzTransformation.mulRight` : changing the spin frame at each
@@ -137,6 +145,30 @@ lemma minkowskiProduct_toLorentzGroup_smul (L : StandardLorentzTransformation q)
     (hp : p ∈ MulAction.orbit (restricted 3) q) (v : Vector 3) :
     ⟪p, toLorentzGroup (L p) • v⟫ₘ = ⟪q, v⟫ₘ := by
   rw [← Vector.minkowskiProduct_invariant q v (toLorentzGroup (L p)), L.toLorentzGroup_smul_eq hp]
+
+/-- Let the reference momentum `q` be a nonzero light-like four-vector, as for a photon. Let `v`
+satisfy the Lorenz condition `⟪q, v⟫ₘ = 0` and have a nonzero Minkowski square. Let `p` be a
+four-momentum on the orbit. Write `L p` for the standard Lorentz transformation at `p`, which
+takes `q` to `p`. Write `ε` for the polarization `toLorentzGroup (L p) • v` at `p`. Then
+some product `p μ * ε ν - p ν * ε μ` is nonzero. Up to the plane-wave factor, these products are
+the components of the field strength of the plane wave with four-momentum `p` and polarization
+`ε`. So `ε` is not a pure gauge mode at `p`
+(`Lorentz.Vector.PolarizationSpace.mk_ne_zero_of_minkowskiProduct_self_ne_zero`). -/
+lemma exists_apply_mul_toLorentzGroup_smul_ne (L : StandardLorentzTransformation q)
+    (hq0 : q ≠ 0) (hq : ⟪q, q⟫ₘ = 0) {v : Vector 3} (hv : ⟪q, v⟫ₘ = 0) (hvv : ⟪v, v⟫ₘ ≠ 0)
+    {p : Vector 3} (hp : p ∈ MulAction.orbit (restricted 3) q) :
+    ∃ μ ν, p μ * (toLorentzGroup (L p) • v) ν ≠ p ν * (toLorentzGroup (L p) • v) μ := by
+  have hε : ⟪p, toLorentzGroup (L p) • v⟫ₘ = 0 := by
+    rw [L.minkowskiProduct_toLorentzGroup_smul hp, hv]
+  have hp0 : p ≠ 0 := by
+    rw [← L.toLorentzGroup_smul_eq hp]
+    exact fun h => hq0 (MulAction.injective (toLorentzGroup (L p))
+      (h.trans (Vector.smul_zero _).symm))
+  by_contra! h
+  exact Vector.PolarizationSpace.mk_ne_zero_of_minkowskiProduct_self_ne_zero
+    (by rw [Vector.minkowskiProduct_self_eq_of_mem_orbit hp, hq]) hε
+    (by rwa [Vector.minkowskiProduct_invariant])
+    ((Vector.PolarizationSpace.mk_eq_zero_iff_forall_apply_mul_eq hp0 hε).mpr h)
 
 /-!
 

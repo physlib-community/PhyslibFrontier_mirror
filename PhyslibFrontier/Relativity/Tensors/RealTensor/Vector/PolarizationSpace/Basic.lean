@@ -34,6 +34,11 @@ The definition covers both the massive and the massless case.
   There are `d - 1` polarizations. In `3 + 1` dimensions these are the two transverse polarizations
   of the photon, which become its two helicity states `± 1`.
 
+A pure gauge mode has no field strength. For a nonzero `k`, the class of `ε` is zero exactly when
+all the products `k μ * ε ν - k ν * ε μ` vanish. Up to the plane-wave factor, these are the
+components of the field strength of the wave. For a light-like `k`, a polarization with nonzero
+Minkowski square is therefore never a pure gauge mode.
+
 The little group of `k` acts on this space, by `Lorentz.Vector.PolarizationSpace.littleGroupRep`.
 This gives the spin representation of a vector particle used in Wigner's construction.
 
@@ -43,6 +48,10 @@ This gives the spin representation of a vector particle used in Wigner's constru
   gauge transformations.
 - `Lorentz.Vector.PolarizationSpace.mk_eq_mk_iff` : two polarizations have the same class exactly
   when they differ by a gauge transformation.
+- `Lorentz.Vector.PolarizationSpace.mk_eq_zero_iff_forall_apply_mul_eq` : a polarization is a pure
+  gauge mode exactly when its plane wave has no field strength.
+- `Lorentz.Vector.PolarizationSpace.mk_ne_zero_of_minkowskiProduct_self_ne_zero` : for a
+  light-like four-momentum, a polarization with nonzero Minkowski square is not a pure gauge mode.
 - `Lorentz.Vector.PolarizationSpace.finrank_of_minkowskiProduct_self_ne_zero` : for a massive
   four-momentum there are `d` polarizations.
 - `Lorentz.Vector.PolarizationSpace.finrank_of_minkowskiProduct_self_eq_zero` : for a nonzero null
@@ -152,6 +161,30 @@ lemma mk_eq_zero_iff {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0) :
   have : (0 : PolarizationSpace k) = mk k 0 h0 := rfl
   rw [this, mk_eq_mk_iff h0 hε]
   simp
+
+/-- For a nonzero four-momentum `k`, a polarization `ε` is a pure gauge mode exactly when all the
+products `k μ * ε ν - k ν * ε μ` vanish. Up to the plane-wave factor, these products are the
+components of the field strength of a plane wave with four-momentum `k` and polarization `ε`. So a
+polarization is a pure gauge mode exactly when its plane wave has no field strength. -/
+lemma mk_eq_zero_iff_forall_apply_mul_eq (hk : k ≠ 0) {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0) :
+    mk k ε hε = 0 ↔ ∀ μ ν, k μ * ε ν = k ν * ε μ := by
+  rw [mk_eq_zero_iff]
+  refine ⟨fun ⟨a, ha⟩ μ ν => by rw [ha, apply_smul, apply_smul]; ring, fun h => ?_⟩
+  obtain ⟨μ, hμ⟩ : ∃ μ, k μ ≠ 0 := by
+    by_contra! h0
+    exact hk (ext_of_apply fun μ => by rw [h0 μ, zero_apply])
+  refine ⟨ε μ / k μ, ext_of_apply fun ν => ?_⟩
+  rw [apply_smul, div_mul_eq_mul_div, eq_div_iff hμ, mul_comm, h μ ν, mul_comm]
+
+/-- For a light-like four-momentum `k`, a polarization `ε` with `⟪ε, ε⟫ₘ ≠ 0` is not a pure gauge
+mode. A multiple of `k` has Minkowski square zero. For example, a nonzero spacelike
+polarization transverse to the motion of a photon has negative square, so it describes a physical
+state. -/
+lemma mk_ne_zero_of_minkowskiProduct_self_ne_zero (hk : ⟪k, k⟫ₘ = 0) {ε : Vector d}
+    (hε : ⟪k, ε⟫ₘ = 0) (hεε : ⟪ε, ε⟫ₘ ≠ 0) : mk k ε hε ≠ 0 := by
+  rw [Ne, mk_eq_zero_iff]
+  rintro ⟨a, rfl⟩
+  exact hεε (by rw [map_smul, minkowskiProduct_smul_left, hk, mul_zero, _root_.smul_zero])
 
 /-- A gauge transformation does not change the class of a polarization. -/
 lemma mk_add_smul (a : ℝ) {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0)

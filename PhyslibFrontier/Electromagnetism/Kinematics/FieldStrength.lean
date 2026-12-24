@@ -16,14 +16,17 @@ public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 Physlib shows that the field strength `ElectromagneticPotential.toFieldStrength` is linear in the
 potential: the field strength of the sum of two differentiable potentials is the sum of their field
 strengths (`ElectromagneticPotential.toFieldStrength_add`). In this module we extend this to finite
-superpositions. This is the form needed for superpositions of plane waves, where each wave is
-handled on its own and the results are added.
+superpositions, both for the field strength and for each of its components. This is the form
+needed for superpositions of plane waves, where each wave is handled on its own and the results
+are added.
 
 ## ii. Key results
 
 - `ElectromagneticPotential.toFieldStrength_zero` : the zero potential has zero field strength.
 - `ElectromagneticPotential.toFieldStrength_sum` : the field strength of a finite superposition of
   differentiable potentials is the sum of their field strengths.
+- `ElectromagneticPotential.toFieldStrength_eval_sum` : the same for each component of the field
+  strength.
 
 ## iii. Table of contents
 
@@ -76,5 +79,17 @@ lemma toFieldStrength_sum {ι : Type*} (s : Finset ι) (A : ι → Electromagnet
     rw [Finset.sum_insert hi, Finset.sum_insert hi,
       toFieldStrength_add _ _ x (hA i (Finset.mem_insert_self i s)) hs,
       ih fun j hj => hA j (Finset.mem_insert_of_mem hj)]
+
+open TensorSpecies Tensor in
+/-- The component `μ ν` of the field strength of a finite superposition of differentiable
+potentials `A i`, for `i` in `s`, is the sum of their components `μ ν`, at every event `x`. This
+is the component form of `toFieldStrength_sum`, as `toFieldStrength_eval_add` is that of
+`toFieldStrength_add`. -/
+lemma toFieldStrength_eval_sum {ι : Type*} (s : Finset ι) (A : ι → ElectromagneticPotential d)
+    (hA : ∀ i ∈ s, Differentiable ℝ (A i)) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    toScalar {(∑ i ∈ s, A i).toFieldStrength x | [μ] [ν]}ᵀ =
+      ∑ i ∈ s, toScalar {(A i).toFieldStrength x | [μ] [ν]}ᵀ := by
+  rw [toFieldStrength_sum s A hA x]
+  simp only [map_sum]
 
 end Electromagnetism.ElectromagneticPotential

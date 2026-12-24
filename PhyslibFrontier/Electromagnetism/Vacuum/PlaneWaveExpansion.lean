@@ -67,7 +67,11 @@ We prove the following facts about it:
 - for a positive energy `E`, it determines the wave function, if the wave function is nonzero at
   only finitely many momenta. The real part of the plane wave of `k` also contains the plane
   wave of `-k`. The momenta of the orbit have positive energy, so `-k` is never on the orbit, and
-  the two parts cannot cancel.
+  the two parts cannot cancel;
+- for a positive energy `E`, even its field strength determines such a wave function. Each
+  polarization `L k e_x` has Minkowski square `-1`, so it is not a pure gauge mode, and its wave
+  has a nonzero field strength. So two wave functions whose expansions differ by a gauge
+  transformation are equal.
 
 So the plane-wave expansion turns photon wave functions into solutions of Maxwell's equations. This
 is the photon analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
@@ -106,6 +110,12 @@ Lorentz-invariant measure on the light cone, a later step.
 - `ElectromagneticPotential.planeWaveExpansion_eq_zero_iff` : the expansion vanishes only for the
   zero wave function.
 - `ElectromagneticPotential.planeWaveExpansion_inj` : the expansion determines the wave function.
+- `ElectromagneticPotential.toFieldStrength_eval_planeWaveExpansion` : each component of the
+  field strength is the real part of a superposition of plane waves.
+- `ElectromagneticPotential.toFieldStrength_planeWaveExpansion_inj` : the field strength of the
+  expansion determines the wave function.
+- `ElectromagneticPotential.eq_of_planeWaveExpansion_eq_gaugeTransform` : wave functions whose
+  expansions differ by a gauge transformation are equal.
 
 ## iii. Table of contents
 
@@ -115,6 +125,7 @@ Lorentz-invariant measure on the light cone, a later step.
 - D. Translations
 - E. Lorentz and Poincaré transformations
 - F. The wave function is determined by its potential
+- G. The wave function is determined by its field strength
 
 ## iv. References
 
@@ -126,6 +137,13 @@ Lorentz-invariant measure on the light cone, a later step.
   equation, the wave equation for the four-potential in the Lorenz gauge.
   <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
   [ref: wikipedia_electromagnetic_wave_equation]
+* Wikipedia, Electromagnetic tensor, section Definition, the field strength as the
+  antisymmetrized derivative of the four-potential.
+  <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Definition>.
+  [ref: wikipedia_electromagnetic_tensor]
+* Wikipedia, Gauge fixing, section Gauge freedom, the fields are unchanged by gauge
+  transformations of the potential.
+  <https://en.wikipedia.org/wiki/Gauge_fixing#Gauge_freedom>. [ref: wikipedia_gauge_fixing]
 
 -/
 
@@ -487,9 +505,9 @@ lemma toFieldStrength_planeWaveExpansion_inducedRepresentation (hE : E ≠ 0) (g
 
 -/
 
-/-- The plane-wave expansion of a photon wave function vanishes only if the wave function is zero.
-This holds for wave functions that are nonzero at only finitely many momenta. It needs a positive
-energy `E` of the reference momentum and a nonzero reduced Planck constant `ℏ`.
+/-- The plane-wave expansion of a photon wave function `ψ` vanishes only if `ψ` is zero. This
+holds for wave functions that are nonzero at only finitely many momenta. It needs a positive energy
+`E` of the reference momentum and a nonzero reduced Planck constant `ℏ`.
 
 Write `e_x` and `e_y` for the spatial basis vectors `basis (Sum.inr 0)` and
 `basis (Sum.inr 1)`. Write `i` for the imaginary unit. Here `L k` is the standard Lorentz
@@ -498,7 +516,7 @@ potential is the real part of a superposition of plane waves
 (`planeWaveExpansion_apply_apply`). The amplitude at `k` is `ψ k` times the component `μ` of the
 complex polarization `L k (e_x + i s e_y)`. The momenta of the orbit have positive energy. So no
 momentum of the orbit is minus another one, or minus itself
-(`Lorentz.Vector.ne_neg_of_mem_orbit`). So each amplitude vanishes, by
+(`Lorentz.Vector.ne_neg_of_mem_orbit_masslessMomentum`). So each amplitude vanishes, by
 `forall_re_sum_mul_planeWave_eq_zero_iff`. The vector `L k e_x` is a nonzero real four-vector.
 So for some component `μ` the complex polarization has a nonzero real part. So `ψ k = 0`. -/
 lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hE : 0 < E)
@@ -511,8 +529,7 @@ lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hE : 0 < E)
         ((ext_of_apply h0).trans (Lorentz.Vector.smul_zero _).symm))
       simp [basis_apply] at h1
     have hc := (forall_re_sum_mul_planeWave_eq_zero_iff ℏ hℏ hψ.toFinset Subtype.val_injective
-      (fun k k' => ne_neg_of_mem_orbit (minkowskiProduct_masslessMomentum_self (2 : Fin 3)).ge
-        (by rw [timeComponent_masslessMomentum]; exact div_pos hE c.pos) k.2 k'.2)
+      (fun k k' => ne_neg_of_mem_orbit_masslessMomentum hE (2 : Fin 3) k.2 k'.2)
       fun k => ψ k * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
         (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ)).mp fun x => by
       rw [← planeWaveExpansion_apply_apply ℏ L s ψ (by rw [Set.Finite.coe_toFinset]), h,
@@ -536,5 +553,130 @@ lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0) (hE : 0 < E)
   rw [← sub_eq_zero, ← planeWaveExpansion_sub ℏ L s ψ φ hψ hφ]
   exact (planeWaveExpansion_eq_zero_iff ℏ L s hℏ hE (ψ - φ)
     ((hψ.union hφ).subset (Function.support_sub ψ φ))).trans sub_eq_zero
+
+/-!
+
+## G. The wave function is determined by its field strength
+
+The potential is not observable: a gauge transformation changes it without changing the physics.
+The field strength is gauge invariant. Here we show that it still determines the wave function.
+
+-/
+
+open TensorSpecies.Tensor (toScalar)
+
+/-- The component `μ ν` of the field strength of the plane-wave expansion at the event `x` is the
+real part of a superposition of plane waves. Here the photon wave function `ψ` vanishes outside a
+finite set `t` of momenta. Write `e_x` and `e_y` for the spatial basis vectors
+`basis (Sum.inr 0)` and `basis (Sum.inr 1)`. Write `i` for the imaginary unit `Complex.I`.
+Write `ε` for the complex polarization `L k (e_x + i s e_y)` at the momentum `k`. Here `L k` is
+the standard Lorentz transformation, and `s = ± 1` the helicity sign. The amplitude at `k` is
+`-(i/ℏ) ψ k` times `k μ * ε ν - k ν * ε μ`. Here `ℏ` is the reduced Planck constant. -/
+lemma toFieldStrength_eval_planeWaveExpansion
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    {t : Finset (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))}
+    (ht : Function.support ψ ⊆ t) (x : SpaceTime 3) (μ ν : Fin 1 ⊕ Fin 3) :
+    toScalar {(planeWaveExpansion ℏ L s ψ).toFieldStrength x | [μ] [ν]}ᵀ =
+      (∑ k ∈ t, -(Complex.I / ℏ) * ψ k *
+        ((k : Lorentz.Vector 3) μ * ((toLorentzGroup (L k) • basis (Sum.inr 0)) ν +
+            (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) ν) -
+          (k : Lorentz.Vector 3) ν * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
+            (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ)) *
+        planeWave ℏ (k : Lorentz.Vector 3) x).re := by
+  rw [planeWaveExpansion_eq_sum ℏ L s ψ ht, toFieldStrength_eval_sum _ _
+    (fun k _ => differentiable_harmonicWave_add_harmonicWave ℏ _ _ _ _ _), Complex.re_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [toFieldStrength_eval_add _ _ _ (differentiable_harmonicWave ℏ _ _ _)
+      (differentiable_harmonicWave ℏ _ _ _), toFieldStrength_eval_harmonicWave,
+    toFieldStrength_eval_harmonicWave, ← Complex.re_mul_ofReal, ← Complex.re_mul_ofReal,
+    ← Complex.add_re]
+  congr 1
+  push_cast
+  ring
+
+/-- The field strength of the plane-wave expansion of a photon wave function `ψ` vanishes only if
+`ψ` is zero. This holds for wave functions that are nonzero at only finitely many
+momenta. It needs a positive energy `E` of the reference momentum and a nonzero reduced Planck
+constant `ℏ`.
+
+Each component of the field strength is the real part of a superposition of plane waves
+(`toFieldStrength_eval_planeWaveExpansion`). No momentum of the orbit is minus another one, or
+minus itself (`Lorentz.Vector.ne_neg_of_mem_orbit_masslessMomentum`). So each amplitude vanishes,
+by `forall_re_sum_mul_planeWave_eq_zero_iff`. Write `e_x` for the spatial basis vector
+`basis (Sum.inr 0)`. Write `L k` for the standard Lorentz transformation to the momentum `k`. The
+polarization `L k e_x` is not a pure gauge mode at `k`
+(`Lorentz.ISL2C.StandardLorentzTransformation.exists_apply_mul_toLorentzGroup_smul_ne`). So for
+some components `μ ν` the amplitude has a nonzero factor besides `ψ k`. So `ψ k = 0`. -/
+lemma toFieldStrength_planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hE : 0 < E)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) :
+    (planeWaveExpansion ℏ L s ψ).toFieldStrength = 0 ↔ ψ = 0 := by
+  refine ⟨fun h => funext fun k => ?_, fun h => ?_⟩
+  · obtain ⟨μ, ν, hμν⟩ := L.exists_apply_mul_toLorentzGroup_smul_ne
+      (masslessMomentum_ne_zero hE.ne' (2 : Fin 3)) (minkowskiProduct_masslessMomentum_self _)
+      (minkowskiProduct_masslessMomentum_basis_inr_of_ne (by decide : (0 : Fin 3) ≠ 2))
+      (by simp [basis_apply]) k.2
+    have hc := (forall_re_sum_mul_planeWave_eq_zero_iff ℏ hℏ hψ.toFinset Subtype.val_injective
+      (fun k k' => ne_neg_of_mem_orbit_masslessMomentum hE (2 : Fin 3) k.2 k'.2)
+      fun k => -(Complex.I / ℏ) * ψ k *
+        ((k : Lorentz.Vector 3) μ * ((toLorentzGroup (L k) • basis (Sum.inr 0)) ν +
+            (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) ν) -
+          (k : Lorentz.Vector 3) ν * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
+            (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ))).mp fun x => by
+      rw [← toFieldStrength_eval_planeWaveExpansion ℏ L s ψ (by rw [Set.Finite.coe_toFinset]), h,
+        Pi.zero_apply]
+      simp only [map_zero]
+    by_cases hk : k ∈ hψ.toFinset
+    · refine (mul_eq_zero.mp ((mul_eq_zero.mp (hc k hk)).resolve_right fun h0 => hμν ?_)
+        ).resolve_left (by simp [hℏ])
+      have h1 := congrArg Complex.re h0
+      simp only [Complex.sub_re, Complex.mul_re, Complex.add_re, Complex.ofReal_re,
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.intCast_re, Complex.intCast_im,
+        Complex.zero_re] at h1
+      linarith
+    · simpa using hk
+  · funext x
+    rw [h, (planeWaveExpansion_eq_zero_iff ℏ L s hℏ hE 0 (by simp)).mpr rfl, toFieldStrength_zero,
+      Pi.zero_apply]
+
+/-- A photon wave function is determined by the field strength of its plane-wave expansion. Two
+wave functions whose expansions have the same field strength are equal. This holds for wave
+functions that are nonzero at only finitely many momenta, a positive energy `E` of the reference
+momentum and a nonzero reduced Planck constant `ℏ`. The field strength is gauge invariant, so the
+one-particle states of definite helicity embed into the physical, gauge-invariant solutions of
+Maxwell's equations in vacuum. -/
+lemma toFieldStrength_planeWaveExpansion_inj (hℏ : ℏ ≠ 0) (hE : 0 < E)
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    (planeWaveExpansion ℏ L s ψ).toFieldStrength = (planeWaveExpansion ℏ L s φ).toFieldStrength ↔
+      ψ = φ := by
+  refine ⟨fun h => ?_, fun h => by rw [h]⟩
+  have hψφ : (Function.support (ψ - φ)).Finite := (hψ.union hφ).subset (Function.support_sub ψ φ)
+  have hadd (x : SpaceTime 3) : (planeWaveExpansion ℏ L s ψ).toFieldStrength x =
+      (planeWaveExpansion ℏ L s (ψ - φ)).toFieldStrength x +
+        (planeWaveExpansion ℏ L s φ).toFieldStrength x := by
+    rw [← toFieldStrength_add _ _ x
+      ((contDiff_planeWaveExpansion ℏ L s 1 _ hψφ).differentiable one_ne_zero)
+      ((contDiff_planeWaveExpansion ℏ L s 1 _ hφ).differentiable one_ne_zero),
+      ← planeWaveExpansion_add ℏ L s _ _ hψφ hφ, sub_add_cancel]
+  rw [← sub_eq_zero, ← toFieldStrength_planeWaveExpansion_eq_zero_iff ℏ L s hℏ hE _ hψφ]
+  funext x
+  rw [Pi.zero_apply, ← add_eq_right (b := (planeWaveExpansion ℏ L s φ).toFieldStrength x),
+    ← hadd, h]
+
+/-- Two photon wave functions whose plane-wave expansions differ by a gauge transformation are
+equal. Here the gauge function `χ` is twice continuously differentiable. The wave functions are
+nonzero at only finitely many momenta. The energy `E` of the reference momentum is positive, and
+the reduced Planck constant `ℏ` is nonzero. A gauge transformation does not change the field
+strength (`toFieldStrength_gaugeTransform`), so this follows from
+`toFieldStrength_planeWaveExpansion_inj`. -/
+lemma eq_of_planeWaveExpansion_eq_gaugeTransform (hℏ : ℏ ≠ 0) (hE : 0 < E)
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite)
+    {χ : SpaceTime 3 → ℝ} (hχ : ContDiff ℝ 2 χ)
+    (h : planeWaveExpansion ℏ L s ψ = gaugeTransform χ (planeWaveExpansion ℏ L s φ)) : ψ = φ := by
+  refine (toFieldStrength_planeWaveExpansion_inj ℏ L s hℏ hE ψ φ hψ hφ).mp (funext fun x => ?_)
+  rw [h, toFieldStrength_gaugeTransform _ _
+    ((contDiff_planeWaveExpansion ℏ L s 1 φ hφ).differentiable one_ne_zero) hχ]
 
 end Electromagnetism.ElectromagneticPotential

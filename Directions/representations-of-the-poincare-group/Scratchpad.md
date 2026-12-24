@@ -1290,6 +1290,27 @@ with unit check; the file now imports `SL2C/Basic.lean`). Reviewers rejected rep
 orbit/surjectivity block; use `obtain ⟨A, rfl⟩ := exists_toLorentzGroup_smul_masslessMomentum_eq
 one_pos hp` (now used in `Helicity.lean` and `MomentumSpaceSolutions/Basic.lean`).
 
+Photon wave function from its field strength: `Vacuum/PlaneWaveExpansion.lean` section G
+(`E > 0`, `ℏ ≠ 0`, finite supports): `toFieldStrength_eval_planeWaveExpansion` (component `μ ν`
+is `Re(∑ k ∈ t, -(I/ℏ) ψ k (k μ ε ν - k ν ε μ) planeWave ℏ k x)`, `ε = L k (e_x + s I e_y)`),
+`toFieldStrength_planeWaveExpansion_eq_zero_iff`, `toFieldStrength_planeWaveExpansion_inj` and
+`eq_of_planeWaveExpansion_eq_gaugeTransform` (gauge-equivalent expansions come from the same wave
+function; `χ` is `ContDiff ℝ 2`, via Physlib's `toFieldStrength_gaugeTransform`). Helpers:
+`Kinematics/FieldStrength.lean` `toFieldStrength_eval_sum` (`toFieldStrength_sum` then
+`simp only [map_sum]`); `PolarizationSpace/Basic.lean` section B
+`mk_eq_zero_iff_forall_apply_mul_eq` (`k ≠ 0`: pure gauge iff all `k μ ε ν = k ν ε μ`, i.e. no
+field strength) and `mk_ne_zero_of_minkowskiProduct_self_ne_zero` (null `k`, `⟪ε, ε⟫ₘ ≠ 0`);
+`StandardLorentzTransformation.lean` (now imports `PolarizationSpace/Basic.lean`)
+`exists_apply_mul_toLorentzGroup_smul_ne` (null nonzero `q`, `⟪q, v⟫ₘ = 0`, `⟪v, v⟫ₘ ≠ 0`: some
+`p μ (L p v) ν ≠ p ν (L p v) μ`); `MasslessMomentum/Basic.lean` (now imports
+`LorentzGroup/Restricted/Basic.lean`) `ne_neg_of_mem_orbit_masslessMomentum` (`0 < E`, any `d`,
+with unit check; section F's proof now uses it too). Reviewers rejected both as local `have`s.
+Tips: `open TensorSpecies Tensor` makes `basis` ambiguous with `Tensor.basis`; open only
+`TensorSpecies.Tensor (toScalar)`; the evaluation of the zero tensor closes by
+`simp only [map_zero]` (`rw` needs three `map_zero`). Cites Wikipedia Gauge fixing `#Gauge_freedom`
+(`wikipedia_gauge_fixing`; Wikipedia's Electromagnetic tensor page never mentions gauge
+invariance).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1367,11 +1388,8 @@ one_pos hp` (now used in `Helicity.lean` and `MomentumSpaceSolutions/Basic.lean`
    polarized waves. The photon plane-wave expansion `ElectromagneticPotential.planeWaveExpansion`
    (Maxwell, translations) and the Poincaré covariance of its field strength under
    `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` are done (see Done), and so is
-   its real-linearity in `ψ` and its injectivity for `E > 0`. Next: injectivity at the level of
-   the field strength (gauge invariant: needs `k ∧ L k e_x ≠ 0`, e.g. since
-   `⟪L k e_x, L k e_x⟫ₘ = -1` while multiples of null `k` are null, and the field strength of a
-   finite sum, via `toFieldStrength_sum` and `toFieldStrength_eval_harmonicWave`); the
-   potential-level statement (new expansion = transformed old one plus an
+   its real-linearity in `ψ` and its injectivity for `E > 0`, also at the level of the
+   gauge-invariant field strength (see Done). Next: the potential-level statement (new expansion = transformed old one plus an
    explicit gauge transformation, a finite sum of Physlib `gaugeTransform`s via
    `harmonicWave_add_smul`); a general translation lemma for `toFieldStrength` of `x ↦ A (x - a)`
    (Physlib has none).

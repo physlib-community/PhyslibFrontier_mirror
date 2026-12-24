@@ -9,6 +9,7 @@ public import Physlib.Relativity.LorentzGroup.Boosts.Axis
 public import Physlib.Relativity.SL2C.CayleyKlein
 public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
@@ -30,6 +31,8 @@ turns the momentum along the z axis into a momentum in any direction, with the s
 Together, the rotations and the boosts along the z axis show that the massless mass shell is the
 orbit of `masslessMomentum c E 2` under the restricted Lorentz group.
 For `0 < E`, the orbit of `-masslessMomentum c E 2` is the past light cone without its tip.
+For `0 < E`, the four-momenta of the orbit of `masslessMomentum c E i` all have positive energy,
+so no two of them are opposite.
 
 With one dimension of space there are no rotations. There the massless mass shell splits into two
 orbits, the particles moving left and right. The orbit is shown here in `3 + 1` dimensions. The
@@ -65,6 +68,8 @@ the null rotations act nontrivially give the continuous-spin particles.
   of the momentum along the z axis (axis `2`) under the restricted Lorentz group.
 - `Lorentz.Vector.orbit_neg_masslessMomentum` : in `3 + 1` dimensions and for `0 < E`, the orbit
   of `-masslessMomentum c E 2` is the negative-energy shell `-(massShell c 0)`.
+- `Lorentz.Vector.ne_neg_of_mem_orbit_masslessMomentum` : for `0 < E`, no four-momentum of the
+  orbit of the massless momentum is minus another one, or minus itself.
 - `Lorentz.Vector.stabilizer_masslessMomentum` : the little group is independent of the
   nonzero energy scale.
 - `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum` : an `SL(2, ℂ)` matrix moves the
@@ -327,6 +332,31 @@ lemma mem_orbit_neg_masslessMomentum_isDimensionallyCorrect :
   rw [orbit_neg_masslessMomentum (mul_pos h hp), orbit_neg_masslessMomentum hp]
   apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   simp
+
+/-- Take a positive energy `E` and the speed of light `c`. No four-momentum of the orbit of
+`masslessMomentum c E i` is minus another one, or minus itself. Here `i` is the axis of motion.
+All these four-momenta have positive energy, so none is minus another (`ne_neg_of_mem_orbit`).
+In particular none of them is zero. -/
+lemma ne_neg_of_mem_orbit_masslessMomentum (hE : 0 < E) (i : Fin d) {p' : Vector d}
+    (hp : p ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E i))
+    (hp' : p' ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E i)) :
+    p ≠ -p' :=
+  ne_neg_of_mem_orbit (minkowskiProduct_masslessMomentum_self i).ge
+    (by rw [timeComponent_masslessMomentum]; exact div_pos hE c.pos) hp hp'
+
+/-- That no two four-momenta of the positive-energy massless orbit are opposite holds in any
+units of energy, velocity and momentum. -/
+lemma ne_neg_of_mem_orbit_masslessMomentum_isDimensionallyCorrect (i : Fin d) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p p' : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
+      0 < E.val → p.val ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E.val i) →
+        p'.val ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E.val i) →
+          p.val ≠ -p'.val) := by
+  intro u v
+  funext c E p p'
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE hp hp' => ne_neg_of_mem_orbit_masslessMomentum hE i hp hp',
+    fun _ hE hp hp' => ne_neg_of_mem_orbit_masslessMomentum hE i hp hp'⟩
 
 /-!
 
