@@ -20,7 +20,9 @@ positive-energy light cone. Its squared modulus is integrated against `d³p / (2
 We use the light-front boosts as the standard Lorentz transformations. They carry the reference
 momentum on the positive z axis to each momentum on the positive-energy light cone.
 The little group then acts through the helicity phase raised to an integer power `n`.
-Our convention labels helicity by `n / 2`, so the photon sectors have `n = ±2`.
+A state of helicity `λ` picks up the phase `exp(-i λ θ)` under a rotation by the angle `θ` about
+its direction of motion. So the power `n` gives helicity `-n / 2`, and the photon sectors have
+`n = ±2`.
 
 Rotations about the z axis and boosts along it act very simply with this choice. Their lifts are
 upper triangular in `SL(2, ℂ)`, and so is every light-front boost. So their Wigner element is the
@@ -82,7 +84,7 @@ local notation "μ₀" => masslessOrbitMeasure
   (minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
   (timeComponent_pos_of_mem_massShell (masslessMomentum_mem_massShell hE 2))
 
-/-- The unitary representation of the Poincaré cover for a massless particle of helicity `n / 2`.
+/-- The unitary representation of the Poincaré cover for a massless particle of helicity `-n / 2`.
 The reference momentum points along the positive z axis and has energy `E`. Here `c` is the speed
 of light and `ℏ` is the reduced Planck constant. -/
 def inducedUnitaryRepresentationHelicity : Representation ℂ ISL2C (Lp ℂ 2 μ₀) :=
@@ -99,7 +101,7 @@ lemma coeFn_inducedUnitaryRepresentationHelicity (g : ISL2C) (f : Lp ℂ 2 μ₀
 
 /-- The amplitude at the inverse-transformed momentum acquires two phases. One comes from the
 translation. The other is the bottom right entry of the Wigner element raised to the integer
-power `n` for helicity `n / 2`. -/
+power `n` for helicity `-n / 2`. -/
 lemma coeFn_inducedUnitaryRepresentationHelicity_eq_mul (g : ISL2C) (f : Lp ℂ 2 μ₀) :
     inducedUnitaryRepresentationHelicity ℏ c hE n g f =ᵐ[μ₀] fun k =>
       let p := toRestrictedLorentzGroup g⁻¹.lorentz • k
@@ -127,7 +129,7 @@ lemma coeFn_inducedUnitaryRepresentationHelicity_ofTranslation (a : SpaceTime 3)
 Write its bottom-right entry as a positive real number `r` times a phase `w`. At almost every
 momentum `k`, the new amplitude is the old one at the momentum
 `toRestrictedLorentzGroup g⁻¹.lorentz • k`. It is multiplied by the translation phase and by
-`w ^ n`, for helicity `n / 2`. The phase is the same at every momentum, because the Wigner element
+`w ^ n`, for helicity `-n / 2`. The phase is the same at every momentum, because the Wigner element
 is the axial rotation of `w` wherever the light-front momentum is positive
 (`Lorentz.ISL2C.wignerElement_lightFrontBoost_eq_axialRotation`). The remaining momenta carry no
 measure. -/
@@ -157,7 +159,7 @@ lemma coeFn_inducedUnitaryRepresentationHelicity_eq_zpow_mul {g : ISL2C}
   rfl
 
 /-- A rotation by the angle `θ` about the z axis multiplies the amplitude by `exp(i n θ / 2)`, for
-helicity `n / 2`. The momentum is rotated, and the amplitude at almost every momentum `k` comes
+helicity `-n / 2`. The momentum is rotated, and the amplitude at almost every momentum `k` comes
 from the momentum `toRestrictedLorentzGroup (rotationAxis 2 θ)⁻¹ • k`. The phase is the same at
 every momentum, not only along the z axis. -/
 lemma coeFn_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two (θ : ℝ)
@@ -177,7 +179,7 @@ lemma coeFn_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two (θ : �
   push_cast
   ring
 
-/-- A rotation by `2 π` about the z axis multiplies every state of helicity `n / 2` by `(-1) ^ n`.
+/-- A rotation by `2 π` about the z axis multiplies every state of helicity `-n / 2` by `(-1) ^ n`.
 The lifted rotation is the matrix `-1`, which moves no momentum. So states of half-integer
 helicity change sign under a full turn, and states of integer helicity, such as photons, do not. -/
 lemma inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi (f : Lp ℂ 2 μ₀) :

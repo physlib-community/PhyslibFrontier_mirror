@@ -31,9 +31,10 @@ irreducible representation of the little group, either the null rotations act tr
 do not. In the first case the representation depends only on the helicity phase. For a
 continuous representation it is then a character `w ↦ w ^ n` of the circle, for an integer `n`.
 A rotation by the angle `θ` about the direction of motion multiplies the state by
-`exp(i n θ / 2)`. This is a particle of helicity `n / 2`, such as the photon with `n = ± 2`. A
-rotation by `2 π` gives `w = -1`, so half-integer helicities need the double cover. The second
-case gives the continuous-spin particles, also called infinite-spin particles.
+`exp(i n θ / 2)`. A state of helicity `λ` picks up `exp(-i λ θ)`, so this is a particle of
+helicity `-n / 2`, such as the photon with `n = ± 2`. A rotation by `2 π` gives `w = -1`, so
+half-integer helicities need the double cover. The second case gives the continuous-spin
+particles, also called infinite-spin particles.
 
 ## ii. Key results
 

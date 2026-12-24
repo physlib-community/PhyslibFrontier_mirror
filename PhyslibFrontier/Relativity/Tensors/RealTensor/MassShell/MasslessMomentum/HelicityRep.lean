@@ -25,9 +25,10 @@ direction of motion.
 In this module we define the helicity representations. For an integer `n`, the little group acts
 on the complex numbers by multiplication with `w ^ n`. The null rotations act trivially. The axial
 rotation of the phase `exp(i θ / 2)` lifts the rotation by the angle `θ` about the direction of
-motion, and acts by `exp(i n θ / 2)`. So the representation describes a massless particle of
-helicity `n / 2`. The photon has `n = ± 2`, the two helicities `± 1`. A neutrino of definite
-helicity has `n = ± 1`, and the graviton `n = ± 4`.
+motion, and acts by `exp(i n θ / 2)`. A state of helicity `λ` picks up the phase `exp(-i λ θ)`
+under this rotation. So the representation describes a massless particle of helicity `-n / 2`.
+The photon has `n = ± 2`, the two helicities `∓ 1`. A neutrino of definite helicity has
+`n = ± 1`, and the graviton `n = ± 4`.
 
 These representations are one-dimensional, continuous, unitary and irreducible. Different integers
 give different representations. The rotation by `2 π` lifts to the matrix `-1`, which acts by
@@ -50,7 +51,7 @@ definite helicity.
   little group for the integer `n`, multiplication by the `n`-th power of the helicity phase.
 - `Lorentz.Vector.helicityRepresentation_nullRotation` : the null rotations act trivially.
 - `Lorentz.Vector.helicityRepresentation_axialRotation_circleExp` : the lifted rotation by the
-  angle `θ` about the direction of motion acts by `exp(i n θ / 2)`, so the helicity is `n / 2`.
+  angle `θ` about the direction of motion acts by `exp(i n θ / 2)`, so the helicity is `-n / 2`.
 - `Lorentz.Vector.helicityRepresentation_axialRotation_neg_one` : the lifted rotation by `2 π` acts
   by `(-1) ^ n`.
 - `Lorentz.Vector.norm_helicityRepresentation_apply` : the helicity representations are unitary.
@@ -98,7 +99,7 @@ variable {c : SpeedOfLight} {E : ℝ}
 /-- The helicity representation of the lifted little group of a massless particle with nonzero
 energy `E` moving along the z axis, with `c` the speed of light. For an integer `n`, a
 little-group element acts on the complex numbers by multiplication with the `n`-th power of its
-helicity phase. This describes a massless particle of helicity `n / 2`. -/
+helicity phase. This describes a massless particle of helicity `-n / 2`. -/
 noncomputable def helicityRepresentation (c : SpeedOfLight) (hE : E ≠ 0) (n : ℤ) :
     Representation ℂ ((MulAction.stabilizer (restricted 3)
       (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ :=
@@ -151,8 +152,9 @@ lemma helicityRepresentation_masslessLittleGroupEquiv (hE : E ≠ 0) (n : ℤ)
 
 /-- The lifted rotation by the angle `θ` about the direction of motion, the axial rotation of the
 phase `exp(i θ / 2)`, acts in the helicity representation for `n` by the phase
-`exp(i n θ / 2)`. So the particle has helicity `n / 2`, the angular momentum along its direction
-of motion in units of the reduced Planck constant. -/
+`exp(i n θ / 2)`. A state of helicity `λ` picks up `exp(-i λ θ)`, so the particle has helicity
+`-n / 2`, the angular momentum along its direction of motion in units of the reduced Planck
+constant. -/
 lemma helicityRepresentation_axialRotation_circleExp (hE : E ≠ 0) (n : ℤ) (θ : ℝ) (v : ℂ) :
     helicityRepresentation c hE n (axialRotation c hE (Circle.exp (θ / 2))) v =
       Complex.exp ((n / 2 * θ : ℝ) * Complex.I) * v := by
@@ -195,7 +197,7 @@ lemma norm_helicityRepresentation_apply (hE : E ≠ 0) (n : ℤ)
     ‖helicityRepresentation c hE n A v‖ = ‖v‖ := by
   rw [helicityRepresentation_apply, norm_mul, norm_zpow, Circle.norm_coe, one_zpow, one_mul]
 
-/-- Different integers give different helicity representations. So the helicity `n / 2` is
+/-- Different integers give different helicity representations. So the helicity `-n / 2` is
 determined by the representation. -/
 lemma helicityRepresentation_injective (hE : E ≠ 0) :
     Function.Injective (helicityRepresentation c hE) := by
@@ -230,7 +232,7 @@ lemma isIrreducible_helicityRepresentation (hE : E ≠ 0) (n : ℤ) :
 /-- Wigner's classification of the massless particles of definite helicity. Take a continuous,
 unitary representation of the lifted little group on the complex numbers, on which the null
 rotations act trivially. It is the helicity representation for exactly one integer `n`. Such a
-particle has helicity `n / 2`. -/
+particle has helicity `-n / 2`. -/
 lemma existsUnique_eq_helicityRepresentation (hE : E ≠ 0)
     (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
       (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ)

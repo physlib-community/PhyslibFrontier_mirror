@@ -7,9 +7,10 @@ module
 
 public import Physlib.Relativity.Fermions.Weyl.LeftHanded
 public import PhyslibFrontier.Relativity.SL2C.CayleyKlein
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 /-!
 
-# Left-handed Weyl spinors under rotations
+# Left-handed Weyl spinors under rotations and massless little groups
 
 ## i. Overview
 
@@ -30,25 +31,63 @@ It exchanges spin up and spin down, so the subspace contains both.
 This is used for the spin of a massive particle: the little group of its rest momentum in
 `SL(2, ℂ)` is `SU(2)`.
 
+A massless particle behaves differently. Take a massless particle of nonzero energy `E` moving
+along the z axis, with four-momentum `masslessMomentum c E 2`, where `c` is the speed of light.
+Its little group in `SL(2, ℂ)` consists of the matrices `!![star w, 0; z, w]`. Here `w` is the
+helicity phase (`Lorentz.Vector.helicityPhase`), a complex number of modulus one. The entry `z` is
+any complex number. The second column of such a matrix is `w` times the spin-down spinor `basis 1`.
+So every little-group element multiplies `basis 1` by its helicity phase. The null rotations,
+`w = 1`, leave it unchanged. The lifted rotation by the angle `θ` about the direction of motion
+has `w = exp(I θ / 2)`. Here `I` is the imaginary unit. A state of helicity `λ` picks up the
+phase `exp(-I λ θ)` under this rotation. So `basis 1` has helicity `-1 / 2`. This is the
+helicity of a left-handed massless fermion, such as a neutrino. The multiples of `basis 1` carry
+the helicity representation `Lorentz.Vector.helicityRepresentation` for the integer `n = 1`. This
+representation multiplies by `w ^ n` and has helicity `-n / 2`.
+
+The spin-up spinor `basis 0` has no definite helicity: a null rotation by `z` sends it to
+`basis 0 + z • basis 1`. So the line of `basis 1` is the only subspace other than zero and the
+whole space that the massless little group maps to itself. A massless left-handed spinor field
+therefore describes a particle of the single helicity `-1 / 2`.
+
 ## ii. Key results
 
+- `Fermion.LeftHandedWeyl.eq_basis_zero_add_basis_one` : every spinor is a combination of spin up
+  and spin down.
 - `Fermion.LeftHandedWeyl.rep_cayleyKlein_I_zero_apply_basis_zero` and `_one` : the rotation by
   `π` about the z axis multiplies spin up by `I` and spin down by `-I`.
 - `Fermion.LeftHandedWeyl.rep_cayleyKlein_zero_neg_one_apply_basis_zero` and `_one` : the rotation
   by `π` about the y axis exchanges spin up and spin down, up to sign.
 - `Fermion.LeftHandedWeyl.eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem` : a
   subspace of left-handed Weyl spinors mapped to itself by every rotation is zero or everything.
+- `Fermion.LeftHandedWeyl.rep_apply_basis_one_eq_helicityPhase_smul` : the massless little group
+  multiplies the spin-down spinor by the helicity phase.
+- `Fermion.LeftHandedWeyl.rep_apply_smul_basis_one_eq_helicityRepresentation_smul` : the line of
+  the spin-down spinor carries the helicity representation for `n = 1`, helicity `-1 / 2`.
+- `Fermion.LeftHandedWeyl.rep_nullRotation_apply_basis_zero` and
+  `Fermion.LeftHandedWeyl.rep_nullRotation_apply_sub_self` : the null rotations move the spin-up
+  spinor along the spin-down one.
+- `Fermion.LeftHandedWeyl.eq_bot_or_eq_span_basis_one_or_eq_top_of_forall_rep_apply_mem` : the
+  line of the spin-down spinor is the only subspace other than zero and everything that the
+  massless little group maps to itself.
 
 ## iii. Table of contents
 
-- A. Rotations by `π`
-- B. Irreducibility under rotations
+- A. Spin-up and spin-down components
+- B. Rotations by `π`
+- C. Irreducibility under rotations
+- D. The massless little group and helicity
 
 ## iv. References
 
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 1.1, for `SU(2)` as the double cover of the rotation group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS1>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.3, helicity representations of the massless little group.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Weyl equation, subsection Helicity (the left-handed Weyl equation
+  `(E + σ⃗·p⃗) χ = 0` makes the spin antiparallel to the momentum, helicity `-1 / 2`).
+  <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
 
 -/
 
@@ -62,7 +101,40 @@ open MatrixGroups Complex Lorentz.SL2C
 
 /-!
 
-## A. Rotations by `π`
+## A. Spin-up and spin-down components
+
+-/
+
+/-- Every left-handed Weyl spinor is its spin-up component times the spin-up spinor `basis 0`
+plus its spin-down component times the spin-down spinor `basis 1`. -/
+lemma eq_basis_zero_add_basis_one (ψ : LeftHandedWeyl) :
+    ψ = ψ.1 0 • basis 0 + ψ.1 1 • basis 1 := by
+  simpa [Fin.sum_univ_two] using eq_sum_basis ψ
+
+/-- A subspace of left-handed Weyl spinors containing both the spin-up and the spin-down spinor
+is the whole space. -/
+lemma eq_top_of_basis_zero_mem_of_basis_one_mem (P : Submodule ℂ LeftHandedWeyl)
+    (h0 : basis 0 ∈ P) (h1 : basis 1 ∈ P) : P = ⊤ :=
+  Submodule.eq_top_iff'.mpr fun φ => (eq_basis_zero_add_basis_one φ).symm ▸
+    P.add_mem (P.smul_mem _ h0) (P.smul_mem _ h1)
+
+/-- A subspace of left-handed Weyl spinors whose spinors all have zero spin-up component is zero
+or the line of the spin-down spinor `basis 1`. -/
+lemma eq_bot_or_eq_span_basis_one_of_forall_val_zero_eq_zero (P : Submodule ℂ LeftHandedWeyl)
+    (h : ∀ ψ ∈ P, ψ.1 0 = 0) : P = ⊥ ∨ P = Submodule.span ℂ {basis 1} := by
+  have hψ (ψ : LeftHandedWeyl) (hψ : ψ ∈ P) : ψ = ψ.1 1 • basis 1 := by
+    simpa [h ψ hψ] using eq_basis_zero_add_basis_one ψ
+  refine (eq_or_ne P ⊥).imp_right fun hP => ?_
+  obtain ⟨ψ, hψP, hψ0⟩ := (Submodule.ne_bot_iff P).mp hP
+  have h1 : ψ.1 1 ≠ 0 := fun h0 => hψ0 (by rw [hψ ψ hψP, h0, zero_smul])
+  have hb : basis 1 ∈ P := (P.smul_mem_iff h1).mp (hψ ψ hψP ▸ hψP)
+  refine le_antisymm (fun φ hφ => ?_) ((Submodule.span_singleton_le_iff_mem _ _).mpr hb)
+  rw [hψ φ hφ]
+  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
+
+/-!
+
+## B. Rotations by `π`
 
 -/
 
@@ -92,7 +164,7 @@ lemma rep_cayleyKlein_zero_neg_one_apply_basis_one :
 
 /-!
 
-## B. Irreducibility under rotations
+## C. Irreducibility under rotations
 
 -/
 
@@ -107,8 +179,7 @@ lemma eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem
   obtain ⟨ψ, hψP, hψ⟩ := (Submodule.ne_bot_iff P).mp hP
   have hR (a b : ℂ) (hab : normSq a + normSq b = 1) : ∀ φ ∈ P, rep (cayleyKlein a b hab) φ ∈ P :=
     h _ (cayleyKlein_mem_specialUnitaryGroup a b hab)
-  have hsum : ψ = ψ.1 0 • basis 0 + ψ.1 1 • basis 1 := by
-    simpa [Fin.sum_univ_two] using eq_sum_basis ψ
+  have hsum := eq_basis_zero_add_basis_one ψ
   have hz : ψ - I • rep (cayleyKlein I 0 (by simp)) ψ = (2 * ψ.1 0) • basis 0 ∧
       ψ + I • rep (cayleyKlein I 0 (by simp)) ψ = (2 * ψ.1 1) • basis 1 := by
     constructor <;>
@@ -129,9 +200,83 @@ lemma eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem
         (hz.2 ▸ P.add_mem hψP (P.smul_mem I (hR _ _ _ ψ hψP)))
       exact ⟨by
         simpa [rep_cayleyKlein_zero_neg_one_apply_basis_one] using hR 0 (-1) (by simp) _ h1, h1⟩
-  refine Submodule.eq_top_iff'.mpr fun φ => ?_
-  rw [eq_sum_basis φ, Fin.sum_univ_two]
-  exact P.add_mem (P.smul_mem _ hb.1) (P.smul_mem _ hb.2)
+  exact eq_top_of_basis_zero_mem_of_basis_one_mem P hb.1 hb.2
+
+/-!
+
+## D. The massless little group and helicity
+
+-/
+
+open Lorentz.Vector LorentzGroup
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. Every element of its little group in `SL(2, ℂ)` multiplies the spin-down spinor
+`basis 1` by its helicity phase. The little-group element is a matrix `!![star w, 0; z, w]`. Here
+`w` is its helicity phase, a complex number of modulus one. The entry `z` is any complex number.
+The second column of the matrix is `w` times `basis 1`. -/
+lemma rep_apply_basis_one_eq_helicityPhase_smul (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    rep A (basis 1) = (helicityPhase c hE A : ℂ) • basis 1 := by
+  have h := ((mem_comap_stabilizer_masslessMomentum_iff hE A.1).mp A.2).1
+  rw [rep_apply_basis, Fin.sum_univ_two, h, zero_smul, zero_add, helicityPhase_apply]
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. The multiples of the spin-down spinor `basis 1` carry the helicity representation of its
+little group for the integer one. This representation multiplies by the helicity phase itself. A
+little-group element acts on the amplitude `v` of `v • basis 1` as in that representation. So
+these are states of helicity `-1 / 2`. The lifted rotation by the angle `θ` about the direction of
+motion multiplies them by `exp(I θ / 2)`. Here `I` is the imaginary unit. -/
+lemma rep_apply_smul_basis_one_eq_helicityRepresentation_smul (hE : E ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (v : ℂ) :
+    rep A (v • basis 1) = helicityRepresentation c hE 1 A v • basis 1 := by
+  rw [map_smul, rep_apply_basis_one_eq_helicityPhase_smul, helicityRepresentation_apply, zpow_one,
+    smul_smul, mul_comm]
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. The null rotation by a complex number `z` is in its little group. It sends the spin-up
+spinor `basis 0` to `basis 0 + z • basis 1`. So the spin-up spinor has no definite helicity. -/
+lemma rep_nullRotation_apply_basis_zero (hE : E ≠ 0) (z : ℂ) :
+    rep (nullRotation c hE z) (basis 0) = basis 0 + z • basis 1 := by
+  simp [rep_apply_basis, Fin.sum_univ_two]
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. The null rotation by a complex number `z` is in its little group. It moves a left-handed
+Weyl spinor along the spin-down spinor `basis 1`. The change is `z` times the spin-up component
+times `basis 1`. -/
+lemma rep_nullRotation_apply_sub_self (hE : E ≠ 0) (z : ℂ) (ψ : LeftHandedWeyl) :
+    rep (nullRotation c hE z) ψ - ψ = (z * ψ.1 0) • basis 1 := by
+  conv_lhs => rw [eq_basis_zero_add_basis_one ψ]
+  rw [map_add, map_smul, map_smul, rep_nullRotation_apply_basis_zero,
+    rep_apply_basis_one_eq_helicityPhase_smul hE, helicityPhase_nullRotation, Circle.coe_one,
+    one_smul]
+  module
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. A subspace of left-handed Weyl spinors that every element of its little group in
+`SL(2, ℂ)` maps to itself is zero, the line of the spin-down spinor `basis 1`, or everything. A
+spinor with a spin-up component is moved by the null rotation by one along `basis 1`. So such a
+subspace contains both basis spinors. -/
+lemma eq_bot_or_eq_span_basis_one_or_eq_top_of_forall_rep_apply_mem (hE : E ≠ 0)
+    (P : Submodule ℂ LeftHandedWeyl)
+    (h : ∀ A ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup, ∀ ψ ∈ P, rep A ψ ∈ P) :
+    P = ⊥ ∨ P = Submodule.span ℂ {basis 1} ∨ P = ⊤ := by
+  by_cases hP : ∀ ψ ∈ P, ψ.1 0 = 0
+  · exact (eq_bot_or_eq_span_basis_one_of_forall_val_zero_eq_zero P hP).imp_right Or.inl
+  push Not at hP
+  obtain ⟨ψ, hψP, hψ⟩ := hP
+  have hb1 : basis 1 ∈ P := (P.smul_mem_iff (by rwa [one_mul])).mp
+    (rep_nullRotation_apply_sub_self hE 1 ψ ▸ P.sub_mem (h _ (nullRotation c hE 1).2 ψ hψP) hψP)
+  have h0 : ψ - ψ.1 1 • basis 1 = ψ.1 0 • basis 0 := by
+    nth_rw 1 [eq_basis_zero_add_basis_one ψ]
+    rw [add_sub_cancel_right]
+  exact Or.inr (Or.inr (eq_top_of_basis_zero_mem_of_basis_one_mem P
+    ((P.smul_mem_iff hψ).mp (h0 ▸ P.sub_mem hψP (P.smul_mem (ψ.1 1) hb1))) hb1))
 
 end LeftHandedWeyl
 

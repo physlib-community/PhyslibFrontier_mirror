@@ -45,7 +45,7 @@ each radius there are two continuous-spin representations, as Wigner found.
 For a nonzero radius only the trivial null rotation acts trivially. This is what separates
 continuous spin from helicity. At zero radius the null rotations act trivially, and the state
 `u ↦ u ^ k` transforms in the helicity representation for `n - 2 k`. So the zero-radius limit is
-a tower of all helicities that differ from `n / 2` by an integer.
+a tower of all helicities that differ from `-n / 2` by an integer.
 
 The state space here is all functions on the circle, with no measure. The representations keep
 the modulus of a state, up to the rotation of the circle. Section E takes a measure `ν` on the
@@ -283,8 +283,8 @@ lemma continuousSpinRepresentation_nullRotation_eq_one_iff (hE : E ≠ 0) {μ : 
   exact mul_ne_zero hμ (mul_ne_zero hr.ne' ha.ne') h2
 
 /-- At zero radius, the state `u ↦ u ^ k` on the circle of directions transforms in the helicity
-representation for `n - 2 k`, of helicity `n / 2 - k`. So the zero-radius limit of a
-continuous-spin representation contains every helicity that differs from `n / 2` by an
+representation for `n - 2 k`, of helicity `k - n / 2`. So the zero-radius limit of a
+continuous-spin representation contains every helicity that differs from `-n / 2` by an
 integer. -/
 lemma continuousSpinRepresentation_zero_apply_zpow (hE : E ≠ 0) (n k : ℤ)
     (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap

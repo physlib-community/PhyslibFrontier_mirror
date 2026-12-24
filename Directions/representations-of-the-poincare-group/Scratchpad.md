@@ -409,7 +409,7 @@ equivFun.symm))).restrictScalars ℝ`; `Module.End.mul_apply`/`one_apply` are de
 
 `MassShell/MasslessMomentum/HelicityRep.lean`: `helicityRepresentation c hE n`, the one-dimensional
 representation `A ↦ (helicityPhase A : ℂ) ^ n` of the lifted massless little group (helicity
-`n / 2`, photon `n = ± 2`), built as `Algebra.lsmul` composed with `Circle.coeHom`, `zpowGroupHom`
+`-n / 2`, photon `n = ± 2`), built as `Algebra.lsmul` composed with `Circle.coeHom`, `zpowGroupHom`
 and `helicityPhase` (`helicityRepresentation_apply` is `rfl`). Lemmas: `helicityRepresentation_zero` (trivial),
 `helicityRepresentation_nullRotation` (`= 1`), `helicityRepresentation_axialRotation`, `_masslessLittleGroupEquiv`
 (only `x.right` matters), `_axialRotation_circleExp` (`exp(i n θ / 2)`), `_axialRotation_neg_one`
@@ -547,9 +547,7 @@ little-group action on the complex polarizations `ℂ ⊗[ℝ] PolarizationSpace
 `w ^ (-2 s)`, the rotation by `θ` by `exp(-i s θ)` (`_axialRotation_circleExp_`), any little-group
 `A` by `helicityPhase A ^ (-2 s)`, and `complexLittleGroupRep_smul_circularPolarization` (the line
 carries `helicityRepresentation (-2 s)`); for `E ≠ 0` the pair `![circ 1, circ (-1)]` is linearly
-independent and spans (`Module.finrank_baseChange`). The docs avoid naming which one is "positive"
-helicity: `helicityRepresentation` labels `n / 2` with the phase `exp(i n θ / 2)`, the opposite of
-the `U = exp(-i θ J_z)` convention. Tips: `Basis` is `Module.Basis`; the base-change basis is
+independent and spans (`Module.finrank_baseChange`). The circular polarization with sign `s` has helicity `s`. Tips: `Basis` is `Module.Basis`; the base-change basis is
 `Algebra.TensorProduct.basis` (import `Mathlib.RingTheory.TensorProduct.Free`); case on the sign
 with `Int.units_eq_one_or`, and `generalize (w : ℂ) ^ 2 = z` before `Complex.ext`/`simp` (simp
 otherwise pushes `conj` through the power). Reviewers reject Lean terms such as
@@ -1107,6 +1105,32 @@ Matrix exponential (`wikipedia_matrix_exponential`). Tips: write the `SL(2, ℂ)
 fails); `one_mulVec` is needed in the final `simp only` (not defeq in a `module` file);
 `HasDerivAt.congr_deriv` avoids `convert` goals on the function.
 
+Massless Weyl spinors and helicity: `Fermions/Weyl/LeftHanded.lean` section D (now imports
+`HelicityRep.lean`; the SU(2) irreducibility proof is in section C):
+`rep_apply_basis_one_eq_helicityPhase_smul` (the lifted massless little group
+of `masslessMomentum c E 2` multiplies `basis 1` by the helicity phase),
+`rep_apply_smul_basis_one_eq_helicityRepresentation_smul` (its line carries
+`helicityRepresentation c hE 1`), `rep_nullRotation_apply_basis_zero` (`basis 0 + z • basis 1`)
+and `eq_bot_or_eq_span_basis_one_or_eq_top_of_forall_rep_apply_mem` (the only invariant
+subspaces are `⊥`, that line, `⊤`). New `Fermions/Weyl/DualRightHanded.lean` (mirrors Physlib's
+file; little group in section B): the same for `DualRightHandedWeyl` with `basis 0`, phase
+`star w`, `helicityRepresentation c hE (-1)`, and `rep_nullRotation_apply_basis_one` (`-star z • basis 0 + basis 1`); `(A⁻¹)ᴴ` is
+computed with Physlib's `SL2C.inverse_coe`, `SpecialLinearGroup.coe_inv`, `adjugate_fin_two`.
+Spinor helpers in section A of both files: `eq_basis_zero_add_basis_one`,
+`eq_top_of_basis_zero_mem_of_basis_one_mem`, `eq_bot_or_eq_span_basis_one_of_forall_val_zero_eq_zero`
+(dual: `..._basis_zero_of_forall_val_one_eq_zero`); and `rep_nullRotation_apply_sub_self`, in
+section D (left-handed) and section B (dual right-handed) beside the null-rotation lemmas
+(reviewers rejected these as repeated inline steps; reuse them). Docstrings: one fact per
+sentence; reviewers reject inserted clauses such as "the null rotation by `z`, an element of …,
+sends …". Helicity convention, now used in
+every docstring (reviewers rejected two conventions side by side): a state of helicity `λ` picks
+up `exp(-I λ θ)` under the rotation by `θ` about its direction of motion, so
+`helicityRepresentation c hE n` has helicity `-n / 2` (docs of `HelicityRep.lean`,
+`HelicityPhase.lean`, `ContinuousSpinRep.lean`, `InducedUnitaryRepresentationHelicity.lean` were
+changed to say so; the photon files already used it). Left-handed `basis 1` is `-1/2`, matching
+Wikipedia's Weyl equation `#Helicity` (`wikipedia_weyl_equation`; left-handed
+`(E + σ⃗·p⃗) χ = 0`). Tip: `push_neg` is deprecated, use `push Not`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1141,7 +1165,25 @@ fails); `one_mulVec` is needed in the final `simp only` (not defeq in a `module`
    `exp_dualRightHandedWeylRepresentation` and `Dirac.rep_toMatrix`; needs exp of a
    `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
    `exp_fromBlocks`);
-   the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
+   the massless Weyl spinors of definite helicity are done on the group side (see Done). Next
+   for them (left out of that change for size, tested and working): the Lie-algebra side, in
+   `LeftHandedWeylRepresentation.lean` (new section F) and `DualRightHandedWeylRepresentation.lean`
+   (new section E): the matrices of `ρ(W^μ)` at `masslessMomentum c E 2` (`W⁰ = W_z`:
+   `(E / c) • !![-(I/2), 0; 0, I/2]`, from `pauliLubanski_masslessMomentum_inl`/`_inr_two`; left
+   `W_x = (E / c) • !![0,0;-I,0]`, `W_y = (E / c) • !![0,0;1,0]`; dual right `!![0,-I;0,0]`,
+   `!![0,-1;0,0]`) and one covariant helicity lemma per chirality,
+   `(I • ρ(W^μ)) *ᵥ (basis _).val = (∓(1/2) * masslessMomentum c E 2 μ) • (basis _).val` for all
+   `μ` (`W^μ = λ p^μ`, `λ = ∓1/2`; prove by `rw [basis_val]; ext a; match μ with | Sum.inl _ |
+   Sum.inr 0 | 1 | 2`, each branch `rw` the matrix lemma and `masslessMomentum_apply_inl/_inr`,
+   then `fin_cases a` and `simp [mulVec, dotProduct]`, closing the `I²` case with
+   `linear_combination (E / c.val / 2 : ℂ) * I_sq`). Matrix proof tip: `congr 1` first (removes
+   the `E / c` factor, else `simp` makes `E = 0 ∨ …` goals), then `fin_cases a <;> fin_cases b`,
+   `all_goals simp`, `all_goals ring_nf`, `all_goals norm_num [I_sq]` (chained `<;>` trips the
+   unused-tactic linters). Then: the
+   massless Dirac solutions at the reference momentum, `momentumSpaceSolutions c 0
+   (masslessMomentum c E 2)` = left part in the line of `LeftHandedWeyl.basis 1` (helicity
+   `-1/2`) and right part in the line of `DualRightHandedWeyl.basis 0` (`+1/2`), with
+   `littleGroupRep` acting on them by the helicity representations `1` and `-1`;
    `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
    where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
