@@ -1642,6 +1642,15 @@ section E `toMatrix_homogeneousPolynomialRepresentation_one_eq_coe` (`= A.1`); F
 (use `simp only [h, ↓reduceIte]`, `LinearEquiv.coe_toLinearMap`, `continuous_subtypeVal`).
 `EuclideanSpace ℂ (Fin 2)` and `Fin (1 + 1)` unify, so `n = 1` statements typecheck directly.
 
+Massive spin `j` on `L²`: `Poincare/InducedUnitaryRepresentationSpin.lean`,
+`ISL2C.inducedUnitaryRepresentationSpin ℏ c hm n` (`standardBoost`, `massiveOrbitMeasure` via the
+same `local notation "μₘ"` as the spin one-half file, `spinRepresentation c m n`). Lemmas:
+`coeFn_…` (a.e. the induced representation), `_eq_smul` (Wigner matrix in `spinStateBasis`),
+`_ofTranslation`, `_ofSL2C_of_mem` (an `SU(2)` element acts by `spinRepresentation`),
+`_ofSL2C_rotationAxis_two_pi` (`= (-1) ^ n • f`), `norm_…`, `inner_…`, and
+`inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOneHalf` (`n = 1` is `inducedUnitaryRepresentationSpinOneHalf`).
+All proofs copy the spin one-half ones with the `spinRepresentation` lemmas.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1704,11 +1713,10 @@ section E `toMatrix_homogeneousPolynomialRepresentation_one_eq_coe` (`= A.1`); F
    and `SL(2, ℂ)` (see Done). The orthonormal basis
    `spinStateBasis` and the unitarity of `SU(2)` in it are done (see Done). The unitary,
    continuous, irreducible spin `j` representation `spinRepresentation` of the lifted massive
-   little group on `EuclideanSpace ℂ (Fin (n + 1))` is done (see Done). Next for massive spin `j`:
-   its induced `L²` representation (a new `Poincare/InducedUnitaryRepresentationSpin.lean`
-   following `InducedUnitaryRepresentationSpinOneHalf.lean`, with `standardBoost`,
-   `massiveOrbitMeasure`, `continuous_spinRepresentation_apply`, `norm_spinRepresentation_apply`;
-   rotations act by `spinRepresentation`, `2 π` by `(-1) ^ n`); the equivalence with `n = 2` and the vector representation
+   little group on `EuclideanSpace ℂ (Fin (n + 1))` and its induced `L²` representation
+   `inducedUnitaryRepresentationSpin` are done (see Done). Next for massive spin `j`:
+   the spin-zero case `n = 0` compared with `inducedUnitaryRepresentationSpinZero` (different
+   spin space, `ℂ` versus `ℂ¹`); the equivalence with `n = 2` and the vector representation
    on the rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
