@@ -14,11 +14,12 @@ public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 
 A symplectic form on a vector space is a nondegenerate alternating bilinear form `ω`. This file
 shows that on a finite-dimensional space every such form looks the same. There is a basis
-`e₁, …, eₙ, f₁, …, fₙ`, called a symplectic basis, with `ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and
-`ω(eᵢ, fⱼ) = δᵢⱼ`. In particular the dimension is even.
+`e₁, …, eₙ, f₁, …, fₙ`, called a symplectic basis or a Darboux basis, with
+`ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and `ω(eᵢ, fⱼ) = δᵢⱼ`. In particular the dimension is even.
 
-The basis is built one pair at a time. Choose `e ≠ 0`, and `f` with `ω(e, f) = 1`. The vectors
-orthogonal to both, with respect to `ω`, form a symplectic space with two dimensions fewer.
+The basis is built one pair at a time, as in Cannas da Silva, Section 1.1, and Arnold, section 41.
+Choose `e ≠ 0`, and `f` with `ω(e, f) = 1`. The vectors orthogonal to both, with respect to `ω`,
+form a symplectic space with two dimensions fewer.
 
 ## ii. Key results
 
@@ -40,6 +41,9 @@ orthogonal to both, with respect to `ω`, form a symplectic space with two dimen
   symplectic basis one pair at a time, by a skew-symmetric version of the Gram–Schmidt process.
   The proof in this file follows the same steps.
   <https://ar5iv.labs.arxiv.org/html/math/0505366#S1.SS1>. [ref: cannas_da_silva2005_symplectic]
+* V. I. Arnold, Mathematical Methods of Classical Mechanics, 2nd ed., section 41 (the theorem
+  that every symplectic space has a symplectic basis, proved by the same induction on the
+  dimension). [ref: arnold_mechanics]
 * Wikipedia contributors, Symplectic vector space, section Standard symplectic space. It states
   that every finite-dimensional symplectic vector space has a symplectic basis, also called a
   Darboux basis. It notes that the construction works over any field.
@@ -144,10 +148,10 @@ lemma IsAlt.exists_symplectic_vectors {K : Type*} [Field K] (m : ℕ) :
     simp [*, hω.self_eq_zero, Fin.succ_ne_zero, (Fin.succ_ne_zero _).symm]
 
 /-- A finite-dimensional vector space with a nondegenerate alternating bilinear form `ω` has a
-symplectic basis `e₁, …, eₙ, f₁, …, fₙ`: it satisfies `ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and
-`ω(eᵢ, fⱼ) = δᵢⱼ`. The vectors `eᵢ` are indexed by `Sum.inl i` and the `fᵢ` by `Sum.inr i`. Such a
-basis is also called a Darboux basis (Wikipedia, Symplectic vector space, section Standard
-symplectic space). -/
+symplectic basis `e₁, …, eₙ, f₁, …, fₙ`, also called a Darboux basis. It satisfies
+`ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and `ω(eᵢ, fⱼ) = δᵢⱼ`. The vectors `eᵢ` are indexed by `Sum.inl i` and
+the `fᵢ` by `Sum.inr i`. This is the theorem of Arnold, section 41 (see also Wikipedia, Symplectic
+vector space, section Standard symplectic space). -/
 lemma IsAlt.exists_symplectic_basis {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt) (h : ω.Nondegenerate) :
     ∃ (n : ℕ) (b : Basis (Fin n ⊕ Fin n) K V),
