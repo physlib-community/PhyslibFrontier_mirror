@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import Physlib.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
@@ -31,7 +32,9 @@ We also note that `toRestrictedLorentzGroup` is `toLorentzGroup`, with values in
 Lorentz group. The little group of a four-vector in `SL(2, ℂ)` consists of the matrices whose
 Lorentz transformation leaves it unchanged. Such a Lorentz transformation keeps the Minkowski
 product of the four-vector with any other. Conjugating by an `SL(2, ℂ)` matrix maps the little
-group to the little group of the transformed four-vector.
+group to the little group of the transformed four-vector. The Lorentz transformation depends
+continuously on the matrix. This is needed for representations of little groups built from
+Lorentz transformations, which must be continuous to be induced to the Poincaré group.
 
 Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. The
 matrix `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form
@@ -42,6 +45,7 @@ used for the Lorentz covariance of the Dirac gamma matrices.
 - `Lorentz.SL2C.mul_pauliMatrix_inr_one_mul_transpose` : every `SL(2, ℂ)` matrix keeps the second
   Pauli matrix fixed under `M ↦ A M Aᵀ`.
 - `Lorentz.SL2C.coe_toRestrictedLorentzGroup` : the two maps to the Lorentz group agree.
+- `Lorentz.SL2C.continuous_toLorentzGroup` : the map to the Lorentz group is continuous.
 - `Lorentz.SL2C.toLorentzGroup_smul_eq_of_mem_comap_stabilizer` : a little-group matrix leaves
   its four-vector unchanged.
 - `Lorentz.SL2C.minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer` : a little-group
@@ -100,6 +104,17 @@ lemma mul_pauliMatrix_inr_one_mul_transpose (A : SL(2, ℂ)) :
 transformation, is `toLorentzGroup A`. -/
 lemma coe_toRestrictedLorentzGroup (A : SL(2, ℂ)) :
     (toRestrictedLorentzGroup A : LorentzGroup 3) = toLorentzGroup A := rfl
+
+/-- The Lorentz transformation `toLorentzGroup A` depends continuously on the `SL(2, ℂ)` matrix
+`A`. Each entry is half the trace of a product of Pauli matrices with `A` and its conjugate
+transpose, by Physlib's `toLorentzGroup_eq_trace`. -/
+lemma continuous_toLorentzGroup : Continuous toLorentzGroup := by
+  refine continuous_induced_rng.mpr (continuous_pi fun μ => continuous_pi fun ν => ?_)
+  have h : Continuous fun A : SL(2, ℂ) => Matrix.trace ((pauliSelfAdjoint' μ).1 *
+      (A.1 * (pauliSelfAdjoint' ν).1 * A.1ᴴ)) / 2 := by
+    fun_prop
+  refine (Complex.continuous_re.comp h).congr fun A => ?_
+  rw [Function.comp_apply, ← toLorentzGroup_eq_trace, Complex.ofReal_re, Function.comp_apply]
 
 /-- An `SL(2, ℂ)` matrix `A` conjugates the little group of a four-vector `p` in `SL(2, ℂ)` into
 the little group of the transformed four-vector `toLorentzGroup A • p`. If the Lorentz

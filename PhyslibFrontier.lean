@@ -203,6 +203,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic

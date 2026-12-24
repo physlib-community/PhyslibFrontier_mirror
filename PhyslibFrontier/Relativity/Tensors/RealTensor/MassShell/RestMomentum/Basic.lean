@@ -41,6 +41,10 @@ Lorentz group that leave the four-momentum at rest unchanged. They form the mass
 In 3+1 dimensions, the double cover of the restricted Lorentz group is `SL(2, ℂ)`.
 The preimage of the rotation group is `SU(2)`, whose representations describe massive spin.
 It contains the lifted rotations about the coordinate axes, `Lorentz.SL2C.rotationAxis`.
+Sending each lifted little-group matrix to its Lorentz transformation is a group homomorphism
+into the rotation group, `Lorentz.Vector.littleGroupToRotations`. The spatial block of that
+transformation is a real orthogonal matrix, which acts on the spin states of a massive particle
+of spin one.
 
 For positive mass, the negative-energy massive shell is the orbit of `-restMomentum c m`.
 
@@ -67,6 +71,12 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 - `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
 - `Lorentz.Vector.rotationAxis_mem_comap_stabilizer_restMomentum` : the lifted rotations about the
   coordinate axes lie in the lifted little group.
+- `Lorentz.Vector.littleGroupToRotations` : the group homomorphism sending a lifted little-group
+  matrix to its Lorentz transformation, a rotation.
+- `Lorentz.Vector.of_toLorentzGroup_inr_inr_eq_map` : the spatial block of that Lorentz
+  transformation is the rotation matrix given by `LorentzGroup.ofSpecialOrthogonal`.
+- `Lorentz.Vector.of_toLorentzGroup_inr_inr_mem_unitaryGroup` : that spatial block, read as a
+  complex matrix, is unitary.
 - `Lorentz.Vector.orbit_neg_restMomentum` : for `0 < m`, the orbit of `-restMomentum c m` is
   the negative-energy shell `-(massShell c m)`.
 
@@ -355,6 +365,57 @@ lemma rotationAxis_mem_comap_stabilizer_restMomentum (hm : m ≠ 0) (i : Fin 3) 
     rotationAxis i θ ∈ (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
       toRestrictedLorentzGroup :=
   (mem_comap_stabilizer_restMomentum_iff hm _).mpr (rotationAxis_mem_specialUnitaryGroup i θ)
+
+/-- The familiar covering homomorphism from `SU(2)` to the rotation group `SO(3)`, restricted to
+the lifted little group of the rest momentum. The particle has nonzero mass `m`. `c` is the speed
+of light. The lifted little group is then the group `SU(2)` of spin rotations
+(`mem_comap_stabilizer_restMomentum_iff`). The map sends each matrix `A` of this group to its
+Lorentz transformation `toLorentzGroup A`, which is a spatial rotation.
+
+This definition is needed for the spin-one representation `spinOneRepresentation` on
+polarization vectors at rest. That representation acts by the rotation matrix, obtained from this
+homomorphism through `LorentzGroup.ofSpecialOrthogonal.symm`. Its compatibility with the identity
+and with products then comes from `map_one` and `map_mul` of this homomorphism. -/
+noncomputable def littleGroupToRotations (c : SpeedOfLight) (hm : m ≠ 0) :
+    (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup →* Rotations 3 where
+  toFun A := ⟨toLorentzGroup A.1, (smul_restMomentum_eq_self_iff hm _).mp A.2⟩
+  map_one' := Subtype.ext (map_one toLorentzGroup)
+  map_mul' A B := Subtype.ext (map_mul toLorentzGroup A.1 B.1)
+
+/-- The rotation of a lifted little-group matrix `A` is its Lorentz transformation
+`toLorentzGroup A`. -/
+lemma coe_littleGroupToRotations (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) :
+    (littleGroupToRotations c hm A : LorentzGroup 3) = toLorentzGroup A.1 :=
+  rfl
+
+/-- For a particle of nonzero mass, take the Lorentz transformation `toLorentzGroup A` of a lifted
+little-group matrix `A`. Its spatial block, read as a complex matrix, is the rotation matrix of
+`A`. This is the real orthogonal matrix that `LorentzGroup.ofSpecialOrthogonal` sends to the
+rotation that `littleGroupToRotations` assigns to `A`. -/
+lemma of_toLorentzGroup_inr_inr_eq_map (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) :
+    (Matrix.of fun i j => ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ)) =
+      (ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)).1.map Complex.ofRealHom :=
+  rfl
+
+/-- For a particle of nonzero mass, take the Lorentz transformation `toLorentzGroup A` of a lifted
+little-group matrix `A`. Its spatial block, read as a complex matrix, is unitary. This is because
+it is the real orthogonal matrix of a spatial rotation. -/
+lemma of_toLorentzGroup_inr_inr_mem_unitaryGroup (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) :
+    (Matrix.of fun i j => ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ)) ∈
+      Matrix.unitaryGroup (Fin 3) ℂ := by
+  set R := ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)
+  have hR : star R.1 * R.1 = 1 :=
+    Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialOrthogonalGroup_iff.mp R.2).1
+  rw [of_toLorentzGroup_inr_inr_eq_map hm, Matrix.mem_unitaryGroup_iff',
+    Matrix.star_eq_conjTranspose, ← Matrix.conjTranspose_map Complex.ofRealHom fun x => by simp,
+    ← Matrix.map_mul, ← Matrix.star_eq_conjTranspose, hR, Matrix.map_one _ (map_zero _) (map_one _)]
 
 /-- Whether an `SL(2, ℂ)` matrix preserves the rest momentum is independent of units. -/
 lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
