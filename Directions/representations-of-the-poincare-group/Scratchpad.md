@@ -1651,6 +1651,26 @@ same `local notation "μₘ"` as the spin one-half file, `spinRepresentation c m
 `inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOneHalf` (`n = 1` is `inducedUnitaryRepresentationSpinOneHalf`).
 All proofs copy the spin one-half ones with the `spinRepresentation` lemmas.
 
+Massive spin `j`, Lie-algebra side: `Relativity/LorentzAlgebra/HomogeneousPolynomialRepresentation.lean`,
+`lorentzAlgebra.homogeneousPolynomialRepresentation n : lorentzAlgebra →ₗ⁅ℝ⁆ Module.End ℂ
+(homogeneousSubmodule (Fin 2) ℂ n)`, `f ↦ ∑ i, ∑ k, (ρ_L Y) k i • (X k * pderiv i f)` (Mathlib's
+`pderiv`; the Lorentz-algebra element is `Y`, since `X` is the polynomial variable). Lemmas:
+`coe_…_apply`, `_zero_apply` (`n = 0` acts by zero),
+`homogeneousPolynomialRepresentationOneEquiv_leftHandedWeylRepresentation_mulVec` (`n = 1` is
+`ρ_L` through `OneEquiv`), `_rotation_two_homogeneousSubmoduleFinTwoBasis` (`J_z` on basis vector
+`k` is `-I (n/2 - k)`, via Mathlib's `X_mul_pderiv_monomial`),
+`sum_…_rotation_mul_self` (`∑ ρ(J_j)² = -(n/2)(n/2+1)`, via the Euler operator and Mathlib's
+`IsHomogeneous.sum_X_mul_pderiv`), `pauliLubanskiSquare_…_restMomentum` (`(n/2)(n/2+1)(m c)²`)
+and `_masslessMomentum` (`0`). Not proved: that it is the derivative of the group representation
+(the docs say so). Proof tips: expand with `simp [..., Fin.sum_univ_two, pderiv_X, smul_eq_C_mul,
+pderiv_comm 1 0 f (as h), div_eq_mul_inv]`, then `ring_nf`, rewrite with local `have`s
+`C I ^ 4 = 1` (`← map_pow, I_pow_four, map_one`) and `C I ^ 2 = -1`, `ring` (`ring` cannot see
+`C I * C I = -1` otherwise; reviewers rejected these as private lemmas in the physics file, a
+little math result); for the scalar at the end
+rewrite the target scalar by `show … = -(1/4) * (n * n + 2 * n) by ring` and push `C` through with
+`map_mul`, `map_natCast`; `ext f` on `Module.End` of a submodule goes down to coefficients, use
+`LinearMap.ext fun f => Subtype.ext ?_`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1717,7 +1737,11 @@ All proofs copy the spin one-half ones with the `spinRepresentation` lemmas.
    `inducedUnitaryRepresentationSpin` are done (see Done). Next for massive spin `j`:
    the spin-zero case `n = 0` compared with `inducedUnitaryRepresentationSpinZero` (different
    spin space, `ℂ` versus `ℂ¹`); the equivalence with `n = 2` and the vector representation
-   on the rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
+   on the rest frame (spin one). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   `W² = (m c)² j (j + 1)` at rest is done (see Done); still open there: that it is the derivative
+   of the group representation (e.g. `exp` of it is the substitution by `exp ρ_L(Y)`), `W²` at
+   every four-momentum (`j (j + 1) ⟪p, p⟫ₘ`, via the finite covariance), and its matrices in
+   `spinStateBasis` (the Lie algebra on `spinRepresentation`'s `EuclideanSpace`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so

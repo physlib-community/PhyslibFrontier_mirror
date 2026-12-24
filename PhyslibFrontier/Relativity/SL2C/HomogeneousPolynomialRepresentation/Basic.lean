@@ -61,7 +61,11 @@ these polynomials is in the module `HomogeneousPolynomialRepresentation.Helicity
 equivalence with Physlib's left-handed Weyl spinors for `n = 1` is in the module
 `HomogeneousPolynomialRepresentation.OneEquiv`.
 The orthonormal basis of spin states, in which rotations act by unitary matrices, is in the module
-`HomogeneousPolynomialRepresentation.SpinStateBasis`.
+`HomogeneousPolynomialRepresentation.SpinStateBasis`. The infinitesimal version, the
+representation of the Lorentz algebra on the same polynomials by first-order differential
+operators, is `lorentzAlgebra.homogeneousPolynomialRepresentation` in
+`PhyslibFrontier/Relativity/LorentzAlgebra/HomogeneousPolynomialRepresentation.lean`. There the
+square of the Pauli–Lubanski vector gives spin `n / 2`.
 
 ## ii. Key results
 
