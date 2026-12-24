@@ -33,7 +33,6 @@ on spacetime.
 ## iii. Table of contents
 
 - A. Momentum orbits and stabilizers
-- B. Independence of units
 
 ## iv. References
 
@@ -79,6 +78,13 @@ lemma momentumAction_smul_inv_smul (g : ISL2C) (p : Vector 3) :
   rw [momentumAction_smul, momentumAction_smul, ← mul_smul, ← map_mul, lorentz_inv,
     mul_inv_cancel, map_one, one_smul]
 
+/-- Transforming the four-momentum by a Poincaré transformation and then by its inverse gives back
+the original four-momentum. -/
+@[simp]
+lemma momentumAction_inv_smul_smul (g : ISL2C) (p : Vector 3) :
+    momentumAction.smul g⁻¹ (momentumAction.smul g p) = p := by
+  simpa only [inv_inv] using momentumAction_smul_inv_smul g⁻¹ p
+
 /-- Every restricted Lorentz transformation lifts to the cover, so the two groups give
 exactly the same orbit of each four-momentum. -/
 lemma orbit_momentumAction (p : Vector 3) :
@@ -104,58 +110,5 @@ lemma momentumAction_smul_mem_massShell_iff (g : ISL2C) {c : SpeedOfLight} {m : 
     momentumAction.smul g p ∈ massShell c m ↔ p ∈ massShell c m :=
   lorentzGroup_smul_mem_massShell_iff (isOrthochronous_of_restricted
     (toRestrictedLorentzGroup g.lorentz))
-
-/-!
-
-## B. Independence of units
-
--/
-
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- The transformation law for four-momentum holds in every system of units. -/
-lemma momentumAction_smul_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      momentumAction.smul g p.val = toRestrictedLorentzGroup g.lorentz • p.val) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, momentumAction_smul]
-
-/-- Translations preserve momentum in any units of length and momentum. -/
-lemma momentumAction_smul_ofTranslation_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (a : WithDim L𝓭 (SpaceTime 3))
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      momentumAction.smul (ofTranslation a.val) p.val = p.val) := by
-  intro u v
-  funext a p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, momentumAction_smul_ofTranslation]
-
-/-- The identification of momentum orbits holds in every system of units. -/
-lemma orbit_momentumAction_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      @MulAction.orbit ISL2C _ momentumAction.toSMul p.val =
-        MulAction.orbit (restricted 3) p.val) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, orbit_momentumAction]
-
-/-- The description of the full momentum stabilizer holds in every system of units. -/
-lemma stabilizer_momentumAction_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      @MulAction.stabilizer ISL2C _ _ momentumAction p.val =
-        (MulAction.stabilizer (restricted 3) p.val).comap
-          (toRestrictedLorentzGroup.comp toSL2C)) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left, stabilizer_momentumAction]
-
-/-- Mass shell invariance holds in every system of units. -/
-lemma momentumAction_smul_mem_massShell_iff_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      momentumAction.smul g p.val ∈ massShell c m.val ↔ p.val ∈ massShell c m.val) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, momentumAction_smul_mem_massShell_iff]
 
 end Lorentz.ISL2C

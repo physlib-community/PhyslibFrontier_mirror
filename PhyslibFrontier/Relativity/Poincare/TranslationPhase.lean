@@ -175,11 +175,8 @@ Lorentz invariance of the Minkowski product. -/
 lemma translationPhase_ofSL2C_mul_mul_inv (A : SL(2, ℂ)) (g : ISL2C) (p : Vector 3) :
     translationPhase ℏ (ofSL2C A * g * (ofSL2C A)⁻¹) (momentumAction.smul (ofSL2C A) p) =
       translationPhase ℏ g p := by
-  have hp : momentumAction.smul (ofSL2C A)⁻¹ (momentumAction.smul (ofSL2C A) p) = p := by
-    rw [momentumAction_smul, momentumAction_smul, ← mul_smul, ← map_mul, lorentz_inv,
-      lorentz_ofSL2C, inv_mul_cancel, map_one, one_smul]
-  rw [translationPhase_mul, translationPhase_mul, hp, ← map_inv, translationPhase_ofSL2C,
-    translationPhase_ofSL2C, one_mul, mul_one]
+  rw [translationPhase_mul, translationPhase_mul, momentumAction_inv_smul_smul, ← map_inv,
+    translationPhase_ofSL2C, translationPhase_ofSL2C, one_mul, mul_one]
 
 /-- If the transformation `h` fixes the four-momentum `p`, the phase of `g * h` at `p` is the
 product of the two phases at `p`. So on the transformations that fix `p`, the phase at `p` is a
@@ -256,119 +253,5 @@ lemma translationPhase_isDimensionallyCorrect (A : SL(2, ℂ)) :
   simp only [hΛ, map_smul, smul_apply, smul_eq_mul, NNReal.coe_mul]
   congr 1
   field_simp [NNReal.coe_ne_zero.mpr hp, NNReal.coe_ne_zero.mpr ha]
-
-/-- The translation phase is the complex exponential of the same pure number in any units. -/
-lemma coe_translationPhase_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      (translationPhase ℏ.val g p.val : ℂ) = Complex.exp
-        (⟪momentumAction.smul g p.val, g.translation⟫ₘ / ℏ.val * Complex.I)) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => coe_translationPhase _ g _, fun _ => coe_translationPhase _ g _⟩
-
-/-- The phase of a pure translation holds in any units of length, momentum and action. -/
-lemma translationPhase_ofTranslation_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (a : WithDim L𝓭 (SpaceTime 3)) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (ofTranslation a.val) p.val =
-        Circle.exp (⟪p.val, a.val⟫ₘ / ℏ.val)) := by
-  intro u v
-  funext ℏ a p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => translationPhase_ofTranslation _ _ _,
-    fun _ => translationPhase_ofTranslation _ _ _⟩
-
-/-- The split of the phase of a pure translation into energy and momentum terms holds in any
-units of length, momentum and action. -/
-lemma translationPhase_ofTranslation_eq_timeComponent_spatialPart_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (a : WithDim L𝓭 (SpaceTime 3)) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (ofTranslation a.val) p.val =
-        Circle.exp ((p.val.timeComponent * a.val.timeComponent -
-          inner ℝ p.val.spatialPart a.val.spatialPart) / ℏ.val)) := by
-  intro u v
-  funext ℏ a p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => translationPhase_ofTranslation_eq_timeComponent_spatialPart _ _ _,
-    fun _ => translationPhase_ofTranslation_eq_timeComponent_spatialPart _ _ _⟩
-
-/-- The translation phase depends continuously on the four-momentum in any units of action. -/
-lemma continuous_translationPhase_isDimensionallyCorrect (g : ISL2C) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ) =>
-      Continuous (translationPhase ℏ.val g)) := by
-  intro u v
-  funext ℏ
-  simp only [scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (continuous_translationPhase _ g) (continuous_translationPhase _ g))
-
-/-- A pure Lorentz transformation gives no phase in any units of momentum and action. -/
-lemma translationPhase_ofSL2C_isDimensionallyCorrect (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (ofSL2C A) p.val = 1) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, translationPhase_ofSL2C]
-
-/-- The identity gives no phase in any units of momentum and action. -/
-lemma translationPhase_one_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val 1 p.val = 1) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, translationPhase_one]
-
-/-- The cocycle law of the phase holds in any units of momentum and action. -/
-lemma translationPhase_mul_isDimensionallyCorrect (g h : ISL2C) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (g * h) p.val =
-        translationPhase ℏ.val g (momentumAction.smul h p.val) *
-          translationPhase ℏ.val h p.val) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => translationPhase_mul _ g h _, fun _ => translationPhase_mul _ g h _⟩
-
-/-- Successive translations multiply their phases in any units of length, momentum and
-action. -/
-lemma translationPhase_ofTranslation_add_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (a b : WithDim L𝓭 (SpaceTime 3)) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (ofTranslation (a.val + b.val)) p.val =
-        translationPhase ℏ.val (ofTranslation a.val) p.val *
-          translationPhase ℏ.val (ofTranslation b.val) p.val) := by
-  intro u v
-  funext ℏ a b p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => translationPhase_ofTranslation_add _ _ _ _,
-    fun _ => translationPhase_ofTranslation_add _ _ _ _⟩
-
-/-- Lorentz covariance of the phase holds in any units of momentum and action. -/
-lemma translationPhase_ofSL2C_mul_mul_inv_isDimensionallyCorrect (A : SL(2, ℂ)) (g : ISL2C) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      translationPhase ℏ.val (ofSL2C A * g * (ofSL2C A)⁻¹)
-        (momentumAction.smul (ofSL2C A) p.val) = translationPhase ℏ.val g p.val) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, translationPhase_ofSL2C_mul_mul_inv]
-
-/-- On the transformations that fix a momentum, the phase is multiplicative in any units of
-momentum and action. -/
-lemma translationPhase_mul_of_smul_eq_isDimensionallyCorrect (g h : ISL2C) :
-    IsDimensionallyCorrect (fun (ℏ : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * L𝓭) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      momentumAction.smul h p.val = p.val →
-        translationPhase ℏ.val (g * h) p.val =
-          translationPhase ℏ.val g p.val * translationPhase ℏ.val h p.val) := by
-  intro u v
-  funext ℏ p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => translationPhase_mul_of_smul_eq _ _,
-    fun _ => translationPhase_mul_of_smul_eq _ _⟩
 
 end Lorentz.ISL2C
