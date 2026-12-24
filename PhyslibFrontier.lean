@@ -45,6 +45,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
+import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Exponential
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic

@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 public import PhyslibFrontier.QFT.FermionRepresentation.Defining
 public import PhyslibFrontier.QFT.FermionRepresentation.Restrict
@@ -115,29 +116,14 @@ lemma isAnomalyFree_of_span_eq_top (R : FermionRepresentation L n) {s : Set L}
 
 -/
 
-/-- The charges `2, -1, -1, 0, …, 0` of the fermions under a diagonal generator of `su(n + 3)`.
-  They sum to zero, but their cubes sum to `6`. -/
-private def anomalousCharges (n : ℕ) : Fin (n + 3) → ℝ :=
-  Fin.cons 2 (Fin.cons (-1) (Fin.cons (-1) 0))
-
-/-- The diagonal generator of `su(n + 3)` giving the fermions the charges `2, -1, -1, 0, …, 0`. -/
-private noncomputable def anomalousGenerator (n : ℕ) : SULieAlgebra (n + 3) ℂ :=
-  SULieAlgebra.ofMatrix (Matrix.diagonal fun i => (anomalousCharges n i : ℂ))
-    (by
-      rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-      congr 1
-      funext i
-      exact Complex.conj_ofReal _)
-    (by simp [Matrix.trace_diagonal, Fin.sum_univ_succ, anomalousCharges]; norm_num)
-
 /-- Gauging all of `su(n)`, acting on `n ≥ 3` Weyl fermions in its defining way, is not anomaly
-  free: the generator `X` giving charges `2, -1, -1, 0, …, 0` has `tr (X³) = 6`. -/
+  free. -/
 lemma not_isAnomalyFree_defining (hn : 3 ≤ n) : ¬ (defining n).IsAnomalyFree := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  refine not_isAnomalyFree_of_trace_pow_three_ne_zero _ (anomalousGenerator m) ?_
-  simp [anomalousGenerator, Matrix.diagonal_pow, Matrix.trace_diagonal, Fin.sum_univ_succ,
-    anomalousCharges]
-  norm_num
+  refine not_isAnomalyFree_of_trace_pow_three_ne_zero _
+    (SULieAlgebra.diagonal (Fin.cons 2 (Fin.cons (-1) (Fin.cons (-1) 0)))
+      (by norm_num [Fin.sum_univ_succ])) ?_
+  norm_num [Matrix.diagonal_pow, Matrix.trace_diagonal, Fin.sum_univ_succ]
 
 /-!
 
@@ -196,25 +182,15 @@ lemma cubicAnomaly_eq_zero_of_forall_isAtom (R : FermionRepresentation L n)
   free. These ideals are the simple ideals, as in `isAnomalyFree_iff_forall_isSimple`. -/
 lemma isAnomalyFree_iff_forall_isAtom (R : FermionRepresentation L n) :
     R.IsAnomalyFree ↔ ∀ I : LieIdeal ℝ L, IsAtom I → (R.restrict I).IsAnomalyFree := by
-  refine ⟨fun hR I _ => hR.restrict I, fun h a b c => ?_⟩
-  have hspan (x : L) : x ∈ Submodule.span ℝ {y | ∃ I : LieIdeal ℝ L, IsAtom I ∧ y ∈ I} := by
-    have hle : (⊤ : Submodule ℝ L) ≤
-        Submodule.span ℝ {y | ∃ I : LieIdeal ℝ L, IsAtom I ∧ y ∈ I} := by
-      rw [← LieSubmodule.top_toSubmodule (R := ℝ) (L := L) (M := L),
-        ← LieAlgebra.IsSemisimple.sSup_atoms_eq_top, LieSubmodule.sSup_toSubmodule]
-      refine sSup_le ?_
-      rintro _ ⟨I, hI, rfl⟩ y hy
-      exact Submodule.subset_span ⟨I, hI, hy⟩
-    exact hle Submodule.mem_top
-  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan a) ?_
-  rintro x ⟨I, hI, hx⟩
-  rw [cubicAnomaly_swap]
-  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan b) ?_
-  rintro y ⟨J, hJ, hy⟩
-  rw [cubicAnomaly_comm, cubicAnomaly_swap]
-  refine R.cubicAnomaly_eq_zero_of_mem_span (hspan c) ?_
-  rintro z ⟨K, hK, hz⟩
-  exact R.cubicAnomaly_eq_zero_of_forall_isAtom h hK hJ hI hz hy hx
+  refine ⟨fun hR I _ => hR.restrict I, fun h => R.isAnomalyFree_of_span_eq_top
+    (s := {y | ∃ I : LieIdeal ℝ L, IsAtom I ∧ y ∈ I}) (eq_top_iff.mpr ?_) ?_⟩
+  · rw [← LieSubmodule.top_toSubmodule (R := ℝ) (L := L) (M := L),
+      ← LieAlgebra.IsSemisimple.sSup_atoms_eq_top, LieSubmodule.sSup_toSubmodule]
+    refine sSup_le ?_
+    rintro _ ⟨I, hI, rfl⟩ y hy
+    exact Submodule.subset_span ⟨I, hI, hy⟩
+  · rintro a ⟨I, hI, ha⟩ b ⟨J, hJ, hb⟩ c ⟨K, hK, hc⟩
+    exact R.cubicAnomaly_eq_zero_of_forall_isAtom h hI hJ hK ha hb hc
 
 /-- A semisimple gauge algebra acting on Weyl fermions is anomaly free exactly when its
   restriction to each simple ideal is anomaly free. Here the simple ideals are the ideals that are
@@ -254,8 +230,7 @@ three indices.
 -/
 
 open SULieAlgebra in
-/-- Every action of `su(2)` on Weyl fermions is anomaly free: the cubic anomaly vanishes for any
-  three gauge bosons, whatever the representation. -/
+/-- Every action of `su(2)` on Weyl fermions is anomaly free. -/
 lemma isAnomalyFree_su_two (R : FermionRepresentation (SULieAlgebra 2 ℂ) n) :
     R.IsAnomalyFree := by
   set b := pauliBasis
