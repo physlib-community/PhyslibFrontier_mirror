@@ -75,6 +75,8 @@ import PhyslibFrontier.QFT.FermionRepresentation.OfCharges
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
 import PhyslibFrontier.QFT.FermionRepresentation.Trivial
+import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
+import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
