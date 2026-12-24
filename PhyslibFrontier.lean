@@ -60,6 +60,9 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMaximal
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMinimal
 import PhyslibFrontier.Particles.StandardModel.ColorWeakRepresentation
+import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings
+import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.Basic
+import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ToGaugeField
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center

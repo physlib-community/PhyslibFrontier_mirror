@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ToGaugeField
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GaugeField
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.GaugeAlgebraRepresentation
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.ToHiggsVec
@@ -28,6 +29,10 @@ is a constant Higgs field. So the covariant derivative of the vacuum comes only 
 field. It is nonzero for the gauge fields that do not leave the vacuum unchanged, and zero for
 the others, such as the gluon and photon fields. This is the source of the gauge boson masses.
 
+The gauge field built from the electroweak gauge bosons and the couplings `g` and `g'` is
+`ElectroweakGaugeBosons.toGaugeField`. For it the covariant derivative is proved to be the
+expression with `g` and `g'` above.
+
 ## ii. Key results
 
 - `HiggsField.covariantDerivative` : the covariant derivative of the Higgs field.
@@ -35,11 +40,16 @@ the others, such as the gluon and photon fields. This is the source of the gauge
 - `HiggsField.norm_covariantDerivative_const` : its norm.
 - `HiggsField.covariantDerivative_const_eq_zero_iff` : it vanishes exactly when the generator
   `A_μ` annihilates the value of the Higgs field.
+- `HiggsField.covariantDerivative_toGaugeField` : the covariant derivative with the electroweak
+  gauge bosons and the couplings `g` and `g'` written out.
+- `HiggsField.covariantDerivative_toGaugeField_const_ofReal` : the covariant derivative of the
+  vacuum, for the gauge field of the electroweak gauge bosons.
 
 ## iii. Table of contents
 
 - A. The covariant derivative
 - B. The covariant derivative of a constant Higgs field
+- C. The covariant derivative with the electroweak gauge bosons
 
 ## iv. References
 
@@ -61,7 +71,7 @@ namespace StandardModel
 
 namespace HiggsField
 
-open HiggsVec SpaceTime
+open HiggsVec SpaceTime Matrix PauliMatrix
 
 /-!
 
@@ -142,6 +152,57 @@ lemma covariantDerivative_const_eq_zero_iff (A : GaugeField) (μ : Fin 1 ⊕ Fin
     (x : SpaceTime) : covariantDerivative A μ (const φ) x = 0 ↔
       gaugeAlgebraRepresentation (A x μ) φ = 0 := by
   rw [← norm_eq_zero, norm_covariantDerivative_const, norm_eq_zero]
+
+/-!
+
+## C. The covariant derivative with the electroweak gauge bosons
+
+The electroweak gauge bosons `G` and the gauge couplings `c` give the gauge field
+`G.toGaugeField c`. For it the covariant derivative of the Higgs field is
+`D_μ Φ = ∂_μ Φ - i g (W^1_μ σ1 + W^2_μ σ2 + W^3_μ σ3) / 2 Φ - i g' (B_μ / 2) Φ`. In Lean the
+couplings `g` and `g'` are `c.weakIsospinCoupling` and `c.hyperchargeCoupling`. At the
+spacetime point `x` and for the Lorentz index `μ`, the bosons `W^1_μ, W^2_μ, W^3_μ` are
+`G.weakIsospinBoson 0 x μ`, `G.weakIsospinBoson 1 x μ` and `G.weakIsospinBoson 2 x μ`. The
+boson `B_μ` is `G.hyperchargeBoson x μ`. The Pauli matrices `σ1, σ2, σ3` are
+`σ (Sum.inr 0), σ (Sum.inr 1), σ (Sum.inr 2)`. The imaginary unit `i` is `Complex.I`.
+
+-/
+
+/-- For the gauge field of the electroweak gauge bosons `G` with couplings `c`, the covariant
+  derivative of the Higgs field is its ordinary derivative minus the weak isospin and
+  hypercharge terms, each with its own gauge coupling. -/
+lemma covariantDerivative_toGaugeField (G : ElectroweakGaugeBosons) (c : ElectroweakCouplings)
+    (μ : Fin 1 ⊕ Fin 3) (Φ : HiggsField) (x : SpaceTime) :
+    covariantDerivative (G.toGaugeField c) μ Φ x = ∂_ μ Φ.toHiggsVec x -
+      (Complex.I * c.weakIsospinCoupling) •
+        ∑ i, (G.weakIsospinBoson i x μ / 2 : ℂ) • toEuclideanLin (σ (Sum.inr i)) (Φ x) -
+      (Complex.I * c.hyperchargeCoupling) • (G.hyperchargeBoson x μ / 2 : ℂ) • Φ x := by
+  rw [covariantDerivative_apply, G.toGaugeField_apply,
+    gaugeAlgebraRepresentation_sum_pauliBasis_apply, smul_add, sub_add_eq_sub_sub]
+  simp only [Finset.smul_sum, smul_smul]
+  congr 1
+  · congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    congr 1
+    push_cast
+    ring
+  · congr 1
+    push_cast
+    ring
+
+/-- On the constant Higgs field with value `ofReal r`, whose lower component is `√r`, the
+  covariant derivative comes only from the electroweak gauge bosons `G` with couplings `c`. -/
+lemma covariantDerivative_toGaugeField_const_ofReal (G : ElectroweakGaugeBosons)
+    (c : ElectroweakCouplings) (μ : Fin 1 ⊕ Fin 3) (r : ℝ) (x : SpaceTime) :
+    covariantDerivative (G.toGaugeField c) μ (const (ofReal r)) x = -(Complex.I •
+      !₂[c.weakIsospinCoupling *
+          (G.weakIsospinBoson 0 x μ - G.weakIsospinBoson 1 x μ * Complex.I) / 2 * Real.sqrt r,
+        (c.hyperchargeCoupling * G.hyperchargeBoson x μ -
+          c.weakIsospinCoupling * G.weakIsospinBoson 2 x μ) / 2 * Real.sqrt r]) := by
+  rw [covariantDerivative_const, G.toGaugeField_apply,
+    gaugeAlgebraRepresentation_sum_pauliBasis_ofReal]
+  push_cast
+  rw [mul_sub, mul_assoc]
 
 end HiggsField
 
