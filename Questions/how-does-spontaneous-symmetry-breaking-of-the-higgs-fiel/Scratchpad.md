@@ -27,7 +27,11 @@
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Basic.lean`:
   `HiggsVec.ofReal_apply_zero` and `HiggsVec.ofReal_apply_one`, the components `0` and `√r` of
   the vacuum `HiggsVec.ofReal r`. Both are `simp` lemmas. Use them in place of unfolding
-  Physlib's `HiggsVec.ofReal`.
+  Physlib's `HiggsVec.ofReal`. This file holds only the namespace `HiggsVec`.
+- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/ToHiggsVec.lean`:
+  `HiggsField.toHiggsVec_apply`, `toHiggsVec_const` and `toHiggsVec_add`, for Physlib's
+  `HiggsField.toHiggsVec`, the Higgs field as a function on spacetime. They are in their own
+  file because a file holds one namespace, and these are in `HiggsField`.
 - `PhyslibFrontier/Particles/StandardModel/GaugeAlgebra/ElectricCharge.lean`:
   `GaugeAlgebra.electricCharge`, the generator `Q = T₃ + Y = (0, σ3 / 2, 1)`, and its parts.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/GaugeAlgebraRepresentation.lean`:
@@ -60,18 +64,48 @@
   `repGaugeGroupI_exp_smul_electricCharge_ofReal`, `exp (θ • electricCharge)` fixes the vacuum.
   The "not yet proved" sentences in the module documentation of both files now name these
   lemmas.
+- `PhyslibFrontier/Particles/StandardModel/GaugeAlgebra/GaugeField.lean`:
+  `StandardModel.GaugeField`, a `def` for `SpaceTime → Fin 1 ⊕ Fin 3 → GaugeAlgebra`. The
+  generator `A_μ(x)` is `A x μ`. The gauge couplings are absorbed into it. It has a `FunLike`
+  instance, `ext`, the real vector space structure, and `zero_apply`, `add_apply`, `smul_apply`.
+- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/CovariantDerivative.lean`:
+  `HiggsField.covariantDerivative A μ Φ`, that is `D_μ Φ = ∂_μ Φ - i T_{A_μ} Φ`, as a function
+  `SpaceTime → HiggsVec`. Proved: `covariantDerivative_zero_gaugeField` (no gauge field),
+  `covariantDerivative_add_gaugeField`, `covariantDerivative_add` (sum of Higgs fields), and on
+  a constant Higgs field `covariantDerivative_const`, `norm_covariantDerivative_const` and
+  `covariantDerivative_const_eq_zero_iff`.
+- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/KineticTerm.lean`:
+  `HiggsField.kineticTerm A Φ`, that is `∑ μ, η μ μ * ‖D_μ Φ‖²`. Proved:
+  `kineticTerm_eq_time_sub_space`, `kineticTerm_const` (on a constant Higgs field it is
+  `∑ μ, η μ μ * ‖T_{A_μ} φ‖²`) and `kineticTerm_const_ofReal_sq_div_two` (on the vacuum it is
+  `v² / 8 * ∑ μ, η μ μ * (w μ 0 ^ 2 + w μ 1 ^ 2 + (w μ 2 - y μ) ^ 2)`, for a gauge field whose
+  value at the point has weak isospin part `∑ i, (w μ i / 2) • pauliBasis i` and hypercharge
+  part `y μ`).
 
 ## Notes
 
+- `GaugeField` is a `def`, not a `structure`, following the handbook page on types: every
+  function of that type is a gauge field. Its `FunLike` instance is needed. A `CoeFun` instance
+  with the identity coercion gave terms `A x μ` that Lean reported as not type-correct at
+  reducible transparency, and `rw` then failed.
+- In documentation and in Lean, `B_μ` is the hypercharge gauge boson. Name a second gauge field
+  `A'`, never `B`.
+- `HiggsField` coerces to a dependent function. Use `Φ.toHiggsVec` under `∂_ μ`, with the
+  lemmas `HiggsField.toHiggsVec_apply`, `toHiggsVec_const` and `toHiggsVec_add` in
+  `HiggsBoson/ToHiggsVec.lean`. Write `SpaceTime.deriv_const` and `SpaceTime.deriv_add` in full: the
+  short names clash with Mathlib's `deriv_const` and `deriv_add`.
+- The covariant derivative and the kinetic term take the gauge field with the couplings
+  absorbed. The couplings `g` and `g'` enter in the next step, through the gauge field built
+  from the gauge bosons.
 - The generator-level lemmas have no couplings. The mass term follows by putting
-  `w 0 = g W^1_μ`, `w 1 = g W^2_μ`, `w 2 = g W^3_μ` and `y = g' B_μ`. The couplings and gauge
-  fields were left for the next step, where they come with the Lorentz index.
+  `w 0 = g W^1_μ`, `w 1 = g W^2_μ`, `w 2 = g W^3_μ` and `y = g' B_μ`. The Lorentz index and
+  the spacetime dependence are now in `GaugeField`. The couplings are still to add.
 - Lean labels the Pauli basis from `0`: `pauliBasis 0, pauliBasis 1, pauliBasis 2` are
   `σ1, σ2, σ3`. In documentation, write the field labels `W^1, W^2, W^3` and the Lean indices
   `w 0, w 1, w 2` with this mapping stated, never one index `i` for both.
-- The Minkowski metric is diagonal. So on the constant vacuum the kinetic term is
-  `∑ μ, η μ μ * ‖T_{A_μ} Φ₀‖²`, and the squared-norm lemma above is enough; no bilinear version
-  is needed.
+- The Minkowski metric is diagonal. So `kineticTerm` is defined as the single sum
+  `∑ μ, η μ μ * ‖D_μ Φ‖²`, and the squared-norm lemma above is enough; no bilinear version is
+  needed.
 - `gaugeAlgebraRepresentation` and `GaugeAlgebra.electricCharge` are the generator form of what
   Physlib has at group level: the action `HiggsVec.repGaugeGroupI` and the subgroup
   `GaugeGroupI.electromagnetismU1`. That the two forms agree is now proved
@@ -91,8 +125,11 @@
   `LinearMap.continuous_of_finiteDimensional`. The exponential of a constant diagonal matrix is
   `Matrix.exp_diagonal` with `Pi.coe_exp`, and `Complex.exp_eq_exp_ℂ` turns it into
   `Complex.exp`.
-- This task cannot edit `docs/references.bib`. The new files cite only keys already there
-  (`peskin_schroeder_qft`, `baez_guts_notes`).
+- This task cannot edit `docs/references.bib`. The files for this question cite only keys
+  already there: `peskin_schroeder_qft`, `baez_guts_notes` and `djouadi2008_anatomy`
+  (arXiv:hep-ph/0503172, open access; Section 1.1.1 has the gauge fields and Section 1.1.2 the
+  covariant derivative of the Higgs doublet, `|D_μ Φ|²` on the vacuum and the `W` and `Z`
+  masses).
 - The dimension files above keep `Constants.ℏ` and `c`. With the Higgs doublet and the gauge
   fields of dimension `√(Constants.ℏ * c) / L`, a coupling `g` of dimension
   `(Constants.ℏ * c)^(-1/2)` makes `g W_μ` an inverse length, with no extra constants in the
@@ -101,15 +138,18 @@
 
 ## Next steps
 
-- Add the electroweak couplings structure (`g`, `g'`) and the gauge-field values (`W¹, W², W³,
-  B`) with their Lorentz index and spacetime dependence. Map them to the generator
-  `(0, ∑ i, (w i / 2) • pauliBasis i, g' B_μ)` of `GaugeAlgebra`, with `w 0 = g W^1_μ`,
-  `w 1 = g W^2_μ` and `w 2 = g W^3_μ`.
-- Define the covariant derivative `D_μ Φ = ∂_μ Φ - i T_{A_μ} Φ` of a Higgs field and its kinetic
-  term. Prove that on the constant vacuum the kinetic term is
-  `v² / 8 * (g² (W¹)² + g² (W²)² + (g W³ - g' B)²)` contracted over the Lorentz index, using
-  `norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal_sq_div_two`.
+- Add the electroweak couplings structure (`g`, `g'`) and the gauge bosons `W¹, W², W³, B` in
+  their usual normalization, as functions of the spacetime point and Lorentz index. Build from
+  them the `GaugeField` with value `(0, ∑ i, (w μ i / 2) • pauliBasis i, g' B_μ)`, where
+  `w μ 0 = g W^1_μ`, `w μ 1 = g W^2_μ` and `w μ 2 = g W^3_μ`. For this gauge field the hypothesis
+  `hA` of `kineticTerm_const_ofReal_sq_div_two` holds by `rfl`.
 - Add the `W^±`, `Z` and photon fields, the `Z` and photon mixing, and the mass eigenstate
-  decomposition with `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2`.
-- State the challenge in Lean and prove it once the library has the needed results. Include
-  the Lorentz index and the spacetime Lagrangian density.
+  decomposition of the kinetic term on the vacuum, with `m_W = g v / 2` and
+  `m_Z = √(g² + g'²) v / 2`.
+- State the challenge in Lean, as the value of `HiggsField.kineticTerm` on the constant vacuum
+  in terms of `m_W`, `m_Z` and the mass eigenstates, and prove it.
+- Optional: define the weak isospin and hypercharge components of a generator of `GaugeAlgebra`
+  (twice `pauliBasis.repr`, and `U1LieAlgebra.toReal`). With them
+  `kineticTerm_const_ofReal_sq_div_two` can be stated for every gauge field, without `hA`.
+- Optional, not needed for the masses: gauge transformations of `GaugeField` and the covariance
+  of `HiggsField.covariantDerivative` under them.

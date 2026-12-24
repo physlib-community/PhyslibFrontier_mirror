@@ -31,7 +31,7 @@ are the gauge couplings. The gauge fields are `W^1_μ, W^2_μ, W^3_μ` and `B_μ
 Pauli matrices `σ1, σ2, σ3` from `0`, as `pauliBasis 0, pauliBasis 1, pauliBasis 2`. On the
 constant vacuum `Φ₀ = (0, √(v² / 2))` the derivative `∂_μ Φ₀` vanishes. The kinetic term
 `|D_μ Φ₀|²` is then built from the squared norms `‖T_a Φ₀‖²` computed here. The covariant
-derivative itself is not defined in this file.
+derivative itself is `HiggsField.covariantDerivative`. It is defined in another file.
 
 For a generator `a` with weak isospin part `∑ i, (w i / 2) • pauliBasis i` and hypercharge part
 `y`, this squared norm is `v² / 8 * (w 0 ^ 2 + w 1 ^ 2 + (w 2 - y) ^ 2)`. The generator `A_μ` above

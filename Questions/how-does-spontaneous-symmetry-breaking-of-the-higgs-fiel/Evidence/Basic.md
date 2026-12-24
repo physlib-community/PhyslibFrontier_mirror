@@ -1,6 +1,6 @@
-# Evidence: the Higgs vacuum and the gauge generators acting on it
+# Evidence: the Higgs vacuum and the mass term of the gauge fields
 
-The Lean shows two things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
+The Lean shows three things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
 `v² / 2 = μ² / (2 λ)`, is a minimizer of the classical Higgs potential. The vacuum expectation
 value is `v = √(μ² / λ)`, where `μ²` is the squared mass parameter and `λ` is the quartic
 coupling. Second, a generator of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` sends this vacuum to
@@ -9,8 +9,11 @@ isospin components of the generator and `y` is its hypercharge component. For `v
 `μ² > 0`, the generators that annihilate the vacuum are exactly the sums of a color generator
 and a multiple of the electric charge. The Lean also shows that this action of the generators
 is the generator form of Physlib's action of the gauge group `SU(3) × SU(2) × U(1)` on the Higgs
-doublet. The gauge fields, the covariant derivative and the masses of the `W` and `Z` bosons are
-not yet shown.
+doublet. Third, the kinetic term `(D_μ Φ)† (D^μ Φ)` of the Lagrangian density, evaluated on this
+vacuum, is `v² / 8 · η^{μμ} (w₁_μ² + w₂_μ² + (w₃_μ - y_μ)²)`, summed over `μ`. Here
+`w₁_μ, w₂_μ, w₃_μ` and `y_μ` are the components of the gauge field, with the gauge couplings
+absorbed into them. The gauge couplings as separate parameters, the fields `W^±`, `Z` and the
+photon, and the masses of the `W` and `Z` bosons are not yet shown.
 
 ## Setup
 
@@ -114,21 +117,64 @@ types of their variables. They show that the
 hypercharge `1/2` in `T_a = W + y / 2` is the one Physlib uses for the Higgs doublet, where the
 `U(1)` phase acts by its third power.
 
+## What the Lean shows: the kinetic term on the vacuum
+
+The declarations are in `PhyslibFrontier/Particles/StandardModel/GaugeAlgebra/GaugeField.lean`,
+`PhyslibFrontier/Particles/StandardModel/HiggsBoson/CovariantDerivative.lean` and
+`PhyslibFrontier/Particles/StandardModel/HiggsBoson/KineticTerm.lean`. Spacetime is Physlib's
+`SpaceTime`, with Lorentz index `μ` in `Fin 1 ⊕ Fin 3`. The Minkowski metric `η` is Physlib's
+`minkowskiMatrix`, with signature `(+, -, -, -)`. A Higgs field is Physlib's
+`StandardModel.HiggsField`, and `HiggsField.const φ` is the constant Higgs field with value `φ`.
+
+- `StandardModel.GaugeField` : a gauge field `A` gives a generator `A_μ(x)` of the gauge algebra
+  for each spacetime point `x` and Lorentz index `μ`. The gauge couplings are absorbed into
+  `A`. No smoothness is assumed.
+- `StandardModel.HiggsField.covariantDerivative` : the covariant derivative of a Higgs field
+  `Φ` is `D_μ Φ(x) = ∂_μ Φ(x) - i T_{A_μ(x)} Φ(x)`. Here `T_a` is the action
+  `gaugeAlgebraRepresentation` above.
+- `StandardModel.HiggsField.covariantDerivative_zero_gaugeField` : for `A = 0`,
+  `D_μ Φ = ∂_μ Φ`.
+- `StandardModel.HiggsField.covariantDerivative_add` : `D_μ (Φ + Ψ) = D_μ Φ + D_μ Ψ`.
+- `StandardModel.HiggsField.covariantDerivative_const` : for a constant Higgs field with value
+  `φ`, `D_μ Φ(x) = -i T_{A_μ(x)} φ`.
+- `StandardModel.HiggsField.covariantDerivative_const_eq_zero_iff` : for a constant Higgs field
+  with value `φ`, `D_μ Φ(x) = 0` exactly when `T_{A_μ(x)} φ = 0`.
+- `StandardModel.HiggsField.kineticTerm` : the kinetic term is
+  `∑_μ η^{μμ} |D_μ Φ(x)|²`. This is `(D_μ Φ)† (D^μ Φ)`, because `η` is diagonal.
+- `StandardModel.HiggsField.kineticTerm_eq_time_sub_space` : the kinetic term is
+  `|D_0 Φ|² - ∑_i |D_i Φ|²`, with `i` over the three space directions.
+- `StandardModel.HiggsField.kineticTerm_const` : for a constant Higgs field with value `φ`, the
+  kinetic term at `x` is `∑_μ η^{μμ} |T_{A_μ(x)} φ|²`.
+- `StandardModel.HiggsField.kineticTerm_const_ofReal_sq_div_two` : let `v` be a real number and
+  `x` a spacetime point. Assume that for every `μ` the generator `A_μ(x)` is
+  `(X_μ, (w₁_μ σ₁ + w₂_μ σ₂ + w₃_μ σ₃) / 2, y_μ)`, with `X_μ` a color generator and
+  `w₁_μ, w₂_μ, w₃_μ, y_μ` real numbers. Then the kinetic term of the constant Higgs field with
+  value `(0, √(v² / 2))` at `x` is
+  `v² / 8 · ∑_μ η^{μμ} (w₁_μ² + w₂_μ² + (w₃_μ - y_μ)²)`.
+
+Every generator of the gauge algebra has the form assumed in the last lemma, because the Pauli
+matrices are a basis of the weak isospin part. The Lean does not yet state the lemma without
+this assumption. In the Lean, `w₁_μ, w₂_μ, w₃_μ` are `w μ 0, w μ 1, w μ 2`.
+
 ## Why this bears on the question
 
-In natural units the covariant derivative of the Higgs doublet is
-`D_μ Φ = ∂_μ Φ - i g (W¹_μ σ₁ + W²_μ σ₂ + W³_μ σ₃) / 2 Φ - i g' B_μ (1/2) Φ`, with `SU(2)`
-coupling `g` and `U(1)` coupling `g'`. This is `∂_μ Φ - i T_a Φ` for the generator `a` with
-`w₁ = g W¹_μ`, `w₂ = g W²_μ`, `w₃ = g W³_μ` and `y = g' B_μ`. On the constant vacuum
-`Φ₀ = (0, √(v² / 2))`, which is the textbook `(0, v / √2)` for `v ≥ 0`, the derivative term
-vanishes. So the kinetic term `|D_μ Φ₀|²` is the Lorentz contraction of the squared norms
-`|T_a Φ₀|²`, one for each value of the index `μ`. With this substitution the last lemma reads
-`v² / 8 · (g² (W¹)² + g² (W²)² + (g W³ - g' B)²)`, which is the mass term of Peskin and
-Schroeder, Section 20.2. The fields `W¹, W²` get the coefficient `g² v² / 8`, the combination
-`g W³ - g' B` gets `v² / 8`, and the generators `y Q` of the photon give zero.
+With the `SU(2)` coupling `g` and the `U(1)` coupling `g'` written out, the covariant derivative
+of the Higgs doublet is
+`D_μ Φ = ∂_μ Φ - i g (W¹_μ σ₁ + W²_μ σ₂ + W³_μ σ₃) / 2 Φ - i g' B_μ (1/2) Φ`. This is
+`∂_μ Φ - i T_{A_μ} Φ` for the gauge field `A` with `w₁_μ = g W¹_μ`, `w₂_μ = g W²_μ`,
+`w₃_μ = g W³_μ` and `y_μ = g' B_μ`. On the constant vacuum `Φ₀ = (0, √(v² / 2))`, which is the
+textbook `(0, v / √2)` for `v ≥ 0`, the derivative term vanishes. With this substitution the
+lemma `kineticTerm_const_ofReal_sq_div_two` reads
+`v² / 8 · (g² W¹_μ W^{1μ} + g² W²_μ W^{2μ} + (g W³_μ - g' B_μ)(g W^{3μ} - g' B^μ))`. This is the
+mass term of Peskin and Schroeder, Section 20.2, and of Djouadi, Section 1.1.2. The fields
+`W¹, W²` get the coefficient `g² v² / 8` and the combination `g W³ - g' B` gets `v² / 8`. The
+lemmas `covariantDerivative_const_eq_zero_iff` and `gaugeAlgebraRepresentation_ofReal_eq_zero_iff`
+together give the massless directions. For `v ≠ 0`, `D_μ Φ₀(x) = 0` exactly when `A_μ(x)` is the
+sum of a color generator and a multiple of the electric charge `Q`.
 
-This substitution for `w₁, w₂, w₃` and `y` is made here by hand. The Lean statements are about
-real numbers, with no couplings, Lorentz index, spacetime dependence or dimensions.
+This substitution for `w₁_μ, w₂_μ, w₃_μ` and `y_μ` is made here by hand. The Lean statements
+have no couplings `g` and `g'` as separate parameters, and no dimensions. The squared masses
+`m_W² = g² v² / 4` and `m_Z² = (g² + g'²) v² / 4` are read off from the coefficients by hand.
 
 ## Dimensional correctness
 
@@ -155,11 +201,12 @@ links it to the lemma above with
 
 ## What is not shown yet
 
-The gauge couplings `g` and `g'`, the gauge fields `W¹_μ, W²_μ, W³_μ` and `B_μ` with their
-Lorentz index and spacetime dependence, the covariant derivative of the Higgs field and the
-kinetic term of the Lagrangian density are not formalised. The mass eigenstates `W^±`, `Z` and the photon, and the
-masses `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2`, are not formalised. The question itself is
-not yet stated in Lean.
+The gauge couplings `g` and `g'` as separate parameters and the gauge bosons
+`W¹_μ, W²_μ, W³_μ` and `B_μ` in their usual normalization are not formalised. The mass
+eigenstates `W^±`, `Z` and the photon, and the masses `m_W = g v / 2` and
+`m_Z = √(g² + g'²) v / 2`, are not formalised. That the covariant derivative transforms
+covariantly under gauge transformations is not shown. The question itself is not yet stated in
+Lean.
 
 ## References
 
@@ -171,3 +218,7 @@ not yet stated in Lean.
 - J. C. Baez and J. Huerta, *The Algebra of Grand Unified Theories*, Section 2.3.3 (the
   electromagnetic `U(1)` inside the electroweak group),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3.SSS3 [ref: baez_guts_notes].
+- A. Djouadi, *The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
+  Model*, Section 1.1.2 (the covariant derivative of the Higgs doublet, the term `|D_μ Φ|²` on
+  the vacuum and the `W` and `Z` masses),
+  https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2 [ref: djouadi2008_anatomy].
