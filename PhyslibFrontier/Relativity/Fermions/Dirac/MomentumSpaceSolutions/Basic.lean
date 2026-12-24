@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
+public import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
+public import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 /-!
 
@@ -40,12 +42,25 @@ have dimension two as well.
 Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the textbook spinors
 `v(p)`, which describe antiparticles.
 
+For a massless particle the equation is `p̸ u = 0`. The slash exchanges the left-handed and dual
+right-handed components, so the equation splits into one Weyl equation for each component. The
+chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, therefore maps massless solutions to
+massless solutions. For a particle moving along the z axis, with four-momentum
+`masslessMomentum c E 2` of energy `E`, a solution has zero spin-up left-handed component and zero
+spin-down right-handed component. It is fixed by the two remaining components, by
+`Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv`. So the solutions there have dimension
+two: one state is left-handed and one right-handed. Every momentum on the positive-energy massless
+shell is a Lorentz transform of this one. Lorentz transformations keep the dimension of the
+solution space, so the massless solutions have dimension two on the whole shell.
+
 ## ii. Key results
 
 - `Fermion.Dirac.momentumSpaceSolutions` : the solutions of the Dirac equation in momentum space.
 - `Fermion.Dirac.minkowskiProduct_self_eq_of_mem_momentumSpaceSolutions` : a nonzero solution only
   exists on the mass shell.
 - `Fermion.Dirac.map_rep_momentumSpaceSolutions` : Lorentz covariance of the solutions.
+- `Fermion.Dirac.finrank_momentumSpaceSolutions_toLorentzGroup_smul` : Lorentz transformations keep
+  the number of spin states.
 - `Fermion.Dirac.rep_apply_mem_momentumSpaceSolutions_of_smul_eq` : an `SL(2, ℂ)` matrix whose
   Lorentz transformation takes one four-momentum to another carries the solutions along.
 - `Fermion.Dirac.rep_apply_mem_momentumSpaceSolutions_of_mem_comap_stabilizer` : an `SL(2, ℂ)`
@@ -57,6 +72,16 @@ Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the
   left-handed Weyl spinors.
 - `Fermion.Dirac.finrank_momentumSpaceSolutions_of_mem_massShell` : on the positive-energy mass
   shell the solutions form a space of dimension two.
+- `Fermion.Dirac.mk_mem_momentumSpaceSolutions_zero_iff` : the massless Dirac equation splits into
+  two Weyl equations.
+- `Fermion.Dirac.gamma5_apply_mem_momentumSpaceSolutions_zero` : the chirality maps massless
+  solutions to massless solutions.
+- `Fermion.Dirac.mem_momentumSpaceSolutions_masslessMomentum_iff` : the massless solutions for a
+  particle moving along the z axis.
+- `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv` : such a solution is fixed by its
+  left-handed spin-down and right-handed spin-up components.
+- `Fermion.Dirac.finrank_momentumSpaceSolutions_of_mem_massShell_zero` : on the positive-energy
+  massless shell the solutions form a space of dimension two.
 
 ## iii. Table of contents
 
@@ -65,6 +90,7 @@ Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the
 - C. Lorentz covariance
 - D. Solutions at rest
 - E. Two spin states
+- F. Massless solutions and chirality
 
 ## iv. References
 
@@ -73,6 +99,13 @@ Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.SS1>. [ref: steane2013_spinors]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.3, for the spinors
   `u(p)` and `v(p)`. [ref: peskin_schroeder_qft]
+* Wikipedia, Weyl equation, introduction, for a Dirac fermion as two Weyl fermions of opposite
+  chirality coupled only by the mass term, so that they decouple for a massless particle.
+  <https://en.wikipedia.org/wiki/Weyl_equation>. [ref: wikipedia_weyl_equation]
+* Wikipedia, Gamma matrices, section Weyl (chiral) basis, for the block form of the gamma
+  matrices and of `γ⁵` used to split the massless equation.
+  <https://en.wikipedia.org/wiki/Gamma_matrices#Weyl_(chiral)_basis>.
+  [ref: wikipedia_gamma_matrices]
 
 -/
 
@@ -159,6 +192,15 @@ lemma map_rep_momentumSpaceSolutions (A : SL(2, ℂ)) :
   · rw [SetLike.mem_coe, ← rep_apply_mem_momentumSpaceSolutions_iff A, rep.self_inv_apply]
     exact hv
 
+/-- Lorentz transformations keep the number of spin states. The solutions at the transformed
+momentum `toLorentzGroup A • p` have the same dimension as those at the four-momentum `p`, for an
+`SL(2, ℂ)` matrix `A`. The map `rep A` sends the second space onto the first. -/
+lemma finrank_momentumSpaceSolutions_toLorentzGroup_smul (A : SL(2, ℂ)) :
+    Module.finrank ℂ (momentumSpaceSolutions c m (Lorentz.SL2C.toLorentzGroup A • p)) =
+      Module.finrank ℂ (momentumSpaceSolutions c m p) := by
+  rw [← map_rep_momentumSpaceSolutions,
+    ← (Submodule.equivMapOfInjective _ (rep.apply_bijective A).injective _).finrank_eq]
+
 /-- Suppose the Lorentz transformation of an `SL(2, ℂ)` matrix `A` takes the four-momentum `p` to
 the four-momentum `k`. Then `rep A` maps the solutions at `p` to solutions at `k`. This is how a
 standard Lorentz transformation carries the spin states at a reference momentum to any momentum
@@ -244,9 +286,113 @@ lemma finrank_momentumSpaceSolutions_of_mem_massShell (hm : 0 < m) (hp : p ∈ m
   obtain ⟨Λ, rfl⟩ := hp
   obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
   rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup,
-    ← map_rep_momentumSpaceSolutions,
-    ← (Submodule.equivMapOfInjective _ (rep.apply_bijective A).injective _).finrank_eq,
+    finrank_momentumSpaceSolutions_toLorentzGroup_smul,
     finrank_momentumSpaceSolutions_restMomentum hm.ne']
+
+/-!
+
+## F. Massless solutions and chirality
+
+-/
+
+/-- For a massless particle, the Dirac equation in momentum space splits into two Weyl equations.
+A Dirac spinor solves it at the four-momentum `p` exactly when its left-handed part and its dual
+right-handed part each solve it on their own. The slash of `p` exchanges the two parts, so each
+part must be sent to zero separately. -/
+lemma mk_mem_momentumSpaceSolutions_zero_iff (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    ⟨ψ, χ⟩ ∈ momentumSpaceSolutions c 0 p ↔
+      ⟨ψ, 0⟩ ∈ momentumSpaceSolutions c 0 p ∧ ⟨0, χ⟩ ∈ momentumSpaceSolutions c 0 p := by
+  simp only [mem_momentumSpaceSolutions_iff, zero_mul, Complex.ofReal_zero, zero_smul,
+    gammaMatrix_apply_mk, mk_eq_zero_iff, LeftHandedWeyl.mk_eq_zero_iff,
+    DualRightHandedWeyl.mk_eq_zero_iff, LeftHandedWeyl.val_zero, DualRightHandedWeyl.val_zero,
+    Matrix.mulVec_zero, true_and, and_true]
+  exact and_comm
+
+/-- For a massless particle, the chirality `γ⁵`, which is `gamma5`, maps the solutions of the
+Dirac equation at the four-momentum `p` to solutions. It anticommutes with the slash of `p`. So
+the massless solutions split into left-handed and right-handed ones. -/
+lemma gamma5_apply_mem_momentumSpaceSolutions_zero (hu : u ∈ momentumSpaceSolutions c 0 p) :
+    gamma5 u ∈ momentumSpaceSolutions c 0 p := by
+  rw [mem_momentumSpaceSolutions_iff, zero_mul, Complex.ofReal_zero, zero_smul] at hu ⊢
+  rw [← mul_apply_eq_comp, ← neg_neg (gammaMatrix p * gamma5), ← gamma5_mul_gammaMatrix,
+    LinearMap.neg_apply, mul_apply_eq_comp, hu, map_zero, neg_zero]
+
+variable {E : ℝ}
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. A Dirac spinor solves the massless Dirac equation at its four-momentum
+`masslessMomentum c E 2` exactly when two components vanish. These are the spin-up component of
+its left-handed spinor and the spin-down component of its dual right-handed spinor. -/
+lemma mem_momentumSpaceSolutions_masslessMomentum_iff (hE : E ≠ 0) :
+    u ∈ momentumSpaceSolutions c 0 (masslessMomentum c E 2) ↔
+      u.left.val 0 = 0 ∧ u.dualRight.val 1 = 0 := by
+  obtain ⟨ψ, χ⟩ := u
+  have hEc : (E : ℂ) / c.val ≠ 0 :=
+    div_ne_zero (Complex.ofReal_ne_zero.mpr hE) (Complex.ofReal_ne_zero.mpr c.pos.ne')
+  rw [mem_momentumSpaceSolutions_iff, zero_mul, Complex.ofReal_zero, zero_smul,
+    gammaMatrix_apply_mk, mk_eq_zero_iff, LeftHandedWeyl.mk_eq_zero_iff,
+    DualRightHandedWeyl.mk_eq_zero_iff, and_comm]
+  simp [Fintype.sum_sum_type, Fin.sum_univ_three, masslessMomentum_apply_inr,
+    PauliMatrix.pauliMatrix_inl_zero_eq_one, PauliMatrix.pauliMatrix_inr_two,
+    minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, funext_iff, Fin.forall_fin_two,
+    Matrix.mulVec, dotProduct, ← Complex.coe_smul, hEc]
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. A massless solution at its four-momentum is fixed by two complex amplitudes. The first is
+the spin-down component of its left-handed spinor, the state of helicity `-1 / 2`. The second is
+the spin-up component of its dual right-handed spinor, the state of helicity `1 / 2`. A pair of
+amplitudes is sent back to the solution with these components along `basis 1` and `basis 0`. -/
+noncomputable def momentumSpaceSolutionsMasslessMomentumEquiv (c : SpeedOfLight) (hE : E ≠ 0) :
+    momentumSpaceSolutions c 0 (masslessMomentum c E 2) ≃ₗ[ℂ] ℂ × ℂ where
+  toFun u := (u.1.left.val 1, u.1.dualRight.val 0)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  invFun a := ⟨⟨a.1 • LeftHandedWeyl.basis 1, a.2 • DualRightHandedWeyl.basis 0⟩,
+    (mem_momentumSpaceSolutions_masslessMomentum_iff hE).mpr
+      ⟨by simp [LeftHandedWeyl.basis_val], by simp [DualRightHandedWeyl.basis_val]⟩⟩
+  left_inv u := by
+    obtain ⟨⟨ψ, χ⟩, hu⟩ := u
+    obtain ⟨h0, h1⟩ := (mem_momentumSpaceSolutions_masslessMomentum_iff hE).mp hu
+    refine Subtype.ext ?_
+    simp only [Dirac.mk.injEq]
+    exact ⟨(LeftHandedWeyl.eq_val_one_smul_basis_one_of_val_zero_eq_zero h0).symm,
+      (DualRightHandedWeyl.eq_val_zero_smul_basis_zero_of_val_one_eq_zero h1).symm⟩
+  right_inv a := by simp [LeftHandedWeyl.basis_val, DualRightHandedWeyl.basis_val]
+
+/-- The two amplitudes of a massless solution along the z axis are the spin-down component of its
+left-handed spinor and the spin-up component of its dual right-handed spinor. -/
+@[simp]
+lemma momentumSpaceSolutionsMasslessMomentumEquiv_apply (hE : E ≠ 0)
+    (u : momentumSpaceSolutions c 0 (masslessMomentum c E 2)) :
+    momentumSpaceSolutionsMasslessMomentumEquiv c hE u = (u.1.left.val 1, u.1.dualRight.val 0) :=
+  rfl
+
+/-- The massless solution along the z axis with amplitudes `a` has the left-handed spinor
+`a.1 • basis 1` and the dual right-handed spinor `a.2 • basis 0`. -/
+@[simp]
+lemma coe_momentumSpaceSolutionsMasslessMomentumEquiv_symm_apply (hE : E ≠ 0) (a : ℂ × ℂ) :
+    ((momentumSpaceSolutionsMasslessMomentumEquiv c hE).symm a : Dirac) =
+      ⟨a.1 • LeftHandedWeyl.basis 1, a.2 • DualRightHandedWeyl.basis 0⟩ := rfl
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. The solutions of the massless Dirac equation at its four-momentum form a space of
+dimension two, one dimension for each helicity. -/
+lemma finrank_momentumSpaceSolutions_masslessMomentum (hE : E ≠ 0) :
+    Module.finrank ℂ (momentumSpaceSolutions c 0 (masslessMomentum c E 2)) = 2 := by
+  rw [(momentumSpaceSolutionsMasslessMomentumEquiv c hE).finrank_eq, Module.finrank_prod,
+    Module.finrank_self]
+
+/-- The solutions of the massless Dirac equation at every four-momentum `p` on the positive-energy
+massless shell form a space of dimension two. The momentum `p` is a Lorentz transform of a
+momentum along the z axis, and the transformation maps the solutions there onto those at `p`. -/
+lemma finrank_momentumSpaceSolutions_of_mem_massShell_zero (hp : p ∈ massShell c 0) :
+    Module.finrank ℂ (momentumSpaceSolutions c 0 p) = 2 := by
+  rw [massShell_zero_eq_orbit_masslessMomentum one_pos, MulAction.mem_orbit_iff] at hp
+  obtain ⟨Λ, rfl⟩ := hp
+  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
+  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup,
+    finrank_momentumSpaceSolutions_toLorentzGroup_smul,
+    finrank_momentumSpaceSolutions_masslessMomentum one_ne_zero]
 
 end Dirac
 

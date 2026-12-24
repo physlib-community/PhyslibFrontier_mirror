@@ -1158,6 +1158,33 @@ rebuilding them from `eq_basis_zero_add_basis_one` inline): `eq_val_one_smul_bas
 (both files) and `mem_span_basis_one_iff` (`↔ ψ.1 0 = 0`; dual: `mem_span_basis_zero_iff`,
 `↔ ψ.1 1 = 0`). Use these for any "zero component" spinor argument.
 
+Massless Dirac solutions and helicity (group side): `GammaMatrices.lean` section E
+`gammaMatrix_apply_mk` (`v̸ ⟨ψ, χ⟩ = ⟨⟨(∑ η v σ) *ᵥ χ.val⟩, ⟨(∑ v σ) *ᵥ ψ.val⟩⟩`; reuse it for
+component computations instead of the `4 × 4` chiral matrix) and `gamma5_apply_mk`
+(`⟨-ψ, χ⟩`). `Dirac/Basic.lean` section C `mk_eq_zero_iff`, `smul_mk`; both Weyl files section
+A `val_zero`, `mk_eq_zero_iff` (`⟨v⟩ = 0 ↔ v = 0`), and `LeftHanded.lean` `val_neg`
+(`GammaMatrices.lean` now imports `Weyl/LeftHanded.lean` for it). For `-ψ = ψ → ψ = 0` use
+Mathlib's `neg_eq_self` after `have := HasUniqueDiv.of_isTorsionFree ℂ LeftHandedWeyl` (Weyl
+spinors have no torsion-free instance by default; reviewers rejected a per-type copy of the
+lemma in each Weyl file). `MomentumSpaceSolutions/Basic.lean`
+(now imports both frontier Weyl files): section C `finrank_momentumSpaceSolutions_toLorentzGroup_smul`
+(reuse it for orbit dimension arguments; reviewers rejected copying the `equivMapOfInjective`
+block); section F `mk_mem_momentumSpaceSolutions_zero_iff` (massless
+equation splits into two Weyl equations), `gamma5_apply_mem_momentumSpaceSolutions_zero`,
+`mem_momentumSpaceSolutions_masslessMomentum_iff` (`E ≠ 0`: `u.left.val 0 = 0 ∧
+u.dualRight.val 1 = 0`), `momentumSpaceSolutionsMasslessMomentumEquiv c hE : … ≃ₗ[ℂ] ℂ × ℂ`
+(`u ↦ (u.left.val 1, u.dualRight.val 0)`, amplitudes of helicity `-1/2`, `+1/2`; reviewers wanted
+it named, not an inline `let`), `finrank_momentumSpaceSolutions_masslessMomentum` (`= 2`) and
+`_of_mem_massShell_zero`. `LittleGroupRep.lean` section D:
+`coe_littleGroupRep_masslessMomentum_apply` (`⟨w • u.left, star w • u.dualRight⟩`, `w` the
+helicity phase) and `coe_littleGroupRep_masslessMomentum_apply_of_gamma5_apply_eq` (`s : ℤˣ`,
+`γ⁵ u = s u`: acts by `helicityRepresentation c hE (-s) A 1`, helicity `s / 2`). Tips: `simp` closes the
+massless component computation after `gammaMatrix_apply_mk` with `Fintype.sum_sum_type`,
+`Fin.sum_univ_three`, `masslessMomentum_apply_inr`, the explicit Pauli matrices and
+`← Complex.coe_smul`. Wikipedia's Weyl equation page states the Dirac = two Weyl fermions coupled
+by mass only in its introduction (no anchor); Gamma matrices `#Weyl_(chiral)_basis` has
+`γ⁵ = diag(-1, 1)`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1193,12 +1220,13 @@ rebuilding them from `eq_basis_zero_add_basis_one` inline): `eq_val_one_smul_bas
    `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
    `exp_fromBlocks`);
    the massless Weyl spinors of definite helicity are done on the group side and on the
-   Lie-algebra side (`W^μ = λ p^μ`, see Done). Next: the Dirac version (`diracRepresentation`
-   blocks, `γ⁵` eigenvalue times helicity), then the
-   massless Dirac solutions at the reference momentum, `momentumSpaceSolutions c 0
-   (masslessMomentum c E 2)` = left part in the line of `LeftHandedWeyl.basis 1` (helicity
-   `-1/2`) and right part in the line of `DualRightHandedWeyl.basis 0` (`+1/2`), with
-   `littleGroupRep` acting on them by the helicity representations `1` and `-1`;
+   Lie-algebra side (`W^μ = λ p^μ`, see Done), and the massless Dirac solutions with
+   helicity = chirality / 2 on the group side (see Done). Next: the Lie-algebra Dirac version
+   (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u` on `momentumSpaceSolutions c 0 p`, from the two Weyl
+   `forall_I_smul_…` lemmas and `diracRepresentation_apply_mk`); the invariant subspaces of
+   `littleGroupRep c 0 (masslessMomentum c E 2)` (`⊥`, the two chirality lines, `⊤`; not
+   irreducible); a massless Dirac plane-wave expansion over `massShell c 0` with
+   `lightFrontBoost`, split by chirality into the helicity `∓1/2` induced representations;
    `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
    where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of

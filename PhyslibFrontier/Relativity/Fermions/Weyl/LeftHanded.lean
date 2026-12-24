@@ -52,6 +52,8 @@ therefore describes a particle of the single helicity `-1 / 2`.
 ## ii. Key results
 
 - `Fermion.LeftHandedWeyl.val_smul` : the components of a multiple of a spinor.
+- `Fermion.LeftHandedWeyl.val_neg` : the components of the negative of a spinor.
+- `Fermion.LeftHandedWeyl.mk_eq_zero_iff` : a spinor is zero exactly when its components are.
 - `Fermion.LeftHandedWeyl.eq_basis_zero_add_basis_one` : every spinor is a combination of spin up
   and spin down.
 - `Fermion.LeftHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero` : a spinor with both
@@ -114,6 +116,20 @@ open MatrixGroups Complex Lorentz.SL2C
 components. -/
 @[simp]
 lemma val_smul (a : ℂ) (ψ : LeftHandedWeyl) : (a • ψ).val = a • ψ.val := rfl
+
+/-- The components of the zero left-handed Weyl spinor are zero. -/
+@[simp]
+lemma val_zero : (0 : LeftHandedWeyl).val = 0 := rfl
+
+/-- The components of the negative of a left-handed Weyl spinor are the negatives of its
+components. -/
+@[simp]
+lemma val_neg (ψ : LeftHandedWeyl) : (-ψ).val = -ψ.val := rfl
+
+/-- The left-handed Weyl spinor with components `v` is zero exactly when `v` is zero. -/
+@[simp]
+lemma mk_eq_zero_iff (v : Fin 2 → ℂ) : (⟨v⟩ : LeftHandedWeyl) = 0 ↔ v = 0 :=
+  (toFin2ℂEquiv.map_eq_zero_iff (x := ⟨v⟩)).symm
 
 /-- Every left-handed Weyl spinor is its spin-up component times the spin-up spinor `basis 0`
 plus its spin-down component times the spin-down spinor `basis 1`. -/

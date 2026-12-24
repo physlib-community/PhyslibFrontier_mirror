@@ -18,17 +18,21 @@ the left-handed spinor, then the two of the dual right-handed one. In this modul
 coordinates of a Dirac fermion in this basis, and the matrix of the action of `SL(2, ℂ)`. The
 left-handed spinor transforms with the matrix `A` itself, and the dual right-handed one with
 `(A⁻¹)ᴴ`. These two formulas turn statements about Dirac fermions into statements about `4 × 4`
-matrices, as Physlib already does for the gamma matrices.
+matrices, as Physlib already does for the gamma matrices. We also note that a Dirac fermion is
+zero exactly when both of its Weyl components are, and that a complex multiple of a Dirac fermion
+multiplies each component.
 
 ## ii. Key results
 
 - `Fermion.Dirac.chiralBasis_repr_mk` : the chiral coordinates of a Dirac fermion.
 - `Fermion.Dirac.rep_toMatrix` : the action of `SL(2, ℂ)` is block diagonal in the chiral basis.
+- `Fermion.Dirac.mk_eq_zero_iff` : a Dirac fermion is zero exactly when both Weyl components are.
 
 ## iii. Table of contents
 
 - A. Chiral coordinates
 - B. The matrix of the Lorentz action
+- C. Zero and multiples in Weyl components
 
 ## iv. References
 
@@ -98,6 +102,25 @@ lemma rep_toMatrix (A : SL(2, ℂ)) :
       DualRightHandedWeyl.rep_apply, DualRightHandedWeyl.basis_val, map_zero, hL]
     rcases i with i | i <;> simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right] <;>
       fin_cases i <;> fin_cases j <;> simp
+
+/-!
+
+## C. Zero and multiples in Weyl components
+
+-/
+
+/-- A Dirac fermion is zero exactly when both its left-handed and its dual right-handed spinor
+are zero. -/
+@[simp]
+lemma mk_eq_zero_iff (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    (⟨ψ, χ⟩ : Dirac) = 0 ↔ ψ = 0 ∧ χ = 0 := by
+  rw [← decomposeLinEquiv.map_eq_zero_iff]
+  exact Prod.mk_eq_zero
+
+/-- A complex multiple of a Dirac fermion multiplies both of its Weyl components. -/
+@[simp]
+lemma smul_mk (a : ℂ) (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    a • (⟨ψ, χ⟩ : Dirac) = ⟨a • ψ, a • χ⟩ := rfl
 
 end Dirac
 
