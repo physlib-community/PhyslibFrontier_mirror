@@ -127,6 +127,19 @@ lemma coe_rotationAxis_two (θ : ℝ) :
   rw [rotationAxis, coe_cayleyKlein]
   simp [-ofReal_cos, -ofReal_sin, conj_ofReal]
 
+/-- The top-left entry of the lifted rotation by `θ` about the `z` axis is the phase
+`exp(-I θ / 2)`, with `I` the imaginary unit. -/
+lemma coe_rotationAxis_two_zero_zero (θ : ℝ) :
+    (rotationAxis 2 θ).1 0 0 = Complex.exp ((-(θ / 2) : ℝ) * I) := by
+  rw [coe_rotationAxis_two]
+  apply Complex.ext <;>
+    simp [Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im, -ofReal_div, -ofReal_cos,
+      -ofReal_sin, -ofReal_neg]
+
+/-- The lifted rotation by `θ` about the `z` axis has a zero top-right entry. -/
+lemma coe_rotationAxis_two_zero_one (θ : ℝ) : (rotationAxis 2 θ).1 0 1 = 0 := by
+  simp [coe_rotationAxis_two]
+
 /-- The lifted rotation by `θ` about the `z` axis has a zero bottom-left entry. -/
 lemma coe_rotationAxis_two_one_zero (θ : ℝ) : (rotationAxis 2 θ).1 1 0 = 0 := by
   simp [coe_rotationAxis_two]

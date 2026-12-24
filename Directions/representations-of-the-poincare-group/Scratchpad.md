@@ -1525,6 +1525,27 @@ minkowskiMatrix.inr_i_inr_i]` then `gamma_mul_gamma_of_ne` / `pauliMatrix_inl_ze
 `module`; rotations: `fin_cases i`, `rotation_val_apply`, the explicit Pauli matrices, closing with
 `(try constructor) <;> ring_nf <;> simp only [I_sq] <;> ring`.
 
+Massive spin `j` (first step): `Relativity/SL2C/HomogeneousPolynomialRepresentation/Basic.lean`,
+`Lorentz.SL2C.homogeneousPolynomialRepresentation n : Representation ℂ SL(2, ℂ)
+(MvPolynomial.homogeneousSubmodule (Fin 2) ℂ n)` (spin `n / 2`, the `(n / 2, 0)` representation;
+`A` substitutes `X i ↦ ∑ j, A j i • X j`, built as `(aeval _).toLinearMap.restrict`, so degree one
+is `ψ ↦ A ψ`); `coe_…_apply` (`rfl`), `coe_…_X_pow_mul_X_pow` (monomials of degree `a + b`, with
+membership `(isHomogeneous_X_pow 0 a).mul (isHomogeneous_X_pow 1 b)`), `_zero_apply` (trivial),
+`_neg_one_apply` (`(-1) ^ n`, via Mathlib's `IsHomogeneous.aeval_smul`), `_rotationAxis_two_X_pow_mul_X_pow`
+(phase `exp(I (b - a) θ / 2)`, spin component `(a - b) / 2`), `_rotationAxis_two_pi_apply`.
+`HomogeneousPolynomialRepresentation/HelicityRep.lean`: `_smul_X_one_pow` (the massless little
+group acts on the line of `X 1 ^ n` by `helicityRepresentation c hE n`, helicity `-n / 2`);
+reviewers rejected it in `Basic.lean`, since it made that `SL2C` base file import the mass-shell
+hierarchy. `OneEquiv.lean` (named after its definition; reviewers rejected `LeftHandedWeylEquiv`):
+`homogeneousPolynomialRepresentationOneEquiv : LeftHandedWeyl.rep.Equiv (… 1)` (`basis i ↦ X i`,
+from `Module.Basis.span (linearIndependent_X (Fin 2) ℂ)` and Mathlib's
+`homogeneousSubmodule_one_eq_span_X`; intertwining closes by `simp`), `_basis`, `coe_…_apply`
+(`∑ i, ψ.val i • X i`), `_rep_apply`. `RotationAxis.lean` gained `coe_rotationAxis_two_zero_zero`
+(`exp(-(θ/2) I)`) and `_zero_one`. Cites Wikipedia Representation theory of SU(2)
+`#Action_on_polynomials` (it substitutes `U⁻¹ z`, an equivalent convention). Tips: `MvPolynomial.coeff`
+is not visible under `module`, write `p.coeff 0`; `linearIndependent_X` takes `σ R` explicitly;
+`totalDegree_zero_iff_isHomogeneous` takes `σ` explicitly; `Basis` is `Module.Basis`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1580,7 +1601,16 @@ minkowskiMatrix.inr_i_inr_i]` then `gamma_mul_gamma_of_ne` / `pauliMatrix_inl_ze
    continuous, unitary, trivial on null rotations) are done (see Done). Possible addition: the
    same without unitarity (a continuous character of the compact circle into `ℂˣ` has modulus
    one), and the massive analogue (irreducible continuous unitary `SU(2)` representations are
-   spin `j`, a much bigger step). The continuous-spin
+   spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
+   polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
+   the identification with `LeftHandedWeyl.rep` for `n = 1` (see Done). Next for massive spin `j`:
+   the monomial basis `X 0 ^ (n - k) * X 1 ^ k`, `k : Fin (n + 1)` (`finrank = n + 1`, i.e.
+   `2 j + 1` states); the `SU(2)`-invariant inner product (`‖X 0 ^ a X 1 ^ b‖² = a! b!`) and the
+   restriction to the lifted little group of `restMomentum` as a unitary representation on a
+   Hilbert space (like `spinOneHalfRepresentation`), then its induced `L²` representation
+   (massive spin `j`); irreducibility under `SU(2)` (via the weights of `rotationAxis 2` and
+   raising by `rotationAxis 1`); the equivalence with `n = 2` and the vector representation on the
+   rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
