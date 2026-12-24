@@ -38,7 +38,17 @@ integral of `f` against every smooth function of compact support vanishes.
 
 ## iv. References
 
-There are no references for this file.
+* Wikipedia contributors, Fourier transform, section Definition, subsection Lebesgue integrable
+  functions. It states that the Fourier transform is one-to-one on integrable functions. It
+  states this for functions on the real line.
+  <https://en.wikipedia.org/wiki/Fourier_transform#Lebesgue_integrable_functions>.
+  [ref: wikipedia_fourier_transform]
+* Wikipedia contributors, Fourier transform, section Fourier transform on function spaces,
+  subsection Tempered distributions, the multiplication formula. It moves the Fourier transform
+  from one function onto the other under the integral, which is the step `∫ 𝓕 g • f = ∫ g • 𝓕 f`
+  of the proof here.
+  <https://en.wikipedia.org/wiki/Fourier_transform#Tempered_distributions>.
+  [ref: wikipedia_fourier_transform]
 
 -/
 
@@ -58,7 +68,8 @@ variable {V E : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteD
 -/
 
 /-- An integrable function whose Fourier transform vanishes everywhere is zero almost
-everywhere. -/
+everywhere. This is the uniqueness theorem for the Fourier transform (Wikipedia, Fourier
+transform, section Definition). -/
 lemma Integrable.ae_eq_zero_of_fourier_eq_zero {f : V → E} (hf : Integrable f)
     (h : ∀ w, 𝓕 f w = 0) : f =ᵐ[volume] 0 := by
   have hschwartz (g : 𝓢(V, ℂ)) : ∫ v, g v • f v = 0 := by

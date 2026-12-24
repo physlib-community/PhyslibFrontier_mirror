@@ -36,7 +36,19 @@ orthogonal to both, with respect to `ω`, form a symplectic space with two dimen
 
 ## iv. References
 
-There are no references for this file.
+* A. Cannas da Silva, Symplectic Geometry, Section 1.1 (Symplectic Linear Algebra). It builds a
+  symplectic basis one pair at a time, by a skew-symmetric version of the Gram–Schmidt process.
+  The proof in this file follows the same steps.
+  <https://ar5iv.labs.arxiv.org/html/math/0505366#S1.SS1>. [ref: cannas_da_silva2005_symplectic]
+* Wikipedia contributors, Symplectic vector space, section Standard symplectic space. It states
+  that every finite-dimensional symplectic vector space has a symplectic basis, also called a
+  Darboux basis. It notes that the construction works over any field.
+  <https://en.wikipedia.org/wiki/Symplectic_vector_space#Standard_symplectic_space>.
+  [ref: wikipedia_symplectic_vector_space]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.2 (a finite-dimensional symplectic space is identified with the sum of a
+  vector space and its dual, in order to state the Stone–von Neumann theorem),
+  https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
 
 -/
 
@@ -133,7 +145,9 @@ lemma IsAlt.exists_symplectic_vectors {K : Type*} [Field K] (m : ℕ) :
 
 /-- A finite-dimensional vector space with a nondegenerate alternating bilinear form `ω` has a
 symplectic basis `e₁, …, eₙ, f₁, …, fₙ`: it satisfies `ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and
-`ω(eᵢ, fⱼ) = δᵢⱼ`. The vectors `eᵢ` are indexed by `Sum.inl i` and the `fᵢ` by `Sum.inr i`. -/
+`ω(eᵢ, fⱼ) = δᵢⱼ`. The vectors `eᵢ` are indexed by `Sum.inl i` and the `fᵢ` by `Sum.inr i`. Such a
+basis is also called a Darboux basis (Wikipedia, Symplectic vector space, section Standard
+symplectic space). -/
 lemma IsAlt.exists_symplectic_basis {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt) (h : ω.Nondegenerate) :
     ∃ (n : ℕ) (b : Basis (Fin n ⊕ Fin n) K V),
