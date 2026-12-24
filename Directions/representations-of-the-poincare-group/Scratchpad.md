@@ -1671,6 +1671,22 @@ rewrite the target scalar by `show … = -(1/4) * (n * n + 2 * n) by ring` and p
 `map_mul`, `map_natCast`; `ext f` on `Module.End` of a submodule goes down to coefficients, use
 `LinearMap.ext fun f => Subtype.ext ?_`.
 
+Unitary spin equivalences on `L²`: `Poincare/InducedUnitaryRepresentationCongr.lean`,
+`ISL2C.inducedUnitaryRepresentationCongr ℏ L hL e he hD hD' hD₂ hD₂' μ` (`e : D.Equiv D'` with
+`he : ∀ v, ‖e v‖ = ‖v‖`; built as Mathlib's `ContinuousLinearMap.compLpₗ` of the
+`LinearIsometry` of `e`, no `toLp`), `coeFn_…` (a.e. `inducedRepresentationCongr`),
+`_inducedUnitaryRepresentation` (unbundled intertwining), `_symm` (`rfl`, takes any norm proof
+for `e.symm`), `norm_…`, `inner_…`, `_refl`, `_trans`, and
+`inducedUnitaryRepresentationEquiv_trans_inducedUnitaryRepresentationCongr`. The argument order
+puts `e` before `hD` so `D` is inferred (passing `continuous_snd` for the trivial `D` works).
+`RestMomentum/SpinZeroEquiv.lean`: `Lorentz.Vector.spinZeroEquiv c m` (`Representation.trivial`
+on `ℂ` ≅ `spinRepresentation c m 0` on `ℂ¹`, via `LinearEquiv.funUnique` and `WithLp.linearEquiv`),
+`_apply`, `_symm_apply` (`rfl`), `norm_spinZeroEquiv_apply`. `SpinRep.lean` section F
+`spinRepresentation_zero_apply` (trivial). `InducedUnitaryRepresentationSpin.lean` section E
+(now imports `…SpinZero` and `…Congr`): `coeFn_inducedUnitaryRepresentationSpin_zero_eq_smul` and
+`inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr` (spin `0` = scalar action
+through `spinZeroEquiv`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1685,8 +1701,10 @@ rewrite the target scalar by `show … = -(1/4) * (n * n + 2 * n) by ring` and p
    one-half on L² and its link to the Dirac plane-wave expansion for finitely supported
    functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). Still open:
    the explicit `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's
-   `(√(p·σ) ξ, √(p·σ̄) ξ) / √m`; `inducedRepresentationCongr` on `L²` for isometric `e` (needs a
-   norm on the Dirac solutions). (c) Strong continuity
+   `(√(p·σ) ξ, √(p·σ̄) ξ) / √m`. The general `L²` version for isometric `e`,
+   `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
+   still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
+   `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
@@ -1734,9 +1752,9 @@ rewrite the target scalar by `show … = -(1/4) * (n * n + 2 * n) by ring` and p
    `spinStateBasis` and the unitarity of `SU(2)` in it are done (see Done). The unitary,
    continuous, irreducible spin `j` representation `spinRepresentation` of the lifted massive
    little group on `EuclideanSpace ℂ (Fin (n + 1))` and its induced `L²` representation
-   `inducedUnitaryRepresentationSpin` are done (see Done). Next for massive spin `j`:
-   the spin-zero case `n = 0` compared with `inducedUnitaryRepresentationSpinZero` (different
-   spin space, `ℂ` versus `ℂ¹`); the equivalence with `n = 2` and the vector representation
+   `inducedUnitaryRepresentationSpin` are done (see Done), and so is its `n = 0` comparison with
+   `inducedUnitaryRepresentationSpinZero` (see Done). Next for massive spin `j`:
+   the equivalence with `n = 2` and the vector representation
    on the rest frame (spin one). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = (m c)² j (j + 1)` at rest is done (see Done); still open there: that it is the derivative
    of the group representation (e.g. `exp` of it is the substitution by `exp ρ_L(Y)`), `W²` at

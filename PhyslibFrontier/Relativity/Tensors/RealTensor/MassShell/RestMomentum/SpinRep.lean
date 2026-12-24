@@ -37,7 +37,8 @@ the phase `exp(((2 k - n) θ / 2) I)`, with `I` the imaginary unit. A rotation b
 coordinate axis multiplies every state by `(-1) ^ n`: states of half-integer spin change sign. No
 subspace other than zero and all of `ℂⁿ⁺¹` is kept by all rotations, so the representation is
 irreducible. For `n = 1` this is the spin one-half representation
-`Lorentz.Vector.spinOneHalfRepresentation`.
+`Lorentz.Vector.spinOneHalfRepresentation`. For `n = 0` there is a single spin state, which no
+rotation changes.
 
 ## ii. Key results
 
@@ -55,6 +56,7 @@ irreducible. For `n = 1` this is the spin one-half representation
 - `Lorentz.Vector.isIrreducible_spinRepresentation` : it is irreducible.
 - `Lorentz.Vector.spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply` : for
   `n = 1` it is the spin one-half representation.
+- `Lorentz.Vector.spinRepresentation_zero_apply` : for `n = 0` it is trivial.
 
 ## iii. Table of contents
 
@@ -63,6 +65,7 @@ irreducible. For `n = 1` this is the spin one-half representation
 - C. Spin rotations
 - D. Irreducibility
 - E. Spin one-half
+- F. Spin zero
 
 ## iv. References
 
@@ -264,6 +267,23 @@ lemma spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply
   ext j
   rw [ofLp_spinRepresentation_apply, toMatrix_homogeneousPolynomialRepresentation_one_eq_coe,
     ofLp_spinOneHalfRepresentation_apply]
+
+/-!
+
+## F. Spin zero
+
+-/
+
+/-- For `n = 0` the spin `n / 2` representation is trivial. A particle of spin zero has a single
+spin state, and every little-group matrix leaves it unchanged. -/
+lemma spinRepresentation_zero_apply
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (v : EuclideanSpace ℂ (Fin 1)) :
+    spinRepresentation c m 0 A v = v := by
+  have h : homogeneousPolynomialRepresentation 0 A.1 = LinearMap.id :=
+    LinearMap.ext (homogeneousPolynomialRepresentation_zero_apply A.1)
+  ext j
+  rw [ofLp_spinRepresentation_apply, h, LinearMap.toMatrix_id, Matrix.one_mulVec]
 
 end Vector
 

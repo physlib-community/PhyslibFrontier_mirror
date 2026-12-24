@@ -6,7 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 /-!
 
 # Massive spin `j` one-particle states
@@ -30,7 +32,10 @@ rotation by `2 π` multiplies every state by `(-1) ^ n`. States of integer spin 
 to themselves after a full turn, and states of half-integer spin (fermions) change sign.
 
 For `n = 1` this is the spin one-half action
-`Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`.
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`. For `n = 0` it is the scalar action
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpinZero`. There the wave functions take values in `ℂ¹`
+rather than `ℂ`. The unitary equivalence `Lorentz.Vector.spinZeroEquiv` of the two spin spaces
+carries one action to the other.
 
 ## ii. Key results
 
@@ -46,6 +51,10 @@ For `n = 1` this is the spin one-half action
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpin` : invariance of transition amplitudes.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOneHalf` :
   for `n = 1` it is the spin one-half action.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin_zero_eq_smul` : for `n = 0` a Poincaré
+  transformation only relabels momenta and multiplies by the translation phase.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr` : for
+  `n = 0` it is the scalar action.
 
 ## iii. Table of contents
 
@@ -53,6 +62,7 @@ For `n = 1` this is the spin one-half action
 - B. Rotations
 - C. Unitarity
 - D. Spin one-half
+- E. Spin zero
 
 ## iv. References
 
@@ -204,5 +214,42 @@ lemma inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOn
     coeFn_inducedUnitaryRepresentationSpinOneHalf ℏ c hm g f] with k hk hk'
   rw [hk, hk', inducedRepresentation_apply, inducedRepresentation_apply,
     spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply]
+
+/-!
+
+## E. Spin zero
+
+-/
+
+/-- For `n = 0` a Poincaré transformation `g` only relabels momenta and multiplies by the
+translation phase. The single spin state is not turned. At almost every momentum `k`, the new wave
+function is the translation phase times the old one at `toRestrictedLorentzGroup g⁻¹.lorentz • k`.
+This is the same formula as for the scalar action
+`Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinZero_eq_smul`. -/
+lemma coeFn_inducedUnitaryRepresentationSpin_zero_eq_smul (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 1)) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm 0 g f =ᵐ[μₘ] fun k =>
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        f (toRestrictedLorentzGroup g⁻¹.lorentz • k) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpin ℏ c hm 0 g f] with k hk
+  rw [hk, inducedRepresentation_apply, spinRepresentation_zero_apply]
+
+/-- For `n = 0` the action on massive states of spin `n / 2` is the scalar action
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpinZero`. The scalar wave function `f` is turned into
+a wave function with values in `ℂ¹` by `Lorentz.ISL2C.inducedUnitaryRepresentationCongr`. It
+applies the unitary equivalence `Lorentz.Vector.spinZeroEquiv` at each momentum. Transforming `f`
+by the scalar action and then mapping it to `ℂ¹` gives the same as mapping it first and then
+transforming it by the spin `0` action. -/
+lemma inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr (g : ISL2C)
+    (f : Lp ℂ 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm 0 g
+        (inducedUnitaryRepresentationCongr ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+          (spinZeroEquiv c m) (norm_spinZeroEquiv_apply c m) continuous_snd (fun _ _ => rfl)
+          continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ f) =
+      inducedUnitaryRepresentationCongr ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+        (spinZeroEquiv c m) (norm_spinZeroEquiv_apply c m) continuous_snd (fun _ _ => rfl)
+        continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
+        (inducedUnitaryRepresentationSpinZero ℏ c hm g f) :=
+  (inducedUnitaryRepresentationCongr_inducedUnitaryRepresentation _ _ _ _ _ _ _ _ _ _ g f).symm
 
 end Lorentz.ISL2C

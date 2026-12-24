@@ -154,6 +154,7 @@ import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
+import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
@@ -196,6 +197,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
