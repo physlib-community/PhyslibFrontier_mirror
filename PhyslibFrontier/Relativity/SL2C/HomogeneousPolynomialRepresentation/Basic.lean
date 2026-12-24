@@ -60,6 +60,8 @@ The irreducibility of the representation under rotations is in the module
 these polynomials is in the module `HomogeneousPolynomialRepresentation.HelicityRep`. The
 equivalence with Physlib's left-handed Weyl spinors for `n = 1` is in the module
 `HomogeneousPolynomialRepresentation.OneEquiv`.
+The orthonormal basis of spin states, in which rotations act by unitary matrices, is in the module
+`HomogeneousPolynomialRepresentation.SpinStateBasis`.
 
 ## ii. Key results
 

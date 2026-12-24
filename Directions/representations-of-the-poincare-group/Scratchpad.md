@@ -1598,6 +1598,26 @@ from `(homogeneousSubmoduleFinTwoBasis ℂ n).ne_zero 0`, and the import
 blocks `simp` with lemmas stated on the full name; add `b` (and any `set` angle `θ`, phase `p`)
 to the `simp only` list; `Finsupp.sub_apply` is deprecated, use root `sub_apply`.
 
+Massive spin `j`, unitarity: `HomogeneousPolynomialRepresentation/SpinStateBasis.lean`,
+`Lorentz.SL2C.spinStateBasis n` (vector `k` is `X 0 ^ (n - k) * X 1 ^ k / √((n - k)! k!)`, the
+`|j, n/2 - k⟩`; Mathlib's `Basis.unitsSMul` of the monomial basis), `spinStateBasis_apply`,
+`_zero`, `spinStateBasis_repr_apply` (coordinate = `√((n - k)! k!)` times the monomial one), z
+phases (`homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis`), rotated spin-up
+amplitudes `√(choose n l) A00 ^ (n - l) A10 ^ l`, their overlap `((star A.1 * B.1) 0 0) ^ n` (any
+`SL(2, ℂ)` matrices), `span_homogeneousPolynomialRepresentation_spinStateBasis_zero_eq_top`
+(rotated spin-up states span, via the `SU(2)` irreducibility lemma, so no Vandermonde argument),
+`star_spinStateBasis_equivFun_dotProduct_homogeneousPolynomialRepresentation` (SU(2) keeps
+`star f ⬝ᵥ g` in these coordinates; two `LinearMap.ext_on` on the sesquilinear form
+`((innerₛₗ ℂ).comp φ).compl₂ φ`, `φ` the coordinates in `EuclideanSpace`) and
+`toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup`. The inner product is `n!` times
+the Bombieri inner product (Wikipedia Bombieri norm, `wikipedia_bombieri_norm`). Tips: the
+coherent-overlap lemma name is 95 characters, use it through a local `have hov :=` with the name
+on its own line; the `SU(2)` irreducibility lemma name only fits alone at column 4
+(`rcases` then the name on the next line); `Module.End.mul_apply`/`one_apply` are deprecated, use
+`mul_apply_eq_comp`/`one_apply_eq_self`; `LinearMap.mk₂'ₛₗ_apply` failed to rewrite a local
+`mk₂'ₛₗ` form (instance mismatch), so the form is built from `innerₛₗ` and unfolded by `simp only`
+with `innerₛₗ_apply_apply`, `WithLp.coe_symm_linearEquiv`, `EuclideanSpace.inner_toLp_toLp`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1657,12 +1677,17 @@ to the `simp only` list; `Finsupp.sub_apply` is deprecated, use root `sub_apply`
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
    the identification with `LeftHandedWeyl.rep` for `n = 1`, and the monomial basis of the
    `2 j + 1` states with its one-dimensional z weight spaces, and irreducibility under `SU(2)`
-   and `SL(2, ℂ)` (see Done). Next for massive spin
-   `j`: the `SU(2)`-invariant inner product (`‖X 0 ^ a X 1 ^ b‖² = a! b!`) and the
-   restriction to the lifted little group of `restMomentum` as a unitary representation on a
-   Hilbert space (like `spinOneHalfRepresentation`, whose irreducibility can then follow from
-   the `SU(2)` lemma via `mem_comap_stabilizer_restMomentum_iff`), then its induced `L²`
-   representation (massive spin `j`); the equivalence with `n = 2` and the vector representation
+   and `SL(2, ℂ)` (see Done). The orthonormal basis
+   `spinStateBasis` and the unitarity of `SU(2)` in it are done (see Done). Next for massive
+   spin `j`: the restriction to the lifted little group of `restMomentum` as a unitary
+   representation on `EuclideanSpace ℂ (Fin (n + 1))` (e.g. `Matrix.toEuclideanCLM` of
+   `LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n) (ρ A)`, like
+   `spinOneHalfRepresentation`; unitarity from
+   `toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup` and `Unitary.map_mem`;
+   irreducibility from the `SU(2)` lemma via `mem_comap_stabilizer_restMomentum_iff`; the hard
+   part is joint continuity in `A`, needed by `inducedUnitaryRepresentation`: the matrix entries
+   are polynomials in the entries of `A`), then its induced `L²` representation (massive spin
+   `j`); the equivalence with `n = 2` and the vector representation
    on the rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
