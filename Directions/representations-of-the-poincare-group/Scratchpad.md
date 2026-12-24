@@ -1766,6 +1766,39 @@ tips: in `A` keep ℝ- and ℂ-scalars apart (no `IsScalarTower` needed): `gener
 then `mul_smul_comm a`, `smul_mul_assoc a`, `smul_mul_smul_comm`, `← sq a`, `module`; on
 `Module.End` finish with `LinearMap.ext`, `one_apply_eq_self`, `← Complex.coe_smul`.
 
+Massive spin one on polarization vectors: `MassShell/RestMomentum/SpinOneRep.lean`,
+`Lorentz.Vector.spinOneRepresentation c hm` (`hm : m ≠ 0` is an argument of the definition: for
+`m = 0` the little group is all of `SL(2, ℂ)` and the spatial block is not multiplicative) on
+`EuclideanSpace ℂ (Fin 3)`, `A ↦ Matrix.toEuclideanCLM (Matrix.of fun i j => ((toLorentzGroup
+A.1).1 (inr i) (inr j) : ℂ))` (write `Matrix.of`: a bare `fun i j` makes `*` pointwise). Lemmas:
+built on `RestMomentum/Basic.lean` section D `littleGroupToRotations c hm` (the bundled hom
+`A ↦ ⟨toLorentzGroup A.1, _⟩` from the lifted little group to `Rotations 3`,
+`coe_littleGroupToRotations` is `rfl`; reviewers rejected rebuilding that subtype in proofs) and
+`of_toLorentzGroup_inr_inr_eq_map` (`rfl`: the spatial block is
+`(ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)).1.map Complex.ofRealHom`; reviewers
+wanted it in `Basic.lean`, since it does not mention the representation; `map_one'`/`map_mul'`
+come from it, `map_one`/`map_mul` and `Matrix.map_mul`, as reviewers rejected an entrywise
+proof; reuse both; reviewers want the docstring of a definition with no standard name, such as
+`littleGroupToRotations`, to say why it is needed and which familiar map it is, here the
+`SU(2) → SO(3)` covering restricted to the lifted little group),
+`_apply`, `ofLp_…_apply` (`rfl`), `spinOneRepresentation_toLp_ofReal_spatialPart` (on real vectors
+it is `toLorentzGroup A • v` on the spatial part, via the new `LorentzGroup/Rotations.lean`
+`spatialPart_rotation_smul`), `continuous_…_apply`, `norm_…`, `inner_…` (via
+`RestMomentum/Basic.lean` section D `of_toLorentzGroup_inr_inr_mem_unitaryGroup`, public, also
+from the `_eq_map` lemma; reviewers rejected it as a private lemma in `SpinOneRep.lean`, since it
+does not mention the representation),
+`_rotationAxis_two_single_two`
+(`J_z = 0`), `_rotationAxis_two_toLp` (`toLp ![1, s * I, 0]`, `s : ℤˣ`, phase `exp(-(s θ) I)`,
+`J_z = s`), `_rotationAxis_two_pi` (`= v`, bosonic). Helper `SL2C/Basic.lean`
+`continuous_toLorentzGroup` (entries via Physlib's `toLorentzGroup_eq_trace`; reuse it). Cites
+Wikipedia Spherical basis `#Basis_definition` (`wikipedia_spherical_basis`). The overview relates it
+to `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (same action, not yet proved
+equivalent). Tips: `rw [OneMemClass.coe_one]` inside `⟨toLorentzGroup (1 : H).1, proof⟩` fails
+(motive), so go through `littleGroupToRotations` and its `map_one`;
+`spatialPart` is an `abbrev`, so `simp` unfolds it before `spatialPart_rotation_smul` fires: use
+`exact_mod_cast` with that lemma; real to complex matrices with `Matrix.map Complex.ofRealHom`
+(`Matrix.map_mul` needs a ring hom).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1836,9 +1869,19 @@ then `mul_smul_comm a`, `smul_mul_assoc a`, `smul_mul_smul_comm`, `← sq a`, `m
    continuous, irreducible spin `j` representation `spinRepresentation` of the lifted massive
    little group on `EuclideanSpace ℂ (Fin (n + 1))` and its induced `L²` representation
    `inducedUnitaryRepresentationSpin` are done (see Done), and so is its `n = 0` comparison with
-   `inducedUnitaryRepresentationSpinZero` (see Done). Next for massive spin `j`:
-   the equivalence with `n = 2` and the vector representation
-   on the rest frame (spin one). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   `inducedUnitaryRepresentationSpinZero` (see Done). The vector realization of spin one,
+   `spinOneRepresentation`, is done (see Done). Next for massive spin `j`: the equivalence
+   `(spinOneRepresentation c hm).Equiv (spinRepresentation c m 2)`. Plan: send `w ∈ ℂ³` to the
+   polynomial `Xᵀ (W ε) X / 2` with `W = ∑ w_i σ_i`, `ε = !![0, 1; -1, 0]` (coefficients
+   `-(w₁ - I w₂)/2`, `w₃`, `(w₁ + I w₂)/2`, whose `spinStateBasis` coordinates are the spherical
+   components `-(w₁ - I w₂)/√2`, `w₃`, `(w₁ + I w₂)/√2`, an isometry); substitution by `A` sends
+   `Xᵀ N X` to `Xᵀ (A N Aᵀ) X`, `A ε Aᵀ = ε` (`mul_pauliMatrix_inr_one_mul_transpose`), and
+   `A W A⁻¹ = (R w)·σ` for `A ∈ SU(2)` (Physlib's `toSelfAdjointMap`, sign of `σ⃗` cancels);
+   then use `spinRepresentation_toLp_equivFun`. After it: irreducibility of
+   `spinOneRepresentation` from `isIrreducible_spinRepresentation`, its induced `L²`
+   representation compared with `inducedUnitaryRepresentationSpin` for `n = 2` through
+   `inducedUnitaryRepresentationCongr`, and the link to
+   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (Proca polarizations). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`), and the Lie algebra
