@@ -1002,6 +1002,20 @@ Steane §III eq. (40) (ar5iv `#S3.E40`) writes boosts as `exp(-ρ σ/2)` but wit
 cite Bekaert–Boulanger §1.2 eq. (1) (`#S1.E1`); Wikipedia's Representation theory of the Lorentz
 group page could not be checked for the explicit Weyl matrices.
 
+`Relativity/LorentzAlgebra/DualRightHandedWeylRepresentation.lean`:
+`lorentzAlgebra.dualRightHandedWeylRepresentation`, `X ↦ (a⃗·σ⃗ - I b⃗·σ⃗) / 2` (`J_i ↦ -(I/2) σ_i`,
+`K_i ↦ +(1/2) σ_i`). Named "dual right-handed" because Physlib's `RightHandedWeyl.rep` is the
+conjugate `M ↦ M̅`, while `DualRightHandedWeyl.rep` is `(M⁻¹)ᴴ`, the second block of
+`Dirac.rep_toMatrix`. Lemmas: `_apply` (`rfl`), `_eq_neg_conjTranspose` (`= -(ρ_L X)ᴴ`),
+`conjTranspose_dualRightHandedWeylRepresentation` (`= -ρ_L X`; reviewers rejected repeating the
+`star (I / 2) = -(I / 2)` `have`s, rewrite with this instead), traceless,
+`_boost`, `_rotation`, the sign check `_mul_add_mul_conjTranspose` on `∑ μ, v μ • σ μ`
+(`v⁰ + v⃗·σ⃗`, the adjugate of the left-handed `v⁰ - v⃗·σ⃗`), and `W²` at rest (`(3/4)(m c)²`, via
+`← leftHandedWeylRepresentation_rotation`) and for `masslessMomentum c E 2` (`0`). Cites Wikipedia
+Bispinor `#Choosing_Dirac_matrices` (the two blocks share rotations, boosts have opposite signs).
+The conjugate (Physlib "right-handed") one, `X ↦ conj (ρ_L X)`, is not done (needs
+`(vectorMatrix a).map star`, with `σ_y` changing sign).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1026,8 +1040,9 @@ group page could not be checked for the explicit Weyl matrices.
    The left-handed Weyl representation of `lorentzAlgebra` and its `W²` at rest and for massless
    momenta are done (see Done). Still to do: `W² = (3/4) ⟪p, p⟫ₘ • 1` for every `p` in that
    representation (brute force needs Pauli products, or a Lorentz covariance of `ρ` under
-   conjugation by `SL(2, ℂ)`); the right-handed one (`K_i ↦ +(1/2) σ_i`, i.e. `-ρ(X)ᴴ`) and the
-   Dirac one as their sum; the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
+   conjugation by `SL(2, ℂ)`). The dual right-handed one (`-ρ(X)ᴴ`) is done (see Done); next the
+   Dirac one as the block sum `fromBlocks ρ_L 0 0 ρ_R'` in the chiral basis (matching
+   `Dirac.rep_toMatrix`, and ideally `-(1/4)[γ^μ, γ^ν]` form via `gammaMatrix`); the exponential link `exp(θ ρ(J_i)) = SL2C.rotationAxis i θ` and
    `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` (from `_mul_add_mul_conjTranspose`);
    the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
    `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
