@@ -22,6 +22,9 @@ A field composed with a Lorentz transformation has derivatives given by the chai
 twice, it gives the second derivatives, as needed for the d'Alembertian and the Klein–Gordon
 equation.
 
+A field with several components, such as the chiral components of a Dirac spinor field, is
+differentiated component by component.
+
 ## ii. Key results
 
 - `SpaceTime.deriv_finset_sum` : the derivative of a finite sum of fields is the sum of their
@@ -29,12 +32,15 @@ equation.
 - `SpaceTime.deriv_smul_const` : the derivative of a scalar field times a constant vector.
 - `SpaceTime.deriv_deriv_comp_lorentz_action` : the second derivative of a field composed with a
   Lorentz transformation.
+- `SpaceTime.deriv_pi` : the derivative of a field with several components is taken component by
+  component.
 
 ## iii. Table of contents
 
 - A. Derivatives of finite sums
 - B. Derivatives of a scalar field times a constant
 - C. Second derivatives of a field composed with a Lorentz transformation
+- D. Derivatives of fields with several components
 
 ## iv. References
 
@@ -112,5 +118,21 @@ lemma deriv_deriv_comp_lorentz_action {d : ℕ} {M : Type} [NormedAddCommGroup M
   rw [deriv_const_smul μ _ (hd ν), Pi.smul_apply,
     deriv_comp_lorentz_action μ _ (differentiable_deriv ν f hf), Finset.smul_sum]
   simp only [smul_smul]
+
+/-!
+
+## D. Derivatives of fields with several components
+
+-/
+
+/-- The derivative along the coordinate `μ` of a field with components `f i`, each differentiable,
+is taken component by component. The chiral components of a Dirac spinor field
+are an example. -/
+lemma deriv_pi {d : ℕ} {ι M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    (μ : Fin 1 ⊕ Fin d) {f : ι → SpaceTime d → M} (hf : ∀ i, Differentiable ℝ (f i)) :
+    ∂_ μ (fun x i => f i x) = fun x i => ∂_ μ (f i) x := by
+  funext x
+  rw [deriv_eq, fderiv_pi fun i => hf i x]
+  rfl
 
 end SpaceTime

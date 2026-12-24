@@ -1382,6 +1382,48 @@ Proof tips: `HasFDerivAt.const_mul` as a term against an expected type times out
 `beta_reduce` before rewriting inside the integrand; the orbit binder needs the type ascription
 `fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖` (else `k` is a vector).
 
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions/PlaneWaveIntegral.lean`:
+`Fermion.Dirac.planeWaveIntegral ℏ L ν ψ x = chiralBasis.equivFun.symm (∫ k, planeWave ℏ k x •
+chiralBasis.equivFun (rep (L k) (ψ k)) ∂ν)` (the integral is taken in the chiral coordinates
+`Fin 4 → ℂ`, since `Dirac` has no topology). Lemmas: `chiralBasis_equivFun_planeWaveIntegral`,
+`integrable_planeWave_smul`, `chiralBasis_equivFun_planeWaveIntegral_apply` (component `i` is the
+scalar `Lorentz.ISL2C.planeWaveIntegral` of component `i`, via Mathlib's `eval_integral`), `_add`,
+`_smul`, covariance `planeWaveIntegral_inducedRepresentation` (every `ψ`, invariant `ν`; `rep
+g.lorentz` is pulled through the integral as a `ContinuousLinearEquiv` on coordinates, so no
+integrability needed), `deriv_planeWaveIntegral` (componentwise from the scalar lemma with
+`fderiv_pi`; wave function times `-(I/ℏ) η μ μ k μ`) and the Dirac equation
+`diracOperator_planeWaveIntegral` (`ℏ ≠ 0`), and Klein–Gordon for the chiral components
+`dAlembertian_planeWaveIntegral` (componentwise from the scalar one; `‖k‖ ^ 2 * ‖…‖` integrable).
+Hypotheses: `Integrable (fun k => equivFun (rep (L k) (ψ k))) ν` and `‖k‖ * ‖that‖` integrable;
+helpers `chiralBasis_equivFun_comp_planeWaveIntegral` (the coordinate field as the family of
+scalar integrals; reuse it), `integrable_chiralBasis_equivFun_rep_smul`. Componentwise weighted
+integrability is the general ForMathlib `MeasureTheory.Integrable.mul_norm_apply_of_mul_norm`
+(`MeasureTheory/Function/L1Space/Integrable.lean` section B; reviewers rejected an orbit/Dirac
+version). Scalar `PlaneWaveIntegral.lean` gained the public `differentiable_planeWaveIntegral`,
+`integrable_neg_I_div_mul_mul` and `integrable_norm_mul_norm_neg_I_div_mul_mul` (the derivative's
+wave function is integrable, and differentiable again; reuse them rather than rebuilding from
+`hasFDerivAt_planeWaveIntegral`).
+`SpaceTime/Derivatives.lean` section D: `SpaceTime.deriv_pi` (`∂_ μ` of a field with
+differentiable components is componentwise; follow it with `beta_reduce`).
+Tips: give `(ψ := fun k : orbit => … • ψ k)` explicitly when feeding
+`integrable_chiralBasis_equivFun_rep_smul` to a lemma (higher-order unification times out); in
+`diracOperator_apply` goals, `simp only [deriv_planeWaveIntegral …]` must run before unfolding
+`planeWaveIntegral_def` (simp rewrites inside first); the gamma and Lorentz actions on chiral
+coordinates commute with the integral by `ContinuousLinearMap.integral_comp_comm` /
+`ContinuousLinearEquiv.integral_comp_comm`.
+Named chiral-coordinate maps (reviewers rejected building them inline; reuse them for the `ℂ²`,
+helicity and photon integrals): `Dirac/Basic.lean` section B `Fermion.Dirac.repCoordCLE A`
+(`rep A` on `Fin 4 → ℂ` as a `≃L[ℂ]`; `repCoordCLE_apply` is `rfl`,
+`rep_chiralBasis_equivFun_symm` moves `rep A` inside `equivFun.symm`); `GammaMatrices.lean`
+section G `gammaCoordCLM μ` (`gammaCoordCLM_apply`, `gamma_chiralBasis_equivFun_symm`) and
+`I_mul_smul_sum_smul_gamma_apply` (`ℏ ≠ 0`: `(I ℏ) • ∑ μ, (-(I/ℏ) η μ μ k μ) • γ^μ u = k̸ u`, the
+Dirac operator on a plane wave; used by `diracOperator_sum_planeWave_smul` and
+`diracOperator_planeWaveIntegral`). `DiracOperator.lean` now builds its real coordinate maps as
+`restrictScalars ℝ` of these. `Restricted/Basic.lean` `aestronglyMeasurable_norm_orbit ν`
+(`k ↦ ‖k‖` on any orbit; reviewers rejected rebuilding it inline). Docs: every docstring that
+writes `rep (L k) (ψ k)` must say what `ψ`, `k` and `L k` are, in separate short sentences, and
+`I` (not `i`) is the imaginary unit where `i` is a chiral index.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1449,9 +1491,13 @@ Proof tips: `HasFDerivAt.const_mul` as a term against an expected type times out
    Next for spin 0: the field determines the wave function (Fourier injectivity; push `ν` to
    `Vector 3` or to spatial momenta by `massiveOrbitEquiv`), the field of every L² state
    (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
-   converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac and
-   photon expansions still have only finite sums: their integral versions can follow
-   `PlaneWaveIntegral.lean`.
+   converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac
+   plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
+   Klein–Gordon for its chiral components is done too. Next for it: the `ℂ²` (`spinOneHalfEquiv`)
+   and helicity
+   versions, and the field of `L²` states of `inducedUnitaryRepresentationSpinOneHalf`. The photon
+   expansion still has only finite sums: its integral version can follow `PlaneWaveIntegral.lean`
+   (`ElectromagneticPotential` has no normed structure, so integrate components).
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

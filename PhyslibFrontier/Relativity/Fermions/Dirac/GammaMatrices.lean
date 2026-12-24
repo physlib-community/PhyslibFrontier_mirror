@@ -53,6 +53,12 @@ with `γ⁵ u = -u`, is one with no dual right-handed spinor. A right-handed one
 has no left-handed spinor. Lorentz transformations act on the two Weyl components separately, so
 they commute with `γ⁵` and keep the chirality of a fermion.
 
+Physlib's Dirac fermions carry no topology, so derivatives and integrals of spinor fields are
+taken in the chiral coordinates. The gamma matrices act on these coordinates through
+`Fermion.Dirac.gammaCoordCLM`. On a plane wave of four-momentum `k`, each derivative is a factor
+proportional to a component of `k`. Here `ℏ` is the reduced Planck constant and `I` the imaginary
+unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the slash `k̸`.
+
 ## ii. Key results
 
 - `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
@@ -75,6 +81,9 @@ they commute with `γ⁵` and keep the chirality of a fermion.
 - `Fermion.Dirac.gamma5_apply_eq_neg_iff` : a left-handed Dirac fermion has no dual right-handed
   spinor.
 - `Fermion.Dirac.rep_mul_gamma5_eq_gamma5_mul_rep` : Lorentz transformations keep the chirality.
+- `Fermion.Dirac.gammaCoordCLM` : the gamma matrices acting on the chiral coordinates.
+- `Fermion.Dirac.I_mul_smul_sum_smul_gamma_apply` : on a plane wave, the Dirac operator gives the
+  slash of the four-momentum.
 
 ## iii. Table of contents
 
@@ -84,6 +93,7 @@ they commute with `γ⁵` and keep the chirality of a fermion.
 - D. The gamma matrices in chiral blocks
 - E. Action on the Weyl components
 - F. The two chiralities
+- G. The gamma matrices in chiral coordinates and on plane waves
 
 ## iv. References
 
@@ -331,6 +341,48 @@ lemma rep_mul_gamma5_eq_gamma5_mul_rep (A : SL(2, ℂ)) : rep A * gamma5 = gamma
   obtain ⟨ψ, χ⟩ := u
   rw [mul_apply_eq_comp, mul_apply_eq_comp, gamma5_apply_mk, rep_apply_mk, rep_apply_mk,
     gamma5_apply_mk, map_neg]
+
+/-!
+
+## G. The gamma matrices in chiral coordinates and on plane waves
+
+-/
+
+/-- The upper-index gamma matrix `γ^μ`, which is `gamma μ`, acting on the chiral coordinates of
+Dirac fermions, as a continuous linear map of `Fin 4 → ℂ`. Physlib's Dirac fermions carry no
+topology. So derivatives and integrals of spinor fields are taken in the chiral coordinates, and
+the gamma matrices are moved through them in this form. -/
+noncomputable def gammaCoordCLM (μ : Fin 1 ⊕ Fin 3) : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ) :=
+  LinearMap.toContinuousLinearMap
+    (chiralBasis.equivFun.toLinearMap ∘ₗ gamma μ ∘ₗ chiralBasis.equivFun.symm.toLinearMap)
+
+/-- The gamma matrix `γ^μ` acts on the chiral coordinates `w` by turning them into a Dirac
+fermion, applying `gamma μ`, and taking the chiral coordinates again. -/
+lemma gammaCoordCLM_apply (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ) :
+    gammaCoordCLM μ w = chiralBasis.equivFun (gamma μ (chiralBasis.equivFun.symm w)) := rfl
+
+/-- Applying the gamma matrix `γ^μ` to the Dirac fermion with chiral coordinates `w` gives the
+Dirac fermion with chiral coordinates `gammaCoordCLM μ w`. -/
+lemma gamma_chiralBasis_equivFun_symm (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ) :
+    gamma μ (chiralBasis.equivFun.symm w) = chiralBasis.equivFun.symm (gammaCoordCLM μ w) := by
+  rw [gammaCoordCLM_apply, LinearEquiv.symm_apply_apply]
+
+/-- The Dirac operator on a plane wave gives the slash of its four-momentum `k`. Let `ℏ` be the
+reduced Planck constant, nonzero, and let `I` be the imaginary unit. On the plane wave of `k`, the
+derivative along the coordinate `μ` is the factor `-(I / ℏ) * (minkowskiMatrix μ μ * k μ)`. Put
+these factors in place of the derivatives in the Dirac operator `I ℏ γ^μ ∂_μ`. Applied to the
+spinor `u`, this gives `gammaMatrix k u`, the slash `k̸` applied to `u`. -/
+lemma I_mul_smul_sum_smul_gamma_apply {ℏ : ℝ} (hℏ : ℏ ≠ 0) (k : Lorentz.Vector) (u : Dirac) :
+    (Complex.I * ℏ) • ∑ μ, (-(Complex.I / ℏ) * (minkowskiMatrix μ μ * k μ : ℝ)) • gamma μ u =
+      gammaMatrix k u := by
+  rw [gammaMatrix_eq_sum, LinearMap.sum_apply, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [LinearMap.smul_apply, smul_smul, ← Complex.coe_smul]
+  congr 1
+  have hℏ' : (ℏ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hℏ
+  field_simp
+  rw [Complex.I_sq]
+  ring
 
 end Dirac
 

@@ -125,6 +125,7 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Helicity
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveExpansion
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded

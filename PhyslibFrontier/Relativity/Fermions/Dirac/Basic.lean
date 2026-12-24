@@ -19,7 +19,10 @@ coordinates of a Dirac fermion in this basis, and the matrix of the action of `S
 left-handed spinor transforms with the matrix `A` itself, and the dual right-handed one with
 `(A⁻¹)ᴴ`. These two formulas turn statements about Dirac fermions into statements about `4 × 4`
 matrices, as Physlib already does for the gamma matrices. The matrix `-1` of `SL(2, ℂ)`, the lift
-of the rotation by `2 π`, acts as minus the identity. We also note that a Dirac fermion is
+of the rotation by `2 π`, acts as minus the identity. Physlib's Dirac fermions carry no topology,
+so derivatives and integrals of spinor fields are taken in the chiral coordinates. The action of
+`SL(2, ℂ)` on these coordinates is the continuous linear equivalence
+`Fermion.Dirac.repCoordCLE A`. We also note that a Dirac fermion is
 zero exactly when both of its Weyl components are. The negative of a Dirac fermion negates both
 of its Weyl components, and a complex multiple of a Dirac fermion multiplies each component.
 
@@ -28,6 +31,7 @@ of its Weyl components, and a complex multiple of a Dirac fermion multiplies eac
 - `Fermion.Dirac.chiralBasis_repr_mk` : the chiral coordinates of a Dirac fermion.
 - `Fermion.Dirac.rep_toMatrix` : the action of `SL(2, ℂ)` is block diagonal in the chiral basis.
 - `Fermion.Dirac.rep_neg_one` : the matrix `-1` acts as minus the identity.
+- `Fermion.Dirac.repCoordCLE` : the action of `SL(2, ℂ)` on the chiral coordinates.
 - `Fermion.Dirac.mk_eq_zero_iff` : a Dirac fermion is zero exactly when both Weyl components are.
 
 ## iii. Table of contents
@@ -116,6 +120,25 @@ lemma rep_neg_one : rep (-1 : SL(2, ℂ)) = -1 := by
   refine (reindex (finSumFinEquiv (m := 2) (n := 2)).symm
     (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
   rintro (a | a) (b | b) <;> simp [Matrix.one_apply, eq_comm]
+
+/-- The action of the `SL(2, ℂ)` matrix `A` on the chiral coordinates of Dirac fermions, as a
+continuous linear equivalence of `Fin 4 → ℂ`. Physlib's Dirac fermions carry no topology. So
+derivatives and integrals of spinor fields are taken in the chiral coordinates, and the Lorentz
+action is moved through them in this form. -/
+noncomputable def repCoordCLE (A : SL(2, ℂ)) : (Fin 4 → ℂ) ≃L[ℂ] (Fin 4 → ℂ) :=
+  (chiralBasis.equivFun.symm ≪≫ₗ LinearEquiv.ofBijective (rep A) (rep.apply_bijective A) ≪≫ₗ
+    chiralBasis.equivFun).toContinuousLinearEquiv
+
+/-- The action of the `SL(2, ℂ)` matrix `A` on the chiral coordinates `v` is given by turning
+them into a Dirac fermion, applying `rep A`, and taking the chiral coordinates again. -/
+lemma repCoordCLE_apply (A : SL(2, ℂ)) (v : Fin 4 → ℂ) :
+    repCoordCLE A v = chiralBasis.equivFun (rep A (chiralBasis.equivFun.symm v)) := rfl
+
+/-- Applying `rep A` to the Dirac fermion with chiral coordinates `v` gives the Dirac fermion with
+chiral coordinates `repCoordCLE A v`. Here `A` is an `SL(2, ℂ)` matrix. -/
+lemma rep_chiralBasis_equivFun_symm (A : SL(2, ℂ)) (v : Fin 4 → ℂ) :
+    rep A (chiralBasis.equivFun.symm v) = chiralBasis.equivFun.symm (repCoordCLE A v) := by
+  rw [repCoordCLE_apply, LinearEquiv.symm_apply_apply]
 
 /-!
 

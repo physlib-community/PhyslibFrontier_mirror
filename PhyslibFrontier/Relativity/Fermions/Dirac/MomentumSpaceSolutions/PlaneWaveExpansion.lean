@@ -76,9 +76,9 @@ helicity. Neither is mixed with the other by Poincaré transformations, by
 `Lorentz.ISL2C.inducedRepresentation_prod_apply`.
 
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
-nonzero at infinitely many momenta. The general superposition is an integral with the
-Lorentz-invariant measure on the orbit, a later step. The Dirac and Klein–Gordon equations need
-finite support. So do the linearity under sums and the injectivity.
+nonzero at infinitely many momenta. The general superposition is the integral
+`Fermion.Dirac.planeWaveIntegral` with a measure on the orbit. The Dirac and Klein–Gordon equations
+here need finite support. So do the linearity under sums and the injectivity.
 
 ## ii. Key results
 

@@ -10,6 +10,7 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 public import Physlib.Units.WithDim.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 /-!
 
 # Invariants of the restricted Lorentz group
@@ -32,7 +33,9 @@ These are the invariants of the momentum orbits in Wigner's classification of th
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
 To change variables in integrals over such an orbit, we show that each restricted Lorentz
 transformation acts measurably on it. We use this when proving invariance of the measure on
-the positive-energy mass shell of a massive or massless particle.
+the positive-energy mass shell of a massive or massless particle. The Euclidean norm of the
+four-momenta is measurable on the orbit too, so that fall-off conditions at large momenta make
+sense.
 
 The little group of a standard momentum consists of the transformations that fix it. When the
 momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
@@ -94,6 +97,15 @@ Lorentz-invariant measure on the orbit, each transformation then preserves the m
 instance (q : Vector d) :
     MeasurableConstSMul (restricted d) (MulAction.orbit (restricted d) q) :=
   ⟨measurable_smul_orbit q⟩
+
+/-- The Euclidean norm `‖k‖` of the four-momentum `k` is an almost everywhere strongly measurable
+function on the orbit, for every measure `ν` on it. Fall-off conditions on wave functions at large
+momenta, such as the integrability of `‖k‖` times their modulus, use this. -/
+lemma aestronglyMeasurable_norm_orbit {q : Vector d}
+    (ν : MeasureTheory.Measure (MulAction.orbit (restricted d) q)) :
+    MeasureTheory.AEStronglyMeasurable
+      (fun k : MulAction.orbit (restricted d) q => ‖(k : Vector d)‖) ν :=
+  (continuous_norm.comp continuous_subtypeVal).aestronglyMeasurable
 
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of

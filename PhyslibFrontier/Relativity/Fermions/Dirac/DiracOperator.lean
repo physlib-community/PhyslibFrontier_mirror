@@ -208,14 +208,10 @@ lemma diracOperator_sum_planeWave_smul (hℏ : ℏ ≠ 0) {ι : Type} (s : Finse
   funext x
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [deriv_planeWave, Pi.smul_apply, smul_eq_mul, gammaMatrix_eq_sum,
-    LinearMap.sum_apply, LinearMap.smul_apply, ← Complex.coe_smul,
-    Finset.smul_sum, smul_smul]
+  rw [← I_mul_smul_sum_smul_gamma_apply hℏ]
+  simp only [Finset.smul_sum, deriv_planeWave, Pi.smul_apply, smul_eq_mul, smul_smul]
   refine Finset.sum_congr rfl fun μ _ => ?_
   congr 1
-  have hℏ' : (ℏ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hℏ
-  field_simp
-  rw [Complex.I_sq]
   ring
 
 /-- The Dirac operator on a plane wave of four-momentum `k` times a constant spinor `u` is the
@@ -278,12 +274,11 @@ lemma diracOperator_rep_apply (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTime 3 →
       rep A (diracOperator ℏ ψ ((Lorentz.SL2C.toLorentzGroup A)⁻¹ • x)) := by
   set Λ := Lorentz.SL2C.toLorentzGroup A with hΛ
   let R : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) :=
-    (LinearMap.toContinuousLinearMap (chiralBasis.equivFun.toLinearMap ∘ₗ rep A ∘ₗ
-      chiralBasis.equivFun.symm.toLinearMap)).restrictScalars ℝ
+    ((repCoordCLE A : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ))).restrictScalars ℝ
   have hcoord : (fun y => chiralBasis.equivFun (rep A (ψ (Λ⁻¹ • y)))) =
       R ∘ fun y => chiralBasis.equivFun (ψ (Λ⁻¹ • y)) := by
     funext y
-    simp [R]
+    simp [R, repCoordCLE_apply]
   have hdiff : Differentiable ℝ fun y => chiralBasis.equivFun (ψ (Λ⁻¹ • y)) :=
     hψ.comp (Lorentz.Vector.actionCLM Λ⁻¹).differentiable
   rw [diracOperator_apply, diracOperator_apply, hcoord]
@@ -291,7 +286,8 @@ lemma diracOperator_rep_apply (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTime 3 →
     deriv_comp_lorentz_action _ (fun y => chiralBasis.equivFun (ψ y)) hψ Λ⁻¹ x]
   have hR (w : Fin 4 → ℂ) :
       chiralBasis.equivFun.symm (R w) = rep A (chiralBasis.equivFun.symm w) := by
-    simp [R]
+    rw [rep_chiralBasis_equivFun_symm]
+    rfl
   have hγ (ν : Fin 1 ⊕ Fin 3) (v : Dirac) :
       rep A (gamma ν v) = ∑ μ, ((Λ⁻¹.1 ν μ : ℝ) : ℂ) • gamma μ (rep A v) := by
     rw [← mul_apply_eq_comp, rep_mul_gamma, ← hΛ, mul_apply_eq_comp, LinearMap.sum_apply]
@@ -332,12 +328,12 @@ lemma diracOperator_diracOperator_apply (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
         (dAlembertian (fun y => chiralBasis.equivFun (ψ y)) x) := by
   set f := fun y => chiralBasis.equivFun (ψ y) with hf
   let G : Fin 1 ⊕ Fin 3 → (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) := fun μ =>
-    (LinearMap.toContinuousLinearMap ((Complex.I * ℏ) • (chiralBasis.equivFun.toLinearMap ∘ₗ
-      gamma μ ∘ₗ chiralBasis.equivFun.symm.toLinearMap))).restrictScalars ℝ
+    ((Complex.I * ℏ) • gammaCoordCLM μ).restrictScalars ℝ
   have hG (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ) :
       chiralBasis.equivFun.symm (G μ w) =
         (Complex.I * ℏ) • gamma μ (chiralBasis.equivFun.symm w) := by
-    simp [G]
+    rw [gamma_chiralBasis_equivFun_symm, ← map_smul]
+    rfl
   have hcoord : (fun y => chiralBasis.equivFun (diracOperator ℏ ψ y)) =
       ∑ μ, G μ ∘ ∂_ μ f := by
     funext y

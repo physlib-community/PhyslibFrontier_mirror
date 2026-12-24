@@ -40,8 +40,8 @@ In this module we define the plane-wave integral and prove:
   invariant measure `d³p / (2 p⁰)` on a mass shell is infinite, so a square-integrable state
   need not be integrable;
 - its derivatives are again plane-wave integrals. The derivative along the coordinate `μ`
-  multiplies the wave function by `-i/ℏ` times the covariant component
-  `minkowskiMatrix μ μ * k μ` of the momentum;
+  multiplies the wave function by `-I/ℏ` times the covariant component
+  `minkowskiMatrix μ μ * k μ` of the momentum. Here `I` is the imaginary unit;
 - it solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`, where `q` is the
   reference momentum of the orbit. On a mass shell `⟪q, q⟫ₘ` is the square of the product of the
   mass and the speed of light.
@@ -269,11 +269,20 @@ lemma hasFDerivAt_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → �
     (ae_of_all _ fun k y _ => hd k y)
   exact h
 
+/-- Let `ψ` be the spin-zero wave function, and `k` the four-momentum on the orbit. The plane-wave
+integral is differentiable if `ψ` and `‖k‖ * ‖ψ k‖` are integrable. -/
+lemma differentiable_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν) :
+    Differentiable ℝ (planeWaveIntegral ℏ ν ψ) :=
+  fun x => (hasFDerivAt_planeWaveIntegral ℏ ν hψ hψ' x).differentiableAt
+
 /-- The derivative of the plane-wave integral along the coordinate `μ` is again a plane-wave
-integral. The wave function `ψ` is multiplied by `-i/ℏ` times the covariant component
-`minkowskiMatrix μ μ * k μ` of the four-momentum `k` on the orbit. This needs `ψ` and
-`‖k‖ * ‖ψ k‖` to be integrable. So the momentum operator `i ℏ ∂_ μ` acts on the field by
-multiplying the wave function by the covariant momentum. -/
+integral. The wave function `ψ` is multiplied by `-I/ℏ` times the covariant component
+`minkowskiMatrix μ μ * k μ` of the four-momentum `k` on the orbit. Here `I` is the imaginary unit
+and `ℏ` the reduced Planck constant. This needs `ψ` and `‖k‖ * ‖ψ k‖` to be integrable. So the
+momentum operator `I ℏ ∂_ μ` acts on the field by multiplying the wave function by the covariant
+momentum. -/
 lemma deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (restricted 3) q → ℂ}
     (hψ : Integrable ψ ν)
     (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν) :
@@ -288,8 +297,9 @@ lemma deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (rest
   simp [minkowskiProduct_basis_right]
   ring
 
-/-- Multiplying by `-i/ℏ` times the covariant component `minkowskiMatrix μ μ * k μ` of the momentum
-`k` multiplies the modulus by at most `‖k‖ / |ℏ|`. -/
+/-- Multiplying by `-I/ℏ` times the covariant component `minkowskiMatrix μ μ * k μ` of the momentum
+`k` multiplies the modulus by at most `‖k‖ / |ℏ|`. Here `I` is the imaginary unit and `ℏ` the
+reduced Planck constant. -/
 private lemma norm_mul_mul_le (μ : Fin 1 ⊕ Fin 3) (k : MulAction.orbit (restricted 3) q) (z : ℂ) :
     ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * z‖ ≤
       |ℏ|⁻¹ * (‖(k : Vector 3)‖ * ‖z‖) := by
@@ -302,6 +312,40 @@ private lemma norm_mul_mul_le (μ : Fin 1 ⊕ Fin 3) (k : MulAction.orbit (restr
   gcongr
   exact Lorentz.Vector.abs_component_le_norm _ μ
 
+/-- Let `ψ` be the spin-zero wave function and `k` the four-momentum on the orbit. If `ψ` and
+`‖k‖ * ‖ψ k‖` are integrable, so is the wave function of the derivative along the coordinate `μ`
+in `deriv_planeWaveIntegral`. It is `ψ` multiplied by `-I/ℏ` times the covariant component
+`minkowskiMatrix μ μ * k μ` of the four-momentum. Here `I` is the imaginary unit and `ℏ` the
+reduced Planck constant. -/
+lemma integrable_neg_I_div_mul_mul (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν) :
+    Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k) ν :=
+  (hψ'.const_mul |ℏ|⁻¹).mono'
+    ((continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul
+      ((Lorentz.Vector.coordCLM μ).continuous.comp
+        continuous_subtypeVal)))).aestronglyMeasurable.mul hψ.aestronglyMeasurable)
+    (ae_of_all _ fun k => norm_mul_mul_le ℏ μ k (ψ k))
+
+/-- Let `ψ` be the spin-zero wave function and `k` the four-momentum on the orbit. If `ψ` and
+`‖k‖ ^ 2 * ‖ψ k‖` are integrable, then so is `‖k‖` times the modulus of the wave function of the
+derivative along the coordinate `μ` in `deriv_planeWaveIntegral`. So the derivative of the field
+can be differentiated again. -/
+lemma integrable_norm_mul_norm_neg_I_div_mul_mul (μ : Fin 1 ⊕ Fin 3)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ ν)
+    (hψ₂ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖ψ k‖) ν) :
+    Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ *
+      ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k‖) ν := by
+  have hm := Lorentz.Vector.aestronglyMeasurable_norm_orbit ν
+  have h1 := integrable_neg_I_div_mul_mul ℏ ν μ hψ (hψ.mul_norm_of_integrable_sq_mul_norm hm hψ₂)
+  refine (hψ₂.const_mul |ℏ|⁻¹).mono' (hm.mul h1.aestronglyMeasurable.norm)
+    (ae_of_all _ fun k => ?_)
+  rw [norm_mul _ ‖_‖, norm_norm, norm_norm]
+  exact (mul_le_mul_of_nonneg_left (norm_mul_mul_le ℏ μ k (ψ k))
+    (norm_nonneg (k : Vector 3))).trans_eq (by ring)
+
 /-- The second derivative of the plane-wave integral along the coordinate `μ` multiplies the wave
 function `ψ` by `-(k μ / ℏ)²`, where `k μ` is the `μ` component of the four-momentum `k` on the
 orbit. This needs `ψ` and `‖k‖ ^ 2 * ‖ψ k‖` to be integrable. Then `‖k‖ * ‖ψ k‖` is integrable
@@ -312,26 +356,11 @@ lemma deriv_deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3)
       ‖(k : Vector 3)‖ ^ 2 * ‖ψ k‖) ν) :
     SpaceTime.deriv μ (SpaceTime.deriv μ (planeWaveIntegral ℏ ν ψ)) =
       planeWaveIntegral ℏ ν (fun k => (-(((k : Vector 3) μ / ℏ) ^ 2 : ℝ) : ℂ) * ψ k) := by
-  have hm : AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
-      ‖(k : Vector 3)‖) ν :=
-    (continuous_norm.comp continuous_subtypeVal).aestronglyMeasurable
-  have hc : AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
-      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ)) ν :=
-    (continuous_const.mul (Complex.continuous_ofReal.comp (continuous_const.mul
-      ((Lorentz.Vector.coordCLM μ).continuous.comp continuous_subtypeVal)))).aestronglyMeasurable
-  have h₁ := hψ.mul_norm_of_integrable_sq_mul_norm hm hψ₂
-  have h1 : Integrable (fun k : MulAction.orbit (restricted 3) q =>
-      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k) ν :=
-    (h₁.const_mul |ℏ|⁻¹).mono' (hc.mul hψ.aestronglyMeasurable)
-      (ae_of_all _ fun k => norm_mul_mul_le ℏ μ k (ψ k))
-  have h2 : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ *
-      ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k‖) ν :=
-    (hψ₂.const_mul |ℏ|⁻¹).mono' (hm.mul h1.aestronglyMeasurable.norm)
-      (ae_of_all _ fun k => by
-        rw [norm_mul _ ‖_‖, norm_norm, norm_norm]
-        exact (mul_le_mul_of_nonneg_left (norm_mul_mul_le ℏ μ k (ψ k))
-          (norm_nonneg (k : Vector 3))).trans_eq (by ring))
-  rw [deriv_planeWaveIntegral ℏ ν μ hψ h₁, deriv_planeWaveIntegral ℏ ν μ h1 h2]
+  have h₁ := hψ.mul_norm_of_integrable_sq_mul_norm
+    (Lorentz.Vector.aestronglyMeasurable_norm_orbit ν) hψ₂
+  rw [deriv_planeWaveIntegral ℏ ν μ hψ h₁, deriv_planeWaveIntegral ℏ ν μ
+    (integrable_neg_I_div_mul_mul ℏ ν μ hψ h₁) (integrable_norm_mul_norm_neg_I_div_mul_mul ℏ ν μ
+      hψ hψ₂)]
   congr 1
   funext k
   have hη : (minkowskiMatrix μ μ : ℂ) * minkowskiMatrix μ μ = 1 := by
