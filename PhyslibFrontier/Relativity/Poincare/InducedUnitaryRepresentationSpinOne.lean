@@ -1,0 +1,217 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
+/-!
+
+# Massive spin one one-particle states on polarization vectors
+
+## i. Overview
+
+A massive particle of spin one, such as the `W` and `Z` bosons, has a complex polarization vector
+in `ℂ³` at each four-momentum on the positive-energy mass shell. Here `ℂ³` is
+`EuclideanSpace ℂ (Fin 3)`. Its wave functions are square integrable for the invariant measure
+`d³p / (2 p⁰)`. The standard boosts `Lorentz.ISL2C.standardBoost` carry the rest momentum to each
+point of this shell. The little group of the rest momentum acts on the polarization vectors by the
+rotation of its Lorentz transformation. This is `Lorentz.Vector.spinOneRepresentation`. Inducing
+it gives the unitary representation of the Poincaré cover on the one-particle Hilbert space of a
+massive vector particle.
+
+A Poincaré transformation moves each momentum and turns the polarization vector by the rotation of
+the Wigner element. A translation only multiplies the wave function by a plane-wave phase. For a
+pure rotation the Wigner element is the rotation itself
+(`Lorentz.ISL2C.wignerElement_standardBoost`). So a rotation turns the polarization of a moving
+particle exactly as it turns the polarization of the particle at rest. The lift of a rotation by
+`2 π` is the matrix `-1`. It moves no momentum and turns no polarization vector. So a rotation by
+`2 π` leaves every state unchanged, as it must for a boson.
+
+The same particle is described by the spin `1` action
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 2`. There the spin states at each
+momentum are the amplitudes of spin component `1`, `0` and `-1` along the z axis. The unitary
+change to the spherical basis `Lorentz.Vector.spinOneEquiv` relates the two spin spaces. Applied at
+each momentum by `Lorentz.ISL2C.inducedUnitaryRepresentationCongr`, it carries one action to the
+other. So both describe the same one-particle Hilbert space, with the same transition amplitudes.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne` : the action of the Poincaré cover on
+  massive states of spin one with polarization vectors.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinOne_eq_smul` : the action formula, with the
+  rotation matrix of the Wigner element.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem` : a rotation in `SU(2)`
+  turns the polarization of a moving particle as it turns that of the particle at rest.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi` : a rotation by
+  `2 π` acts trivially.
+- `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpinOne` : invariance of transition
+  amplitudes.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr` : the
+  action on polarization vectors is the spin `1` action on spin states.
+
+## iii. Table of contents
+
+- A. The spin-one representation on the massive positive-energy mass shell
+- B. Rotations
+- C. Unitarity
+- D. Polarization vectors and spin states
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equations (10)–(13), induction.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS1>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, massive representations.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.5, the massive one-particle states
+  and the Wigner rotation. [ref: weinberg1995_qft1]
+* Wikipedia, Spherical basis, section "Basis definition", the spherical components of a vector.
+  <https://en.wikipedia.org/wiki/Spherical_basis#Basis_definition>.
+  [ref: wikipedia_spherical_basis]
+
+-/
+
+@[expose] public noncomputable section
+
+namespace Lorentz.ISL2C
+
+open Lorentz.Vector SL2C MeasureTheory MatrixGroups
+open scoped Lorentz.Vector
+
+variable (ℏ : ℝ) (c : SpeedOfLight) {m : ℝ} (hm : 0 < m)
+
+/-!
+
+## A. The spin-one representation on the massive positive-energy mass shell
+
+-/
+
+local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+/-- The unitary action of the Poincaré cover for a particle of positive mass `m` and spin one,
+with complex polarization vectors as spin states. Here `c` is the speed of light and `ℏ` is the
+reduced Planck constant. -/
+def inducedUnitaryRepresentationSpinOne :
+    Representation ℂ ISL2C (Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :=
+  inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+    (spinOneRepresentation c hm.ne') (continuous_spinOneRepresentation_apply hm.ne')
+    (norm_spinOneRepresentation_apply hm.ne') μₘ
+
+/-- At almost every momentum the action agrees with induction from the spin-one representation
+of the rest momentum's little group. -/
+lemma coeFn_inducedUnitaryRepresentationSpinOne (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm g f =ᵐ[μₘ]
+      inducedRepresentation ℏ (standardBoost c hm) (spinOneRepresentation c hm.ne') g f :=
+  coeFn_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f
+
+/-- At the momentum `k` the new polarization vector is the old one at the inverse-transformed
+momentum, rotated by the Wigner rotation and multiplied by the translation phase. -/
+lemma coeFn_inducedUnitaryRepresentationSpinOne_eq_smul (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm g f =ᵐ[μₘ] fun k =>
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+          (Matrix.of fun i j => ((toLorentzGroup (wignerElement (standardBoost c hm) g
+            (toRestrictedLorentzGroup g⁻¹.lorentz • k))).1 (Sum.inr i) (Sum.inr j) : ℂ))
+          (f (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne ℏ c hm g f] with k hk
+  rw [hk, inducedRepresentation_apply, spinOneRepresentation_apply]
+
+/-- A translation by `a` multiplies the wave function at the momentum `k` by its plane-wave phase
+and leaves the polarization unchanged. -/
+lemma coeFn_inducedUnitaryRepresentationSpinOne_ofTranslation (a : SpaceTime 3)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm (ofTranslation a) f =ᵐ[μₘ]
+      fun k => (Circle.exp (⟪(k : Vector 3), a⟫ₘ / ℏ) : ℂ) • f k :=
+  coeFn_inducedUnitaryRepresentation_ofTranslation _ _ _ _ _ _ _ a f
+
+/-!
+
+## B. Rotations
+
+-/
+
+/-- A lifted rotation `R` in the little group of the rest momentum turns the polarization of a
+moving particle as `spinOneRepresentation` turns that of the particle at rest. -/
+lemma coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem {R : SL(2, ℂ)}
+    (hR : R ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C R) f =ᵐ[μₘ]
+      fun k => spinOneRepresentation c hm.ne' ⟨R, hR⟩ (f (toRestrictedLorentzGroup R⁻¹ • k)) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C R) f] with k hk
+  have hp : ((toRestrictedLorentzGroup R⁻¹ • k : MulAction.orbit _ _) : Vector 3) ∈
+      massShell c m := by
+    rw [massShell_eq_orbit_restMomentum hm]
+    exact (toRestrictedLorentzGroup R⁻¹ • k).2
+  have hW := wignerElement_standardBoost hm (g := ofSL2C R) (by rwa [lorentz_ofSL2C]) hp
+  rw [lorentz_ofSL2C] at hW
+  rw [hk, inducedRepresentation_ofSL2C_apply, spinOneRepresentation_apply,
+    spinOneRepresentation_apply]
+  exact congrArg (fun A : SL(2, ℂ) => Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+    (Matrix.of fun i j => ((toLorentzGroup A).1 (Sum.inr i) (Sum.inr j) : ℂ))
+      (f (toRestrictedLorentzGroup R⁻¹ • k))) hW
+
+/-- A rotation by `2 π` about any coordinate axis leaves every massive state of spin one
+unchanged, as for a boson. -/
+lemma inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi (i : Fin 3)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C (rotationAxis i (2 * Real.pi))) f = f := by
+  have h1 : toRestrictedLorentzGroup (rotationAxis i (2 * Real.pi))⁻¹ = 1 := by
+    rw [rotationAxis_two_pi]
+    exact Subtype.ext ((toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp)))
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem ℏ c hm
+    (rotationAxis_mem_comap_stabilizer_restMomentum hm.ne' i _) f] with k hk
+  rw [hk, h1, one_smul, spinOneRepresentation_rotationAxis_two_pi hm.ne']
+
+/-!
+
+## C. Unitarity
+
+-/
+
+/-- Poincaré transformations preserve the norm of a massive state of spin one. -/
+lemma norm_inducedUnitaryRepresentationSpinOne (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    ‖inducedUnitaryRepresentationSpinOne ℏ c hm g f‖ = ‖f‖ :=
+  norm_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f
+
+/-- Transition amplitudes between massive states of spin one are Poincaré invariant. -/
+lemma inner_inducedUnitaryRepresentationSpinOne (g : ISL2C)
+    (f f' : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inner ℂ (inducedUnitaryRepresentationSpinOne ℏ c hm g f)
+      (inducedUnitaryRepresentationSpinOne ℏ c hm g f') = inner ℂ f f' :=
+  inner_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f f'
+
+/-!
+
+## D. Polarization vectors and spin states
+
+-/
+
+/-- Changing polarization vectors to spin states at each momentum turns the spin-one action into
+the spin `1` action `inducedUnitaryRepresentationSpin` with `n = 2`. -/
+lemma inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm 2 g
+        (inducedUnitaryRepresentationCongr ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+          (spinOneEquiv c hm.ne') (norm_spinOneEquiv_apply hm.ne')
+          (continuous_spinOneRepresentation_apply hm.ne') (norm_spinOneRepresentation_apply hm.ne')
+          continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ f) =
+      inducedUnitaryRepresentationCongr ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+        (spinOneEquiv c hm.ne') (norm_spinOneEquiv_apply hm.ne')
+        (continuous_spinOneRepresentation_apply hm.ne') (norm_spinOneRepresentation_apply hm.ne')
+        continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
+        (inducedUnitaryRepresentationSpinOne ℏ c hm g f) :=
+  (inducedUnitaryRepresentationCongr_inducedUnitaryRepresentation _ _ _ _ _ _ _ _ _ _ g f).symm
+
+end Lorentz.ISL2C

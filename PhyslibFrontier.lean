@@ -41,6 +41,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
+import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
@@ -170,6 +171,7 @@ import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
+import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOne
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
@@ -209,7 +211,8 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
-import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Irreducible
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic

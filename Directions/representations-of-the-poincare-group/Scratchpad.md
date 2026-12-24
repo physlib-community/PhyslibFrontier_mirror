@@ -1766,7 +1766,8 @@ tips: in `A` keep ℝ- and ℂ-scalars apart (no `IsScalarTower` needed): `gener
 then `mul_smul_comm a`, `smul_mul_assoc a`, `smul_mul_smul_comm`, `← sq a`, `module`; on
 `Module.End` finish with `LinearMap.ext`, `one_apply_eq_self`, `← Complex.coe_smul`.
 
-Massive spin one on polarization vectors: `MassShell/RestMomentum/SpinOneRep.lean`,
+Massive spin one on polarization vectors: `MassShell/RestMomentum/SpinOneRep/Basic.lean` (was
+`SpinOneRep.lean`, moved unchanged),
 `Lorentz.Vector.spinOneRepresentation c hm` (`hm : m ≠ 0` is an argument of the definition: for
 `m = 0` the little group is all of `SL(2, ℂ)` and the spatial block is not multiplicative) on
 `EuclideanSpace ℂ (Fin 3)`, `A ↦ Matrix.toEuclideanCLM (Matrix.of fun i j => ((toLorentzGroup
@@ -1833,6 +1834,25 @@ block). Tips: `Unitary.coe_linearIsometryEquiv_apply` is an equality of CLMs; ap
 `DFunLike.congr_fun`; docstrings of lemmas: one plain sentence, no proof sketch, no inserted
 clauses (put the placement of matrix entries in the overview); there is no
 `Representation.Equiv.symm_apply_eq`, use `congrArg e.symm h` and `symm_apply_apply`.
+
+Spin one irreducible and on `L²`: new ForMathlib `RepresentationTheory/Irreducible.lean`,
+`Representation.Equiv.isIrreducible_iff` (equivalent representations are irreducible together;
+via `irreducible_iff_isSimpleModule_asModule`, `IntertwiningMap.equivLinearMapAsModule` and
+`IsSimpleModule.congr`; reuse it for any irreducibility through an equivalence; cites Wikipedia
+Irreducible representation, `wikipedia_irreducible_representation`).
+`RestMomentum/SpinOneRep/Irreducible.lean` `isIrreducible_spinOneRepresentation` (`m ≠ 0`;
+`SpinOneRep.lean` became the directory `SpinOneRep/` with `Basic.lean`, since reviewers rejected
+the lemma in `SpinOneEquiv.lean` and the proof needs `spinOneEquiv`, which imports `Basic.lean`;
+named properties get their own file, like `HomogeneousPolynomialRepresentation/Irreducible.lean`).
+New `Poincare/InducedUnitaryRepresentationSpinOne.lean`:
+`ISL2C.inducedUnitaryRepresentationSpinOne ℏ c hm` (`standardBoost`, `massiveOrbitMeasure` via
+the same `local notation "μₘ"`, `spinOneRepresentation c hm.ne'`), `coeFn_…`, `_eq_smul`
+(spatial block of `toLorentzGroup` of the Wigner element), `_ofTranslation`, `_ofSL2C_of_mem`,
+`_ofSL2C_rotationAxis_two_pi` (`= f`, bosonic), `norm_…`, `inner_…`, and
+`inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr` (mapping by
+`spinOneEquiv` at each momentum intertwines it with `inducedUnitaryRepresentationSpin ℏ c hm 2`;
+`Fin (2 + 1)` and `Fin 3` unify, so the statement typechecks directly). Proofs copy the spin `j`
+file with the `spinOneRepresentation` lemmas.
 
 ## Next steps
 
@@ -1906,15 +1926,13 @@ clauses (put the placement of matrix entries in the overview); there is no
    `inducedUnitaryRepresentationSpin` are done (see Done), and so is its `n = 0` comparison with
    `inducedUnitaryRepresentationSpinZero` (see Done). The vector realization of spin one,
    `spinOneRepresentation`, and its unitary equivalence `spinOneEquiv` with
-   `spinRepresentation c m 2` are done (see Done). Next for massive spin `j`: irreducibility of
-   `spinOneRepresentation` from `isIrreducible_spinRepresentation` through `spinOneEquiv` (a
-   general "irreducibility transfers along `Representation.Equiv`" lemma would go to ForMathlib;
-   the statement mentions only `spinOneRepresentation`, but it can only live in
-   `SpinOneEquiv.lean` or later, because of imports: say so in the description), its induced
-   `L²` representation compared with `inducedUnitaryRepresentationSpin` for `n = 2` through
-   `inducedUnitaryRepresentationCongr` (`norm_spinOneEquiv_apply` is the isometry hypothesis),
-   and the link to
-   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (Proca polarizations). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   `spinRepresentation c m 2` are done (see Done), and so are the irreducibility of
+   `spinOneRepresentation` and its induced `L²` action `inducedUnitaryRepresentationSpinOne`
+   with its comparison to `inducedUnitaryRepresentationSpin` for `n = 2` (see Done). Next for
+   massive spin one: the link to
+   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (Proca polarizations), and
+   then a Proca plane-wave expansion of `inducedUnitaryRepresentationSpinOne` states (massive
+   analogue of the photon expansion, with `⟪k, ε⟫ₘ = 0` and Klein–Gordon mass term). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`), and the Lie algebra

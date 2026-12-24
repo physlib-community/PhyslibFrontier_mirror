@@ -48,6 +48,9 @@ Spin one is also the case `n = 2` of `Lorentz.Vector.spinRepresentation`. It act
 `EuclideanSpace ℂ (Fin 3)` in the basis of spin states `Lorentz.SL2C.spinStateBasis` of
 degree-two polynomials. The two representations are equivalent by a unitary change to the
 spherical basis, `Lorentz.Vector.spinOneEquiv` in the module `RestMomentum.SpinOneEquiv`.
+Through it the spin-one representation is irreducible
+(`Lorentz.Vector.isIrreducible_spinOneRepresentation` in the module
+`RestMomentum.SpinOneRep.Irreducible`).
 
 The same little group also acts on the complex polarizations of a massive vector field at rest,
 by `Lorentz.Vector.PolarizationSpace.complexLittleGroupRep (restMomentum c m)`. There the
