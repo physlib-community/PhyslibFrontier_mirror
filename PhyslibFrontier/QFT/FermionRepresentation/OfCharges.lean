@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Basic.Complex.BigOperators
-public import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
+public import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
 public import PhyslibFrontier.QFT.FermionRepresentation.Basic
 /-!
 

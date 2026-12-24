@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Hermitian
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.ElectricCharge
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Basic
@@ -19,8 +20,9 @@ A generator `a = (X, W, y)` of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` acts
 hermitian matrix `T_a = W + y / 2`. This action is `HiggsVec.gaugeAlgebraRepresentation`. The
 hypercharge is normalized as in `StandardModel.hypercharge`. The electric charge is then
 `Q = T₃ + Y`. The action of the gauge group itself is Physlib's `HiggsVec.repGaugeGroupI`. There
-hypercharges are normalized as `6Y`. The `U(1)` factor acts there by its third power. It is not
-yet proved in Lean that the group action is the exponential of the action defined here.
+hypercharges are normalized as `6Y`. The `U(1)` factor acts there by its third power. The group
+action is the exponential of the action defined here. This is the lemma
+`HiggsVec.repGaugeGroupI_exp_apply`.
 
 The generators enter the Lagrangian density through the covariant derivative. In natural units
 this is `D_μ Φ = ∂_μ Φ - i T_{A_μ} Φ`. Here the generator `A_μ` has weak isospin part
@@ -49,12 +51,17 @@ These are the generators of the gluons and the photon. The gluons and the photon
   nonzero vacuum are the sums of a color generator and a multiple of the electric charge.
 - `HiggsVec.norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal_sq_div_two` : the squared
   norm of the doublet to which a generator sends the vacuum `(0, √(v² / 2))`.
+- `HiggsVec.repGaugeGroupI_exp_apply` : the group element `GaugeAlgebra.exp a` acts on the Higgs
+  doublet by the exponential of `i` times the action of the generator `a`.
+- `HiggsVec.repGaugeGroupI_exp_apply_of_gaugeAlgebraRepresentation_eq_zero` : a generator that
+  annihilates a Higgs doublet generates gauge transformations that leave it unchanged.
 
 ## iii. Table of contents
 
 - A. The action of the gauge algebra
 - B. The action on the vacuum
 - C. The squared norm on the vacuum
+- D. The action of the gauge group
 
 ## iv. References
 
@@ -263,6 +270,81 @@ lemma norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal_sq_div_two
       v ^ 2 / 8 * (w 0 ^ 2 + w 1 ^ 2 + (w 2 - y) ^ 2) := by
   rw [norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal X w y (by positivity)]
   ring
+
+/-!
+
+## D. The action of the gauge group
+
+Physlib's `repGaugeGroupI` is the action of the gauge group on the Higgs doublet. The group
+element `GaugeAlgebra.exp a` of a generator `a` acts by the exponential of `Complex.I • T_a`.
+Here `T_a` is the action `gaugeAlgebraRepresentation a` of the generator. So the action of the
+gauge algebra defined in this file is the generator form of Physlib's action of the gauge group.
+The hypercharge `1/2` used here agrees with the third power of the `U(1)` factor used there.
+
+-/
+
+/-- The group element `GaugeAlgebra.exp a` of a generator `a` acts on the Higgs doublet by the
+  matrix exponential of `Complex.I • (W + (y / 2) • 1)`. Here `W = a.2.1.1` is the weak isospin
+  part of `a`. The number `y = U1LieAlgebra.toReal a.2.2` is its hypercharge part. -/
+lemma repGaugeGroupI_exp_eq_toEuclideanLin (a : GaugeAlgebra) :
+    (repGaugeGroupI (GaugeAlgebra.exp a) : HiggsVec →ₗ[ℂ] HiggsVec) = toEuclideanLin
+      (NormedSpace.exp (Complex.I • (a.2.1.1 + (U1LieAlgebra.toReal a.2.2 / 2) • 1))) := by
+  have hy : Complex.I • ((U1LieAlgebra.toReal a.2.2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) =
+      (Complex.I * (U1LieAlgebra.toReal a.2.2 / 2)) • 1 := by
+    ext i j
+    simp [mul_assoc]
+  have hu : ((GaugeAlgebra.exp a).toU1 ^ 3 : unitary ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) =
+      diagonal (NormedSpace.exp fun _ => Complex.I * (U1LieAlgebra.toReal a.2.2 / 2)) := by
+    rw [Submonoid.smul_def, smul_one_eq_diagonal]
+    congr 1
+    funext i
+    rw [Pi.coe_exp, ← Complex.exp_eq_exp_ℂ]
+    simp only [GaugeAlgebra.toU1_exp, SubmonoidClass.coe_pow, U1LieAlgebra.coe_exp, map_smul,
+      smul_eq_mul, ← Complex.exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  refine LinearMap.ext fun φ => ?_
+  rw [repGaugeGroupI_apply_eq_U1_smul_SU2, smul_add, hy,
+    Matrix.exp_add_of_commute _ _ ((Commute.one_right _).smul_right _), smul_one_eq_diagonal,
+    exp_diagonal, ← hu, mul_smul_comm, mul_one, GaugeAlgebra.toSU2_exp, SULieAlgebra.coe_exp]
+  rfl
+
+open scoped Matrix.Norms.Operator in
+/-- The group element `GaugeAlgebra.exp a` of a generator `a` acts on the Higgs doublet `φ` by
+  the exponential of `Complex.I • T_a`. Here `T_a` is the action `gaugeAlgebraRepresentation a`
+  of the generator `a` on the Higgs doublet, taken as a continuous linear map. -/
+lemma repGaugeGroupI_exp_apply (a : GaugeAlgebra) (φ : HiggsVec) :
+    repGaugeGroupI (GaugeAlgebra.exp a) φ = NormedSpace.exp
+      (Complex.I • LinearMap.toContinuousLinearMap (gaugeAlgebraRepresentation a)) φ := by
+  have h := NormedSpace.map_exp (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ))
+    (toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)).toLinearMap.continuous_of_finiteDimensional
+    (Complex.I • (a.2.1.1 + (U1LieAlgebra.toReal a.2.2 / 2) • 1))
+  rw [map_smul] at h
+  rw [repGaugeGroupI_exp_eq_toEuclideanLin, gaugeAlgebraRepresentation_eq_toEuclideanLin]
+  exact DFunLike.congr_fun h φ
+
+/-- A generator `a` that annihilates the Higgs doublet `φ` generates a gauge transformation
+  `GaugeAlgebra.exp a` that leaves `φ` unchanged. So the generators that annihilate the vacuum
+  generate unbroken gauge transformations. -/
+lemma repGaugeGroupI_exp_apply_of_gaugeAlgebraRepresentation_eq_zero {a : GaugeAlgebra}
+    {φ : HiggsVec} (h : gaugeAlgebraRepresentation a φ = 0) :
+    repGaugeGroupI (GaugeAlgebra.exp a) φ = φ := by
+  rw [repGaugeGroupI_exp_apply]
+  have hs := (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ)
+    (Complex.I • LinearMap.toContinuousLinearMap (gaugeAlgebraRepresentation a))).map
+    (ContinuousLinearMap.apply ℂ HiggsVec φ) (ContinuousLinearMap.apply ℂ HiggsVec φ).continuous
+  refine hs.unique ((hasSum_ite_eq 0 φ).congr_fun fun n => ?_)
+  rcases n with _ | n
+  · simp
+  · simp [pow_succ, h]
+
+/-- The gauge transformation `exp (θ • electricCharge)` generated by the electric charge leaves
+  the vacuum `ofReal r = (0, √r)` unchanged, for every real angle `θ`. So electromagnetism is
+  unbroken. -/
+lemma repGaugeGroupI_exp_smul_electricCharge_ofReal (θ r : ℝ) :
+    repGaugeGroupI (GaugeAlgebra.exp (θ • GaugeAlgebra.electricCharge)) (ofReal r) = ofReal r := by
+  rw [GaugeAlgebra.exp_smul_electricCharge, electromagnetismU1_repGaugeGroupI_ofReal]
 
 end HiggsVec
 

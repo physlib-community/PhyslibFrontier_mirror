@@ -45,8 +45,10 @@ import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
+import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Exponential
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
-import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
+import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
+import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Exponential
 import PhyslibFrontier.Mathematics.Modules.SphericalBasisMatrix
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.OneGeneration
@@ -61,6 +63,7 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.ElectricCharge
+import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Exponential
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.OneGeneration
 import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Basic

@@ -40,6 +40,26 @@
   `(X, ∑ i, (w i / 2) • pauliBasis i, y)` the image of the vacuum `(0, √(v² / 2))` has squared
   norm `v² / 8 * (w 0 ^ 2 + w 1 ^ 2 + (w 2 - y) ^ 2)`
   (`norm_sq_gaugeAlgebraRepresentation_sum_pauliBasis_ofReal_sq_div_two`).
+- `PhyslibFrontier/Mathematics/Groups/SpecialUnitary/LieAlgebra/Exponential.lean`:
+  `SULieAlgebra.exp`, the map `T ↦ exp(i T)` from `su(n)` to `SU(n)`, built from Physlib's
+  `Matrix.specialUnitaryGroup.exp`. With `coe_exp`, `exp_zero`, `exp_add_smul` and `exp_neg`.
+- `PhyslibFrontier/Mathematics/Groups/U1LieAlgebra/Exponential.lean`: `U1LieAlgebra.exp`, the
+  phase `exp(i y)` in `unitary ℂ`, with `coe_exp`, `exp_zero` and `exp_add`. For this the file
+  `U1LieAlgebra.lean` became the folder `U1LieAlgebra/`, with the algebra, `toReal` and `basis`
+  moved unchanged to `U1LieAlgebra/Basic.lean`.
+- `PhyslibFrontier/Particles/StandardModel/GaugeAlgebra/Exponential.lean`: `GaugeAlgebra.exp`,
+  the map `(X, W, y) ↦ (exp(i X), exp(i W), exp(i y / 6))` to Physlib's `GaugeGroupI`, with its
+  three parts, `exp_zero` and `exp_add_smul`.
+- `ElectricCharge.lean`, section B: `GaugeAlgebra.exp_smul_electricCharge`,
+  `exp (θ • electricCharge) = electromagnetismU1 (exp(i θ / 6))`.
+- `GaugeAlgebraRepresentation.lean`, section D: `HiggsVec.repGaugeGroupI_exp_apply`, the group
+  element `GaugeAlgebra.exp a` acts on the Higgs doublet by `exp(i T_a)`; its matrix form
+  `repGaugeGroupI_exp_eq_toEuclideanLin`;
+  `repGaugeGroupI_exp_apply_of_gaugeAlgebraRepresentation_eq_zero`, a generator with
+  `T_a φ = 0` gives a group element that fixes `φ`; and
+  `repGaugeGroupI_exp_smul_electricCharge_ofReal`, `exp (θ • electricCharge)` fixes the vacuum.
+  The "not yet proved" sentences in the module documentation of both files now name these
+  lemmas.
 
 ## Notes
 
@@ -54,12 +74,23 @@
   is needed.
 - `gaugeAlgebraRepresentation` and `GaugeAlgebra.electricCharge` are the generator form of what
   Physlib has at group level: the action `HiggsVec.repGaugeGroupI` and the subgroup
-  `GaugeGroupI.electromagnetismU1`. That the two forms agree is NOT yet proved. The module
-  documentation of both new files says so. The proof is the first next step below. It needs the
-  exponential map on `GaugeAlgebra`. Physlib's `Matrix.specialUnitaryGroup.exp` uses
-  skew-hermitian matrices, so it needs a factor `i` from `SULieAlgebra`. In Physlib the `U(1)`
-  factor acts on the Higgs doublet by its third power (`6Y = 3`), so the hypercharge part `y`
-  here corresponds to the phase `exp(i y / 6)` there.
+  `GaugeGroupI.electromagnetismU1`. That the two forms agree is now proved
+  (`repGaugeGroupI_exp_apply`, `exp_smul_electricCharge`). In Physlib the `U(1)` factor acts on
+  the Higgs doublet by its third power (`6Y = 3`), so the hypercharge part `y` here corresponds
+  to the phase `exp(i y / 6)` there. `GaugeAlgebra.exp` has this factor `1 / 6` built in. When
+  the coupling `g'` is added, keep the generator `(0, W, g' B_μ)` in `GaugeAlgebra` and reach
+  the group only through `GaugeAlgebra.exp`. Physlib's `repGaugeGroupI` has a TODO on fixing the
+  normalization of `g'` against `6Y`; this route should need no further factor.
+- Not done, and not needed for the masses: `GaugeAlgebra.exp ((X, 0, 0) + θ • electricCharge)`
+  is `UnbrokenGaugeGroupI.incl (SULieAlgebra.exp X, exp(i θ / 6))`, which would link
+  `gaugeAlgebraRepresentation_ofReal_eq_zero_iff` to Physlib's `HiggsVec.stabilizer_ofReal`.
+- Lean tips from the exponential proofs. On `SULieAlgebra n ℂ`, `rw [neg_smul]` and `simp` failed
+  to rewrite `(-1 : ℝ) • x`; give the lemma its arguments, as in `neg_one_smul ℝ x`. To move a
+  matrix exponential to linear maps, use `NormedSpace.map_exp` with `Matrix.toEuclideanCLM`
+  under `open scoped Matrix.Norms.Operator`; continuity is
+  `LinearMap.continuous_of_finiteDimensional`. The exponential of a constant diagonal matrix is
+  `Matrix.exp_diagonal` with `Pi.coe_exp`, and `Complex.exp_eq_exp_ℂ` turns it into
+  `Complex.exp`.
 - This task cannot edit `docs/references.bib`. The new files cite only keys already there
   (`peskin_schroeder_qft`, `baez_guts_notes`).
 - The dimension files above keep `Constants.ℏ` and `c`. With the Higgs doublet and the gauge
@@ -70,19 +101,6 @@
 
 ## Next steps
 
-- Prove that the generator form agrees with Physlib's group form (handbook Basic.md §3). First
-  define the exponential map `GaugeAlgebra → GaugeGroupI`, say `GaugeAlgebra.exp`, sending
-  `a = (X, W, y)` to `(exp(i X), exp(i W), exp(i y / 6))`. Build the `SU(n)` parts from
-  `Matrix.specialUnitaryGroup.exp` applied to `i X` and `i W`. Then prove two statements:
-  1. For every generator `a`, `HiggsVec.repGaugeGroupI (GaugeAlgebra.exp a)` is the matrix
-     exponential `exp(i T_a)` of `Complex.I • gaugeAlgebraRepresentation a`. On the group side
-     the hypercharge part `y` gives the phase `exp(i y / 6)`, and `repGaugeGroupI` cubes it to
-     `exp(i y / 2)` (Physlib's `6Y` convention, `6Y = 3` for the Higgs doublet).
-  2. `electricCharge` generates `electromagnetismU1`: for every real `θ`,
-     `GaugeAlgebra.exp (θ • electricCharge) = GaugeGroupI.electromagnetismU1 (exp(i θ / 6))`.
-     Here `exp(i θ σ3 / 2) = diagSU2 (exp(i θ / 6) ^ 3)`.
-  When both are proved, replace the "not yet proved" sentences in the module documentation of
-  `GaugeAlgebraRepresentation.lean` and `ElectricCharge.lean` by the names of these lemmas.
 - Add the electroweak couplings structure (`g`, `g'`) and the gauge-field values (`W¹, W², W³,
   B`) with their Lorentz index and spacetime dependence. Map them to the generator
   `(0, ∑ i, (w i / 2) • pauliBasis i, g' B_μ)` of `GaugeAlgebra`, with `w 0 = g W^1_μ`,

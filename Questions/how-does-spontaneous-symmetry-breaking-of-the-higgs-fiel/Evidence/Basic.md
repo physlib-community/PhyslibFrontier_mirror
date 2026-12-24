@@ -7,8 +7,10 @@ coupling. Second, a generator of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` se
 a doublet of squared norm `v² / 8 · (w₁² + w₂² + (w₃ - y)²)`, where `w₁, w₂, w₃` are the weak
 isospin components of the generator and `y` is its hypercharge component. For `v ≠ 0`, that is
 `μ² > 0`, the generators that annihilate the vacuum are exactly the sums of a color generator
-and a multiple of the electric charge. The gauge fields, the covariant derivative and the
-masses of the `W` and `Z` bosons are not yet shown.
+and a multiple of the electric charge. The Lean also shows that this action of the generators
+is the generator form of Physlib's action of the gauge group `SU(3) × SU(2) × U(1)` on the Higgs
+doublet. The gauge fields, the covariant derivative and the masses of the `W` and `Z` bosons are
+not yet shown.
 
 ## Setup
 
@@ -74,6 +76,44 @@ The declarations are in
 Lean labels from `0`. The components `w₁, w₂, w₃` here are `w 0, w 1, w 2` in the Lean, and the
 Pauli matrices `σ₁, σ₂, σ₃` are `pauliBasis 0, pauliBasis 1, pauliBasis 2`.
 
+## What the Lean shows: the generators and the gauge group
+
+Physlib has the gauge group `StandardModel.GaugeGroupI`, that is `SU(3) × SU(2) × U(1)`. Its
+action on the Higgs doublet is `StandardModel.HiggsVec.repGaugeGroupI`. A group element
+`(h, U, u)` acts by `Φ ↦ u³ U Φ`. The electromagnetic subgroup is
+`StandardModel.GaugeGroupI.electromagnetismU1`, with elements `(1, diag(u³, ū³), u)`. The
+declarations below link the generators above to these.
+
+- `SULieAlgebra.exp` in
+  `PhyslibFrontier/Mathematics/Groups/SpecialUnitary/LieAlgebra/Exponential.lean` : a traceless
+  hermitian matrix `T` gives the element `exp(i T)` of `SU(n)`.
+- `U1LieAlgebra.exp` in `PhyslibFrontier/Mathematics/Groups/U1LieAlgebra/Exponential.lean` : a
+  real number `y` gives the phase `exp(i y)`.
+- `StandardModel.GaugeAlgebra.exp` in
+  `PhyslibFrontier/Particles/StandardModel/GaugeAlgebra/Exponential.lean` : the generator
+  `a = (X, W, y)` gives the group element `(exp(i X), exp(i W), exp(i y / 6))`. The factor `1/6`
+  is there because the phase `u` of Physlib's `U(1)` factor acts on a field of hypercharge `Y` by
+  `u^(6Y)`.
+- `StandardModel.GaugeAlgebra.exp_add_smul` : for real `s` and `t`,
+  `exp((s + t) a) = exp(s a) exp(t a)`.
+- `StandardModel.HiggsVec.repGaugeGroupI_exp_apply` : for every generator `a` and Higgs doublet
+  `Φ`, the group element `exp(a)` acts by `Φ ↦ exp(i T_a) Φ`. Here `exp(i T_a)` is the
+  exponential of the linear map `i T_a` on the Higgs doublet. The lemma
+  `repGaugeGroupI_exp_eq_toEuclideanLin` is the same statement with the matrix exponential
+  `exp(i (W + y / 2))`.
+- `StandardModel.HiggsVec.repGaugeGroupI_exp_apply_of_gaugeAlgebraRepresentation_eq_zero` : if
+  `T_a Φ = 0` for a generator `a` and a Higgs doublet `Φ`, then the group element `exp(a)` leaves
+  `Φ` unchanged.
+- `StandardModel.GaugeAlgebra.exp_smul_electricCharge` : for every real `θ`, the group element
+  `exp(θ Q)` is the element of `electromagnetismU1` with phase `u = exp(i θ / 6)`.
+- `StandardModel.HiggsVec.repGaugeGroupI_exp_smul_electricCharge_ofReal` : for all real `θ` and
+  `r`, the group element `exp(θ Q)` leaves the vacuum `(0, √r)` unchanged.
+
+Apart from the hypothesis `T_a Φ = 0` stated above, these lemmas have no assumptions beyond the
+types of their variables. They show that the
+hypercharge `1/2` in `T_a = W + y / 2` is the one Physlib uses for the Higgs doublet, where the
+`U(1)` phase acts by its third power.
+
 ## Why this bears on the question
 
 In natural units the covariant derivative of the Higgs doublet is
@@ -125,8 +165,9 @@ not yet stated in Lean.
 
 - Michael E. Peskin and Daniel V. Schroeder, *An Introduction to Quantum Field Theory*,
   Chapter 20, Section 20.1 (the Higgs potential and its minimum, and the gauge boson mass matrix
-  from the generators acting on the vacuum) and Section 20.2 (the covariant derivative of the
-  Higgs doublet and the `W` and `Z` mass terms) [ref: peskin_schroeder_qft].
+  from the generators acting on the vacuum) and Section 20.2 (the gauge transformation of the
+  Higgs doublet, the transformation that leaves the vacuum unchanged, the covariant derivative
+  of the Higgs doublet and the `W` and `Z` mass terms) [ref: peskin_schroeder_qft].
 - J. C. Baez and J. Huerta, *The Algebra of Grand Unified Theories*, Section 2.3.3 (the
   electromagnetic `U(1)` inside the electroweak group),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3.SSS3 [ref: baez_guts_notes].

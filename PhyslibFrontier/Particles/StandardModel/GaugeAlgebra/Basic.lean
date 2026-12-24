@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Lie.Prod
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
-public import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
+public import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
 /-!
 
 # The gauge algebra of the Standard Model
