@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
@@ -20,6 +21,10 @@ degree `n`, which therefore have dimension `n + 1` over a field. The coordinates
 in this basis are its coefficients. Its coordinate along `X 0 ^ n` is also its value at the point
 `(1, 0)`.
 
+The operator `f ↦ X 0 * pderiv 1 f` keeps the degree. It sends the basis monomial with index `k`
+to `k` times the basis monomial with index `k - 1`. Likewise `f ↦ X 1 * pderiv 0 f` sends it to
+`n - k` times the basis monomial with index `k + 1`. We state both through the coefficients.
+
 ## ii. Key results
 
 - `MvPolynomial.linearIndependent_X_pow_mul_X_pow` : the monomials `X 0 ^ (n - k) * X 1 ^ k` are
@@ -34,11 +39,16 @@ in this basis are its coefficients. Its coordinate along `X 0 ^ n` is also its v
   coefficients of the monomials.
 - `MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval` : the coordinate along
   `X 0 ^ n` is the value of the polynomial at `(1, 0)`.
+- `MvPolynomial.coeff_X_zero_mul_pderiv_one_homogeneousSubmoduleFinTwoBasis` : `X 0 * pderiv 1`
+  on the basis monomials.
+- `MvPolynomial.coeff_X_one_mul_pderiv_zero_homogeneousSubmoduleFinTwoBasis` : `X 1 * pderiv 0`
+  on the basis monomials.
 
 ## iii. Table of contents
 
 - A. The monomials of degree `n` in two variables
 - B. The basis of monomials
+- C. Moving a power from one variable to the other
 
 ## iv. References
 
@@ -175,5 +185,57 @@ lemma homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval (n : ℕ)
   · intro l _ hl
     simp [coe_homogeneousSubmoduleFinTwoBasis, Fin.val_ne_zero_iff.mpr hl]
   · simp
+
+/-!
+
+## C. Moving a power from one variable to the other
+
+-/
+
+/-- On the homogeneous polynomials of degree `n` in two variables, the operator
+`f ↦ X 0 * pderiv 1 f` sends the basis monomial with index `k` to `k` times the basis monomial with
+index `k - 1`. So its coefficient of the basis monomial with index `l` is `k`
+if `l + 1 = k`, and zero otherwise. -/
+lemma coeff_X_zero_mul_pderiv_one_homogeneousSubmoduleFinTwoBasis (n : ℕ) (k l : Fin (n + 1)) :
+    (X 0 * pderiv 1 (homogeneousSubmoduleFinTwoBasis S n k : MvPolynomial (Fin 2) S)).coeff
+        (Finsupp.single 0 (n - l) + Finsupp.single 1 (l : ℕ)) =
+      if (l : ℕ) + 1 = k then ((k : ℕ) : S) else 0 := by
+  rw [coe_homogeneousSubmoduleFinTwoBasis, X_pow_eq_monomial, X_pow_eq_monomial,
+    monomial_mul_monomial, one_mul, pderiv_monomial, X, monomial_mul_monomial, one_mul, one_mul,
+    coeff_monomial]
+  have hk := k.2
+  have hl := l.2
+  split_ifs with h' h h
+  · simp
+  · have := congrArg (fun d : Fin 2 →₀ ℕ => d 1) h'
+    simp at this
+    simp [show (k : ℕ) = 0 by omega]
+  · refine absurd ?_ h'
+    ext i
+    fin_cases i <;> simp <;> omega
+  · rfl
+
+/-- On the homogeneous polynomials of degree `n` in two variables, the operator
+`f ↦ X 1 * pderiv 0 f` sends the basis monomial with index `k` to `n - k` times the basis monomial
+with index `k + 1`. So its coefficient of the basis monomial with index `l` is
+`n - k` if `k + 1 = l`, and zero otherwise. -/
+lemma coeff_X_one_mul_pderiv_zero_homogeneousSubmoduleFinTwoBasis (n : ℕ) (k l : Fin (n + 1)) :
+    (X 1 * pderiv 0 (homogeneousSubmoduleFinTwoBasis S n k : MvPolynomial (Fin 2) S)).coeff
+        (Finsupp.single 0 (n - l) + Finsupp.single 1 (l : ℕ)) =
+      if (k : ℕ) + 1 = l then ((n - k : ℕ) : S) else 0 := by
+  rw [coe_homogeneousSubmoduleFinTwoBasis, X_pow_eq_monomial, X_pow_eq_monomial,
+    monomial_mul_monomial, one_mul, pderiv_monomial, X, monomial_mul_monomial, one_mul, one_mul,
+    coeff_monomial]
+  have hk := k.2
+  have hl := l.2
+  split_ifs with h' h h
+  · simp
+  · have := congrArg (fun d : Fin 2 →₀ ℕ => d 0) h'
+    simp at this
+    simp [show n - (k : ℕ) = 0 by omega]
+  · refine absurd ?_ h'
+    ext i
+    fin_cases i <;> simp <;> omega
+  · rfl
 
 end MvPolynomial

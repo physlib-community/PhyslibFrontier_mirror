@@ -1711,6 +1711,25 @@ roots in Mathlib's sense, e.g. `CFC.sqrt`) is not proved. Reviewers want docs to
 (as the Lean statements do), not `ξ†ξ`, and each key-results entry to describe exactly the
 statement of the lemma it names.
 
+Spin matrices in the orthonormal basis: `LorentzAlgebra/HomogeneousPolynomialRepresentation.lean`
+(now imports `SpinStateBasis.lean`) section E: `toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply`
+/ `_one_apply` / `_two_apply` (entries of `LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+(ρ (rotation i)) l k`; x and y only for `l + 1 = k` or `k + 1 = l`, with
+`√(n/2 (n/2+1) - (n/2 - k)(n/2 - l))` = `√(j(j+1) - m m')`; `I` times them are Wikipedia's spin
+matrices, Spin (physics) `#Higher_spins`, `wikipedia_spin_physics`, `a = l + 1`, `b = k + 1`),
+`conjTranspose_toMatrix_homogeneousPolynomialRepresentation_rotation` (anti-Hermitian) and
+`isHermitian_I_smul_toMatrix_…`. The x/y proofs share the private
+`toMatrix_homogeneousPolynomialRepresentation_apply_of_diag_eq_zero` (any `Y` whose Weyl matrix has zero
+diagonal; the factorial/square-root identity is one inline `have key`, used for both neighbours).
+ForMathlib `RingTheory/MvPolynomial/Homogeneous.lean` section C:
+`coeff_X_zero_mul_pderiv_one_homogeneousSubmoduleFinTwoBasis` (`if l + 1 = k then k`) and
+`coeff_X_one_mul_pderiv_zero_…` (`if k + 1 = l then n - k`). Tips: `MvPolynomial.coeff` is
+`AddMonoidAlgebra.coeff`, and `AddMonoidAlgebra.coeff_add`/`coeff_smul_apply` leave terms that
+lemmas stated with `.coeff p m` no longer match; push linear combinations through
+`← lcoeff_apply ℂ`, `map_smul`, `map_add` instead; inside `namespace lorentzAlgebra`, write
+`Matrix.neg_apply` (bare `neg_apply` fails); `rw` of `n` in a goal with `k : Fin (n + 1)` fails
+(motive), rewrite the real cast `(n : ℝ)` with `exact_mod_cast` instead.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1784,8 +1803,9 @@ statement of the lemma it names.
    on the rest frame (spin one). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = (m c)² j (j + 1)` at rest is done (see Done); still open there: that it is the derivative
    of the group representation (e.g. `exp` of it is the substitution by `exp ρ_L(Y)`), `W²` at
-   every four-momentum (`j (j + 1) ⟪p, p⟫ₘ`, via the finite covariance), and its matrices in
-   `spinStateBasis` (the Lie algebra on `spinRepresentation`'s `EuclideanSpace`). The continuous-spin
+   every four-momentum (`j (j + 1) ⟪p, p⟫ₘ`, via the finite covariance), and the Lie algebra
+   acting on `spinRepresentation`'s `EuclideanSpace` (e.g. `Matrix.toEuclideanCLM` of the
+   rotation-generator matrices, whose entries in `spinStateBasis` are done, see Done). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
