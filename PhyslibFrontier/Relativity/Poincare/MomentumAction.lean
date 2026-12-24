@@ -78,6 +78,13 @@ lemma momentumAction_smul_inv_smul (g : ISL2C) (p : Vector 3) :
   rw [momentumAction_smul, momentumAction_smul, ← mul_smul, ← map_mul, lorentz_inv,
     mul_inv_cancel, map_one, one_smul]
 
+/-- Transforming the four-momentum by a Poincaré transformation and then by its inverse gives back
+the original four-momentum. -/
+@[simp]
+lemma momentumAction_inv_smul_smul (g : ISL2C) (p : Vector 3) :
+    momentumAction.smul g⁻¹ (momentumAction.smul g p) = p := by
+  simpa only [inv_inv] using momentumAction_smul_inv_smul g⁻¹ p
+
 /-- Every restricted Lorentz transformation lifts to the cover, so the two groups give
 exactly the same orbit of each four-momentum. -/
 lemma orbit_momentumAction (p : Vector 3) :

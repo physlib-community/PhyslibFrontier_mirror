@@ -144,9 +144,8 @@ lemma existsUnique_wignerElement_eq_iff_mem_comap_stabilizer (q p r : Vector 3) 
   rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hW
   let A := L r * W * (L p)⁻¹
   have ha : momentumAction.smul (ofSL2C A) p = r := by
-    rw [momentumAction_smul, lorentz_ofSL2C, show A = L r * W * (L p)⁻¹ from rfl,
-      map_mul, map_inv,
-      mul_smul, inv_smul_eq_iff.mpr hp.symm, map_mul, mul_smul, hW, hr]
+    rw [momentumAction_smul, lorentz_ofSL2C, show A = L r * W * (L p)⁻¹ from rfl, map_mul,
+      map_inv, mul_smul, inv_smul_eq_iff.mpr hp.symm, map_mul, mul_smul, hW, hr]
   refine ⟨A, ⟨ha, ?_⟩, ?_⟩
   · rw [wignerElement, ha, lorentz_ofSL2C]
     simp [A, mul_assoc]

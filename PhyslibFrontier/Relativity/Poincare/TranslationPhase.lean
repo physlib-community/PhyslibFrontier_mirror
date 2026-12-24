@@ -174,11 +174,8 @@ Lorentz invariance of the Minkowski product. -/
 lemma translationPhase_ofSL2C_mul_mul_inv (A : SL(2, ℂ)) (g : ISL2C) (p : Vector 3) :
     translationPhase ℏ (ofSL2C A * g * (ofSL2C A)⁻¹) (momentumAction.smul (ofSL2C A) p) =
       translationPhase ℏ g p := by
-  have hp : momentumAction.smul (ofSL2C A)⁻¹ (momentumAction.smul (ofSL2C A) p) = p := by
-    rw [momentumAction_smul, momentumAction_smul, ← mul_smul, ← map_mul, lorentz_inv,
-      lorentz_ofSL2C, inv_mul_cancel, map_one, one_smul]
-  rw [translationPhase_mul, translationPhase_mul, hp, ← map_inv, translationPhase_ofSL2C,
-    translationPhase_ofSL2C, one_mul, mul_one]
+  rw [translationPhase_mul, translationPhase_mul, momentumAction_inv_smul_smul, ← map_inv,
+    translationPhase_ofSL2C, translationPhase_ofSL2C, one_mul, mul_one]
 
 /-- If the transformation `h` fixes the four-momentum `p`, the phase of `g * h` at `p` is the
 product of the two phases at `p`. So on the transformations that fix `p`, the phase at `p` is a
