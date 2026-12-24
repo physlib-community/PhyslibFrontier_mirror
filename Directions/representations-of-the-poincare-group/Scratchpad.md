@@ -1546,6 +1546,30 @@ from `Module.Basis.span (linearIndependent_X (Fin 2) ℂ)` and Mathlib's
 is not visible under `module`, write `p.coeff 0`; `linearIndependent_X` takes `σ R` explicitly;
 `totalDegree_zero_iff_isHomogeneous` takes `σ` explicitly; `Basis` is `Module.Basis`.
 
+Massive spin `j`, the `2 j + 1` states: the basis of monomials is the ForMathlib
+`MvPolynomial.homogeneousSubmoduleFinTwoBasis R n : Module.Basis (Fin (n + 1)) R
+(homogeneousSubmodule (Fin 2) R n)` (any commutative ring; vector `k` is `X 0 ^ (n - k) * X 1 ^ k`;
+`coe_…`, `_zero` (`X 0 ^ n`), `_last` (`X 1 ^ n`)) in `RingTheory/MvPolynomial/Homogeneous.lean`,
+with `MvPolynomial.linearIndependent_X_pow_mul_X_pow`,
+`homogeneousSubmodule_fin_two_eq_span_X_pow_mul_X_pow` (any commutative semiring; via Mathlib's
+`homogeneousSubmodule_eq_finsupp_supported`, `AddMonoidAlgebra.supported_eq_span_single`,
+`basisMonomials`) and `finrank_homogeneousSubmodule_fin_two` (`n + 1 = 2 j + 1`, any field).
+Reviewers rejected the basis as a `Lorentz.SL2C` definition (it never uses the representation),
+the bare polynomial facts in the physics namespace, and a physics wrapper restating the finrank.
+The physics is in `HomogeneousPolynomialRepresentation/Basic.lean` section D (vector `k` has spin
+component `n / 2 - k`): z rotations on it
+(`homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis`, phase
+`exp(((2 k - n) θ / 2) I)`), diagonal in it (`toMatrix_homogeneousPolynomialRepresentation_rotationAxis_two`),
+on coordinates (`homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two`:
+coordinate `l` times its phase; reuse it, e.g. for `SU(2)` irreducibility; reviewers rejected
+the computation inline), and one-dimensional weight spaces
+(`forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_iff`: phase for every
+`θ` iff a multiple of vector `k`; proof evaluates at `θ = π / (l - k)`). Tips: `monomial_mul` is
+deprecated (`monomial_mul_monomial`), `Set.mem_setOf_eq` is `Set.mem_ofPred_eq`,
+`Finsupp.smul_apply` is root `smul_apply`; give `LinearMap.toMatrix_mulVec_repr` both bases
+explicitly (else `DecidableEq ?m` is stuck); a 92-character lemma name fits a line only at
+column 8 (`have h1 :=` then the name on its own line).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1603,9 +1627,9 @@ is not visible under `module`, write `p.coeff 0`; `linearIndependent_X` takes `�
    one), and the massive analogue (irreducible continuous unitary `SU(2)` representations are
    spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
-   the identification with `LeftHandedWeyl.rep` for `n = 1` (see Done). Next for massive spin `j`:
-   the monomial basis `X 0 ^ (n - k) * X 1 ^ k`, `k : Fin (n + 1)` (`finrank = n + 1`, i.e.
-   `2 j + 1` states); the `SU(2)`-invariant inner product (`‖X 0 ^ a X 1 ^ b‖² = a! b!`) and the
+   the identification with `LeftHandedWeyl.rep` for `n = 1`, and the monomial basis of the
+   `2 j + 1` states with its one-dimensional z weight spaces (see Done). Next for massive spin
+   `j`: the `SU(2)`-invariant inner product (`‖X 0 ^ a X 1 ^ b‖² = a! b!`) and the
    restriction to the lifted little group of `restMomentum` as a unitary representation on a
    Hilbert space (like `spinOneHalfRepresentation`), then its induced `L²` representation
    (massive spin `j`); irreducibility under `SU(2)` (via the weights of `rotationAxis 2` and

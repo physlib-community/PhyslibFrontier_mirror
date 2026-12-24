@@ -41,6 +41,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
+import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra

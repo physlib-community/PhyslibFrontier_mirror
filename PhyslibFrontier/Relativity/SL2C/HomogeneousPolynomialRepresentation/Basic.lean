@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 /-!
 
@@ -42,6 +42,14 @@ We check that it has the expected physics:
   spin come back to themselves after a full turn. The states of half-integer spin change sign;
 - for `n = 0` it is the trivial representation, spin zero.
 
+The monomials `X 0 ^ (n - k) * X 1 ^ k`, for `k = 0, 1, …, n`, form the basis
+`MvPolynomial.homogeneousSubmoduleFinTwoBasis ℂ n` of the representation space. So a spin
+`j = n / 2` particle at rest has `n + 1 = 2 j + 1` independent spin states. The basis vector with
+index `k` has spin component `n / 2 - k` along the z axis, which runs from `j` down to `-j`. In
+this basis the rotations about the z axis are diagonal matrices of phases. The `n + 1` spin
+components are all different. So the states of a given spin component `n / 2 - k` are exactly the
+multiples of the basis vector with index `k`: each spin component occurs once.
+
 The action of the massless little group on these polynomials is in the module
 `HomogeneousPolynomialRepresentation.HelicityRep`. The equivalence with Physlib's left-handed Weyl
 spinors for `n = 1` is in the module `HomogeneousPolynomialRepresentation.OneEquiv`.
@@ -60,12 +68,20 @@ spinors for `n = 1` is in the module `HomogeneousPolynomialRepresentation.OneEqu
   monomials are the states of definite spin along the z axis.
 - `Lorentz.SL2C.homogeneousPolynomialRepresentation_rotationAxis_two_pi_apply` : the rotation by
   `2 π` about any of the three coordinate axes acts by `(-1) ^ n`.
+- `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_rotationAxis_two` : the rotations
+  about the z axis are diagonal in the basis of monomials.
+- `homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two` :
+  the rotations about the z axis multiply each coordinate of a state by its phase (in the
+  namespace `Lorentz.SL2C`, like the other key results).
+- `Lorentz.SL2C.forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_iff` :
+  the states of spin component `n / 2 - k` are the multiples of the basis vector with index `k`.
 
 ## iii. Table of contents
 
 - A. The spin `n / 2` representation
 - B. Spin zero and the matrix `-1`
 - C. Rotations
+- D. The basis of spin states along the z axis
 
 ## iv. References
 
@@ -202,6 +218,105 @@ lemma homogeneousPolynomialRepresentation_rotationAxis_two_pi_apply (n : ℕ) (i
     (f : homogeneousSubmodule (Fin 2) ℂ n) :
     homogeneousPolynomialRepresentation n (rotationAxis i (2 * Real.pi)) f = (-1 : ℂ) ^ n • f := by
   rw [rotationAxis_two_pi, homogeneousPolynomialRepresentation_neg_one_apply]
+
+/-!
+
+## D. The basis of spin states along the z axis
+
+-/
+
+/-- The basis of monomials consists of states of definite spin along the z axis. The lifted
+rotation by the angle `θ` about the z axis multiplies the basis vector with index `k`, the monomial
+`X 0 ^ (n - k) * X 1 ^ k`, by the phase `exp(((2 k - n) θ / 2) I)`. Here `I` is the imaginary
+unit. A state of spin component `m` along the z axis picks up `exp(-I m θ)`. So this basis vector
+has spin component `n / 2 - k`. -/
+lemma homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis
+    (n : ℕ) (θ : ℝ) (k : Fin (n + 1)) :
+    homogeneousPolynomialRepresentation n (rotationAxis 2 θ)
+        (homogeneousSubmoduleFinTwoBasis ℂ n k) =
+      Complex.exp (((2 * k - n) * θ / 2 : ℝ) * Complex.I) •
+        homogeneousSubmoduleFinTwoBasis ℂ n k := by
+  refine Subtype.ext ?_
+  rw [coe_homogeneousPolynomialRepresentation_apply, Submodule.coe_smul,
+    coe_homogeneousSubmoduleFinTwoBasis, map_mul, map_pow, map_pow, aeval_X, aeval_X,
+    Fin.sum_univ_two, Fin.sum_univ_two, coe_rotationAxis_two_zero_zero,
+    coe_rotationAxis_two_one_zero, coe_rotationAxis_two_zero_one, coe_rotationAxis_two_one_one,
+    zero_smul, add_zero, zero_smul, zero_add, smul_pow, smul_pow, smul_mul_smul_comm,
+    ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul, ← Complex.exp_add]
+  congr 2
+  rw [Nat.cast_sub (Nat.lt_succ_iff.mp k.2)]
+  push_cast
+  ring
+
+/-- In the basis of monomials, the lifted rotation by the angle `θ` about the z axis is the
+diagonal matrix of the phases `exp(((2 k - n) θ / 2) I)`, for `k = 0, 1, …, n`. Here `I` is the
+imaginary unit. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_rotationAxis_two (n : ℕ) (θ : ℝ) :
+    LinearMap.toMatrix (homogeneousSubmoduleFinTwoBasis ℂ n) (homogeneousSubmoduleFinTwoBasis ℂ n)
+      (homogeneousPolynomialRepresentation n (rotationAxis 2 θ)) =
+      Matrix.diagonal fun k : Fin (n + 1) =>
+        Complex.exp (((2 * k - n) * θ / 2 : ℝ) * Complex.I) := by
+  ext k l
+  rw [LinearMap.toMatrix_apply,
+    homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis,
+    map_smul, Module.Basis.repr_self]
+  rcases eq_or_ne l k with rfl | h
+  · simp
+  · simp [h.symm]
+
+/-- The lifted rotation by the angle `θ` about the z axis multiplies the coordinate of a state
+along the basis vector with index `l` by the phase `exp(((2 l - n) θ / 2) I)`. Here `I` is the
+imaginary unit. The coordinates are those in the basis of monomials. -/
+lemma homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two
+    (n : ℕ) (θ : ℝ) (f : homogeneousSubmodule (Fin 2) ℂ n) (l : Fin (n + 1)) :
+    (homogeneousSubmoduleFinTwoBasis ℂ n).repr
+        (homogeneousPolynomialRepresentation n (rotationAxis 2 θ) f) l =
+      Complex.exp (((2 * l - n) * θ / 2 : ℝ) * Complex.I) *
+        (homogeneousSubmoduleFinTwoBasis ℂ n).repr f l := by
+  rw [← LinearMap.toMatrix_mulVec_repr (homogeneousSubmoduleFinTwoBasis ℂ n)
+      (homogeneousSubmoduleFinTwoBasis ℂ n),
+    toMatrix_homogeneousPolynomialRepresentation_rotationAxis_two, Matrix.mulVec_diagonal]
+
+/-- The states of spin component `n / 2 - k` along the z axis are the multiples of the basis
+vector with index `k`, the monomial `X 0 ^ (n - k) * X 1 ^ k`. A state has this spin component
+when the lifted rotation by every angle `θ` about the z axis multiplies it by the phase
+`exp(((2 k - n) θ / 2) I)`. Here `I` is the imaginary unit. Each spin component occurs only once,
+since the phases of two different spin components differ at some angle. -/
+lemma forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_iff (n : ℕ)
+    (k : Fin (n + 1)) (f : homogeneousSubmodule (Fin 2) ℂ n) :
+    (∀ θ : ℝ, homogeneousPolynomialRepresentation n (rotationAxis 2 θ) f =
+      Complex.exp (((2 * k - n) * θ / 2 : ℝ) * Complex.I) • f) ↔
+      ∃ a : ℂ, f = a • homogeneousSubmoduleFinTwoBasis ℂ n k := by
+  let b := homogeneousSubmoduleFinTwoBasis ℂ n
+  constructor
+  · intro h
+    refine ⟨b.repr f k, ?_⟩
+    have hl : ∀ l, l ≠ k → b.repr f l = 0 := by
+      intro l hlk
+      have hlk' : ((l : ℝ) - k) ≠ 0 := by
+        rw [sub_ne_zero, Ne, Nat.cast_inj]
+        exact fun h' => hlk (Fin.ext h')
+      have h1 :=
+        homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two
+          n (Real.pi / (l - k)) f l
+      rw [h, map_smul, smul_apply, smul_eq_mul, eq_comm] at h1
+      have hphase : ((2 * (l : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) =
+          (2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 + Real.pi := by
+        field_simp
+        ring
+      rw [hphase, Complex.ofReal_add, add_mul, Complex.exp_add, Complex.exp_pi_mul_I] at h1
+      have hne := Complex.exp_ne_zero (((2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) *
+        Complex.I)
+      have h3 : (2 : ℂ) * Complex.exp (((2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) *
+          Complex.I) * b.repr f l = 0 := by linear_combination -h1
+      simpa [hne] using h3
+    conv_lhs => rw [← b.sum_repr f]
+    exact Finset.sum_eq_single k (fun l _ hlk => by rw [hl l hlk, zero_smul])
+      (fun hk => absurd (Finset.mem_univ k) hk)
+  · rintro ⟨a, rfl⟩ θ
+    rw [map_smul,
+      homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis,
+      smul_comm]
 
 end SL2C
 
