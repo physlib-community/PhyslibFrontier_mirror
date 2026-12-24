@@ -1204,6 +1204,35 @@ lemma; state the component identity as a `have` on `I • (M *ᵥ ψ.val)` and c
 block inside `congrArg` elaborates against the unfolded `toFin2ℂAddEquiv` and `rw` fails); the
 Weyl lemmas have real scalars, so `← Complex.coe_smul` then `match_scalars; ring`.
 
+Massless Dirac spin representation is reducible: `GammaMatrices.lean` section F
+`gamma5_apply_eq_neg_iff` (`γ⁵ u = -u ↔ u.dualRight = 0`), `gamma5_apply_eq_self_iff`
+(`↔ u.left = 0`) and `rep_mul_gamma5_eq_gamma5_mul_rep` (Lorentz transformations keep chirality);
+`Dirac/Basic.lean` `neg_mk` (`rfl`, reuse instead of `show … from rfl`);
+`MomentumSpaceSolutions/Basic.lean` `exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq`
+(`p ∈ massShell c 0`, `s : ℤˣ`: a nonzero solution of chirality `s`, transported from the z axis),
+`gamma5_coe_eq_neg_iff_dualRight_val_zero_eq_zero` and `gamma5_coe_eq_self_iff_left_val_one_eq_zero`
+(z axis: chirality `∓1` iff the other helicity amplitude vanishes; reviewers wanted these named,
+not local `have`s). `LittleGroupRep.lean` section D
+`momentumSpaceSolutionsMasslessMomentumEquiv_littleGroupRep_apply` (diagonal action
+`(w a, star w b)` on the helicity amplitudes; reuse it), section C
+`gamma5_coe_littleGroupRep_apply_of_gamma5_apply_eq` (any `m`, `p`; reviewers wanted this general
+fact in section C, not just above its massless use), section E
+`momentumSpaceSolutionsMasslessMomentumEquiv_symm_fst_mem_and_snd_mem` (an invariant subspace
+containing amplitudes `x` contains `(x.1, 0)` and `(0, x.2)`: the lifted rotation by `π`, phase
+`I`; reviewers rejected it as a local `have`), `…_symm_one_zero_mem_of_fst_ne_zero` and
+`…_symm_zero_one_mem_of_snd_ne_zero` (a nonzero amplitude of one helicity in `W` puts the state
+of definite helicity, `(1, 0)` / `(0, 1)`, in `W`; reviewers rejected these as local `have`s too,
+and reject "pure state" for it, since every solution is pure; keep docstrings to short sentences),
+`not_isIrreducible_littleGroupRep_of_mem_massShell_zero` (every massless `p`; the invariant
+subspace is `(Module.End.eigenspace gamma5 (-1)).comap subtype`, built inline) and
+`eq_bot_or_eq_top_or_exists_forall_mem_iff_gamma5_apply_eq` (z axis, `E ≠ 0`: every
+subrepresentation is `⊥`, `⊤` or `{u | γ⁵ u = s u}`; the proof only combines the lemmas above
+through the equivalence to `ℂ × ℂ`). Reviewers reject "chirality lines" as non-standard: write
+"the solutions of one definite chirality". Tips: `field_simp` closes
+`I`-identities to `x * 2 = x * (1 + 1)`, finish with `ring`; `Subrepresentation` is `SetLike`, so
+`u ∈ W` works and `W.toSubmodule.smul_mem` accepts it; `h.eq_bot_or_eq_top W` for
+`h : IsIrreducible`; `Submodule.mem_bot` on `x ∈ ⊥` after `rw [h'] at hx`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1243,9 +1272,10 @@ Weyl lemmas have real scalars, so `← Complex.coe_smul` then `match_scalars; ri
    helicity = chirality / 2 on the group side and, for the reference momentum along z, on the
    Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, see Done). Next: the same at every
    massless `p` (needs the finite covariance of `diracRepresentation` under `Dirac.rep A`, the
-   Dirac analogue of `val_pauliLubanski_lorentzGroup_smul`); the invariant subspaces of
-   `littleGroupRep c 0 (masslessMomentum c E 2)` (`⊥`, the two chirality lines, `⊤`; not
-   irreducible); a massless Dirac plane-wave expansion over `massShell c 0` with
+   Dirac analogue of `val_pauliLubanski_lorentzGroup_smul`); possibly the two spaces of definite chirality
+   as bundled subrepresentations with `Representation.Equiv`s to the helicity representations
+   (the invariant-subspace classification, see Done, is stated without new definitions); a
+   massless Dirac plane-wave expansion over `massShell c 0` with
    `lightFrontBoost`, split by chirality into the helicity `∓1/2` induced representations;
    `W²` commuting with the `ρ(W^ν)` for a general `ρ` (done for the spinor representations,
    where `W²` is scalar); the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);

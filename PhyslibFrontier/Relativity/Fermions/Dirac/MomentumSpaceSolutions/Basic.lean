@@ -51,7 +51,8 @@ spin-down right-handed component. It is fixed by the two remaining components, b
 `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv`. So the solutions there have dimension
 two: one state is left-handed and one right-handed. Every momentum on the positive-energy massless
 shell is a Lorentz transform of this one. Lorentz transformations keep the dimension of the
-solution space, so the massless solutions have dimension two on the whole shell.
+solution space, so the massless solutions have dimension two on the whole shell. They also keep
+the chirality, so nonzero left-handed and right-handed solutions exist on the whole shell.
 
 ## ii. Key results
 
@@ -80,8 +81,14 @@ solution space, so the massless solutions have dimension two on the whole shell.
   particle moving along the z axis.
 - `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv` : such a solution is fixed by its
   left-handed spin-down and right-handed spin-up components.
+- `Fermion.Dirac.gamma5_coe_eq_neg_iff_dualRight_val_zero_eq_zero` : such a solution is
+  left-handed exactly when its amplitude of helicity `1 / 2` is zero.
+- `Fermion.Dirac.gamma5_coe_eq_self_iff_left_val_one_eq_zero` : such a solution is right-handed
+  exactly when its amplitude of helicity `-1 / 2` is zero.
 - `Fermion.Dirac.finrank_momentumSpaceSolutions_of_mem_massShell_zero` : on the positive-energy
   massless shell the solutions form a space of dimension two.
+- `Fermion.Dirac.exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq` : both chiralities
+  occur at every massless four-momentum.
 
 ## iii. Table of contents
 
@@ -375,6 +382,30 @@ lemma coe_momentumSpaceSolutionsMasslessMomentumEquiv_symm_apply (hE : E ≠ 0) 
       ⟨a.1 • LeftHandedWeyl.basis 1, a.2 • DualRightHandedWeyl.basis 0⟩ := rfl
 
 /-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. A massless solution `u` at its four-momentum is left-handed, `γ⁵ u = -u`, exactly when its
+amplitude of helicity `1 / 2` is zero. This is the spin-up component of its dual right-handed
+spinor. Here `γ⁵` is the chirality `gamma5`. -/
+lemma gamma5_coe_eq_neg_iff_dualRight_val_zero_eq_zero (hE : E ≠ 0)
+    (u : momentumSpaceSolutions c 0 (masslessMomentum c E 2)) :
+    gamma5 u = -(u : Dirac) ↔ u.1.dualRight.val 0 = 0 := by
+  have h1 := ((mem_momentumSpaceSolutions_masslessMomentum_iff hE).mp u.2).2
+  rw [gamma5_apply_eq_neg_iff]
+  exact ⟨fun h => by rw [h, DualRightHandedWeyl.val_zero, Pi.zero_apply],
+    fun h => DualRightHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero h h1⟩
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
+light. A massless solution `u` at its four-momentum is right-handed, `γ⁵ u = u`, exactly when its
+amplitude of helicity `-1 / 2` is zero. This is the spin-down component of its left-handed spinor.
+Here `γ⁵` is the chirality `gamma5`. -/
+lemma gamma5_coe_eq_self_iff_left_val_one_eq_zero (hE : E ≠ 0)
+    (u : momentumSpaceSolutions c 0 (masslessMomentum c E 2)) :
+    gamma5 u = (u : Dirac) ↔ u.1.left.val 1 = 0 := by
+  have h0 := ((mem_momentumSpaceSolutions_masslessMomentum_iff hE).mp u.2).1
+  rw [gamma5_apply_eq_self_iff]
+  exact ⟨fun h => by rw [h, LeftHandedWeyl.val_zero, Pi.zero_apply],
+    fun h => LeftHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero h0 h⟩
+
+/-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of
 light. The solutions of the massless Dirac equation at its four-momentum form a space of
 dimension two, one dimension for each helicity. -/
 lemma finrank_momentumSpaceSolutions_masslessMomentum (hE : E ≠ 0) :
@@ -393,6 +424,35 @@ lemma finrank_momentumSpaceSolutions_of_mem_massShell_zero (hp : p ∈ massShell
   rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup,
     finrank_momentumSpaceSolutions_toLorentzGroup_smul,
     finrank_momentumSpaceSolutions_masslessMomentum one_ne_zero]
+
+/-- Both chiralities occur at every massless four-momentum. Take a four-momentum `p` on the
+positive-energy massless shell, with `c` the speed of light. Take a sign `s`, equal to `1` or
+`-1`. Then there is a nonzero massless solution `u` at `p` with `γ⁵ u = s u`. Here `γ⁵` is the
+chirality `gamma5`. Along the z axis, the solution with only one of the two helicity amplitudes
+has definite chirality. A Lorentz transformation carries it to `p` and keeps its chirality. -/
+lemma exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq (hp : p ∈ massShell c 0)
+    (s : ℤˣ) : ∃ u ∈ momentumSpaceSolutions c 0 p, u ≠ 0 ∧ gamma5 u = ((s : ℤ) : ℂ) • u := by
+  rw [massShell_zero_eq_orbit_masslessMomentum one_pos, MulAction.mem_orbit_iff] at hp
+  obtain ⟨Λ, rfl⟩ := hp
+  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
+  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup]
+  obtain ⟨u, hu, hu0, hs⟩ : ∃ u ∈ momentumSpaceSolutions c 0 (masslessMomentum c 1 2),
+      u ≠ 0 ∧ gamma5 u = ((s : ℤ) : ℂ) • u := by
+    set e := momentumSpaceSolutionsMasslessMomentumEquiv c one_ne_zero
+    rcases Int.units_eq_one_or s with rfl | rfl
+    · refine ⟨e.symm (0, 1), (e.symm (0, 1)).2, ?_, ?_⟩
+      · simp [e, DualRightHandedWeyl.basis.ne_zero]
+      · rw [Units.val_one, Int.cast_one, one_smul,
+          gamma5_coe_eq_self_iff_left_val_one_eq_zero one_ne_zero]
+        exact congrArg Prod.fst (e.apply_symm_apply (0, 1))
+    · refine ⟨e.symm (1, 0), (e.symm (1, 0)).2, ?_, ?_⟩
+      · simp [e, LeftHandedWeyl.basis.ne_zero]
+      · rw [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_one_smul,
+          gamma5_coe_eq_neg_iff_dualRight_val_zero_eq_zero one_ne_zero]
+        exact congrArg Prod.snd (e.apply_symm_apply (1, 0))
+  refine ⟨rep A u, (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu,
+    fun h => hu0 ((map_eq_zero_iff _ (rep.apply_bijective A).injective).mp h), ?_⟩
+  rw [← mul_apply_eq_comp, ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp, hs, map_smul]
 
 end Dirac
 

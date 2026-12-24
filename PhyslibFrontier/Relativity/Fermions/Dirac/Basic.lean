@@ -19,8 +19,8 @@ coordinates of a Dirac fermion in this basis, and the matrix of the action of `S
 left-handed spinor transforms with the matrix `A` itself, and the dual right-handed one with
 `(A⁻¹)ᴴ`. These two formulas turn statements about Dirac fermions into statements about `4 × 4`
 matrices, as Physlib already does for the gamma matrices. We also note that a Dirac fermion is
-zero exactly when both of its Weyl components are, and that a complex multiple of a Dirac fermion
-multiplies each component.
+zero exactly when both of its Weyl components are. The negative of a Dirac fermion negates both
+of its Weyl components, and a complex multiple of a Dirac fermion multiplies each component.
 
 ## ii. Key results
 
@@ -32,7 +32,7 @@ multiplies each component.
 
 - A. Chiral coordinates
 - B. The matrix of the Lorentz action
-- C. Zero and multiples in Weyl components
+- C. Zero, negatives and multiples in Weyl components
 
 ## iv. References
 
@@ -105,7 +105,7 @@ lemma rep_toMatrix (A : SL(2, ℂ)) :
 
 /-!
 
-## C. Zero and multiples in Weyl components
+## C. Zero, negatives and multiples in Weyl components
 
 -/
 
@@ -121,6 +121,11 @@ lemma mk_eq_zero_iff (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
 @[simp]
 lemma smul_mk (a : ℂ) (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     a • (⟨ψ, χ⟩ : Dirac) = ⟨a • ψ, a • χ⟩ := rfl
+
+/-- The negative of a Dirac fermion negates both of its Weyl components. -/
+@[simp]
+lemma neg_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    -(⟨ψ, χ⟩ : Dirac) = ⟨-ψ, -χ⟩ := rfl
 
 end Dirac
 

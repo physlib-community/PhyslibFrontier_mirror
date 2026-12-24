@@ -48,7 +48,10 @@ has `σ_i` and `-σ_i`. Products of gamma matrices then become products of Pauli
 The slash of any four-vector exchanges the two Weyl components of a Dirac fermion, while the
 chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, keeps each of them. It is minus one on
 the left-handed and plus one on the dual right-handed component. So for a massless particle the
-Dirac equation splits into two separate equations, one for each chirality.
+Dirac equation splits into two separate equations, one for each chirality. A left-handed fermion,
+with `γ⁵ u = -u`, is one with no dual right-handed spinor. A right-handed one, with `γ⁵ u = u`,
+has no left-handed spinor. Lorentz transformations act on the two Weyl components separately, so
+they commute with `γ⁵` and keep the chirality of a fermion.
 
 ## ii. Key results
 
@@ -69,6 +72,9 @@ Dirac equation splits into two separate equations, one for each chirality.
   the dual right-handed component.
 - `Fermion.Dirac.eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul` : a Dirac fermion of definite
   chirality has chirality `1` or `-1`.
+- `Fermion.Dirac.gamma5_apply_eq_neg_iff` : a left-handed Dirac fermion has no dual right-handed
+  spinor.
+- `Fermion.Dirac.rep_mul_gamma5_eq_gamma5_mul_rep` : Lorentz transformations keep the chirality.
 
 ## iii. Table of contents
 
@@ -297,6 +303,34 @@ lemma eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul {u : Dirac} (hu : u ≠ 0) {a
   have h2 : (a * a - 1) • u = 0 := by
     rw [sub_smul, one_smul, ← h', sub_self]
   exact mul_self_eq_one_iff.mp (sub_eq_zero.mp ((smul_eq_zero.mp h2).resolve_right hu))
+
+/-- A left-handed Dirac fermion has no dual right-handed part. The chirality `γ⁵`, which is
+`gamma5`, sends a Dirac fermion `u` to `-u` exactly when the dual right-handed spinor of `u` is
+zero. -/
+lemma gamma5_apply_eq_neg_iff (u : Dirac) : gamma5 u = -u ↔ u.dualRight = 0 := by
+  obtain ⟨ψ, χ⟩ := u
+  have := HasUniqueDiv.of_isTorsionFree ℂ DualRightHandedWeyl
+  rw [gamma5_apply_mk, neg_mk, Dirac.mk.injEq]
+  exact ⟨fun h => self_eq_neg.mp h.2, fun (h : χ = 0) => ⟨rfl, by rw [h, neg_zero]⟩⟩
+
+/-- A right-handed Dirac fermion has no left-handed part. The chirality `γ⁵`, which is `gamma5`,
+leaves a Dirac fermion `u` unchanged exactly when the left-handed spinor of `u` is zero. -/
+lemma gamma5_apply_eq_self_iff (u : Dirac) : gamma5 u = u ↔ u.left = 0 := by
+  obtain ⟨ψ, χ⟩ := u
+  have := HasUniqueDiv.of_isTorsionFree ℂ LeftHandedWeyl
+  rw [gamma5_apply_mk, Dirac.mk.injEq]
+  exact ⟨fun h => neg_eq_self.mp h.1, fun (h : ψ = 0) => ⟨by rw [h, neg_zero], rfl⟩⟩
+
+/-- Lorentz transformations keep the chirality of a Dirac fermion. Take an `SL(2, ℂ)` matrix `A`.
+The product `rep A * gamma5` applies the chirality `γ⁵`, which is `gamma5`, and then the Lorentz
+transformation `rep A`. It equals `gamma5 * rep A`, which applies them in the opposite order. The
+reason is that `rep A` acts on the two Weyl components separately, while `γ⁵` only changes the
+sign of the left-handed one. -/
+lemma rep_mul_gamma5_eq_gamma5_mul_rep (A : SL(2, ℂ)) : rep A * gamma5 = gamma5 * rep A := by
+  refine LinearMap.ext fun u => ?_
+  obtain ⟨ψ, χ⟩ := u
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, gamma5_apply_mk, rep_apply_mk, rep_apply_mk,
+    gamma5_apply_mk, map_neg]
 
 end Dirac
 
