@@ -46,6 +46,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
+import PhyslibFrontier.Mathematics.Modules.SphericalBasisMatrix
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.OneGeneration
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.TwoGenerationsWithFlavorSymmetry
@@ -206,6 +207,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeas
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep

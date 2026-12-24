@@ -41,7 +41,9 @@ irreducibility of the representation under rotations. So rotations keep the over
 states, and act by unitary matrices.
 
 The entries of the matrix of `A` in this basis are polynomials in the entries of `A`, so they
-depend continuously on `A`. For spin one-half the matrix is `A` itself. These results give the
+depend continuously on `A`. For spin one-half the matrix is `A` itself. For spin one we write the
+polynomial with given coordinates as a symmetric two by two matrix of components. This is used to
+identify spin one with the rotation of polarization vectors. These results give the
 unitary spin `j` representation of the massive little group on a Hilbert space,
 `Lorentz.Vector.spinRepresentation`.
 
@@ -64,6 +66,8 @@ unitary spin `j` representation of the massive little group on a Hilbert space,
   continuously on the `SL(2, ℂ)` matrix.
 - `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_one_eq_coe` : for spin one-half it
   is the `SL(2, ℂ)` matrix itself.
+- `Lorentz.SL2C.coe_spinStateBasis_two_equivFun_symm` : for spin one, the matrix of components of
+  the polynomial with given coordinates.
 
 ## iii. Table of contents
 
@@ -72,6 +76,7 @@ unitary spin `j` representation of the massive little group on a Hilbert space,
 - C. Unitarity
 - D. Continuity
 - E. Spin one-half
+- F. Spin one
 
 ## iv. References
 
@@ -330,6 +335,25 @@ lemma toMatrix_homogeneousPolynomialRepresentation_one_eq_coe (A : SL(2, ℂ)) :
     homogeneousSubmoduleFinTwoBasis_repr_apply, coe_homogeneousPolynomialRepresentation_apply,
     spinStateBasis_apply, Submodule.coe_smul, coe_homogeneousSubmoduleFinTwoBasis]
   fin_cases k <;> fin_cases l <;> simp [coeff_X, h, h.symm]
+
+/-!
+
+## F. Spin one
+
+-/
+
+/-- The spin-one state with coordinates `v` in the basis of spin states is the polynomial
+`∑ i, ∑ j, N i j • (X i * X j)` with the symmetric matrix of components
+`N = !![v 0 / √2, v 1 / 2; v 1 / 2, v 2 / √2]`. -/
+lemma coe_spinStateBasis_two_equivFun_symm (v : Fin 3 → ℂ) :
+    ((spinStateBasis 2).equivFun.symm v : MvPolynomial (Fin 2) ℂ) =
+      ∑ i, ∑ j, !![v 0 / ((√2 : ℝ) : ℂ), v 1 / 2; v 1 / 2, v 2 / ((√2 : ℝ) : ℂ)] i j •
+        (X i * X j) := by
+  simp only [Module.Basis.equivFun_symm_apply, spinStateBasis_apply,
+    Fin.sum_univ_succ, Fin.sum_univ_zero, smul_smul]
+  simp [Nat.factorial, div_eq_mul_inv, mul_comm (X 1 : MvPolynomial (Fin 2) ℂ) (X 0),
+    coe_homogeneousSubmoduleFinTwoBasis, pow_two]
+  module
 
 end SL2C
 

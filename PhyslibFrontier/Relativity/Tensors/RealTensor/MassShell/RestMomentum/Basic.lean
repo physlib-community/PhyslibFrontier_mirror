@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.LorentzGroup.Boosts.Generalized
 public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.SL2C.Cover
+public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
@@ -44,7 +45,8 @@ It contains the lifted rotations about the coordinate axes, `Lorentz.SL2C.rotati
 Sending each lifted little-group matrix to its Lorentz transformation is a group homomorphism
 into the rotation group, `Lorentz.Vector.littleGroupToRotations`. The spatial block of that
 transformation is a real orthogonal matrix, which acts on the spin states of a massive particle
-of spin one.
+of spin one. Conjugating the matrix `w⃗·σ⃗` of a spatial vector by a lifted little-group matrix
+rotates `w⃗` by this orthogonal matrix.
 
 For positive mass, the negative-energy massive shell is the orbit of `-restMomentum c m`.
 
@@ -77,6 +79,8 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   transformation is the rotation matrix given by `LorentzGroup.ofSpecialOrthogonal`.
 - `Lorentz.Vector.of_toLorentzGroup_inr_inr_mem_unitaryGroup` : that spatial block, read as a
   complex matrix, is unitary.
+- `Lorentz.Vector.mul_sum_pauliMatrix_mul_conjTranspose` : conjugating `w⃗·σ⃗` by a lifted
+  little-group matrix rotates the vector `w⃗` by that spatial block.
 - `Lorentz.Vector.orbit_neg_restMomentum` : for `0 < m`, the orbit of `-restMomentum c m` is
   the negative-energy shell `-(massShell c m)`.
 
@@ -416,6 +420,33 @@ lemma of_toLorentzGroup_inr_inr_mem_unitaryGroup (hm : m ≠ 0)
   rw [of_toLorentzGroup_inr_inr_eq_map hm, Matrix.mem_unitaryGroup_iff',
     Matrix.star_eq_conjTranspose, ← Matrix.conjTranspose_map Complex.ofRealHom fun x => by simp,
     ← Matrix.map_mul, ← Matrix.star_eq_conjTranspose, hR, Matrix.map_one _ (map_zero _) (map_one _)]
+
+open scoped Matrix in
+/-- Conjugating the matrix `∑ i, w i • σ (Sum.inr i)` of a complex spatial vector `w` by a lifted
+little-group matrix `A.1.1` of a massive particle rotates `w` by the spatial block of
+`toLorentzGroup A`. -/
+lemma mul_sum_pauliMatrix_mul_conjTranspose (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (w : Fin 3 → ℂ) :
+    A.1.1 * (∑ i, w i • σ (Sum.inr i)) * A.1.1ᴴ = ∑ i, Matrix.mulVec
+      (Matrix.of fun i j => ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ)) w i •
+        σ (Sum.inr i) := by
+  have hj (j : Fin 3) : A.1.1 * σ (Sum.inr j) * A.1.1ᴴ =
+      ∑ i, ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ) • σ (Sum.inr i) := by
+    have h := mul_sum_pauliSelfAdjoint'_mul_conjTranspose A.1 (basis (Sum.inr j))
+    have h0 := rotation_val_inl_inr (littleGroupToRotations c hm A) j
+    rw [coe_littleGroupToRotations] at h0
+    simp only [smul_eq_sum, basis_apply, mul_ite, mul_one, mul_zero, ↓reduceIte,
+      Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, zero_smul, zero_add,
+      pauliSelfAdjoint'_inr_val, ite_smul, Finset.sum_ite_eq, Finset.mem_univ,
+      Fin.default_eq_zero, h0, Matrix.mul_neg, Matrix.neg_mul, one_smul] at h
+    refine neg_injective (h.trans ?_)
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun i _ => by rw [_root_.smul_neg, Complex.coe_smul]
+  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hj,
+    Finset.smul_sum, smul_smul, Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.sum_smul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [mul_comm]
 
 /-- Whether an `SL(2, ℂ)` matrix preserves the rest momentum is independent of units. -/
 lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
