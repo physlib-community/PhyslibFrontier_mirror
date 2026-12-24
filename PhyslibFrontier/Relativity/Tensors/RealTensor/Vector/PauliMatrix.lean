@@ -21,6 +21,10 @@ its components `v μ` with the covariant Pauli matrices `pauliSelfAdjoint' μ` g
 of `v`. The group `SL(2, ℂ)`, the double cover of the restricted Lorentz group, acts on these
 matrices by `V ↦ A V Aᴴ`.
 
+The matrix depends linearly on the four-vector. We bundle it as the real-linear map
+`toHermitianMatrix`. This is the form needed to differentiate the matrix along a curve of
+four-vectors, for example along `t ↦ exp(t X) v` for a Lorentz generator `X`.
+
 In this module we record the basic algebra of this matrix. It is Hermitian, because the
 components of a four-vector are real. Different four-vectors give different matrices. The
 determinant of `V` is the Minkowski square `⟪v, v⟫ₘ`, and its trace is `2 v⁰`. So `V` obeys the
@@ -32,6 +36,8 @@ These facts give the boost from rest to a four-momentum as an explicit `SL(2, �
 
 ## ii. Key results
 
+- `Lorentz.Vector.toHermitianMatrix` : the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, as a linear
+  map.
 - `Lorentz.Vector.conjTranspose_sum_pauliSelfAdjoint'` : the matrix `v⁰ - v⃗·σ⃗` is Hermitian.
 - `Lorentz.Vector.sum_pauliSelfAdjoint'_injective` : a four-vector is determined by its matrix.
 - `Lorentz.Vector.sum_pauliSelfAdjoint'_mul_self` : the Cayley–Hamilton identity for
@@ -42,8 +48,9 @@ These facts give the boost from rest to a four-momentum as an explicit `SL(2, �
 
 ## iii. Table of contents
 
-- A. The matrix is Hermitian and determines the four-vector
-- B. The square and the determinant of the matrix
+- A. The matrix of a four-vector
+- B. The matrix is Hermitian and determines the four-vector
+- C. The square and the determinant of the matrix
 
 ## iv. References
 
@@ -63,7 +70,29 @@ open PauliMatrix Matrix
 
 /-!
 
-## A. The matrix is Hermitian and determines the four-vector
+## A. The matrix of a four-vector
+
+-/
+
+/-- The Hermitian matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, as a real-linear map. It contracts the
+components `v μ` with the covariant Pauli matrices `pauliSelfAdjoint' μ`. Bundling it as a linear
+map lets one differentiate the matrix along a curve of four-vectors. -/
+noncomputable def toHermitianMatrix : Vector 3 →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℂ where
+  toFun v := ∑ μ, v μ • (pauliSelfAdjoint' μ).1
+  map_add' v w := by
+    simp only [apply_add, add_smul, Finset.sum_add_distrib]
+  map_smul' r v := by
+    simp only [apply_smul, mul_smul, Finset.smul_sum, RingHom.id_apply]
+
+/-- The matrix of a four-vector `v` is `∑ μ, v μ • (pauliSelfAdjoint' μ).1`, which is
+`v⁰ - v⃗·σ⃗`. The lemmas below are stated with this sum. -/
+@[simp]
+lemma toHermitianMatrix_apply (v : Vector 3) :
+    toHermitianMatrix v = ∑ μ, v μ • (pauliSelfAdjoint' μ).1 := rfl
+
+/-!
+
+## B. The matrix is Hermitian and determines the four-vector
 
 -/
 
@@ -89,7 +118,7 @@ lemma sum_pauliSelfAdjoint'_injective :
 
 /-!
 
-## B. The square and the determinant of the matrix
+## C. The square and the determinant of the matrix
 
 -/
 

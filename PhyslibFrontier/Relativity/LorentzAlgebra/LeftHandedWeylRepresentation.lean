@@ -10,8 +10,11 @@ public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
 public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
+public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
+public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.BoostAxis
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
 /-!
 
 # The Lorentz algebra on left-handed Weyl spinors
@@ -57,6 +60,20 @@ boost is `exp(η K_j)` (`LorentzGroup.coe_boostAxis_exp_neg_div_two_eq_exp_smul_
 exponentiating in the spinor representation and then mapping to the Lorentz group agrees with
 exponentiating the generator itself.
 
+This holds for every element `X` of the Lorentz algebra, not only for the generators. Since
+`ρ(X)` is traceless, `exp(ρ(X))` has determinant one, so it is an `SL(2, ℂ)` matrix. Its Lorentz
+image `Lorentz.SL2C.toLorentzGroup` is `exp X`. Take a four-vector `v` and a real number `t`.
+The proof differentiates `exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ` in `t`, where `V(w)` is
+the matrix `w⁰ - w⃗·σ⃗` of a four-vector `w`. In Lean, `V(w)` is
+`Lorentz.Vector.toHermitianMatrix w`, which depends linearly on `w`. So the derivative of `V`
+along a curve of four-vectors is the matrix of the tangent vector. The infinitesimal covariance,
+written with `Lorentz.Vector.toHermitianMatrix`, is
+`toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. By it the
+derivative vanishes, so the expression is constant. Every finite restricted Lorentz
+transformation `exp X` therefore has an explicit spin lift `exp(ρ(X))`. In particular, a
+generator that annihilates a four-momentum `p` exponentiates into the little group of `p` in
+`SL(2, ℂ)`. This applies to each component of the Pauli–Lubanski vector at `p`.
+
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. In this
 representation at rest it is `(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the
 speed of light. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle
@@ -79,6 +96,13 @@ moving along `z` it vanishes, as it does in every helicity representation.
   square of the Pauli–Lubanski vector gives spin one-half.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum` : for a
   massless particle it vanishes.
+- `lorentzAlgebra.det_exp_leftHandedWeylRepresentation` : `exp(ρ(X))` has determinant one for
+  every element `X` of the Lorentz algebra, so it is an `SL(2, ℂ)` matrix.
+- `lorentzAlgebra.toLorentzGroup_exp_leftHandedWeylRepresentation` : the Lorentz image of
+  `exp(ρ(X))` is `exp X`, for every element `X` of the Lorentz algebra.
+- `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer` : the
+  components of the Pauli–Lubanski vector at a four-momentum generate elements of its little group
+  in `SL(2, ℂ)`.
 
 ## iii. Table of contents
 
@@ -86,6 +110,7 @@ moving along `z` it vanishes, as it does in every helicity representation.
 - B. The boost and rotation generators
 - C. The square of the Pauli–Lubanski vector
 - D. Finite rotations and boosts
+- E. Finite Lorentz transformations and their spin lifts
 
 ## iv. References
 
@@ -104,6 +129,14 @@ moving along `z` it vanishes, as it does in every helicity representation.
   exponentials of the generators as `cos + I sin σ`).
   <https://en.wikipedia.org/wiki/Pauli_matrices#Exponential_of_a_Pauli_vector>.
   [ref: wikipedia_pauli_matrices]
+* Wikipedia contributors, Matrix exponential, subsection The determinant of the matrix exponential
+  (`det(exp A) = exp(tr A)`, so traceless matrices exponentiate to determinant one).
+  <https://en.wikipedia.org/wiki/Matrix_exponential#The_determinant_of_the_matrix_exponential>.
+  [ref: wikipedia_matrix_exponential]
+* Wikipedia contributors, Matrix exponential, section The exponential map (the derivative of
+  `t ↦ exp(t X)` is `X exp(t X)`, used for the spin lift of `exp X`).
+  <https://en.wikipedia.org/wiki/Matrix_exponential#The_exponential_map>.
+  [ref: wikipedia_matrix_exponential]
 
 -/
 
@@ -112,7 +145,7 @@ moving along `z` it vanishes, as it does in every helicity representation.
 attribute [local instance 100] LieRing.ofAssociativeRing
 attribute [local instance 100] LieAlgebra.ofAssociativeAlgebra
 
-open Matrix Complex PauliMatrix
+open Matrix Complex PauliMatrix MatrixGroups
 
 namespace lorentzAlgebra
 
@@ -192,6 +225,19 @@ lemma leftHandedWeylRepresentation_mul_add_mul_conjTranspose (X : lorentzAlgebra
   rw [key, vectorMatrix_anticommutator, vectorMatrix_commutator, ← Complex.coe_smul]
   match_scalars <;> ring_nf
   exact I_sq
+
+/-- The infinitesimal covariance in terms of the linear map `Lorentz.Vector.toHermitianMatrix`,
+which sends a four-vector `v` to its matrix `V(v) = v⁰ - v⃗·σ⃗`. Write `ρ(X)` for the matrix
+`leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Then
+`V(X v) = ρ(X) V(v) + V(v) ρ(X)ᴴ`. In this form it gives the derivative of `V` along the curve
+`t ↦ exp(t X) v`. -/
+lemma toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose
+    (X : lorentzAlgebra) (v : Lorentz.Vector 3) :
+    Lorentz.Vector.toHermitianMatrix ⟨X.1 *ᵥ v.val⟩ =
+      leftHandedWeylRepresentation X * Lorentz.Vector.toHermitianMatrix v +
+        Lorentz.Vector.toHermitianMatrix v * (leftHandedWeylRepresentation X)ᴴ := by
+  rw [Lorentz.Vector.toHermitianMatrix_apply, Lorentz.Vector.toHermitianMatrix_apply,
+    leftHandedWeylRepresentation_mul_add_mul_conjTranspose]
 
 /-!
 
@@ -313,5 +359,114 @@ lemma exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
     Lorentz.SL2C.coe_boostAxis_eq_smul_one_add_smul_pauliMatrix, ← ofReal_inv, ht,
     ← Complex.coe_smul, ← Complex.coe_smul]
   match_scalars <;> ring_nf
+
+/-!
+
+## E. Finite Lorentz transformations and their spin lifts
+
+-/
+
+/-- On left-handed Weyl spinors, the finite transformation `exp(ρ(X))` generated by an element `X`
+of the Lorentz algebra has determinant one. Here `ρ(X)` is the matrix
+`leftHandedWeylRepresentation X`. Its trace vanishes, and `det(exp A) = exp(tr A)` for every
+square complex matrix `A`. So
+`exp(ρ(X))` is an `SL(2, ℂ)` matrix. -/
+lemma det_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
+    (NormedSpace.exp (leftHandedWeylRepresentation X)).det = 1 := by
+  rw [Matrix.det_exp_of_fintype, trace_leftHandedWeylRepresentation, NormedSpace.exp_zero]
+
+section
+
+attribute [local instance] Matrix.linftyOpNormedAlgebra
+attribute [local instance] Matrix.linftyOpNormedRing
+attribute [local instance] Matrix.instCompleteSpace
+
+/-- The finite spin transformation `exp(ρ(X))` moves four-vectors by `exp X`. Here `ρ(X)` is the
+matrix `leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Write `V(v)` for
+the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, in Lean `Lorentz.Vector.toHermitianMatrix v`. Then
+`exp(ρ(X)) V(v) exp(ρ(X))ᴴ = V(exp X v)`. The proof shows that
+`exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ`, with `t` a real parameter, does not depend on
+`t`. Its derivative vanishes by the infinitesimal covariance
+`toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. -/
+lemma exp_leftHandedWeylRepresentation_mul_mul_conjTranspose (X : lorentzAlgebra)
+    (v : Lorentz.Vector 3) :
+    NormedSpace.exp (leftHandedWeylRepresentation X) * Lorentz.Vector.toHermitianMatrix v *
+      (NormedSpace.exp (leftHandedWeylRepresentation X))ᴴ =
+      Lorentz.Vector.toHermitianMatrix ⟨NormedSpace.exp X.1 *ᵥ v.val⟩ := by
+  set ρ := leftHandedWeylRepresentation X
+  set u := NormedSpace.exp X.1 *ᵥ v.val
+  let g : ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun t => NormedSpace.exp (t • ρ) *
+    Lorentz.Vector.toHermitianMatrix ⟨NormedSpace.exp (t • -X.1) *ᵥ u⟩ * NormedSpace.exp (t • ρᴴ)
+  have hg (t : ℝ) : HasDerivAt g 0 t := by
+    have h2 : HasDerivAt (fun s : ℝ => Lorentz.Vector.toHermitianMatrix
+        ⟨NormedSpace.exp (s • -X.1) *ᵥ u⟩)
+        (Lorentz.Vector.toHermitianMatrix ⟨(-X.1 * NormedSpace.exp (t • -X.1)) *ᵥ u⟩) t :=
+      (LinearMap.toContinuousLinearMap (Lorentz.Vector.toHermitianMatrix ∘ₗ
+        (Lorentz.Vector.valLinearEquiv 3).symm.toLinearMap ∘ₗ LinearMap.applyₗ u ∘ₗ
+        Matrix.toLin'.toLinearMap)).hasFDerivAt.comp_hasDerivAt t
+        (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (-X.1) t)
+    refine (((hasDerivAt_exp_smul_const (𝕂 := ℝ) ρ t).mul h2).mul
+      (hasDerivAt_exp_smul_const' (𝕂 := ℝ) ρᴴ t)).congr_deriv ?_
+    have key := toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose
+      (-X) ⟨NormedSpace.exp (t • -X.1) *ᵥ u⟩
+    rw [map_neg, conjTranspose_neg, NegMemClass.coe_neg, mulVec_mulVec] at key
+    rw [Pi.mul_apply, key]
+    noncomm_ring
+  have h := is_const_of_deriv_eq_zero (fun t => (hg t).differentiableAt) (fun t => (hg t).deriv) 1 0
+  simp only [g, one_smul, zero_smul, NormedSpace.exp_zero, one_mul, mul_one, u, mulVec_mulVec,
+    Matrix.exp_neg, nonsing_inv_mul _ ((isUnit_iff_isUnit_det _).mp (Matrix.isUnit_exp X.1)),
+    one_mulVec] at h
+  rw [← Matrix.exp_conjTranspose]
+  exact h
+
+end
+
+/-- The spin lift of a finite Lorentz transformation. Let `X` be an element of the Lorentz
+algebra, and `ρ(X)` its matrix `leftHandedWeylRepresentation X`. The Lorentz image
+`toLorentzGroup` of the `SL(2, ℂ)` matrix `exp(ρ(X))` is the Lorentz transformation `exp X`. So
+exponentiating on spinors and then mapping to the Lorentz group agrees with exponentiating `X`
+itself. -/
+lemma toLorentzGroup_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
+    Lorentz.SL2C.toLorentzGroup (Matrix.SpecialLinearGroup.mk
+      (NormedSpace.exp (leftHandedWeylRepresentation X)) (det_exp_leftHandedWeylRepresentation X)) =
+      ⟨NormedSpace.exp X.1, exp_mem_lorentzGroup X⟩ := by
+  refine Subtype.ext (Matrix.ext_iff_mulVec.mpr fun v => ?_)
+  have h := Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose
+    (Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation X))
+      (det_exp_leftHandedWeylRepresentation X)) ⟨v⟩
+  rw [SpecialLinearGroup.coe_mk, ← Lorentz.Vector.toHermitianMatrix_apply,
+    exp_leftHandedWeylRepresentation_mul_mul_conjTranspose,
+    Lorentz.Vector.toHermitianMatrix_apply] at h
+  have h' := congrArg Lorentz.Vector.val (Lorentz.Vector.sum_pauliSelfAdjoint'_injective h)
+  rw [Lorentz.Vector.smul_eq_mulVec] at h'
+  exact h'.symm
+
+/-- A Lorentz generator `X` that annihilates a four-vector `p` exponentiates on spinors into the
+little group of `p` in `SL(2, ℂ)`. The Lorentz image of `exp(ρ(X))`, with `ρ(X)` the matrix
+`leftHandedWeylRepresentation X`, is `exp X`, which leaves `p` unchanged. -/
+lemma exp_leftHandedWeylRepresentation_mem_comap_stabilizer_of_mulVec_eq_zero (X : lorentzAlgebra)
+    {p : Lorentz.Vector 3} (h : X.1 *ᵥ p.val = 0) :
+    Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation X))
+      (det_exp_leftHandedWeylRepresentation X) ∈
+      (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+        Lorentz.SL2C.toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Subgroup.smul_def,
+    Lorentz.SL2C.coe_toRestrictedLorentzGroup, toLorentzGroup_exp_leftHandedWeylRepresentation]
+  exact exp_mem_stabilizer_of_mulVec_eq_zero X h
+
+/-- The components of the Pauli–Lubanski vector exponentiate on spinors into the little group.
+Let `W^μ` be the component
+`pauliLubanski p μ` of the Pauli–Lubanski vector at a four-momentum `p`, and `t` a real parameter.
+The spin transformation `exp(ρ(t W^μ))`, with `ρ` the representation
+`leftHandedWeylRepresentation`, lies in the little group of `p` in `SL(2, ℂ)`. -/
+lemma exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer
+    (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) (t : ℝ) :
+    Matrix.SpecialLinearGroup.mk
+      (NormedSpace.exp (leftHandedWeylRepresentation (t • pauliLubanski p μ)))
+      (det_exp_leftHandedWeylRepresentation _) ∈
+      (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+        Lorentz.SL2C.toRestrictedLorentzGroup :=
+  exp_leftHandedWeylRepresentation_mem_comap_stabilizer_of_mulVec_eq_zero _ <| by
+    rw [SetLike.val_smul, Matrix.smul_mulVec, pauliLubanski_mulVec_eq_zero, _root_.smul_zero]
 
 end lorentzAlgebra

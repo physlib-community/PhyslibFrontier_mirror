@@ -1074,6 +1074,28 @@ reject loose phrases like "the parameter carries half the rapidity": write `t = 
 Proof tip: mixed real/complex scalars close with `← Complex.coe_smul`, then
 `match_scalars <;> ring`.
 
+Spin lift of every `exp X`: `LeftHandedWeylRepresentation.lean` section E.
+`det_exp_leftHandedWeylRepresentation` (via Physlib's `Matrix.det_exp_of_fintype`),
+`exp_leftHandedWeylRepresentation_mul_mul_conjTranspose` (`exp ρ V(v) (exp ρ)ᴴ = V(exp X v)`;
+proof: `t ↦ exp(tρ) V(exp(-tX) u) exp(tρᴴ)` has derivative zero, then
+`is_const_of_deriv_eq_zero`; local `linftyOp` instances inside a `section`). `V` is the new
+`Lorentz.Vector.toHermitianMatrix : Vector 3 →ₗ[ℝ] Matrix (Fin 2) (Fin 2) ℂ` in
+`Vector/PauliMatrix.lean` section A (`toHermitianMatrix_apply` is the raw sum, `@[simp]`; the
+older lemmas there still use the raw sum, reviewers asked for the bundled map to avoid a local
+linear map with `rfl` restatements); the covariance in its terms is
+`toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose` (section A,
+applied to `-X` in the proof). The curve's derivative is the term
+`(LinearMap.toContinuousLinearMap (toHermitianMatrix ∘ₗ (valLinearEquiv 3).symm.toLinearMap ∘ₗ
+LinearMap.applyₗ u ∘ₗ Matrix.toLin'.toLinearMap)).hasFDerivAt.comp_hasDerivAt t …`, accepted by
+defeq (`simp` cannot unfold it: the matrix topology instances differ syntactically),
+`toLorentzGroup_exp_leftHandedWeylRepresentation` (`toLorentzGroup (SpecialLinearGroup.mk (exp ρ)
+_) = ⟨exp X, _⟩`, via `sum_pauliSelfAdjoint'_injective`), `..._mem_comap_stabilizer_of_mulVec_eq_zero`
+and `exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer`. Cites Wikipedia
+Matrix exponential (`wikipedia_matrix_exponential`). Tips: write the `SL(2, ℂ)` element with
+`Matrix.SpecialLinearGroup.mk` (the anonymous constructor gives a subtype and `Subgroup.mem_comap`
+fails); `one_mulVec` is needed in the final `simp only` (not defeq in a `module` file);
+`HasDerivAt.congr_deriv` avoids `convert` goals on the function.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1101,10 +1123,13 @@ Proof tip: mixed real/complex scalars close with `← Complex.coe_smul`, then
    conjugation by `SL(2, ℂ)`). The dual right-handed and the Dirac representations (with
    generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
    general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`. The exponentials of the Weyl
-   rotation and boost generators (`rotationAxis`, `boostAxis`) are done (see Done); still open:
-   `exp(t ρ(X))` mapping to `exp(t X)` under `toLorentzGroup` for every `X` (from
-   `_mul_add_mul_conjTranspose`, e.g. by uniqueness of solutions of the linear ODE), and the
-   Dirac `diracRepresentation` exponentials (block diagonal of the two Weyl ones);
+   rotation and boost generators (`rotationAxis`, `boostAxis`), and the spin lift
+   `toLorentzGroup (exp ρ_L(X)) = exp X` for every `X`, are done (see Done); still open: the
+   Dirac `diracRepresentation` exponentials
+   (`exp (toMatrix (ρ_D X)) = toMatrix (Dirac.rep (SpecialLinearGroup.mk (exp ρ_L X) _))`, from
+   `exp_dualRightHandedWeylRepresentation` and `Dirac.rep_toMatrix`; needs exp of a
+   `fromBlocks … submatrix`, e.g. `map_exp` with a continuous ring hom, as Mathlib has no
+   `exp_fromBlocks`);
    the massless spinor annihilated by the null-rotation generators (`basis 1`, helicity `-1/2`);
    `W²` commuting with the `ρ(W^ν)`; the Casimir `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
    still open: the action of `W^μ` in the induced helicity representations, and the action of
