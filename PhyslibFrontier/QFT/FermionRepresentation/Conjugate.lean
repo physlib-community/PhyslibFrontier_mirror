@@ -34,6 +34,8 @@ free.
 ## ii. Key results
 
 - `FermionRepresentation.conjugate` : the conjugate representation `R.conjugate`.
+- `FermionRepresentation.injective_toLieHom_conjugate` : the gauge algebra acts faithfully on
+  `R.conjugate` when it does on `R`.
 - `FermionRepresentation.cubicAnomaly_conjugate` : the cubic anomaly of `R.conjugate` is minus
   that of `R`.
 - `FermionRepresentation.isAnomalyFree_directSum_conjugate` : vector-like fermions,
@@ -110,6 +112,13 @@ lemma conjugate_directSum {m : ℕ} (R : FermionRepresentation L n)
       representationMatrix_conjugate, Matrix.transpose_reindex, Matrix.fromBlocks_transpose,
       Matrix.transpose_zero, ← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_neg, Matrix.fromBlocks_neg,
       neg_zero, Matrix.transpose_zero, neg_zero]
+
+/-- If the gauge algebra acts faithfully on fermions in a representation `R`, it acts faithfully
+  on their charge conjugates in `R̄`. -/
+lemma injective_toLieHom_conjugate {R : FermionRepresentation L n}
+    (hR : Function.Injective R.toLieHom) : Function.Injective R.conjugate.toLieHom :=
+  fun a b h => hR <| Subtype.ext <| by
+    simpa [val_toLieHom] using congrArg (fun x : SULieAlgebra n ℂ => -x.1.transpose) h
 
 /-!
 

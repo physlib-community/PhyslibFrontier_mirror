@@ -46,6 +46,9 @@ import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra
+import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.Basic
+import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.OneGeneration
+import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.TwoGenerationsWithFlavorSymmetry
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.IsEquivalence

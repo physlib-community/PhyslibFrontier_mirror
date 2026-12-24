@@ -33,6 +33,8 @@ of the two cubic anomalies.
 ## ii. Key results
 
 - `FermionRepresentation.directSum` : a gauge algebra acting on two sets of fermions together.
+- `FermionRepresentation.representationMatrix_directSum_eq_zero_iff` : a generator acts trivially
+  on the two sets together exactly when it acts trivially on each.
 - `FermionRepresentation.injective_toLieHom_directSum_left` and
   `FermionRepresentation.injective_toLieHom_directSum_right` : the gauge algebra acts faithfully on
   the two sets together when it does on either of them.
@@ -132,6 +134,16 @@ lemma representationMatrix_directSum_natAdd_natAdd (R : FermionRepresentation L 
     (R.directSum R').representationMatrix a (Fin.natAdd n i) (Fin.natAdd n j) =
       R'.representationMatrix a i j := by
   simp [representationMatrix_directSum]
+
+/-- A generator acts trivially on two sets of fermions together exactly when it acts trivially on
+  each set. -/
+lemma representationMatrix_directSum_eq_zero_iff (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) (a : L) :
+    (R.directSum R').representationMatrix a = 0 ↔
+      R.representationMatrix a = 0 ∧ R'.representationMatrix a = 0 := by
+  rw [representationMatrix_directSum, ← Matrix.coe_reindexAlgEquiv ℂ ℂ,
+    map_eq_zero_iff _ (AlgEquiv.injective _), ← Matrix.fromBlocks_zero, Matrix.fromBlocks_inj]
+  simp
 
 /-- If the gauge algebra acts faithfully on the first set of fermions, it acts faithfully on the
   two sets together: different generators already act differently on the first set. -/
