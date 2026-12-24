@@ -1,0 +1,95 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Physlib.QuantumMechanics.Hydrogen.Rydberg
+/-!
+
+# The fine-structure constant of the hydrogen atom
+
+## i. Overview
+
+The strength of the Coulomb attraction `-k / r` in the hydrogen atom is measured by the
+dimensionless fine-structure constant `α = k / (ℏ c)`, with `c` the speed of light. For hydrogen
+`k = e² / (4 π ε₀)` and `α ≈ 1 / 137`. For a hydrogen-like ion with nuclear charge `Z` the
+coefficient `k` carries a factor of `Z`, and the quantity defined here is `Z α`.
+
+The fine-structure constant is the ratio of the speed of the electron in the first Bohr orbit to
+the speed of light. It sets the size of the fine structure, which is the relativistic correction
+to the Bohr levels, and of the Lamb shift. This module defines it and writes the Rydberg energy
+in terms of it and the rest energy `m c ^ 2`.
+
+## ii. Key results
+
+- `HydrogenAtom.fineStructureConstant` : the fine-structure constant `α = k / (ℏ c)`.
+- `HydrogenAtom.rydbergEnergy_eq_mul_fineStructureConstant_sq` : the Rydberg energy is
+    `Ry = m c ^ 2 α ^ 2 / 2`.
+
+## iii. Table of contents
+
+- A. The fine-structure constant
+- B. The Rydberg energy
+
+## iv. References
+
+* M. I. Eides, H. Grotch, V. A. Shelyuto, Theory of Light Hydrogenlike Atoms, section II (the
+  expansion parameter `Z α`). <https://ar5iv.labs.arxiv.org/html/hep-ph/0002158#S2>.
+  [ref: eides_grotch_shelyuto_2001]
+
+-/
+
+@[expose] public section
+
+namespace QuantumMechanics
+namespace HydrogenAtom
+noncomputable section
+open Constants
+
+variable {d : ℕ} (H : HydrogenAtom d) (c : SpeedOfLight)
+
+/-!
+## A. The fine-structure constant
+-/
+
+/-- The fine-structure constant `α = k / (ℏ c)` of the atom, the dimensionless strength of its
+Coulomb potential `-k / r`. Here `c` is the speed of light. -/
+def fineStructureConstant : ℝ := H.k / ((ℏ : ℝ) * c)
+
+/-- The defining formula of the fine-structure constant. -/
+lemma fineStructureConstant_eq : H.fineStructureConstant c = H.k / ((ℏ : ℝ) * c) := rfl
+
+/-- The fine-structure constant vanishes exactly when there is no Coulomb potential. -/
+@[simp]
+lemma fineStructureConstant_eq_zero_iff : H.fineStructureConstant c = 0 ↔ H.k = 0 := by
+  simp [fineStructureConstant_eq]
+
+/-- The fine-structure constant is nonzero when the strength `k` of the Coulomb potential
+`-k / r` is nonzero. -/
+lemma fineStructureConstant_ne_zero (hk : H.k ≠ 0) : H.fineStructureConstant c ≠ 0 :=
+  (H.fineStructureConstant_eq_zero_iff c).not.mpr hk
+
+/-- The fine-structure constant is positive for an attractive Coulomb potential. -/
+lemma fineStructureConstant_pos (hk : 0 < H.k) : 0 < H.fineStructureConstant c :=
+  div_pos hk (mul_pos ℏ_pos c.val_pos)
+
+/-!
+## B. The Rydberg energy
+
+The non-relativistic binding energies of the atom are of the order `m c ^ 2 α ^ 2`, with
+`m c ^ 2` the rest energy and `α` the fine-structure constant.
+-/
+
+/-- The Rydberg energy is `Ry = m c ^ 2 α ^ 2 / 2`, with `m c ^ 2` the rest energy and `α` the
+fine-structure constant. -/
+lemma rydbergEnergy_eq_mul_fineStructureConstant_sq :
+    H.rydbergEnergy = H.m * (c : ℝ) ^ 2 * H.fineStructureConstant c ^ 2 / 2 := by
+  have hc := c.val_ne_zero
+  rw [rydbergEnergy_eq, fineStructureConstant_eq]
+  field
+
+end
+end HydrogenAtom
+end QuantumMechanics
