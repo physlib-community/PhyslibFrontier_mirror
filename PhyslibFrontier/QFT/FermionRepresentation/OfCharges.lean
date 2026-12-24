@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.BigOperators
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 public import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
 public import PhyslibFrontier.QFT.FermionRepresentation.Basic
 /-!
@@ -52,19 +52,12 @@ variable {n : ℕ}
 noncomputable def ofCharges (q : Fin n → ℝ) (hq : ∑ i, q i = 0) :
     FermionRepresentation U1LieAlgebra n where
   toLieHom :=
-    { toFun y := U1LieAlgebra.toReal y •
-        SULieAlgebra.ofMatrix (Matrix.diagonal fun i => (q i : ℂ))
-          (by
-            rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-            congr 1
-            funext i
-            exact Complex.conj_ofReal _)
-          (by rw [Matrix.trace_diagonal, ← Complex.ofReal_sum, hq, Complex.ofReal_zero])
+    { toFun y := U1LieAlgebra.toReal y • SULieAlgebra.diagonal q hq
       map_add' a b := by rw [map_add, add_smul]
       map_smul' r a := by rw [map_smul, smul_eq_mul, mul_smul, RingHom.id_apply]
       map_lie' {a b} := by
         rw [trivial_lie_zero, map_zero, zero_smul]
-        exact Subtype.ext (by simp [SULieAlgebra.val_bracket, smul_smul, mul_comm]) }
+        exact Subtype.ext (by simp [smul_smul, mul_comm]) }
 
 /-- With charges `q`, the generator `y` of `u(1)` acts by `y` times the diagonal matrix of the
   charges. -/
