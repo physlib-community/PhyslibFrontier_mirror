@@ -56,9 +56,15 @@ polynomials of degree `n`. The proof writes the sum through the Euler operator
 `f ↦ X 0 * pderiv 0 f + X 1 * pderiv 1 f`. By Euler's identity this operator multiplies a
 homogeneous polynomial of degree `n` by `n`. So for a particle of mass `m` at rest, the square of
 the Pauli–Lubanski vector is `(m c)² j (j + 1)` with `c` the speed of light and `j = n / 2`. This
-is the spin `j` of Wigner's classification of massive particles. For a massless particle moving
-along the z axis it vanishes. Only the two generators of null rotations contribute there. They act
-on a polynomial `f` by `-I` and `1` times `X 1 * pderiv 0 f`, so the sum of their squares is zero.
+is the spin `j` of Wigner's classification of massive particles.
+
+The same holds in every frame. The representation is built from left-handed Weyl spinors, so each
+boost generator acts as `-I` times the rotation generator about the same axis. It is the
+representation `(n / 2, 0)` of the Lorentz algebra, of one chirality. By
+`lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation`, the square of the Pauli–Lubanski
+vector at any four-momentum `p` is then `j (j + 1) ⟪p, p⟫ₘ` times the identity. On the whole
+positive-energy mass shell of mass `m` this is `(m c)² j (j + 1)`. For every massless
+four-momentum it vanishes.
 
 ## ii. Key results
 
@@ -66,6 +72,8 @@ on a polynomial `f` by `-I` and `1` times `X 1 * pderiv 0 f`, so the sum of thei
   on the homogeneous polynomials of degree `n` in two variables.
 - `lorentzAlgebra.coe_homogeneousPolynomialRepresentation_apply` : its action as a first-order
   differential operator.
+- `lorentzAlgebra.homogeneousPolynomialRepresentation_boost_eq_smul_rotation` : each boost
+  generator acts as `-I` times the rotation generator about the same axis, one chirality.
 - `lorentzAlgebra.homogeneousPolynomialRepresentation_zero_apply` : for `n = 0` the Lorentz
   algebra acts by zero, spin zero.
 - `homogeneousPolynomialRepresentationOneEquiv_leftHandedWeylRepresentation_mulVec` : for `n = 1`
@@ -82,10 +90,16 @@ on a polynomial `f` by `-I` and `1` times `X 1 * pderiv 0 f`, so the sum of thei
   `I` times them, are Hermitian (in the namespace `lorentzAlgebra`).
 - `lorentzAlgebra.sum_homogeneousPolynomialRepresentation_rotation_mul_self` : the sum of the
   squared rotation generators is `-(n / 2) (n / 2 + 1)` times the identity.
+- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation` : the square of the
+  Pauli–Lubanski vector is `(n / 2) (n / 2 + 1) ⟪p, p⟫ₘ` times the identity at every
+  four-momentum `p`.
+- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell` : it
+  gives spin `n / 2` at every four-momentum on a positive-energy mass shell.
 - `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_restMomentum` : at rest
   the square of the Pauli–Lubanski vector gives spin `n / 2`.
-- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_masslessMomentum` : for
-  a massless particle moving along the z axis it vanishes.
+- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero` and
+  `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_masslessMomentum` : for
+  a massless particle it vanishes.
 
 ## iii. Table of contents
 
@@ -118,6 +132,11 @@ on a polynomial `f` by `-I` and `1` times `X 1 * pderiv 0 f`, so the sum of thei
   dimension, section 1.2 (the Casimir operators of the Poincaré algebra, among them the square of
   the Pauli–Lubanski vector).
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Representation theory of the Lorentz group, subsection
+  (m, n)-representations of so(3; 1) (in the representation `(m, 0)` each boost generator is `-i`
+  times the rotation generator about the same axis).
+  <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
+  [ref: wikipedia_representation_theory_of_the_lorentz_group]
 
 -/
 
@@ -180,6 +199,19 @@ lemma coe_homogeneousPolynomialRepresentation_apply (n : ℕ) (Y : lorentzAlgebr
     (homogeneousPolynomialRepresentation n Y f : MvPolynomial (Fin 2) ℂ) =
       ∑ i, ∑ k, leftHandedWeylRepresentation Y k i • (X k * pderiv i (f : MvPolynomial _ ℂ)) := by
   simp [homogeneousPolynomialRepresentation]
+
+/-- On the spin `n / 2` states, the boost generator along the axis `i` acts as minus the imaginary
+unit `I` times the rotation generator about the same axis. This holds because the representation is
+built from left-handed Weyl spinors. So it has one chirality: it is the representation `(n / 2, 0)`
+of the Lorentz algebra. -/
+lemma homogeneousPolynomialRepresentation_boost_eq_smul_rotation (n : ℕ) (i : Fin 3) :
+    homogeneousPolynomialRepresentation n (boost i) =
+      (-I) • homogeneousPolynomialRepresentation n (rotation i) := by
+  refine LinearMap.ext fun f => Subtype.ext ?_
+  rw [LinearMap.smul_apply, Submodule.coe_smul, coe_homogeneousPolynomialRepresentation_apply,
+    coe_homogeneousPolynomialRepresentation_apply,
+    leftHandedWeylRepresentation_boost_eq_smul_rotation]
+  simp only [Matrix.smul_apply, Finset.smul_sum, smul_assoc]
 
 /-!
 
@@ -277,9 +309,46 @@ lemma sum_homogeneousPolynomialRepresentation_rotation_mul_self (n : ℕ) :
         simp only [nsmul_eq_mul, map_mul, map_add, map_natCast, map_ofNat]
         ring
 
-open Lorentz.Vector (restMomentum masslessMomentum)
+open Lorentz.Vector (restMomentum masslessMomentum massShell)
 
 variable {c : SpeedOfLight} {m E : ℝ}
+
+open Lorentz.Vector in
+/-- On the spin `n / 2` states, the square of the Pauli–Lubanski vector at every four-momentum `p`
+is `j (j + 1) ⟪p, p⟫ₘ` times the identity, with `j = n / 2`. The boost generators act as `-I` times
+the rotation generators, with `I` the imaginary unit. So the square is `-⟪p, p⟫ₘ` times the sum
+of the squared rotation generators, which is `-j (j + 1)` times the identity. -/
+lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation (n : ℕ) (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p =
+      ((n / 2 * (n / 2 + 1) : ℝ) * ⟪p, p⟫ₘ) • 1 := by
+  rw [pauliLubanskiSquare_of_boost_eq_smul_rotation _ (by rw [neg_sq, I_sq])
+      (homogeneousPolynomialRepresentation_boost_eq_smul_rotation n),
+    sum_homogeneousPolynomialRepresentation_rotation_mul_self]
+  refine LinearMap.ext fun f => ?_
+  simp only [LinearMap.smul_apply, one_apply_eq_self]
+  rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul]
+  congr 1
+  push_cast
+  ring
+
+/-- For a particle of mass `m` with spin states the polynomials of degree `n`, take any
+four-momentum `p` on the positive-energy mass shell. The square of the Pauli–Lubanski vector at `p`
+is `(m c)² j (j + 1)` times the identity, with `c` the speed of light and `j = n / 2`. So the
+particle has spin `n / 2` in every frame, not only at rest. -/
+lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell (n : ℕ)
+    {p : Lorentz.Vector 3} (hp : p ∈ massShell c m) :
+    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p =
+      ((n / 2 * (n / 2 + 1) : ℝ) * (m * c.val) ^ 2) • 1 := by
+  rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation,
+    Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
+
+open Lorentz.Vector in
+/-- On the spin `n / 2` states, the square of the Pauli–Lubanski vector vanishes at every
+four-momentum `p` with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
+lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero (n : ℕ)
+    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
+    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p = 0 := by
+  rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation, hp, mul_zero, zero_smul]
 
 /-- For a particle of mass `m` at rest with spin states the polynomials of degree `n`, the square
 of the Pauli–Lubanski vector is `(m c)² j (j + 1)` times the identity, with `c` the speed of light
@@ -288,36 +357,16 @@ particles. For `n = 1` this is the value `(3 / 4) (m c)²` on left-handed Weyl s
 lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_restMomentum (n : ℕ) :
     pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (restMomentum c m) =
       ((n / 2 * (n / 2 + 1) : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_restMomentum, sum_homogeneousPolynomialRepresentation_rotation_mul_self]
-  refine LinearMap.ext fun f => ?_
-  simp only [LinearMap.smul_apply, one_apply_eq_self]
-  rw [← Complex.coe_smul, ← Complex.coe_smul, smul_smul]
-  congr 1
-  push_cast
-  ring
+  rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation,
+    Lorentz.Vector.minkowskiProduct_restMomentum_self]
 
 /-- For a massless particle of energy `E` moving along the z axis, with spin states the
-polynomials of degree `n`, the square of the Pauli–Lubanski vector vanishes. Only the two
-generators of null rotations, `rotation 0 + boost 1` and `rotation 1 - boost 0`, contribute. They
-act on a polynomial `f` by `-I` and `1` times `X 1 * pderiv 0 f`, with `I` the imaginary unit. So
-the sum of their squares is zero. -/
+polynomials of degree `n`, the square of the Pauli–Lubanski vector vanishes, as for every massless
+four-momentum. -/
 lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_masslessMomentum (n : ℕ) :
-    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (masslessMomentum c E 2) = 0 := by
-  have h : homogeneousPolynomialRepresentation n (rotation 0 + boost 1) *
-        homogeneousPolynomialRepresentation n (rotation 0 + boost 1) +
-      homogeneousPolynomialRepresentation n (rotation 1 - boost 0) *
-        homogeneousPolynomialRepresentation n (rotation 1 - boost 0) = 0 := by
-    refine LinearMap.ext fun f => Subtype.ext ?_
-    have h := pderiv_comm (R := ℂ) 1 0 (f : MvPolynomial (Fin 2) ℂ)
-    have hI2 : (C I : MvPolynomial (Fin 2) ℂ) ^ 2 = -1 := by rw [← map_pow, I_sq, map_neg, map_one]
-    have hI4 : (C I : MvPolynomial (Fin 2) ℂ) ^ 4 = 1 := by rw [← map_pow, I_pow_four, map_one]
-    simp [coe_homogeneousPolynomialRepresentation_apply, leftHandedWeylRepresentation_rotation,
-      leftHandedWeylRepresentation_boost, pauliMatrix_inr_zero, pauliMatrix_inr_one,
-      Fin.sum_univ_two, pderiv_X, smul_eq_C_mul, h, div_eq_mul_inv]
-    ring_nf
-    rw [hI4, hI2]
-    ring
-  rw [pauliLubanskiSquare_masslessMomentum, h, smul_zero]
+    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (masslessMomentum c E 2) = 0 :=
+  pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero n
+    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 

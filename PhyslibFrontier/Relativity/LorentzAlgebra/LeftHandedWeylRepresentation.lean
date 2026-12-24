@@ -37,7 +37,9 @@ the Lorentz algebra has boost coordinates `a⃗ = boostCoordinates X` and rotati
 `b⃗ = rotationCoordinates X`. It goes to `-(a⃗·σ⃗ + I b⃗·σ⃗) / 2`.
 Since both coordinate maps are linear, so is the representation. The factor one half is the
 spin one-half. The Hermitian spin operator about the axis `j` is the imaginary unit times the
-matrix of `J_j`, which is `σ_j / 2`, with eigenvalues `± 1 / 2`.
+matrix of `J_j`, which is `σ_j / 2`, with eigenvalues `± 1 / 2`. The matrix of `K_j` is `-I`
+times the matrix of `J_j`. So the representation has one chirality: it is the representation
+`(1 / 2, 0)` of the Lorentz algebra.
 
 The textbooks write the same matrix as a contraction with the Minkowski metric. Write `σ^μ` for
 the Pauli matrix `σ μ`, with `σ^0` the identity, and `σ̄^μ` for `minkowskiMatrix μ μ • σ μ`, the
@@ -85,7 +87,9 @@ generator that annihilates a four-momentum `p` exponentiates into the little gro
 `SL(2, ℂ)`. This applies to each component of the Pauli–Lubanski vector at `p`.
 
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. In this
-representation it is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`. For a
+representation it is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`. This
+follows from the single chirality, by
+`lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation`. For a
 particle of mass `m` this is `(3 / 4) (m c)²`, with `c` the speed of light, at rest and in every
 other frame. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle it
 vanishes, as it does in every helicity representation.
@@ -125,6 +129,8 @@ massless left-handed spinors are described by the massless Dirac equation.
 - `lorentzAlgebra.leftHandedWeylRepresentation_boost` and
   `lorentzAlgebra.leftHandedWeylRepresentation_rotation` : the matrices of the boost and rotation
   generators.
+- `lorentzAlgebra.leftHandedWeylRepresentation_boost_eq_smul_rotation` : each boost generator is
+  `-I` times the rotation generator about the same axis, one chirality.
 - `lorentzAlgebra.leftHandedWeylRepresentation_eq_sum` : the matrix of every element of the
   Lorentz algebra is `(1 / 4) X_{μν} σ^μ σ̄^ν`.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
@@ -216,6 +222,11 @@ massless left-handed spinors are described by the massless Dirac equation.
   `t ↦ exp(t X)` is `X exp(t X)`, used for the spin lift of `exp X`).
   <https://en.wikipedia.org/wiki/Matrix_exponential#The_exponential_map>.
   [ref: wikipedia_matrix_exponential]
+* Wikipedia contributors, Representation theory of the Lorentz group, subsection
+  (m, n)-representations of so(3; 1) (in the representation `(m, 0)` each boost generator is `-i`
+  times the rotation generator about the same axis; the left-handed Weyl spinors are `(1 / 2, 0)`).
+  <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
+  [ref: wikipedia_representation_theory_of_the_lorentz_group]
 
 -/
 
@@ -385,6 +396,17 @@ lemma leftHandedWeylRepresentation_rotation (i : Fin 3) :
     vectorMatrix_single, vectorMatrix_zero]
   module
 
+/-- On left-handed Weyl spinors, the boost generator along the axis `i` is minus the imaginary unit
+`I` times the rotation generator about the same axis. So these spinors have one chirality: they
+form the representation `(1 / 2, 0)` of the Lorentz algebra. -/
+lemma leftHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
+    leftHandedWeylRepresentation (boost i) = (-I) • leftHandedWeylRepresentation (rotation i) := by
+  rw [leftHandedWeylRepresentation_boost, leftHandedWeylRepresentation_rotation, smul_smul]
+  congr 1
+  ring_nf
+  rw [I_sq]
+  ring
+
 /-- On left-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the textbook
 contraction `(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered
 entry `minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^μ` is the Pauli matrix `σ μ`, with `σ^0` the
@@ -431,17 +453,19 @@ variable {c : SpeedOfLight} {m E : ℝ}
 open Lorentz.Vector in
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at any four-momentum `p`
 is `(3 / 4) ⟪p, p⟫ₘ` times the identity. For a particle of mass `m` this is `(3 / 4) (m c)²`, with
-`c` the speed of light: spin one-half in every frame. The proof computes the matrices of the four
-components of the Pauli–Lubanski vector from the Pauli matrices. -/
+`c` the speed of light: spin one-half in every frame. The boost generators are minus the imaginary
+unit times the rotation generators. So the square is `-⟪p, p⟫ₘ` times the sum of the three squared
+rotation generators, each `-(1 / 4)` times the identity. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation (p : Lorentz.Vector 3) :
     pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * ⟪p, p⟫ₘ) • 1 := by
-  rw [pauliLubanskiSquare_eq, minkowskiProduct_toCoord]
-  simp only [pauliLubanski_inl, pauliLubanski_inr, map_add, map_sub, map_smul,
-    leftHandedWeylRepresentation_rotation, leftHandedWeylRepresentation_boost, Fin.sum_univ_three]
-  simp only [Fin.isValue, Fin.reduceAdd, pauliMatrix_inr_zero, pauliMatrix_inr_one,
-    pauliMatrix_inr_two]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp <;> ring_nf <;> simp [I_sq] <;> ring_nf
+  rw [pauliLubanskiSquare_of_boost_eq_smul_rotation leftHandedWeylRepresentation
+      (by rw [neg_sq, I_sq]) leftHandedWeylRepresentation_boost_eq_smul_rotation,
+    Fin.sum_univ_three, leftHandedWeylRepresentation_rotation_mul_self,
+    leftHandedWeylRepresentation_rotation_mul_self, leftHandedWeylRepresentation_rotation_mul_self,
+    ← Complex.coe_smul, ← Complex.coe_smul, ← add_smul, ← add_smul, smul_smul]
+  congr 1
+  push_cast
+  ring
 
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at every four-momentum
 `p` on the positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, with

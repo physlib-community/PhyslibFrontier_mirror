@@ -1001,9 +1001,8 @@ cite Bekaert–Boulanger §1.2 eq. (1) (`#S1.E1`); Wikipedia's Representation th
 group page could not be checked for the explicit Weyl matrices.
 
 `W²` at every four-momentum in the spinor representations: `LeftHandedWeylRepresentation.lean`
-section C `pauliLubanskiSquare_leftHandedWeylRepresentation` (`= ((3/4) ⟪p, p⟫ₘ) • 1`, brute force:
-`pauliLubanskiSquare_eq`, `minkowskiProduct_toCoord`, generator lemmas, `Fin.reduceAdd`, the
-explicit `pauliMatrix_inr_zero/_one/_two`, `ext a b; fin_cases; simp; ring_nf; simp [I_sq]`, ~3 s),
+section C `pauliLubanskiSquare_leftHandedWeylRepresentation` (`= ((3/4) ⟪p, p⟫ₘ) • 1`, now from
+the one-chirality lemma `pauliLubanskiSquare_of_boost_eq_smul_rotation`, no brute force),
 `_of_mem_massShell` (`(3/4)(m c)²`), `_eq_zero` (`⟪p, p⟫ₘ = 0`: `= 0`); the same three in
 `DualRightHandedWeylRepresentation.lean` (via `pauliLubanskiSquare_dualRightHandedWeylRepresentation_eq_conjTranspose`,
 `W²_R = (W²_L)ᴴ`) and `DiracRepresentation.lean` (via the block lemma). The three `_masslessMomentum`
@@ -1730,6 +1729,23 @@ lemmas stated with `.coeff p m` no longer match; push linear combinations throug
 `Matrix.neg_apply` (bare `neg_apply` fails); `rw` of `n` in a goal with `k : Fin (n + 1)` fails
 (motive), rewrite the real cast `(n : ℝ)` with `exact_mod_cast` instead.
 
+`W²` at every four-momentum in representations of one chirality: `PauliLubanskiSquare.lean`
+section E `pauliLubanskiSquare_of_boost_eq_smul_rotation` (any `ρ` into a ring with `[Algebra ℂ A]`
+besides `[Algebra ℝ A]`, `a : ℂ` with `a ^ 2 = -1`, `ρ (boost i) = a • ρ (rotation i)`:
+`W²(p) = (-⟪p, p⟫ₘ) • ∑ j, ρ(J_j)²`; no commutation relations needed, the mixed terms cancel
+as anticommutators). The chirality lemmas: `leftHandedWeylRepresentation_boost_eq_smul_rotation`
+(`a = -I`), `dualRightHandedWeylRepresentation_boost_eq_smul_rotation` (`a = I`),
+`homogeneousPolynomialRepresentation_boost_eq_smul_rotation` (`a = -I`, section A). The left-handed
+`W²` brute-force proof is now a corollary. `HomogeneousPolynomialRepresentation.lean` section D:
+`pauliLubanskiSquare_homogeneousPolynomialRepresentation` (`(n/2 (n/2+1) ⟪p, p⟫ₘ) • 1` at every
+`p`), `_of_mem_massShell`, `_eq_zero`; `_restMomentum` and `_masslessMomentum` are now one-line
+corollaries (the null-rotation block proof is gone). Cites Wikipedia Representation theory of the
+Lorentz group `#(m,_n)-representations_of_so(3;_1)`
+(`wikipedia_representation_theory_of_the_lorentz_group`; `π(K_i) = -i π(J_i)` on `(m, 0)`). Proof
+tips: in `A` keep ℝ- and ℂ-scalars apart (no `IsScalarTower` needed): `generalize p⁰ • S i = U`,
+then `mul_smul_comm a`, `smul_mul_assoc a`, `smul_mul_smul_comm`, `← sq a`, `module`; on
+`Module.End` finish with `LinearMap.ext`, `one_apply_eq_self`, `← Complex.coe_smul`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1801,9 +1817,9 @@ lemmas stated with `.coeff p m` no longer match; push linear combinations throug
    `inducedUnitaryRepresentationSpinZero` (see Done). Next for massive spin `j`:
    the equivalence with `n = 2` and the vector representation
    on the rest frame (spin one). The Lie-algebra side `homogeneousPolynomialRepresentation` with
-   `W² = (m c)² j (j + 1)` at rest is done (see Done); still open there: that it is the derivative
-   of the group representation (e.g. `exp` of it is the substitution by `exp ρ_L(Y)`), `W²` at
-   every four-momentum (`j (j + 1) ⟪p, p⟫ₘ`, via the finite covariance), and the Lie algebra
+   `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
+   is the derivative of the group representation (e.g. `exp` of it is the substitution by
+   `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`), and the Lie algebra
    acting on `spinRepresentation`'s `EuclideanSpace` (e.g. `Matrix.toEuclideanCLM` of the
    rotation-generator matrices, whose entries in `spinStateBasis` are done, see Done). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity

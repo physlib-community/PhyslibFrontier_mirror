@@ -52,6 +52,15 @@ Casimir of the little algebra. On an irreducible representation of the little gr
 number, by Schur's lemma, and this number is the spin or helicity label of Wigner's
 classification.
 
+Many spin representations have one chirality. Their boost generators act as a fixed complex number
+`a` with `a ^ 2 = -1` times the rotation generators about the same axes. For left-handed Weyl
+spinors `a` is minus the imaginary unit, and for dual right-handed Weyl spinors it is the
+imaginary unit. A Dirac spinor has both chiralities, so it is not of this kind. In a
+representation of one chirality the square of the Pauli–Lubanski vector at every four-momentum
+`p` is `-⟪p, p⟫ₘ` times the sum of the squared rotation generators. The terms that mix rotations
+and boosts cancel. So a massive particle has the same spin on its whole mass shell as at rest,
+and the square vanishes for every massless four-momentum.
+
 ## ii. Key results
 
 - `lorentzAlgebra.pauliLubanskiSquare` : the square of the Pauli–Lubanski vector at a fixed
@@ -75,6 +84,9 @@ classification.
   generators of the little group, in every representation.
 - `lorentzAlgebra.commute_pauliLubanski_pauliLubanskiSquare` : the square commutes with each
   component of the Pauli–Lubanski vector.
+- `lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation` : in a representation of one
+  chirality the square at every four-momentum `p` is `-⟪p, p⟫ₘ` times the sum of the squared
+  rotation generators.
 
 ## iii. Table of contents
 
@@ -82,6 +94,7 @@ classification.
 - B. At rest and for massless particles
 - C. The defining representation on four-vectors
 - D. The square commutes with the little group
+- E. Representations of one chirality
 
 ## iv. References
 
@@ -101,6 +114,11 @@ classification.
   vanishes in the helicity representations).
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massless_fields>.
   [ref: wikipedia_pauli_lubanski]
+* Wikipedia contributors, Representation theory of the Lorentz group, subsection
+  (m, n)-representations of so(3; 1) (in the representation `(m, 0)` each boost generator is `-i`
+  times the rotation generator about the same axis).
+  <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
+  [ref: wikipedia_representation_theory_of_the_lorentz_group]
 
 -/
 
@@ -314,5 +332,53 @@ lemma commute_pauliLubanski_pauliLubanskiSquare (ρ : lorentzAlgebra →ₗ⁅�
     (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
     Commute (ρ (pauliLubanski p μ)) (pauliLubanskiSquare ρ p) :=
   commute_pauliLubanskiSquare_of_mulVec_eq_zero ρ (pauliLubanski_mulVec_eq_zero p μ)
+
+/-!
+
+## E. Representations of one chirality
+
+-/
+
+/-- Take a representation `ρ` of the Lorentz algebra with values in a complex algebra, and a
+complex number `a` with `a ^ 2 = -1`. Suppose every boost generator acts as `a` times the rotation
+generator about the same axis, `ρ (boost i) = a • ρ (rotation i)`. Such a representation has one
+chirality: left-handed Weyl spinors have `a = -I` and dual right-handed Weyl spinors have `a = I`,
+with `I` the imaginary unit. Then at every
+four-momentum `p` the square of the Pauli–Lubanski vector is `-⟪p, p⟫ₘ` times the sum over `j` of
+`ρ (rotation j) * ρ (rotation j)`. So on the positive-energy mass shell it is the same as at rest,
+and the spin can be read off in any frame. For massless four-momenta it vanishes. -/
+lemma pauliLubanskiSquare_of_boost_eq_smul_rotation [Algebra ℂ A] (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A)
+    {a : ℂ} (ha : a ^ 2 = -1) (hρ : ∀ i, ρ (boost i) = a • ρ (rotation i))
+    (p : Lorentz.Vector 3) :
+    pauliLubanskiSquare ρ p = (-⟪p, p⟫ₘ) • ∑ j, ρ (rotation j) * ρ (rotation j) := by
+  set S : Fin 3 → A := fun j => ρ (rotation j) with hS
+  set T : Fin 3 → A := fun i => p (Sum.inr (i + 1)) • S (i + 2) - p (Sum.inr (i + 2)) • S (i + 1)
+    with hT
+  have hW (i : Fin 3) : ρ (pauliLubanski p (Sum.inr i)) = p (Sum.inl 0) • S i - a • T i := by
+    rw [pauliLubanski_inr, map_add, map_sub, map_smul, map_smul, map_smul, hρ, hρ, hT, hS]
+    simp only [_root_.smul_sub, smul_comm _ a]
+    abel
+  have hsq (i : Fin 3) : ρ (pauliLubanski p (Sum.inr i)) * ρ (pauliLubanski p (Sum.inr i)) =
+      (p (Sum.inl 0) • S i) * (p (Sum.inl 0) • S i) -
+        a • ((p (Sum.inl 0) • S i) * T i + T i * (p (Sum.inl 0) • S i)) - T i * T i := by
+    rw [hW]
+    generalize p (Sum.inl 0) • S i = U
+    rw [sub_mul, mul_sub, mul_sub, mul_smul_comm a U (T i), smul_mul_assoc a (T i) U,
+      smul_mul_smul_comm, ← sq a, ha]
+    module
+  have hcross : ∑ i, ((p (Sum.inl 0) • S i) * T i + T i * (p (Sum.inl 0) • S i)) = 0 := by
+    simp only [hT, Fin.sum_univ_three, mul_sub, sub_mul, mul_smul_comm, smul_mul_assoc,
+      Fin.reduceAdd]
+    module
+  have hTT : ∑ i, T i * T i = (∑ i, p (Sum.inr i) * p (Sum.inr i)) • ∑ j, S j * S j -
+      (∑ i, p (Sum.inr i) • S i) * (∑ i, p (Sum.inr i) • S i) := by
+    simp only [hT, Fin.sum_univ_three, mul_sub, sub_mul, mul_add, add_mul, mul_smul_comm,
+      smul_mul_assoc, Fin.reduceAdd]
+    module
+  rw [pauliLubanskiSquare_eq, Finset.sum_congr rfl fun i _ => hsq i, Finset.sum_sub_distrib,
+    Finset.sum_sub_distrib, ← Finset.smul_sum, hcross, _root_.smul_zero, sub_zero, hTT,
+    minkowskiProduct_toCoord, pauliLubanski_inl, map_sum]
+  simp only [map_smul, smul_mul_smul_comm, ← Finset.smul_sum]
+  module
 
 end lorentzAlgebra

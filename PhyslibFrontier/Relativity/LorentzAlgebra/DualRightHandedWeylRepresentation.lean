@@ -26,7 +26,9 @@ The representation `dualRightHandedWeylRepresentation` sends `J_j` to `-(I / 2) 
 Lorentz algebra has boost coordinates `a⃗ = boostCoordinates X` and rotation coordinates
 `b⃗ = rotationCoordinates X`. It goes to `(a⃗·σ⃗ - I b⃗·σ⃗) / 2`. Rotations act as on
 left-handed spinors, so both parts of a Dirac spinor have spin one-half. Boosts act with the
-opposite sign, which is what tells the two chiralities apart.
+opposite sign, which is what tells the two chiralities apart. The matrix of `K_j` is `I` times the
+matrix of `J_j`, while on left-handed spinors the factor is `-I`. So this is the representation
+`(0, 1 / 2)` of the Lorentz algebra.
 
 As a contraction with the Minkowski metric, the matrix of `X` is `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed
 over `μ` and `ν`. Here `X_{μν}` is the entry `minkowskiMatrix μ μ * X.1 μ ν` of `X` with its first
@@ -94,6 +96,8 @@ carried by `A` to a spinor with the same property at `Λ • p`, with the same `
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_boost` and
   `lorentzAlgebra.dualRightHandedWeylRepresentation_rotation` : the matrices of the boost and
   rotation generators.
+- `lorentzAlgebra.dualRightHandedWeylRepresentation_boost_eq_smul_rotation` : each boost
+  generator is `I` times the rotation generator about the same axis, the other chirality.
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_eq_sum` : the matrix of every element of the
   Lorentz algebra is `(1 / 4) X_{μν} σ̄^μ σ^ν`.
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_mul_add_mul_conjTranspose` : the
@@ -160,6 +164,11 @@ carried by `A` to a spinor with the same property at `Λ • p`, with the same `
 * Wikipedia contributors, Weyl equation, subsection Helicity (the two chiralities of a massless
   spinor have opposite helicities).
   <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
+* Wikipedia contributors, Representation theory of the Lorentz group, subsection
+  (m, n)-representations of so(3; 1) (in the representation `(0, n)` each boost generator is `i`
+  times the rotation generator about the same axis).
+  <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
+  [ref: wikipedia_representation_theory_of_the_lorentz_group]
 
 -/
 
@@ -285,6 +294,20 @@ lemma dualRightHandedWeylRepresentation_rotation (i : Fin 3) :
   rw [dualRightHandedWeylRepresentation_apply, boostCoordinates_rotation,
     rotationCoordinates_rotation, vectorMatrix_single, vectorMatrix_zero]
   module
+
+/-- On dual right-handed Weyl spinors, the boost generator along the axis `i` is the imaginary unit
+`I` times the rotation generator about the same axis. On left-handed spinors the factor is `-I`.
+So these spinors have the other chirality: they form the representation `(0, 1 / 2)` of the
+Lorentz algebra. -/
+lemma dualRightHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
+    dualRightHandedWeylRepresentation (boost i) =
+      I • dualRightHandedWeylRepresentation (rotation i) := by
+  rw [dualRightHandedWeylRepresentation_boost, dualRightHandedWeylRepresentation_rotation,
+    smul_smul]
+  congr 1
+  ring_nf
+  rw [I_sq]
+  ring
 
 /-- On dual right-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the
 textbook contraction `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the
