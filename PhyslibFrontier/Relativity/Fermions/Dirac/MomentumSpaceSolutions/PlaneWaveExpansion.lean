@@ -6,8 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
-public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
-public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 /-!
 
 # The plane-wave expansion of a spin-1/2 wave function
@@ -50,6 +50,18 @@ are positive-energy solutions. That every such solution is an expansion is not p
 the spin-1/2 analogue of the spin-zero expansion `Lorentz.ISL2C.planeWaveExpansion` and the
 Klein–Gordon equation.
 
+The spin states can also be taken in an equivalent spin space. For a massive particle of spin
+one-half, the one-particle Hilbert space `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`
+has spin states in `ℂ²`, with the spin representation `Lorentz.Vector.spinOneHalfRepresentation`.
+The equivalence `Fermion.Dirac.spinOneHalfEquiv` sends a Dirac solution at rest `(ξ, ξ)` to `ξ`.
+Applied at each momentum by `Lorentz.ISL2C.inducedRepresentationCongr`, its inverse turns these
+wave functions into wave functions of Dirac solutions. Their plane-wave expansions transform as
+Dirac spinor fields under the induced representation on `ℂ²`. For finitely supported wave
+functions with values in `ℂ²`, the expansions also solve the Dirac equation and determine the
+wave function. So these wave functions give solutions of the Dirac equation, and different wave
+functions give different solutions. The same statements for the square-integrable wave functions
+of the one-particle Hilbert space are not proved here.
+
 The superposition is the finite sum `∑ᶠ`, which is zero by convention when the wave function is
 nonzero at infinitely many momenta. The general superposition is an integral with the
 Lorentz-invariant measure on the orbit, a later step. The Dirac and Klein–Gordon equations need
@@ -65,6 +77,14 @@ finite support. So do the linearity under sums and the injectivity.
 - `Fermion.Dirac.planeWaveExpansion_inducedRepresentation` : the expansion transforms as a Dirac
   spinor field.
 - `Fermion.Dirac.planeWaveExpansion_inj` : the expansion determines the wave function.
+- `Fermion.Dirac.planeWaveExpansion_inducedRepresentationCongr_inducedRepresentation` : wave
+  functions in an equivalent spin space, such as `ℂ²`, give Dirac spinor fields.
+- `Fermion.Dirac.planeWaveExpansion_inducedRepresentationCongr_spinOneHalfEquiv_symm` : the
+  expansion of a wave function with spin states in `ℂ²`.
+- `Fermion.Dirac.diracOperator_planeWaveExpansion_inducedRepresentationCongr` : the expansion of
+  a wave function in an equivalent spin space solves the Dirac equation.
+- `Fermion.Dirac.planeWaveExpansion_inducedRepresentationCongr_inj` : the expansion of a wave
+  function in an equivalent spin space determines the wave function.
 
 ## iii. Table of contents
 
@@ -72,6 +92,7 @@ finite support. So do the linearity under sums and the injectivity.
 - B. The Dirac and Klein–Gordon equations
 - C. Poincaré covariance
 - D. The wave function is determined by its field
+- E. Wave functions in an equivalent spin space
 
 ## iv. References
 
@@ -296,8 +317,8 @@ lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0)
 
 /-- A spin-1/2 wave function is determined by its plane-wave expansion. Two wave functions with
 the same expansion are equal. This holds for wave functions that are nonzero at only finitely many
-momenta and a nonzero reduced Planck constant `ℏ`. So the one-particle states of spin 1/2 embed
-into the solutions of the Dirac equation. -/
+momenta and a nonzero reduced Planck constant `ℏ`. So different finitely supported wave functions
+give different solutions of the Dirac equation. -/
 lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0)
     (ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q)
     (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
@@ -305,6 +326,81 @@ lemma planeWaveExpansion_inj (hℏ : ℏ ≠ 0)
   rw [← sub_eq_zero, ← planeWaveExpansion_sub ℏ L ψ φ hψ hφ]
   exact (planeWaveExpansion_eq_zero_iff L hℏ (ψ - φ)
     ((hψ.union hφ).subset (Function.support_sub ψ φ))).trans sub_eq_zero
+
+/-!
+
+## E. Wave functions in an equivalent spin space
+
+-/
+
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+  {D : Representation ℂ ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V}
+
+variable (ℏ)
+
+/-- The plane-wave expansion of a wave function in an equivalent spin space is a Dirac spinor
+field. Here `D` is a spin representation on the space `V`, and `e` is an equivalence of `D` with
+the spin representation `littleGroupRep c m q` on the Dirac solutions. The map
+`Lorentz.ISL2C.inducedRepresentationCongr ℏ L e` turns a wave function `ψ` with values in `V` into
+one with values in the Dirac solutions. Transform `ψ` by the Poincaré transformation `g`, through
+the induced representation of `D`. The expansion at the event `x` is then `rep g.lorentz` applied
+to the old expansion at the event `g⁻¹ • x`. For spin one-half, `D` can be the representation
+`Lorentz.Vector.spinOneHalfRepresentation` on `ℂ²` and `e` the inverse of `spinOneHalfEquiv`. -/
+lemma planeWaveExpansion_inducedRepresentationCongr_inducedRepresentation
+    (e : D.Equiv (littleGroupRep c m q)) (g : Lorentz.ISL2C)
+    (ψ : MulAction.orbit (restricted 3) q → V) (x : SpaceTime 3) :
+    planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e
+        (Lorentz.ISL2C.inducedRepresentation ℏ L D g ψ)) x =
+      rep g.lorentz
+        (planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ) (g⁻¹ • x)) := by
+  rw [Lorentz.ISL2C.inducedRepresentationCongr_inducedRepresentation,
+    planeWaveExpansion_inducedRepresentation]
+
+open Lorentz.Vector (restMomentum) in
+/-- The plane-wave expansion of a wave function `ψ` of spin states in `ℂ²`. Here `m` is the
+nonzero mass and `c` the speed of light. The inverse of `spinOneHalfEquiv` sends the spin state
+`ψ k` at each momentum `k` to the Dirac spinor `(ψ k, ψ k)` at rest, by
+`coe_spinOneHalfEquiv_symm_apply`. The standard Lorentz
+transformation `L k` carries it to `k`, where it is the amplitude of the plane wave of `k`. -/
+lemma planeWaveExpansion_inducedRepresentationCongr_spinOneHalfEquiv_symm (hm : m ≠ 0)
+    (L : Lorentz.ISL2C.StandardLorentzTransformation (restMomentum c m : Lorentz.Vector))
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2))
+    (x : SpaceTime 3) :
+    planeWaveExpansion ℏ L
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (spinOneHalfEquiv c hm).symm ψ) x =
+      ∑ᶠ k : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector),
+        SpaceTime.planeWave ℏ k x • rep (L k) ⟨⟨(ψ k).ofLp⟩, ⟨(ψ k).ofLp⟩⟩ := rfl
+
+variable {ℏ}
+
+/-- The plane-wave expansion of a wave function in an equivalent spin space solves the Dirac
+equation, for a wave function `ψ` that is nonzero at only finitely many momenta. Here `e` is an
+equivalence of the spin representation `D` with `littleGroupRep c m q`. With the mass `m` and the
+speed of light `c`, the Dirac operator sends the field to `m * c.val` times the field. This needs
+a nonzero reduced Planck constant `ℏ`. -/
+lemma diracOperator_planeWaveExpansion_inducedRepresentationCongr (hℏ : ℏ ≠ 0)
+    (e : D.Equiv (littleGroupRep c m q)) (ψ : MulAction.orbit (restricted 3) q → V)
+    (hψ : (Function.support ψ).Finite) :
+    diracOperator ℏ (planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ)) =
+      ((m * c.val : ℝ) : ℂ) •
+        planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ) :=
+  diracOperator_planeWaveExpansion L hℏ _
+    (by rwa [Lorentz.ISL2C.support_inducedRepresentationCongr])
+
+/-- A wave function in an equivalent spin space is determined by its plane-wave expansion. This
+holds for wave functions `ψ` and `φ` that are nonzero at only finitely many momenta, and a
+nonzero reduced Planck constant `ℏ`. Here `e` is an equivalence of the spin representation `D`
+with `littleGroupRep c m q`. So finitely supported wave functions with spin states in `ℂ²` give
+different solutions of the Dirac equation. -/
+lemma planeWaveExpansion_inducedRepresentationCongr_inj (hℏ : ℏ ≠ 0)
+    (e : D.Equiv (littleGroupRep c m q)) (ψ φ : MulAction.orbit (restricted 3) q → V)
+    (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
+    planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e ψ) =
+        planeWaveExpansion ℏ L (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e φ) ↔ ψ = φ := by
+  rw [planeWaveExpansion_inj L hℏ _ _ (by rwa [Lorentz.ISL2C.support_inducedRepresentationCongr])
+    (by rwa [Lorentz.ISL2C.support_inducedRepresentationCongr])]
+  exact (Lorentz.ISL2C.inducedRepresentationCongr ℏ L e).toLinearEquiv.injective.eq_iff
 
 end Dirac
 

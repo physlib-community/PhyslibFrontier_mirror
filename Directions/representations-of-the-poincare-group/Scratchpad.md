@@ -1311,6 +1311,27 @@ Tips: `open TensorSpecies Tensor` makes `basis` ambiguous with `Tensor.basis`; o
 (`wikipedia_gauge_fixing`; Wikipedia's Electromagnetic tensor page never mentions gauge
 invariance).
 
+Spin one-half on `ℂ²` and the Dirac equation: new `Poincare/InducedRepresentationCongr.lean`,
+`ISL2C.inducedRepresentationCongr ℏ L e` (`e : D.Equiv D'`, applies `e` at each momentum; a
+`Representation.Equiv` of the induced representations), `_apply` (`rfl`), `_symm`, `_refl`,
+`_trans` (all `rfl`), `inducedRepresentationCongr_inducedRepresentation` (intertwining, unbundled),
+`support_…`, `inducedRepresentationEquiv_trans_inducedRepresentationCongr` (commutes with changing
+`L`). New `Fermions/Dirac/MomentumSpaceSolutions/SpinOneHalfEquiv.lean`:
+`Fermion.Dirac.spinOneHalfEquiv c hm : (littleGroupRep c m (restMomentum c m)).Equiv
+(spinOneHalfRepresentation c m)` (`u ↦ u.left` coordinates; intertwining is `rfl`),
+`ofLp_spinOneHalfEquiv_apply`, `coe_spinOneHalfEquiv_symm_apply` (`ξ ↦ (ξ, ξ)`),
+`spinOneHalfEquiv_littleGroupRep_apply`. (File name kept short: `SpinOneHalfRepresentationEquiv`
+pushes the root import line past 100 characters.) `MomentumSpaceSolutions/PlaneWaveExpansion.lean`
+section E (any `e : D.Equiv (littleGroupRep c m q)`): covariance
+`planeWaveExpansion_inducedRepresentationCongr_inducedRepresentation`, the Dirac equation
+`diracOperator_planeWaveExpansion_inducedRepresentationCongr`, injectivity `_inj`, and the explicit
+`ℂ²` formula `planeWaveExpansion_inducedRepresentationCongr_spinOneHalfEquiv_symm`
+(`rep (L k) ⟨⟨ξ⟩, ⟨ξ⟩⟩`). Tip: in that file `restMomentum` is not in scope; without
+`open Lorentz.Vector (restMomentum) in` the statement times out at `isDefEq` instead of failing
+with an unknown identifier. Docs: these results are for plain (often finitely supported) functions
+on the orbit, not for the `L²` one-particle space; reviewers reject calling them "one-particle
+states" or saying they cover `inducedUnitaryRepresentationSpinOneHalf`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1322,9 +1343,11 @@ invariance).
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence
    as a `LinearIsometryEquiv` (from `norm_inducedUnitaryRepresentationEquiv`). (b) Spin
-   one-half on L² is done (see Done); still open: relating it to the Dirac plane-wave expansion
-   (`littleGroupRep` at rest is `LeftHandedWeyl.rep`, which `spinOneHalfRepresentation` matches
-   via `ofLp_spinOneHalfRepresentation_apply_eq_rep`). (c) Strong continuity
+   one-half on L² and its link to the Dirac plane-wave expansion for finitely supported
+   functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). Still open:
+   the explicit `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's
+   `(√(p·σ) ξ, √(p·σ̄) ξ) / √m`; `inducedRepresentationCongr` on `L²` for isometric `e` (needs a
+   norm on the Dirac solutions). (c) Strong continuity
    of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
    translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on

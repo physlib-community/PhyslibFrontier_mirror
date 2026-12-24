@@ -123,6 +123,7 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Helicity
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveExpansion
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
@@ -144,6 +145,7 @@ import PhyslibFrontier.Relativity.PauliMatrices.Basic
 import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
