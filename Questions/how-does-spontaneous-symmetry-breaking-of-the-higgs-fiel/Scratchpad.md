@@ -2,14 +2,10 @@
 
 ## Done
 
-- `PhyslibFrontier/Units/Basic.lean`: `LTMCTUnitChoices.coe_dimScale_ne_zero`.
 - `PhyslibFrontier/Units/SqrtReducedPlanckConstantSpeedOfLightDimension.lean`:
   `Dimension.sqrtReducedPlanckConstantSpeedOfLightDimension`, the dimension
   `√(Constants.ℏ * c)`. Checked that Physlib does not yet give `Constants.ℏ` or
   `Constants.ℏ * c` a dimension in its units library.
-- `PhyslibFrontier/Units/WithDim/DimensionallyCorrectProp.lean`: the tactic
-  `dimensionally_correct_prop`, which proves `IsDimensionallyCorrect` for a proposition on
-  `WithDim` quantities from its API lemma.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Dimension.lean`:
   `StandardModel.HiggsField.dimension`, the dimension `√(Constants.ℏ * c) / L` of the Higgs
   doublet and the vacuum expectation value.
@@ -19,7 +15,11 @@
   `StandardModel.HiggsField.Potential.squaredMassParameterDimension`.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/VacuumExpectationValueSqFormula.lean`:
   `Potential.VacuumExpectationValueSqFormula`, its `_iff` lemma and its
-  `IsDimensionallyCorrect` proof.
+  `IsDimensionallyCorrect` proof. The proof is direct, as in Physlib's `Units/Examples.lean`:
+  `simp only` with the `_iff` lemma, then `WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq`,
+  which checks that the dimensions of the two sides agree. Prove later dimensional-correctness
+  lemmas the same way. The tactic `dimensionally_correct_prop` and its helper
+  `LTMCTUnitChoices.coe_dimScale_ne_zero` were removed in a clean-up; do not add them back.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/VacuumExpectationValue.lean`:
   `Potential.vacuumExpectationValue`, `vacuumExpectationValue_sq`,
   `vacuumExpectationValue_sq_div_two`, `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` and the bridging

@@ -8,7 +8,6 @@ module
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Dimension
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.QuarticCouplingDimension
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.SquaredMassParameterDimension
-public import PhyslibFrontier.Units.WithDim.DimensionallyCorrectProp
 public import Physlib.Units.WithDim.Basic
 
 /-!
@@ -82,7 +81,11 @@ lemma vacuumExpectationValueSqFormula_iff
   quartic coupling, `v² = μ² / λ`, is dimensionally correct. -/
 lemma vacuumExpectationValueSqFormula_isDimensionallyCorrect :
     IsDimensionallyCorrect VacuumExpectationValueSqFormula := by
-  dimensionally_correct_prop vacuumExpectationValueSqFormula_iff
+  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
+    UnitDependent.scaleUnit_apply_fun_left, vacuumExpectationValueSqFormula_iff,
+    WithDim.val_div_val, WithDim.div_scaleUnit, eq_iff_iff]
+  intros
+  rw [WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq]
 
 end Potential
 
