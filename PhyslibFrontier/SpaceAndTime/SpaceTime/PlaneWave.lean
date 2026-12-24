@@ -23,6 +23,7 @@ In this module we define the plane wave and prove its basic properties:
 - the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave;
 - it is a pure phase, of modulus one, and depends continuously on the four-momentum. So plane
   waves can be superposed by integrating over momenta;
+- at time zero it is the spatial wave `exp(i p⃗ · x⃗ / ℏ)`, a Fourier mode in space;
 - for a nonzero four-momentum, the real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))` vanishes everywhere only
   if the complex amplitude `a` is zero;
 - translating the event multiplies it by a constant phase;
@@ -50,6 +51,8 @@ In this module we define the plane wave and prove its basic properties:
 - `SpaceTime.planeWave` : the plane wave of a four-momentum.
 - `SpaceTime.planeWave_neg` : the plane wave of the opposite four-momentum is the complex
   conjugate.
+- `SpaceTime.planeWave_of_timeComponent_eq_zero` : at time zero the plane wave is a Fourier mode
+  in space.
 - `SpaceTime.forall_re_mul_planeWave_eq_zero_iff` : a real wave of nonzero four-momentum
   vanishes everywhere only if its amplitude is zero.
 - `SpaceTime.planeWave_add` : a translation of the event multiplies the plane wave by a phase.
@@ -137,6 +140,16 @@ lemma continuous_planeWave_momentum (x : SpaceTime d) :
     Continuous fun k : Lorentz.Vector d => planeWave ℏ k x := by
   simp only [planeWave_def]
   fun_prop
+
+/-- At an event `x` of time component zero, the plane wave of the four-momentum `k` is the
+spatial wave `exp(i k⃗ · x⃗ / ℏ)`. Here `k⃗` is the spatial momentum, `x⃗` the position and `ℏ` the
+reduced Planck constant. So the plane waves at one instant are the Fourier modes in space. -/
+lemma planeWave_of_timeComponent_eq_zero (k : Lorentz.Vector d) {x : SpaceTime d}
+    (hx : x.timeComponent = 0) :
+    planeWave ℏ k x =
+      Complex.exp ((inner ℝ k.spatialPart x.spatialPart / ℏ : ℝ) * Complex.I) := by
+  rw [planeWave_def, minkowskiProduct_eq_timeComponent_spatialPart, hx, mul_zero, zero_sub,
+    neg_div, Complex.ofReal_neg, neg_neg]
 
 /-- The real wave `Re(a exp(-i ⟪k, x⟫ₘ / ℏ))`, with a complex amplitude `a`, vanishes at every
 event `x` only if the amplitude is zero. This needs a nonzero four-momentum `k` and a nonzero

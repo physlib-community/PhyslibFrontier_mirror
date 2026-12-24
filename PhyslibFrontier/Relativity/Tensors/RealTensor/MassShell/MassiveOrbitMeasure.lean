@@ -18,15 +18,23 @@ by the speed of light. Under a restricted Lorentz transformation the spatial Jac
 cancels the change in this density. This change of variables is proved for massive and massless
 shells alike in `OnShellMomentum.lean`. `MasslessOrbitMeasure.lean` is the massless counterpart.
 
+Integrals over the orbit are integrals over spatial momenta with the weight `1 / (2 p⁰)`. The
+weight is positive, so the null sets are those of Lebesgue measure in spatial coordinates. This
+turns integrals of plane waves at time zero into spatial Fourier transforms.
+
 ## ii. Key results
 
 - `massiveOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
 - `smulInvariantMeasure_massiveOrbitMeasure` : Lorentz invariance by change of variables.
+- `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
+- `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
+  coordinates.
 
 ## iii. Table of contents
 
 - A. The measure in spatial coordinates
 - B. Lorentz invariance
+- C. Integrals in spatial coordinates
 
 ## iv. References
 
@@ -98,5 +106,51 @@ instance smulInvariantMeasure_massiveOrbitMeasure :
       hF, Set.image_comp, Set.image_comp, Set.image_preimage_eq _ e.surjective,
       Set.image_preimage_eq _ (MulAction.surjective Λ), MeasurableEquiv.image_eq_preimage_symm,
       MeasurableEquiv.symm_symm]
+
+/-!
+## C. Integrals in spatial coordinates
+-/
+
+/-- The density `1 / (2 √(‖p‖² + ⟪q, q⟫ₘ))` of the measure at the spatial momentum `p` is
+nonnegative and finite. Here `q` is the reference four-momentum of the orbit. So converting the
+density to an extended nonnegative real and back gives it again. -/
+private lemma toReal_ofReal_one_div_two_mul_sqrt (p : P) :
+    (ENNReal.ofReal (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)))).toReal = 1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)) :=
+  ENNReal.toReal_ofReal (by positivity)
+
+/-- A property holds for almost every four-momentum on the orbit if and only if it holds at the
+four-momenta of almost all spatial momenta `p`. The density of the measure is positive, so the
+measure has the same null sets as Lebesgue measure in spatial coordinates. -/
+lemma ae_massiveOrbitMeasure_iff {r : MulAction.orbit (restricted 3) q → Prop} :
+    (∀ᵐ k ∂massiveOrbitMeasure hm ht, r k) ↔ ∀ᵐ p : P, r (massiveOrbitEquiv hm ht p) := by
+  rw [massiveOrbitMeasure, (massiveOrbitEquiv hm ht).measurableEmbedding.ae_map_iff,
+    ae_withDensity_iff (by fun_prop)]
+  simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]
+  exact ⟨fun h => h.mono fun p hp => hp (by positivity), fun h => h.mono fun p hp _ => hp⟩
+
+/-- A function `f` on the orbit is integrable if and only if, in the spatial momentum coordinates
+`p`, the function `f` divided by twice the time component `√(‖p‖² + ⟪q, q⟫ₘ)` is integrable for
+Lebesgue measure. Here `q` is the reference four-momentum of the orbit, and `⟪q, q⟫ₘ` is the
+square of the product of the mass and the speed of light. -/
+lemma integrable_massiveOrbitMeasure_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : MulAction.orbit (restricted 3) q → E} :
+    Integrable f (massiveOrbitMeasure hm ht) ↔
+      Integrable (fun p : P => (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) •
+        f (massiveOrbitEquiv hm ht p)) := by
+  rw [massiveOrbitMeasure, integrable_map_equiv, integrable_withDensity_iff_integrable_smul'
+    (by fun_prop) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  simp only [toReal_ofReal_one_div_two_mul_sqrt, Function.comp_apply]
+
+/-- The integral of a function `f` over the orbit is the Lebesgue integral over spatial momenta
+`p` of `f` divided by twice the time component `√(‖p‖² + ⟪q, q⟫ₘ)`. Here `q` is the reference
+four-momentum of the orbit, and `⟪q, q⟫ₘ` is the square of the product of the mass and the speed
+of light. This is the familiar `∫ d³p / (2 p⁰)`, with `p⁰` the time component. -/
+lemma integral_massiveOrbitMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : MulAction.orbit (restricted 3) q → E) :
+    ∫ k, f k ∂massiveOrbitMeasure hm ht =
+      ∫ p : P, (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) • f (massiveOrbitEquiv hm ht p) := by
+  rw [massiveOrbitMeasure, integral_map_equiv, integral_withDensity_eq_integral_toReal_smul
+    (by fun_prop) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  simp only [toReal_ofReal_one_div_two_mul_sqrt]
 
 end Lorentz.Vector
