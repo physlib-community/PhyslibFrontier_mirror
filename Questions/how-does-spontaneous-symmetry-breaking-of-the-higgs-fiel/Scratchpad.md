@@ -82,7 +82,7 @@
   value at the point has weak isospin part `∑ i, (w μ i / 2) • pauliBasis i` and hypercharge
   part `y μ`).
 
-- `PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings.lean`:
+- `PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings/Basic.lean`:
   `StandardModel.ElectroweakCouplings`, a structure with the real fields `weakIsospinCoupling`
   (the coupling `g`) and `hyperchargeCoupling` (the coupling `g'`). No sign is assumed, so
   `g' = 0` (weak isospin only) is allowed.
@@ -112,9 +112,34 @@
   `kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero`, for
   `g' = 0` it is
   `(g v / 2)² / 2 * ∑ μ, η μ μ * (W^1_μ² + W^2_μ² + W^3_μ²)`.
+- `ElectroweakGaugeBosons/ChargedWBoson.lean`: `ElectroweakGaugeBosons.chargedWBoson G`, the
+  complex field `W^+_μ = (W^1_μ - i W^2_μ) / √2`. With `chargedWBoson_apply`,
+  `chargedWBoson_re`, `chargedWBoson_im` and `norm_chargedWBoson_sq`
+  (`‖W^+_μ‖² = ((W^1_μ)² + (W^2_μ)²) / 2`). The field `W^-_μ` is its complex conjugate and has
+  no definition of its own.
+- `ElectroweakGaugeBosons/ZBoson.lean`: `ElectroweakGaugeBosons.zBoson G c`, the real field
+  `Z_μ = (g W^3_μ - g' B_μ) / √(g² + g'²)`. With `zBoson_apply`,
+  `weakIsospinCoupling_sq_add_hyperchargeCoupling_sq_mul_zBoson_sq`
+  (`(g² + g'²) Z_μ² = (g W^3_μ - g' B_μ)²`, with no hypothesis on `g` and `g'`).
+- `ElectroweakCouplings/WBosonMass.lean`: `ElectroweakCouplings.wBosonMass c v`, that is
+  `g v / 2`, with `wBosonMass_sq`, `wBosonMass_eq_zero_iff` and `wBosonMass_nonneg`. For this
+  the file `ElectroweakCouplings.lean` became the folder `ElectroweakCouplings/`, with the
+  structure moved unchanged to `ElectroweakCouplings/Basic.lean`.
+- `ElectroweakCouplings/ZBosonMass.lean`: `ElectroweakCouplings.zBosonMass c v`, that is
+  `√(g² + g'²) v / 2`, with `zBosonMass_sq`, `zBosonMass_nonneg` and
+  `wBosonMass_sq_le_zBosonMass_sq`.
+- `KineticTerm.lean`, section D:
+  `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson`, the
+  kinetic term on the vacuum is
+  `m_W² * ∑ μ, η μ μ * ‖W^+_μ‖² + m_Z² / 2 * ∑ μ, η μ μ * Z_μ²`, for all real `g`, `g'`, `v`.
 
 ## Notes
 
+- The masses take the vacuum expectation value `v` as a real argument, with no sign assumed
+  for `v` or `g`. Only their squares enter the mass term. The lemmas on `m_W²` and `m_Z²` need
+  no hypothesis; use them, not `Real.sqrt` lemmas, in later proofs.
+- Mathlib here has `Real.sqrt` in `Mathlib.Analysis.Real.Sqrt`. A file that imports only
+  `ElectroweakCouplings/Basic.lean` has no `ring`; import `Mathlib.Tactic.Ring`.
 - For `G.toGaugeField c` the hypothesis `hA` of `kineticTerm_const_ofReal_sq_div_two` is
   `G.toGaugeField_apply c x`. Rewrite with `G.toGaugeField_apply` and then use the lemmas on
   generators of the form `(X, ∑ i, (w i / 2) • pauliBasis i, U1LieAlgebra.toReal.symm y)`.
@@ -184,19 +209,21 @@
 
 ## Next steps
 
-- Add the mass eigenstates, as definitions on `ElectroweakGaugeBosons` in new files of the
-  folder `ElectroweakGaugeBosons/`: the charged field `W^+_μ = (W^1_μ - i W^2_μ) / √2` (complex),
-  the `Z` field `(g W^3_μ - g' B_μ) / √(g² + g'²)` and the photon field
-  `(g' W^3_μ + g B_μ) / √(g² + g'²)`. Add the masses `m_W = g v / 2` and
-  `m_Z = √(g² + g'²) v / 2` on `ElectroweakCouplings`. Then prove that the kinetic term on the
-  vacuum is `m_W² * ∑ μ, η μ μ * ‖W^+_μ‖² + m_Z² / 2 * ∑ μ, η μ μ * Z_μ²`, from
-  `kineticTerm_toGaugeField_const_ofReal_sq_div_two`. The photon does not appear. This identity
-  needs no hypothesis on `g` and `g'`: for `g = g' = 0` both sides vanish, since Lean's division
-  by zero gives `Z = 0`.
-- State the challenge in Lean, as the value of `HiggsField.kineticTerm` on the constant vacuum
-  in terms of `m_W`, `m_Z` and the mass eigenstates, and prove it. Take `v` to be
-  `Potential.vacuumExpectationValue`, with `μ² ≥ 0` and `λ > 0`, so that the vacuum is the
-  minimizer given by `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`.
+- State the challenge in Lean, and prove it in `Solution.lean`. For a potential `P` with
+  `μ² ≥ 0` and `λ > 0`, take `v` to be `P.vacuumExpectationValue`. The statement has two parts.
+  The constant field `const (ofReal (v ^ 2 / 2))` minimizes the potential
+  (`isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`). On it, `HiggsField.kineticTerm` is
+  the mass term of `G.chargedWBoson` and `G.zBoson c` with the masses `c.wBosonMass v` and
+  `c.zBosonMass v`
+  (`kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson`). A lemma for
+  the masses in terms of `μ²` and `λ`, such as `m_W² = g² μ² / (4 λ)`, would make the link to the
+  potential explicit.
+- Add the photon `(g' W^3_μ + g B_μ) / √(g² + g'²)`, in `ElectroweakGaugeBosons/Photon.lean`.
+  Prove that for `g² + g'² ≠ 0` the fields `W^3_μ` and `B_μ` are an orthogonal rotation of
+  `Z_μ` and the photon, for example `Z_μ² + A_μ² = (W^3_μ)² + B_μ²`. Then the missing photon in
+  the mass term is a Lean statement. The weak mixing angle, with `m_W = m_Z cos θ_W`, belongs
+  here too. Take the photon from Peskin and Schroeder, Section 20.2. Equation (1.35) of Djouadi
+  prints `A_μ` with `g_2 W^3_μ + g_1 B_μ`, which is not orthogonal to `Z_μ`.
 - Optional: define the weak isospin and hypercharge components of a generator of `GaugeAlgebra`
   (twice `pauliBasis.repr`, and `U1LieAlgebra.toReal`). With them
   `kineticTerm_const_ofReal_sq_div_two` can be stated for every gauge field, without `hA`.

@@ -1,6 +1,6 @@
 # Evidence: the Higgs vacuum and the mass term of the gauge fields
 
-The Lean shows four things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
+The Lean shows five things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
 `v² / 2 = μ² / (2 λ)`, is a minimizer of the classical Higgs potential. The vacuum expectation
 value is `v = √(μ² / λ)`, where `μ²` is the squared mass parameter and `λ` is the quartic
 coupling. Second, a generator of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` sends this vacuum to
@@ -16,8 +16,12 @@ absorbed into them. Fourth, for the gauge bosons `W¹_μ, W²_μ, W³_μ` and `B
 normalization, with the `SU(2)` coupling `g` and the `U(1)` coupling `g'`, this kinetic term is
 `v² / 8 · η^{μμ} (g² (W¹_μ)² + g² (W²_μ)² + (g W³_μ - g' B_μ)²)`. For `g' = 0` it is
 `(g v / 2)² / 2 · η^{μμ} ((W¹_μ)² + (W²_μ)² + (W³_μ)²)`, the mass term of three real vector
-fields of mass `g v / 2`. The fields `W^±`, `Z` and the photon, and the masses of the `W` and
-`Z` bosons for `g' ≠ 0`, are not yet shown.
+fields of mass `g v / 2`. Fifth, for all `g` and `g'` this kinetic term is
+`m_W² η^{μμ} |W⁺_μ|² + (m_Z² / 2) η^{μμ} (Z_μ)²`, summed over `μ`. Here
+`W⁺_μ = (W¹_μ - i W²_μ) / √2` is the charged `W` boson and
+`Z_μ = (g W³_μ - g' B_μ) / √(g² + g'²)` is the `Z` boson. The masses are `m_W = g v / 2` and
+`m_Z = √(g² + g'²) v / 2`. The photon is not yet a Lean definition, and the question itself is
+not yet stated in Lean.
 
 ## Setup
 
@@ -162,8 +166,8 @@ this assumption. In the Lean, `w₁_μ, w₂_μ, w₃_μ` are `w μ 0, w μ 1, w
 
 ## What the Lean shows: the couplings and the electroweak gauge bosons
 
-The declarations are in `PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings.lean`, in
-the folder `PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/`, and in the files
+The declarations are in
+`PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings/Basic.lean`, in the folder `PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/`, and in the files
 `GaugeAlgebraRepresentation.lean`, `CovariantDerivative.lean` and `KineticTerm.lean` named
 above.
 
@@ -200,6 +204,44 @@ These lemmas hold for all real `g`, `g'` and all gauge bosons. In the Lean, `g` 
 `G.weakIsospinBoson 0 x μ`, `G.weakIsospinBoson 1 x μ` and `G.weakIsospinBoson 2 x μ`, and
 `B_μ` is `G.hyperchargeBoson x μ`.
 
+## What the Lean shows: the W and Z bosons and their masses
+
+The fields are in `ChargedWBoson.lean` and `ZBoson.lean` in the folder
+`PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/`. The masses are in
+`WBosonMass.lean` and `ZBosonMass.lean` in the folder
+`PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings/`. The last lemma is in
+`KineticTerm.lean`. In all of them `v` is any real number.
+
+- `StandardModel.ElectroweakGaugeBosons.chargedWBoson` : the charged `W` boson
+  `W⁺_μ = (W¹_μ - i W²_μ) / √2`, a complex number for each spacetime point and Lorentz index.
+  Its complex conjugate is `W⁻_μ`.
+- `StandardModel.ElectroweakGaugeBosons.chargedWBoson_re` and `chargedWBoson_im` :
+  `Re W⁺_μ = W¹_μ / √2` and `Im W⁺_μ = -W²_μ / √2`.
+- `StandardModel.ElectroweakGaugeBosons.norm_chargedWBoson_sq` :
+  `|W⁺_μ|² = ((W¹_μ)² + (W²_μ)²) / 2`. This is `W⁺_μ W⁻_μ`.
+- `StandardModel.ElectroweakGaugeBosons.zBoson` : the `Z` boson
+  `Z_μ = (g W³_μ - g' B_μ) / √(g² + g'²)`, a real number for each spacetime point and Lorentz
+  index. For `g = g' = 0` Lean's division by zero gives `Z_μ = 0`.
+- `StandardModel.ElectroweakGaugeBosons.weakIsospinCoupling_sq_add_hyperchargeCoupling_sq_mul_zBoson_sq` :
+  for all real `g` and `g'`, `(g² + g'²) (Z_μ)² = (g W³_μ - g' B_μ)²`.
+- `StandardModel.ElectroweakCouplings.wBosonMass` : the mass `m_W = g v / 2`.
+- `StandardModel.ElectroweakCouplings.wBosonMass_sq` : `m_W² = g² v² / 4`.
+- `StandardModel.ElectroweakCouplings.wBosonMass_eq_zero_iff` : `m_W = 0` exactly when `g = 0`
+  or `v = 0`.
+- `StandardModel.ElectroweakCouplings.wBosonMass_nonneg` : for `g ≥ 0` and `v ≥ 0`, `m_W ≥ 0`.
+- `StandardModel.ElectroweakCouplings.zBosonMass` : the mass `m_Z = √(g² + g'²) v / 2`.
+- `StandardModel.ElectroweakCouplings.zBosonMass_sq` : `m_Z² = (g² + g'²) v² / 4`.
+- `StandardModel.ElectroweakCouplings.zBosonMass_nonneg` : for `v ≥ 0`, `m_Z ≥ 0`.
+- `StandardModel.ElectroweakCouplings.wBosonMass_sq_le_zBosonMass_sq` : `m_W² ≤ m_Z²`.
+- `StandardModel.HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson` :
+  for all real `g`, `g'`, `v` and all gauge bosons, the kinetic term of the constant Higgs field
+  with value `(0, √(v² / 2))` at `x` is
+  `m_W² · ∑_μ η^{μμ} |W⁺_μ|² + (m_Z² / 2) · ∑_μ η^{μμ} (Z_μ)²`.
+
+The masses are in units where the reduced Planck constant and the speed of light are one. In
+the Lean, `W⁺_μ` at `x` is `G.chargedWBoson x μ` and `Z_μ` is `G.zBoson c x μ`. The masses
+`m_W` and `m_Z` are `c.wBosonMass v` and `c.zBosonMass v`.
+
 ## Why this bears on the question
 
 The covariant derivative proved in `covariantDerivative_toGaugeField` is the one of Peskin and
@@ -221,11 +263,16 @@ density. For `g' = 0`, the lemma
 `W¹, W², W³` has this term with `m = g v / 2`. This is the `W` mass from the vacuum expectation
 value and the `SU(2)` coupling alone.
 
-For `g' ≠ 0`, the fields `W¹, W²` still have the coefficient `g² v² / 8`, so their mass is
-`g v / 2`. The combination `g W³ - g' B` has the coefficient `v² / 8`. Normalized to
-`Z = (g W³ - g' B) / √(g² + g'²)`, it has mass `√(g² + g'²) v / 2`. The orthogonal combination
-does not appear, so it is massless. These last three statements are read off by hand. They are
-not Lean statements.
+For all `g` and `g'`, the lemma
+`kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson` writes the same
+term as `m_W² W⁺_μ W^{-μ} + (m_Z² / 2) Z_μ Z^μ`. This is Djouadi, Section 1.1.2, equation
+(1.36), with the fields of equation (1.35) and the masses of equation (1.37). A complex vector
+field of mass `m` has the mass term `m² W⁺_μ W^{-μ}`, and a real one has `(m² / 2) Z_μ Z^μ`. So
+the charged `W` boson has mass `m_W = g v / 2`, from the vacuum expectation value and the
+`SU(2)` coupling. With the `U(1)` coupling, the `Z` boson has mass `m_Z = √(g² + g'²) v / 2`.
+Both masses vanish for `v = 0`. The right-hand side has no other field. So the combination of
+`W³` and `B` orthogonal to `Z`, the photon, has no mass term. This last statement is read off
+by hand, because the photon is not a Lean definition.
 
 The lemmas `covariantDerivative_const_eq_zero_iff` and `gaugeAlgebraRepresentation_ofReal_eq_zero_iff`
 together give the massless directions. For `v ≠ 0`, `D_μ Φ₀(x) = 0` exactly when `A_μ(x)` is the
@@ -256,14 +303,15 @@ links it to the lemma above with
 
 ## What is not shown yet
 
-The mass eigenstates `W^±`, `Z` and the photon are not formalised. The masses
-`m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2` are not Lean definitions. For `g' ≠ 0`, the
-kinetic term on the vacuum is not yet written as
-`m_W² W⁺_μ W^{-μ} + (m_Z² / 2) Z_μ Z^μ`, and the photon is not yet shown to be massless in this
-form. The vacuum expectation value `v` in the kinetic term lemmas is any real number. It is not
-yet tied in one statement to the minimum of the potential. The couplings and the gauge bosons
-have no dimensions in the Lean. That the covariant derivative transforms covariantly under
-gauge transformations is not shown. The question itself is not yet stated in Lean.
+The photon and the weak mixing angle are not Lean definitions. So the Lean does not state that
+`W³_μ` and `B_μ` are an orthogonal rotation of `Z_μ` and the photon, or that the photon is
+massless. The field `W⁻_μ` is not a separate Lean definition. The mass terms of a complex and
+of a real vector field, used above to read off the masses, are not derived in Lean from a field
+equation. The vacuum expectation value `v` in the kinetic term lemmas and in the masses is any
+real number. It is not yet tied in one statement to the minimum of the potential. The couplings,
+the gauge bosons and the masses have no dimensions in the Lean. That the covariant derivative
+transforms covariantly under gauge transformations is not shown. The question itself is not yet
+stated in Lean.
 
 ## References
 
@@ -279,5 +327,6 @@ gauge transformations is not shown. The question itself is not yet stated in Lea
   Model*, Section 1.1.1 (the gauge bosons `W^a_μ` and `B_μ` and the couplings, written there
   `g₂` and `g₁`), https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS1, and
   Section 1.1.2 (the covariant derivative of the Higgs doublet, the term `|D_μ Φ|²` on
-  the vacuum and the `W` and `Z` masses),
+  the vacuum, the fields `W^±` and `Z` in equation (1.35), the mass terms in equation (1.36)
+  and the `W` and `Z` masses in equation (1.37)),
   https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2 [ref: djouadi2008_anatomy].

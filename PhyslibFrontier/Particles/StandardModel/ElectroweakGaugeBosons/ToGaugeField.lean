@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
-public import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.Basic
 public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.Basic
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GaugeField
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic

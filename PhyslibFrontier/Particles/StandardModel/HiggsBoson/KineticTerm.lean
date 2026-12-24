@@ -6,6 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.MinkowskiMatrix
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.ZBosonMass
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ChargedWBoson
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ZBoson
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.CovariantDerivative
 /-!
 
@@ -37,6 +40,12 @@ the electroweak gauge bosons and the couplings.
 A real vector field `V_μ` of mass `m` has the mass term `m² / 2 * V_μ V^μ`. With no hypercharge
 coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m = g v / 2`.
 
+For every `g` and `g'`, the mass term is diagonal in the charged `W` boson `W^+_μ` and the `Z`
+boson `Z_μ`. These are `ElectroweakGaugeBosons.chargedWBoson` and
+`ElectroweakGaugeBosons.zBoson`. The mass term is `m_W² W^+_μ W^{- μ} + m_Z² / 2 * Z_μ Z^μ`,
+with the masses `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2`. So the vacuum expectation value
+and the gauge couplings fix the masses of the `W` and `Z` bosons. The photon has no mass term.
+
 ## ii. Key results
 
 - `HiggsField.kineticTerm` : the kinetic term of the Higgs field.
@@ -47,12 +56,16 @@ coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m 
   electroweak gauge bosons on the vacuum, with the couplings `g` and `g'`.
 - `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero` :
   with `g' = 0`, each weak isospin boson has mass `g v / 2`.
+- `HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson` :
+  the mass term on the vacuum is that of a charged `W` boson of mass `g v / 2` and a `Z` boson
+  of mass `√(g² + g'²) v / 2`.
 
 ## iii. Table of contents
 
 - A. The kinetic term
 - B. The kinetic term of a constant Higgs field
 - C. The mass term of the electroweak gauge bosons
+- D. The masses of the W and Z bosons
 
 ## iv. References
 
@@ -60,8 +73,9 @@ coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m 
   Chapter 20, Section 20.2 (the kinetic term of the Higgs doublet on the vacuum, and the
   gauge boson mass terms). [ref: peskin_schroeder_qft]
 * A. Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
-  Model, Section 1.1.2 (the term `|D_μ Φ|²` on the vacuum, and the bilinear terms in the gauge
-  fields), <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>.
+  Model, Section 1.1.2 (the term `|D_μ Φ|²` on the vacuum, the bilinear terms in the gauge
+  fields, written there `M_W² W^+_μ W^{- μ} + M_Z² / 2 * Z_μ Z^μ`, and the masses `M_W` and
+  `M_Z`), <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>.
   [ref: djouadi2008_anatomy]
 
 -/
@@ -176,6 +190,39 @@ lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [hc]
   ring
+
+/-!
+
+## D. The masses of the W and Z bosons
+
+The mass term of section C is diagonal in the charged `W` boson `W^+_μ` and the `Z` boson
+`Z_μ`. In Lean these are `G.chargedWBoson` and `G.zBoson c`. The kinetic term on the vacuum is
+`m_W² W^+_μ W^{- μ} + m_Z² / 2 * Z_μ Z^μ`. Here `W^-_μ` is the complex conjugate of `W^+_μ`, so
+`W^+_μ W^{- μ}` is the sum over `μ` of `η μ μ * ‖W^+_μ‖²`. The masses are `m_W = g v / 2` and
+`m_Z = √(g² + g'²) v / 2`. In Lean these are `c.wBosonMass v` and `c.zBosonMass v`.
+
+A complex vector field of mass `m` has the mass term `m² W^+_μ W^{- μ}`. A real vector field of
+mass `m` has the mass term `m² / 2 * Z_μ Z^μ`. So the charged `W` boson has mass `m_W` and the
+`Z` boson has mass `m_Z`. No other combination of the gauge bosons appears. The combination of
+`W^3_μ` and `B_μ` orthogonal to `Z_μ`, the photon, has no mass term.
+
+-/
+
+/-- The Higgs vacuum `ofReal (v ^ 2 / 2)`, with vacuum expectation value `v`, gives the charged
+  `W` boson `G.chargedWBoson` the mass term of a complex vector field of mass `c.wBosonMass v`,
+  and the `Z` boson `G.zBoson c` the mass term of a real vector field of mass
+  `c.zBosonMass v`. -/
+lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson
+    (G : ElectroweakGaugeBosons) (c : ElectroweakCouplings) (v : ℝ) (x : SpaceTime) :
+    kineticTerm (G.toGaugeField c) (const (ofReal (v ^ 2 / 2))) x =
+      c.wBosonMass v ^ 2 * ∑ μ, η μ μ * ‖G.chargedWBoson x μ‖ ^ 2 +
+        c.zBosonMass v ^ 2 / 2 * ∑ μ, η μ μ * G.zBoson c x μ ^ 2 := by
+  rw [kineticTerm_toGaugeField_const_ofReal_sq_div_two, Finset.mul_sum, Finset.mul_sum,
+    Finset.mul_sum, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [G.norm_chargedWBoson_sq, c.wBosonMass_sq, c.zBosonMass_sq]
+  linear_combination (-(v ^ 2 / 8 * η μ μ)) *
+    G.weakIsospinCoupling_sq_add_hyperchargeCoupling_sq_mul_zBoson_sq c x μ
 
 end HiggsField
 
