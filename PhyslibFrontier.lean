@@ -98,6 +98,7 @@ import PhyslibFrontier.QuantumMechanics.Operators.TwistedTranslationOperator
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
+import PhyslibFrontier.QuantumMechanics.PauliGroup.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
