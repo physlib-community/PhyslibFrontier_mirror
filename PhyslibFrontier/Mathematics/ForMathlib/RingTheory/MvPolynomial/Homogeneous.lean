@@ -23,7 +23,8 @@ in this basis are its coefficients. Its coordinate along `X 0 ^ n` is also its v
 
 The operator `f ↦ X 0 * pderiv 1 f` keeps the degree. It sends the basis monomial with index `k`
 to `k` times the basis monomial with index `k - 1`. Likewise `f ↦ X 1 * pderiv 0 f` sends it to
-`n - k` times the basis monomial with index `k + 1`. We state both through the coefficients.
+`n - k` times the basis monomial with index `k + 1`. The operator `f ↦ X i * pderiv i f`
+multiplies each basis monomial by its power of `X i`. We state all three through the coefficients.
 
 ## ii. Key results
 
@@ -43,12 +44,15 @@ to `k` times the basis monomial with index `k - 1`. Likewise `f ↦ X 1 * pderiv
   on the basis monomials.
 - `MvPolynomial.coeff_X_one_mul_pderiv_zero_homogeneousSubmoduleFinTwoBasis` : `X 1 * pderiv 0`
   on the basis monomials.
+- `MvPolynomial.coeff_X_mul_pderiv_homogeneousSubmoduleFinTwoBasis` : `X i * pderiv i` on the
+  basis monomials.
 
 ## iii. Table of contents
 
 - A. The monomials of degree `n` in two variables
 - B. The basis of monomials
 - C. Moving a power from one variable to the other
+- D. Counting the powers of a variable
 
 ## iv. References
 
@@ -237,5 +241,27 @@ lemma coeff_X_one_mul_pderiv_zero_homogeneousSubmoduleFinTwoBasis (n : ℕ) (k l
     ext i
     fin_cases i <;> simp <;> omega
   · rfl
+
+/-!
+
+## D. Counting the powers of a variable
+
+-/
+
+/-- On the homogeneous polynomials of degree `n` in two variables, the operator
+`f ↦ X i * pderiv i f` multiplies the basis monomial with index `k` by its power of `X i`. This
+power is `n - k` for `X 0` and `k` for `X 1`. -/
+lemma coeff_X_mul_pderiv_homogeneousSubmoduleFinTwoBasis (n : ℕ) (i : Fin 2) (k l : Fin (n + 1)) :
+    (X i * pderiv i (homogeneousSubmoduleFinTwoBasis S n k : MvPolynomial (Fin 2) S)).coeff
+        (Finsupp.single 0 (n - l) + Finsupp.single 1 (l : ℕ)) =
+      if l = k then ((![n - k, k] i : ℕ) : S) else 0 := by
+  have h : Finsupp.single (0 : Fin 2) (n - l) + Finsupp.single 1 (l : ℕ) =
+      Finsupp.single 0 (n - k) + Finsupp.single 1 (k : ℕ) ↔ l = k :=
+    ⟨fun h => Fin.ext (by simpa using congrArg (fun d : Fin 2 →₀ ℕ => d 1) h), fun h => by rw [h]⟩
+  rw [coe_homogeneousSubmoduleFinTwoBasis, X_pow_eq_monomial, X_pow_eq_monomial,
+    monomial_mul_monomial, one_mul, X_mul_pderiv_monomial, AddMonoidAlgebra.coeff_smul_apply,
+    coeff_monomial]
+  simp only [h]
+  fin_cases i <;> simp
 
 end MvPolynomial
