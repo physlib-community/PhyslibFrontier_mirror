@@ -1505,6 +1505,26 @@ linear maps through and using the generator values, then `simp` with `basis_repr
 `T = -T`; use `conv_lhs`. `set W := fun μ => …` does not abstract under binders: rewrite the
 `have`s back with `simp only [hW] at …` before the final `simp`.
 
+Contraction forms of the spinor generators for every `X`: frontier `LorentzAlgebra/Basis.lean`
+section C `eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation` (a real-linear `f` on
+`lorentzAlgebra` equals `X ↦ ∑ μ ν, (η μμ X μ ν) • S μ ν` once it does on `boost i`, `rotation i`;
+reuse it for any formula of the form `X_{μν} S^{μν}`), and section A `rotation_val_apply` (entries
+of `rotation i` with the cyclic axes `i + 1`, `i + 2`; use it with `-rotation_val` instead of
+unfolding `rotationGenerator`, reviewers reject the unfolding). `LeftHandedWeylRepresentation.lean` section
+B `leftHandedWeylRepresentation_eq_sum` (`(1/4 : ℝ) • ∑∑ (η μμ X μ ν) • (σ μ * (η νν • σ ν))`),
+`DualRightHandedWeylRepresentation.lean` section B `dualRightHandedWeylRepresentation_eq_sum`
+(`(η μμ • σ μ) * σ ν`), `DiracRepresentation.lean` section B `diracRepresentation_eq_sum`
+(`γ^μ γ^ν`) and `diracRepresentation_eq_sum_mul_sub_mul` (`(1/8) (γ^μ γ^ν - γ^ν γ^μ)`, via
+`sum_sum_minkowskiMatrix_mul_smul_eq_zero`; reviewers rejected the name `_eq_sum_commutator`,
+since `commutator` is not in the statement and is a group notion in Mathlib). Real scalars (`ℝ`), no casts. Cites Peskin–Schroeder
+§3.2 and Wikipedia Bispinor `#Gamma_matrices` (`σ^{μν} = -(i/4)[γ^μ, γ^ν]`). Proof tips: apply the
+helper to `ρ.toLinearMap` (needs the local `LieRing.ofAssociativeRing` instance for matrices);
+move `1/4` inside with `rw [Finset.smul_sum]; simp_rw [Finset.smul_sum, smul_comm (1/4 : ℝ)]`;
+boosts: `simp [Fintype.sum_sum_type, boost_val_apply, -boost_val, minkowskiMatrix.inl_0_inl_0,
+minkowskiMatrix.inr_i_inr_i]` then `gamma_mul_gamma_of_ne` / `pauliMatrix_inl_zero_eq_one` and
+`module`; rotations: `fin_cases i`, `rotation_val_apply`, the explicit Pauli matrices, closing with
+`(try constructor) <;> ring_nf <;> simp only [I_sq] <;> ring`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1532,8 +1552,9 @@ linear maps through and using the generator values, then `simp` with `basis_repr
    momenta are done (see Done), and so is `W² = (3/4) ⟪p, p⟫ₘ • 1` at every `p` in the
    left-handed, dual right-handed and Dirac representations (see Done; so `W²` commutes with
    every `ρ(W^ν)` there trivially). The dual right-handed and the Dirac representations (with
-   generators as gamma products and the commutator with `γ^ν`) are done (see Done); next the
-   general form `ρ(X) = (1/8) ∑ X_{μν} [γ^μ, γ^ν]` for every `X`. The exponentials of the Weyl
+   generators as gamma products and the commutator with `γ^ν`), and the textbook contraction
+   forms `(1/4) X_{μν} γ^μ γ^ν = (1/8) X_{μν} [γ^μ, γ^ν]`, `(1/4) X_{μν} σ^μ σ̄^ν`,
+   `(1/4) X_{μν} σ̄^μ σ^ν` for every `X`, are done (see Done). The exponentials of the Weyl
    rotation and boost generators (`rotationAxis`, `boostAxis`), and the spin lift
    `toLorentzGroup (exp ρ_L(X)) = exp X` for every `X`, and the Dirac exponentials
    `exp (toMatrix (ρ_D X)) = toMatrix (Dirac.rep (exp ρ_L X))`, are done (see Done); the massless Weyl spinors of definite helicity are done on the group side and on the

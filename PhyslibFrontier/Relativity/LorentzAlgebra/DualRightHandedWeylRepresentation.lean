@@ -28,6 +28,13 @@ Lorentz algebra has boost coordinates `a⃗ = boostCoordinates X` and rotation c
 left-handed spinors, so both parts of a Dirac spinor have spin one-half. Boosts act with the
 opposite sign, which is what tells the two chiralities apart.
 
+As a contraction with the Minkowski metric, the matrix of `X` is `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed
+over `μ` and `ν`. Here `X_{μν}` is the entry `minkowskiMatrix μ μ * X.1 μ ν` of `X` with its first
+index lowered. The matrix `σ^μ` is the Pauli matrix `σ μ`, with `σ^0` the identity, and `σ̄^μ` is
+`minkowskiMatrix μ μ • σ μ`. The left-handed matrix is `(1 / 4) X_{μν} σ^μ σ̄^ν`, with the two
+kinds of matrices in the other order. These are the two chiral blocks of the Dirac formula
+`(1 / 4) X_{μν} γ^μ γ^ν`.
+
 Since `(exp M)⁻¹ = exp (-M)`, the matrix `(A⁻¹)ᴴ` of `A = exp(t ρ(X))` is `exp(-t ρ(X)ᴴ)`. Here
 `ρ(X)` is the left-handed matrix `leftHandedWeylRepresentation X`. So the dual right-handed matrix
 of `X` should be `-ρ(X)ᴴ`, and we prove that it is. The exponential of the dual right-handed
@@ -87,6 +94,8 @@ carried by `A` to a spinor with the same property at `Λ • p`, with the same `
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_boost` and
   `lorentzAlgebra.dualRightHandedWeylRepresentation_rotation` : the matrices of the boost and
   rotation generators.
+- `lorentzAlgebra.dualRightHandedWeylRepresentation_eq_sum` : the matrix of every element of the
+  Lorentz algebra is `(1 / 4) X_{μν} σ̄^μ σ^ν`.
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_mul_add_mul_conjTranspose` : the
   representation is the infinitesimal version of the action of `(A⁻¹)ᴴ` on four-vectors.
 - `lorentzAlgebra.exp_dualRightHandedWeylRepresentation` : its exponentials are the matrices
@@ -134,7 +143,8 @@ carried by `A` to a spinor with the same property at `Λ • p`, with the same `
 
 * Wikipedia contributors, Bispinor, section Choosing Dirac matrices (in the chiral basis, the two
   Weyl blocks of a Dirac spinor share the rotation generators and have boost generators of
-  opposite sign).
+  opposite sign; the dual right-handed block of `(1 / 4) X_{μν} γ^μ γ^ν` is
+  `(1 / 4) X_{μν} σ̄^μ σ^ν`).
   <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
 * Wikipedia contributors, Pauli matrices, section Pauli vectors (the products, commutators and
   anticommutators of Pauli vectors used here).
@@ -275,6 +285,29 @@ lemma dualRightHandedWeylRepresentation_rotation (i : Fin 3) :
   rw [dualRightHandedWeylRepresentation_apply, boostCoordinates_rotation,
     rotationCoordinates_rotation, vectorMatrix_single, vectorMatrix_zero]
   module
+
+/-- On dual right-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the
+textbook contraction `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the
+lowered entry `minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^ν` is the Pauli matrix `σ ν`, with
+`σ^0` the identity. The matrix `σ̄^μ` is `minkowskiMatrix μ μ • σ μ`, that is `(1, -σ⃗)`. The
+left-handed formula has `σ^μ σ̄^ν` instead (`leftHandedWeylRepresentation_eq_sum`). -/
+lemma dualRightHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
+    dualRightHandedWeylRepresentation X = (1 / 4 : ℝ) • ∑ μ, ∑ ν,
+      (minkowskiMatrix μ μ * X.1 μ ν) • ((minkowskiMatrix μ μ • σ μ) * σ ν) := by
+  rw [Finset.smul_sum]
+  simp_rw [Finset.smul_sum, smul_comm (1 / 4 : ℝ)]
+  refine eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation
+    dualRightHandedWeylRepresentation.toLinearMap _ (fun i => ?_) (fun i => ?_) X
+  · rw [LieHom.coe_toLinearMap, dualRightHandedWeylRepresentation_boost]
+    simp [Fintype.sum_sum_type, boost_val_apply, -boost_val,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+    rw [pauliMatrix_inl_zero_eq_one, one_mul, mul_one]
+    module
+  · rw [LieHom.coe_toLinearMap, dualRightHandedWeylRepresentation_rotation]
+    fin_cases i <;>
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, rotation_val_apply, -rotation_val,
+      minkowskiMatrix.inr_i_inr_i, pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two]
+    all_goals (try constructor) <;> ring_nf <;> simp only [I_sq] <;> ring
 
 /-!
 

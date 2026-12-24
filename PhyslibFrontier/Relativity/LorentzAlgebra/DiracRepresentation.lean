@@ -32,6 +32,14 @@ three axes in cyclic order. Distinct gamma matrices anticommute, so the represen
 are a quarter of the commutators `[γ⁰, γ^j]` and `[γ^k, γ^l]`. The Hermitian spin operators are
 the imaginary unit times the represented rotation generators.
 
+For a general element `X` of the Lorentz algebra this gives the textbook formula
+`ρ(X) = (1 / 4) X_{μν} γ^μ γ^ν = (1 / 8) X_{μν} [γ^μ, γ^ν]`, summed over `μ` and `ν`. Here `ρ(X)`
+is the linear map `diracRepresentation X`. The entry `X_{μν}` is `minkowskiMatrix μ μ * X.1 μ ν`,
+the entry of `X` with its first index lowered. It is antisymmetric in `μ` and `ν`, so only the
+commutator part of `γ^μ γ^ν` survives. Peskin and Schroeder write `ρ(X)` as
+`-(I / 2) ω_{μν} S^{μν}` with `S^{μν} = (I / 4) [γ^μ, γ^ν]` and `I` the imaginary unit. In
+Physlib's real convention, `X_{μν}` plays the part of their `ω_{μν}`.
+
 The gamma matrices are Lorentz covariant: `S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`
 (`Fermion.Dirac.rep_mul_gamma`). Its infinitesimal version is the commutator
 `[ρ(X), γ^ν] = -X^ν_μ γ^μ`. Here `ρ(X)` is the linear map `diracRepresentation X`. The entry
@@ -71,6 +79,9 @@ vector, this carries its action at one four-momentum `p` to every four-momentum 
   it acts on the left-handed and the dual right-handed parts separately.
 - `lorentzAlgebra.diracRepresentation_boost` and `lorentzAlgebra.diracRepresentation_rotation` :
   the boost and rotation generators as products of two gamma matrices.
+- `lorentzAlgebra.diracRepresentation_eq_sum` and
+  `lorentzAlgebra.diracRepresentation_eq_sum_mul_sub_mul` : every element `X` of the Lorentz
+  algebra acts by `(1 / 4) X_{μν} γ^μ γ^ν = (1 / 8) X_{μν} (γ^μ γ^ν - γ^ν γ^μ)`.
 - `lorentzAlgebra.diracRepresentation_mul_gammaMatrix_sub_gammaMatrix_mul` and
   `lorentzAlgebra.diracRepresentation_mul_gamma_sub_gamma_mul` : the infinitesimal Lorentz
   covariance of the gamma matrices.
@@ -111,12 +122,15 @@ vector, this carries its action at one four-momentum `p` to every four-momentum 
 ## iv. References
 
 * Wikipedia contributors, Bispinor, section Gamma matrices (the Lorentz generators on Dirac
-  spinors as commutators of gamma matrices, and their commutator with a gamma matrix, equation
-  (C2), there with a factor of the imaginary unit).
+  spinors as commutators of gamma matrices, `σ^{μν} = -(I / 4) [γ^μ, γ^ν]`, and their commutator
+  with a gamma matrix, equation (C2), there with a factor of the imaginary unit).
   <https://en.wikipedia.org/wiki/Bispinor#Gamma_matrices>. [ref: wikipedia_bispinor]
 * Wikipedia contributors, Bispinor, section Choosing Dirac matrices (in the chiral basis the
   generators are block diagonal, with the two Weyl blocks).
   <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
+* Peskin & Schroeder, An Introduction to Quantum Field Theory, section 3.2 (the Dirac
+  representation `-(I / 2) ω_{μν} S^{μν}` with `S^{μν} = (I / 4) [γ^μ, γ^ν]`).
+  [ref: peskin_schroeder_qft]
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 5.4 (the Dirac representation of the
   Lorentz algebra, equations (5.4.6) and (5.4.7)). [ref: weinberg1995_qft1]
 * Wikipedia contributors, Pauli–Lubanski pseudovector, section Massive fields (the square at rest,
@@ -240,6 +254,51 @@ lemma diracRepresentation_rotation (i : Fin 3) :
     (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
   rintro (a | a) (b | b) <;>
     simp [minkowskiMatrix.inr_i_inr_i, pauliMatrix_inr_add_one_mul_inr_add_two] <;> ring
+
+/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the textbook contraction
+`(1 / 4) X_{μν} γ^μ γ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered entry
+`minkowskiMatrix μ μ * X.1 μ ν`, and `γ^μ` is the gamma matrix `gamma μ`. Both sides are linear in
+`X`, so it is enough to check the boost and rotation generators. There the formula gives
+`diracRepresentation_boost` and `diracRepresentation_rotation`, since distinct gamma matrices
+anticommute. -/
+lemma diracRepresentation_eq_sum (X : lorentzAlgebra) :
+    diracRepresentation X =
+      (1 / 4 : ℝ) • ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • (gamma μ * gamma ν) := by
+  rw [Finset.smul_sum]
+  simp_rw [Finset.smul_sum, smul_comm (1 / 4 : ℝ)]
+  refine eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation
+    diracRepresentation.toLinearMap _ (fun i => ?_) (fun i => ?_) X
+  · rw [LieHom.coe_toLinearMap, diracRepresentation_boost]
+    simp [Fintype.sum_sum_type, boost_val_apply, -boost_val,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+    rw [gamma_mul_gamma_of_ne (μ := Sum.inr i) (ν := Sum.inl 0) (by simp)]
+    module
+  · rw [LieHom.coe_toLinearMap, diracRepresentation_rotation]
+    fin_cases i <;>
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, rotation_val_apply, -rotation_val,
+      minkowskiMatrix.inr_i_inr_i]
+    · rw [gamma_mul_gamma_of_ne (μ := Sum.inr 2) (ν := Sum.inr 1) (by simp)]
+      module
+    · rw [gamma_mul_gamma_of_ne (μ := Sum.inr 0) (ν := Sum.inr 2) (by simp)]
+      module
+    · rw [gamma_mul_gamma_of_ne (μ := Sum.inr 1) (ν := Sum.inr 0) (by simp)]
+      module
+
+/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the textbook contraction
+`(1 / 8) X_{μν} (γ^μ γ^ν - γ^ν γ^μ)` with the commutators of the gamma matrices, summed over `μ`
+and `ν`.
+Here `X_{μν}` is the lowered entry `minkowskiMatrix μ μ * X.1 μ ν`, and `γ^μ` is the gamma matrix
+`gamma μ`. The lowered entries are antisymmetric, so their contraction with the anticommutators
+`γ^μ γ^ν + γ^ν γ^μ` vanishes. So this is the same as `diracRepresentation_eq_sum`. -/
+lemma diracRepresentation_eq_sum_mul_sub_mul (X : lorentzAlgebra) :
+    diracRepresentation X = (1 / 8 : ℝ) • ∑ μ, ∑ ν,
+      (minkowskiMatrix μ μ * X.1 μ ν) • (gamma μ * gamma ν - gamma ν * gamma μ) := by
+  have h := sum_sum_minkowskiMatrix_mul_smul_eq_zero X
+    (fun μ ν => gamma μ * gamma ν + gamma ν * gamma μ) fun μ ν => add_comm _ _
+  simp only [smul_add, Finset.sum_add_distrib] at h
+  simp only [smul_sub, Finset.sum_sub_distrib, diracRepresentation_eq_sum X]
+  rw [eq_neg_of_add_eq_zero_right h]
+  module
 
 /-!
 

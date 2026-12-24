@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
+public import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 public import PhyslibFrontier.Relativity.LorentzAlgebra.Coordinates
 public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
 public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
@@ -37,6 +38,13 @@ the Lorentz algebra has boost coordinates `a⃗ = boostCoordinates X` and rotati
 Since both coordinate maps are linear, so is the representation. The factor one half is the
 spin one-half. The Hermitian spin operator about the axis `j` is the imaginary unit times the
 matrix of `J_j`, which is `σ_j / 2`, with eigenvalues `± 1 / 2`.
+
+The textbooks write the same matrix as a contraction with the Minkowski metric. Write `σ^μ` for
+the Pauli matrix `σ μ`, with `σ^0` the identity, and `σ̄^μ` for `minkowskiMatrix μ μ • σ μ`, the
+matrices `(1, -σ⃗)`. Write `X_{μν}` for the entry `minkowskiMatrix μ μ * X.1 μ ν` of `X` with its
+first index lowered. Then the matrix of `X` is `(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`.
+It is the left-handed block of the Dirac formula `(1 / 4) X_{μν} γ^μ γ^ν`, since in the chiral
+basis the product `γ^μ γ^ν` has the blocks `σ^μ σ̄^ν` and `σ̄^μ σ^ν`.
 
 The signs are fixed by Physlib's conventions. Write `ρ(X)` for the matrix
 `leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Take `A = exp(t ρ(X))`
@@ -117,6 +125,8 @@ massless left-handed spinors are described by the massless Dirac equation.
 - `lorentzAlgebra.leftHandedWeylRepresentation_boost` and
   `lorentzAlgebra.leftHandedWeylRepresentation_rotation` : the matrices of the boost and rotation
   generators.
+- `lorentzAlgebra.leftHandedWeylRepresentation_eq_sum` : the matrix of every element of the
+  Lorentz algebra is `(1 / 4) X_{μν} σ^μ σ̄^ν`.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
   the infinitesimal version of the action of `SL(2, ℂ)` on four-vectors.
 - `lorentzAlgebra.eq_leftHandedWeylRepresentation_of_trace_eq_zero` : conversely, the
@@ -176,6 +186,10 @@ massless left-handed spinors are described by the massless Dirac equation.
   spinors as exponentials of half the rapidity times Pauli matrices; Steane writes four-vectors
   as `t + x⃗·σ⃗`, so his signs differ from Physlib's).
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S3.E40>. [ref: steane2013_spinors]
+* Wikipedia contributors, Bispinor, section Choosing Dirac matrices (in the chiral basis the
+  Lorentz generators on Dirac spinors are block diagonal; the left-handed block of
+  `(1 / 4) X_{μν} γ^μ γ^ν` is `(1 / 4) X_{μν} σ^μ σ̄^ν`).
+  <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
 * Wikipedia contributors, Pauli–Lubanski pseudovector, section Massive fields (the square at rest,
   `W_μ W^μ = -m² s(s + 1)` with Hermitian generators).
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
@@ -370,6 +384,29 @@ lemma leftHandedWeylRepresentation_rotation (i : Fin 3) :
   rw [leftHandedWeylRepresentation_apply, boostCoordinates_rotation, rotationCoordinates_rotation,
     vectorMatrix_single, vectorMatrix_zero]
   module
+
+/-- On left-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the textbook
+contraction `(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered
+entry `minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^μ` is the Pauli matrix `σ μ`, with `σ^0` the
+identity. The matrix `σ̄^ν` is `minkowskiMatrix ν ν • σ ν`, that is `(1, -σ⃗)`. Both sides are
+linear in `X`, so it is enough to check the boost and rotation generators. -/
+lemma leftHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
+    leftHandedWeylRepresentation X = (1 / 4 : ℝ) • ∑ μ, ∑ ν,
+      (minkowskiMatrix μ μ * X.1 μ ν) • (σ μ * (minkowskiMatrix ν ν • σ ν)) := by
+  rw [Finset.smul_sum]
+  simp_rw [Finset.smul_sum, smul_comm (1 / 4 : ℝ)]
+  refine eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation
+    leftHandedWeylRepresentation.toLinearMap _ (fun i => ?_) (fun i => ?_) X
+  · rw [LieHom.coe_toLinearMap, leftHandedWeylRepresentation_boost]
+    simp [Fintype.sum_sum_type, boost_val_apply, -boost_val,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+    rw [pauliMatrix_inl_zero_eq_one, one_mul, mul_one]
+    module
+  · rw [LieHom.coe_toLinearMap, leftHandedWeylRepresentation_rotation]
+    fin_cases i <;>
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, rotation_val_apply, -rotation_val,
+      minkowskiMatrix.inr_i_inr_i, pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two]
+    all_goals (try constructor) <;> ring_nf <;> simp only [I_sq] <;> ring
 
 /-- On left-handed Weyl spinors, the square of a rotation generator is minus one quarter times
 the identity. The spin operator about any axis squares to one quarter: its eigenvalues are
