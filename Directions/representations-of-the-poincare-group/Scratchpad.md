@@ -944,6 +944,23 @@ pulled-back momentum comes from `(measurePreserving_smul _ μ).quasiMeasurePrese
 (ae_masslessOrbitMeasure_add_pos _ _ 2)`. Tips: a `let p := …` in a statement blocks `rw` on the
 `have` it becomes; state formulas without `let`, or `dsimp only at hk` first.
 
+Lorentz covariance of the Pauli–Lubanski vector: `PauliLubanski.lean` section G.
+`minkowskiProduct_sum_smul_pauliLubanski_mulVec` (`⟪w, (∑ μ, (η μ μ * u μ) • W^μ(p)) v⟫ₘ` is
+`Vector.basis.det (Sum.elim (fun _ => u) ![p, w, v])`, the Levi-Civita form `ε_{0123} = 1`),
+`sum_smul_val_pauliLubanski_lorentzGroup_smul` (contracted form: at `Λ • p`, `Λ • u` it is
+`det Λ • Λ (…) Λ⁻¹`, any `Λ`), `val_pauliLubanski_lorentzGroup_smul`
+(`W^μ(Λ p) = det Λ • ∑ ν, Λ μ ν • Λ W^ν(p) Λ⁻¹`, pseudovector), `_of_isProper`, the inverse
+form `mul_val_pauliLubanski_mul_inv` (`Λ W^ν(p) Λ⁻¹ = det Λ • ∑ μ, (Λ⁻¹) ν μ • W^μ(Λ p)`) and
+its little-group case `mul_val_pauliLubanski_mul_inv_of_smul_eq` (`Λ • p = p`). Helpers in
+`Vector/Representation.lean` section B: `det_rep` (`LinearMap.det (rep Λ) = Λ.1.det`) and
+`basis_det_lorentzGroup_smul` (via Mathlib's `Basis.det_comp`). Cites Wikipedia Determinant
+(`wikipedia_determinant`, `#Determinant_of_an_endomorphism`). Proof tips: the 4×4 determinant
+over `Fin 1 ⊕ Fin 3` expands with `← Matrix.det_reindex_self finSumFinEquiv`, then
+`simp only [det_succ_row_zero, Fin.sum_univ_succ, det_unique]` and `rfl` facts for
+`finSumFinEquiv.symm 0..3`; matrices are equal once their `⟪w, ⟨M *ᵥ v⟩⟫ₘ` agree
+(`Matrix.ext_iff_mulVec`, `Vector.mk.inj`, `minkowskiProduct_eq_zero_forall_iff`); inside
+`namespace lorentzAlgebra`, write `Lorentz.Vector.basis` (bare `basis` is the algebra's basis).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -963,8 +980,8 @@ pulled-back momentum comes from `(measurePreserving_smul _ μ).quasiMeasurePrese
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.
-3. The Pauli–Lubanski vector at fixed momentum is done (see Done). Still to do: its Lorentz
-   covariance (`Λ W^μ(p) Λ⁻¹ = Λ^μ_ν W^ν(Λ p)` for restricted `Λ`); the Casimir
+3. The Pauli–Lubanski vector at fixed momentum and its Lorentz covariance (pseudovector) are
+   done, with its little-group form (see Done). Still to do: the Casimir
    `W² = ∑ η_μμ ρ(W^μ)²` in a Lie-algebra representation `ρ` (at rest `-(m c)² J⃗²`, so
    `-(m c)² s (s + 1)` for spin `s`; for helicity `W^μ = λ p^μ`); the Casimir
    `P² = ⟪p, p⟫ₘ` on each orbit. The massless and massive exponentials are done (see Done);
