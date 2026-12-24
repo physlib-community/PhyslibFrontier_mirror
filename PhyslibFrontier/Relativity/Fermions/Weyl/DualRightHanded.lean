@@ -103,6 +103,15 @@ lemma val_smul (a : ℂ) (ψ : DualRightHandedWeyl) : (a • ψ).val = a • ψ.
 @[simp]
 lemma val_zero : (0 : DualRightHandedWeyl).val = 0 := rfl
 
+/-- The components of the negative of a dual right-handed Weyl spinor are the negatives of its
+components. -/
+@[simp]
+lemma val_neg (ψ : DualRightHandedWeyl) : (-ψ).val = -ψ.val := rfl
+
+/-- The negative of the dual right-handed Weyl spinor with components `v` has components `-v`. -/
+@[simp]
+lemma neg_mk (v : Fin 2 → ℂ) : -(⟨v⟩ : DualRightHandedWeyl) = ⟨-v⟩ := rfl
+
 /-- The dual right-handed Weyl spinor with components `v` is zero exactly when `v` is zero. -/
 @[simp]
 lemma mk_eq_zero_iff (v : Fin 2 → ℂ) : (⟨v⟩ : DualRightHandedWeyl) = 0 ↔ v = 0 :=

@@ -40,13 +40,15 @@ positive-energy mass shell is a Lorentz transform of the rest momentum, so the s
 have dimension two as well.
 
 Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the textbook spinors
-`v(p)`, which describe antiparticles.
+`v(p)`, which describe antiparticles. The chirality `γ⁵`, which is Physlib's
+`Fermion.Dirac.gamma5`, anticommutes with the slash. So it maps the solutions for the mass `m`
+onto those for the mass `-m`.
 
 For a massless particle the equation is `p̸ u = 0`. The slash exchanges the left-handed and dual
-right-handed components, so the equation splits into one Weyl equation for each component. The
-chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, therefore maps massless solutions to
-massless solutions. For a particle moving along the z axis, with four-momentum
-`masslessMomentum c E 2` of energy `E`, a solution has zero spin-up left-handed component and zero
+right-handed components, so the equation splits into one Weyl equation for each component.
+Taking `m = 0` above, the chirality `γ⁵` maps massless solutions to massless solutions. For a
+particle moving along the z axis, with four-momentum `masslessMomentum c E 2` of energy `E`, a
+solution has zero spin-up left-handed component and zero
 spin-down right-handed component. It is fixed by the two remaining components, by
 `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv`. So the solutions there have dimension
 two: one state is left-handed and one right-handed. Every momentum on the positive-energy massless
@@ -73,6 +75,8 @@ the chirality, so nonzero left-handed and right-handed solutions exist on the wh
   left-handed Weyl spinors.
 - `Fermion.Dirac.finrank_momentumSpaceSolutions_of_mem_massShell` : on the positive-energy mass
   shell the solutions form a space of dimension two.
+- `Fermion.Dirac.gamma5_apply_mem_momentumSpaceSolutions_neg_iff` : the chirality maps the
+  solutions for the mass `m` to the solutions for the mass `-m`.
 - `Fermion.Dirac.mk_mem_momentumSpaceSolutions_zero_iff` : the massless Dirac equation splits into
   two Weyl equations.
 - `Fermion.Dirac.gamma5_apply_mem_momentumSpaceSolutions_zero` : the chirality maps massless
@@ -97,7 +101,8 @@ the chirality, so nonzero left-handed and right-handed solutions exist on the wh
 - C. Lorentz covariance
 - D. Solutions at rest
 - E. Two spin states
-- F. Massless solutions and chirality
+- F. Chirality and the sign of the mass
+- G. Massless solutions and chirality
 
 ## iv. References
 
@@ -298,7 +303,27 @@ lemma finrank_momentumSpaceSolutions_of_mem_massShell (hm : 0 < m) (hp : p ∈ m
 
 /-!
 
-## F. Massless solutions and chirality
+## F. Chirality and the sign of the mass
+
+-/
+
+/-- The chirality `γ⁵`, which is `gamma5`, turns solutions for the mass `m` into solutions for the
+mass `-m`. A Dirac spinor `u` solves `p̸ u = m c u` at the four-momentum `p` exactly when `γ⁵ u`
+solves `p̸ (γ⁵ u) = -m c γ⁵ u`. Here `c` is the speed of light. The reason is that `γ⁵`
+anticommutes with the slash `p̸` (Physlib's `gamma5_mul_gammaMatrix`). So `γ⁵` maps the spinors
+`u(p)` to the spinors `v(p)`. -/
+lemma gamma5_apply_mem_momentumSpaceSolutions_neg_iff :
+    gamma5 u ∈ momentumSpaceSolutions c (-m) p ↔ u ∈ momentumSpaceSolutions c m p := by
+  have hinj : Function.Injective gamma5 :=
+    Function.LeftInverse.injective (g := gamma5) gamma5_gamma5_apply
+  rw [mem_momentumSpaceSolutions_iff, mem_momentumSpaceSolutions_iff, ← mul_apply_eq_comp,
+    ← neg_neg (gammaMatrix p * gamma5), ← gamma5_mul_gammaMatrix, LinearMap.neg_apply,
+    mul_apply_eq_comp, neg_mul, Complex.ofReal_neg, _root_.neg_smul, neg_inj, ← map_smul,
+    hinj.eq_iff]
+
+/-!
+
+## G. Massless solutions and chirality
 
 -/
 
@@ -316,13 +341,12 @@ lemma mk_mem_momentumSpaceSolutions_zero_iff (ψ : LeftHandedWeyl) (χ : DualRig
   exact and_comm
 
 /-- For a massless particle, the chirality `γ⁵`, which is `gamma5`, maps the solutions of the
-Dirac equation at the four-momentum `p` to solutions. It anticommutes with the slash of `p`. So
+Dirac equation at the four-momentum `p` to solutions. This is the case of zero mass of
+`gamma5_apply_mem_momentumSpaceSolutions_neg_iff`, since then the masses `m` and `-m` agree. So
 the massless solutions split into left-handed and right-handed ones. -/
 lemma gamma5_apply_mem_momentumSpaceSolutions_zero (hu : u ∈ momentumSpaceSolutions c 0 p) :
     gamma5 u ∈ momentumSpaceSolutions c 0 p := by
-  rw [mem_momentumSpaceSolutions_iff, zero_mul, Complex.ofReal_zero, zero_smul] at hu ⊢
-  rw [← mul_apply_eq_comp, ← neg_neg (gammaMatrix p * gamma5), ← gamma5_mul_gammaMatrix,
-    LinearMap.neg_apply, mul_apply_eq_comp, hu, map_zero, neg_zero]
+  simpa only [neg_zero] using gamma5_apply_mem_momentumSpaceSolutions_neg_iff.mpr hu
 
 variable {E : ℝ}
 

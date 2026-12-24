@@ -130,6 +130,7 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWav
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.USpinor
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.VSpinor
 import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric

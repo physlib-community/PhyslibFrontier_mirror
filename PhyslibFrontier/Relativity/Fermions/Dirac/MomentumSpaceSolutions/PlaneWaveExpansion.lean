@@ -444,8 +444,7 @@ lemma gamma5_planeWaveExpansion
     (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c 0 q) (x : SpaceTime 3) :
     gamma5 (planeWaveExpansion ℏ L ψ x) = planeWaveExpansion ℏ L
       (fun k => ⟨gamma5 (ψ k), gamma5_apply_mem_momentumSpaceSolutions_zero (ψ k).2⟩) x := by
-  let G : Dirac ≃+ Dirac := (LinearEquiv.ofInvolutive gamma5 fun u => by
-    rw [← mul_apply_eq_comp, gamma5_mul_self, one_apply_eq_self]).toAddEquiv
+  let G : Dirac ≃+ Dirac := (LinearEquiv.ofInvolutive gamma5 gamma5_gamma5_apply).toAddEquiv
   have hG (v : Dirac) : gamma5 v = G v := rfl
   rw [planeWaveExpansion_def, planeWaveExpansion_def, hG, AddEquiv.map_finsum]
   refine finsum_congr fun k => ?_

@@ -1710,6 +1710,26 @@ roots in Mathlib's sense, e.g. `CFC.sqrt`) is not proved. Reviewers want docs to
 (as the Lean statements do), not `ξ†ξ`, and each key-results entry to describe exactly the
 statement of the lemma it names.
 
+The antiparticle spinors `v(p)`: `MomentumSpaceSolutions/Basic.lean` section F (old F is now G)
+`gamma5_apply_mem_momentumSpaceSolutions_neg_iff` (`γ⁵ u` solves the equation for `-m` iff `u`
+solves it for `m`; the massless `gamma5_apply_mem_momentumSpaceSolutions_zero` is now its
+corollary). New `MomentumSpaceSolutions/VSpinor.lean`: `Fermion.Dirac.vSpinor c hm p :=
+-(gamma5 ∘ₗ uSpinor c hm p)` (`0 < m`), `vSpinor_apply` (`rfl`), `vSpinor_apply_eq_rep` (boost of
+`(η, -η)` from rest), `vSpinor_restMomentum`, `vSpinor_mem_momentumSpaceSolutions` (mass `-m`),
+`existsUnique_vSpinor_eq`, `vSpinor_apply_eq_mk` (`(B η, -B⁻¹ η)`), `vSpinor_apply_left` /
+`_dualRight` (`= u.left`, `= -u.dualRight`; reuse them for bilinears),
+`vSpinor_apply_of_mem_massShell`, `rep_vSpinor_apply` (rotations, `η` turns by
+`spinOneHalfRepresentation`), `star_left_dotProduct_dualRight_vSpinor` (`-‖η‖²`, so `v̄ v = -2 ‖η‖²`),
+the density `v†v = 2 p⁰/(m c) ‖η‖²` and the orthogonality `ū v = 0`
+(`star_left_dotProduct_dualRight_add_star_dualRight_dotProduct_left_uSpinor_vSpinor`; its key-results
+entry drops the `Fermion.Dirac.` prefix to fit 100 characters). Helpers: `GammaMatrices.lean`
+section F `gamma5_gamma5_apply` (`γ⁵ (γ⁵ u) = u`, `@[simp]`; now used for `LinearEquiv.ofInvolutive
+gamma5` and the definite-chirality lemma, reuse it), `Weyl/DualRightHanded.lean` section A
+`val_neg`, `neg_mk` (`-⟨v⟩ = ⟨-v⟩`, use it instead of a closing `rfl`). Cites Steane §VI after
+Table IV (ar5iv `#S6.T4`: `ϕ_R = -χ_L` at rest are the antiparticle half). Tip: in
+`MomentumSpaceSolutions/Basic.lean`, `neg_smul` resolves to the Lorentz-vector one, write
+`_root_.neg_smul`.
+
 Spin matrices in the orthonormal basis: `LorentzAlgebra/HomogeneousPolynomialRepresentation.lean`
 (now imports `SpinStateBasis.lean`) section E: `toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply`
 / `_one_apply` / `_two_apply` (entries of `LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
@@ -1760,9 +1780,11 @@ then `mul_smul_comm a`, `smul_mul_assoc a`, `smul_mul_smul_comm`, `← sq a`, `m
    one-half on L² and its link to the Dirac plane-wave expansion for finitely supported
    functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). The explicit
    `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's `(√(p·σ) ξ, √(p·σ̄) ξ) / √(m c)`
-   (`uSpinor`) is done (see Done); possible additions: positive definiteness of the boost matrices,
-   the `v(p)` spinors (negative-energy shell), and `uSpinor` in the Dirac plane-wave integral of
-   `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
+   (`uSpinor`) and the antiparticle spinors `v(p)` (`vSpinor`, with `v̄ v`, `v†v`, `ū v = 0`) are
+   done (see Done); possible additions: positive definiteness of the boost matrices, the
+   orthogonality `u†(p) v(p̃) = 0` with the parity-reflected momentum `p̃`, the charge conjugation
+   relating `u` and `v`, negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
+   `uSpinor` in the Dirac plane-wave integral of `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
    `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
