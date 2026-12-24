@@ -50,9 +50,16 @@ this basis the rotations about the z axis are diagonal matrices of phases. The `
 components are all different. So the states of a given spin component `n / 2 - k` are exactly the
 multiples of the basis vector with index `k`: each spin component occurs once.
 
-The action of the massless little group on these polynomials is in the module
-`HomogeneousPolynomialRepresentation.HelicityRep`. The equivalence with Physlib's left-handed Weyl
-spinors for `n = 1` is in the module `HomogeneousPolynomialRepresentation.OneEquiv`.
+A matrix `A` sends the state of spin component `j` along the z axis, the basis vector `X 0 ^ n`,
+to a superposition of the spin states with binomial amplitudes. Every spin component occurs when
+the entries `A.1 0 0` and `A.1 1 0` are nonzero. This holds for the rotation by `π / 2` about the
+y axis.
+
+The irreducibility of the representation under rotations is in the module
+`HomogeneousPolynomialRepresentation.Irreducible`. The action of the massless little group on
+these polynomials is in the module `HomogeneousPolynomialRepresentation.HelicityRep`. The
+equivalence with Physlib's left-handed Weyl spinors for `n = 1` is in the module
+`HomogeneousPolynomialRepresentation.OneEquiv`.
 
 ## ii. Key results
 
@@ -75,6 +82,11 @@ spinors for `n = 1` is in the module `HomogeneousPolynomialRepresentation.OneEqu
   namespace `Lorentz.SL2C`, like the other key results).
 - `Lorentz.SL2C.forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_iff` :
   the states of spin component `n / 2 - k` are the multiples of the basis vector with index `k`.
+- `Lorentz.SL2C.homogeneousPolynomialRepresentation_homogeneousSubmoduleFinTwoBasis_zero` : the
+  state of spin component `n / 2` transformed by any matrix, with binomial amplitudes.
+- `homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply_zero` : the
+  amplitude of a transformed basis vector on the state of spin component `n / 2` (in the
+  namespace `Lorentz.SL2C`).
 
 ## iii. Table of contents
 
@@ -82,6 +94,7 @@ spinors for `n = 1` is in the module `HomogeneousPolynomialRepresentation.OneEqu
 - B. Spin zero and the matrix `-1`
 - C. Rotations
 - D. The basis of spin states along the z axis
+- E. Transforming the spin states
 
 ## iv. References
 
@@ -277,6 +290,26 @@ lemma homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_r
       (homogeneousSubmoduleFinTwoBasis ℂ n),
     toMatrix_homogeneousPolynomialRepresentation_rotationAxis_two, Matrix.mulVec_diagonal]
 
+/-- The lifted rotation about the z axis by the angle `π / (l - k)` tells the spin components
+`n / 2 - k` and `n / 2 - l` apart. Here `k ≠ l` are two indices of the basis of monomials. This
+rotation multiplies the coordinate along the basis vector with index `l` by minus the phase of the
+basis vector with index `k`. -/
+lemma homogeneousSubmoduleFinTwoBasis_repr_rotationAxis_two_pi_div
+    (n : ℕ) {k l : Fin (n + 1)} (hkl : k ≠ l) (f : homogeneousSubmodule (Fin 2) ℂ n) :
+    (homogeneousSubmoduleFinTwoBasis ℂ n).repr
+        (homogeneousPolynomialRepresentation n (rotationAxis 2 (Real.pi / (l - k))) f) l =
+      -Complex.exp (((2 * k - n) * (Real.pi / (l - k)) / 2 : ℝ) * Complex.I) *
+        (homogeneousSubmoduleFinTwoBasis ℂ n).repr f l := by
+  have hlk : ((l : ℝ) - k) ≠ 0 := by
+    rw [sub_ne_zero, Ne, Nat.cast_inj]
+    exact fun h => hkl (Fin.ext h).symm
+  have hphase : ((2 * (l : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) =
+      (2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 + Real.pi := by
+    field_simp
+    ring
+  rw [homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two,
+    hphase, Complex.ofReal_add, add_mul, Complex.exp_add, Complex.exp_pi_mul_I, mul_neg_one]
+
 /-- The states of spin component `n / 2 - k` along the z axis are the multiples of the basis
 vector with index `k`, the monomial `X 0 ^ (n - k) * X 1 ^ k`. A state has this spin component
 when the lifted rotation by every angle `θ` about the z axis multiplies it by the phase
@@ -293,22 +326,14 @@ lemma forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_
     refine ⟨b.repr f k, ?_⟩
     have hl : ∀ l, l ≠ k → b.repr f l = 0 := by
       intro l hlk
-      have hlk' : ((l : ℝ) - k) ≠ 0 := by
-        rw [sub_ne_zero, Ne, Nat.cast_inj]
-        exact fun h' => hlk (Fin.ext h')
       have h1 :=
-        homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_rotationAxis_two
-          n (Real.pi / (l - k)) f l
-      rw [h, map_smul, smul_apply, smul_eq_mul, eq_comm] at h1
-      have hphase : ((2 * (l : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) =
-          (2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 + Real.pi := by
-        field_simp
-        ring
-      rw [hphase, Complex.ofReal_add, add_mul, Complex.exp_add, Complex.exp_pi_mul_I] at h1
+        homogeneousSubmoduleFinTwoBasis_repr_rotationAxis_two_pi_div
+          n (Ne.symm hlk) f
+      rw [h, map_smul, smul_apply, smul_eq_mul] at h1
       have hne := Complex.exp_ne_zero (((2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) *
         Complex.I)
       have h3 : (2 : ℂ) * Complex.exp (((2 * (k : ℕ) - n) * (Real.pi / (l - k)) / 2 : ℝ) *
-          Complex.I) * b.repr f l = 0 := by linear_combination -h1
+          Complex.I) * b.repr f l = 0 := by linear_combination h1
       simpa [hne] using h3
     conv_lhs => rw [← b.sum_repr f]
     exact Finset.sum_eq_single k (fun l _ hlk => by rw [hl l hlk, zero_smul])
@@ -317,6 +342,43 @@ lemma forall_homogeneousPolynomialRepresentation_rotationAxis_two_apply_eq_smul_
     rw [map_smul,
       homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis,
       smul_comm]
+
+/-!
+
+## E. Transforming the spin states
+
+-/
+
+/-- The matrix `A` sends the state of spin component `n / 2` along the z axis, the basis vector
+`X 0 ^ n`, to a superposition of the spin states. Its amplitude on the basis vector with index `l`
+is `choose n l * (A.1 0 0) ^ (n - l) * (A.1 1 0) ^ l`, by the binomial theorem. When both entries
+`A.1 0 0` and `A.1 1 0` are nonzero, every spin component occurs. -/
+lemma homogeneousPolynomialRepresentation_homogeneousSubmoduleFinTwoBasis_zero (n : ℕ)
+    (A : SL(2, ℂ)) :
+    homogeneousPolynomialRepresentation n A (homogeneousSubmoduleFinTwoBasis ℂ n 0) =
+      ∑ l : Fin (n + 1), ((n.choose l : ℂ) * A.1 0 0 ^ (n - l) * A.1 1 0 ^ (l : ℕ)) •
+        homogeneousSubmoduleFinTwoBasis ℂ n l := by
+  refine Subtype.ext ?_
+  rw [coe_homogeneousPolynomialRepresentation_apply, coe_homogeneousSubmoduleFinTwoBasis,
+    Submodule.coe_sum]
+  simp only [Submodule.coe_smul, coe_homogeneousSubmoduleFinTwoBasis, Fin.val_zero,
+    Nat.sub_zero, pow_zero, mul_one, map_pow, aeval_X, Fin.sum_univ_two]
+  rw [add_comm, add_pow, Finset.sum_range]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  simp only [smul_eq_C_mul, mul_pow, map_mul, map_pow, map_natCast]
+  ring
+
+/-- The matrix `A` sends the basis vector with index `k`, the monomial `X 0 ^ (n - k) * X 1 ^ k`,
+to a state whose amplitude on the state of spin component `n / 2` along the z axis is
+`(A.1 0 0) ^ (n - k) * (A.1 0 1) ^ k`. -/
+lemma homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply_zero
+    (n : ℕ) (A : SL(2, ℂ)) (k : Fin (n + 1)) :
+    (homogeneousSubmoduleFinTwoBasis ℂ n).repr
+        (homogeneousPolynomialRepresentation n A (homogeneousSubmoduleFinTwoBasis ℂ n k)) 0 =
+      A.1 0 0 ^ (n - k) * A.1 0 1 ^ (k : ℕ) := by
+  rw [homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval,
+    coe_homogeneousPolynomialRepresentation_apply, coe_homogeneousSubmoduleFinTwoBasis]
+  simp [Fin.sum_univ_two]
 
 end SL2C
 

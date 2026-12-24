@@ -16,7 +16,8 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 A homogeneous polynomial of degree `n` in the two variables `X 0` and `X 1` is a linear
 combination of the `n + 1` monomials `X 0 ^ (n - k) * X 1 ^ k`, for `k = 0, 1, …, n`. These
 monomials are linearly independent. So they form a basis of the homogeneous polynomials of
-degree `n`, which therefore have dimension `n + 1` over a field.
+degree `n`, which therefore have dimension `n + 1` over a field. The coordinate of a polynomial
+along `X 0 ^ n` in this basis is its value at the point `(1, 0)`.
 
 ## ii. Key results
 
@@ -28,6 +29,8 @@ degree `n`, which therefore have dimension `n + 1` over a field.
   dimension `n + 1`.
 - `MvPolynomial.homogeneousSubmoduleFinTwoBasis` : the basis of monomials, over a commutative
   ring.
+- `MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval` : the coordinate along
+  `X 0 ^ n` is the value of the polynomial at `(1, 0)`.
 
 ## iii. Table of contents
 
@@ -137,5 +140,18 @@ lemma homogeneousSubmoduleFinTwoBasis_last (n : ℕ) :
   refine Subtype.ext ?_
   rw [coe_homogeneousSubmoduleFinTwoBasis]
   simp
+
+/-- The coordinate of a homogeneous polynomial of degree `n` along the first basis vector
+`X 0 ^ n` is its value at the point `(1, 0)`. All the other monomials vanish there. -/
+lemma homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval (n : ℕ)
+    (f : homogeneousSubmodule (Fin 2) S n) :
+    (homogeneousSubmoduleFinTwoBasis S n).repr f 0 =
+      eval ![1, 0] (f : MvPolynomial (Fin 2) S) := by
+  conv_rhs => rw [← (homogeneousSubmoduleFinTwoBasis S n).sum_repr f]
+  rw [Submodule.coe_sum, map_sum, Finset.sum_eq_single 0]
+  · simp [coe_homogeneousSubmoduleFinTwoBasis]
+  · intro l _ hl
+    simp [coe_homogeneousSubmoduleFinTwoBasis, Fin.val_ne_zero_iff.mpr hl]
+  · simp
 
 end MvPolynomial

@@ -169,6 +169,7 @@ import PhyslibFrontier.Relativity.SL2C.BoostAxis
 import PhyslibFrontier.Relativity.SL2C.CayleyKlein
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Basic
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.HelicityRep
+import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Irreducible
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.OneEquiv
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic

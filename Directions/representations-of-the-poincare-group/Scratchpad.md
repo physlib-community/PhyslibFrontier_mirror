@@ -1570,6 +1570,34 @@ deprecated (`monomial_mul_monomial`), `Set.mem_setOf_eq` is `Set.mem_ofPred_eq`,
 explicitly (else `DecidableEq ?m` is stuck); a 92-character lemma name fits a line only at
 column 8 (`have h1 :=` then the name on its own line).
 
+Massive spin `j`, irreducibility: `HomogeneousPolynomialRepresentation/Basic.lean` section D
+`homogeneousSubmoduleFinTwoBasis_repr_rotationAxis_two_pi_div` (rotation by `π / (l - k)`:
+coordinate `l` gets minus the phase of `k`; the iff proof now uses it, reuse it rather than
+redoing the `hphase` computation; the name drops `homogeneousPolynomialRepresentation` because
+the full name passes 100 characters even at column 8); section E
+`homogeneousPolynomialRepresentation_homogeneousSubmoduleFinTwoBasis_zero` (`A` on `X 0 ^ n`:
+amplitudes `choose n l * A00 ^ (n - l) * A10 ^ l`, via `add_pow`, `Finset.sum_range`,
+`smul_eq_C_mul`, `ring`) and
+`homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply_zero` (amplitude
+of `A (b k)` on `X 0 ^ n` is `A00 ^ (n - k) * A01 ^ k`, via the new ForMathlib
+`MvPolynomial.homogeneousSubmoduleFinTwoBasis_repr_apply_zero_eq_eval`: coordinate along
+`X 0 ^ n` = value at `(1, 0)`; reviewers rejected `_repr_zero` and `..._representation_zero`,
+which read as the zero polynomial / the `n = 0` representation). New
+`HomogeneousPolynomialRepresentation/Irreducible.lean` (reviewers wanted irreducibility, a named
+property, in its own file rather than a section of `Basic.lean`):
+`repr_smul_homogeneousSubmoduleFinTwoBasis_mem_of_forall_rotationAxis_two` (a subspace kept by
+z rotations contains `repr f l • b l` for each of its `f`; strong induction on
+`(b.repr f).support.card`),
+`eq_bot_or_eq_top_of_forall_homogeneousPolynomialRepresentation_rotationAxis_apply_mem` (kept by
+y and z rotations: `⊥` or `⊤`; uses `rotationAxis 1 (π / 2)`), the `SU(2)` version
+`eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_homogeneousPolynomialRepresentation_apply_mem`
+(name on its own line after `lemma`, exactly 100 characters) and
+`isIrreducible_homogeneousPolynomialRepresentation` (`SL(2, ℂ)`; needs a `Nontrivial` instance
+from `(homogeneousSubmoduleFinTwoBasis ℂ n).ne_zero 0`, and the import
+`Mathlib.RepresentationTheory.Irreducible`). Tips: `set b := homogeneousSubmoduleFinTwoBasis ℂ n`
+blocks `simp` with lemmas stated on the full name; add `b` (and any `set` angle `θ`, phase `p`)
+to the `simp only` list; `Finsupp.sub_apply` is deprecated, use root `sub_apply`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1628,13 +1656,14 @@ column 8 (`have h1 :=` then the name on its own line).
    spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
    the identification with `LeftHandedWeyl.rep` for `n = 1`, and the monomial basis of the
-   `2 j + 1` states with its one-dimensional z weight spaces (see Done). Next for massive spin
+   `2 j + 1` states with its one-dimensional z weight spaces, and irreducibility under `SU(2)`
+   and `SL(2, ℂ)` (see Done). Next for massive spin
    `j`: the `SU(2)`-invariant inner product (`‖X 0 ^ a X 1 ^ b‖² = a! b!`) and the
    restriction to the lifted little group of `restMomentum` as a unitary representation on a
-   Hilbert space (like `spinOneHalfRepresentation`), then its induced `L²` representation
-   (massive spin `j`); irreducibility under `SU(2)` (via the weights of `rotationAxis 2` and
-   raising by `rotationAxis 1`); the equivalence with `n = 2` and the vector representation on the
-   rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
+   Hilbert space (like `spinOneHalfRepresentation`, whose irreducibility can then follow from
+   the `SU(2)` lemma via `mem_comap_stabilizer_restMomentum_iff`), then its induced `L²`
+   representation (massive spin `j`); the equivalence with `n = 2` and the vector representation
+   on the rest frame (spin one); the Lie-algebra side (`W² = (m c)² j (j + 1)`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
