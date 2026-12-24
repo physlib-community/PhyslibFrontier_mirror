@@ -28,7 +28,17 @@ density.
 
 ## iv. References
 
-* None.
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the London
+  equations of a superconductor). [ref: jackson1999classical]
+* Wikipedia contributors, London equations, section Description, the second London equation.
+  It sets the curl of the supercurrent density proportional to the magnetic field.
+  <https://en.wikipedia.org/wiki/London_equations#Description>.
+  [ref: wikipedia_london_equations]
+* Wikipedia contributors, Inhomogeneous electromagnetic wave equation, section SI units,
+  subsection E and B fields, the wave equation for the magnetic field. Its source is
+  proportional to `∇ × J`.
+  <https://en.wikipedia.org/wiki/Inhomogeneous_electromagnetic_wave_equation#E_and_B_fields>.
+  [ref: wikipedia_inhomogeneous_electromagnetic_wave_equation]
 
 -/
 

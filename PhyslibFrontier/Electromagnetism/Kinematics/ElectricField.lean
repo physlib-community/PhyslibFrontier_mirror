@@ -27,7 +27,16 @@ field of a source and the field of its image in a mirror.
 
 ## iv. References
 
-* None.
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., Introduction, section I.3 (linear
+  superposition). [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 6.2 (the electric field in terms
+  of the scalar and vector potentials). [ref: jackson1999classical]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 2.1 (the method of images).
+  [ref: jackson1999classical]
+* Wikipedia contributors, Electromagnetic four-potential, section Definition, the electric field
+  in terms of the scalar and vector potentials. It is linear in them.
+  <https://en.wikipedia.org/wiki/Electromagnetic_four-potential#Definition>.
+  [ref: wikipedia_electromagnetic_four_potential]
 
 -/
 

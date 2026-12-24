@@ -33,7 +33,14 @@ All are in the namespace `Electromagnetism.ElectromagneticPotential`.
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Electromagnetic tensor, section Definition, subsection Relationship
+  with the classical fields, the magnetic field vector from the space-space components of the
+  field strength. Those components are the matrix `B₀` here, and the formula there reduces to
+  `Bᵢ = - B₀ (i + 1, i + 2)`.
+  <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Relationship_with_the_classical_fields>.
+  [ref: wikipedia_electromagnetic_tensor]
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 11.9 (the field-strength tensor
+  and its electric and magnetic components, in Gaussian units). [ref: jackson1999classical]
 
 -/
 
