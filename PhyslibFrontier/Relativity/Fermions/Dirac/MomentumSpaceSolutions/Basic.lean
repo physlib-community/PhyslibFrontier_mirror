@@ -418,11 +418,8 @@ massless shell form a space of dimension two. The momentum `p` is a Lorentz tran
 momentum along the z axis, and the transformation maps the solutions there onto those at `p`. -/
 lemma finrank_momentumSpaceSolutions_of_mem_massShell_zero (hp : p ∈ massShell c 0) :
     Module.finrank ℂ (momentumSpaceSolutions c 0 p) = 2 := by
-  rw [massShell_zero_eq_orbit_masslessMomentum one_pos, MulAction.mem_orbit_iff] at hp
-  obtain ⟨Λ, rfl⟩ := hp
-  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
-  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup,
-    finrank_momentumSpaceSolutions_toLorentzGroup_smul,
+  obtain ⟨A, rfl⟩ := exists_toLorentzGroup_smul_masslessMomentum_eq one_pos hp
+  rw [finrank_momentumSpaceSolutions_toLorentzGroup_smul,
     finrank_momentumSpaceSolutions_masslessMomentum one_ne_zero]
 
 /-- Both chiralities occur at every massless four-momentum. Take a four-momentum `p` on the
@@ -432,10 +429,7 @@ chirality `gamma5`. Along the z axis, the solution with only one of the two heli
 has definite chirality. A Lorentz transformation carries it to `p` and keeps its chirality. -/
 lemma exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq (hp : p ∈ massShell c 0)
     (s : ℤˣ) : ∃ u ∈ momentumSpaceSolutions c 0 p, u ≠ 0 ∧ gamma5 u = ((s : ℤ) : ℂ) • u := by
-  rw [massShell_zero_eq_orbit_masslessMomentum one_pos, MulAction.mem_orbit_iff] at hp
-  obtain ⟨Λ, rfl⟩ := hp
-  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
-  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup]
+  obtain ⟨A, rfl⟩ := exists_toLorentzGroup_smul_masslessMomentum_eq one_pos hp
   obtain ⟨u, hu, hu0, hs⟩ : ∃ u ∈ momentumSpaceSolutions c 0 (masslessMomentum c 1 2),
       u ≠ 0 ∧ gamma5 u = ((s : ℤ) : ℂ) • u := by
     set e := momentumSpaceSolutionsMasslessMomentumEquiv c one_ne_zero

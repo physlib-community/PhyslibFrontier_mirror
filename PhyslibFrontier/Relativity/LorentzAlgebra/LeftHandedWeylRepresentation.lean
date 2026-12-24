@@ -90,11 +90,11 @@ with `W^μ` the component `pauliLubanski p μ`. Take a particle of energy `E` mo
 axis, with four-momentum `masslessMomentum c E 2`. We compute the matrices `ρ(W^μ)` at this
 four-momentum. The time and z components are both `E / c` times `!![-(I / 2), 0; 0, I / 2]`. The
 transverse components are nilpotent: they lower spin up to spin down. The spin-down spinor
-`Fermion.LeftHandedWeyl.basis 1` therefore satisfies `I ρ(W^μ) = -(1 / 2) p^μ` for every `μ`. So
-it has helicity `-1 / 2`, as found from the massless little group in
+`ψ = Fermion.LeftHandedWeyl.basis 1` therefore satisfies `I ρ(W^μ) ψ = -(1 / 2) p^μ ψ` for every
+`μ`. So it has helicity `-1 / 2`, as found from the massless little group in
 `PhyslibFrontier/Relativity/Fermions/Weyl/LeftHanded.lean`. Conversely, a nonzero left-handed
-spinor with `I ρ(W^μ) = h p^μ` for every `μ` is a multiple of the spin-down spinor, and `h` is
-`-1 / 2`. So a massless left-handed spinor has the single helicity `-1 / 2`.
+spinor `ψ` with `I ρ(W^μ) ψ = h p^μ ψ` for every `μ` is a multiple of the spin-down spinor, and
+`h` is `-1 / 2`. So a massless left-handed spinor has the single helicity `-1 / 2`.
 
 The representation is covariant under finite Lorentz transformations. Let `A` be an `SL(2, ℂ)`
 matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Conjugating a generator
@@ -102,6 +102,13 @@ matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Conj
 `A ρ(X) A⁻¹`. This covariance carries the Pauli–Lubanski matrices from `p` to `Λ • p`. The proof
 uses that a traceless matrix `M` with `M V(v) + V(v) Mᴴ = V(X v)` for every four-vector `v` is
 `ρ(X)`. Here `V(v)` is again the Hermitian matrix `Lorentz.Vector.toHermitianMatrix v`.
+
+So helicity is Lorentz invariant. A spinor `ψ` with `I ρ(W^μ(p)) ψ = h p^μ ψ` for every `μ` is
+carried by `A` to a spinor with the same property at `Λ • p`, with the same `h`. Every massless
+four-momentum is `Λ • p` for `p` along the z axis. So the helicity `-1 / 2` found along the z axis
+holds at every massless four-momentum. This is done in
+`PhyslibFrontier/Relativity/Fermions/Dirac/MomentumSpaceSolutions/Helicity.lean`, where the
+massless left-handed spinors are described by the massless Dirac equation.
 
 ## ii. Key results
 
@@ -150,6 +157,8 @@ uses that a traceless matrix `M` with `M V(v) + V(v) Mᴴ = V(X v)` for every fo
   the representation, `A ρ(X) A⁻¹` for the conjugated generator.
 - `lorentzAlgebra.leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul` : the
   Pauli–Lubanski vector at a transformed four-momentum.
+- `forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff` :
+  helicity is Lorentz invariant.
 
 ## iii. Table of contents
 
@@ -798,5 +807,43 @@ lemma leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, 
   rw [pauliLubanski_lorentzGroup_smul_of_isProper _ (Lorentz.SL2C.toLorentzGroup_det_one A),
     map_sum]
   simp only [map_smul, leftHandedWeylRepresentation_adjointAction]
+
+/-- Helicity is Lorentz invariant on left-handed Weyl spinors. Let `A` be an `SL(2, ℂ)` matrix and
+`Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `p` be a four-momentum, `ψ` a
+left-handed spinor and `h` a real number. Write `ρ(W^μ(p))` for the matrix of the component
+`pauliLubanski p μ` of the Pauli–Lubanski vector at `p`, and `I` for the imaginary unit. Write
+`ψ'` for the transformed spinor `Fermion.LeftHandedWeyl.rep A ψ`. Then
+`I ρ(W^μ(Λ • p)) ψ' = h (Λ • p)^μ ψ'` for every `μ` exactly when `I ρ(W^μ(p)) ψ = h p^μ ψ` for
+every `μ`. So a spinor of helicity `h` at `p` is carried to a spinor of the same helicity at
+`Λ • p`. -/
+lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff
+    (A : SL(2, ℂ)) (p : Lorentz.Vector 3) (ψ : Fermion.LeftHandedWeyl) (h : ℝ) :
+    (∀ μ, (I • leftHandedWeylRepresentation
+      (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ)) *ᵥ
+      (Fermion.LeftHandedWeyl.rep A ψ).val =
+      (h * (Lorentz.SL2C.toLorentzGroup A • p) μ) • (Fermion.LeftHandedWeyl.rep A ψ).val) ↔
+      ∀ μ, (I • leftHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val =
+        (h * p μ) • ψ.val := by
+  suffices H : ∀ (A : SL(2, ℂ)) (p : Lorentz.Vector 3) (ψ : Fermion.LeftHandedWeyl),
+      (∀ μ, (I • leftHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val =
+        (h * p μ) • ψ.val) →
+      ∀ μ, (I • leftHandedWeylRepresentation
+        (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ)) *ᵥ
+        (Fermion.LeftHandedWeyl.rep A ψ).val =
+        (h * (Lorentz.SL2C.toLorentzGroup A • p) μ) • (Fermion.LeftHandedWeyl.rep A ψ).val by
+    refine ⟨fun H' => ?_, H A p ψ⟩
+    have h' := H A⁻¹ _ _ H'
+    rwa [map_inv, inv_smul_smul, Representation.inv_self_apply] at h'
+  intro A p ψ H μ
+  have hA : (A⁻¹).1 * A.1 = 1 := by
+    rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
+  simp only [Fermion.LeftHandedWeyl.rep_apply]
+  rw [leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul, Finset.smul_sum, sum_mulVec,
+    Lorentz.Vector.smul_eq_sum, Finset.mul_sum, Finset.sum_smul]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [smul_comm I, smul_mulVec, smul_mulVec, ← mulVec_mulVec, mulVec_mulVec ψ.val, hA,
+    one_mulVec, ← mulVec_mulVec, ← mulVec_smul, ← smul_mulVec I, H, mulVec_smul, smul_smul]
+  congr 1
+  ring
 
 end lorentzAlgebra

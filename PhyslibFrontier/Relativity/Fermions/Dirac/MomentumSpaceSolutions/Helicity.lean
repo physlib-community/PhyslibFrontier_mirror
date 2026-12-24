@@ -42,6 +42,15 @@ The same holds at every four-momentum `p` on the positive-energy massless shell.
 `Fermion.Dirac.rep A` commutes with `γ⁵`. So `I ρ(W^μ) u = (1 / 2) p^μ γ⁵ u` carries over from `q`
 to `p`.
 
+A massless Weyl fermion is a Dirac spinor of one chirality. A left-handed spinor `ψ` solves the
+left-handed Weyl equation at `p` when the Dirac spinor `⟨ψ, 0⟩` solves the massless Dirac
+equation at `p`. Likewise a dual right-handed spinor `χ` solves the right-handed Weyl equation
+when `⟨0, χ⟩` does. Taking the two parts of the Dirac result, `ψ` has helicity `-1 / 2` and `χ`
+has helicity `1 / 2`, at every massless `p`. Conversely, a nonzero left-handed spinor of definite
+helicity at `p` solves the left-handed Weyl equation, and its helicity is `-1 / 2`. The same holds
+for dual right-handed spinors, with helicity `1 / 2`. These converses use that helicity is Lorentz
+invariant, which reduces them to the z axis.
+
 ## ii. Key results
 
 - `Fermion.Dirac.I_smul_diracRepresentation_pauliLubanski_masslessMomentum_apply_of_mem` : on the
@@ -56,12 +65,22 @@ to `p`.
 - The same helicity and chirality statement at every massless four-momentum, for all components
   `μ` at once, is the lemma below.
 `Fermion.Dirac.forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_mem_massShell_zero`
+- `Fermion.Dirac.I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_of_mem` : a solution
+  of the left-handed Weyl equation has helicity `-1 / 2` at every massless four-momentum.
+- `Fermion.Dirac.I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_of_mem` : a
+  solution of the right-handed Weyl equation has helicity `1 / 2`.
+- `Fermion.Dirac.forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff` : a
+  nonzero left-handed spinor has a definite helicity exactly when it solves the left-handed Weyl
+  equation, and its helicity is then `-1 / 2`.
+- `Fermion.Dirac.forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff` :
+  the same for dual right-handed spinors, with helicity `1 / 2`.
 
 ## iii. Table of contents
 
 - A. The Pauli–Lubanski vector on massless solutions
 - B. Helicity and chirality
 - C. Every massless four-momentum
+- D. Massless Weyl fermions
 
 ## iv. References
 
@@ -220,11 +239,7 @@ lemma I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero
     {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c 0) (μ : Fin 1 ⊕ Fin 3) {u : Dirac}
     (hu : u ∈ momentumSpaceSolutions c 0 p) :
     (I • diracRepresentation (pauliLubanski p μ)) u = ((1 / 2) * p μ : ℂ) • gamma5 u := by
-  rw [Lorentz.Vector.massShell_zero_eq_orbit_masslessMomentum one_pos,
-    MulAction.mem_orbit_iff] at hp
-  obtain ⟨Λ, rfl⟩ := hp
-  obtain ⟨A, rfl⟩ := Lorentz.SL2C.toRestrictedLorentzGroup_surjective Λ
-  rw [Subgroup.smul_def, Lorentz.SL2C.coe_toRestrictedLorentzGroup] at hu ⊢
+  obtain ⟨A, rfl⟩ := Lorentz.Vector.exists_toLorentzGroup_smul_masslessMomentum_eq one_pos hp
   obtain ⟨u, rfl⟩ : ∃ u', u = rep A u' :=
     ⟨rep A⁻¹ u, (Representation.self_inv_apply rep A u).symm⟩
   rw [rep_apply_mem_momentumSpaceSolutions_iff] at hu
@@ -259,6 +274,106 @@ lemma forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_mem_massSh
   forall_I_smul_diracRepresentation_pauliLubanski_apply_eq_iff_of_apply_eq
     (Lorentz.Vector.timeComponent_pos_of_mem_massShell hp).ne' hu0
     (fun μ => I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero hp μ hu) h
+
+/-!
+
+## D. Massless Weyl fermions
+
+-/
+
+/-- A massless left-handed Weyl fermion has helicity `-1 / 2` at every massless four-momentum. Let
+`p` be a four-momentum on the positive-energy massless shell, with `c` the speed of light. Let `ψ`
+be a left-handed spinor whose Dirac spinor `⟨ψ, 0⟩` solves the massless Dirac equation at `p`.
+This is the left-handed Weyl equation. Write `ρ(W^μ)` for the matrix of the component `μ` of the
+Pauli–Lubanski vector at `p` on left-handed spinors, and `I` for the imaginary unit. Then
+`I ρ(W^μ) ψ = -(1 / 2) p^μ ψ` for every `μ`. -/
+lemma I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_of_mem {p : Lorentz.Vector 3}
+    (hp : p ∈ Lorentz.Vector.massShell c 0) (μ : Fin 1 ⊕ Fin 3) {ψ : LeftHandedWeyl}
+    (hψ : ⟨ψ, 0⟩ ∈ momentumSpaceSolutions c 0 p) :
+    (I • leftHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val =
+      (-(1 / 2) * p μ) • ψ.val := by
+  have h := congrArg (fun u : Dirac => u.left.val)
+    (I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero hp μ hψ)
+  simp only [LinearMap.smul_apply, diracRepresentation_apply_mk, gamma5_apply_mk, smul_mk,
+    LeftHandedWeyl.val_smul, LeftHandedWeyl.val_neg] at h
+  rw [smul_mulVec, h, ← Complex.coe_smul]
+  match_scalars
+  ring
+
+/-- A massless dual right-handed Weyl fermion has helicity `1 / 2` at every massless
+four-momentum. Let `p` be a four-momentum on the positive-energy massless shell, with `c` the
+speed of light. Let `χ` be a dual right-handed spinor whose Dirac spinor `⟨0, χ⟩` solves the
+massless Dirac equation at `p`. Write `ρ'(W^μ)` for the matrix of the component `μ` of the
+Pauli–Lubanski vector at `p` on dual right-handed spinors, and `I` for the imaginary unit. Then
+`I ρ'(W^μ) χ = (1 / 2) p^μ χ` for every `μ`. -/
+lemma I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_of_mem {p : Lorentz.Vector 3}
+    (hp : p ∈ Lorentz.Vector.massShell c 0) (μ : Fin 1 ⊕ Fin 3) {χ : DualRightHandedWeyl}
+    (hχ : ⟨0, χ⟩ ∈ momentumSpaceSolutions c 0 p) :
+    (I • dualRightHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ χ.val =
+      ((1 / 2) * p μ) • χ.val := by
+  have h := congrArg (fun u : Dirac => u.dualRight.val)
+    (I_smul_diracRepresentation_pauliLubanski_apply_of_mem_massShell_zero hp μ hχ)
+  simp only [LinearMap.smul_apply, diracRepresentation_apply_mk, gamma5_apply_mk, smul_mk,
+    DualRightHandedWeyl.val_smul] at h
+  rw [smul_mulVec, h, ← Complex.coe_smul]
+  match_scalars
+  ring
+
+/-- At every massless four-momentum, the left-handed spinors of definite helicity are exactly the
+solutions of the left-handed Weyl equation, and their helicity is `-1 / 2`. Let `p` be a
+four-momentum on the positive-energy massless shell, with `c` the speed of light. Let `ψ` be a
+nonzero left-handed spinor and `h` a real number. Write `ρ(W^μ)` for the matrix of the component
+`μ` of the Pauli–Lubanski vector at `p` on left-handed spinors, and `I` for the imaginary unit.
+Then `I ρ(W^μ) ψ = h p^μ ψ` for every `μ` exactly when `h = -1 / 2` and the Dirac spinor
+`⟨ψ, 0⟩` solves the massless Dirac equation at `p`. The proof writes `p` as `Λ • q`, with `q` the
+reference momentum along the z axis and `Λ` the Lorentz transformation of an `SL(2, ℂ)` matrix
+`A`. Helicity is Lorentz invariant, and along the z axis the result is known. -/
+lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff
+    {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c 0) {ψ : LeftHandedWeyl}
+    (hψ : ψ ≠ 0) (h : ℝ) :
+    (∀ μ, (I • leftHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val = (h * p μ) • ψ.val) ↔
+      h = -(1 / 2) ∧ ⟨ψ, 0⟩ ∈ momentumSpaceSolutions c 0 p := by
+  refine ⟨fun H => ?_, fun ⟨hh, hψp⟩ μ => hh ▸
+    I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_of_mem hp μ hψp⟩
+  obtain ⟨A, rfl⟩ := Lorentz.Vector.exists_toLorentzGroup_smul_masslessMomentum_eq one_pos hp
+  obtain ⟨ψ, rfl⟩ : ∃ ψ', ψ = LeftHandedWeyl.rep A ψ' :=
+    ⟨LeftHandedWeyl.rep A⁻¹ ψ, (Representation.self_inv_apply _ A ψ).symm⟩
+  rw [forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff,
+    forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff
+      one_ne_zero (fun h0 => hψ (by rw [h0, map_zero]))] at H
+  refine ⟨H.1, ?_⟩
+  rw [← map_zero (DualRightHandedWeyl.rep A), ← rep_apply_mk,
+    rep_apply_mem_momentumSpaceSolutions_iff,
+    mem_momentumSpaceSolutions_masslessMomentum_iff one_ne_zero]
+  exact ⟨LeftHandedWeyl.mem_span_basis_one_iff.mp H.2, congrFun DualRightHandedWeyl.val_zero 1⟩
+
+/-- At every massless four-momentum, the dual right-handed spinors of definite helicity are
+exactly the solutions of the right-handed Weyl equation, and their helicity is `1 / 2`. Let `p`
+be a four-momentum on the positive-energy massless shell, with `c` the speed of light. Let `χ` be
+a nonzero dual right-handed spinor and `h` a real number. Write `ρ'(W^μ)` for the matrix of the
+component `μ` of the Pauli–Lubanski vector at `p` on dual right-handed spinors, and `I` for the
+imaginary unit. Then `I ρ'(W^μ) χ = h p^μ χ` for every `μ` exactly when `h = 1 / 2` and the Dirac
+spinor `⟨0, χ⟩` solves the massless Dirac equation at `p`. -/
+lemma forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff
+    {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c 0) {χ : DualRightHandedWeyl}
+    (hχ : χ ≠ 0) (h : ℝ) :
+    (∀ μ, (I • dualRightHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ χ.val =
+      (h * p μ) • χ.val) ↔
+      h = 1 / 2 ∧ ⟨0, χ⟩ ∈ momentumSpaceSolutions c 0 p := by
+  refine ⟨fun H => ?_, fun ⟨hh, hχp⟩ μ => hh ▸
+    I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_of_mem hp μ hχp⟩
+  obtain ⟨A, rfl⟩ := Lorentz.Vector.exists_toLorentzGroup_smul_masslessMomentum_eq one_pos hp
+  obtain ⟨χ, rfl⟩ : ∃ χ', χ = DualRightHandedWeyl.rep A χ' :=
+    ⟨DualRightHandedWeyl.rep A⁻¹ χ, (Representation.self_inv_apply _ A χ).symm⟩
+  rw [
+    forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff,
+   forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff
+      one_ne_zero (fun h0 => hχ (by rw [h0, map_zero]))] at H
+  refine ⟨H.1, ?_⟩
+  rw [← map_zero (LeftHandedWeyl.rep A), ← rep_apply_mk,
+    rep_apply_mem_momentumSpaceSolutions_iff,
+    mem_momentumSpaceSolutions_masslessMomentum_iff one_ne_zero]
+  exact ⟨congrFun LeftHandedWeyl.val_zero 0, DualRightHandedWeyl.mem_span_basis_zero_iff.mp H.2⟩
 
 end Dirac
 

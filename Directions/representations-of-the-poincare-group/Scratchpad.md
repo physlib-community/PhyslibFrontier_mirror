@@ -1269,6 +1269,27 @@ section F (`(A⁻¹)ᴴ ρ_R X Aᴴ`) and `DiracRepresentation.lean` section F
 `mul_apply_eq_comp` is root-level; `LinearMap.sum_apply` for sums of linear maps; `rw` with
 `← (rep A).map_smul` (not bare `map_smul`) to avoid a timeout.
 
+Massless Weyl helicity at every massless `p`: `LeftHandedWeylRepresentation.lean` section G
+`forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff` and
+`DualRightHandedWeylRepresentation.lean` section F (same with `dualRight…`): helicity is Lorentz
+invariant (`∀ μ, I ρ(W^μ(Λ_A p)) (rep A ψ) = h (Λ_A p)^μ (rep A ψ)` iff the same at `p` for `ψ`;
+proof proves one direction via `suffices` and applies it to `A⁻¹`). `MomentumSpaceSolutions/Helicity.lean`
+section D (Weyl equation = `⟨ψ, 0⟩` resp. `⟨0, χ⟩` in `momentumSpaceSolutions c 0 p`):
+`I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_of_mem` (`-(1/2) p^μ`, from the Dirac
+lemma by taking `.left.val`), `I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_of_mem`
+(`+(1/2)`), and the iffs `forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff`
+/ `forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_mulVec_eq_iff` (nonzero spinor:
+definite helicity `h` iff `h = ∓1/2` and the Weyl equation holds; via covariance and the z-axis
+iff). Tips: `simp only [LeftHandedWeyl.rep_apply]` (not `rw`, which leaves `{val := …}.val`);
+`Lorentz.SL2C.inverse_coe` turns `A.1⁻¹` into `(A⁻¹).1`; `⟨rep A ψ, 0⟩` is
+`Dirac.rep A ⟨ψ, 0⟩` by `← map_zero (DualRightHandedWeyl.rep A), ← rep_apply_mk`. Names here
+are near 100 characters: the dual right-handed z-axis iff fits only at column 3 inside `rw [`.
+New `MasslessMomentum/Basic.lean` section E `exists_toLorentzGroup_smul_masslessMomentum_eq`
+(`0 < E`, `p ∈ massShell c 0`: `∃ A : SL(2, ℂ), toLorentzGroup A • masslessMomentum c E 2 = p`,
+with unit check; the file now imports `SL2C/Basic.lean`). Reviewers rejected repeating the
+orbit/surjectivity block; use `obtain ⟨A, rfl⟩ := exists_toLorentzGroup_smul_masslessMomentum_eq
+one_pos hp` (now used in `Helicity.lean` and `MomentumSpaceSolutions/Basic.lean`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1303,9 +1324,7 @@ section F (`(A⁻¹)ᴴ ρ_R X Aᴴ`) and `DiracRepresentation.lean` section F
    helicity = chirality / 2 on the group side and, for the reference momentum along z, on the
    Lie-algebra side (`I ρ_D(W^μ) u = (1/2) p^μ γ⁵ u`, now at every massless `p`, with the
    finite covariance `ρ(Λ X Λ⁻¹) = S(A) ρ(X) S(A)⁻¹` of all three spinor representations, see
-   Done). Next: the Weyl versions at every massless `p` (the left- and dual right-handed
-   `W^μ = ∓(1/2) p^μ` on the images of `basis 1` / `basis 0`, from the new
-   `_pauliLubanski_toLorentzGroup_smul` lemmas); possibly `adjointAction` as a group hom into
+   Done; the Weyl versions at every massless `p` are done too). Next: possibly `adjointAction` as a group hom into
    `lorentzAlgebra ≃ₗ⁅ℝ⁆ lorentzAlgebra`; possibly the two spaces of definite chirality
    as bundled subrepresentations with `Representation.Equiv`s to the helicity representations
    (the invariant-subspace classification, see Done, is stated without new definitions); a

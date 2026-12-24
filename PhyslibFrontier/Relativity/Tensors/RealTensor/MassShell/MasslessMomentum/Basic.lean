@@ -7,7 +7,9 @@ module
 
 public import Physlib.Relativity.LorentzGroup.Boosts.Axis
 public import Physlib.Relativity.SL2C.CayleyKlein
+public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
+public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -38,9 +40,10 @@ that fix it. For any nonzero energy this is the same group, the stabilizer of th
 with time component one and unit spatial part along the chosen axis.
 
 In `3 + 1` dimensions an `SL(2, ℂ)` matrix moves the momentum along the z axis to the null
-momentum built from its second column, a two-component spinor. From this we find the lift of the
-little group to `SL(2, ℂ)`, the double cover of the restricted Lorentz group. For the momentum
-along the z axis it consists of the lower triangular matrices
+momentum built from its second column, a two-component spinor. Every four-momentum on the
+positive-energy massless shell is reached in this way. From the second-column formula we find the
+lift of the little group to `SL(2, ℂ)`, the double cover of the restricted Lorentz group. For
+the momentum along the z axis it consists of the lower triangular matrices
 `!![star w, 0; z, w]`, with `w` a complex number of modulus `‖w‖ = 1` and `z` any complex number.
 This is the double cover of the Euclidean group `ISO(2)` of the plane. The diagonal matrices
 lift the rotations about the direction of motion. The matrices with `w = 1` lift the null
@@ -66,8 +69,12 @@ the null rotations act nontrivially give the continuous-spin particles.
   nonzero energy scale.
 - `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum` : an `SL(2, ℂ)` matrix moves the
   momentum along the z axis to the null momentum built from its second column.
-- `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff` : the same in light-front form,
-  which singles out the matrices that move it to a given four-momentum.
+- `Lorentz.Vector.exists_toLorentzGroup_smul_masslessMomentum_eq` : every four-momentum on the
+  positive-energy massless shell is the image of the momentum along the z axis under an
+  `SL(2, ℂ)` matrix.
+- `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff` : the light-front form of
+  `toLorentzGroup_smul_masslessMomentum`, which singles out the matrices that move the momentum
+  along the z axis to a given four-momentum.
 - `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff` : the lifted little group of the
   momentum along the z axis consists of the lower triangular matrices with a bottom-right entry
   of modulus one.
@@ -408,6 +415,32 @@ lemma toLorentzGroup_smul_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ
   intro u v
   funext c E
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, toLorentzGroup_smul_masslessMomentum]
+
+/-- Every four-momentum on the positive-energy massless shell is the image of the reference
+momentum under an `SL(2, ℂ)` matrix. The reference momentum is that of a massless particle of
+positive energy `E` moving along the z axis, with `c` the speed of light. The matrix acts through
+its Lorentz transformation `toLorentzGroup`. This lets a result about the reference momentum be
+carried to every massless four-momentum. -/
+lemma exists_toLorentzGroup_smul_masslessMomentum_eq (hE : 0 < E) {p : Vector 3}
+    (hp : p ∈ massShell c 0) :
+    ∃ A : SL(2, ℂ), toLorentzGroup A • masslessMomentum c E (2 : Fin 3) = p := by
+  rw [massShell_zero_eq_orbit_masslessMomentum hE, MulAction.mem_orbit_iff] at hp
+  obtain ⟨Λ, rfl⟩ := hp
+  obtain ⟨A, rfl⟩ := toRestrictedLorentzGroup_surjective Λ
+  exact ⟨A, by rw [Subgroup.smul_def, coe_toRestrictedLorentzGroup]⟩
+
+/-- That every massless four-momentum is an `SL(2, ℂ)` image of the reference momentum holds in
+any units of energy, velocity and momentum. -/
+lemma exists_toLorentzGroup_smul_masslessMomentum_eq_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      0 < E.val → p.val ∈ massShell c 0 →
+        ∃ A : SL(2, ℂ), toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
+  intro u v
+  funext c E p
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE hp => exists_toLorentzGroup_smul_masslessMomentum_eq hE hp,
+    fun _ hE hp => exists_toLorentzGroup_smul_masslessMomentum_eq hE hp⟩
 
 /-- The light-front form of `toLorentzGroup_smul_masslessMomentum`. Let `A` be an `SL(2, ℂ)`
 matrix and `p` a four-momentum. Take the reference momentum of energy `E` along the z axis, with
