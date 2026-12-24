@@ -119,7 +119,8 @@ lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')
 
 /-- The theorem of Alexandrov and Zeeman. With at least two dimensions of space, every automorphism
 of the causal order of Minkowski spacetime is an orthochronous Lorentz transformation, followed by a
-dilation by a positive factor and a translation. Neither continuity nor linearity is assumed.
+dilation by a positive factor and a translation. Neither continuity nor linearity is assumed. This
+is Theorem 4 in section 5.2 of Giulini. It was proved by Alexandrov and, independently, by Zeeman.
 
 The translation is the image of the origin. Undoing it gives an automorphism which fixes the
 origin, and this is a Lorentz transformation followed by a dilation, by

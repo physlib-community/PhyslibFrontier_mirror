@@ -42,7 +42,13 @@ show that every linear map of this kind is a Lorentz transformation combined wit
 
 ## iv. References
 
-* None.
+* Giulini, Algebraic and geometric structures of Special Relativity, section 5.1, for the Minkowski
+  product and for timelike, lightlike and spacelike vectors.
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS1>. [ref: giulini2006_special_relativity]
+* Giulini, Algebraic and geometric structures of Special Relativity, section 5.2. Theorem 4 there
+  is the theorem of Alexandrov and Zeeman. Its conclusion is a Lorentz transformation combined with
+  a dilation, as in section C of this module.
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
 
 -/
 

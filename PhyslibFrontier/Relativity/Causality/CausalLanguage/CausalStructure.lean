@@ -94,7 +94,8 @@ transformation followed by a dilation. These are the steps of the theorem of Ale
 * Giulini, Algebraic and geometric structures of Special Relativity, section 3, for homogeneity and
   the principle of relativity.
   <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S3>. [ref: giulini2006_special_relativity]
-* Giulini, Algebraic and geometric structures of Special Relativity, section 5.2.
+* Giulini, Algebraic and geometric structures of Special Relativity, section 5.2. Theorem 4 there
+  is the theorem of Alexandrov and Zeeman.
   <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
 
 -/
