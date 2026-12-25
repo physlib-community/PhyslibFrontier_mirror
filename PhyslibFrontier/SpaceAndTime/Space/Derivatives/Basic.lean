@@ -40,7 +40,10 @@ uses Lean's convention that a derivative which does not exist has the value zero
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Del, section Directional derivative. The derivative of a field along
+  a vector is the sum of its partial derivatives along the coordinate axes, weighted by the
+  components of the vector. On a vector field it acts on each component.
+  <https://en.wikipedia.org/wiki/Del#Directional_derivative>. [ref: wikipedia_del]
 
 -/
 

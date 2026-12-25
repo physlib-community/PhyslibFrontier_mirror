@@ -34,7 +34,19 @@ not. It uses Lean's convention that a derivative which does not exist has the va
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Laplace operator, section Definition. In Cartesian coordinates the
+  Laplacian is the sum of the second derivatives along the coordinate axes.
+  <https://en.wikipedia.org/wiki/Laplace_operator#Definition>. [ref: wikipedia_laplace_operator]
+* Wikipedia contributors, Laplace operator, section Vector Laplacian. In Cartesian coordinates
+  the vector Laplacian of a vector field is the Laplacian of each of its components.
+  <https://en.wikipedia.org/wiki/Laplace_operator#Vector_Laplacian>.
+  [ref: wikipedia_laplace_operator]
+* Wikipedia contributors, London equations, section London penetration depth. The London
+  screening equation `Δᵥ B = (1 / λ²) B` for the magnetic field `B` in a superconductor with
+  penetration depth `λ`. For a field that depends only on the depth below a flat surface, its
+  solution decays exponentially with the depth.
+  <https://en.wikipedia.org/wiki/London_equations#London_penetration_depth>.
+  [ref: wikipedia_london_equations]
 
 -/
 

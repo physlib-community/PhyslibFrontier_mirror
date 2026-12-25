@@ -31,7 +31,11 @@ derivative which does not exist has the value zero.
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Curl (mathematics), section In Cartesian coordinate systems. The
+  components of the curl in Cartesian coordinates. For a field of the coordinate `x₀` alone, only
+  the derivatives along the `x₀` axis remain.
+  <https://en.wikipedia.org/wiki/Curl_(mathematics)#In_Cartesian_coordinate_systems>.
+  [ref: wikipedia_curl]
 
 -/
 
