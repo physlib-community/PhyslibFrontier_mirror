@@ -7,6 +7,7 @@ module
 
 public import Physlib.ClassicalMechanics.HamiltonianMechanics.PoissonBracket
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
+public import Physlib.ClassicalMechanics.PointParticle.Potential
 /-!
 
 # The anisotropic harmonic oscillator
@@ -18,8 +19,9 @@ spring constant may differ from axis to axis. The motions along different axes d
 each other, so each axis is a harmonic oscillator of its own.
 
 The energy of the motion along one axis is the sum of the kinetic and potential energies of that
-axis. The Hamiltonian is the sum of these axis energies. Each axis energy Poisson-commutes with
-the Hamiltonian, so each is conserved, and not only their sum.
+axis. The oscillator is a particle in the potential energy of its springs, so its Hamiltonian is
+that of Physlib's `ParticleInPotential`. It is the sum of the axis energies. Each axis energy
+Poisson-commutes with the Hamiltonian, so each is conserved, and not only their sum.
 
 As in `ClassicalMechanics.poissonBracket`, phase-space functions are read as `f p q`, with the
 momentum `p` first and the position `q` second.
@@ -30,6 +32,10 @@ momentum `p` first and the position `q` second.
   constant of each axis.
 - `ClassicalMechanics.AnisotropicHarmonicOscillator.axisEnergy` : the energy of the motion along
   one axis.
+- `ClassicalMechanics.AnisotropicHarmonicOscillator.toParticleInPotential` : the oscillator as a
+  particle in the potential energy of its springs.
+- `ClassicalMechanics.AnisotropicHarmonicOscillator.hamiltonian` : the Hamiltonian of this
+  particle.
 - `ClassicalMechanics.AnisotropicHarmonicOscillator.hamiltonian_eq_sum_axisEnergy` : the
   Hamiltonian is the sum of the axis energies.
 - `ClassicalMechanics.AnisotropicHarmonicOscillator.poissonBracket_axisEnergy_axisEnergy` and
@@ -149,27 +155,46 @@ lemma contDiff_axisEnergy [Fintype ι] (i : ι) {n : WithTop ℕ∞} :
 
 ## C. The Hamiltonian
 
+The oscillator is a particle in the potential `∑ i, k i * q i ^ 2 / 2` of its springs. Its
+Hamiltonian is the Hamiltonian of Physlib's `ParticleInPotential`, the kinetic energy
+`1 / (2 * m) * ⟪p, p⟫_ℝ` of the particle plus this potential energy.
+
 -/
 
 variable [Fintype ι]
 
-/-- The Hamiltonian of the anisotropic harmonic oscillator, the kinetic energy of the particle
-plus the potential energy of the springs. -/
-noncomputable def hamiltonian (p q : EuclideanSpace ℝ ι) : ℝ :=
-  1 / (2 * S.m) * ⟪p, p⟫_ℝ + ∑ i, S.k i * q i ^ 2 / 2
+/-- The anisotropic harmonic oscillator as a particle in the potential energy of its springs. -/
+noncomputable def toParticleInPotential : ParticleInPotential (EuclideanSpace ℝ ι) where
+  m := S.m
+  m_pos := S.m_pos
+  V q := ∑ i, S.k i * q i ^ 2 / 2
+  contDiff_V := by fun_prop
+
+@[simp]
+lemma toParticleInPotential_m : S.toParticleInPotential.m = S.m := rfl
+
+/-- The Hamiltonian of the anisotropic harmonic oscillator, the Hamiltonian of the particle in the
+potential energy of its springs. -/
+noncomputable abbrev hamiltonian (p q : EuclideanSpace ℝ ι) : ℝ :=
+  S.toParticleInPotential.hamiltonian p q
+
+/-- The Hamiltonian is the kinetic energy of the particle plus the potential energy of the
+springs. -/
+lemma hamiltonian_eq (p q : EuclideanSpace ℝ ι) :
+    S.hamiltonian p q = 1 / (2 * S.m) * ⟪p, p⟫_ℝ + ∑ i, S.k i * q i ^ 2 / 2 := rfl
 
 /-- The Hamiltonian is the sum of the energies of the axes. -/
 lemma hamiltonian_eq_sum_axisEnergy (p q : EuclideanSpace ℝ ι) :
     S.hamiltonian p q = ∑ i, S.axisEnergy i p q := by
-  simp only [hamiltonian, axisEnergy_eq, Finset.sum_add_distrib, real_inner_self_eq_norm_sq,
-    EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  simp only [hamiltonian_eq, axisEnergy_eq, Finset.sum_add_distrib,
+    real_inner_self_eq_norm_sq, EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
   congr 1
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- The Hamiltonian is a smooth function on phase space. -/
 @[fun_prop]
 lemma contDiff_hamiltonian {n : WithTop ℕ∞} : ContDiff ℝ n (Function.uncurry S.hamiltonian) := by
-  simp only [Function.uncurry_def, hamiltonian]
+  simp only [Function.uncurry_def, hamiltonian_eq]
   fun_prop
 
 /-!
@@ -180,14 +205,11 @@ lemma contDiff_hamiltonian {n : WithTop ℕ∞} : ContDiff ℝ n (Function.uncur
 
 /-- The gradient of the Hamiltonian in the momentum is the velocity of the particle. -/
 lemma hasGradientAt_hamiltonian_momentum (p q : EuclideanSpace ℝ ι) :
-    HasGradientAt (fun p' => S.hamiltonian p' q) (S.m⁻¹ • p) p := by
-  have h := ((hasGradientAt_inner_self p).const_mul (1 / (2 * S.m))).add
-    (hasGradientAt_const p (∑ i, S.k i * q i ^ 2 / 2))
-  have hvelocity : (1 / (2 * S.m)) • (2 : ℝ) • p + 0 = S.m⁻¹ • p := by
-    rw [add_zero, smul_smul]
-    congr 1
-    field_simp
-  exact hvelocity ▸ h
+    HasGradientAt (S.hamiltonian · q) (S.m⁻¹ • p) p := by
+  have h : DifferentiableAt ℝ (S.hamiltonian · q) p := by
+    simp only [hamiltonian_eq]
+    fun_prop
+  simpa [ParticleInPotential.gradient_hamiltonian_momentum] using h.hasGradientAt
 
 section
 
