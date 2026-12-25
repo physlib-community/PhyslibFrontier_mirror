@@ -1,0 +1,111 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+import PhyslibFrontier
+/-!
+
+# Challenge: the masses of the W and Z bosons from the Higgs vacuum
+
+The Higgs potential is `V(Φ) = -μ² |Φ|² + λ |Φ|⁴`. In Lean the squared mass parameter `μ²` is
+`P.μ2` and the quartic coupling `λ` is `P.𝓵`. The vacuum expectation value `v = √(μ² / λ)` is
+`P.vacuumExpectationValue`. The vacuum is the constant Higgs field with value `(0, √(v² / 2))`.
+In Lean this is `const (ofReal (P.vacuumExpectationValue ^ 2 / 2))`.
+
+The `SU(2)` coupling `g` is `c.weakIsospinCoupling`. The `U(1)` coupling `g'` is
+`c.hyperchargeCoupling`. The gauge bosons `W^1_μ, W^2_μ, W^3_μ` are `G.weakIsospinBoson 0`,
+`G.weakIsospinBoson 1` and `G.weakIsospinBoson 2`. The gauge boson `B_μ` is
+`G.hyperchargeBoson`. The charged `W` boson `W^+_μ = (W^1_μ - W^2_μ * Complex.I) / √2` is
+`G.chargedWBoson`. The `Z` boson `Z_μ = (g W^3_μ - g' B_μ) / √(g² + g'²)` is `G.zBoson c`. The
+masses `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2` are `c.wBosonMass v` and `c.zBosonMass v`.
+
+The kinetic term `(D_μ Φ)† (D^μ Φ)` of the Higgs field in the Lagrangian density is
+`HiggsField.kineticTerm`. The Minkowski metric `η` has signature `(+, -, -, -)`. A complex
+vector field `W^+_μ` of mass `m` has the mass term `m² W^+_μ W^{- μ}`. Here `W^-_μ` is the
+complex conjugate of `W^+_μ`, so this is `m²` times the sum over `μ` of `η μ μ * ‖W^+_μ‖²`. A
+real vector field `Z_μ` of mass `m` has the mass term `m² / 2 * Z_μ Z^μ`.
+
+The lemmas follow the derivation. The first four are the spontaneous symmetry breaking. The
+next two give the mass term of the gauge bosons. The last two give the masses from the
+couplings and the parameters of the potential.
+
+-/
+
+namespace ElectroweakSymmetryBreaking
+
+open StandardModel HiggsField HiggsVec minkowskiMatrix
+
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, the vacuum
+  expectation value of the Higgs potential `P` is positive. -/
+lemma vacuumExpectationValue_pos {P : Potential} (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) :
+    0 < P.vacuumExpectationValue := sorry
+
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, a Higgs field `φ`
+  and a spacetime point `x` minimize the Higgs potential `P` exactly when the squared norm of
+  `φ` at `x` is half the squared vacuum expectation value. So the zero field, which every gauge
+  transformation leaves unchanged, is not a minimum. -/
+lemma isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two {P : Potential}
+    (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) (φ : HiggsField) (x : SpaceTime) :
+    IsMinOn (fun (φ, x) => P.toFun φ x) Set.univ (φ, x) ↔
+      ‖φ‖_H^2 x = P.vacuumExpectationValue ^ 2 / 2 := sorry
+
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, the vacuum is a
+  minimum of the Higgs potential `P`. The vacuum is the constant Higgs field with value
+  `ofReal (P.vacuumExpectationValue ^ 2 / 2)`. -/
+lemma isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two {P : Potential}
+    (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) :
+    IsMinOn (fun (φ, x) => P.toFun φ x) Set.univ
+      (const (ofReal (P.vacuumExpectationValue ^ 2 / 2)), (0 : SpaceTime)) := sorry
+
+/-- The vacuum breaks the gauge symmetry down to color and electromagnetism. For a squared mass
+  parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, a generator `a` of the gauge algebra
+  annihilates the vacuum of the Higgs potential `P` exactly when it is the sum of a color
+  generator and a multiple of the electric charge. -/
+lemma gaugeAlgebraRepresentation_ofReal_vacuumExpectationValue_sq_div_two_eq_zero_iff
+    {P : Potential} (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) (a : GaugeAlgebra) :
+    gaugeAlgebraRepresentation a (ofReal (P.vacuumExpectationValue ^ 2 / 2)) = 0 ↔
+      a = (a.1, 0, 0) + U1LieAlgebra.toReal a.2.2 • GaugeAlgebra.electricCharge := sorry
+
+/-- On the vacuum of the Higgs potential `P`, the kinetic term of the Higgs field at the
+  spacetime point `x` is a mass term for the electroweak gauge bosons `G` with the gauge
+  couplings `c`. It gives the charged `W` boson `G.chargedWBoson` the mass term of a complex
+  vector field of mass `c.wBosonMass P.vacuumExpectationValue`. It gives the `Z` boson
+  `G.zBoson c` the mass term of a real vector field of mass
+  `c.zBosonMass P.vacuumExpectationValue`. -/
+lemma kineticTerm_toGaugeField_const_ofReal_eq_chargedWBoson_add_zBoson
+    (P : Potential) (G : ElectroweakGaugeBosons) (c : ElectroweakCouplings) (x : SpaceTime) :
+    kineticTerm (G.toGaugeField c) (const (ofReal (P.vacuumExpectationValue ^ 2 / 2))) x =
+      c.wBosonMass P.vacuumExpectationValue ^ 2 * ∑ μ, η μ μ * ‖G.chargedWBoson x μ‖ ^ 2 +
+        c.zBosonMass P.vacuumExpectationValue ^ 2 / 2 * ∑ μ, η μ μ * G.zBoson c x μ ^ 2 := sorry
+
+/-- With the weak isospin coupling alone, that is with `c.hyperchargeCoupling = 0`, the kinetic
+  term on the vacuum of the Higgs potential `P` at the spacetime point `x` gives each of the
+  three weak isospin bosons `G.weakIsospinBoson 0`, `G.weakIsospinBoson 1` and
+  `G.weakIsospinBoson 2` the mass term of a real vector field of mass
+  `c.wBosonMass P.vacuumExpectationValue`. -/
+lemma kineticTerm_toGaugeField_const_ofReal_of_hyperchargeCoupling_eq_zero
+    (P : Potential) (G : ElectroweakGaugeBosons) {c : ElectroweakCouplings}
+    (hc : c.hyperchargeCoupling = 0) (x : SpaceTime) :
+    kineticTerm (G.toGaugeField c) (const (ofReal (P.vacuumExpectationValue ^ 2 / 2))) x =
+      c.wBosonMass P.vacuumExpectationValue ^ 2 / 2 * ∑ μ, η μ μ *
+        (G.weakIsospinBoson 0 x μ ^ 2 + G.weakIsospinBoson 1 x μ ^ 2 +
+          G.weakIsospinBoson 2 x μ ^ 2) := sorry
+
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, the squared mass
+  of the `W` boson at the minimum of the Higgs potential `P` is fixed by the weak isospin
+  coupling and the two parameters of the potential. -/
+lemma wBosonMass_vacuumExpectationValue_sq {P : Potential} (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵)
+    (c : ElectroweakCouplings) :
+    c.wBosonMass P.vacuumExpectationValue ^ 2 =
+      c.weakIsospinCoupling ^ 2 * P.μ2 / (4 * P.𝓵) := sorry
+
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, the squared mass
+  of the `Z` boson at the minimum of the Higgs potential `P` is fixed by the two gauge couplings
+  and the two parameters of the potential. -/
+lemma zBosonMass_vacuumExpectationValue_sq {P : Potential} (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵)
+    (c : ElectroweakCouplings) :
+    c.zBosonMass P.vacuumExpectationValue ^ 2 =
+      (c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2) * P.μ2 / (4 * P.𝓵) := sorry
+
+end ElectroweakSymmetryBreaking

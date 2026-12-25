@@ -27,16 +27,23 @@ no hypercharge coupling, `g' = 0`.
 In Lean the couplings `g` and `g'` are `c.weakIsospinCoupling` and `c.hyperchargeCoupling`. The
 masses `m_Z` and `m_W` are `c.zBosonMass v` and `c.wBosonMass v`.
 
+The Higgs potential fixes `v`. With squared mass parameter `μ² ≥ 0` and quartic coupling
+`λ > 0`, its minimum is at `v² = μ² / λ`. The squared mass is then
+`m_Z² = (g² + g'²) μ² / (4 λ)`.
+
 ## ii. Key results
 
 - `ElectroweakCouplings.zBosonMass` : the mass `√(g² + g'²) v / 2` of the `Z` boson.
 - `ElectroweakCouplings.wBosonMass_sq_le_zBosonMass_sq` : the squared mass of the `Z` boson is
   at least that of the `W` boson.
+- `ElectroweakCouplings.zBosonMass_vacuumExpectationValue_sq` : the squared mass at the minimum
+  of the Higgs potential is `(g² + g'²) μ² / (4 λ)`.
 
 ## iii. Table of contents
 
 - A. The mass of the Z boson
 - B. Comparison with the mass of the W boson
+- C. The mass at the minimum of the Higgs potential
 
 ## iv. References
 
@@ -97,6 +104,27 @@ lemma zBosonMass_nonneg {v : ℝ} (hv : 0 ≤ v) : 0 ≤ c.zBosonMass v := by
 lemma wBosonMass_sq_le_zBosonMass_sq : c.wBosonMass v ^ 2 ≤ c.zBosonMass v ^ 2 := by
   rw [wBosonMass_sq, zBosonMass_sq]
   nlinarith [mul_nonneg (sq_nonneg c.hyperchargeCoupling) (sq_nonneg v)]
+
+/-!
+
+## C. The mass at the minimum of the Higgs potential
+
+The vacuum expectation value of the Higgs potential `P` is `v = √(μ² / λ)`. Here `μ²` is the
+squared mass parameter and `λ` is the quartic coupling. In Lean these are `P.μ2` and `P.𝓵`, and
+`v` is `P.vacuumExpectationValue`. With this `v` the squared mass of the `Z` boson is
+`m_Z² = (g² + g'²) μ² / (4 λ)`.
+
+-/
+
+/-- At the minimum of the Higgs potential `P`, with squared mass parameter `P.μ2 ≥ 0` and
+  quartic coupling `P.𝓵 > 0`, the squared mass of the `Z` boson is fixed by the two gauge
+  couplings and the two parameters of the potential. -/
+lemma zBosonMass_vacuumExpectationValue_sq {P : HiggsField.Potential}
+    (hμ : 0 ≤ P.μ2) (h𝓵 : 0 < P.𝓵) :
+    c.zBosonMass P.vacuumExpectationValue ^ 2 =
+      (c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2) * P.μ2 / (4 * P.𝓵) := by
+  rw [zBosonMass_sq, HiggsField.Potential.vacuumExpectationValue_sq hμ h𝓵]
+  field_simp
 
 end ElectroweakCouplings
 
