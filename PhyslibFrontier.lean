@@ -182,6 +182,7 @@ import PhyslibFrontier.QuantumMechanics.CARSystem.OfOrthonormal
 import PhyslibFrontier.QuantumMechanics.CARSystem.PolynomialCARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.UniversalSeminorm
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
+import PhyslibFrontier.QuantumMechanics.CCRRepresentation.PolynomialRepresentation
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
