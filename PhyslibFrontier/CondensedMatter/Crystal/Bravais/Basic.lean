@@ -6,27 +6,39 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.CondensedMatter.Crystal.Bravais.Basic
+public import Mathlib.Analysis.InnerProductSpace.Orthonormal
 /-!
 
-# The translation vectors of a Bravais lattice
+# The sites and translation vectors of a Bravais lattice
 
 ## i. Overview
 
-A Bravais lattice of dimension `d` in space is fixed by `d` primitive vectors. Its translations
+A Bravais lattice has a single site in each cell, so a site is determined by its cell.
+
+The lattice of dimension `d` is placed in space by `d` primitive vectors. Its translations
 are labelled by `d` integers. The vector of a translation is the combination of the primitive
 vectors with these integers as coefficients. In particular the basis translations, with one
 integer equal to `1` and the others `0`, move the lattice by the primitive vectors themselves.
 
+In the hypercubic lattice the primitive vectors are orthogonal and all have the lattice spacing as
+their length. The distance between two sites follows from their integer coordinates, and is never
+smaller than the lattice spacing.
+
 ## ii. Key results
 
+- `Crystal.bravais_site_ext_iff` : two sites are equal exactly when they lie in the same cell.
 - `Crystal.Embedding.vector_ofVectors` : the vector of a translation is the integer combination
   of the primitive vectors.
 - `Crystal.Embedding.vector_ofVectors_basisFun` : the vector of a basis translation is the
   corresponding primitive vector.
+- `Crystal.Embedding.le_dist_position_ofVectors` : on the hypercubic lattice, no two sites are
+  closer than the lattice spacing.
 
 ## iii. Table of contents
 
-- A. The vector of a translation
+- A. The sites
+- B. The vector of a translation
+- C. Distances between sites
 
 ## iv. References
 
@@ -36,11 +48,22 @@ integer equal to `1` and the others `0`, move the lattice by the primitive vecto
 
 @[expose] public section
 
-namespace Physlib.CondensedMatter.Crystal.Embedding
+namespace Physlib.CondensedMatter.Crystal
+
+/-! ## A. The sites -/
+
+/-- The unit cell of a Bravais lattice has a single site. -/
+instance (d : ℕ) : Unique (bravais d).UnitCell := inferInstanceAs (Unique Unit)
+
+/-- Two sites of a Bravais lattice are equal exactly when they lie in the same cell. -/
+lemma bravais_site_ext_iff {d : ℕ} {x y : (bravais d).Site} : x = y ↔ x.cell = y.cell :=
+  ⟨congrArg _, fun h => Site.ext h (Subsingleton.elim _ _)⟩
+
+namespace Embedding
 
 variable {d : ℕ} {E : Type*} [NormedAddCommGroup E]
 
-/-! ## A. The vector of a translation -/
+/-! ## B. The vector of a translation -/
 
 /-- The vector of the translation `n` of the Bravais lattice with primitive vectors `v` is the
 combination of the vectors `v j` with the integer coefficients `n j`. -/
@@ -53,4 +76,41 @@ lemma vector_ofVectors_basisFun (v : Fin d → E) (j : Fin d) :
     (ofVectors v).vector (Pi.basisFun ℤ (Fin d) j) = v j := by
   simp [vector_ofVectors, Pi.single_apply]
 
-end Physlib.CondensedMatter.Crystal.Embedding
+/-! ## C. Distances between sites -/
+
+section Distance
+
+variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] {v : Fin d → F} {a : ℝ}
+
+/-- On the hypercubic lattice with lattice spacing `a` and axes along the orthonormal vectors `v`,
+the squared distance between two sites is `a ^ 2` times the sum of the squared differences of
+their integer coordinates. -/
+lemma dist_position_ofVectors_sq (hv : Orthonormal ℝ v) (x y : (bravais d).Site) :
+    dist ((ofVectors fun j => a • v j).position x)
+      ((ofVectors fun j => a • v j).position y) ^ 2 =
+      a ^ 2 * ((∑ j, (y.cell j - x.cell j) ^ 2 : ℤ) : ℝ) := by
+  have h : (ofVectors fun j => a • v j).position y -
+      (ofVectors fun j => a • v j).position x =
+        ∑ j, (a * ((y.cell j - x.cell j : ℤ) : ℝ)) • v j := by
+    simp only [position_ofVectors, ← Finset.sum_sub_distrib, ← sub_smul]
+    exact Finset.sum_congr rfl fun j _ => by
+      rw [← Int.cast_smul_eq_zsmul ℝ, smul_smul, mul_comm]
+  rw [dist_comm, dist_eq_norm, h, ← real_inner_self_eq_norm_sq, hv.inner_sum]
+  simp [Finset.mul_sum, mul_pow, ← sq]
+
+/-- On the hypercubic lattice, different sites are at least the lattice spacing `a` apart. -/
+lemma le_dist_position_ofVectors (hv : Orthonormal ℝ v) (ha : 0 < a) {x y : (bravais d).Site}
+    (hxy : x ≠ y) :
+    a ≤ dist ((ofVectors fun j => a • v j).position x)
+      ((ofVectors fun j => a • v j).position y) := by
+  rw [← sq_le_sq₀ ha.le dist_nonneg, dist_position_ofVectors_sq hv]
+  refine le_mul_of_one_le_right (sq_nonneg a) (Int.cast_one_le_of_pos ?_)
+  obtain ⟨j, hj⟩ := Function.ne_iff.1 (mt bravais_site_ext_iff.2 hxy)
+  exact Finset.sum_pos' (fun i _ => sq_nonneg _)
+    ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero (sub_ne_zero.2 (Ne.symm hj))⟩
+
+end Distance
+
+end Embedding
+
+end Physlib.CondensedMatter.Crystal
