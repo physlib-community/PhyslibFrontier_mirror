@@ -32,9 +32,13 @@ the two charges that make up the hypercharge, `Y = T_3R + (B - L) / 2`.
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model, where hypercharge is `Y = T_3R + (B - L) / 2`),
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the
+  hypercharge `U(1)` acting on the right-handed `SU(2)` as `diag(α³, α⁻³)`),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
+* Wikipedia contributors, Chirality (physics), section Chiral symmetry, subsection An application
+  in particle physics (the electric charge `Q = T_3L + T_3R + (B - L) / 2`).
+  <https://en.wikipedia.org/wiki/Chirality_(physics)#An_application_in_particle_physics>.
+  [ref: wikipedia_chirality_physics]
 
 -/
 

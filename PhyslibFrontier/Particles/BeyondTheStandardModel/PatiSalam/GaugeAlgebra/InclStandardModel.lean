@@ -48,9 +48,13 @@ which are weak singlets. The hypercharge generator acts on each fermion by its h
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model, where hypercharge is `Y = T_3R + (B - L) / 2`),
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the map `β`
+  of the Standard Model group into the Pati–Salam group, and Theorem 3),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
+* Wikipedia contributors, Chirality (physics), section Chiral symmetry, subsection An application
+  in particle physics (the electric charge `Q = T_3L + T_3R + (B - L) / 2`).
+  <https://en.wikipedia.org/wiki/Chirality_(physics)#An_application_in_particle_physics>.
+  [ref: wikipedia_chirality_physics]
 * B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
   extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 2,
   Section II, Eq. (1), where `α` is the embedding of the Standard Model gauge algebra in the

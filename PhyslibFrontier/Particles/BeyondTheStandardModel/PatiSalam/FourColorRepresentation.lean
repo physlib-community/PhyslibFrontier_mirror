@@ -35,8 +35,11 @@ colors as `3_{1/6} ⊕ 1_{-1/2}`.
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model, with lepton number as the fourth color),
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the original paper of the model),
+  https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the map
+  `(α, h) ↦ diag(α h, α⁻³)` of `U(1) × SU(3)` into `SU(4)`),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
 
 -/
@@ -55,7 +58,8 @@ open FermionRepresentation
 
 /-- The color `su(3)` and a `u(1)` acting on the four Pati–Salam colors, `3_{1/6} ⊕ 1_{-1/2}`. The
   three quark colors are in the defining representation of `su(3)`, and the lepton color is a
-  singlet. The `u(1)` acts with the charges `(B - L) / 2`. -/
+  singlet. The `u(1)` acts with the charges `(B - L) / 2`. The four colors are those of Pati and
+  Salam (1974). -/
 noncomputable def fourColorRepresentation :
     FermionRepresentation (SULieAlgebra 3 ℂ × U1LieAlgebra) 4 :=
   (((defining 3).directSum (trivial _ 1)).comp

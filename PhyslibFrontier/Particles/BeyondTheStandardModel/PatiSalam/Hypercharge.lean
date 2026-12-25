@@ -36,9 +36,13 @@ by its color and its weak isospin index.
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model, where hypercharge is `Y = T_3R + (B - L) / 2`),
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the map `β`
+  of the Standard Model group into the Pati–Salam group, and Table 5),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
+* Wikipedia contributors, Chirality (physics), section Chiral symmetry, subsection An application
+  in particle physics (the electric charge `Q = T_3L + T_3R + (B - L) / 2`).
+  <https://en.wikipedia.org/wiki/Chirality_(physics)#An_application_in_particle_physics>.
+  [ref: wikipedia_chirality_physics]
 
 -/
 

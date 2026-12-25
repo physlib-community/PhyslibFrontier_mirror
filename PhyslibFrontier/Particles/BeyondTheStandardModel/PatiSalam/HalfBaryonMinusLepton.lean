@@ -32,9 +32,16 @@ colors, followed by the lepton color. A quark has baryon number `B = 1/3` and le
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model, with lepton number as the fourth color and `Y = T_3R + (B - L) / 2`),
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the original paper of the model),
+  https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the
+  hypercharges `1/3` and `-1` of the quark and lepton colors),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
+* Wikipedia contributors, Chirality (physics), section Chiral symmetry, subsection An application
+  in particle physics (the electric charge `Q = T_3L + T_3R + (B - L) / 2`).
+  <https://en.wikipedia.org/wiki/Chirality_(physics)#An_application_in_particle_physics>.
+  [ref: wikipedia_chirality_physics]
 
 -/
 
@@ -50,7 +57,7 @@ namespace PatiSalam
 
 /-- Half the baryon number minus the lepton number, `(B - L) / 2`, of the four Pati–Salam colors.
   It is `1/6` for each of the three quark colors and `-1/2` for the lepton color, which comes
-  last. -/
+  last. The four colors are those of Pati and Salam (1974). -/
 noncomputable def halfBaryonMinusLepton : Fin (3 + 1) → ℝ := ![1 / 6, 1 / 6, 1 / 6, -1 / 2]
 
 /-- The charges `(B - L) / 2` of the four colors, given as those of the three quark colors

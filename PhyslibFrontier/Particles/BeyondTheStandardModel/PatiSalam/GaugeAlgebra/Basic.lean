@@ -13,10 +13,10 @@ public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Killi
 
 ## i. Overview
 
-The Pati–Salam model unifies quarks and leptons by treating lepton number as a fourth color. Its
-gauge group is `SU(4) × SU(2) × SU(2)`, `PatiSalam.GaugeGroupI` in Physlib. The `SU(4)` contains
-the color `SU(3)` of the Standard Model. The two `SU(2)` factors act on the left-handed and on
-the right-handed fermions. The Lie algebra of this group, the gauge algebra, is
+The Pati–Salam model (Pati and Salam, 1974) unifies quarks and leptons by treating lepton number
+as a fourth color. Its gauge group is `SU(4) × SU(2) × SU(2)`, `PatiSalam.GaugeGroupI` in Physlib.
+The `SU(4)` contains the color `SU(3)` of the Standard Model. The two `SU(2)` factors act on the
+left-handed and on the right-handed fermions. The Lie algebra of this group, the gauge algebra, is
 `su(4) ⊕ su(2) ⊕ su(2)`. Allanach, Gripaios and Tooby-Smith call it `ps`.
 
 As for the Standard Model gauge algebra, we use the hermitian presentation of `SULieAlgebra`. A
@@ -37,8 +37,12 @@ Standard Model gauge algebra, with its abelian hypercharge factor `u(1)`.
 
 ## iv. References
 
-* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the Pati–Salam
-  model), https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the original paper of the model),
+  https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
+* J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the gauge
+  group `SU(2) × SU(2) × SU(4)` of the Pati–Salam model),
+  https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
 * B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
   extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 1, where
   the Pati–Salam algebra is written `ps := su(4) ⊕ su(2)^⊕2`,
@@ -70,7 +74,8 @@ namespace PatiSalam
 
 /-- The gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` of the Pati–Salam model, the Lie algebra of the gauge
   group `SU(4) × SU(2) × SU(2)`. Its elements are traceless hermitian `4 × 4` matrices for the four
-  colors, and `2 × 2` ones for the left-handed and for the right-handed weak isospin. -/
+  colors, and `2 × 2` ones for the left-handed and for the right-handed weak isospin. The model is
+  due to Pati and Salam (1974). -/
 abbrev GaugeAlgebra : Type := SULieAlgebra 4 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ
 
 /-!
