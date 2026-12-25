@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.MeasureTheory.Group.Prod
-public import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 /-!

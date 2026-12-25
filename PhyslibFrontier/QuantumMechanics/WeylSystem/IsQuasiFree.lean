@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
-public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance

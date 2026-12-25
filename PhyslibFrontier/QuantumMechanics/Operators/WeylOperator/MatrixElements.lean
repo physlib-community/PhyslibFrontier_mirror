@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
 /-!
 

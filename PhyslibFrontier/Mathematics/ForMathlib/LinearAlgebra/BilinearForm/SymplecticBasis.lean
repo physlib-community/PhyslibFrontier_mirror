@@ -62,6 +62,8 @@ namespace LinearMap.BilinForm
 
 open Module
 
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
 /-!
 
 ## A. The vectors orthogonal to a pair
@@ -70,8 +72,7 @@ open Module
 
 /-- A vector `v` is orthogonal to the span of `e` and `f`, with respect to a bilinear form `ω`,
 exactly when `ω(e, v) = 0` and `ω(f, v) = 0`. -/
-lemma mem_orthogonal_span_pair {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {ω : LinearMap.BilinForm K V} {e f v : V} :
+lemma mem_orthogonal_span_pair {ω : LinearMap.BilinForm K V} {e f v : V} :
     v ∈ ω.orthogonal (Submodule.span K {e, f}) ↔ ω e v = 0 ∧ ω f v = 0 := by
   refine ⟨fun h => ⟨h e (Submodule.subset_span (by simp)), h f (Submodule.subset_span (by simp))⟩,
     fun h w hw => ?_⟩
@@ -81,9 +82,9 @@ lemma mem_orthogonal_span_pair {K V : Type*} [Field K] [AddCommGroup V] [Module 
 /-- Let `ω` be a nondegenerate alternating form on a finite-dimensional space, and let `e` and `f`
 be vectors with `ω(e, f) = 1`. Then `ω` is also nondegenerate on the space of vectors orthogonal to
 both. -/
-lemma IsAlt.nondegenerate_restrict_orthogonal_span_pair {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt)
-    (h : ω.Nondegenerate) {e f : V} (hef : ω e f = 1) :
+lemma IsAlt.nondegenerate_restrict_orthogonal_span_pair [FiniteDimensional K V]
+    {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt) (h : ω.Nondegenerate) {e f : V}
+    (hef : ω e f = 1) :
     (ω.restrict (ω.orthogonal (Submodule.span K {e, f}))).Nondegenerate := by
   have hfe : ω f e = -1 := by rw [← hω.neg_eq, hef]
   have hdisj : Disjoint (Submodule.span K {e, f}) (ω.orthogonal (Submodule.span K {e, f})) := by
@@ -97,9 +98,9 @@ lemma IsAlt.nondegenerate_restrict_orthogonal_span_pair {K V : Type*} [Field K] 
 /-- Let `ω` be a nondegenerate alternating form on a finite-dimensional space `V`, and let `e` and
 `f` be vectors with `ω(e, f) = 1`. The space of vectors orthogonal to both has two dimensions fewer
 than `V`. -/
-lemma IsAlt.finrank_orthogonal_span_pair_add_two {K V : Type*} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt)
-    (h : ω.Nondegenerate) {e f : V} (hef : ω e f = 1) :
+lemma IsAlt.finrank_orthogonal_span_pair_add_two [FiniteDimensional K V]
+    {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt) (h : ω.Nondegenerate) {e f : V}
+    (hef : ω e f = 1) :
     finrank K (ω.orthogonal (Submodule.span K {e, f})) + 2 = finrank K V := by
   have hli : LinearIndependent K ![e, f] := LinearIndependent.pair_iff.2 fun a b hab =>
     ⟨by simpa [hω.self_eq_zero, hef] using congrArg (ω · f) hab,
@@ -119,7 +120,7 @@ lemma IsAlt.finrank_orthogonal_span_pair_add_two {K V : Type*} [Field K] [AddCom
 /-- A vector space of finite dimension `m` with a nondegenerate alternating bilinear form `ω`
 contains vectors `e₁, …, eₙ` and `f₁, …, fₙ` with `m = 2n`, `ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and
 `ω(eᵢ, fⱼ) = δᵢⱼ`. The proof is by induction on the dimension. -/
-lemma IsAlt.exists_symplectic_vectors {K : Type*} [Field K] (m : ℕ) :
+lemma IsAlt.exists_symplectic_vectors (m : ℕ) :
     ∀ (V : Type*) [AddCommGroup V] [Module K V] [FiniteDimensional K V]
       (ω : LinearMap.BilinForm K V), ω.IsAlt → ω.Nondegenerate → finrank K V = m →
       ∃ (n : ℕ) (e f : Fin n → V), m = 2 * n ∧ (∀ i j, ω (e i) (e j) = 0) ∧
@@ -152,8 +153,8 @@ symplectic basis `e₁, …, eₙ, f₁, …, fₙ`, also called a Darboux basis
 `ω(eᵢ, eⱼ) = ω(fᵢ, fⱼ) = 0` and `ω(eᵢ, fⱼ) = δᵢⱼ`. The vectors `eᵢ` are indexed by `Sum.inl i` and
 the `fᵢ` by `Sum.inr i`. This is the theorem of Arnold, section 41 (see also Wikipedia, Symplectic
 vector space, section Standard symplectic space). -/
-lemma IsAlt.exists_symplectic_basis {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] {ω : LinearMap.BilinForm K V} (hω : ω.IsAlt) (h : ω.Nondegenerate) :
+lemma IsAlt.exists_symplectic_basis [FiniteDimensional K V] {ω : LinearMap.BilinForm K V}
+    (hω : ω.IsAlt) (h : ω.Nondegenerate) :
     ∃ (n : ℕ) (b : Basis (Fin n ⊕ Fin n) K V),
       (∀ i j, ω (b (.inl i)) (b (.inl j)) = 0) ∧ (∀ i j, ω (b (.inr i)) (b (.inr j)) = 0) ∧
         ∀ i j, ω (b (.inl i)) (b (.inr j)) = if i = j then 1 else 0 := by
