@@ -31,6 +31,13 @@ modes, as for a quantum field, but each configuration contains finitely many par
 
 ## iv. References
 
+* V. Fock, Konfigurationsraum und zweite Quantelung, Z. Phys. 75 (1932), 622–647, the paper which
+  introduced Fock space. https://doi.org/10.1007/BF01344458 [ref: fock_1932]
+* Wikipedia contributors, Fock space, section Product states, indistinguishable particles, and a
+  useful basis for Fock space (the occupation number basis, with occupation numbers `0` and `1` for
+  fermions).
+  <https://en.wikipedia.org/wiki/Fock_space#Product_states,_indistinguishable_particles,_and_a_useful_basis_for_Fock_space>.
+  [ref: wikipedia_fock_space]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 5.3 (antisymmetric Fock spaces),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S5.SS3. [ref: derezinski2006]
@@ -51,7 +58,7 @@ open scoped symmDiff ENNReal InnerProductSpace
 
 /-- The fermionic Fock space in the occupation number basis. A state is a square-summable family of
 complex amplitudes, one for each finite set of occupied modes. The modes are labelled by the
-elements of the given type. -/
+elements of the given type. The construction is due to Fock (1932). -/
 abbrev FermionicFockSpace (ι : Type*) : Type _ := lp (fun _ : Finset ι => ℂ) 2
 
 namespace FermionicFockSpace

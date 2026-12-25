@@ -36,6 +36,9 @@ unchanged. This is why the operators of different modes anticommute.
 
 ## iv. References
 
+* P. Jordan and E. Wigner, Über das Paulische Äquivalenzverbot, Z. Phys. 47 (1928), 631–651, the
+  paper which introduced the Jordan–Wigner construction. https://doi.org/10.1007/BF01331938
+  [ref: jordan_wigner_1928]
 * Wikipedia contributors, Jordan–Wigner transformation, introduction (the construction was proposed
   by Jordan and Wigner in 1928).
   <https://en.wikipedia.org/wiki/Jordan%E2%80%93Wigner_transformation>.
