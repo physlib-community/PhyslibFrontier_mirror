@@ -17,7 +17,8 @@ A free spin-1/2 field `ψ` on spacetime, with values in the Dirac spinors, obeys
 `i ℏ γ^μ ∂_μ ψ = m c ψ`. Here `ℏ` is the reduced Planck constant, `m` the mass and `c` the speed of
 light. The `γ^μ` are Physlib's upper-index gamma matrices `Fermion.Dirac.gamma μ`, and `∂_μ` is
 the derivative along the spacetime coordinate `μ`. The left side is the Dirac operator
-`Fermion.Dirac.diracOperator ℏ ψ`.
+`Fermion.Dirac.diracOperator ℏ ψ`. Dirac introduced the equation in 1928, as the relativistic wave
+equation of the electron.
 
 Physlib's Dirac spinors carry no topology. So the derivative of a spinor field is taken component
 by component in the chiral basis `Fermion.Dirac.chiralBasis`. For a field that is a complex scalar
@@ -77,6 +78,13 @@ between energy, momentum and mass.
 
 ## iv. References
 
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  section 2, for the original form of the Dirac equation. Equation (4), on p. 613, is its first
+  form for no field, and equation (9), on p. 615, gives it with explicit matrices. In the
+  publisher's PDF, p. 613 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=4> and p. 615 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6>.
+  [ref: dirac_1928]
 * Wikipedia, Dirac equation, sections Covariant formulation, Lorentz transformations and Plane
   wave solutions, for the Dirac operator, its Lorentz covariance and its plane-wave solutions.
   <https://en.wikipedia.org/wiki/Dirac_equation#Covariant_formulation>,
@@ -88,8 +96,8 @@ between energy, momentum and mass.
   space as an equation for plane waves. <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.SS1>.
   [ref: steane2013_spinors]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, sections 3.2 and 3.3, for the
-  Dirac equation with the mostly minus metric, its Lorentz covariance and its plane-wave
-  solutions. [ref: peskin_schroeder_qft]
+  Dirac equation with the mostly minus metric, its Lorentz covariance, the Klein–Gordon equation
+  as its consequence, and its plane-wave solutions. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -317,7 +325,8 @@ lemma diracOperator_rep_apply_eq_smul (ℏ : ℝ) (A : SL(2, ℂ)) {ψ : SpaceTi
 
 /-- The square of the Dirac operator. Its value at the event `x` is `-ℏ ^ 2` times the
 d'Alembertian of the field, taken in the chiral components. Here `ℏ` is the reduced Planck
-constant. This is the textbook identity `(i ℏ γ^μ ∂_μ)² = -ℏ² ∂^μ ∂_μ`. It follows from the
+constant. This is the identity `(i ℏ γ^μ ∂_μ)² = -ℏ² ∂^μ ∂_μ`. Peskin and Schroeder, section
+3.2, use it to derive the Klein–Gordon equation from the Dirac equation. It follows from the
 anticommutation relations of the gamma matrices, `sum_sum_gamma_mul_gamma_apply`, and from the
 symmetry of second derivatives. The chiral components of the field must be twice continuously
 differentiable. -/

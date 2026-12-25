@@ -13,13 +13,13 @@ public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 
 ## i. Overview
 
-A massive particle of spin one-half at rest has the Dirac spinors `(ξ, ξ)`, for a two-component
-spin state `ξ` in `ℂ²` (`Fermion.Dirac.spinOneHalfEquiv`). Boosting such a spinor from rest to a
-four-momentum `p` on the positive-energy mass shell gives the textbook solution `u(p)` of the
-Dirac equation. Here the boost is the standard boost `Lorentz.ISL2C.standardBoost`, and the
-Lorentz action on Dirac spinors is `Fermion.Dirac.rep`. We call the result
-`Fermion.Dirac.uSpinor c hm p ξ`, with `c` the speed of light and `hm` the proof that the mass
-`m` is positive. It is linear in `ξ`.
+A massive particle of spin one-half at rest has the Dirac spinors `(ξ, ξ)`, for a two-component spin
+state `ξ` in `ℂ²` (`Fermion.Dirac.spinOneHalfEquiv`). Boosting such a spinor from rest to a
+four-momentum `p` on the positive-energy mass shell gives the solution `u(p)` of the Dirac
+equation. Up to normalization, it is the `u(p)` of Peskin and Schroeder, section 3.3. Here the
+boost is the standard boost `Lorentz.ISL2C.standardBoost`, and the Lorentz action on Dirac spinors
+is `Fermion.Dirac.rep`. We call the result `Fermion.Dirac.uSpinor c hm p ξ`, with `c` the speed of
+light and `hm` the proof that the mass `m` is positive. It is linear in `ξ`.
 
 Write `P` for the matrix `p⁰ - p⃗·σ⃗` of `p` and `P̄` for `p⁰ + p⃗·σ⃗`. The standard boost `B` is
 a Hermitian square root of `P / (m c)`. A Dirac spinor has a left-handed component, on which
@@ -29,7 +29,7 @@ inverse `B⁻¹` is a Hermitian square root of `P̄ / (m c)`. So
   `u(p) = (B ξ, B⁻¹ ξ)`.
 
 Peskin and Schroeder write `u(p) = (√(p·σ) ξ, √(p·σ̄) ξ)`, with the positive square roots. Up to
-the factor `√(m c)`, these are `B` and `B⁻¹`; their positivity is not proved here. Our
+the factor `√(m c)`, these are `B` and `B⁻¹`. Their positivity is not proved here. Our
 normalization gives `u = (ξ, ξ)` at rest.
 
 The spinor `u(p)` solves the Dirac equation `p̸ u = m c u` at `p`. Conversely, every solution

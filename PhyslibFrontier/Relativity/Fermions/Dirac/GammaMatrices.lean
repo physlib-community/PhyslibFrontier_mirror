@@ -16,14 +16,14 @@ public import PhyslibFrontier.Relativity.SL2C.Basic
 ## i. Overview
 
 Physlib's Clifford multiplication `Fermion.Dirac.gammaMatrix v` is the Dirac slash `v̸` of a
-four-vector `v`, acting on Dirac fermions. Take a matrix `A` in `SL(2, ℂ)`. Four-vectors
-transform with the Lorentz transformation `Λ`, which is `Lorentz.SL2C.toLorentzGroup A`. Dirac
-fermions transform with `S(Λ)`, which is `Fermion.Dirac.rep A`. Its inverse `S(Λ)⁻¹` is
-`rep A⁻¹`. The gamma matrices are Lorentz covariant: the transformed slash of a vector is the
-slash of the transformed vector. This is the identity `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸` of the textbooks.
-It is the reason the Dirac equation takes the same form in every inertial frame. For the
-upper-index gamma matrices `γ^ν`, which are `Fermion.Dirac.gamma ν`, it reads
-`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`.
+four-vector `v`, acting on Dirac fermions. Take a matrix `A` in `SL(2, ℂ)`. Four-vectors transform
+with the Lorentz transformation `Λ`, which is `Lorentz.SL2C.toLorentzGroup A`. Dirac fermions
+transform with `S(Λ)`, which is `Fermion.Dirac.rep A`. Its inverse `S(Λ)⁻¹` is `rep A⁻¹`. The gamma
+matrices are Lorentz covariant. The transformed slash of a vector is the slash of the transformed
+vector. This is the identity `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`. Peskin and Schroeder, section 3.2, give it
+for the gamma matrices themselves. It is the reason the Dirac equation takes the same form in every
+inertial frame. For the upper-index gamma matrices `γ^ν`, which are `Fermion.Dirac.gamma ν`, it
+reads `S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`.
 
 We prove it in the chiral basis. There, `rep A` has the blocks `A` and `(A⁻¹)ᴴ`, and
 `gammaMatrix v` has the off-diagonal blocks `v⁰ - v⃗·σ⃗` and `v⁰ + v⃗·σ⃗`. The first block
@@ -36,9 +36,9 @@ relates its left-handed and dual right-handed components.
 
 Finally, the anticommutation relations `{γ^μ, γ^ν} = 2 η^μν` turn a double contraction
 `γ^μ γ^ν v_μν` with coefficients symmetric in `μ` and `ν` into the single sum
-`η^μμ v_μμ`. With second derivatives as coefficients, this is the textbook step
-`(γ^μ ∂_μ)² = ∂^μ ∂_μ` showing that solutions of the Dirac equation obey the Klein–Gordon
-equation.
+`η^μμ v_μμ`. With second derivatives as coefficients, this is the step `(γ^μ ∂_μ)² = ∂^μ ∂_μ`.
+Peskin and Schroeder, section 3.2, use it to show that solutions of the Dirac equation obey the
+Klein–Gordon equation.
 
 In the chiral basis each upper-index gamma matrix `γ^μ` has two off-diagonal blocks. The upper
 right block is the Pauli matrix `σ μ`, and the lower left block is `σ μ` times the diagonal entry
@@ -64,7 +64,7 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 
 - `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
 - `Fermion.Dirac.rep_mul_gammaMatrix` : the Lorentz covariance of the gamma matrices.
-- `Fermion.Dirac.rep_mul_gammaMatrix_mul_rep_inv` : the textbook form of the covariance,
+- `Fermion.Dirac.rep_mul_gammaMatrix_mul_rep_inv` : the covariance as a conjugation,
   `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`.
 - `Fermion.Dirac.gammaMatrix_rep_apply` : the slash of the transformed vector, applied to the
   transformed spinor, is the transform of the original slash applied to the original spinor.
@@ -115,7 +115,8 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
   <https://en.wikipedia.org/wiki/Dirac_equation#Plane_wave_solutions>.
   [ref: wikipedia_dirac_equation]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.2, for the Lorentz
-  covariance of the gamma matrices. [ref: peskin_schroeder_qft]
+  covariance of the gamma matrices, and for the Klein–Gordon equation as a consequence of the Dirac
+  equation. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -171,10 +172,11 @@ lemma rep_mul_gammaMatrix (A : SL(2, ℂ)) (v : Lorentz.Vector) :
       Matrix.mul_one, Matrix.mul_zero, add_zero, zero_add]
   · simp
 
-/-- The Lorentz covariance of the gamma matrices in the textbook form `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`,
+/-- The Lorentz covariance of the gamma matrices as a conjugation, `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`,
 for a four-vector `v` and an `SL(2, ℂ)` matrix `A`. Here the slash `v̸` is `gammaMatrix v`, and
 the Lorentz transformation `Λ` is `toLorentzGroup A`. Its action `S(Λ)` on Dirac fermions is
-`rep A`. The inverse `S(Λ)⁻¹` is `rep A⁻¹`, the action of the inverse matrix. -/
+`rep A`. The inverse `S(Λ)⁻¹` is `rep A⁻¹`, the action of the inverse matrix. Peskin and
+Schroeder, section 3.2, give this identity for the gamma matrices themselves. -/
 lemma rep_mul_gammaMatrix_mul_rep_inv (A : SL(2, ℂ)) (v : Lorentz.Vector) :
     rep A * gammaMatrix v * rep A⁻¹ = gammaMatrix (Lorentz.SL2C.toLorentzGroup A • v) := by
   rw [rep_mul_gammaMatrix, mul_assoc, ← map_mul, mul_inv_cancel, map_one, mul_one]
@@ -195,8 +197,9 @@ lemma gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis (μ : Fin 1 ⊕ Fin 3) :
 /-- The Lorentz covariance of the upper-index gamma matrices `γ^ν`, which are `gamma ν`. Take an
 `SL(2, ℂ)` matrix `A` with Lorentz transformation `Λ`, which is `toLorentzGroup A`. Applying
 `γ^ν` and then transforming with `rep A` is the same as transforming first and then applying the
-sum over `μ` of `(Λ⁻¹).1 ν μ` times `γ^μ`. This is the textbook identity
-`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`. -/
+sum over `μ` of `(Λ⁻¹).1 ν μ` times `γ^μ`. This is the identity
+`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ` of the Wikipedia article Gamma matrices, section Physical
+structure. -/
 lemma rep_mul_gamma (A : SL(2, ℂ)) (ν : Fin 1 ⊕ Fin 3) :
     rep A * gamma ν =
       (∑ μ, (Lorentz.SL2C.toLorentzGroup A)⁻¹.1 ν μ • gamma μ) * rep A := by

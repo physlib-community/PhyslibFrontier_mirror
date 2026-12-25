@@ -119,6 +119,11 @@ and the square vanishes for every massless four-momentum.
   times the rotation generator about the same axis).
   <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
   [ref: wikipedia_representation_theory_of_the_lorentz_group]
+* Wikipedia contributors, Schur's lemma, section Representations of Lie groups and Lie algebras (a
+  linear map commuting with an irreducible representation over an algebraically closed field is a
+  multiple of the identity).
+  <https://en.wikipedia.org/wiki/Schur%27s_lemma#Representations_of_Lie_groups_and_Lie_algebras>.
+  [ref: wikipedia_schurs_lemma]
 * E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
   (1939), section 7, part A, p. 197. For a positive mass the little group acts by an irreducible
   representation of the rotation group, which fixes the spin.

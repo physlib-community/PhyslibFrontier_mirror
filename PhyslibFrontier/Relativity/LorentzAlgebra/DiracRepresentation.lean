@@ -23,7 +23,7 @@ Dirac spinors. In the chiral basis it is block diagonal. The first block is the 
 `leftHandedWeylRepresentation X`. The second is the dual right-handed matrix
 `dualRightHandedWeylRepresentation X`.
 
-The textbooks write the Lorentz generators on Dirac spinors with the gamma matrices. Write `γ^μ`
+The Lorentz generators on Dirac spinors are usually written with the gamma matrices. Write `γ^μ`
 for the upper-index gamma matrix `Fermion.Dirac.gamma μ`. Write `J_j` for the rotation generator
 `rotation j` and `K_j` for the boost generator `boost j`. Physlib's generators are real, with no
 factor of the imaginary unit. In this convention the boost generator `K_j` acts by
@@ -32,15 +32,16 @@ three axes in cyclic order. Distinct gamma matrices anticommute, so the represen
 are a quarter of the commutators `[γ⁰, γ^j]` and `[γ^k, γ^l]`. The Hermitian spin operators are
 the imaginary unit times the represented rotation generators.
 
-For a general element `X` of the Lorentz algebra this gives the textbook formula
+For a general element `X` of the Lorentz algebra this gives the formula
 `ρ(X) = (1 / 4) X_{μν} γ^μ γ^ν = (1 / 8) X_{μν} [γ^μ, γ^ν]`, summed over `μ` and `ν`. Here `ρ(X)`
 is the linear map `diracRepresentation X`. The entry `X_{μν}` is `minkowskiMatrix μ μ * X.1 μ ν`,
 the entry of `X` with its first index lowered. It is antisymmetric in `μ` and `ν`, so only the
 commutator part of `γ^μ γ^ν` survives. Peskin and Schroeder write `ρ(X)` as
 `-(I / 2) ω_{μν} S^{μν}` with `S^{μν} = (I / 4) [γ^μ, γ^ν]` and `I` the imaginary unit. In
-Physlib's real convention, `X_{μν}` plays the part of their `ω_{μν}`.
+Physlib's real convention, `X_{μν}` plays the part of their `ω_{μν}`. Steane also uses real
+generators, a quarter of the commutators of his gamma matrices, for a metric of the opposite sign.
 
-The gamma matrices are Lorentz covariant: `S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`
+The gamma matrices are Lorentz covariant, `S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ`
 (`Fermion.Dirac.rep_mul_gamma`). Its infinitesimal version is the commutator
 `[ρ(X), γ^ν] = -X^ν_μ γ^μ`. Here `ρ(X)` is the linear map `diracRepresentation X`. The entry
 `X^ν_μ` is `X.1 ν μ`, from the four by four matrix of `X`. For the slash `v̸` of a four-vector
@@ -61,7 +62,7 @@ Each chiral block exponentiates on its own. Write `A` for the `SL(2, ℂ)` matri
 exponential is the matrix of Physlib's `Fermion.Dirac.rep A`. The Lorentz image of `A` is
 `exp X`. For the generators the exponential is the action of the spin rotations
 `Lorentz.SL2C.rotationAxis` and of Physlib's lifted boosts `Lorentz.SL2C.boostAxis`. The rotation
-by `2 π` about any axis is `-1`: a Dirac spinor changes sign under a full turn, as befits spin
+by `2 π` about any axis is `-1`. So a Dirac spinor changes sign under a full turn, as befits spin
 one-half. The finite transformations
 move the slash of a four-vector `v` to the slash of `exp X v`.
 
@@ -129,8 +130,14 @@ vector, this carries its action at one four-momentum `p` to every four-momentum 
   generators are block diagonal, with the two Weyl blocks).
   <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
 * Peskin & Schroeder, An Introduction to Quantum Field Theory, section 3.2 (the Dirac
-  representation `-(I / 2) ω_{μν} S^{μν}` with `S^{μν} = (I / 4) [γ^μ, γ^ν]`).
+  representation `-(I / 2) ω_{μν} S^{μν}` with `S^{μν} = (I / 4) [γ^μ, γ^ν]`, the commutator of
+  `S^{μν}` with a gamma matrix, and the finite Lorentz covariance of the gamma matrices).
   [ref: peskin_schroeder_qft]
+* Steane, An introduction to spinors, section VII.A (the real generators `(1 / 4) [γ^μ, γ^ν]` and
+  their commutators with a gamma matrix, there for a metric of the opposite sign).
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S7.SS1>. [ref: steane2013_spinors]
+* Steane, An introduction to spinors, section II (the spin rotation by a full turn is `-1`).
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S2>. [ref: steane2013_spinors]
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 5.4 (the Dirac representation of the
   Lorentz algebra, equations (5.4.6) and (5.4.7)). [ref: weinberg1995_qft1]
 * Wikipedia contributors, Pauli–Lubanski pseudovector, section Massive fields (the square at rest,
@@ -255,7 +262,7 @@ lemma diracRepresentation_rotation (i : Fin 3) :
   rintro (a | a) (b | b) <;>
     simp [minkowskiMatrix.inr_i_inr_i, pauliMatrix_inr_add_one_mul_inr_add_two] <;> ring
 
-/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the textbook contraction
+/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the contraction
 `(1 / 4) X_{μν} γ^μ γ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered entry
 `minkowskiMatrix μ μ * X.1 μ ν`, and `γ^μ` is the gamma matrix `gamma μ`. Both sides are linear in
 `X`, so it is enough to check the boost and rotation generators. There the formula gives
@@ -284,9 +291,9 @@ lemma diracRepresentation_eq_sum (X : lorentzAlgebra) :
     · rw [gamma_mul_gamma_of_ne (μ := Sum.inr 1) (ν := Sum.inr 0) (by simp)]
       module
 
-/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the textbook contraction
+/-- On Dirac spinors, every element `X` of the Lorentz algebra acts by the contraction
 `(1 / 8) X_{μν} (γ^μ γ^ν - γ^ν γ^μ)` with the commutators of the gamma matrices, summed over `μ`
-and `ν`.
+and `ν`. This is the Dirac representation of Peskin and Schroeder, section 3.2.
 Here `X_{μν}` is the lowered entry `minkowskiMatrix μ μ * X.1 μ ν`, and `γ^μ` is the gamma matrix
 `gamma μ`. The lowered entries are antisymmetric, so their contraction with the anticommutators
 `γ^μ γ^ν + γ^ν γ^μ` vanishes. So this is the same as `diracRepresentation_eq_sum`. -/
@@ -331,8 +338,9 @@ lemma diracRepresentation_mul_gammaMatrix_sub_gammaMatrix_mul (X : lorentzAlgebr
 /-- The infinitesimal Lorentz covariance of the upper-index gamma matrices `γ^ν`, which are
 `gamma ν`. Write `ρ(X)` for the linear map `diracRepresentation X` of an element `X` of the Lorentz
 algebra. Then `ρ(X) γ^ν - γ^ν ρ(X)` is minus the sum over `μ` of `X.1 ν μ` times `γ^μ`. This is
-the textbook `[ρ(X), γ^ν] = -X^ν_μ γ^μ`, the derivative of
-`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ` (`Fermion.Dirac.rep_mul_gamma`) along `X`. -/
+the commutator `[ρ(X), γ^ν] = -X^ν_μ γ^μ`, the derivative of
+`S(Λ) γ^ν S(Λ)⁻¹ = (Λ⁻¹)^ν_μ γ^μ` (`Fermion.Dirac.rep_mul_gamma`) along `X`. Peskin and
+Schroeder, section 3.2, give it for the generators `S^{μν}`. -/
 lemma diracRepresentation_mul_gamma_sub_gamma_mul (X : lorentzAlgebra) (ν : Fin 1 ⊕ Fin 3) :
     diracRepresentation X * gamma ν - gamma ν * diracRepresentation X =
       -∑ μ, X.1 ν μ • gamma μ := by
@@ -486,7 +494,8 @@ lemma exp_toMatrix_diracRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
 
 /-- A Dirac spinor changes sign under the rotation by `2 π` about any axis `i`. In the chiral
 basis, the exponential of the matrix of `diracRepresentation ((2 π) • rotation i)` is `-1`. This
-is the spin one-half sign: the spin rotation `rotationAxis i (2 π)` is `-1` in `SL(2, ℂ)`. -/
+is the sign of spin one-half. The spin rotation `rotationAxis i (2 π)` is `-1` in `SL(2, ℂ)`, as in
+Steane, section II. -/
 lemma exp_toMatrix_diracRepresentation_two_pi_smul_rotation (i : Fin 3) :
     NormedSpace.exp (LinearMap.toMatrix chiralBasis chiralBasis
       (diracRepresentation ((2 * Real.pi) • rotation i))) = -1 := by
@@ -496,8 +505,9 @@ lemma exp_toMatrix_diracRepresentation_two_pi_smul_rotation (i : Fin 3) :
 /-- The finite Lorentz covariance of the slash `v̸` of a four-vector `v`, which is
 `gammaMatrix v`. Let `X` be an element of the Lorentz algebra. Write `S` for the exponential of
 the matrix of `diracRepresentation X` in the chiral basis. Then `S` times the matrix of `v̸` is the
-matrix of the slash of `exp X v`, times `S`. This is the textbook `S(Λ) v̸ = (Λ v)̸ S(Λ)`, with
-`Λ = exp X` and `S(Λ)` the matrix `S`. It is the finite form of
+matrix of the slash of `exp X v`, times `S`. This is `S(Λ) v̸ = (Λ v)̸ S(Λ)`, with
+`Λ = exp X` and `S(Λ)` the matrix `S`. Peskin and Schroeder, section 3.2, give the same covariance
+for the gamma matrices themselves. It is the finite form of
 `diracRepresentation_mul_gammaMatrix_sub_gammaMatrix_mul`. -/
 lemma exp_toMatrix_diracRepresentation_mul_toMatrix_gammaMatrix (X : lorentzAlgebra)
     (v : Lorentz.Vector 3) :
