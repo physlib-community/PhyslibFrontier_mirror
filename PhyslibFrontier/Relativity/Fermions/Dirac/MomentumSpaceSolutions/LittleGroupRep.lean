@@ -116,6 +116,11 @@ which separates them.
 * Wikipedia, Weyl equation, subsection Helicity, for the left-handed massless spinor having
   helicity `-1 / 2` and the right-handed one `1 / 2`.
   <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. The "little group" of a reference momentum is introduced
+  there. Its representation fixes that of the Poincaré group up to equivalence.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 

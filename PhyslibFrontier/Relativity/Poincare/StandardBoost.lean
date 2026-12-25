@@ -89,6 +89,12 @@ orbit.
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 2.5, the standard boosts of a massive
   particle and the Wigner rotation, which for a rotation is the rotation itself.
   [ref: weinberg1995_qft1]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. For every momentum on the orbit, a matrix of determinant
+  one is chosen whose Lorentz transformation brings the reference momentum into that momentum.
+  Wigner writes this matrix `a(p)`.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 

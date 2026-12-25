@@ -43,6 +43,11 @@ This is the spin representation `Lorentz.Vector.PolarizationSpace.littleGroupRep
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, for the little group of a four-momentum and the representations it
   induces. <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. The "little group" of a reference momentum is introduced
+  there. Its representation fixes that of the Poincaré group up to equivalence.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 

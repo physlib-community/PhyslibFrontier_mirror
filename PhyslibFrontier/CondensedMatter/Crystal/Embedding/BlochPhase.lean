@@ -15,9 +15,10 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 ## i. Overview
 
 A plane wave with wave vector `k` is multiplied by the phase `exp (I * ⟪k, R.vector a⟫)` when it is
-moved by the translation `a` of a crystal with embedding `R`. By Bloch's theorem the energy
-eigenstates of an electron in the crystal are multiplied by phases of the same form. These are the
-Bloch phases of the wave vector `k`.
+moved by the translation `a` of a crystal with embedding `R`. These phases are the Bloch phases of
+the wave vector `k`. By Bloch's theorem, the energy eigenstates of an electron in the crystal can be
+chosen so that each has a definite wave vector `k`. A translation of the crystal then multiplies
+such an eigenstate by the Bloch phase of `k`.
 
 The phase of a combined translation is the product of the phases of its parts. The phases of a sum
 of two wave vectors are the products of their phases.
@@ -51,6 +52,8 @@ therefore repeat with the periodicity of the reciprocal lattice.
   <https://arxiv.org/html/2101.01780#S5.SS1>. [ref: goehmann_solid_state_2021]
 * N. W. Ashcroft and N. D. Mermin, Solid State Physics, Chapter 8 (Bloch's theorem).
   [ref: ashcroft_mermin_1976]
+* Wikipedia contributors, Bloch's theorem, introduction, which credits the theorem to Bloch (1929).
+  <https://en.wikipedia.org/wiki/Bloch%27s_theorem>. [ref: wikipedia_blochs_theorem]
 
 -/
 
@@ -67,7 +70,10 @@ variable {G : Type*} [AddCommGroup G] [AddGroup.FG G] {C : Crystal G}
 /-! ## A. The Bloch phases -/
 
 /-- The Bloch phases of a wave vector in a crystal. They assign to each translation of the crystal
-the phase by which it multiplies the plane wave with this wave vector. -/
+the phase by which it multiplies the plane wave with this wave vector. They are named after
+Felix Bloch. By Bloch's theorem (Göhmann, Section 5.1), the energy eigenstates of an electron in
+the crystal can be chosen so that each has a definite wave vector. A translation of the crystal then
+multiplies such an eigenstate by the Bloch phase of its wave vector. -/
 noncomputable def blochPhase (k : E) : AddChar G Circle where
   toFun a := Circle.exp ⟪k, R.vector a⟫
   map_zero_eq_one' := by simp

@@ -65,6 +65,11 @@ units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
   dimension, section 3.1, the action of translations on momentum eigenstates. Their metric is
   mostly plus, so their phase `exp(-i q · a)` is `exp(i ⟪q, a⟫ₘ)` here, in units with `ℏ = 1`.
   <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, p. 185. The translations commute, so the wave functions can be
+  written in terms of the momentum, on which each translation acts by a phase.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/185>.
+  [ref: wigner_1939]
 
 -/
 
@@ -180,7 +185,7 @@ lemma translationPhase_ofSL2C_mul_mul_inv (A : SL(2, ℂ)) (g : ISL2C) (p : Vect
 /-- If the transformation `h` fixes the four-momentum `p`, the phase of `g * h` at `p` is the
 product of the two phases at `p`. So on the transformations that fix `p`, the phase at `p` is a
 group homomorphism to the unit circle. Together with a representation of the lifted little group,
-it gives the representation of these transformations in Wigner's construction. -/
+it gives the representation of these transformations in the construction of Wigner (1939). -/
 lemma translationPhase_mul_of_smul_eq (p : Vector 3) {g h : ISL2C}
     (hh : momentumAction.smul h p = p) :
     translationPhase ℏ (g * h) p = translationPhase ℏ g p * translationPhase ℏ h p := by
