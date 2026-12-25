@@ -42,6 +42,9 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 * Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957) and
   Martin and Schwinger (1959).
   <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
+* L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
+  thermal equilibrium, credited to Kubo and to Martin and Schwinger).
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
 * L. Birke and J. Fröhlich, KMS, etc., §2.1,
   [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the Gibbs density matrix),
   [equation (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (its expectation values),

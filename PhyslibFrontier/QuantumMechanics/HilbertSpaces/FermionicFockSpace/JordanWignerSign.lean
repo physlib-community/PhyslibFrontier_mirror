@@ -43,6 +43,10 @@ unchanged. This is why the operators of different modes anticommute.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.2 (the Jordan–Wigner construction),
   https://arxiv.org/pdf/math-ph/0511030#page=16. [ref: derezinski2006]
+* Wikipedia contributors, Jordan–Wigner transformation, section Analogy between spins and fermions
+  (the sign given by the number of occupied modes before a mode),
+  <https://en.wikipedia.org/wiki/Jordan%E2%80%93Wigner_transformation#Analogy_between_spins_and_fermions>.
+  [ref: wikipedia_jordan_wigner_transformation]
 
 -/
 

@@ -62,10 +62,6 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
   thermal equilibrium, credited to Kubo and to Martin and Schwinger).
   <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
-* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
-  pp. 1342–1373, abstract (time-dependent correlation functions, or Green's functions, and the
-  boundary conditions of their equations).
-  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.115.1342>. [ref: martin_schwinger_1959]
 * R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
   mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
   boundary condition for thermal equilibrium).

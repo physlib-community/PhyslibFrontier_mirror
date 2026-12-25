@@ -73,10 +73,6 @@ state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 * L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
   thermal equilibrium, credited to Kubo and to Martin and Schwinger).
   <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
-* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
-  pp. 1342–1373, abstract (time-dependent correlation functions, or Green's functions, and the
-  boundary conditions of their equations).
-  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.115.1342>. [ref: martin_schwinger_1959]
 -/
 
 @[expose] public section
@@ -98,9 +94,10 @@ The function `F` is analytic inside the strip. On the edge of the strip at heigh
 the correlation in the opposite order, `F(t + iℏβ) = ω((τ t B) A)`. For negative `β` the strip
 lies below the real axis.
 
-Kubo (1957) introduced the condition, and Martin and Schwinger (1959) used it to define
-thermodynamic Green's functions. Haag, Hugenholtz and Winnink (1967) used it to define equilibrium
-states. -/
+This is the form of the condition in Proposition 5.3.7 of Bratteli and Robinson, Operator Algebras
+and Quantum Statistical Mechanics 2. Kubo (1957) introduced the condition, and Martin and Schwinger
+(1959) used it to define thermodynamic Green's functions. Haag, Hugenholtz and Winnink (1967) used
+it to define equilibrium states. -/
 def IsKMSState (β : ℝ) (ω : (ofCStarAlgebra 𝒜).State) : Prop :=
   ∀ A B : 𝒜, ∃ F : ℂ → ℂ,
     DifferentiableOn ℂ F (im ⁻¹' Set.uIoo 0 (ℏ * β)) ∧
