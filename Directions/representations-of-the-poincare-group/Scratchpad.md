@@ -2020,6 +2020,20 @@ integrability of `exp(r I) • G` by `hG.norm.mono'` with `Complex.norm_exp_ofRe
 `Integrable.comp_neg` exists, there is no `Integrable.conj` (use `mono'` with
 `Complex.continuous_conj.comp_aestronglyMeasurable`); `simp` needs `map_ofNat` for `conj 2`.
 
+Photon one-particle states (L²) and their fields: `Vacuum/PlaneWaveIntegral.lean` (now imports
+`InducedUnitaryRepresentationHelicity.lean`) section A `planeWaveIntegral_congr_ae` (wave
+functions equal a.e. give the same potential; reuse it to pass from `⇑(U g f)` to the induced
+formula), section H (inside `section MasslessOrbit`, `μ₀`, `lightFrontBoost`, label `-2 * s`):
+`planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofTranslation` (no hypotheses),
+`toFieldStrength_…_ofTranslation` (finite moments of `⇑f` only),
+`toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity` (finite moments of
+`⇑f` and of `⇑(U g f)`), and `planeWaveIntegral_coeFn_inj` / `toFieldStrength_planeWaveIntegral_coeFn_inj`
+(any `L`: states equal iff fields equal, via `Lp.ext_iff`). `HasFiniteMoments.lean`
+`HasFiniteMoments.congr` (a.e.-equal wave functions). Maxwell for a state is
+`isExtrema_planeWaveIntegral` applied to `⇑f` directly (no separate lemma). Each proof is
+`planeWaveIntegral_congr_ae` with `coeFn_inducedUnitaryRepresentationHelicity`, then the
+wave-function lemma.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -2127,11 +2141,12 @@ integrability of `exp(r I) • G` by `hG.norm.mono'` with `Complex.norm_exp_ofRe
    Done), and so is the Poincaré covariance of its field strength under
    `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done), and so is its
    injectivity with `masslessOrbitMeasure`, for the potential and for the field strength (see
-   Done). Next for it:
+   Done), and so are the field and field strength of `inducedUnitaryRepresentationHelicity`
+   states (translations, covariance, injectivity; see Done). Next for it:
    `HasFiniteMoments` for the transformed wave function from a condition on `L` (e.g. for
-   `lightFrontBoost`, whose null-rotation parts are explicit), so the covariance needs a
-   hypothesis on `ψ` only; its field strength for `inducedUnitaryRepresentationHelicity` states
-   (covariance and injectivity carry over by `integral_congr_ae`, as for spin one-half). The
+   `lightFrontBoost`, whose null-rotation parts are explicit; first case: rotations about z,
+   whose Wigner element is `rotationAxis 2 θ`, so the polarization only changes by a phase and a
+   rotation of components), so the covariance of states needs a hypothesis on `f` only. The
    massive analogue of the real-field lemma (`ae_eq_zero_of_re_planeWaveIntegral_…` with
    `massiveOrbitMeasure`, same proof with `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`) would serve a Proca integral.
    Photon polarizations: the polarization space, its little-group representation and the linear

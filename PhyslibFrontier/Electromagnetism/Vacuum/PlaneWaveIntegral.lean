@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
 public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
 public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 /-!
@@ -68,6 +69,14 @@ The field strength is gauge invariant, and it determines the wave function too. 
 one-particle states of definite helicity with finite moments give distinct field strengths, and
 two wave functions whose potentials differ by a gauge transformation agree almost everywhere.
 
+The one-particle states of a photon of definite helicity form the Hilbert space of
+`Lorentz.ISL2C.inducedUnitaryRepresentationHelicity`. A state is a class of square-integrable wave
+functions that agree almost everywhere, so it has a well-defined plane-wave integral. With the
+light-front boosts as standard Lorentz transformations, the results above carry over to states.
+Translating a state translates its potential and its field strength. The field strength of a
+transformed state is the transformed field strength. A state with finite moments is determined by
+its field strength.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.planeWaveIntegral` : the plane-wave integral of a photon wave function
@@ -94,6 +103,12 @@ two wave functions whose potentials differ by a gauge transformation agree almos
   the wave function.
 - `ElectromagneticPotential.ae_eq_of_planeWaveIntegral_eq_gaugeTransform` : gauge-equivalent
   potentials come from the same wave function.
+- `ElectromagneticPotential.planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofTranslation` :
+  translating a one-particle state translates its potential.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity`:
+  Poincaré covariance of the field strength of a one-particle state.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_coeFn_inj` : the field strength
+  determines the one-particle state.
 
 ## iii. Table of contents
 
@@ -104,6 +119,7 @@ two wave functions whose potentials differ by a gauge transformation agree almos
 - E. Lorentz and Poincaré transformations
 - F. The potential determines the wave function
 - G. The field strength determines the wave function
+- H. One-particle states of definite helicity
 
 ## iv. References
 
@@ -111,6 +127,9 @@ two wave functions whose potentials differ by a gauge transformation agree almos
   dimension, section 5.3.1, the massless vector field. A polarization is defined up to adding a
   multiple of the momentum `k`, a gauge mode.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.3, the helicity representations of massless particles.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
 * Wikipedia, Electromagnetic wave equation, section Covariant form of the homogeneous wave
   equation, the wave equation for the four-potential in the Lorenz gauge.
   <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
@@ -176,6 +195,18 @@ lemma planeWaveIntegral_apply_apply
     (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
     planeWaveIntegral ℏ L ρ s ψ x μ =
       (ISL2C.planeWaveIntegral ℏ ρ (fun k => momentumSpacePotential L s ψ k μ) x).re := rfl
+
+/-- Two photon wave functions `ψ` and `φ` that agree almost everywhere for the measure `ρ` on the
+orbit have the same plane-wave integral. -/
+lemma planeWaveIntegral_congr_ae
+    {ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (h : ψ =ᵐ[ρ] φ) :
+    planeWaveIntegral ℏ L ρ s ψ = planeWaveIntegral ℏ L ρ s φ := by
+  ext x μ
+  rw [planeWaveIntegral_apply_apply, planeWaveIntegral_apply_apply, ISL2C.planeWaveIntegral_def,
+    ISL2C.planeWaveIntegral_def]
+  refine congrArg Complex.re (integral_congr_ae (h.mono fun k hk => ?_))
+  simp only [momentumSpacePotential_def, hk]
 
 /-- The plane-wave integral of the sum of two photon wave functions `ψ` and `φ` is the sum of their
 plane-wave integrals. This is the superposition principle. Each component of their momentum-space
@@ -693,6 +724,91 @@ lemma ae_eq_of_planeWaveIntegral_eq_gaugeTransform (hℏ : ℏ ≠ 0)
   refine (toFieldStrength_planeWaveIntegral_inj L s hE hℏ hψ hφ).mp (funext fun x => ?_)
   rw [h, toFieldStrength_gaugeTransform _ _
     ((contDiff_planeWaveIntegral ℏ L _ s hφ).differentiable (by simp)) hχ]
+
+/-!
+
+## H. One-particle states of definite helicity
+
+The one-particle Hilbert space of a photon of definite helicity is the space of square-integrable
+wave functions on the positive-energy light cone, for the measure `d³p / (2 ‖p‖)`. A state is a
+class of wave functions that agree almost everywhere, and the plane-wave integral does not see the
+difference. With the light-front boosts as standard Lorentz transformations, the double cover of
+the Poincaré group, `ISL(2, ℂ)`, acts on these states by
+`Lorentz.ISL2C.inducedUnitaryRepresentationHelicity`. For the helicity
+sign `s`, the photon uses the helicity representation with label `-2 s`. Each state with finite
+moments gives a potential that solves Maxwell's equations, by `isExtrema_planeWaveIntegral`. Its
+field strength transforms as a tensor field, and it determines the state.
+
+-/
+
+/-- Translate a photon state `f` of helicity sign `s` by the spacetime displacement `a`. The
+potential of the new state at the event `x` is the old potential at `x - a`. Here `ℏ` is the
+reduced Planck constant. The standard Lorentz transformations are the light-front boosts. -/
+lemma planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofTranslation (a : SpaceTime 3)
+    (f : Lp ℂ 2 μ₀) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ))
+          (ISL2C.ofTranslation a) f) x =
+      planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s ⇑f (x - a) := by
+  rw [planeWaveIntegral_congr_ae ℏ _ _ s
+    (ISL2C.coeFn_inducedUnitaryRepresentationHelicity ℏ c hE _ _ f),
+    planeWaveIntegral_inducedRepresentation_ofTranslation]
+
+/-- Translate a photon state `f` of helicity sign `s` by the spacetime displacement `a`. The field
+strength of the new state at the event `x` is the old field strength at `x - a`. Here `ℏ` is the
+reduced Planck constant. The standard Lorentz transformations are the light-front boosts. The
+momentum-space potential of the old state must have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofTranslation
+    (a : SpaceTime 3) {f : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀ ⇑f)
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ))
+          (ISL2C.ofTranslation a) f)).toFieldStrength x =
+      (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s ⇑f).toFieldStrength (x - a) := by
+  rw [planeWaveIntegral_congr_ae ℏ _ _ s
+    (ISL2C.coeFn_inducedUnitaryRepresentationHelicity ℏ c hE _ _ f)]
+  exact toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation ℏ _ _ s _ a hf x
+
+/-- Poincaré covariance of the field strength of a photon state `f` of helicity sign `s`. Transform
+`f` by the Poincaré transformation `g`. The field strength of the new state at the event `x` is the
+old field strength at `g⁻¹ • x`, transformed as a tensor by the Lorentz part of `g`. Here `ℏ` is the
+reduced Planck constant. The standard Lorentz transformations are the light-front boosts. The
+momentum-space potentials of both states must have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity (g : ISL2C)
+    {f : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀ ⇑f)
+    (hf' : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀
+      ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ)) g f))
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ)) g f)).toFieldStrength
+          x =
+      SL2C.toLorentzGroup g.lorentz •
+        (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s ⇑f).toFieldStrength (g⁻¹ • x) := by
+  have h := ISL2C.coeFn_inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ)) g f
+  rw [planeWaveIntegral_congr_ae ℏ _ _ s h]
+  exact toFieldStrength_planeWaveIntegral_inducedRepresentation ℏ _ _ s hE.ne' g hf
+    (hf'.congr h) x
+
+/-- Two photon states `f` and `f'` whose momentum-space potentials have finite moments have the
+same potential only if they are equal. The energy `E` of the reference momentum is positive, and
+the reduced Planck constant `ℏ` is nonzero. -/
+lemma planeWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0) {f f' : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments L s μ₀ ⇑f)
+    (hf' : momentumSpacePotential.HasFiniteMoments L s μ₀ ⇑f') :
+    planeWaveIntegral ℏ L μ₀ s ⇑f = planeWaveIntegral ℏ L μ₀ s ⇑f' ↔ f = f' := by
+  rw [planeWaveIntegral_inj L s hE hℏ hf hf', Lp.ext_iff]
+
+/-- Two photon states `f` and `f'` whose momentum-space potentials have finite moments have the
+same field strength only if they are equal. The energy `E` of the reference momentum is positive,
+and the reduced Planck constant `ℏ` is nonzero. -/
+lemma toFieldStrength_planeWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0) {f f' : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments L s μ₀ ⇑f)
+    (hf' : momentumSpacePotential.HasFiniteMoments L s μ₀ ⇑f') :
+    (planeWaveIntegral ℏ L μ₀ s ⇑f).toFieldStrength =
+      (planeWaveIntegral ℏ L μ₀ s ⇑f').toFieldStrength ↔ f = f' := by
+  rw [toFieldStrength_planeWaveIntegral_inj L s hE hℏ hf hf', Lp.ext_iff]
 
 end MasslessOrbit
 

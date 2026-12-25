@@ -21,9 +21,10 @@ transformation to `k`, and `s = ± 1` the helicity sign.
 
 The momentum-space potential has finite moments for a measure `ρ` on the orbit if, for every
 natural number `n` and every index `μ`, the product of `‖k‖ ^ n` and its component `μ` is
-integrable. Here `‖k‖` is the Euclidean norm of the momentum. The wave functions with this
-property form a complex vector space. Translations keep it, since they only multiply the wave
-function by phases.
+integrable. Here `‖k‖` is the Euclidean norm of the momentum. Changing the wave function on a set
+of measure zero does not change this property. So it is a property of a one-particle state, not
+only of a chosen wave function. The wave functions with this property form a complex vector
+space. Translations keep it, since they only multiply the wave function by phases.
 
 With finite moments, each component of the momentum-space potential times a component of the
 momentum is integrable, with an integrable first moment. These products make up the field
@@ -37,6 +38,8 @@ imaginary unit and `ℏ` the reduced Planck constant.
 
 - `momentumSpacePotential.HasFiniteMoments` : the condition that the momentum-space potential has
   finite moments.
+- `momentumSpacePotential.HasFiniteMoments.congr` : the condition only depends on the wave
+  function up to a set of measure zero.
 - `momentumSpacePotential.HasFiniteMoments.add` : the condition holds for sums of wave functions.
 - `momentumSpacePotential.HasFiniteMoments.const_smul` : the condition holds for complex
   multiples of a wave function.
@@ -114,6 +117,12 @@ lemma HasFiniteMoments.integrable_pow_mul_norm (hψ : HasFiniteMoments L s ρ ψ
     Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
       ‖(k : Lorentz.Vector 3)‖ ^ n * ‖momentumSpacePotential L s ψ k μ‖) ρ := by
   simpa [norm_smul] using (hψ n μ).norm
+
+/-- Let the photon wave functions `ψ` and `φ` agree almost everywhere for the measure `ρ` on the
+orbit. If the momentum-space potential of `ψ` has finite moments, so does that of `φ`. -/
+lemma HasFiniteMoments.congr {φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))
+    → ℂ} (hψ : HasFiniteMoments L s ρ ψ) (h : ψ =ᵐ[ρ] φ) : HasFiniteMoments L s ρ φ :=
+  fun n μ => (hψ n μ).congr (h.mono fun k hk => by simp only [momentumSpacePotential_def, hk])
 
 /-- If the momentum-space potentials of the photon wave functions `ψ` and `φ` have finite
 moments, so does that of their sum. -/
