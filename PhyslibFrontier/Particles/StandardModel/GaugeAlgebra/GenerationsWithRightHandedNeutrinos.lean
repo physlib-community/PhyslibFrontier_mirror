@@ -38,6 +38,8 @@ nothing. So `N ≥ 1` generations are anomaly free exactly when `oneGeneration` 
 
 - `StandardModel.generationsWithRightHandedNeutrinos` : the Standard Model gauge algebra acting on
   `N` generations of fermions, each with a right-handed neutrino.
+- `StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_one_eq_smul_diagonal` :
+  with one generation, the hypercharge generator acts on each fermion by its hypercharge.
 - `StandardModel.injective_toLieHom_generationsWithRightHandedNeutrinos` : when there is at
   least one generation (`N ≥ 1`), the action is faithful.
 - `StandardModel.cubicAnomaly_generationsWithRightHandedNeutrinos` : the cubic anomaly of `N`
@@ -95,6 +97,41 @@ lemma generationsWithRightHandedNeutrinos_zero :
 lemma generationsWithRightHandedNeutrinos_succ (N : ℕ) :
     generationsWithRightHandedNeutrinos (N + 1) = (generationsWithRightHandedNeutrinos N).directSum
       (oneGeneration.directSum (trivial GaugeAlgebra 1)) := rfl
+
+/-- With one generation, a generator acts on the first `15` fermions as in `oneGeneration`, and
+  by zero on the right-handed neutrino, the last fermion. -/
+lemma representationMatrix_generationsWithRightHandedNeutrinos_one (a : GaugeAlgebra) :
+    (generationsWithRightHandedNeutrinos 1).representationMatrix a =
+      (oneGeneration.directSum (trivial GaugeAlgebra 1)).representationMatrix a := by
+  have h (i : Fin (15 + 1)) : Fin.natAdd 0 i = i := Fin.ext (Nat.zero_add _)
+  refine Matrix.ext fun i j => ?_
+  have hij := representationMatrix_directSum_natAdd_natAdd (trivial GaugeAlgebra 0)
+    (oneGeneration.directSum (trivial GaugeAlgebra 1)) a i j
+  rwa [h, h] at hij
+
+/-- With one generation, the hypercharge generator acts on each fermion by its hypercharge, which
+  is zero for the right-handed neutrino, the last fermion. -/
+lemma representationMatrix_generationsWithRightHandedNeutrinos_one_eq_smul_diagonal
+    (y : U1LieAlgebra) :
+    (generationsWithRightHandedNeutrinos 1).representationMatrix (0, 0, y) =
+      U1LieAlgebra.toReal y • Matrix.diagonal fun i =>
+        ((Fin.append hypercharge (fun _ : Fin 1 => 0) i : ℝ) : ℂ) := by
+  have hne (i : Fin 15) (j : Fin 1) : Fin.castAdd 1 i ≠ Fin.natAdd 15 j :=
+    finSumFinEquiv.injective.ne Sum.inl_ne_inr
+  rw [representationMatrix_generationsWithRightHandedNeutrinos_one]
+  refine Matrix.ext fun i j => ?_
+  refine Fin.addCases (m := 15) (n := 1) (fun i => ?_) (fun i => ?_) i <;>
+  refine Fin.addCases (m := 15) (n := 1) (fun j => ?_) (fun j => ?_) j
+  · simp only [representationMatrix_directSum_castAdd_castAdd,
+      representationMatrix_oneGeneration_eq_smul_diagonal_hypercharge, Matrix.smul_apply,
+      Matrix.diagonal_apply, Fin.castAdd_inj, Fin.append_left]
+  · rw [representationMatrix_directSum_castAdd_natAdd, Matrix.smul_apply,
+      Matrix.diagonal_apply_ne _ (hne i j), smul_zero]
+  · rw [representationMatrix_directSum_natAdd_castAdd, Matrix.smul_apply,
+      Matrix.diagonal_apply_ne _ (hne j i).symm, smul_zero]
+  · simp only [representationMatrix_directSum_natAdd_natAdd, representationMatrix_trivial,
+      Matrix.zero_apply, Matrix.smul_apply, Matrix.diagonal_apply, Fin.append_right,
+      Complex.ofReal_zero, ite_self, smul_zero]
 
 /-!
 

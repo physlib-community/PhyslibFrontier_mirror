@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.FermionRepresentation.DirectSum
+public import PhyslibFrontier.QFT.FermionRepresentation.Trivial
 /-!
 
 # The conjugate representation on Weyl fermions
@@ -112,6 +113,13 @@ lemma conjugate_directSum {m : ℕ} (R : FermionRepresentation L n)
       representationMatrix_conjugate, Matrix.transpose_reindex, Matrix.fromBlocks_transpose,
       Matrix.transpose_zero, ← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_neg, Matrix.fromBlocks_neg,
       neg_zero, Matrix.transpose_zero, neg_zero]
+
+/-- The charge conjugates of gauge singlets are gauge singlets. -/
+@[simp]
+lemma conjugate_trivial : (trivial L n).conjugate = trivial L n :=
+  FermionRepresentation.ext fun a => by
+    rw [representationMatrix_conjugate, representationMatrix_trivial, Matrix.transpose_zero,
+      neg_zero]
 
 /-- If the gauge algebra acts faithfully on fermions in a representation `R`, it acts faithfully
   on their charge conjugates in `R̄`. -/

@@ -135,6 +135,20 @@ lemma representationMatrix_directSum_natAdd_natAdd (R : FermionRepresentation L 
       R'.representationMatrix a i j := by
   simp [representationMatrix_directSum]
 
+/-- In the direct sum, no generator takes a fermion of the second set to one of the first. -/
+@[simp]
+lemma representationMatrix_directSum_castAdd_natAdd (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) (a : L) (i : Fin n) (j : Fin m) :
+    (R.directSum R').representationMatrix a (Fin.castAdd m i) (Fin.natAdd n j) = 0 := by
+  simp [representationMatrix_directSum]
+
+/-- In the direct sum, no generator takes a fermion of the first set to one of the second. -/
+@[simp]
+lemma representationMatrix_directSum_natAdd_castAdd (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L m) (a : L) (i : Fin m) (j : Fin n) :
+    (R.directSum R').representationMatrix a (Fin.natAdd n i) (Fin.castAdd m j) = 0 := by
+  simp [representationMatrix_directSum]
+
 /-- A generator acts trivially on two sets of fermions together exactly when it acts trivially on
   each set. -/
 lemma representationMatrix_directSum_eq_zero_iff (R : FermionRepresentation L n)

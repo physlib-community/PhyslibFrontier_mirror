@@ -96,6 +96,35 @@ lemma representationMatrix_oneGeneration (a : GaugeAlgebra) :
         (((defining 4).conjugate.tensorProduct (defining 2)).representationMatrix
           (a.1, a.2.2))) := rfl
 
+/-- Between two fermions of the left-handed doublets, the first eight fermions, a generator acts
+  by the entry of its `su(4)` and left-handed `su(2)` components in the `(4, 2)`. -/
+lemma representationMatrix_oneGeneration_castAdd_castAdd (a : GaugeAlgebra) (i j : Fin (4 * 2)) :
+    oneGeneration.representationMatrix a (Fin.castAdd (4 * 2) i) (Fin.castAdd (4 * 2) j) =
+      ((defining 4).tensorProduct (defining 2)).representationMatrix (a.1, a.2.1) i j := by
+  rw [oneGeneration]
+  exact representationMatrix_directSum_castAdd_castAdd _ _ _ _ _
+
+/-- Between two conjugates of right-handed fermions, the last eight fermions, a generator acts by
+  the entry of its `su(4)` and right-handed `su(2)` components in the `(4̄, 2)`. -/
+lemma representationMatrix_oneGeneration_natAdd_natAdd (a : GaugeAlgebra) (i j : Fin (4 * 2)) :
+    oneGeneration.representationMatrix a (Fin.natAdd (4 * 2) i) (Fin.natAdd (4 * 2) j) =
+      ((defining 4).conjugate.tensorProduct (defining 2)).representationMatrix
+        (a.1, a.2.2) i j := by
+  rw [oneGeneration]
+  exact representationMatrix_directSum_natAdd_natAdd _ _ _ _ _
+
+/-- No generator takes the conjugate of a right-handed fermion to a left-handed doublet. -/
+lemma representationMatrix_oneGeneration_castAdd_natAdd (a : GaugeAlgebra) (i j : Fin (4 * 2)) :
+    oneGeneration.representationMatrix a (Fin.castAdd (4 * 2) i) (Fin.natAdd (4 * 2) j) = 0 := by
+  rw [oneGeneration]
+  exact representationMatrix_directSum_castAdd_natAdd _ _ _ _ _
+
+/-- No generator takes a left-handed doublet to the conjugate of a right-handed fermion. -/
+lemma representationMatrix_oneGeneration_natAdd_castAdd (a : GaugeAlgebra) (i j : Fin (4 * 2)) :
+    oneGeneration.representationMatrix a (Fin.natAdd (4 * 2) i) (Fin.castAdd (4 * 2) j) = 0 := by
+  rw [oneGeneration]
+  exact representationMatrix_directSum_natAdd_castAdd _ _ _ _ _
+
 /-!
 
 ## B. Anomaly freedom and faithfulness
