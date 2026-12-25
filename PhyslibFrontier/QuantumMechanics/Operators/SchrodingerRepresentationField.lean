@@ -30,7 +30,8 @@ The field operators are real-linear in `x`, symmetric, and satisfy the canonical
 relations on the Schwartz functions. So they form a Hilbert space representation of the CCR:
 a real-linear map from phase space to symmetric operators on a common dense subspace mapped into
 itself, with `[A(x), A(y)] = iΠ(x, y)` there. Each of these facts follows from the corresponding
-fact for Physlib's `𝐱 j` and `𝐩 j`.
+fact for Physlib's `𝐱 j` and `𝐩 j`. The representation is
+`CCRRepresentation.schrodingerRepresentation`.
 
 ## ii. Key results
 
