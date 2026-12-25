@@ -34,7 +34,8 @@ Rotations about the z axis and boosts along it act as for the helicity states. T
 the light-front boosts are upper triangular in `SL(2, ℂ)`. So their Wigner element is the same
 axial rotation at almost every momentum. A rotation by the angle `θ` about the z axis moves the
 momenta, and rotates the internal circle of every momentum by `θ`. A rotation by `2 π` multiplies
-every state by `(-1) ^ n`. A boost along the z axis only moves the momenta.
+every state by `(-1) ^ n`. So equivalent one-particle spaces have labels of the same parity. A
+boost along the z axis only moves the momenta.
 
 ## ii. Key results
 
@@ -48,6 +49,8 @@ every state by `(-1) ^ n`. A boost along the z axis only moves the momenta.
   rotation about the z axis rotates the internal circle by the same angle.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationContinuousSpin_ofSL2C_rotationAxis_two_two_pi` : a
   rotation by `2 π` acts by `(-1) ^ n`, with `n` the integer label.
+- `Lorentz.ISL2C.neg_one_zpow_eq_of_inducedUnitaryRepresentationContinuousSpin_equiv` : equivalent
+  one-particle spaces have the same sign under a full turn.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationContinuousSpin_ofSL2C_boostAxis_two` : a boost
   along the z axis only moves the momenta.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationContinuousSpin` : invariance of transition
@@ -195,6 +198,29 @@ lemma inducedUnitaryRepresentationContinuousSpin_ofSL2C_rotationAxis_two_two_pi
     Pi.smul_apply]
   simp only [one_smul]
   exact continuousSpinL2Representation_axialRotation_neg_one hE.ne' μ n (f k)
+
+/-- Equivalent continuous-spin one-particle spaces with integer labels `n` and `m` have the same
+sign under the lifted rotation by `2 π` about the z axis. The measure `ν` on the internal circle
+must be nonzero, so that there are nonzero states. -/
+lemma neg_one_zpow_eq_of_inducedUnitaryRepresentationContinuousSpin_equiv [NeZero ν] {m : ℤ}
+    (e : (inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν).Equiv
+      (inducedUnitaryRepresentationContinuousSpin ℏ c hE μ m ν)) :
+    (-1 : ℂ) ^ n = (-1 : ℂ) ^ m := by
+  obtain ⟨t, ht, -, ht0, htop⟩ := Measure.exists_subset_measure_lt_top MeasurableSet.univ
+    (Measure.measure_univ_pos.mpr (NeZero.ne μ₀))
+  have hc : Lp.const 2 ν (1 : ℂ) ≠ 0 := by
+    rw [ne_eq, ← norm_eq_zero, Lp.norm_const _ _ _ two_ne_zero, norm_one, one_mul]
+    exact (Real.rpow_pos_of_pos measureReal_univ_pos _).ne'
+  have hf : e (indicatorConstLp 2 ht htop.ne (Lp.const 2 ν (1 : ℂ))) ≠ 0 := by
+    rw [ne_eq, map_eq_zero_iff e (EquivLike.injective e), ← norm_eq_zero,
+      norm_indicatorConstLp' two_ne_zero ht0.ne']
+    exact mul_ne_zero (norm_ne_zero_iff.mpr hc)
+      (Real.rpow_pos_of_pos (ENNReal.toReal_pos ht0.ne' htop.ne) _).ne'
+  have h := LinearMap.congr_fun (e.toIntertwiningMap.isIntertwining'
+    (ofSL2C (rotationAxis 2 (2 * Real.pi)))) (indicatorConstLp 2 ht htop.ne (Lp.const 2 ν (1 : ℂ)))
+  simp only [LinearMap.comp_apply,
+    inducedUnitaryRepresentationContinuousSpin_ofSL2C_rotationAxis_two_two_pi, map_smul] at h
+  exact smul_left_injective ℂ hf h
 
 /-- A boost along the z axis only moves the momenta. It is lifted to Physlib's diagonal matrix
 `SL2C.boostAxis 2 t = diag(t, t⁻¹)` with `t > 0`. The rapidity of the boost has size `2 |log t|`.
