@@ -22,8 +22,12 @@ operator, a Mathlib `LinearPMap`. Its domain is dense. To see this, cut off a st
 four-momenta `k` with `|⟪k, a⟫ₘ| ≤ n`, for a natural number `n`. This cut-off is in the domain. As
 `n` grows, the cut-offs tend to the state.
 
+The four-momentum operator is linear in the four-vector `a` on the states where the operators are
+defined. So the four operators along the basis vectors determine all the others. The components
+of the four-momentum commute with each other, since each multiplies the wave function by a number.
+
 The four-momentum operator is symmetric. Its expectation values are real. It is even
-self-adjoint, as shown in `SelfAdjoint.lean`, so it is an observable. Section B also gives an
+self-adjoint, as shown in `SelfAdjoint.lean`, so it is an observable. Section C also gives an
 inner-product identity used in that proof. Take a state for which the four-momentum operator can
 be applied twice. On it, the square of the four-momentum is the
 constant `⟪q, q⟫ₘ` of the orbit of the reference momentum `q`. This is the mass-shell condition as
@@ -51,6 +55,10 @@ four-momentum.
 - `Lorentz.ISL2C.toLp_indicator_mem_domain_fourMomentumOperator` : so are the cut-offs of wave
   functions to the four-momenta `k` with `|⟪k, a⟫ₘ| ≤ r`, for a real bound `r`.
 - `Lorentz.ISL2C.dense_domain_fourMomentumOperator` : the domain is dense.
+- `Lorentz.ISL2C.fourMomentumOperator_add` : it is additive in the four-vector.
+- `Lorentz.ISL2C.fourMomentumOperator_smul` : it is homogeneous in the four-vector.
+- `Lorentz.ISL2C.fourMomentumOperator_fourMomentumOperator_comm` : the components of the
+  four-momentum commute.
 - `Lorentz.ISL2C.isFormalAdjoint_fourMomentumOperator` : it is symmetric.
 - `Lorentz.ISL2C.inner_self_eq_inner_sub_inner_fourMomentumOperator` : a state `x` with wave
   function `w k - ⟪k, a⟫ₘ • g k` on a set `S` and zero outside it has `inner ℂ x x` equal to
@@ -69,9 +77,10 @@ four-momentum.
 ## iii. Table of contents
 
 - A. The four-momentum operator
-- B. Symmetry and the mass shell
-- C. The generator of translations
-- D. Poincaré covariance
+- B. Linearity in the four-vector and commuting components
+- C. Symmetry and the mass shell
+- D. The generator of translations
+- E. Poincaré covariance
 
 ## iv. References
 
@@ -204,7 +213,77 @@ lemma dense_domain_fourMomentumOperator (a : SpaceTime 3) :
 
 /-!
 
-## B. Symmetry and the mass shell
+## B. Linearity in the four-vector and commuting components
+
+-/
+
+/-- A state `f` in the domains of the four-momentum operators along the four-vectors `a` and `b`
+is in the domain of the operator along `a + b`. -/
+lemma mem_domain_fourMomentumOperator_add {a b : SpaceTime 3} {f : Lp E 2 μ}
+    (ha : f ∈ (fourMomentumOperator μ a).domain) (hb : f ∈ (fourMomentumOperator μ b).domain) :
+    f ∈ (fourMomentumOperator μ (a + b)).domain :=
+  (((mem_domain_fourMomentumOperator_iff μ a f).1 ha).add
+    ((mem_domain_fourMomentumOperator_iff μ b f).1 hb)).ae_eq (ae_of_all _ fun k => by
+      beta_reduce
+      rw [Pi.add_apply, map_add, Complex.ofReal_add, add_smul])
+
+/-- The four-momentum operator is additive in the four-vector. On a state `f` in the domains of
+the operators along the four-vectors `a` and `b`, the operator along `a + b` is the sum of the
+operators along `a` and along `b`. -/
+lemma fourMomentumOperator_add {a b : SpaceTime 3} (f : Lp E 2 μ)
+    (ha : f ∈ (fourMomentumOperator μ a).domain) (hb : f ∈ (fourMomentumOperator μ b).domain) :
+    fourMomentumOperator μ (a + b) ⟨f, mem_domain_fourMomentumOperator_add μ ha hb⟩ =
+      fourMomentumOperator μ a ⟨f, ha⟩ + fourMomentumOperator μ b ⟨f, hb⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator μ (a + b)
+      ⟨f, mem_domain_fourMomentumOperator_add μ ha hb⟩,
+    Lp.coeFn_add (fourMomentumOperator μ a ⟨f, ha⟩) (fourMomentumOperator μ b ⟨f, hb⟩),
+    coeFn_fourMomentumOperator μ a ⟨f, ha⟩, coeFn_fourMomentumOperator μ b ⟨f, hb⟩]
+    with k h1 h2 h3 h4
+  rw [h1, h2, Pi.add_apply, h3, h4, map_add, Complex.ofReal_add, add_smul]
+
+/-- A state `f` in the domain of the four-momentum operator along the four-vector `a` is in the
+domain of the operator along `r • a`, for every real number `r`. -/
+lemma mem_domain_fourMomentumOperator_smul {a : SpaceTime 3} (r : ℝ) {f : Lp E 2 μ}
+    (ha : f ∈ (fourMomentumOperator μ a).domain) :
+    f ∈ (fourMomentumOperator μ (r • a)).domain :=
+  (((mem_domain_fourMomentumOperator_iff μ a f).1 ha).const_smul (r : ℂ)).ae_eq
+    (ae_of_all _ fun k => by
+      beta_reduce
+      rw [Pi.smul_apply, smul_smul, map_smul, smul_eq_mul, Complex.ofReal_mul])
+
+/-- The four-momentum operator is homogeneous in the four-vector. On a state `f` in the domain of
+the operator along the four-vector `a`, the operator along `r • a` is `r` times the operator along
+`a`, for every real number `r`. -/
+lemma fourMomentumOperator_smul {a : SpaceTime 3} (r : ℝ) (f : Lp E 2 μ)
+    (ha : f ∈ (fourMomentumOperator μ a).domain) :
+    fourMomentumOperator μ (r • a) ⟨f, mem_domain_fourMomentumOperator_smul μ r ha⟩ =
+      (r : ℂ) • fourMomentumOperator μ a ⟨f, ha⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator μ (r • a)
+      ⟨f, mem_domain_fourMomentumOperator_smul μ r ha⟩,
+    Lp.coeFn_smul (r : ℂ) (fourMomentumOperator μ a ⟨f, ha⟩),
+    coeFn_fourMomentumOperator μ a ⟨f, ha⟩] with k h1 h2 h3
+  rw [h1, h2, Pi.smul_apply, h3, smul_smul, map_smul, smul_eq_mul, Complex.ofReal_mul]
+
+/-- The components of the four-momentum commute. Take a state `f` in the domains of the
+four-momentum operators along the four-vectors `a` and `b`. Suppose each operator applied to `f`
+is in the domain of the other. Then the operator along `b` applied after the one along `a` gives
+the same state as the operator along `a` applied after the one along `b`. -/
+lemma fourMomentumOperator_fourMomentumOperator_comm {a b : SpaceTime 3} (f : Lp E 2 μ)
+    (ha : f ∈ (fourMomentumOperator μ a).domain) (hb : f ∈ (fourMomentumOperator μ b).domain)
+    (hab : fourMomentumOperator μ a ⟨f, ha⟩ ∈ (fourMomentumOperator μ b).domain)
+    (hba : fourMomentumOperator μ b ⟨f, hb⟩ ∈ (fourMomentumOperator μ a).domain) :
+    fourMomentumOperator μ b ⟨_, hab⟩ = fourMomentumOperator μ a ⟨_, hba⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator μ b ⟨_, hab⟩,
+    coeFn_fourMomentumOperator μ a ⟨_, hba⟩, coeFn_fourMomentumOperator μ a ⟨f, ha⟩,
+    coeFn_fourMomentumOperator μ b ⟨f, hb⟩] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, smul_comm]
+
+/-!
+
+## C. Symmetry and the mass shell
 
 -/
 
@@ -272,7 +351,7 @@ lemma sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator (f : Lp
 
 /-!
 
-## C. The generator of translations
+## D. The generator of translations
 
 -/
 
@@ -300,7 +379,7 @@ lemma hasDerivAt_inducedUnitaryRepresentation_ofTranslation_fourMomentumOperator
 
 /-!
 
-## D. Poincaré covariance
+## E. Poincaré covariance
 
 -/
 
