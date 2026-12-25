@@ -19,6 +19,9 @@ appears, so `∇ ⬝ g(xᵢ) = gᵢ'(xᵢ)`. Only the component of the field alo
 For example, Gauss's law `∇ ⬝ B = 0` then says that the component of the field along the axis
 is the same everywhere.
 
+The formula holds for every `g`, differentiable or not. It uses Lean's convention that a
+derivative which does not exist has the value zero.
+
 ## ii. Key results
 
 - `Space.div_comp_eval` : the divergence of `x ↦ g (x i)`.
@@ -45,10 +48,8 @@ namespace Space
 
 /-- A vector field `x ↦ g (x i)` of the coordinate `xᵢ` alone has divergence `gᵢ'(xᵢ)`, the
 derivative of its `i`-th component. -/
-lemma div_comp_eval {d : ℕ} {g : ℝ → EuclideanSpace ℝ (Fin d)} (i : Fin d) (x : Space d)
-    (hg : DifferentiableAt ℝ g (x i)) :
+lemma div_comp_eval {d : ℕ} (g : ℝ → EuclideanSpace ℝ (Fin d)) (i : Fin d) (x : Space d) :
     (∇ ⬝ fun x => g (x i)) x = _root_.deriv (fun s => g s i) (x i) := by
-  have hgj : ∀ j, DifferentiableAt ℝ (fun s => g s j) (x i) := differentiableAt_euclidean.mp hg
-  simp [div, deriv_comp_eval (g := fun s => g s _) i _ x (hgj _)]
+  simp [div, deriv_comp_eval (fun s => g s _) i _ x]
 
 end Space

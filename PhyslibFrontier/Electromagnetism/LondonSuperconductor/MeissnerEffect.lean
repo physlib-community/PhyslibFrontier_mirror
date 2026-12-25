@@ -237,7 +237,7 @@ lemma magneticField_eq_exp_neg_div_penetrationDepth_smul_of_bounded (h : IsExtre
     have hfun : (fun y : Space => V.magneticField 𝓕.c t y i) = fun y => (fun s => b s i) (y 0) :=
       funext fun y => by rw [hb]
     simp only [laplacianVec_apply, PiLp.smul_apply, smul_eq_mul] at this
-    rw [hfun, laplacian_comp_eval hbi, hpt, hb, hpt] at this
+    rw [hfun, laplacian_comp_eval fun s => b s i, hpt, hb, hpt] at this
     rw [this, inv_pow, one_div]
   · calc |b s i| ≤ ‖b s‖ := PiLp.norm_apply_le (b s) i
       _ = ‖V.magneticField 𝓕.c t (s • Space.basis 0)‖ := by rw [hb, hpt]
@@ -278,25 +278,11 @@ lemma magneticField_component_zero_eq_zero (h : IsExtrema 𝓕 V J)
     refine fun s => is_const_of_deriv_eq_zero
       ((contDiff_euclidean.mp hbC 0).differentiable (by simp)) (fun s => ?_) s 0
     have hdiv := gaussLawMagnetic (𝓕 := 𝓕) V t (s • Space.basis 0) hV
-    rw [hbB, div_comp_eval 0 _ (hbC.differentiable (by simp) _)] at hdiv
+    rw [hbB, div_comp_eval b] at hdiv
     simpa using hdiv
-  have hbi : ∀ i, Differentiable ℝ (_root_.deriv fun s => b s i) := fun i =>
-    ((contDiff_succ_iff_deriv (n := 1).mp (contDiff_euclidean.mp hbC i)).2.2).differentiable
-      (by simp)
-  have hcurl : ∇ ⨯ V.magneticField 𝓕.c t = fun y => (fun s => WithLp.toLp 2
-      ![0, -_root_.deriv (fun s => b s 2) s, _root_.deriv (fun s => b s 1) s]) (y 0) := by
-    funext y
-    rw [hbB, curl_comp_eval_zero y (hbC.differentiable (by simp) _)]
-  have hdiff : DifferentiableAt ℝ (fun s => WithLp.toLp 2
-      ![(0 : ℝ), -_root_.deriv (fun s => b s 2) s, _root_.deriv (fun s => b s 1) s])
-      ((0 : Space) 0) := by
-    refine differentiableAt_euclidean.mpr fun i => ?_
-    fin_cases i
-    · simp
-    · simpa using (hbi 2 _).neg
-    · simpa using hbi 1 _
   have hcc := congrArg (· 0) (S.curl_curl_magneticField_apply_eq h hV hJ t hE 0 (hL 0 (by simp)))
-  rw [hcurl, curl_comp_eval_zero 0 hdiff] at hcc
+  rw [hbB, funext (curl_comp_eval_zero b), curl_comp_eval_zero fun s => WithLp.toLp 2
+    ![0, -_root_.deriv (fun s => b s 2) s, _root_.deriv (fun s => b s 1) s]] at hcc
   have hcoef : 𝓕.μ₀ / S.londonParameter ≠ 0 := div_ne_zero 𝓕.μ₀_ne_zero S.londonParameter_ne_zero
   rw [hb, hconst]
   simpa [hcoef, hb] using hcc.symm
@@ -336,7 +322,7 @@ lemma currentDensity_eq_exp_neg_div_penetrationDepth_smul_of_bounded (h : IsExtr
       (hg.hasDerivWithinAt.congr_of_mem (fun s hs => by simp [hdec s hs]) hx)
   have hamp := ampereLaw V J t x h hV hJ
   rw [hE x, smul_zero, smul_zero, add_zero, show V.magneticField 𝓕.c t = fun y => b (y 0) from
-    funext hb, curl_comp_eval_zero x (hbC.differentiable one_ne_zero _), hderiv, hderiv] at hamp
+    funext hb, curl_comp_eval_zero b, hderiv, hderiv] at hamp
   rw [← inv_smul_smul₀ 𝓕.μ₀_ne_zero (J.currentDensity 𝓕.c t x), ← hamp]
   ext i
   fin_cases i <;> simp [div_eq_mul_inv] <;> ring

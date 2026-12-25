@@ -123,9 +123,9 @@ lemma time_deriv_magneticFluxThrough {c : SpeedOfLight} {A : ElectromagneticPote
   refine (Finset.sum_congr rfl fun i _ => (Time.deriv_fun_sum _ _ fun j _ =>
     (hB i j).mul_const _).trans
       (Finset.sum_congr rfl fun j _ => Time.deriv_mul_const _ _ (hB i j))).trans ?_
-  simp only [time_deriv_magneticFieldMatrix A hA, PiLp.inner_apply, fderiv_apply_eq_sum_deriv hE,
-    basis_repr_apply, RCLike.inner_apply, conj_trivial, sub_mul, Finset.sum_sub_distrib,
-    Finset.mul_sum]
+  simp only [time_deriv_magneticFieldMatrix A hA, PiLp.inner_apply,
+    fderiv_apply_eq_sum_deriv (hE x), basis_repr_apply, RCLike.inner_apply, conj_trivial, sub_mul,
+    Finset.sum_sub_distrib, Finset.mul_sum]
   congr 1
   · exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
   · rw [Finset.sum_comm]

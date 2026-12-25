@@ -18,6 +18,9 @@ the depth below a flat surface, has a simple curl. Only derivatives along the `x
 so `∇ × g(x₀) = (0, -g₂'(x₀), g₁'(x₀))`. In particular the curl has no component along the `x₀`
 axis, and it involves only the components of the field perpendicular to that axis.
 
+The formula holds for every `g`, differentiable or not. It uses Lean's convention that a
+derivative which does not exist has the value zero.
+
 ## ii. Key results
 
 - `Space.curl_comp_eval_zero` : the curl of `x ↦ g (x 0)`.
@@ -44,13 +47,10 @@ namespace Space
 
 /-- A vector field `x ↦ g (x 0)` of the coordinate `x₀` alone has curl
 `(0, -g₂'(x₀), g₁'(x₀))`, where `gᵢ` is the `i`-th component of `g`. -/
-lemma curl_comp_eval_zero {g : ℝ → EuclideanSpace ℝ (Fin 3)} (x : Space)
-    (hg : DifferentiableAt ℝ g (x 0)) :
+lemma curl_comp_eval_zero (g : ℝ → EuclideanSpace ℝ (Fin 3)) (x : Space) :
     (∇ ⨯ fun x => g (x 0)) x = WithLp.toLp 2
       ![0, -_root_.deriv (fun s => g s 2) (x 0), _root_.deriv (fun s => g s 1) (x 0)] := by
-  have hgi : ∀ i, DifferentiableAt ℝ (fun s => g s i) (x 0) := differentiableAt_euclidean.mp hg
   ext i
-  fin_cases i <;>
-    simp [curl, deriv_comp_eval (g := fun s => g s _) 0 _ x (hgi _)]
+  fin_cases i <;> simp [curl, deriv_comp_eval (fun s => g s _) 0 _ x]
 
 end Space
