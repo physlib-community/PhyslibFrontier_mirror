@@ -146,8 +146,6 @@ lemma Hom.patiSalamIsospinPerGenerationToThreePatiSalam_toLieHom_apply (X : SULi
 lemma Hom.not_isEquivalence_patiSalamIsospinPerGenerationToThreePatiSalam :
     ¬ Hom.patiSalamIsospinPerGenerationToThreePatiSalam.IsEquivalence := by
   intro h
-  have : Nontrivial (SULieAlgebra 4 ℂ) :=
-    Module.nontrivial_of_finrank_pos (by rw [SULieAlgebra.finrank_eq]; norm_num)
   obtain ⟨X, hX⟩ := exists_ne (0 : SULieAlgebra 4 ℂ)
   obtain ⟨⟨Y, ⟨I₁, I₂⟩, I₃⟩, hY⟩ := h ((0, 0), (X, 0))
   rw [Hom.patiSalamIsospinPerGenerationToThreePatiSalam_toLieHom_apply] at hY
@@ -207,8 +205,6 @@ lemma Hom.patiSalamThreeGenerationsToThreePatiSalam_eq_comp :
 lemma Hom.not_isEquivalence_patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration :
     ¬ Hom.patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration.IsEquivalence := by
   intro h
-  have : Nontrivial (SULieAlgebra 2 ℂ) :=
-    Module.nontrivial_of_finrank_pos (by rw [SULieAlgebra.finrank_eq]; norm_num)
   obtain ⟨W, hW⟩ := exists_ne (0 : SULieAlgebra 2 ℂ)
   obtain ⟨⟨X, I⟩, hX⟩ := h (0, ((0, 0), (0, 0)), (W, 0))
   rw [Hom.patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration_toLieHom_apply] at hX
