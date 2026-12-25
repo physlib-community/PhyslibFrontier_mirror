@@ -19,9 +19,9 @@ public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 Let a gauge algebra act on `n` Weyl fermions by a representation `R`. A fermion of the
 antisymmetric square `Λ² R` carries two antisymmetrized indices of `R`, so there is one for each
 pair `i < j` of indices. There are `n.choose 2 = n (n - 1) / 2` of them. The best-known example
-is the `10` of `su(5)`, the antisymmetric square of the defining `5`. In the Georgi–Glashow
-model it holds the left-handed quark doublet, the conjugate of the right-handed up quark and the
-conjugate of the right-handed electron.
+is the `10` of `su(5)`, the antisymmetric square of the defining `5`. In the model of
+Georgi and Glashow (1974) it holds the left-handed quark doublet, the conjugate of the
+right-handed up quark and the conjugate of the right-handed electron.
 
 A generator `a` acts on two indices by the Kronecker sum `T_a ⊗ₖ 1 + 1 ⊗ₖ T_a`, where `T_a` is
 its representation matrix in `R`. This matrix commutes with exchanging the two indices. Let `e_i`
@@ -48,6 +48,10 @@ Georgi–Glashow model.
 
 ## iv. References
 
+* H. Georgi and S. L. Glashow, Unity of All Elementary-Particle Forces, Phys. Rev. Lett. 32 (1974),
+  438–441, abstract on p. 438, which proposes a single fundamental interaction with the gauge
+  group `SU(5)`. https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.32.438
+  [ref: georgi_glashow_1974]
 * J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.1 (the fermions of
   one generation as the exterior algebra `Λ ℂ⁵`, with the `10` as `Λ² ℂ⁵`),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS1. [ref: baez_guts_notes]

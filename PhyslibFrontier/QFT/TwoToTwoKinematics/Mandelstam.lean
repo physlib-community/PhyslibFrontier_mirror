@@ -68,7 +68,8 @@ of one function of `s`, `t` and `u`.
   four incoming four-momenta. The reference calls `u` what is `t` here, and conversely.
   <https://ar5iv.labs.arxiv.org/html/2104.12776#S2.SS4>. [ref: mizera2021_crossing]
 * Wikipedia, Mandelstam variables, introduction, the definitions of `s`, `t` and `u` for two
-  incoming and two outgoing particles, with the mostly minus metric.
+  incoming and two outgoing particles, with the mostly minus metric. It credits the variables to
+  Mandelstam (1958).
   <https://en.wikipedia.org/wiki/Mandelstam_variables>. [ref: wikipedia_mandelstam_variables]
 * Wikipedia, Mandelstam variables, section Sum, the sum of the three variables.
   <https://en.wikipedia.org/wiki/Mandelstam_variables#Sum>. [ref: wikipedia_mandelstam_variables]
@@ -91,7 +92,8 @@ variable {d : ℕ} (K : TwoToTwoKinematics d)
 
 /-- The Mandelstam invariant of the particles `i` and `j`, the Minkowski product of their total
 four-momentum with itself. All four-momenta are counted as incoming. The Mandelstam variables
-`s`, `t` and `u` are the invariants of the particle pairs `0, 1`, `0, 2` and `0, 3`. -/
+`s`, `t` and `u`, introduced by Mandelstam (1958), are the invariants of the particle pairs
+`0, 1`, `0, 2` and `0, 3`. -/
 noncomputable def mandelstam (i j : Fin 4) : ℝ :=
   ⟪K.momentum i + K.momentum j, K.momentum i + K.momentum j⟫ₘ
 

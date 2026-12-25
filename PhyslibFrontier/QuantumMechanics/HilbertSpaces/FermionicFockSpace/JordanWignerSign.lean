@@ -16,8 +16,8 @@ public import Mathlib.Order.Interval.Finset.Defs
 
 Exchanging two fermions changes the sign of the state. Operators that fill or empty a mode must
 therefore carry a sign that depends on which other modes are occupied. The Jordan–Wigner
-construction puts the modes in a fixed order. The sign of mode `i` is `(-1)^n`, where `n` is the
-number of occupied modes before `i`.
+construction, introduced by Jordan and Wigner (1928), puts the modes in a fixed order. The sign of
+mode `i` is `(-1)^n`, where `n` is the number of occupied modes before `i`.
 
 Changing the occupation of a mode reverses the signs of all later modes and leaves the others
 unchanged. This is why the operators of different modes anticommute.
@@ -36,6 +36,10 @@ unchanged. This is why the operators of different modes anticommute.
 
 ## iv. References
 
+* Wikipedia contributors, Jordan–Wigner transformation, introduction (the construction was proposed
+  by Jordan and Wigner in 1928).
+  <https://en.wikipedia.org/wiki/Jordan%E2%80%93Wigner_transformation>.
+  [ref: wikipedia_jordan_wigner_transformation]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.2 (the Jordan–Wigner construction),
   https://arxiv.org/pdf/math-ph/0511030#page=16. [ref: derezinski2006]
@@ -58,7 +62,7 @@ variable {ι : Type*} [LinearOrder ι]
 
 /-- The Jordan–Wigner sign `(-1)^n` of mode `i` in the configuration `S`, where `n` is the number of
 occupied modes before `i`. It is the sign picked up when a fermion in this mode is moved past the
-fermions in the earlier modes. -/
+fermions in the earlier modes. The sign comes from the construction of Jordan and Wigner (1928). -/
 def jordanWignerSign (i : ι) (S : Finset ι) : ℂ := (-1) ^ (S.filter (· < i)).card
 
 lemma norm_jordanWignerSign (i : ι) (S : Finset ι) : ‖jordanWignerSign i S‖ = 1 := by
