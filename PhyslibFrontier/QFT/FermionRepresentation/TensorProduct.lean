@@ -55,6 +55,9 @@ and the `N` generations are combined into a single `su(4N)`.
   product distributes over the direct sum.
 - `FermionRepresentation.representationMatrix_tensorProduct_trivial_apply` : the tensor product
   with `m` singlets is `m` copies of the representation.
+- `FermionRepresentation.representationMatrix_tensorProduct_tensorProduct_mk_zero_apply` : a
+  generator with no component in the third gauge algebra acts on `(R, (R', S))` as on copies of
+  `(R, R')`.
 
 ## iii. Table of contents
 
@@ -321,5 +324,22 @@ lemma representationMatrix_tensorProduct_trivial_apply (R : FermionRepresentatio
         (finProdFinEquiv (j, q)) = if p = q then R.representationMatrix a.1 i j else 0 := by
   simp only [representationMatrix_tensorProduct_apply, representationMatrix_trivial,
     Matrix.zero_apply, mul_zero, add_zero, Matrix.one_apply, mul_ite, mul_one]
+
+/-- A generator with no component in the gauge algebra of `S` acts on the tensor product
+  `(R, (R', S))` of three representations as on copies of `(R, R')`, one for each of the `k`
+  fermions of `S`. -/
+lemma representationMatrix_tensorProduct_tensorProduct_mk_zero_apply {L'' : Type*} [LieRing L'']
+    [LieAlgebra ℝ L''] (R : FermionRepresentation L n) (R' : FermionRepresentation L' m)
+    (S : FermionRepresentation L'' k) (a : L) (b : L') (i j : Fin n) (p q : Fin m)
+    (f g : Fin k) :
+    (R.tensorProduct (R'.tensorProduct S)).representationMatrix (a, b, 0)
+        (finProdFinEquiv (i, finProdFinEquiv (p, f)))
+        (finProdFinEquiv (j, finProdFinEquiv (q, g))) =
+      if f = g then (R.tensorProduct R').representationMatrix (a, b) (finProdFinEquiv (i, p))
+        (finProdFinEquiv (j, q)) else 0 := by
+  simp only [representationMatrix_tensorProduct_apply, representationMatrix_zero,
+    Matrix.zero_apply, mul_zero, add_zero, Matrix.one_apply, EmbeddingLike.apply_eq_iff_eq,
+    Prod.mk.injEq]
+  split_ifs <;> simp_all
 
 end FermionRepresentation
