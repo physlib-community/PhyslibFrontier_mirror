@@ -94,6 +94,19 @@ parameters of the internal edges outside the spanning tree. -/
 noncomputable def firstSymanzikPolynomial : MvPolynomial E ℝ :=
   ∑ T ∈ {T : Finset E | G.IsSpanningTree T}, ∏ e ∈ Tᶜ, X e
 
+/-- The first Symanzik polynomial is the sum over spanning trees of the product of Feynman
+parameters of the internal edges outside each spanning tree. -/
+lemma firstSymanzikPolynomial_eq_sum [DecidableEq E]
+    [DecidablePred fun T : Finset E => G.IsSpanningTree (T : Set E)] :
+    G.firstSymanzikPolynomial =
+      ∑ T ∈ {T : Finset E | G.IsSpanningTree (T : Set E)}, ∏ e ∈ Tᶜ, X e := by
+  classical
+  rw [firstSymanzikPolynomial]
+  refine Finset.sum_congr (Finset.filter_congr_decidable _ _ _) fun T _ => ?_
+  refine Finset.prod_congr ?_ fun _ _ => rfl
+  ext e
+  simp
+
 /-!
 
 ## B. Degrees in the Feynman parameters

@@ -51,6 +51,10 @@ variable (G) in
 chain of internal edges. -/
 def IsConnected : Prop := (G.toSimpleGraph Set.univ).Connected
 
+/-- A Feynman graph is connected exactly when the simple graph formed by all of its internal
+edges is connected. -/
+lemma isConnected_iff : G.IsConnected ↔ (G.toSimpleGraph Set.univ).Connected := Iff.rfl
+
 /-- A Feynman graph is connected if a set of its internal edges already joins all the
 vertices. -/
 lemma IsConnected.of_toSimpleGraph_connected {T : Set E} (h : (G.toSimpleGraph T).Connected) :

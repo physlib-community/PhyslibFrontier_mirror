@@ -17,12 +17,15 @@ The loop number of a Feynman graph is the number of independent loop momenta, th
 are not fixed by conservation of momentum at the vertices. It is the number of internal edges
 plus the number of connected components, minus the number of vertices.
 
-In this module we define the loop number by this formula. For a connected Feynman graph there
-is one connected component.
+In this module we define the loop number by this formula. For any Feynman graph, the loop
+number plus the number of vertices equals the number of internal edges plus the number of
+connected components. For a connected Feynman graph there is one connected component.
 
 ## ii. Key results
 
 - `FeynmanGraph.loopNumber` : the number of loops of a Feynman graph.
+- `FeynmanGraph.loopNumber_add_card` : the loop number plus the number of vertices is the number
+  of internal edges plus the number of connected components.
 - `FeynmanGraph.IsConnected.loopNumber_add_card` : for a connected Feynman graph, the loop
   number plus the number of vertices is the number of internal edges plus one.
 
@@ -59,6 +62,27 @@ connected components, minus the number of vertices. -/
 noncomputable def loopNumber (G : FeynmanGraph V E) : ℕ :=
   Fintype.card E + Nat.card (G.toSimpleGraph Set.univ).ConnectedComponent - Fintype.card V
 
+/-- The loop number of a Feynman graph plus the number of vertices equals the number of internal
+edges plus the number of connected components. -/
+lemma loopNumber_add_card :
+    G.loopNumber + Fintype.card V =
+      Fintype.card E + Nat.card (G.toSimpleGraph Set.univ).ConnectedComponent := by
+  obtain ⟨F, hle, hacyc, hreach⟩ := (G.toSimpleGraph Set.univ).exists_isAcyclic_reachable_eq_le
+  have hcc : Nat.card F.ConnectedComponent =
+      Nat.card (G.toSimpleGraph Set.univ).ConnectedComponent :=
+    congrArg (fun r => Nat.card (Quot r)) hreach
+  have hedge : F.edgeSet.ncard ≤ Fintype.card E := by
+    have hsub : F.edgeSet ⊆ (G.toSimpleGraph Set.univ).edgeSet :=
+      SimpleGraph.edgeSet_subset_edgeSet.mpr hle
+    have hcard : (G.toSimpleGraph Set.univ).edgeSet.ncard ≤ Fintype.card E := by
+      rw [edgeSet_toSimpleGraph, ← Nat.card_eq_fintype_card, ← Set.ncard_univ]
+      exact (Set.ncard_le_ncard Set.sdiff_subset).trans Set.ncard_image_le
+    exact (Set.ncard_le_ncard hsub).trans hcard
+  have hsum := hacyc.ncard_edgeSet_add_card_connectedComponent
+  rw [hcc, Nat.card_eq_fintype_card (α := V)] at hsum
+  rw [loopNumber]
+  omega
+
 /-!
 
 ## B. The loop number of a connected Feynman graph
@@ -69,12 +93,6 @@ noncomputable def loopNumber (G : FeynmanGraph V E) : ℕ :=
 internal edges plus one. -/
 lemma IsConnected.loopNumber_add_card (hG : G.IsConnected) :
     G.loopNumber + Fintype.card V = Fintype.card E + 1 := by
-  have h := hG.card_vert_le_card_edgeSet_add_one
-  have h' : Nat.card (G.toSimpleGraph Set.univ).edgeSet ≤ Fintype.card E := by
-    rw [Nat.card_coe_set_eq, edgeSet_toSimpleGraph, ← Nat.card_eq_fintype_card, ← Set.ncard_univ]
-    exact (Set.ncard_le_ncard Set.sdiff_subset).trans (Set.ncard_image_le)
-  rw [Nat.card_eq_fintype_card] at h
-  rw [loopNumber, SimpleGraph.card_connectedComponent_eq_one_iff.mpr hG]
-  omega
+  rw [FeynmanGraph.loopNumber_add_card, SimpleGraph.card_connectedComponent_eq_one_iff.mpr hG]
 
 end FeynmanGraph
