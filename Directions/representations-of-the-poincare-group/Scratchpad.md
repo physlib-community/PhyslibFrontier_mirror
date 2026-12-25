@@ -1882,6 +1882,68 @@ goals with `exact` and defeq (as in `polarizationEquiv_tmul_mk`); give the
 the module instance); `mk_eq_zero_iff` and `lift_mk` are ambiguous here (`Vector.mk_eq_zero_iff`,
 `TensorProduct.lift_mk`): qualify with `PolarizationSpace.`.
 
+Photon plane-wave integral: new directory `Relativity/Poincare/MomentumSpacePotential/` (reviewers
+moved it out of `Electromagnetism/Vacuum/`: it is built only from `StandardLorentzTransformation`
+and Lorentz vectors, not from `ElectromagneticPotential`). `Basic.lean` holds the definition,
+`_def` and the Lorenz condition; `HasFiniteMoments.lean` holds the named property, its accessors
+and the two derivative-integrability lemmas (reviewers want a named property in its own file,
+not beside its definition). Definition:
+`Lorentz.ISL2C.momentumSpacePotential L s ψ k μ = ψ k * ((Λ • e_x) μ + s I (Λ • e_y) μ)`
+with `Λ = toLorentzGroup (L k)` (`_def` `rfl`; reviewers reject writing `L k (e_x + …)` in docs,
+since `L k` is in `SL(2, ℂ)`: name `Λ` as in the code) and the Lorenz condition
+`sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero` (`∑ μ, (η μ μ k μ : ℂ) * Ã k μ = 0`;
+reviewers asked for this named object instead of writing the component wave function out in every
+statement, and in its own file, one definition per file). The photon file opens these names
+selectively (`open Lorentz.ISL2C (…)`; a full open would clash `planeWaveIntegral`). Docs say
+"finite moments" (`‖k‖ ^ n` times each component integrable for every `n`), not "falls off faster
+than any power" (reviewers: it is a moment condition). `HasFiniteMoments.lean` section A names
+the condition `momentumSpacePotential.HasFiniteMoments L s ρ ψ` (reviewers rejected repeating the
+four-line hypothesis in six lemmas). The whole file is in the one namespace
+`Lorentz.ISL2C.momentumSpacePotential` (reviewers rejected opening and closing a nested
+`HasFiniteMoments` namespace), and every lemma is named `HasFiniteMoments.…` for dot notation:
+accessors `hψ.integrable μ` and `hψ.integrable_pow_mul_norm n μ` (`‖k‖ ^ n * ‖Ã k μ‖`), and in
+section B (the file imports the scalar `Poincare/PlaneWaveIntegral.lean`)
+`hψ.integrable_neg_I_div_mul_mul ℏ μ ν` and `hψ.integrable_norm_mul_norm_neg_I_div_mul_mul ℏ μ ν`
+(the derivative's amplitude and its first moment are integrable; reuse them; reviewers wanted two
+lemmas, not an `∧`, and here, not in the integral file, since they never mention
+`planeWaveIntegral`). Inside these, call the scalar lemmas as `ISL2C.integrable_neg_I_div_mul_mul`
+(the bare name would resolve to the lemma being defined). Reviewers also rejected the module
+overview reading the divergence formula aloud term by term, and docs using `n` or `c`, `E`
+unexplained (write "for every natural number `n`", "`c` the speed of light, `E` the energy of
+the photon" in every overview and docstring that uses them; likewise "the spacetime index `μ`" or
+"along the coordinate `μ`" in every docstring with `μ`, even in a contraction). The style check rejects a key-results
+line starting with ` :`; its entries drop the `Lorentz.ISL2C.` prefix to fit. New
+`Electromagnetism/Vacuum/PlaneWaveIntegral.lean`: `ElectromagneticPotential.planeWaveIntegral ℏ L ρ
+s ψ` (measure `ρ` on the orbit of `masslessMomentum c E 2`; `ν` is kept for field-strength
+indices), component `μ` is `Re (Lorentz.ISL2C.planeWaveIntegral ℏ ρ (fun k => Ã k μ) x)`
+(`planeWaveIntegral_apply_apply`, `rfl`), `contDiff_planeWaveIntegral`
+(`ContDiff ℝ ∞`), `deriv_planeWaveIntegral_apply`,
+`deriv_toFieldStrength_eval_planeWaveIntegral` (two-term
+`D_σ D_μ` form), the divergence `sum_deriv_toFieldStrength_eval_planeWaveIntegral`
+(`Re PWI((-(I/ℏ))² (⟪k, k⟫ₘ Ã ν - k ν ∑ η k Ã))`, as for `harmonicWave`) and Maxwell
+`isExtrema_planeWaveIntegral` (reviewers wanted the long Maxwell proof split this way; their
+docstrings give the physical content in one or two sentences, reviewers rejected reading the
+formula aloud term by term). Left out
+for size (next step 5): `_add`, `_smul` and the field-strength formula; the latter was proved once
+via `toFieldStrength_eval_apply_eq_single`, `deriv_planeWaveIntegral_apply` twice, then
+`planeWaveIntegral_sub`/`_smul` backwards and the `η²` `linear_combination` tip below. `HasFiniteMoments` unfolds to
+`∀ n μ, Integrable (fun k => ‖k‖ ^ n • Ã k μ) ρ` (the `•` form, since the norm form gives no
+measurability; the norm form is `integrable_pow_mul_norm`). Polarization
+components `(L k e_x) μ` are not bounded on the orbit, so the hypothesis is on `Ã`, not on `ψ`.
+Scalar helpers in `Poincare/PlaneWaveIntegral.lean`: `planeWaveIntegral_finsetSum`,
+`deriv_re_planeWaveIntegral` and `contDiff_planeWaveIntegral` (`∀ n ≤ N`, `‖k‖ ^ n * ‖ψ k‖`
+integrable gives `C^N`; via Mathlib's `VectorFourier.contDiff_fourierIntegral` on
+`ν.map Subtype.val` with `Function.extend Subtype.val ψ 0` and `L = (2 π ℏ)⁻¹ • minkowskiProduct`,
+which also covers `ℏ = 0`). That needs `Restricted/Orbit.lean` `measurableSet_orbit` (`d = 3`, from
+`mem_orbit_iff`, with unit check) for `MeasurableEmbedding.subtypeVal`; reuse it to move any orbit
+integral to `Vector 3`. Tips: `η μ μ * η μ μ = 1` in `ℂ` without a `have`:
+`linear_combination (norm := (push_cast; ring)) e * congrArg Complex.ofReal
+(minkowskiMatrix.η_apply_mul_η_apply_diag μ)` (reviewers rejected repeating the `exact_mod_cast`
+`have`); in the photon file `sub_apply`/`smul_apply` resolve to the potential's, write `_root_.`;
+`∑ μ, a - b` parses the difference as the summand, parenthesize; annotate `fun k : MulAction.orbit
+… =>` binders in `calc` steps; `simp` expands `∑` over `Fin 1 ⊕ Fin 3` before using a sum lemma,
+so use `simp only` with it first.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -1984,9 +2046,15 @@ the module instance); `mk_eq_zero_iff` and `lift_mk` are ambiguous here (`Vector
    and helicity versions and the covariance of the field of every `L²` state of
    `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
    field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
-   `L²` limit). The photon
-   expansion still has only finite sums: its integral version can follow `PlaneWaveIntegral.lean`
-   (`ElectromagneticPotential` has no normed structure, so integrate components).
+   `L²` limit). The photon plane-wave integral, its smoothness and Maxwell's equations are done
+   (see Done). Next for it: translations (`inducedRepresentation` of `ofTranslation` shifts the
+   potential, via `planeWave_sub` and `coe_translationPhase_ofTranslation`), Poincaré covariance of
+   its field strength under `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (as in
+   the finite file's sections D, E, now under the integral with `integral_smul_eq_self`), its field
+   strength for `inducedUnitaryRepresentationHelicity` states, and injectivity (as for the scalar
+   massless integral, `planeWaveIntegral_masslessOrbitMeasure_inj`). Also `planeWaveIntegral_add`
+   (integrable components), `_smul` (real) and `toFieldStrength_eval_planeWaveIntegral`
+   (component `μ ν` is `Re PWI(-(I/ℏ) (k μ Ã ν - k ν Ã μ))`, needed for covariance).
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

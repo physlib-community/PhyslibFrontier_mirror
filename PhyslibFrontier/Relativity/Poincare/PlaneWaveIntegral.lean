@@ -13,6 +13,8 @@ public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Sp
 public import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
+public import Mathlib.Analysis.Fourier.FourierTransformDeriv
 /-!
 
 # The plane-wave integral of a spin-zero wave function
@@ -45,6 +47,10 @@ In this module we define the plane-wave integral and prove:
 - its derivatives are again plane-wave integrals. The derivative along the coordinate `μ`
   multiplies the wave function by `-I/ℏ` times the covariant component
   `minkowskiMatrix μ μ * k μ` of the momentum. Here `I` is the imaginary unit;
+- it is `N` times continuously differentiable if `‖k‖ ^ n * ‖ψ k‖` is integrable for every
+  natural number `n ≤ N`. It is the Fourier transform of the wave function, carried from the
+  orbit to all four-momenta. This needs the orbit to be a measurable set of four-momenta
+  (`Lorentz.Vector.measurableSet_orbit`);
 - it solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`, where `q` is the
   reference momentum of the orbit. On a mass shell `⟪q, q⟫ₘ` is the square of the product of the
   mass and the speed of light;
@@ -56,7 +62,7 @@ In this module we define the plane-wave integral and prove:
 - the same holds on the positive-energy massless shell, with the measure `d³p / (2 ‖p‖)` of
   `Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the spatial momentum.
 
-The derivatives need the wave function to fall off at large momenta. We ask that
+The derivatives need moment conditions on the wave function. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
 Physlib's Euclidean norm of the components of the four-momentum. Then one may differentiate
 under the integral sign.
@@ -69,6 +75,8 @@ under the integral sign.
 - `Lorentz.ISL2C.planeWaveIntegral_inducedUnitaryRepresentation_trivial` : the same for the
   states of the one-particle Hilbert space.
 - `Lorentz.ISL2C.deriv_planeWaveIntegral` : its derivatives.
+- `Lorentz.ISL2C.contDiff_planeWaveIntegral` : it is `N` times continuously differentiable when
+  `‖k‖ ^ n * ‖ψ k‖` is integrable for every natural number `n ≤ N`.
 - `Lorentz.ISL2C.dAlembertian_planeWaveIntegral` : it solves the Klein–Gordon equation with the
   mass term of the orbit.
 - `Lorentz.ISL2C.ae_eq_zero_of_planeWaveIntegral_eq_zero` : on the positive-energy mass shell,
@@ -100,6 +108,10 @@ under the integral sign.
 * Wikipedia, Fourier transform, section Lebesgue integrable functions, the Fourier transform is
   one-to-one on integrable functions.
   <https://en.wikipedia.org/wiki/Fourier_transform#Lebesgue_integrable_functions>.
+  [ref: wikipedia_fourier_transform]
+* Wikipedia, Fourier transform, section Differentiation, multiplying a function by a power of
+  the variable corresponds to differentiating its Fourier transform.
+  <https://en.wikipedia.org/wiki/Fourier_transform#Differentiation>.
   [ref: wikipedia_fourier_transform]
 
 -/
@@ -176,6 +188,16 @@ lemma planeWaveIntegral_sub {ψ φ : MulAction.orbit (restricted 3) q → ℂ} (
     planeWaveIntegral ℏ ν (ψ - φ) = planeWaveIntegral ℏ ν ψ - planeWaveIntegral ℏ ν φ := by
   rw [sub_eq_add_neg, planeWaveIntegral_add ℏ ν hψ hφ.neg, ← neg_one_smul ℂ φ,
     planeWaveIntegral_smul, neg_one_smul, sub_eq_add_neg]
+
+/-- The superposition principle for finitely many integrable wave functions `φ i`, one for each
+`i` in the finite set `t`. The plane-wave integral of their sum is the sum of their plane-wave
+integrals. -/
+lemma planeWaveIntegral_finsetSum {ι : Type*} (t : Finset ι)
+    {φ : ι → MulAction.orbit (restricted 3) q → ℂ} (hφ : ∀ i ∈ t, Integrable (φ i) ν) :
+    planeWaveIntegral ℏ ν (∑ i ∈ t, φ i) = ∑ i ∈ t, planeWaveIntegral ℏ ν (φ i) := by
+  funext x
+  simp only [planeWaveIntegral_def, Finset.sum_apply, Finset.sum_mul]
+  exact integral_finsetSum t fun i hi => integrable_mul_planeWave ℏ ν (hφ i hi) x
 
 /-!
 
@@ -328,6 +350,22 @@ lemma deriv_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (rest
   simp [minkowskiProduct_basis_right]
   ring
 
+/-- Differentiating the real part of the plane-wave integral of the wave function `ψ` along the
+coordinate `μ` multiplies `ψ` by `-I/ℏ` times the covariant momentum `minkowskiMatrix μ μ * k μ`,
+provided `ψ` and `‖k‖ * ‖ψ k‖` are integrable. Here `k` is the four-momentum on the orbit, `I`
+the imaginary unit and `ℏ` the reduced Planck constant. -/
+lemma deriv_re_planeWaveIntegral (μ : Fin 1 ⊕ Fin 3) {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖) ν) :
+    SpaceTime.deriv μ (fun x => (planeWaveIntegral ℏ ν ψ x).re) = fun x => (planeWaveIntegral ℏ ν
+      (fun k => -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * ψ k) x).re := by
+  have h : (fun x => (planeWaveIntegral ℏ ν ψ x).re) = Complex.reCLM ∘ planeWaveIntegral ℏ ν ψ :=
+    rfl
+  rw [h, SpaceTime.deriv_clm_comp _ _ (differentiable_planeWaveIntegral ℏ ν hψ hψ'),
+    deriv_planeWaveIntegral ℏ ν μ hψ hψ']
+  funext x
+  simp only [Function.comp_apply, Complex.reCLM_apply]
+
 /-- Multiplying by `-I/ℏ` times the covariant component `minkowskiMatrix μ μ * k μ` of the momentum
 `k` multiplies the modulus by at most `‖k‖ / |ℏ|`. Here `I` is the imaginary unit and `ℏ` the
 reduced Planck constant. -/
@@ -443,6 +481,37 @@ lemma dAlembertian_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → 
   simp only [Complex.real_smul]
   push_cast
   ring
+
+/-- The plane-wave integral of the wave function `ψ` is `N` times continuously differentiable
+when `‖k‖ ^ n * ‖ψ k‖` is integrable for every natural number `n ≤ N`, that is when `ψ` has finite
+moments up to order `N`. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean
+norm. -/
+lemma contDiff_planeWaveIntegral {N : ℕ∞} {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : ∀ n : ℕ, n ≤ N → Integrable
+      (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ ^ n * ‖ψ k‖) ν) :
+    ContDiff ℝ N (planeWaveIntegral ℏ ν ψ) := by
+  have he := MeasurableEmbedding.subtypeVal (Lorentz.Vector.measurableSet_orbit q)
+  set f : Vector 3 → ℂ := Function.extend Subtype.val ψ 0
+  have hf (k : MulAction.orbit (restricted 3) q) : f k = ψ k :=
+    Subtype.val_injective.extend_apply ψ 0 k
+  set B : Vector 3 →L[ℝ] SpaceTime 3 →L[ℝ] ℝ := (2 * Real.pi * ℏ)⁻¹ • minkowskiProduct
+  have h : planeWaveIntegral ℏ ν ψ =
+      VectorFourier.fourierIntegral Real.fourierChar (ν.map Subtype.val) B.toLinearMap₁₂ f := by
+    funext x
+    rw [VectorFourier.fourierIntegral, he.integral_map, planeWaveIntegral_def]
+    refine integral_congr_ae (ae_of_all _ fun k => ?_)
+    have hB : B.toLinearMap₁₂ k x = (2 * Real.pi * ℏ)⁻¹ * ⟪(k : Vector 3), x⟫ₘ := by simp [B]
+    beta_reduce
+    rw [hf, SpaceTime.planeWave_def, Circle.smul_def, Real.fourierChar_apply, smul_eq_mul,
+      mul_comm, hB, ← Complex.ofReal_neg]
+    congr 4
+    rcases eq_or_ne ℏ 0 with rfl | hℏ
+    · simp
+    field_simp [Real.pi_ne_zero]
+  rw [h]
+  refine VectorFourier.contDiff_fourierIntegral B fun n hn => ?_
+  rw [he.integrable_map_iff]
+  simpa [Function.comp_def, hf] using hψ n hn
 
 /-!
 

@@ -19,6 +19,8 @@ four-momentum. It also keeps the sign of the energy of a four-momentum that is n
 all there is. Two four-momenta lie in the same orbit exactly when they have the same Minkowski
 square and, unless they are spacelike, energies of the same sign. So the six kinds of momentum
 orbit listed in `Tensors/RealTensor/MassShell/MomentumOrbit.lean` are all different.
+Because these invariants cut out each orbit, every orbit is a measurable set of four-momenta. This
+lets an integral over an orbit be written as an integral over four-momenta.
 
 The proof writes the orbit of a four-momentum as a mass shell or a tachyonic shell, using the
 results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so this module is too.
@@ -28,6 +30,8 @@ results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so
 - `Lorentz.Vector.mem_orbit_iff` : in `3 + 1` dimensions, two four-momenta lie in the same orbit
   exactly when they have the same Minkowski square and, unless spacelike, the same sign of energy.
 - `Lorentz.Vector.orbit_eq_orbit_iff` : the same, stated as an equality of orbits.
+- `Lorentz.Vector.measurableSet_orbit` : every momentum orbit is a measurable set, so integrals
+  over an orbit are integrals over four-momenta.
 
 ## iii. Table of contents
 
@@ -96,6 +100,28 @@ lemma orbit_eq_orbit_iff {p q : Vector 3} :
       (⟪p, p⟫ₘ < 0 ∨ SignType.sign q.timeComponent = SignType.sign p.timeComponent) := by
   rw [MulAction.orbit_eq_iff, mem_orbit_iff]
 
+/-- In `3 + 1` dimensions, every momentum orbit is a measurable set of four-momenta. It is cut out
+by its Minkowski square and, unless spacelike, the sign of its energy. -/
+lemma measurableSet_orbit (p : Vector 3) : MeasurableSet (MulAction.orbit (restricted 3) p) := by
+  have hsq : Measurable fun q : Vector 3 => ⟪q, q⟫ₘ := by
+    have := (minkowskiProduct (d := 3)).continuous₂
+    fun_prop
+  have ht : Measurable fun q : Vector 3 => q.timeComponent := by
+    simp only [timeComponent_eq_apply_inl_zero]
+    exact (coordCLM _).continuous.measurable
+  have h : MulAction.orbit (restricted 3) p = {q | ⟪q, q⟫ₘ = ⟪p, p⟫ₘ} ∩ ({_q | ⟪p, p⟫ₘ < 0} ∪
+      {q | SignType.sign q.timeComponent = SignType.sign p.timeComponent}) :=
+    Set.ext fun q => mem_orbit_iff
+  rw [h]
+  refine (measurableSet_eq_fun hsq measurable_const).inter ((MeasurableSet.const _).union ?_)
+  rcases lt_trichotomy p.timeComponent 0 with h0 | h0 | h0
+  · simp only [sign_neg h0, sign_eq_neg_one_iff]
+    exact measurableSet_lt ht measurable_const
+  · simp only [h0, sign_zero, sign_eq_zero_iff]
+    exact measurableSet_eq_fun ht measurable_const
+  · simp only [sign_pos h0, sign_eq_one_iff]
+    exact measurableSet_lt measurable_const ht
+
 open Dimension UnitDependent LTMCTUnitChoices
 
 /-- The labelling of the momentum orbits by their invariants holds in every system of units. -/
@@ -119,6 +145,15 @@ lemma orbit_eq_orbit_iff_isDimensionallyCorrect :
   funext p q
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext (iff_of_true orbit_eq_orbit_iff orbit_eq_orbit_iff)
+
+/-- That every momentum orbit is measurable holds in every system of units. -/
+lemma measurableSet_orbit_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
+      MeasurableSet (MulAction.orbit (restricted 3) p.val)) := by
+  intro u v
+  funext p
+  simp only [scaleUnit_apply_fun_left]
+  exact propext (iff_of_true (measurableSet_orbit _) (measurableSet_orbit _))
 
 end Vector
 

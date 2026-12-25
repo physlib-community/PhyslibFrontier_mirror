@@ -28,6 +28,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -194,6 +195,8 @@ import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHa
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
+import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
+import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveExpansion
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.StandardBoost

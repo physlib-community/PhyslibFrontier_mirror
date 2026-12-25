@@ -1,0 +1,261 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
+public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
+public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
+/-!
+
+# The plane-wave integral of a photon wave function
+
+## i. Overview
+
+A photon of definite helicity has a complex wave function `ψ` on the orbit of the reference
+momentum `masslessMomentum c E 2`, the positive-energy light cone. Here `c` is the speed of light
+and `E` the energy. The momentum-space potential `Lorentz.ISL2C.momentumSpacePotential L s ψ k`
+is the wave function times the complex polarization at the momentum `k`. Here `s = ± 1` is the
+helicity sign, and `L k` the standard Lorentz transformation to `k`.
+
+The finite superpositions `ElectromagneticPotential.planeWaveExpansion` cover only wave functions
+that are nonzero at finitely many momenta. A general state needs an integral over the orbit, with
+a measure `ρ` such as `d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the
+spatial momentum, and `‖p‖` is its length. The plane-wave integral
+`ElectromagneticPotential.planeWaveIntegral ℏ L ρ s ψ` is a real potential. For each spacetime
+index `μ`, its component `μ` at the event `x` is the real part of
+
+  `∫ momentumSpacePotential L s ψ k μ * exp(-I ⟪k, x⟫ₘ / ℏ) dρ(k)`.
+
+Here `ℏ` is the reduced Planck constant and `I` the imaginary unit. We ask that the
+momentum-space potential has finite moments, as defined by
+`Lorentz.ISL2C.momentumSpacePotential.HasFiniteMoments`. For every natural number `n`, the
+product of `‖k‖ ^ n` and each component must be integrable, with `‖k‖` the Euclidean norm. Then the
+potential is smooth, since its components are Fourier transforms of functions with finite
+moments. Its derivatives are plane-wave integrals of the momentum-space potential times `-I/ℏ`
+times the covariant momentum. The divergence of its field strength vanishes because every
+momentum on the orbit is null and the momentum-space potential satisfies the Lorenz condition. So
+the potential solves Maxwell's equations in vacuum. This is the photon analogue of
+`Lorentz.ISL2C.dAlembertian_planeWaveIntegral` (Klein–Gordon) and
+`Fermion.Dirac.diracOperator_planeWaveIntegral` (Dirac).
+
+## ii. Key results
+
+- `ElectromagneticPotential.planeWaveIntegral` : the plane-wave integral of a photon wave function
+  of definite helicity.
+- `ElectromagneticPotential.contDiff_planeWaveIntegral` : it is a smooth potential.
+- `ElectromagneticPotential.sum_deriv_toFieldStrength_eval_planeWaveIntegral` : the divergence of
+  its field strength.
+- `ElectromagneticPotential.isExtrema_planeWaveIntegral` : it solves Maxwell's equations in
+  vacuum.
+
+## iii. Table of contents
+
+- A. The plane-wave integral
+- B. Smoothness and derivatives
+- C. Maxwell's equations
+
+## iv. References
+
+* Wikipedia, Electromagnetic wave equation, section Covariant form of the homogeneous wave
+  equation, the wave equation for the four-potential in the Lorenz gauge.
+  <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
+  [ref: wikipedia_electromagnetic_wave_equation]
+* Wikipedia, Electromagnetic tensor, section Definition, the field strength as the
+  antisymmetrized derivative of the four-potential.
+  <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Definition>.
+  [ref: wikipedia_electromagnetic_tensor]
+
+-/
+
+@[expose] public section
+
+namespace Electromagnetism.ElectromagneticPotential
+
+open SpaceTime Lorentz Lorentz.Vector LorentzGroup MeasureTheory
+open TensorSpecies.Tensor (toScalar)
+open Lorentz.ISL2C (momentumSpacePotential sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero)
+open scoped Lorentz.Vector ContDiff
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-!
+
+## A. The plane-wave integral
+
+-/
+
+/-- The plane-wave integral of the photon wave function `ψ` with helicity sign `s = ± 1`. The
+wave function lives on the orbit of the reference momentum `masslessMomentum c E 2`, of a photon
+of energy `E` moving along the z axis. Here `c` is the speed of light. The standard Lorentz
+transformation `L k` carries the reference momentum to the momentum `k`. For each spacetime index
+`μ`, the component `μ` of the potential is the real part of the plane-wave integral of the
+component `μ` of the momentum-space potential, with the measure `ρ` on the orbit. Here `ℏ` is the
+reduced Planck constant. -/
+noncomputable def planeWaveIntegral (ℏ : ℝ)
+    (L : ISL2C.StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3)))
+    (ρ : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))) (s : ℤˣ)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ) :
+    ElectromagneticPotential 3 where
+  val x := ⟨fun μ => (ISL2C.planeWaveIntegral ℏ ρ
+    (fun k => momentumSpacePotential L s ψ k μ) x).re⟩
+
+variable (ℏ : ℝ) (L : ISL2C.StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3)))
+  (ρ : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))) (s : ℤˣ)
+
+/-- The component `μ` of the plane-wave integral of the photon wave function `ψ` at the event `x`
+is the real part of the spin-zero plane-wave integral of the component `μ` of the momentum-space
+potential. Here `μ` is a spacetime index. `L` gives the standard Lorentz transformations, `ρ` is
+the measure on the orbit and `s = ± 1` the helicity sign. -/
+lemma planeWaveIntegral_apply_apply
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    planeWaveIntegral ℏ L ρ s ψ x μ =
+      (ISL2C.planeWaveIntegral ℏ ρ (fun k => momentumSpacePotential L s ψ k μ) x).re := rfl
+
+/-!
+
+## B. Smoothness and derivatives
+
+-/
+
+/-- The plane-wave integral of a photon wave function `ψ` is a smooth potential, if its
+momentum-space potential has finite moments for the measure `ρ`. Here `L` gives the standard
+Lorentz transformations and `s = ± 1` is the helicity sign. -/
+lemma contDiff_planeWaveIntegral
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ) :
+    ContDiff ℝ ∞ (planeWaveIntegral ℏ L ρ s ψ) := by
+  refine (contDiff_vector _).mp fun μ => ?_
+  simp only [planeWaveIntegral_apply_apply]
+  exact Complex.reCLM.contDiff.comp (ISL2C.contDiff_planeWaveIntegral ℏ ρ fun n _ =>
+    hψ.integrable_pow_mul_norm n μ)
+
+/-- Differentiating the photon plane-wave integral along the coordinate `μ` multiplies its
+momentum-space potential by `-I/ℏ` times the covariant momentum `minkowskiMatrix μ μ * k μ`.
+Here `k` is the four-momentum on the orbit, `I` the imaginary unit and `ℏ` the reduced Planck
+constant. This needs the momentum-space potential to have finite moments. -/
+lemma deriv_planeWaveIntegral_apply
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (μ ν : Fin 1 ⊕ Fin 3) (x : SpaceTime 3) :
+    ∂_ μ (planeWaveIntegral ℏ L ρ s ψ) x ν = (ISL2C.planeWaveIntegral ℏ ρ (fun k =>
+      -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+        momentumSpacePotential L s ψ k ν) x).re := by
+  rw [deriv_apply_eq μ ν _ ((contDiff_planeWaveIntegral ℏ L ρ s hψ).differentiable (by simp)),
+    ← SpaceTime.deriv_eq]
+  simp only [planeWaveIntegral_apply_apply]
+  rw [ISL2C.deriv_re_planeWaveIntegral ℏ ρ μ (hψ.integrable ν)
+    (by simpa using hψ.integrable_pow_mul_norm 1 ν)]
+
+/-!
+
+## C. Maxwell's equations
+
+-/
+
+/-- Differentiating the field strength of the photon plane-wave integral along the coordinate `σ`
+multiplies each term of its momentum-space integrand by `-I/ℏ` times the covariant momentum
+`minkowskiMatrix σ σ * k σ`. Here `k` is the four-momentum on the orbit, `I` the imaginary unit
+and `ℏ` the reduced Planck constant. This needs the momentum-space potential to have finite
+moments. -/
+lemma deriv_toFieldStrength_eval_planeWaveIntegral
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (x : SpaceTime 3) (σ μ ν : Fin 1 ⊕ Fin 3) :
+    ∂_ σ (fun x => toScalar {(planeWaveIntegral ℏ L ρ s ψ).toFieldStrength x | [μ] [ν]}ᵀ) x =
+      minkowskiMatrix μ μ * (ISL2C.planeWaveIntegral ℏ ρ (fun k =>
+        -(Complex.I / ℏ) * (minkowskiMatrix σ σ * (k : Lorentz.Vector 3) σ : ℝ) *
+          (-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+            momentumSpacePotential L s ψ k ν)) x).re -
+      minkowskiMatrix ν ν * (ISL2C.planeWaveIntegral ℏ ρ (fun k =>
+        -(Complex.I / ℏ) * (minkowskiMatrix σ σ * (k : Lorentz.Vector 3) σ : ℝ) *
+          (-(Complex.I / ℏ) * (minkowskiMatrix ν ν * (k : Lorentz.Vector 3) ν : ℝ) *
+            momentumSpacePotential L s ψ k μ)) x).re := by
+  simp only [toFieldStrength_eval_apply_eq_single, deriv_planeWaveIntegral_apply ℏ L ρ s hψ]
+  have h := hψ.integrable_neg_I_div_mul_mul ℏ
+  have h' := hψ.integrable_norm_mul_norm_neg_I_div_mul_mul ℏ
+  have hdiff (μ ν : Fin 1 ⊕ Fin 3) : Differentiable ℝ fun x => (ISL2C.planeWaveIntegral ℏ ρ
+      (fun k => -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+        momentumSpacePotential L s ψ k ν) x).re :=
+    Complex.reCLM.differentiable.comp
+      (ISL2C.differentiable_planeWaveIntegral ℏ ρ (h μ ν) (h' μ ν))
+  rw [SpaceTime.deriv_eq, fderiv_fun_sub (((hdiff μ ν) x).const_mul _)
+      (((hdiff ν μ) x).const_mul _), fderiv_const_mul ((hdiff μ ν) x),
+    fderiv_const_mul ((hdiff ν μ) x), _root_.sub_apply, _root_.smul_apply, _root_.smul_apply,
+    smul_eq_mul, smul_eq_mul, ← SpaceTime.deriv_eq, ← SpaceTime.deriv_eq,
+    ISL2C.deriv_re_planeWaveIntegral ℏ ρ σ (h μ ν) (h' μ ν),
+    ISL2C.deriv_re_planeWaveIntegral ℏ ρ σ (h ν μ) (h' ν μ)]
+
+/-- The divergence of the field strength of the photon plane-wave integral is the real part of a
+plane-wave integral built from `⟪k, k⟫ₘ` and the Minkowski product of `k` with the
+momentum-space potential. Here `k` is the four-momentum on the orbit. This needs the
+momentum-space potential to have finite moments. -/
+lemma sum_deriv_toFieldStrength_eval_planeWaveIntegral
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3) :
+    ∑ μ, ∂_ μ (fun x => toScalar {(planeWaveIntegral ℏ L ρ s ψ).toFieldStrength x | [μ] [ν]}ᵀ) x =
+      (ISL2C.planeWaveIntegral ℏ ρ (fun k => (-(Complex.I / ℏ)) ^ 2 *
+        (⟪(k : Lorentz.Vector 3), (k : Lorentz.Vector 3)⟫ₘ * momentumSpacePotential L s ψ k ν -
+          (k : Lorentz.Vector 3) ν * ∑ μ, ((minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) :
+            ℂ) * momentumSpacePotential L s ψ k μ)) x).re := by
+  have h := hψ.integrable_neg_I_div_mul_mul ℏ
+  have h' := hψ.integrable_norm_mul_norm_neg_I_div_mul_mul ℏ
+  have hi (σ μ ν : Fin 1 ⊕ Fin 3) := ISL2C.integrable_neg_I_div_mul_mul ℏ ρ σ (h μ ν) (h' μ ν)
+  simp only [deriv_toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ x, ← Complex.re_ofReal_mul,
+    ← Complex.sub_re, ← Complex.re_sum]
+  congr 1
+  calc _ = ISL2C.planeWaveIntegral ℏ ρ (∑ μ, ((minkowskiMatrix μ μ : ℂ) • (fun k : MulAction.orbit
+        (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+          -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+          (-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+            momentumSpacePotential L s ψ k ν)) - (minkowskiMatrix ν ν : ℂ) • (fun k :
+        MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+          -(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ : ℝ) *
+          (-(Complex.I / ℏ) * (minkowskiMatrix ν ν * (k : Lorentz.Vector 3) ν : ℝ) *
+            momentumSpacePotential L s ψ k μ)))) x := by
+        rw [ISL2C.planeWaveIntegral_finsetSum ℏ ρ _
+          fun μ _ => ((hi μ μ ν).smul _).sub ((hi μ ν μ).smul _), Finset.sum_apply]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [ISL2C.planeWaveIntegral_sub ℏ ρ ((hi μ μ ν).smul _) ((hi μ ν μ).smul _),
+          ISL2C.planeWaveIntegral_smul, ISL2C.planeWaveIntegral_smul]
+        rfl
+    _ = _ := by
+        congr 1
+        funext k
+        simp only [Finset.sum_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+        rw [minkowskiProduct_toCoord_minkowskiMatrix, Complex.ofReal_sum, Finset.sum_mul,
+          Finset.mul_sum, ← Finset.sum_sub_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        linear_combination (norm := (push_cast; ring))
+          ((-(Complex.I / ℏ)) ^ 2 * (k : Lorentz.Vector 3) μ ^ 2 *
+            momentumSpacePotential L s ψ k ν * minkowskiMatrix μ μ) *
+            congrArg Complex.ofReal (minkowskiMatrix.η_apply_mul_η_apply_diag μ) -
+          ((-(Complex.I / ℏ)) ^ 2 * minkowskiMatrix μ μ * (k : Lorentz.Vector 3) μ *
+            (k : Lorentz.Vector 3) ν * momentumSpacePotential L s ψ k μ) *
+            congrArg Complex.ofReal (minkowskiMatrix.η_apply_mul_η_apply_diag ν)
+
+/-- The plane-wave integral of the photon wave function `ψ` solves Maxwell's equations in vacuum
+in the free space `𝓕`. Every momentum of the orbit is null, and the momentum-space potential
+satisfies the Lorenz condition, so the divergence of the field strength vanishes. The
+momentum-space potential must have finite moments. -/
+lemma isExtrema_planeWaveIntegral (𝓕 : FreeSpace)
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ) :
+    IsExtrema 𝓕 (planeWaveIntegral ℏ L ρ s ψ) 0 := by
+  rw [isExtrema_iff_toFieldStrength_eval _ (contDiff_planeWaveIntegral ℏ L ρ s hψ) 0
+    contDiff_const]
+  intro x ν
+  have hk (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+      ⟪(k : Lorentz.Vector 3), (k : Lorentz.Vector 3)⟫ₘ = 0 := by
+    rw [minkowskiProduct_self_eq_of_mem_orbit k.2, minkowskiProduct_masslessMomentum_self]
+  rw [sum_deriv_toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ x ν]
+  simp only [hk, sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero, Complex.ofReal_zero,
+    zero_mul,
+    mul_zero, sub_zero]
+  simp [ISL2C.planeWaveIntegral_def]
+
+end Electromagnetism.ElectromagneticPotential
