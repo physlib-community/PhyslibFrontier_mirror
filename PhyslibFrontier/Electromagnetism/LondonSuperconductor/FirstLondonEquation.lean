@@ -21,10 +21,14 @@ public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 The London brothers described the electromagnetic behaviour of a superconductor with two equations
 for the supercurrent density `J`. The first is `Λ ∂J/∂t = E`, where `E` is the electric field and
 `Λ = m / (n q²)` is the London parameter. The electric field accelerates the carriers freely, with
-no friction. This leads to zero resistance, which is shown in the module `ZeroResistance`.
+no friction.
 
 The equation is an assumption of the London model, so we define it as a condition on the
 electromagnetic potential and the current density.
+
+The first consequence is zero resistance. An electric field makes the supercurrent change in
+time, so a steady supercurrent flows with no electric field to drive it. In an ordinary conductor,
+Ohm's law requires an electric field to keep a current flowing.
 
 A material obeying only the first London equation is a perfect conductor. Taking the curl of the
 first London equation and using Faraday's law `∇ × E = - ∂B/∂t` gives
@@ -38,6 +42,8 @@ statement that this conserved combination is zero, see the module `SecondLondonE
 All are in the namespace `LondonSuperconductor`.
 
 - `FirstLondonEquation` : the first London equation `Λ ∂J/∂t = E`.
+- `electricField_eq_zero_of_firstLondonEquation` : a steady supercurrent flows with no electric
+  field.
 - `time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero` : the first
   London equation gives `∂/∂t (Λ ∇ × J + B) = 0`.
 - `londonParameter_smul_curl_currentDensity_add_magneticField_eq` : so `Λ ∇ × J + B` at any time
@@ -48,8 +54,9 @@ All are in the namespace `LondonSuperconductor`.
 ## iii. Table of contents
 
 - A. The first London equation
-- B. The combination conserved by a perfect conductor
-- C. A uniform field frozen into a perfect conductor
+- B. Zero resistance
+- C. The combination conserved by a perfect conductor
+- D. A uniform field frozen into a perfect conductor
 
 ## iv. References
 
@@ -66,8 +73,9 @@ All are in the namespace `LondonSuperconductor`.
   <https://en.wikipedia.org/wiki/London_equations#Description>.
   [ref: wikipedia_london_equations]
 * Wikipedia contributors, London equations, section Rationale, subsection Original arguments.
-  The curl of the first London equation is combined with Faraday's law, and a perfect conductor
-  is compared with a superconductor.
+  Ohm's law cannot describe a material with no resistance, and the first London equation instead
+  lets the electric field accelerate the carriers freely. The curl of the first London equation is
+  combined with Faraday's law, and a perfect conductor is compared with a superconductor.
   <https://en.wikipedia.org/wiki/London_equations#Original_arguments>.
   [ref: wikipedia_london_equations]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604. The London
@@ -78,7 +86,7 @@ All are in the namespace `LondonSuperconductor`.
   induction. Its differential form `∇ × E + ∂B/∂t = 0` is eq. (5.143) on p. 211.
   [ref: jackson1999classical]
 
-Section B combines the curl of the first London equation with Faraday's law. Jackson gives both
+Section C combines the curl of the first London equation with Faraday's law. Jackson gives both
 ingredients, but does not write out this short step. The Wikipedia subsection Original arguments
 does.
 
@@ -100,16 +108,31 @@ variable (S : LondonSuperconductor)
 
 -/
 
-/-- The first London equation `Λ ∂J/∂t = E`: the electric field accelerates the supercurrent
-without friction. Here `J` is the supercurrent density, `E` is the electric field and `Λ` is the
-London parameter. It is the first of the two equations of F. and H. London (1935). -/
+/-- The first London equation `Λ ∂J/∂t = E`, which says that the electric field accelerates the
+supercurrent without friction. Here `J` is the supercurrent density, `E` is the electric field
+and `Λ` is the London parameter. It is the first of the two equations of F. and H. London (1935). -/
 def FirstLondonEquation (c : SpeedOfLight) (V : ElectromagneticPotential 3)
     (J : LorentzCurrentDensity 3) : Prop :=
   ∀ t x, S.londonParameter • ∂ₜ (fun t => J.currentDensity c t x) t = V.electricField c t x
 
 /-!
 
-## B. The combination conserved by a perfect conductor
+## B. Zero resistance
+
+-/
+
+/-- Where the supercurrent density is steady in time, the electric field vanishes, so the
+supercurrent flows with no field to drive it. -/
+lemma electricField_eq_zero_of_firstLondonEquation {c : SpeedOfLight}
+    {V : ElectromagneticPotential 3} {J : LorentzCurrentDensity 3}
+    (h : S.FirstLondonEquation c V J) {t : Time} {x : Space}
+    (hJ : ∂ₜ (fun t => J.currentDensity c t x) t = 0) :
+    V.electricField c t x = 0 := by
+  rw [← h t x, hJ, smul_zero]
+
+/-!
+
+## C. The combination conserved by a perfect conductor
 
 The curl of the first London equation is `Λ ∂(∇ × J)/∂t = ∇ × E`. Faraday's law turns the right
 side into `- ∂B/∂t`. So `Λ ∇ × J + B` does not change in time. Faraday's law holds for any smooth
@@ -160,7 +183,7 @@ lemma londonParameter_smul_curl_currentDensity_add_magneticField_eq
 
 /-!
 
-## C. A uniform field frozen into a perfect conductor
+## D. A uniform field frozen into a perfect conductor
 
 A perfect conductor that becomes perfectly conducting while a uniform magnetic field is applied
 keeps that field, with no electric field and no current. Such a state obeys the first London
