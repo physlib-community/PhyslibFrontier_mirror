@@ -107,6 +107,12 @@ lemma finiteDimensional (E : SemisimpleExtension γ G) : FiniteDimensional ℝ G
   Module.Finite.of_injective (E.fermionRepresentation.toLieHom : G →ₗ[ℝ] SULieAlgebra n ℂ)
     E.fermionRepresentation_injective
 
+/-- The gauge algebra of a semisimple extension has a non-zero generator, the image of the
+  hypercharge generator of the Standard Model. -/
+lemma nontrivial (E : SemisimpleExtension γ G) : Nontrivial G :=
+  ⟨⟨E.embedding (GaugeAlgebra.stdBasis (Sum.inr (Sum.inr 0))), 0, fun h =>
+    GaugeAlgebra.stdBasis.ne_zero _ (E.embedding_injective (h.trans (map_zero _).symm))⟩⟩
+
 /-!
 
 ## B. Extensions are larger than the Standard Model gauge algebra
