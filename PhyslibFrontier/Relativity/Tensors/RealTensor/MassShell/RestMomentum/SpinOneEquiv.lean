@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.PauliMatrices.PolarizationSpinor
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 /-!
@@ -31,8 +32,9 @@ Take a lifted little-group element `A`, with matrix `A.1.1`. It rotates `w` in t
 conjugation, `A.1.1 * (w⃗·σ⃗) * A.1.1ᴴ = (R w⃗)·σ⃗`, with `R` the rotation of `A`
 (`Lorentz.Vector.mul_sum_pauliMatrix_mul_conjTranspose`). Multiplying on the right by the second
 Pauli matrix gives the matrix `N = (I / 2) • ((w⃗·σ⃗) * σ (Sum.inr 1))`. It is symmetric, a
-spinor with two left-handed indices. Its entries are the spherical components of `w`, divided by
-`√2` or `2` (`PauliMatrix.smul_sum_pauliMatrix_mul_pauliMatrix_inr_one`). Since `A.1.1` is in
+spinor with two left-handed indices, `PauliMatrix.polarizationSpinor w`. Its entries are the
+spherical components of `w`, divided by `√2` or `2`
+(`PauliMatrix.polarizationSpinor_eq_sphericalBasisMatrix_mulVec`). Since `A.1.1` is in
 `SU(2)`, we have `σ (Sum.inr 1) * A.1.1ᵀ = A.1.1ᴴ * σ (Sum.inr 1)`. This follows from
 `A.1.1 * σ (Sum.inr 1) * A.1.1ᵀ = σ (Sum.inr 1)`
 (`Lorentz.SL2C.mul_pauliMatrix_inr_one_mul_transpose`). So the rotation acts on
@@ -127,8 +129,10 @@ def spinOneEquiv (c : SpeedOfLight) (hm : m ≠ 0) :
       refine Subtype.ext ?_
       rw [coe_homogeneousPolynomialRepresentation_two_of_eq_sum_smul_X_mul_X _ _ _
         (coe_spinStateBasis_two_equivFun_symm _), coe_spinStateBasis_two_equivFun_symm,
-        ← smul_sum_pauliMatrix_mul_pauliMatrix_inr_one,
-        ← smul_sum_pauliMatrix_mul_pauliMatrix_inr_one, ofLp_spinOneRepresentation_apply,
+        ← polarizationSpinor_eq_sphericalBasisMatrix_mulVec,
+        ← polarizationSpinor_eq_sphericalBasisMatrix_mulVec, ofLp_spinOneRepresentation_apply,
+        polarizationSpinor_eq_smul_sum_pauliMatrix_mul_pauliMatrix_inr_one,
+        polarizationSpinor_eq_smul_sum_pauliMatrix_mul_pauliMatrix_inr_one,
         ← mul_sum_pauliMatrix_mul_conjTranspose hm A, Matrix.mul_smul, Matrix.smul_mul]
       have hA : A.1.1ᴴ * A.1.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp
         (Matrix.mem_specialUnitaryGroup_iff.mp
