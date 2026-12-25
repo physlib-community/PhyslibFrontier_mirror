@@ -283,6 +283,8 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Spin
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.LiftedLittleGroup
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.LittleGroupCover
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.LittleGroupEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
