@@ -1,6 +1,6 @@
 # Evidence: the Higgs vacuum and the mass term of the gauge fields
 
-The Lean shows five things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
+The Lean shows six things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
 `v² / 2 = μ² / (2 λ)`, is a minimizer of the classical Higgs potential. The vacuum expectation
 value is `v = √(μ² / λ)`, where `μ²` is the squared mass parameter and `λ` is the quartic
 coupling. Second, a generator of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` sends this vacuum to
@@ -21,10 +21,13 @@ fields of mass `g v / 2`. Fifth, for all `g` and `g'` this kinetic term is
 `W⁺_μ = (W¹_μ - i W²_μ) / √2` is the charged `W` boson and
 `Z_μ = (g W³_μ - g' B_μ) / √(g² + g'²)` is the `Z` boson. The masses are `m_W = g v / 2` and
 `m_Z = √(g² + g'²) v / 2`. For `μ² > 0` and `λ > 0` their squares are `m_W² = g² μ² / (4 λ)` and
-`m_Z² = (g² + g'²) μ² / (4 λ)`.
+`m_Z² = (g² + g'²) μ² / (4 λ)`. Sixth, the photon `A_μ = (g' W³_μ + g B_μ) / √(g² + g'²)` and
+the `Z` boson are a rotation of `W³_μ` and `B_μ`, with `(Z_μ)² + (A_μ)² = (W³_μ)² + (B_μ)²`.
+For `g ≠ 0` and `v > 0`, the covariant derivative `D_μ Φ₀` of the vacuum vanishes exactly when
+`W⁺_μ = 0` and `Z_μ = 0`, that is when the only gauge boson is the photon.
 
-The question is stated in Lean in `Evidence/Challenge.lean`, as eight lemmas, and each is proved
-in `Evidence/Solution.lean` from the library. The photon is not yet a Lean definition.
+The question is stated in Lean in `Evidence/Challenge.lean`, as ten lemmas, and each is proved
+in `Evidence/Solution.lean` from the library.
 
 ## The question in Lean
 
@@ -56,6 +59,15 @@ The masses, for `μ² > 0`, `λ > 0` and all real `g`, `g'`:
 - `wBosonMass_vacuumExpectationValue_sq` : `m_W² = g² μ² / (4 λ)`.
 - `zBosonMass_vacuumExpectationValue_sq` : `m_Z² = (g² + g'²) μ² / (4 λ)`.
 
+The photon:
+
+- `zBoson_sq_add_photon_sq` : assume `g² + g'² ≠ 0`. Then at every spacetime point and for every
+  Lorentz index `μ`, `(Z_μ)² + (A_μ)² = (W³_μ)² + (B_μ)²`, with the photon
+  `A_μ = (g' W³_μ + g B_μ) / √(g² + g'²)`.
+- `covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff` : assume `μ² > 0`, `λ > 0` and
+  `g ≠ 0`. Then at every spacetime point and for every Lorentz index `μ`, `D_μ Φ₀ = 0` exactly
+  when `W⁺_μ = 0` and `Z_μ = 0`.
+
 `Evidence/Solution.lean` proves each of these with one result of the library. Those results are
 listed in the sections below, and most of them hold under weaker assumptions.
 
@@ -65,9 +77,18 @@ four lemmas are the symmetry breaking. The potential is minimized away from `Φ 
 chosen vacuum is annihilated only by the color generators and the electric charge. The fifth
 lemma is the mass term of the `W` and `Z` bosons, with the `SU(2)` coupling `g`, the `U(1)`
 coupling `g'` and the vacuum expectation value `v`. The sixth is the case of the `SU(2)`
-coupling alone. The last two give the masses from the parameters of the potential. A mass is
+coupling alone. The next two give the masses from the parameters of the potential. A mass is
 read off from the mass term in the Lagrangian density, `m² W⁺_μ W^{-μ}` for a complex vector
 field and `(m² / 2) Z_μ Z^μ` for a real one. The Lean does not derive these two forms.
+
+The two lemmas on the photon were added to the challenge after the first eight, to state the
+question more fully. The eight are unchanged. The mass `m_Z` is read off from
+`(m_Z² / 2) Z_μ Z^μ` only if `Z_μ` is normalized as `W³_μ` and `B_μ` are. The lemma
+`zBoson_sq_add_photon_sq` states this. It shows that `Z_μ` and the photon `A_μ` are an
+orthogonal rotation of `W³_μ` and `B_μ`. The question asks how the weak vector bosons get a
+mass. In the derivation only they do, and the photon stays massless. The lemma
+`covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff` states this. The vacuum has
+`D_μ Φ₀ = 0`, so no mass term, exactly for the gauge bosons with `W⁺_μ = 0` and `Z_μ = 0`.
 
 ## Setup
 
@@ -300,6 +321,31 @@ The masses are in units where the reduced Planck constant and the speed of light
 the Lean, `W⁺_μ` at `x` is `G.chargedWBoson x μ` and `Z_μ` is `G.zBoson c x μ`. The masses
 `m_W` and `m_Z` are `c.wBosonMass v` and `c.zBosonMass v`.
 
+## What the Lean shows: the photon
+
+The photon is in `Photon.lean` in the folder
+`PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/`. The lemma on the `Z` boson is
+in `ZBoson.lean` in the same folder, and the last lemma is in `CovariantDerivative.lean`.
+
+- `StandardModel.ElectroweakGaugeBosons.photon` : the photon
+  `A_μ = (g' W³_μ + g B_μ) / √(g² + g'²)`, a real number for each spacetime point and Lorentz
+  index. For `g = g' = 0` Lean's division by zero gives `A_μ = 0`.
+- `StandardModel.ElectroweakGaugeBosons.weakIsospinBoson_two_eq_zBoson_add_photon` : for
+  `g² + g'² ≠ 0`, `W³_μ = (g Z_μ + g' A_μ) / √(g² + g'²)`.
+- `StandardModel.ElectroweakGaugeBosons.hyperchargeBoson_eq_photon_sub_zBoson` : for
+  `g² + g'² ≠ 0`, `B_μ = (g A_μ - g' Z_μ) / √(g² + g'²)`.
+- `StandardModel.ElectroweakGaugeBosons.zBoson_sq_add_photon_sq` : for `g² + g'² ≠ 0`,
+  `(Z_μ)² + (A_μ)² = (W³_μ)² + (B_μ)²`.
+- `StandardModel.ElectroweakGaugeBosons.zBoson_eq_zero_iff` : for `g² + g'² ≠ 0`, `Z_μ = 0`
+  exactly when `g W³_μ = g' B_μ`.
+- `StandardModel.HiggsField.covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff` : for
+  `g ≠ 0` and `r > 0`, the covariant derivative of the constant Higgs field with value
+  `(0, √r)` satisfies `D_μ Φ(x) = 0` exactly when `W⁺_μ(x) = 0` and `Z_μ(x) = 0`.
+
+In the Lean, `A_μ` at `x` is `G.photon c x μ`. The hypothesis `g² + g'² ≠ 0` says that `g` and
+`g'` are not both zero. From this section on, `A_μ` is the photon. It is not the generator
+`A_μ(x)` of a general gauge field `A` of the sections above.
+
 ## Why this bears on the question
 
 The covariant derivative proved in `covariantDerivative_toGaugeField` is the one of Peskin and
@@ -328,13 +374,24 @@ term as `m_W² W⁺_μ W^{-μ} + (m_Z² / 2) Z_μ Z^μ`. This is Djouadi, Sectio
 field of mass `m` has the mass term `m² W⁺_μ W^{-μ}`, and a real one has `(m² / 2) Z_μ Z^μ`. So
 the charged `W` boson has mass `m_W = g v / 2`, from the vacuum expectation value and the
 `SU(2)` coupling. With the `U(1)` coupling, the `Z` boson has mass `m_Z = √(g² + g'²) v / 2`.
-Both masses vanish for `v = 0`. The right-hand side has no other field. So the combination of
-`W³` and `B` orthogonal to `Z`, the photon, has no mass term. This last statement is read off
-by hand, because the photon is not a Lean definition.
+Both masses vanish for `v = 0`.
+
+The photon is the field `A_μ` of Peskin and Schroeder, Section 20.2. The lemmas
+`weakIsospinBoson_two_eq_zBoson_add_photon` and `hyperchargeBoson_eq_photon_sub_zBoson` give
+`W³_μ` and `B_μ` back from `Z_μ` and `A_μ`. With `cos θ_W = g / √(g² + g'²)` and
+`sin θ_W = g' / √(g² + g'²)` they are the rotation by the weak mixing angle `θ_W` of that
+section. The lemma `zBoson_sq_add_photon_sq` shows that the rotation is orthogonal. So `Z_μ`
+and `A_μ` are normalized as `W³_μ` and `B_μ` are, and `m_Z` is the mass of a normalized field.
+The mass term above has no `A_μ`. So the photon has no mass term. The lemma
+`covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff` states this without the mass term.
+For `g ≠ 0` and `v > 0`, the vacuum has `D_μ Φ₀(x) = 0` exactly when `W⁺_μ(x) = 0` and
+`Z_μ(x) = 0`. By the two lemmas on `W³_μ` and `B_μ`, the gauge bosons at `x` are then
+`W¹_μ = W²_μ = 0`, `W³_μ = g' A_μ / √(g² + g'²)` and `B_μ = g A_μ / √(g² + g'²)`, a photon alone.
 
 The lemmas `covariantDerivative_const_eq_zero_iff` and `gaugeAlgebraRepresentation_ofReal_eq_zero_iff`
-together give the massless directions. For `v ≠ 0`, `D_μ Φ₀(x) = 0` exactly when `A_μ(x)` is the
-sum of a color generator and a multiple of the electric charge `Q`.
+together give the massless directions for a general gauge field. For `v ≠ 0`, `D_μ Φ₀(x) = 0`
+exactly when the generator of the gauge field at `x` for the index `μ` is the sum of a color
+generator and a multiple of the electric charge `Q`.
 
 ## Dimensional correctness
 
@@ -359,16 +416,23 @@ The Lean proves
 links it to the lemma above with
 `StandardModel.HiggsField.Potential.vacuumExpectationValueSqFormula_vacuumExpectationValue`.
 
-## What is not shown yet
+## What is not shown
 
-The photon and the weak mixing angle are not Lean definitions. So the Lean does not state that
-`W³_μ` and `B_μ` are an orthogonal rotation of `Z_μ` and the photon, or that the photon is
-massless. The field `W⁻_μ` is not a separate Lean definition. The mass terms of a complex and
-of a real vector field, used above to read off the masses, are not derived in Lean from a field
-equation. The kinetic term is evaluated on the vacuum only. The Lean does not expand it in a
-fluctuation of the Higgs field around the vacuum. The couplings, the gauge bosons and the masses
-have no dimensions in the Lean. That the covariant derivative transforms covariantly under gauge
-transformations is not shown.
+The ten lemmas of the challenge cover what the question asks. They give the symmetry breaking,
+the mass term of the gauge bosons in the Lagrangian density, and the masses of the `W` and `Z`
+bosons from the vacuum expectation value and the couplings `g` and `g'`. The question allows a
+derivation in terms of the Lagrangian density alone. So the masses are read off from the mass
+terms `m² W⁺_μ W^{-μ}` and `(m² / 2) Z_μ Z^μ`. These two forms are not derived in Lean from a
+field equation.
+
+The Lean does not show the following, which the question does not ask for. The weak mixing
+angle is not a Lean definition, so the relation `m_W = m_Z cos θ_W` is not stated. The Lean does
+not show that the photon couples to the electric charge, with the coupling
+`e = g g' / √(g² + g'²)`. The field `W⁻_μ` is not a separate Lean definition. The kinetic term
+is evaluated on the vacuum only. The Lean does not expand it in a fluctuation of the Higgs field
+around the vacuum, which would give the couplings of the Higgs boson to the `W` and `Z` bosons.
+The couplings, the gauge bosons and the masses have no dimensions in the Lean. That the
+covariant derivative transforms covariantly under gauge transformations is not shown.
 
 ## References
 
@@ -376,7 +440,8 @@ transformations is not shown.
   Chapter 20, Section 20.1 (the Higgs potential and its minimum, and the gauge boson mass matrix
   from the generators acting on the vacuum) and Section 20.2 (the gauge transformation of the
   Higgs doublet, the transformation that leaves the vacuum unchanged, the covariant derivative
-  of the Higgs doublet and the `W` and `Z` mass terms) [ref: peskin_schroeder_qft].
+  of the Higgs doublet, the `W` and `Z` mass terms, the photon `A_μ` orthogonal to `Z_μ` and the
+  rotation by the weak mixing angle) [ref: peskin_schroeder_qft].
 - J. C. Baez and J. Huerta, *The Algebra of Grand Unified Theories*, Section 2.3.3 (the
   electromagnetic `U(1)` inside the electroweak group),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S2.SS3.SSS3 [ref: baez_guts_notes].

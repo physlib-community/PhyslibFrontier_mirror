@@ -6,7 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.SpaceAndTime.SpaceTime.Derivatives
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ChargedWBoson
 public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ToGaugeField
+public import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ZBoson
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GaugeField
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.GaugeAlgebraRepresentation
 public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.ToHiggsVec
@@ -33,6 +35,10 @@ The gauge field built from the electroweak gauge bosons and the couplings `g` an
 `ElectroweakGaugeBosons.toGaugeField`. For it the covariant derivative is proved to be the
 expression with `g` and `g'` above.
 
+For `g ≠ 0`, the covariant derivative `D_μ Φ` of a nonzero vacuum vanishes exactly when the
+charged `W` boson `W^+_μ` and the `Z` boson `Z_μ` both vanish. The gauge bosons are then a
+photon alone. So the vacuum gives the photon no mass term.
+
 ## ii. Key results
 
 - `HiggsField.covariantDerivative` : the covariant derivative of the Higgs field.
@@ -44,12 +50,15 @@ expression with `g` and `g'` above.
   gauge bosons and the couplings `g` and `g'` written out.
 - `HiggsField.covariantDerivative_toGaugeField_const_ofReal` : the covariant derivative of the
   vacuum, for the gauge field of the electroweak gauge bosons.
+- `HiggsField.covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff` : the covariant
+  derivative of the vacuum vanishes exactly when the charged `W` boson and the `Z` boson vanish.
 
 ## iii. Table of contents
 
 - A. The covariant derivative
 - B. The covariant derivative of a constant Higgs field
 - C. The covariant derivative with the electroweak gauge bosons
+- D. The gauge bosons that couple to the vacuum
 
 ## iv. References
 
@@ -203,6 +212,37 @@ lemma covariantDerivative_toGaugeField_const_ofReal (G : ElectroweakGaugeBosons)
     gaugeAlgebraRepresentation_sum_pauliBasis_ofReal]
   push_cast
   rw [mul_sub, mul_assoc]
+
+/-!
+
+## D. The gauge bosons that couple to the vacuum
+
+The covariant derivative of the vacuum `(0, √r)` has the two entries of section C. The first is
+proportional to `g W^+_μ`, with the charged `W` boson `W^+_μ = (W^1_μ - W^2_μ * Complex.I) / √2`.
+The second is proportional to `g W^3_μ - g' B_μ`, that is to the `Z` boson
+`Z_μ = (g W^3_μ - g' B_μ) / √(g² + g'²)`. In Lean these fields are `G.chargedWBoson` and
+`G.zBoson c`. The photon, the combination of `W^3_μ` and `B_μ` orthogonal to `Z_μ`, is in
+neither entry. In Lean it is `G.photon c`, in the file `ElectroweakGaugeBosons/Photon.lean`.
+
+-/
+
+/-- With a nonzero weak isospin coupling, the covariant derivative of the vacuum with lower
+  component `√r`, for `r > 0`, vanishes exactly when the charged `W` boson and the `Z` boson
+  vanish. -/
+lemma covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff (G : ElectroweakGaugeBosons)
+    {c : ElectroweakCouplings} (hc : c.weakIsospinCoupling ≠ 0) (μ : Fin 1 ⊕ Fin 3) {r : ℝ}
+    (hr : 0 < r) (x : SpaceTime) :
+    covariantDerivative (G.toGaugeField c) μ (const (ofReal r)) x = 0 ↔
+      G.chargedWBoson x μ = 0 ∧ G.zBoson c x μ = 0 := by
+  have hs : (Real.sqrt r : ℂ) ≠ 0 := by simp [Real.sqrt_ne_zero'.mpr hr]
+  have hg : (c.weakIsospinCoupling : ℂ) ≠ 0 := by simpa using hc
+  rw [covariantDerivative_toGaugeField_const_ofReal, neg_eq_zero,
+    smul_eq_zero_iff_right Complex.I_ne_zero, WithLp.toLp_eq_zero, Matrix.cons_eq_zero_iff,
+    Matrix.cons_eq_zero_iff, and_iff_left (Subsingleton.elim _ _), G.chargedWBoson_apply,
+    G.zBoson_eq_zero_iff x μ (by positivity)]
+  refine and_congr (by simp [hs, hg]) ?_
+  rw [mul_eq_zero, or_iff_left hs, div_eq_zero_iff, or_iff_left two_ne_zero, sub_eq_zero, eq_comm]
+  norm_cast
 
 end HiggsField
 

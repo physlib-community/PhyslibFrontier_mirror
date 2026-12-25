@@ -145,7 +145,7 @@
   `kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero` is now
   written with `c.wBosonMass v ^ 2 / 2`, in place of `(c.weakIsospinCoupling * v / 2) ^ 2 / 2`.
 - `Evidence/Challenge.lean` and `Evidence/Solution.lean`: the question stated in Lean and
-  proved. Eight lemmas in the namespace `ElectroweakSymmetryBreaking`, all at
+  proved. At first eight lemmas in the namespace `ElectroweakSymmetryBreaking`, all at
   `v = P.vacuumExpectationValue`. Four are the symmetry breaking, for `μ² > 0` and `λ > 0`:
   `v > 0`, the minimizers of the potential, the vacuum `const (ofReal (v ^ 2 / 2))` as a
   minimizer, and the generators that annihilate it. Two are the mass term:
@@ -153,7 +153,35 @@
   `c.zBosonMass v`, and the case `g' = 0`. Two are `m_W²` and `m_Z²` from `μ²` and `λ`. Each
   proof in `Solution.lean` is one library result.
 
+- `ElectroweakGaugeBosons/Photon.lean`: `ElectroweakGaugeBosons.photon G c`, the real field
+  `A_μ = (g' W^3_μ + g B_μ) / √(g² + g'²)`, from Peskin and Schroeder, Section 20.2. With
+  `photon_apply`, and for `g² + g'² ≠ 0` the lemmas `weakIsospinBoson_two_eq_zBoson_add_photon`
+  (`W^3_μ = (g Z_μ + g' A_μ) / √(g² + g'²)`), `hyperchargeBoson_eq_photon_sub_zBoson`
+  (`B_μ = (g A_μ - g' Z_μ) / √(g² + g'²)`) and `zBoson_sq_add_photon_sq`
+  (`Z_μ² + A_μ² = (W^3_μ)² + B_μ²`).
+- `ElectroweakGaugeBosons/ZBoson.lean`: `zBoson_eq_zero_iff`, for `g² + g'² ≠ 0`, `Z_μ = 0`
+  exactly when `g W^3_μ = g' B_μ`.
+- `CovariantDerivative.lean`, section D:
+  `HiggsField.covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff`. For `g ≠ 0` and
+  `r > 0`, the covariant derivative of the vacuum `(0, √r)` vanishes at `x` for the index `μ`
+  exactly when `G.chargedWBoson x μ = 0` and `G.zBoson c x μ = 0`. For this the file now imports
+  `ChargedWBoson.lean` and `ZBoson.lean`.
+- `Evidence/Challenge.lean` and `Evidence/Solution.lean` now have ten lemmas. The two new ones
+  are `zBoson_sq_add_photon_sq` and `covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff`
+  at `r = v² / 2`, for `μ² > 0`, `λ > 0` and `g ≠ 0`. The first eight are unchanged. `Basic.md`
+  says why the two were added.
+
 ## Notes
+
+- The hypothesis that `g` and `g'` are not both zero is written
+  `c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2 ≠ 0`. From `hc : g ≠ 0` it is
+  `by positivity`. The square root is then nonzero by `(Real.sqrt_ne_zero (by positivity)).mpr`,
+  and `field_simp` followed by `rw [Real.sq_sqrt (by positivity)]` and `ring` closes the
+  identities.
+- A vector `!₂[a, b]` of `HiggsVec` is zero exactly when `a = 0` and `b = 0`: rewrite with
+  `WithLp.toLp_eq_zero` and twice `Matrix.cons_eq_zero_iff`.
+- The photon is `A_μ` in documentation. A general gauge field is also written `A`, with
+  generator `A_μ(x)`; where both appear, say which is meant.
 
 - The lemmas of the challenge are in their own namespace because several have the name of a
   library lemma. In `Solution.lean` the library lemmas are written with their namespace, such
@@ -237,16 +265,20 @@
 
 ## Next steps
 
-- The question is solved: `Solution.lean` proves `Challenge.lean`. It is not marked finished.
-  Before marking it, add the photon (next item) and decide whether the challenge should also
-  state that the photon has no mass term. A change to `Challenge.lean` may only make it state
-  the question more fully, and `Basic.md` must say why.
-- Add the photon `(g' W^3_μ + g B_μ) / √(g² + g'²)`, in `ElectroweakGaugeBosons/Photon.lean`.
-  Prove that for `g² + g'² ≠ 0` the fields `W^3_μ` and `B_μ` are an orthogonal rotation of
-  `Z_μ` and the photon, for example `Z_μ² + A_μ² = (W^3_μ)² + B_μ²`. Then the missing photon in
-  the mass term is a Lean statement. The weak mixing angle, with `m_W = m_Z cos θ_W`, belongs
-  here too. Take the photon from Peskin and Schroeder, Section 20.2. Equation (1.35) of Djouadi
-  prints `A_μ` with `g_2 W^3_μ + g_1 B_μ`, which is not orthogonal to `Z_μ`.
+- The question is finished: the photon change wrote `finished` to `Status`. `Solution.lean`
+  proves `Challenge.lean`, and the challenge states everything the question asks: the symmetry
+  breaking, the mass term in the Lagrangian density, `m_W` and `m_Z` from `g`, `g'`, `μ²` and
+  `λ`, the normalization of `Z_μ`, and the massless photon. No further work on the question is
+  needed. The items below are not asked by the question. They are kept as ideas for the library.
+- Optional: the weak mixing angle `θ_W`, in `ElectroweakCouplings/WeakMixingAngle.lean`, with
+  `cos θ_W = g / √(g² + g'²)`, `sin θ_W = g' / √(g² + g'²)` and `m_W = m_Z cos θ_W`. With it,
+  the lemmas of `Photon.lean` can be restated as the rotation by `θ_W`.
+- Optional: the electromagnetic coupling `e = g g' / √(g² + g'²)`. For gauge bosons with
+  `W^1_μ = W^2_μ = 0` and `Z_μ = 0`, the generator `G.toGaugeField c x μ` is
+  `e A_μ • GaugeAlgebra.electricCharge`. This links the photon to
+  `gaugeAlgebraRepresentation_ofReal_eq_zero_iff`.
+- Optional: the covariant derivative of the vacuum written with the masses, for `v ≥ 0`. Its
+  entries are `m_W W^+_μ` and `-m_Z Z_μ / √2`, both times `-i`.
 - Optional: define the weak isospin and hypercharge components of a generator of `GaugeAlgebra`
   (twice `pauliBasis.repr`, and `U1LieAlgebra.toReal`). With them
   `kineticTerm_const_ofReal_sq_div_two` can be stated for every gauge field, without `hA`.
