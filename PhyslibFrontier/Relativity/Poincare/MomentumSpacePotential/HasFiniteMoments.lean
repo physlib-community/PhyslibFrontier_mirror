@@ -21,8 +21,12 @@ transformation to `k`, and `s = ± 1` the helicity sign.
 
 The momentum-space potential has finite moments for a measure `ρ` on the orbit if, for every
 natural number `n` and every index `μ`, the product of `‖k‖ ^ n` and its component `μ` is
-integrable. Here `‖k‖` is the Euclidean norm of the momentum. Then the derivatives of its
-plane-wave integral can be taken again and again. The first derivative multiplies the
+integrable. Here `‖k‖` is the Euclidean norm of the momentum. The wave functions with this
+property form a complex vector space. Translations keep it, since they only multiply the wave
+function by phases.
+
+With finite moments, the plane-wave integral of the momentum-space potential can be
+differentiated again and again. The first derivative multiplies the
 momentum-space potential by `-I/ℏ` times the covariant momentum, and this product is again
 integrable with an integrable first moment. Here `I` is the imaginary unit and `ℏ` the reduced
 Planck constant.
@@ -31,6 +35,11 @@ Planck constant.
 
 - `momentumSpacePotential.HasFiniteMoments` : the condition that the momentum-space potential has
   finite moments.
+- `momentumSpacePotential.HasFiniteMoments.add` : the condition holds for sums of wave functions.
+- `momentumSpacePotential.HasFiniteMoments.const_smul` : the condition holds for complex
+  multiples of a wave function.
+- `momentumSpacePotential.HasFiniteMoments.inducedRepresentation_ofTranslation` : the condition
+  is kept by translations.
 - `momentumSpacePotential.HasFiniteMoments.integrable_neg_I_div_mul_mul` : with finite moments,
   its product with `-I/ℏ` times the covariant momentum is integrable.
 - `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_mul` : with
@@ -95,6 +104,40 @@ lemma HasFiniteMoments.integrable_pow_mul_norm (hψ : HasFiniteMoments L s ρ ψ
     Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
       ‖(k : Lorentz.Vector 3)‖ ^ n * ‖momentumSpacePotential L s ψ k μ‖) ρ := by
   simpa [norm_smul] using (hψ n μ).norm
+
+/-- If the momentum-space potentials of the photon wave functions `ψ` and `φ` have finite
+moments, so does that of their sum. -/
+lemma HasFiniteMoments.add {φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) →
+    ℂ} (hψ : HasFiniteMoments L s ρ ψ) (hφ : HasFiniteMoments L s ρ φ) :
+    HasFiniteMoments L s ρ (ψ + φ) := fun n μ => by
+  refine ((hψ n μ).add (hφ n μ)).congr (ae_of_all _ fun k => ?_)
+  simp only [Pi.add_apply, momentumSpacePotential_add, Complex.real_smul]
+  ring
+
+/-- If the momentum-space potential of the photon wave function `ψ` has finite moments, so does
+that of its multiple by the complex number `a`. -/
+lemma HasFiniteMoments.const_smul (hψ : HasFiniteMoments L s ρ ψ) (a : ℂ) :
+    HasFiniteMoments L s ρ (a • ψ) := fun n μ => by
+  refine ((hψ n μ).const_mul a).congr (ae_of_all _ fun k => ?_)
+  simp only [momentumSpacePotential_smul, Complex.real_smul]
+  ring
+
+/-- Translating the photon wave function `ψ` by the spacetime displacement `a`, through the induced
+representation with any representation `D` of the little group, keeps finite moments. Here `ℏ` is
+the reduced Planck constant. -/
+lemma HasFiniteMoments.inducedRepresentation_ofTranslation (hψ : HasFiniteMoments L s ρ ψ)
+    (ℏ : ℝ) (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ) (a : SpaceTime 3) :
+    HasFiniteMoments L s ρ (inducedRepresentation ℏ L D (ofTranslation a) ψ) := fun n μ => by
+  refine ((hψ n μ).bdd_mul (c := 1)
+    (f := fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      (translationPhase ℏ (ofTranslation a) (k : Lorentz.Vector 3) : ℂ))
+    ((continuous_subtypeVal.comp ((continuous_translationPhase ℏ _).comp
+      continuous_subtypeVal)).aestronglyMeasurable)
+    (ae_of_all _ fun k => (Circle.norm_coe _).le)).congr (ae_of_all _ fun k => ?_)
+  simp only [momentumSpacePotential_def, inducedRepresentation_ofTranslation_apply,
+    translationPhase_ofTranslation, smul_eq_mul, Complex.real_smul]
+  ring
 
 /-!
 

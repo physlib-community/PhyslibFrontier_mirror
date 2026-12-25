@@ -44,6 +44,9 @@ In this module we define the plane-wave integral and prove:
   superposition only for integrable wave functions. Otherwise it is zero by convention. The
   invariant measure `d³p / (2 p⁰)` on a mass shell is infinite, so a square-integrable state
   need not be integrable;
+- a translation of the wave function by `a` translates the field by `a`, for every measure on the
+  orbit and every one-dimensional representation of the little group. The translation only
+  multiplies the wave function by phases, which the plane waves absorb;
 - its derivatives are again plane-wave integrals. The derivative along the coordinate `μ`
   multiplies the wave function by `-I/ℏ` times the covariant component
   `minkowskiMatrix μ μ * k μ` of the momentum. Here `I` is the imaginary unit;
@@ -74,6 +77,8 @@ under the integral sign.
   field.
 - `Lorentz.ISL2C.planeWaveIntegral_inducedUnitaryRepresentation_trivial` : the same for the
   states of the one-particle Hilbert space.
+- `Lorentz.ISL2C.planeWaveIntegral_inducedRepresentation_ofTranslation` : translating the wave
+  function translates the field.
 - `Lorentz.ISL2C.deriv_planeWaveIntegral` : its derivatives.
 - `Lorentz.ISL2C.contDiff_planeWaveIntegral` : it is `N` times continuously differentiable when
   `‖k‖ ^ n * ‖ψ k‖` is integrable for every natural number `n ≤ N`.
@@ -232,6 +237,22 @@ lemma planeWaveIntegral_inducedRepresentation_trivial
     rw [MulAction.orbit.coe_smul, momentumAction_smul]
   rw [inducedRepresentation_trivial_apply, hk, hk', smul_eq_mul,
     mul_comm (translationPhase ℏ g k : ℂ), mul_assoc, he, coe_translationPhase_mul_planeWave]
+
+/-- Translate the wave function `ψ` by the spacetime displacement `a`, through the induced
+representation with any representation `D` of the little group on `ℂ`. The field of the new wave
+function at the event `x` is the old field at `x - a`. -/
+lemma planeWaveIntegral_inducedRepresentation_ofTranslation (L : StandardLorentzTransformation q)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
+      ℂ) (a : SpaceTime 3) (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν (inducedRepresentation ℏ L D (ofTranslation a) ψ) x =
+      planeWaveIntegral ℏ ν ψ (x - a) := by
+  rw [planeWaveIntegral_def, planeWaveIntegral_def]
+  refine integral_congr_ae (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [inducedRepresentation_ofTranslation_apply, smul_eq_mul,
+    ← translationPhase_ofTranslation, coe_translationPhase_ofTranslation,
+    SpaceTime.planeWave_sub]
+  ring
 
 /-- The plane-wave integral of a one-particle state of spin zero transforms as a scalar field.
 Transform the state `f` of the Hilbert space `Lp ℂ 2 ν` by the Poincaré transformation `g`, with

@@ -1923,10 +1923,7 @@ indices), component `μ` is `Re (Lorentz.ISL2C.planeWaveIntegral ℏ ρ (fun k =
 (`Re PWI((-(I/ℏ))² (⟪k, k⟫ₘ Ã ν - k ν ∑ η k Ã))`, as for `harmonicWave`) and Maxwell
 `isExtrema_planeWaveIntegral` (reviewers wanted the long Maxwell proof split this way; their
 docstrings give the physical content in one or two sentences, reviewers rejected reading the
-formula aloud term by term). Left out
-for size (next step 5): `_add`, `_smul` and the field-strength formula; the latter was proved once
-via `toFieldStrength_eval_apply_eq_single`, `deriv_planeWaveIntegral_apply` twice, then
-`planeWaveIntegral_sub`/`_smul` backwards and the `η²` `linear_combination` tip below. `HasFiniteMoments` unfolds to
+formula aloud term by term). `HasFiniteMoments` unfolds to
 `∀ n μ, Integrable (fun k => ‖k‖ ^ n • Ã k μ) ρ` (the `•` form, since the norm form gives no
 measurability; the norm form is `integrable_pow_mul_norm`). Polarization
 components `(L k e_x) μ` are not bounded on the orbit, so the hypothesis is on `Ã`, not on `ψ`.
@@ -1943,6 +1940,25 @@ integral to `Vector 3`. Tips: `η μ μ * η μ μ = 1` in `ℂ` without a `have
 `∑ μ, a - b` parses the difference as the summand, parenthesize; annotate `fun k : MulAction.orbit
 … =>` binders in `calc` steps; `simp` expands `∑` over `Fin 1 ⊕ Fin 3` before using a sum lemma,
 so use `simp only` with it first.
+
+Photon plane-wave integral, linearity, field strength and translations: `MomentumSpacePotential/Basic.lean`
+`momentumSpacePotential_add`, `_smul` (complex `a`); `HasFiniteMoments.lean` section A
+`HasFiniteMoments.add`, `.const_smul`, `.inducedRepresentation_ofTranslation` (any `D`, via
+Mathlib's `Integrable.bdd_mul` with the bounded continuous `translationPhase`). Scalar
+`Poincare/PlaneWaveIntegral.lean` section B `planeWaveIntegral_inducedRepresentation_ofTranslation`
+(any `L`, any `D` on `ℂ`, any measure: field at `x - a`; no invariance or integrability needed).
+Photon `Vacuum/PlaneWaveIntegral.lean`: `planeWaveIntegral_add` (integrable components),
+`planeWaveIntegral_smul` (real `r`), `toFieldStrength_eval_planeWaveIntegral` (component `μ ν` is
+`Re PWI(-(I/ℏ) (k μ Ã ν - k ν Ã μ))`, finite moments) and section D
+`planeWaveIntegral_inducedRepresentation_ofTranslation` (potential at `x - a`, every `ψ`, via the
+scalar lemma with `D = Representation.trivial`). Tips: `ext x μ` on potentials gives
+`.val 3 x).val 3 μ` goals, which `rw [ElectromagneticPotential.add_apply, Vector.apply_add,
+planeWaveIntegral_apply_apply]` still matches (`Vector.apply_smul` for `r •`); close a component
+with `exact congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_add …) x)` (defeq, no `show`);
+in the photon file `toRestrictedLorentzGroup` is not opened: an unknown name there times out at
+`isDefEq` in the statement, write `SL2C.toRestrictedLorentzGroup`. Docs: reviewers reject the
+shorthand `Ã` in Lean docstrings (no Lean code uses it): write `momentumSpacePotential L s ψ k ν`,
+and name both indices `μ`, `ν` before using them.
 
 ## Next steps
 
@@ -2047,14 +2063,16 @@ so use `simp only` with it first.
    `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
    field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
    `L²` limit). The photon plane-wave integral, its smoothness and Maxwell's equations are done
-   (see Done). Next for it: translations (`inducedRepresentation` of `ofTranslation` shifts the
-   potential, via `planeWave_sub` and `coe_translationPhase_ofTranslation`), Poincaré covariance of
-   its field strength under `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (as in
-   the finite file's sections D, E, now under the integral with `integral_smul_eq_self`), its field
-   strength for `inducedUnitaryRepresentationHelicity` states, and injectivity (as for the scalar
-   massless integral, `planeWaveIntegral_masslessOrbitMeasure_inj`). Also `planeWaveIntegral_add`
-   (integrable components), `_smul` (real) and `toFieldStrength_eval_planeWaveIntegral`
-   (component `μ ν` is `Re PWI(-(I/ℏ) (k μ Ã ν - k ν Ã μ))`, needed for covariance).
+   (see Done), and so are its real-linearity, its field-strength formula and translations (see
+   Done). Next for it: Lorentz covariance of its field strength under
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (as in the finite file's
+   section E, now under the integral with `integral_smul_eq_self` and
+   `toFieldStrength_eval_planeWaveIntegral`; finite moments are kept by Lorentz transformations
+   only if `‖k‖ ^ n` is controlled along the orbit, so state it with integrable components of
+   both sides or prove `HasFiniteMoments` is Lorentz invariant), its field strength for
+   `inducedUnitaryRepresentationHelicity` states, and injectivity (as for the scalar massless
+   integral, `planeWaveIntegral_masslessOrbitMeasure_inj`; the real part makes it harder, as in
+   the finite file's `forall_re_sum_mul_planeWave_eq_zero_iff`).
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

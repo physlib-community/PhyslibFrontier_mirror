@@ -20,11 +20,15 @@ an element of `SL(2, ℂ)`. Its Lorentz transformation `Λ = toLorentzGroup (L k
 reference momentum to the momentum `k`. Here `s = ± 1` is the helicity sign. For each spacetime
 index `μ`, the component `μ` of the momentum-space potential at `k` is
 `ψ k * ((Λ • e_x) μ + s * I * (Λ • e_y) μ)`. It is the amplitude of the plane wave of momentum `k`
-in the electromagnetic potential. It satisfies the Lorenz condition at `k`.
+in the electromagnetic potential. It is complex-linear in the wave function. It satisfies the
+Lorenz condition at `k`.
 
 ## ii. Key results
 
 - `Lorentz.ISL2C.momentumSpacePotential` : the momentum-space potential of a photon wave function.
+- `Lorentz.ISL2C.momentumSpacePotential_add` : it is additive in the wave function.
+- `Lorentz.ISL2C.momentumSpacePotential_smul` : it commutes with complex multiples of the wave
+  function.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero` : it satisfies the
   Lorenz condition.
 
@@ -84,6 +88,27 @@ lemma momentumSpacePotential_def
     (μ : Fin 1 ⊕ Fin 3) :
     momentumSpacePotential L s ψ k μ = ψ k * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
       (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ) := rfl
+
+/-- The momentum-space potential of the sum of two photon wave functions `ψ` and `φ` is the sum of
+their momentum-space potentials. -/
+lemma momentumSpacePotential_add
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (μ : Fin 1 ⊕ Fin 3) :
+    momentumSpacePotential L s (ψ + φ) k μ =
+      momentumSpacePotential L s ψ k μ + momentumSpacePotential L s φ k μ := by
+  rw [momentumSpacePotential_def, momentumSpacePotential_def, momentumSpacePotential_def,
+    Pi.add_apply, add_mul]
+
+/-- Multiplying the photon wave function `ψ` by the complex number `a` multiplies its
+momentum-space potential by `a`. -/
+lemma momentumSpacePotential_smul (a : ℂ)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (μ : Fin 1 ⊕ Fin 3) :
+    momentumSpacePotential L s (a • ψ) k μ = a * momentumSpacePotential L s ψ k μ := by
+  rw [momentumSpacePotential_def, momentumSpacePotential_def, Pi.smul_apply, smul_eq_mul,
+    mul_assoc]
 
 /-!
 
