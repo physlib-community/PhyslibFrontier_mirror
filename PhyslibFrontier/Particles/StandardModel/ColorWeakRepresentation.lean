@@ -70,6 +70,17 @@ noncomputable def colorWeakRepresentation :
       (((defining 3).conjugate.tensorProduct (trivial _ 1)).directSum
         (((trivial _ 1).tensorProduct (defining 2)).directSum (trivial _ 1))))
 
+/-- A color and weak generator acts on one generation as on the direct sum of its five multiplets,
+  the quark doublet, the up and down antiquarks, the lepton doublet and the positron. -/
+lemma representationMatrix_colorWeakRepresentation_eq_directSum
+    (x : SULieAlgebra 3 ℂ × SULieAlgebra 2 ℂ) :
+    colorWeakRepresentation.representationMatrix x =
+      (((defining 3).tensorProduct (defining 2)).directSum
+        (((defining 3).conjugate.tensorProduct (trivial _ 1)).directSum
+          (((defining 3).conjugate.tensorProduct (trivial _ 1)).directSum
+            (((trivial _ 1).tensorProduct (defining 2)).directSum
+              (trivial _ 1))))).representationMatrix x := rfl
+
 /-- The quark doublet `Q`, the first six fermions, transforms in the `(3, 2)` of
   `su(3) ⊕ su(2)`. Between two of its fermions, a color and weak generator acts by the entry of
   its matrix in the `(3, 2)`. -/

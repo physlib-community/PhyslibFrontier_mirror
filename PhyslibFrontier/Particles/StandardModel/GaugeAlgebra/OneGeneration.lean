@@ -31,6 +31,8 @@ action on the quark doublet `Q` then determines its `su(3) ⊕ su(2)` component.
 
 - `StandardModel.oneGeneration` : the Standard Model gauge algebra acting on one generation.
 - `StandardModel.representationMatrix_oneGeneration` : the matrix by which a generator acts.
+- `StandardModel.representationMatrix_oneGeneration_eq_smul_diagonal_hypercharge` : the
+  hypercharge generator acts on each fermion by its hypercharge.
 - `StandardModel.representationMatrix_oneGeneration_last_last` : a generator acts on the positron
   by its `u(1)` component.
 - `StandardModel.injective_toLieHom_oneGeneration` : the action is faithful.
@@ -84,6 +86,22 @@ lemma representationMatrix_oneGeneration (a : GaugeAlgebra) :
     oneGeneration.representationMatrix a =
       colorWeakRepresentation.representationMatrix (a.1, a.2.1) +
         U1LieAlgebra.toReal a.2.2 • Matrix.diagonal fun i => (hypercharge i : ℂ) := rfl
+
+/-- A generator with no hypercharge component acts on one generation by its color and weak
+  matrix. -/
+lemma representationMatrix_oneGeneration_eq_colorWeakRepresentation (X : SULieAlgebra 3 ℂ)
+    (W : SULieAlgebra 2 ℂ) :
+    oneGeneration.representationMatrix (X, W, 0) =
+      colorWeakRepresentation.representationMatrix (X, W) := by
+  rw [representationMatrix_oneGeneration, map_zero, zero_smul, add_zero]
+
+/-- The hypercharge generator, with no color or weak component, acts on each fermion of one
+  generation by its hypercharge. -/
+lemma representationMatrix_oneGeneration_eq_smul_diagonal_hypercharge (y : U1LieAlgebra) :
+    oneGeneration.representationMatrix (0, 0, y) =
+      U1LieAlgebra.toReal y • Matrix.diagonal fun i => (hypercharge i : ℂ) := by
+  rw [representationMatrix_oneGeneration]
+  exact (congrArg (· + _) (representationMatrix_zero _)).trans (zero_add _)
 
 /-- The positron `e^c`, the last fermion of the generation, feels only hypercharge, and its
   hypercharge is `1`. So the generator `a` acts on it by its `u(1)` component `a.2.2`. -/

@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Lie.Prod
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 public import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
+public import PhyslibFrontier.QFT.FermionRepresentation.Trivial
 /-!
 
 # Fermions charged under two gauge algebras
@@ -49,6 +50,11 @@ and the `N` generations are combined into a single `su(4N)`.
 - `FermionRepresentation.conjugate_tensorProduct` : the conjugate of `(R, R')` is `(R̄, R̄')`.
 - `FermionRepresentation.injective_toLieHom_tensorProduct_defining` : the bifundamental embeds
   `su(n) ⊕ su(m)` in `su(n m)`.
+- `FermionRepresentation.representationMatrix_directSum_tensorProduct_castAdd_castAdd` and
+  `FermionRepresentation.representationMatrix_directSum_tensorProduct_natAdd_natAdd` : the tensor
+  product distributes over the direct sum.
+- `FermionRepresentation.representationMatrix_tensorProduct_trivial_apply` : the tensor product
+  with `m` singlets is `m` copies of the representation.
 
 ## iii. Table of contents
 
@@ -56,6 +62,7 @@ and the `N` generations are combined into a single `su(4N)`.
 - B. The cubic anomaly of the tensor product
 - C. The conjugate of the tensor product
 - D. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
+- E. Tensor products of direct sums and of singlets
 
 ## iv. References
 
@@ -77,7 +84,7 @@ namespace FermionRepresentation
 
 open Matrix
 
-variable {L L' : Type*} [LieRing L] [LieAlgebra ℝ L] [LieRing L'] [LieAlgebra ℝ L'] {n m : ℕ}
+variable {L L' : Type*} [LieRing L] [LieAlgebra ℝ L] [LieRing L'] [LieAlgebra ℝ L'] {n m k : ℕ}
 
 /-!
 
@@ -128,6 +135,17 @@ lemma representationMatrix_tensorProduct (R : FermionRepresentation L n)
     (R' : FermionRepresentation L' m) (a : L × L') :
     (R.tensorProduct R').representationMatrix a = reindexAlgEquiv ℂ ℂ finProdFinEquiv
       (kroneckerSum (R.representationMatrix a.1) (R'.representationMatrix a.2)) := rfl
+
+/-- Between the fermions with indices `(i, k)` and `(j, l)` of the tensor product `(R, R')` of two
+  representations, a generator acts by its entry `(i, j)` in `R` when `k = l`, plus its entry
+  `(k, l)` in `R'` when `i = j`. -/
+lemma representationMatrix_tensorProduct_apply (R : FermionRepresentation L n)
+    (R' : FermionRepresentation L' m) (a : L × L') (i j : Fin n) (k l : Fin m) :
+    (R.tensorProduct R').representationMatrix a (finProdFinEquiv (i, k))
+        (finProdFinEquiv (j, l)) =
+      R.representationMatrix a.1 i j * (1 : Matrix (Fin m) (Fin m) ℂ) k l +
+        (1 : Matrix (Fin n) (Fin n) ℂ) i j * R'.representationMatrix a.2 k l := by
+  simp [representationMatrix_tensorProduct, kroneckerSum]
 
 /-!
 
@@ -232,5 +250,76 @@ lemma injective_toLieHom_tensorProduct {R : FermionRepresentation L n}
 lemma injective_toLieHom_tensorProduct_defining (hn : n ≠ 0) (hm : m ≠ 0) :
     Function.Injective ((defining n).tensorProduct (defining m)).toLieHom :=
   injective_toLieHom_tensorProduct (fun _ _ h => h) (fun _ _ h => h) hn hm
+
+/-!
+
+## E. Tensor products of direct sums and of singlets
+
+Let `R₁` and `R₂` be representations of the gauge algebra `L` on `n` and `k` Weyl fermions, and
+`R'` a representation of the gauge algebra `L'` on `m` Weyl fermions. The tensor product
+distributes over the direct sum, `(R₁ ⊕ R₂, R') = (R₁, R') ⊕ (R₂, R')`. For example, the
+`(3 ⊕ 1, 2)` of `su(3) ⊕ su(2)` is a quark doublet `(3, 2)` and a lepton doublet `(1, 2)`. Here
+this is stated for the entries of the representation matrices. A fermion of `(R₁ ⊕ R₂, R')`
+carries an index of `R₁` or of `R₂`, and an index of `R'`.
+
+-/
+
+/-- In the tensor product of a direct sum of two representations with a third one, a generator
+  acts between two fermions of the first summand as in the tensor product of the first summand
+  with the third representation. -/
+lemma representationMatrix_directSum_tensorProduct_castAdd_castAdd (R₁ : FermionRepresentation L n)
+    (R₂ : FermionRepresentation L k) (R' : FermionRepresentation L' m) (a : L × L')
+    (i j : Fin n) (p q : Fin m) :
+    ((R₁.directSum R₂).tensorProduct R').representationMatrix a
+        (finProdFinEquiv (Fin.castAdd k i, p)) (finProdFinEquiv (Fin.castAdd k j, q)) =
+      (R₁.tensorProduct R').representationMatrix a (finProdFinEquiv (i, p))
+        (finProdFinEquiv (j, q)) := by
+  simp only [representationMatrix_tensorProduct_apply,
+    representationMatrix_directSum_castAdd_castAdd, Matrix.one_apply, Fin.castAdd_inj]
+
+/-- In the tensor product of a direct sum of two representations with a third one, a generator
+  acts between two fermions of the second summand as in the tensor product of the second summand
+  with the third representation. -/
+lemma representationMatrix_directSum_tensorProduct_natAdd_natAdd (R₁ : FermionRepresentation L n)
+    (R₂ : FermionRepresentation L k) (R' : FermionRepresentation L' m) (a : L × L')
+    (i j : Fin k) (p q : Fin m) :
+    ((R₁.directSum R₂).tensorProduct R').representationMatrix a
+        (finProdFinEquiv (Fin.natAdd n i, p)) (finProdFinEquiv (Fin.natAdd n j, q)) =
+      (R₂.tensorProduct R').representationMatrix a (finProdFinEquiv (i, p))
+        (finProdFinEquiv (j, q)) := by
+  simp only [representationMatrix_tensorProduct_apply,
+    representationMatrix_directSum_natAdd_natAdd, Matrix.one_apply, Fin.natAdd_inj]
+
+/-- In the tensor product of a direct sum of two representations with a third one, no generator
+  takes a fermion of the second summand to one of the first. -/
+lemma representationMatrix_directSum_tensorProduct_castAdd_natAdd (R₁ : FermionRepresentation L n)
+    (R₂ : FermionRepresentation L k) (R' : FermionRepresentation L' m) (a : L × L')
+    (i : Fin n) (j : Fin k) (p q : Fin m) :
+    ((R₁.directSum R₂).tensorProduct R').representationMatrix a
+        (finProdFinEquiv (Fin.castAdd k i, p)) (finProdFinEquiv (Fin.natAdd n j, q)) = 0 := by
+  have h : Fin.castAdd k i ≠ Fin.natAdd n j := finSumFinEquiv.injective.ne Sum.inl_ne_inr
+  simp only [representationMatrix_tensorProduct_apply,
+    representationMatrix_directSum_castAdd_natAdd, Matrix.one_apply_ne h, zero_mul, add_zero]
+
+/-- In the tensor product of a direct sum of two representations with a third one, no generator
+  takes a fermion of the first summand to one of the second. -/
+lemma representationMatrix_directSum_tensorProduct_natAdd_castAdd (R₁ : FermionRepresentation L n)
+    (R₂ : FermionRepresentation L k) (R' : FermionRepresentation L' m) (a : L × L')
+    (i : Fin k) (j : Fin n) (p q : Fin m) :
+    ((R₁.directSum R₂).tensorProduct R').representationMatrix a
+        (finProdFinEquiv (Fin.natAdd n i, p)) (finProdFinEquiv (Fin.castAdd k j, q)) = 0 := by
+  have h : Fin.natAdd n i ≠ Fin.castAdd k j := finSumFinEquiv.injective.ne Sum.inr_ne_inl
+  simp only [representationMatrix_tensorProduct_apply,
+    representationMatrix_directSum_natAdd_castAdd, Matrix.one_apply_ne h, zero_mul, add_zero]
+
+/-- In the tensor product of a representation with `m` gauge singlets, a generator acts by its
+  matrix in that representation between two fermions with the same singlet index, and by zero
+  otherwise. -/
+lemma representationMatrix_tensorProduct_trivial_apply (R : FermionRepresentation L n)
+    (a : L × L') (i j : Fin n) (p q : Fin m) :
+    (R.tensorProduct (trivial L' m)).representationMatrix a (finProdFinEquiv (i, p))
+        (finProdFinEquiv (j, q)) = if p = q then R.representationMatrix a.1 i j else 0 := by
+  simp only [representationMatrix_tensorProduct_apply, representationMatrix_trivial,
+    Matrix.zero_apply, mul_zero, add_zero, Matrix.one_apply, mul_ite, mul_one]
 
 end FermionRepresentation
