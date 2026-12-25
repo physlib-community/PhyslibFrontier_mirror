@@ -40,6 +40,8 @@ phase for every translation. This is the origin of the Brillouin zone.
 - `Crystal.Embedding.mem_reciprocalLattice_iff_of_basis` : membership can be tested on the
   primitive vectors.
 - `Crystal.Embedding.mem_reciprocalLattice_ofVectors_iff` : the same test for a Bravais lattice.
+- `Crystal.Embedding.mem_reciprocalLattice_ofVectors_const_iff` : the reciprocal lattice of a chain
+  of sites with spacing `a` consists of the integer multiples of `2π / a`.
 
 ## iii. Table of contents
 
@@ -101,6 +103,13 @@ lemma mem_reciprocalLattice_iff_exp_eq_one {k : E} :
   rw [show (m : ℂ) * (2 * π * I) = I * ((2 * π * m : ℝ) : ℂ) by push_cast; ring,
     mul_right_inj' I_ne_zero, ofReal_inj]
 
+/-- The limit of a sequence of reciprocal lattice vectors is again in the reciprocal lattice. -/
+lemma isClosed_reciprocalLattice : IsClosed (R.reciprocalLattice : Set E) := by
+  have h : (R.reciprocalLattice : Set E) = {k | ∀ a : G, exp (I * ⟪k, R.vector a⟫) = 1} :=
+    Set.ext fun _ => R.mem_reciprocalLattice_iff_exp_eq_one
+  rw [h, Set.ofPred_forall]
+  exact isClosed_iInter fun a => isClosed_eq (by fun_prop) continuous_const
+
 /-- A wave vector is in the reciprocal lattice exactly when its plane wave has the periodicity of
 the crystal, taking the same value at a site and at each of its translates. -/
 lemma mem_reciprocalLattice_iff_exp_position_vadd {k : E} :
@@ -147,5 +156,13 @@ lemma mem_reciprocalLattice_ofVectors_iff {d : ℕ} {v : Fin d → E} {k : E} :
     k ∈ (ofVectors v).reciprocalLattice ↔ ∀ j, ∃ m : ℤ, ⟪k, v j⟫ = 2 * π * m := by
   simp_rw [(ofVectors v).mem_reciprocalLattice_iff_of_basis (Pi.basisFun ℤ (Fin d)),
     vector_ofVectors_basisFun]
+
+/-- The reciprocal lattice of a chain of sites with spacing `a` consists of the integer multiples
+of `2π / a`. -/
+lemma mem_reciprocalLattice_ofVectors_const_iff {a : ℝ} (ha : a ≠ 0) {k : ℝ} :
+    k ∈ (ofVectors fun _ : Fin 1 => a).reciprocalLattice ↔ ∃ m : ℤ, k = m * (2 * π / a) := by
+  rw [mem_reciprocalLattice_ofVectors_iff, Fin.forall_fin_one]
+  refine exists_congr fun m => ?_
+  rw [RCLike.inner_apply', conj_trivial, mul_div_assoc', eq_div_iff ha, mul_comm (m : ℝ)]
 
 end Physlib.CondensedMatter.Crystal.Embedding

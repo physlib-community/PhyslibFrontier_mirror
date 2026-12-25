@@ -12,6 +12,8 @@ import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrab
 import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.FirstBrillouinZone
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.IsReciprocalBasis
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
