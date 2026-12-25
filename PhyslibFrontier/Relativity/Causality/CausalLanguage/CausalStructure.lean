@@ -97,6 +97,11 @@ transformation followed by a dilation. These are the steps of the theorem of Ale
 * Giulini, Algebraic and geometric structures of Special Relativity, section 5.2. Theorem 4 there
   is the theorem of Alexandrov and Zeeman.
   <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
+* E. C. Zeeman, Causality Implies the Lorentz Group, J. Math. Phys. 5 (1964), 490–493. The
+  theorem is the subject of the whole paper. <https://doi.org/10.1063/1.1704140>. [ref: zeeman_1964]
+* S. Foldes, Remarks on antichains in the causality order of space-time, section 4. It gives another
+  proof of the theorem. It credits the first proof to Alexandrov and a later, independent proof to
+  Zeeman. <https://ar5iv.labs.arxiv.org/html/1206.4376#S4>. [ref: foldes_2012]
 
 -/
 
