@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.FlavorSymmetryGaugeAlgebra.Basic
 /-!
 
@@ -21,6 +22,7 @@ of generators with no flavor component. Its generators do not mix the two genera
 - `PatiSalam.FlavorSymmetryGaugeAlgebra.inclPatiSalam` : the embedding of the Pati–Salam gauge
   algebra in `su(4) ⊕ su(2)^⊕4`.
 - `PatiSalam.FlavorSymmetryGaugeAlgebra.injective_inclPatiSalam` : the embedding is injective.
+- `PatiSalam.FlavorSymmetryGaugeAlgebra.not_surjective_inclPatiSalam` : the embedding is not onto.
 
 ## iii. Table of contents
 
@@ -68,5 +70,15 @@ lemma FlavorSymmetryGaugeAlgebra.injective_inclPatiSalam :
   rintro ⟨X, W, V⟩ ⟨X', W', V'⟩ h
   simp only [FlavorSymmetryGaugeAlgebra.inclPatiSalam_apply, Prod.mk.injEq] at h
   rw [h.1, h.2.1, h.2.2.2.1]
+
+/-- The Pati–Salam gauge algebra is not all of `su(4) ⊕ su(2)^⊕4`. A flavor generator, which
+  mixes the two generations, is not a Pati–Salam generator. -/
+lemma FlavorSymmetryGaugeAlgebra.not_surjective_inclPatiSalam :
+    ¬ Function.Surjective FlavorSymmetryGaugeAlgebra.inclPatiSalam := by
+  intro h
+  set Y : SULieAlgebra 2 ℂ := SULieAlgebra.diagonal ![1, -1] (by simp)
+  obtain ⟨⟨X, W, V⟩, ha⟩ := h (0, 0, Y, 0, 0)
+  have h2 := congrArg (fun y : FlavorSymmetryGaugeAlgebra => y.2.2.1.1 0 0) ha
+  simp [Y] at h2
 
 end PatiSalam

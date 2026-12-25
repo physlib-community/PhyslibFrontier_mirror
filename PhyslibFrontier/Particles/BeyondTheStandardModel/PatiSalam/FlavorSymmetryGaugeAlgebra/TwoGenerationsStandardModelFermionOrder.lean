@@ -31,11 +31,14 @@ Standard Model gauge algebra, compatibly with its action on two generations.
 - `PatiSalam.reindex_twoGenerationsWithFlavorSymmetry_comp_inclStandardModel` : restricted to the
   Standard Model gauge algebra, the action of `su(4) ⊕ su(2)^⊕4` on two generations is the
   Standard Model action.
+- `PatiSalam.reindex_twoGenerationsWithFlavorSymmetry_comp_inclPatiSalam` : restricted to the
+  Pati–Salam gauge algebra, it is two copies of the Pati–Salam action on one generation.
 
 ## iii. Table of contents
 
 - A. The numbering of the fermions
 - B. The restriction to the Standard Model gauge algebra
+- C. The restriction to the Pati–Salam gauge algebra
 
 ## iv. References
 
@@ -129,5 +132,42 @@ lemma reindex_twoGenerationsWithFlavorSymmetry_comp_inclStandardModel :
       ← StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_one,
       ← reindex_oneGeneration_comp_inclStandardModel]
     rfl
+
+/-!
+
+## C. The restriction to the Pati–Salam gauge algebra
+
+A Pati–Salam generator has no flavor component, so it does not mix the two generations.
+
+-/
+
+/-- Restricted to the Pati–Salam gauge algebra, the action of `su(4) ⊕ su(2)^⊕4` on two
+  generations is two copies of the Pati–Salam action on one generation, once the fermions are put
+  in the Standard Model numbering. -/
+lemma reindex_twoGenerationsWithFlavorSymmetry_comp_inclPatiSalam :
+    (twoGenerationsWithFlavorSymmetry.reindex twoGenerationsStandardModelFermionOrder).comp
+        FlavorSymmetryGaugeAlgebra.inclPatiSalam =
+      (oneGeneration.reindex standardModelFermionOrder).directSum
+        (oneGeneration.reindex standardModelFermionOrder) := by
+  refine FermionRepresentation.ext fun a => Matrix.ext fun i j => ?_
+  rw [representationMatrix_comp, representationMatrix_reindex_apply]
+  refine Fin.addCases (m := 16) (n := 16) (fun x => ?_) (fun x => ?_) i <;>
+  refine Fin.addCases (m := 16) (n := 16) (fun y => ?_) (fun y => ?_) j
+  · rw [twoGenerationsStandardModelFermionOrder_symm_castAdd,
+      twoGenerationsStandardModelFermionOrder_symm_castAdd,
+      representationMatrix_twoGenerationsWithFlavorSymmetry_inclPatiSalam, ite_eq_left rfl,
+      representationMatrix_directSum_castAdd_castAdd, representationMatrix_reindex_apply]
+  · rw [twoGenerationsStandardModelFermionOrder_symm_castAdd,
+      twoGenerationsStandardModelFermionOrder_symm_natAdd,
+      representationMatrix_twoGenerationsWithFlavorSymmetry_inclPatiSalam,
+      ite_eq_right zero_ne_one, representationMatrix_directSum_castAdd_natAdd]
+  · rw [twoGenerationsStandardModelFermionOrder_symm_natAdd,
+      twoGenerationsStandardModelFermionOrder_symm_castAdd,
+      representationMatrix_twoGenerationsWithFlavorSymmetry_inclPatiSalam,
+      ite_eq_right one_ne_zero, representationMatrix_directSum_natAdd_castAdd]
+  · rw [twoGenerationsStandardModelFermionOrder_symm_natAdd,
+      twoGenerationsStandardModelFermionOrder_symm_natAdd,
+      representationMatrix_twoGenerationsWithFlavorSymmetry_inclPatiSalam, ite_eq_left rfl,
+      representationMatrix_directSum_natAdd_natAdd, representationMatrix_reindex_apply]
 
 end PatiSalam
