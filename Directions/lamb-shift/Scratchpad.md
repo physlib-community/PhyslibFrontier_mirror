@@ -14,14 +14,18 @@ All in `PhyslibFrontier/QuantumMechanics/Hydrogen/`, on Physlib's `HydrogenAtom`
 potential `-k / r`), with `c : SpeedOfLight` an explicit argument and Physlib's `Constants.ℏ`.
 
 - `FineStructureConstant.lean`: `HydrogenAtom.fineStructureConstant c = k / (ℏ c)` (any
-  dimension `d`), zero / nonzero / positive lemmas, and
-  `rydbergEnergy_eq_mul_fineStructureConstant_sq` (`Ry = m c² α² / 2`).
+  dimension `d`), zero / nonzero / positive lemmas,
+  `rydbergEnergy_eq_mul_fineStructureConstant_sq` (`Ry = m c² α² / 2`) and
+  `energyLevel_eq_mul_fineStructureConstant_sq` (Bohr level
+  `-(m c² α²) / (2 (levelIndex d n)²)`).
 - `DiracEffectivePrincipalQuantumNumber.lean` (for `HydrogenAtom 3`):
   `diracEffectivePrincipalQuantumNumber c nᵣ κ = nᵣ + √(κ² - α²)`, written `N` below, for
   radial quantum number `nᵣ : ℕ` and Dirac quantum number `κ : ℤ`. Lemmas, all prefixed with
   the definition's name: `_neg` (independent of the sign of `κ`),
   `_eq_add_diracEffectivePrincipalQuantumNumber_zero` (`N(nᵣ, κ) = nᵣ + N(0, κ)`), `_nonneg`,
-  `_pos`, `_zero_sq` (`N(0, κ)² = κ² - α²`), `_zero_lt_abs` (`N(0, κ) < |κ|`), and
+  `_pos`, `_zero_sq` (`N(0, κ)² = κ² - α²`), `_zero_lt_abs` (`N(0, κ) < |κ|`),
+  `_zero_le_abs` (the same with `≤` and no hypothesis),
+  `_sq_add_fineStructureConstant_sq_le_add_abs_sq` (`N² + α² ≤ (nᵣ + |κ|)²`) and
   `_lt_of_natAbs_lt` (at fixed `nᵣ + |κ|` it increases with `|κ|`).
 - `DiracEnergyLevel.lean`: `diracEnergyLevel c nᵣ κ = m c² / √(1 + (α / N)²)` (rest energy
   included). Lemmas: `_eq_mul_sqrt` (`E = m c² √(N² / (N² + α²))`), `_zero`
@@ -29,7 +33,15 @@ potential `-k / r`), with `c : SpeedOfLight` an explicit argument and Physlib's 
   `_lt_of_diracEffectivePrincipalQuantumNumber_lt`, `_strictMono` (in `nᵣ`),
   `diracEnergyLevel_neg` (degeneracy of `κ` and `-κ`),
   `diracEnergyLevel_one_neg_one_eq_one_one` (`2S_{1/2}` = `2P_{1/2}`, the degeneracy the Lamb
-  shift lifts) and `diracEnergyLevel_lt_of_natAbs_lt` (fine structure).
+  shift lifts) and `diracEnergyLevel_lt_of_natAbs_lt` (fine structure). Also
+  `_eq_mul_sq_of_k_eq_zero` (`E = m c²` when `k = 0`) and `_le_mul_sq` (`E ≤ m c²` always).
+- Comparison with the Bohr levels, section D of `DiracEnergyLevel.lean`. The energy measured
+  from the rest energy satisfies `-Ry / N² ≤ E - m c² ≤ energyLevel n` when
+  `nᵣ + κ.natAbs = n + 1`:
+  `diracEnergyLevel_le_mul_sqrt` (`E ≤ m c² √(1 - α² / (nᵣ + |κ|)²)`, an equality for
+  `nᵣ = 0`), `diracEnergyLevel_sub_mul_sq_lt_energyLevel` (strict, needs `k ≠ 0`),
+  `diracEnergyLevel_sub_mul_sq_le_energyLevel` and
+  `neg_rydbergEnergy_div_le_diracEnergyLevel_sub_mul_sq` (no hypothesis).
 
 Conventions: states are `(nᵣ, κ)`; principal quantum number `nᵣ + |κ|`, `j = |κ| - 1/2`,
 `ℓ = κ` for `κ > 0` and `-κ - 1` for `κ < 0`. So `1S_{1/2} = (0, -1)`, `2S_{1/2} = (1, -1)`,
@@ -40,24 +52,13 @@ inequalities.
 
 ## Next steps
 
-1. Comparison with the Bohr levels (left out of the first change only to keep it near 500
-   lines; the proofs below were checked to compile):
-   - `energyLevel n = -(m c² α²) / (2 (levelIndex d n)²)` (from
-     `rydbergEnergy_eq_mul_fineStructureConstant_sq`, by `ring`), in
-     `FineStructureConstant.lean`.
-   - `N(0, κ) ≤ |κ|` (always; `Real.sqrt_le_sqrt` after `← Real.sqrt_sq_eq_abs`), then
-     `N(nᵣ, κ) ^ 2 ≤ (nᵣ + |κ|)² - α²` (from it and `_zero_sq`, by `nlinarith`).
-   - `diracEnergyLevel c nᵣ κ - m c² ≤ energyLevel n` when `nᵣ + κ.natAbs = n + 1`: use
-     `_eq_mul_sqrt`, then `N² / (N² + α²) ≤ 1 - u` and `√(1 - u) ≤ 1 - u / 2` with
-     `u = α² / (n + 1)²` (`Real.sqrt_le_iff`).
-   - `diracEnergyLevel c nᵣ κ = m c²` when `k = 0` (by `simp`), and
-     `diracEnergyLevel c nᵣ κ ≤ m c²` with no hypothesis (`div_le_self` and
-     `Real.one_le_sqrt`; name it with its right-hand side, as `_lt_mul_sq`).
-2. Non-relativistic limit: `diracEnergyLevel c nᵣ κ - m c²` tends to the Bohr level as
-   `c → ∞` (`SpeedOfLight` is a structure, so take the limit over its value), and the
-   fine-structure expansion to order `α⁴`,
-   `E ≈ m c² (1 - α² / (2 n²) - α⁴ / (2 n⁴) (n / |κ| - 3 / 4))`, as a bound or a limit.
-3. The named low-lying states (the last two were checked to compile and left out only for
+1. Non-relativistic limit: `diracEnergyLevel c nᵣ κ - m c²` tends to the Bohr level as
+   `c → ∞` (`SpeedOfLight` is a structure, so take the limit over its value). The two bounds
+   of section D squeeze it: `-Ry / N²` tends to `-Ry / (nᵣ + |κ|)²`, since `N → nᵣ + |κ|` as
+   `α → 0`. Then the fine-structure expansion to order `α⁴`,
+   `E ≈ m c² (1 - α² / (2 n²) - α⁴ / (2 n⁴) (n / |κ| - 3 / 4))` with `n = nᵣ + |κ|`
+   (Eides–Grotch–Shelyuto, equation (5)), as a bound or a limit.
+2. The named low-lying states (the last two were checked to compile and left out only for
    size):
    - closed forms of the `n = 2` levels, `E(2S_{1/2}) = m c² √((1 + √(1 - α²)) / 2)` and
      `E(2P_{3/2}) = m c² √(1 - α² / 4)` (the second is `diracEnergyLevel_zero`);
@@ -65,7 +66,7 @@ inequalities.
      with `diracEnergyLevel_zero`, then `simp`);
    - `2P_{1/2}` below `2P_{3/2}`, `diracEnergyLevel c 1 1 < diracEnergyLevel c 0 (-2)`
      (`diracEnergyLevel_lt_of_natAbs_lt` with `one_ne_zero` and two `by decide`).
-4. The Lamb shift itself. Define the shifted levels as Dirac level plus a radiative correction,
+3. The Lamb shift itself. Define the shifted levels as Dirac level plus a radiative correction,
    and the Lamb shift as the `2S_{1/2}`–`2P_{1/2}` difference. Leading order for S states:
    Bethe's formula `ΔE = (4 α (Zα)⁴ m c² / (3 π n³)) (ln(1 / (Zα)²) - ln k₀ + 19/30)`, or
    the estimate `ΔE = (2 π Zα / 3) ⟨r²⟩ |ψ(0)|²` (Eides–Grotch–Shelyuto, section V,
@@ -79,9 +80,9 @@ inequalities.
    `fineStructureConstant` is `Zα`; the radiative `α` (coupling of the electron to the
    radiation field) is the same number only for `Z = 1`. A hydrogen-like ion needs `Z` or the
    radiative `α` as a separate input.
-5. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
+4. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
-6. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
+5. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
    (radial equation), and the shift from first-order perturbation theory. Neither exists yet;
    the levels are currently definitions, as Physlib's Bohr levels in `Rydberg.lean` are.
 
@@ -96,3 +97,12 @@ inequalities.
   version called the effective principal quantum number `diracLevelIndex`, and was sent back),
   and let the name of an inequality lemma say its right-hand side (`_zero_lt_abs`,
   `_le_mul_sq`), not stop at `_lt` or `_le`.
+- In `DiracEnergyLevel.lean` docstrings, `n` is the index of Physlib's Bohr level (principal
+  quantum number `n + 1`), so write the principal quantum number as `nᵣ + |κ|` there.
+- Docstrings (from review): say what `nᵣ`, `κ` and `E` are in every docstring that uses them.
+  Don't call `E - m c²` the binding energy (that is the positive `m c² - E`); call it the energy
+  measured from the rest energy. Call Physlib's `levelIndex` the principal quantum number of the
+  level `n` (`n + 1` in three dimensions), not "the level index". Write it as `levelIndex d n`
+  in formulas, and the Bohr level as `energyLevel n`: a made-up symbol for a Lean definition
+  (the second version wrote `L n` and `E_n`) was sent back. Say there that `d` is the number
+  of spatial dimensions.

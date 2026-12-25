@@ -20,18 +20,22 @@ coefficient `k` carries a factor of `Z`, and the quantity defined here is `Z α`
 The fine-structure constant is the ratio of the speed of the electron in the first Bohr orbit to
 the speed of light. It sets the size of the fine structure, which is the relativistic correction
 to the Bohr levels, and of the Lamb shift. This module defines it and writes the Rydberg energy
-in terms of it and the rest energy `m c ^ 2`.
+and the Bohr levels in terms of it and the rest energy `m c ^ 2`.
 
 ## ii. Key results
 
 - `HydrogenAtom.fineStructureConstant` : the fine-structure constant `α = k / (ℏ c)`.
 - `HydrogenAtom.rydbergEnergy_eq_mul_fineStructureConstant_sq` : the Rydberg energy is
     `Ry = m c ^ 2 α ^ 2 / 2`.
+- `HydrogenAtom.energyLevel_eq_mul_fineStructureConstant_sq` : the Bohr levels are
+    `energyLevel n = -(m c ^ 2 α ^ 2) / (2 levelIndex d n ^ 2)`. Here `levelIndex d n` is the
+    principal quantum number of the level `n` of the atom in `d` spatial dimensions, which is
+    `n + 1` for `d = 3`.
 
 ## iii. Table of contents
 
 - A. The fine-structure constant
-- B. The Rydberg energy
+- B. The Rydberg energy and the Bohr levels
 
 ## iv. References
 
@@ -76,7 +80,7 @@ lemma fineStructureConstant_pos (hk : 0 < H.k) : 0 < H.fineStructureConstant c :
   div_pos hk (mul_pos ℏ_pos c.val_pos)
 
 /-!
-## B. The Rydberg energy
+## B. The Rydberg energy and the Bohr levels
 
 The non-relativistic binding energies of the atom are of the order `m c ^ 2 α ^ 2`, with
 `m c ^ 2` the rest energy and `α` the fine-structure constant.
@@ -89,6 +93,16 @@ lemma rydbergEnergy_eq_mul_fineStructureConstant_sq :
   have hc := c.val_ne_zero
   rw [rydbergEnergy_eq, fineStructureConstant_eq]
   field
+
+/-- The Bohr levels are `energyLevel n = -(m c ^ 2 α ^ 2) / (2 levelIndex d n ^ 2)`. Here
+`m c ^ 2` is the rest energy and `α` is the fine-structure constant. `levelIndex d n` is the
+principal quantum number of the level `n` of the atom in `d` spatial dimensions, which is `n + 1`
+for `d = 3`. -/
+lemma energyLevel_eq_mul_fineStructureConstant_sq (n : ℕ) :
+    H.energyLevel n =
+      -(H.m * (c : ℝ) ^ 2 * H.fineStructureConstant c ^ 2) / (2 * levelIndex d n ^ 2) := by
+  rw [energyLevel_eq, H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
+  ring
 
 end
 end HydrogenAtom
