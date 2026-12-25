@@ -73,6 +73,11 @@ lemma IsSpanningTree.notMem_of_isDiag {T : Set E} (hT : G.IsSpanningTree T) {e :
     (hdiag : (G.ends e).IsDiag) : e ∉ T :=
   fun he => hT.not_isDiag_ends e he hdiag
 
+/-- The simple graph formed by a spanning tree has as many edges as the spanning tree. -/
+lemma IsSpanningTree.ncard_edgeSet_toSimpleGraph {T : Set E} (hT : G.IsSpanningTree T) :
+    (G.toSimpleGraph T).edgeSet.ncard = T.ncard :=
+  G.ncard_edgeSet_toSimpleGraph hT.not_isDiag_ends hT.injOn_ends
+
 /-!
 
 ## B. The number of internal edges of a spanning tree

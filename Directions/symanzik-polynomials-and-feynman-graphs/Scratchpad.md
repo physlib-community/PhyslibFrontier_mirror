@@ -27,6 +27,17 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `toSimpleGraph_deleteEdge_univ_of_isDiag`, `isConnected_deleteEdge_iff_of_isDiag`,
   `loopNumber_deleteEdge_add_one_of_isDiag`, `IsSpanningTree.exists_deleteEdge_of_isDiag`, and
   `firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag` (`𝒰_G = x_e 𝒰_{G - e}`).
+- `ContractEdge.lean`: `G.contractEdgeRel e` and `G.contractEdge e`, contracting an internal
+  edge (`contractEdge_ends`, `quot_mk_contractEdgeRel_eq_iff`, `isDiag_map_contractEdgeRel`,
+  `natCard_quot_contractEdgeRel_add_one`,
+  `connected_toSimpleGraph_contractEdge_of_connected_toSimpleGraph`,
+  `reachable_toSimpleGraph_of_reachable_toSimpleGraph_contractEdge`,
+  `connected_toSimpleGraph_of_connected_toSimpleGraph_contractEdge`,
+  `IsSpanningTree.of_contractEdge`, `IsSpanningTree.contractEdge`,
+  `isSpanningTree_contractEdge_iff`, `IsSpanningTree.exists_contractEdge_of_mem`), and the
+  deletion-contraction recurrence
+  `firstSymanzikPolynomial_eq_rename_contractEdge_add_X_mul_rename_deleteEdge`
+  (`𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for any non-self-loop edge `e`).
 - `IsSpanningTree.lean`: `G.IsSpanningTree T` for `T : Set E` (no self-loop in `T`, `ends`
   injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `notMem_of_isDiag`,
   `card_add_one` (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`,
@@ -51,15 +62,12 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
      every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. Contraction of an internal edge (section 6): define `G.contractEdge e` (new file) and prove
-   the deletion-contraction recurrence `𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for an edge that is
-   neither a self-loop nor a bridge (`G.deleteEdge e` is ready).
-3. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). It needs the masses `E → ℝ` and the
+2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). It needs the masses `E → ℝ` and the
    external momentum flowing in at each vertex (`V → Lorentz.Vector d`, summing to zero). Decide
    whether these become fields of `FeynmanGraph` or a structure extending it. Then spanning
    2-forests (`IsSpanningTwoForest`), `ℱ₀` (eq. 31), `ℱ = ℱ₀ + 𝒰 ∑ x_i m_i²` (eq. 28),
    homogeneous of degree the loop number plus one, and `ℱ₀` linear in each parameter.
-4. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
+3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 
 ## Notes

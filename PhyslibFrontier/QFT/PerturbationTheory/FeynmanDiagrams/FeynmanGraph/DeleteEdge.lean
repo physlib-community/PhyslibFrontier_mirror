@@ -147,15 +147,14 @@ lemma loopNumber_deleteEdge_add_one_of_isDiag [Fintype V] [Fintype E] [Decidable
   have hpos : 0 < Fintype.card E := Fintype.card_pos_iff.mpr ⟨e⟩
   omega
 
-/-- Every spanning tree of a Feynman graph with a self-loop comes from a spanning tree of the
-graph with that self-loop deleted. -/
-lemma IsSpanningTree.exists_deleteEdge_of_isDiag {e : E} (hdiag : (G.ends e).IsDiag)
-    {T : Finset E} (hT : G.IsSpanningTree (T : Set E)) :
+/-- Every spanning tree of a Feynman graph not containing a given internal edge comes from a
+spanning tree of the graph with that edge deleted. -/
+lemma IsSpanningTree.exists_deleteEdge_of_notMem {e : E} {T : Finset E}
+    (hT : G.IsSpanningTree (T : Set E)) (hnot : e ∉ T) :
     ∃ T' : Finset {e' : E // e' ≠ e},
       (G.deleteEdge e).IsSpanningTree (T' : Set {e' : E // e' ≠ e}) ∧
       T'.map ⟨Subtype.val, Subtype.val_injective⟩ = T := by
   classical
-  have hnot : e ∉ T := hT.notMem_of_isDiag hdiag
   let T' : Finset {e' : E // e' ≠ e} := T.subtype fun e' => e' ≠ e
   have hmap : T'.map ⟨Subtype.val, Subtype.val_injective⟩ = T := by
     ext x
@@ -168,26 +167,39 @@ lemma IsSpanningTree.exists_deleteEdge_of_isDiag {e : E} (hdiag : (G.ends e).IsD
     simpa [Finset.coe_map] using congrArg (fun s : Finset E => (s : Set E)) hmap
   exact hset.symm ▸ hT
 
-/-- The first Symanzik polynomial of a graph with a self-loop is the Feynman parameter of the
-self-loop times the first Symanzik polynomial of the graph with that self-loop deleted. -/
-lemma firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag [Fintype E]
-    {e : E} [Fintype {e' : E // e' ≠ e}] (hdiag : (G.ends e).IsDiag) :
-    G.firstSymanzikPolynomial =
+/-- Every spanning tree of a Feynman graph with a self-loop comes from a spanning tree of the
+graph with that self-loop deleted. -/
+lemma IsSpanningTree.exists_deleteEdge_of_isDiag {e : E} (hdiag : (G.ends e).IsDiag)
+    {T : Finset E} (hT : G.IsSpanningTree (T : Set E)) :
+    ∃ T' : Finset {e' : E // e' ≠ e},
+      (G.deleteEdge e).IsSpanningTree (T' : Set {e' : E // e' ≠ e}) ∧
+      T'.map ⟨Subtype.val, Subtype.val_injective⟩ = T :=
+  hT.exists_deleteEdge_of_notMem (hT.notMem_of_isDiag hdiag)
+
+/-- The sum over spanning trees not containing a given internal edge of the product of the
+Feynman parameters of the internal edges outside each tree equals the Feynman parameter of that
+edge times the first Symanzik polynomial of the graph with that edge deleted. -/
+lemma sum_filter_notMem_isSpanningTree_eq_X_mul_rename_deleteEdge [Fintype E] [DecidableEq E]
+    [DecidablePred fun T : Finset E => G.IsSpanningTree (T : Set E)] (e : E)
+    [Fintype {e' : E // e' ≠ e}] :
+    ∑ T ∈ (Finset.univ.filter fun T : Finset E => G.IsSpanningTree (T : Set E)).filter
+        (fun T => e ∉ T), ∏ x ∈ Tᶜ, (X x : MvPolynomial E ℝ) =
       X e * MvPolynomial.rename Subtype.val (G.deleteEdge e).firstSymanzikPolynomial := by
   classical
-  rw [firstSymanzikPolynomial_eq_sum, firstSymanzikPolynomial_eq_sum, map_sum, Finset.mul_sum]
+  rw [firstSymanzikPolynomial_eq_sum, map_sum, Finset.mul_sum]
   symm
   let emb : {e' : E // e' ≠ e} ↪ E := ⟨Subtype.val, Subtype.val_injective⟩
   refine Finset.sum_nbij (fun T : Finset {e' : E // e' ≠ e} => T.map emb) ?_ ?_ ?_ ?_
   · intro T hT
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, by simp [emb]⟩
     rw [Finset.coe_map]
     exact (isSpanningTree_deleteEdge_iff e T).mp (Finset.mem_filter.mp hT).2
   · intro T₁ _ T₂ _ heq
     exact Finset.map_injective emb heq
   · intro T hT
-    obtain ⟨T', hT', hmap⟩ := (Finset.mem_filter.mp hT).2.exists_deleteEdge_of_isDiag hdiag
-    exact ⟨T', Finset.mem_filter.mpr ⟨Finset.mem_univ _, hT'⟩, hmap⟩
+    obtain ⟨hT', hnot⟩ := Finset.mem_filter.mp hT
+    obtain ⟨T', hT'', hmap⟩ := (Finset.mem_filter.mp hT').2.exists_deleteEdge_of_notMem hnot
+    exact ⟨T', Finset.mem_filter.mpr ⟨Finset.mem_univ _, hT''⟩, hmap⟩
   · intro T _
     rw [map_prod]
     simp only [rename_X]
@@ -199,5 +211,19 @@ lemma firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag [Fintype E]
       by_cases hx : x = e <;> simp [hx]
     rw [← hcompl, Finset.prod_insert hnot, Finset.prod_map]
     rfl
+
+/-- The first Symanzik polynomial of a graph with a self-loop is the Feynman parameter of the
+self-loop times the first Symanzik polynomial of the graph with that self-loop deleted. -/
+lemma firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag [Fintype E]
+    {e : E} [Fintype {e' : E // e' ≠ e}] (hdiag : (G.ends e).IsDiag) :
+    G.firstSymanzikPolynomial =
+      X e * MvPolynomial.rename Subtype.val (G.deleteEdge e).firstSymanzikPolynomial := by
+  classical
+  rw [← sum_filter_notMem_isSpanningTree_eq_X_mul_rename_deleteEdge e,
+    firstSymanzikPolynomial_eq_sum]
+  refine Finset.sum_congr ?_ fun _ _ => rfl
+  ext T
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨fun hT => ⟨hT, hT.notMem_of_isDiag hdiag⟩, fun ⟨hT, _⟩ => hT⟩
 
 end FeynmanGraph
