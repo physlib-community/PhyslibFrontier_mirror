@@ -16,7 +16,7 @@ Physlib's `ElectromagneticPotential.constantEB` is the potential of a uniform el
 and a uniform magnetic field, given as an antisymmetric matrix `B₀` with entries `B₀ (i, j)`.
 Physlib computes its magnetic field matrix. In three dimensions the magnetic field is a vector,
 with components `Bᵢ = - B₀ (i + 1, i + 2)`, the indices counted modulo 3. Here we compute this
-vector, and show that it vanishes only when the matrix does.
+vector, and show that it vanishes exactly when the matrix does.
 
 ## ii. Key results
 
@@ -24,12 +24,13 @@ All are in the namespace `Electromagnetism.ElectromagneticPotential`.
 
 - `constantEB_magneticField` : the magnetic field of `constantEB` is the uniform vector with
   components `- B₀ (i + 1, i + 2)`.
+- `constantEB_magneticField_eq_zero_iff` : this field vanishes exactly when the matrix does.
 - `constantEB_magneticField_ne_zero` : this field is nonzero whenever the matrix is nonzero.
 
 ## iii. Table of contents
 
 - A. The magnetic field vector
-- B. A nonzero matrix gives a nonzero field
+- B. When the magnetic field vanishes
 
 ## iv. References
 
@@ -68,35 +69,37 @@ lemma constantEB_magneticField {c : SpeedOfLight} {E₀ : EuclideanSpace ℝ (Fi
 
 /-!
 
-## B. A nonzero matrix gives a nonzero field
+## B. When the magnetic field vanishes
 
 An antisymmetric 3 × 3 matrix is fixed by its three entries above the diagonal, which are the
 components of the magnetic field up to sign.
 
 -/
 
-/-- In three dimensions, a nonzero uniform field matrix `B₀` gives a nonzero magnetic field. -/
-lemma constantEB_magneticField_ne_zero {c : SpeedOfLight} {E₀ : EuclideanSpace ℝ (Fin 3)}
-    {B₀ : Fin 3 × Fin 3 → ℝ} {B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)} (hB₀ : B₀ ≠ 0)
-    (t : Time) (x : Space) :
-    (constantEB c E₀ B₀ B₀_antisymm).magneticField c t x ≠ 0 := by
+/-- In three dimensions, the magnetic field of `constantEB` at the time `t` and the point `x`
+vanishes exactly when the uniform field matrix `B₀` vanishes. -/
+lemma constantEB_magneticField_eq_zero_iff {c : SpeedOfLight} {E₀ : EuclideanSpace ℝ (Fin 3)}
+    {B₀ : Fin 3 × Fin 3 → ℝ} {B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)} (t : Time)
+    (x : Space) :
+    (constantEB c E₀ B₀ B₀_antisymm).magneticField c t x = 0 ↔ B₀ = 0 := by
   rw [constantEB_magneticField]
-  intro h
-  have hB : ∀ i, B₀ (i + 1, i + 2) = 0 := fun i => by
-    simpa using congrArg (fun v => v i) h
-  refine hB₀ (funext fun ij => ?_)
-  obtain ⟨i, j⟩ := ij
+  refine ⟨fun h => funext fun ij => ?_, fun h => by subst h; ext; simp⟩
+  have hB (k : Fin 3) : B₀ (k + 1, k + 2) = 0 := by simpa using congrArg (· k) h
   have h12 : B₀ (1, 2) = 0 := hB 0
   have h20 : B₀ (2, 0) = 0 := hB 1
   have h01 : B₀ (0, 1) = 0 := hB 2
-  have hd : ∀ k, B₀ (k, k) = 0 := fun k => by linarith [B₀_antisymm k k]
+  have hd (k : Fin 3) : B₀ (k, k) = 0 := by linarith [B₀_antisymm k k]
+  obtain ⟨i, j⟩ := ij
   fin_cases i <;> fin_cases j <;>
-    first
-    | exact hd _
-    | exact h12
-    | exact h20
-    | exact h01
-    | (rw [B₀_antisymm]; simp [h12, h20, h01])
+    simp [hd, h12, h20, h01, B₀_antisymm 0 2, B₀_antisymm 1 0, B₀_antisymm 2 1]
+
+/-- In three dimensions, a nonzero uniform field matrix `B₀` gives a nonzero magnetic field at
+every time `t` and point `x`. -/
+lemma constantEB_magneticField_ne_zero {c : SpeedOfLight} {E₀ : EuclideanSpace ℝ (Fin 3)}
+    {B₀ : Fin 3 × Fin 3 → ℝ} {B₀_antisymm : ∀ i j, B₀ (i, j) = - B₀ (j, i)} (hB₀ : B₀ ≠ 0)
+    (t : Time) (x : Space) :
+    (constantEB c E₀ B₀ B₀_antisymm).magneticField c t x ≠ 0 :=
+  (constantEB_magneticField_eq_zero_iff t x).not.mpr hB₀
 
 end ElectromagneticPotential
 
