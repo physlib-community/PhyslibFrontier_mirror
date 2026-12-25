@@ -23,21 +23,28 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   components (eq. 70), and `IsConnected.loopNumber_add_card` (eq. 23, where `k = 1`).
 - `IsSpanningTree.lean`: `G.IsSpanningTree T` for `T : Set E` (no self-loop in `T`, `ends`
   injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `card_add_one`
-  (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`, and `card_compl`
-  (`|Tᶜ|` is the loop number).
+  (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`, `card_compl`
+  (`|Tᶜ|` is the loop number), `eq_univ_of_loopNumber_eq_zero`, and
+  `exists_compl_eq_singleton_of_loopNumber_eq_one`.
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
   `degreeOf e ≤ 1` for each edge, positive at positive Feynman parameters for a connected graph,
-  and nonzero iff connected.
+  nonzero iff connected (`firstSymanzikPolynomial_ne_zero_iff`,
+  `firstSymanzikPolynomial_eq_zero_of_not_isConnected`), coefficients are `0` or `1`
+  (`coeff_firstSymanzikPolynomial_eq_one_iff`, `coeff_firstSymanzikPolynomial_eq_zero_or_one`),
+  evaluating at `1` counts spanning trees (`eval_one_firstSymanzikPolynomial`), equal to `1` for
+  connected tree-level graphs (`IsConnected.firstSymanzikPolynomial_eq_one_of_loopNumber_eq_zero`),
+  and equal to the sum of `X e` for one-loop graphs
+  (`firstSymanzikPolynomial_eq_sum_X_of_loopNumber_eq_one`,
+  `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`).
 
 ## Next steps
 
 1. More on `𝒰`, in `FirstSymanzikPolynomial.lean` or new files beside it:
-   - it is `1` for a connected graph with no loops (the only spanning tree is then all of `E`,
-     by `card_compl`);
-   - every coefficient is `0` or `1` (section 2: "each monomial has coefficient +1");
    - a self-loop `e` factors out, `𝒰_G = x_e 𝒰_{G - e}`;
-   - examples: the one-loop graph with `n` propagators has `𝒰 = ∑ x_i`; the two-loop two-point
+   - examples: define the concrete one-loop `n`-cycle Feynman graph with `n` propagators and prove
+     every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
+     `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
 2. Deletion and contraction of an internal edge (section 6): define `G.deleteEdge e` and
    `G.contractEdge e` (new files, one definition each) and prove

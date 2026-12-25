@@ -130,4 +130,16 @@ lemma IsSpanningTree.card_compl [Fintype V] [Fintype E] [DecidableEq E] {T : Fin
   rw [Finset.card_compl]
   omega
 
+/-- Every spanning tree of a tree-level Feynman graph contains all internal edges. -/
+lemma IsSpanningTree.eq_univ_of_loopNumber_eq_zero [Fintype V] [Fintype E] [DecidableEq E]
+    {T : Finset E} (hT : G.IsSpanningTree T) (hL : G.loopNumber = 0) :
+    T = Finset.univ := by
+  rw [← compl_compl T, Finset.card_eq_zero.mp (hT.card_compl.trans hL), Finset.compl_empty]
+
+/-- Every spanning tree of a one-loop Feynman graph omits a single internal edge. -/
+lemma IsSpanningTree.exists_compl_eq_singleton_of_loopNumber_eq_one [Fintype V] [Fintype E]
+    [DecidableEq E] {T : Finset E} (hT : G.IsSpanningTree T) (hL : G.loopNumber = 1) :
+    ∃ e : E, Tᶜ = {e} :=
+  Finset.card_eq_one.mp (hT.card_compl.trans hL)
+
 end FeynmanGraph
