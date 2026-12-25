@@ -40,6 +40,8 @@ nothing. So `N ≥ 1` generations are anomaly free exactly when `oneGeneration` 
   `N` generations of fermions, each with a right-handed neutrino.
 - `StandardModel.generationsWithRightHandedNeutrinos_succ_eq_directSum_one` : the fermions of
   `N + 1` generations are those of `N` generations followed by those of one generation.
+- `StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_finProdFinEquiv` : a
+  generator acts on each generation as on one generation, and does not mix the generations.
 - `StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_one_eq_smul_diagonal` :
   with one generation, the hypercharge generator acts on each fermion by its hypercharge.
 - `StandardModel.injective_toLieHom_generationsWithRightHandedNeutrinos` : when there is at
@@ -123,6 +125,34 @@ lemma generationsWithRightHandedNeutrinos_succ_eq_directSum_one (N : ℕ) :
     generationsWithRightHandedNeutrinos (N + 1) = (generationsWithRightHandedNeutrinos N).directSum
       (generationsWithRightHandedNeutrinos 1) := by
   rw [generationsWithRightHandedNeutrinos_one, generationsWithRightHandedNeutrinos_succ]
+
+/-- A Standard Model generator acts between two fermions of the same generation as between the
+  same fermions of one generation with its right-handed neutrino. It does not take a fermion to
+  one of another generation. Here `finProdFinEquiv (f, x)` is the fermion `x` of generation `f`. -/
+lemma representationMatrix_generationsWithRightHandedNeutrinos_finProdFinEquiv (N : ℕ)
+    (a : GaugeAlgebra) (f g : Fin N) (x y : Fin 16) :
+    (generationsWithRightHandedNeutrinos N).representationMatrix a
+        ((finProdFinEquiv (f, x)).cast (Nat.mul_comm N 16))
+        ((finProdFinEquiv (g, y)).cast (Nat.mul_comm N 16)) =
+      if f = g then (generationsWithRightHandedNeutrinos 1).representationMatrix a x y else 0 := by
+  induction N with
+  | zero => exact f.elim0
+  | succ N ih =>
+    have hcast (f : Fin N) (x : Fin 16) :
+        (finProdFinEquiv (f.castSucc, x)).cast (Nat.mul_comm (N + 1) 16) =
+          Fin.castAdd 16 ((finProdFinEquiv (f, x)).cast (Nat.mul_comm N 16)) := Fin.ext rfl
+    have hlast (x : Fin 16) :
+        (finProdFinEquiv (Fin.last N, x)).cast (Nat.mul_comm (N + 1) 16) =
+          Fin.natAdd (16 * N) x := Fin.ext (Nat.add_comm _ _)
+    rw [generationsWithRightHandedNeutrinos_succ_eq_directSum_one]
+    refine Fin.lastCases ?_ (fun f => ?_) f <;> refine Fin.lastCases ?_ (fun g => ?_) g
+    · rw [hlast, hlast, representationMatrix_directSum_natAdd_natAdd, ite_eq_left rfl]
+    · rw [hlast, hcast, representationMatrix_directSum_natAdd_castAdd,
+        ite_eq_right (Fin.castSucc_lt_last g).ne']
+    · rw [hcast, hlast, representationMatrix_directSum_castAdd_natAdd,
+        ite_eq_right (Fin.castSucc_lt_last f).ne]
+    · rw [hcast, hcast, representationMatrix_directSum_castAdd_castAdd, ih]
+      simp only [Fin.castSucc_inj]
 
 /-- With one generation, the hypercharge generator acts on each fermion by its hypercharge, which
   is zero for the right-handed neutrino, the last fermion. -/

@@ -30,6 +30,8 @@ the paper, where it is not among the maximal algebras of Table I.
 
 - `SemisimpleExtension.patiSalamThreeGenerations` : the Pati–Salam extension for three
   generations.
+- `SemisimpleExtension.representationMatrix_patiSalamThreeGenerations_finProdFinEquiv` : a
+  Pati–Salam generator acts on each generation as in `patiSalam`, and does not mix the generations.
 - `SemisimpleExtension.isAnomalyFree_patiSalamThreeGenerations` : it is anomaly free.
 - `SemisimpleExtension.Hom.patiSalamThreeGenerationsToThreePatiSalam` : it is contained in the
   extension `su(4)^⊕3 ⊕ su(2)^⊕6`.
@@ -86,6 +88,27 @@ lemma patiSalamThreeGenerations_fermionRepresentation :
     patiSalamThreeGenerations.fermionRepresentation =
       (patiSalam.fermionRepresentation.directSum patiSalam.fermionRepresentation).directSum
         patiSalam.fermionRepresentation := rfl
+
+/-- A Pati–Salam generator acts between two fermions of the same generation as between the same
+  fermions of the one-generation extension `patiSalam`. It does not take a fermion to one of
+  another generation. Here `finProdFinEquiv (f, x)` is the fermion `x` of generation `f`. -/
+lemma representationMatrix_patiSalamThreeGenerations_finProdFinEquiv (a : PatiSalam.GaugeAlgebra)
+    (f g : Fin 3) (x y : Fin 16) :
+    patiSalamThreeGenerations.fermionRepresentation.representationMatrix a
+        (finProdFinEquiv (f, x) : Fin (3 * 16)) (finProdFinEquiv (g, y) : Fin (3 * 16)) =
+      if f = g then patiSalam.fermionRepresentation.representationMatrix a x y else 0 := by
+  have h0 (x : Fin 16) : finProdFinEquiv ((0 : Fin 3), x) = Fin.castAdd 16 (Fin.castAdd 16 x) :=
+    Fin.ext rfl
+  have h1 (x : Fin 16) : finProdFinEquiv ((1 : Fin 3), x) = Fin.castAdd 16 (Fin.natAdd 16 x) :=
+    Fin.ext (Nat.add_comm _ _)
+  have h2 (x : Fin 16) : finProdFinEquiv ((2 : Fin 3), x) = Fin.natAdd (16 + 16) x :=
+    Fin.ext (Nat.add_comm _ _)
+  rw [patiSalamThreeGenerations_fermionRepresentation]
+  fin_cases f <;> fin_cases g <;>
+  simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, h0, h1, h2,
+    representationMatrix_directSum_castAdd_castAdd, representationMatrix_directSum_castAdd_natAdd,
+    representationMatrix_directSum_natAdd_castAdd, representationMatrix_directSum_natAdd_natAdd,
+    Fin.isValue, Fin.reduceEq, reduceIte]
 
 /-- The Pati–Salam extension for three generations is anomaly free, so it can be gauged. -/
 lemma isAnomalyFree_patiSalamThreeGenerations :
