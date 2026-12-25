@@ -1,0 +1,130 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.DeriveFintype -- shake: keep (deriving handlers not tracked yet)
+/-!
+
+# Ising spins
+
+## i. Overview
+
+An Ising spin is a classical magnetic moment that points either up or down. Its value is `1` for
+spin up and `-1` for spin down. The spin flip exchanges the two directions and reverses the sign
+of the value.
+
+The interaction of two Ising spins depends only on the product of their values. This product is
+`1` when the spins are aligned and `-1` when they are opposite.
+
+## ii. Key results
+
+- `IsingSpin` : a spin pointing up or down.
+- `IsingSpin.toReal` : the value of a spin, `1` or `-1`.
+- `IsingSpin.toReal_neg` : the spin flip reverses the sign of the value.
+- `IsingSpin.toReal_mul_toReal_eq_one_iff` : the product of the values of two spins is `1` exactly
+  when the spins are aligned.
+
+## iii. Table of contents
+
+- A. The value of a spin
+- B. The spin flip
+- C. Pairs of spins
+
+## iv. References
+
+* H. Duminil-Copin, Lectures on the Ising and Potts models on the hypercubic lattice,
+  Section 1.1.1 (the spin space of the Ising model), <https://arxiv.org/pdf/1707.00520#page=3>.
+  [ref: duminil_copin_ising_potts_2017]
+
+-/
+
+@[expose] public section
+
+namespace Physlib.CondensedMatter
+
+/-- An Ising spin, a classical magnetic moment that points either up or down. -/
+inductive IsingSpin
+  /-- The spin pointing up. -/
+  | up
+  /-- The spin pointing down. -/
+  | down
+  deriving DecidableEq, Fintype
+
+namespace IsingSpin
+
+/-! ## A. The value of a spin -/
+
+/-- The value of a spin, `1` for spin up and `-1` for spin down. -/
+noncomputable def toReal : IsingSpin → ℝ
+  | up => 1
+  | down => -1
+
+/-- Spin up has the value `1`. -/
+@[simp] lemma toReal_up : up.toReal = 1 := rfl
+
+/-- Spin down has the value `-1`. -/
+@[simp] lemma toReal_down : down.toReal = -1 := rfl
+
+/-- The two spins have different values. -/
+lemma toReal_injective : Function.Injective toReal := by
+  intro s t h
+  cases s <;> cases t <;> first | rfl | norm_num at h
+
+/-- The value of a spin has magnitude one. -/
+@[simp] lemma abs_toReal (s : IsingSpin) : |s.toReal| = 1 := by
+  cases s <;> simp
+
+/-- The value of a spin squares to one. -/
+@[simp] lemma toReal_mul_self (s : IsingSpin) : s.toReal * s.toReal = 1 := by
+  cases s <;> simp
+
+/-! ## B. The spin flip -/
+
+/-- The spin flip, which exchanges spin up and spin down. -/
+instance : InvolutiveNeg IsingSpin where
+  neg
+    | up => down
+    | down => up
+  neg_neg s := by cases s <;> rfl
+
+/-- Flipping spin up gives spin down. -/
+@[simp] lemma neg_up : -up = down := rfl
+
+/-- Flipping spin down gives spin up. -/
+@[simp] lemma neg_down : -down = up := rfl
+
+/-- Flipping a spin reverses the sign of its value. -/
+@[simp] lemma toReal_neg (s : IsingSpin) : (-s).toReal = -s.toReal := by
+  cases s <;> simp
+
+/-- A flipped spin points in the other direction. -/
+lemma neg_ne_self (s : IsingSpin) : -s ≠ s := by
+  cases s <;> simp
+
+/-! ## C. Pairs of spins -/
+
+/-- The product of the values of two spins is `1` exactly when the spins are aligned. -/
+lemma toReal_mul_toReal_eq_one_iff (s t : IsingSpin) : s.toReal * t.toReal = 1 ↔ s = t := by
+  cases s <;> cases t <;> norm_num
+
+/-- The product of the values of two spins is `-1` exactly when the spins are opposite. -/
+lemma toReal_mul_toReal_eq_neg_one_iff (s t : IsingSpin) :
+    s.toReal * t.toReal = -1 ↔ s = -t := by
+  cases s <;> cases t <;> norm_num
+
+/-- The product of the values of two spins has magnitude one. -/
+lemma abs_toReal_mul_toReal (s t : IsingSpin) : |s.toReal * t.toReal| = 1 := by
+  simp [abs_mul]
+
+/-- The product of the values of two spins is at most one. -/
+lemma toReal_mul_toReal_le_one (s t : IsingSpin) : s.toReal * t.toReal ≤ 1 :=
+  (le_abs_self _).trans (abs_toReal_mul_toReal s t).le
+
+end IsingSpin
+
+end Physlib.CondensedMatter

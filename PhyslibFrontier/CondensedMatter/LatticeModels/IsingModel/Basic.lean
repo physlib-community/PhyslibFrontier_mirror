@@ -1,0 +1,217 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+/-!
+
+# The Ising model
+
+## i. Overview
+
+The Ising model describes a magnet as a lattice of spins, each pointing up or down. The sites of
+the lattice are the vertices of a graph, and its edges, the bonds, join nearest neighbours. Only
+the two spins of a bond interact, and there is no external magnetic field. A bond lowers the
+energy by the coupling constant when its two spins are aligned. It raises the energy by the same
+amount when they are opposite. For a positive coupling constant aligned spins are favoured, and
+the model is a ferromagnet.
+
+The lattice may be infinite, so the energy is defined for a finite region `Λ`. It is the sum of
+the energies of the bonds with at least one site in `Λ`. This includes the bonds joining `Λ` to
+its neighbours outside. The spins outside `Λ` therefore act as a boundary condition for the spins
+inside.
+
+Flipping every spin does not change the energy. This symmetry is broken spontaneously in the
+ordered phase of the ferromagnet at low temperature.
+
+## ii. Key results
+
+- `IsingModel` : a lattice of sites, given as a graph, with a coupling constant.
+- `IsingModel.bondEnergy` : the energy of a bond in a spin configuration.
+- `IsingModel.bonds` : the bonds with at least one site in a finite region.
+- `IsingModel.energy` : the energy of a finite region in a spin configuration.
+- `IsingModel.energy_neg` : flipping every spin does not change the energy.
+- `IsingModel.energy_congr` : the energy of a region depends only on the spins in the region and
+  on its neighbours.
+- `IsingModel.energy_const_le` : in a ferromagnet, a configuration with all spins aligned has the
+  lowest energy.
+
+## iii. Table of contents
+
+- A. The model
+- B. The energy of a bond
+- C. The bonds of a region
+- D. The energy of a region
+
+## iv. References
+
+* H. Duminil-Copin, Lectures on the Ising and Potts models on the hypercubic lattice,
+  Section 1.1.1 (the Hamiltonian of a ferromagnetic nearest-neighbour spin model),
+  <https://arxiv.org/pdf/1707.00520#page=3>. [ref: duminil_copin_ising_potts_2017]
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
+  Section 2.5 (the Hamiltonian of a finite region, summed over the neighbour pairs with at least
+  one site in the region), <https://arxiv.org/pdf/math/9905031#page=8>.
+  [ref: georgii_haggstrom_maes_1999]
+
+-/
+
+@[expose] public section
+
+namespace Physlib.CondensedMatter
+
+/-! ## A. The model -/
+
+/-- The Ising model with zero external field on a lattice with sites `V`. The spins of
+neighbouring sites interact with the coupling constant `coupling`. -/
+structure IsingModel (V : Type*) where
+  /-- The graph of the lattice, whose edges join the nearest neighbours. -/
+  graph : SimpleGraph V
+  /-- Every site has finitely many neighbours. -/
+  [locallyFinite : graph.LocallyFinite]
+  /-- The coupling constant, the amount by which a bond lowers the energy when its two spins are
+  aligned. It is positive for a ferromagnet. -/
+  coupling : ℝ
+
+attribute [instance] IsingModel.locallyFinite
+
+namespace IsingModel
+
+variable {V : Type*} (I : IsingModel V)
+
+/-! ## B. The energy of a bond -/
+
+/-- The energy of the bond `e` in the spin configuration `σ`. It is minus the coupling constant
+when the spins at the two ends of the bond are aligned, and the coupling constant when they are
+opposite. -/
+noncomputable def bondEnergy (σ : V → IsingSpin) (e : Sym2 V) : ℝ :=
+  Sym2.lift ⟨fun x y => -I.coupling * ((σ x).toReal * (σ y).toReal),
+    fun _ _ => congrArg _ (mul_comm _ _)⟩ e
+
+/-- The energy of the bond joining the sites `x` and `y` is minus the coupling constant times the
+product of the values of the two spins. -/
+@[simp] lemma bondEnergy_mk (σ : V → IsingSpin) (x y : V) :
+    I.bondEnergy σ s(x, y) = -I.coupling * ((σ x).toReal * (σ y).toReal) := rfl
+
+/-- Flipping every spin does not change the energy of a bond. -/
+@[simp] lemma bondEnergy_neg (σ : V → IsingSpin) (e : Sym2 V) :
+    I.bondEnergy (-σ) e = I.bondEnergy σ e := by
+  induction e using Sym2.ind
+  simp
+
+/-- The energy of a bond has the magnitude of the coupling constant. -/
+lemma abs_bondEnergy (σ : V → IsingSpin) (e : Sym2 V) :
+    |I.bondEnergy σ e| = |I.coupling| := by
+  induction e using Sym2.ind
+  simp [abs_mul]
+
+/-- When all spins are aligned, the energy of every bond is minus the coupling constant. -/
+@[simp] lemma bondEnergy_const (s : IsingSpin) (e : Sym2 V) :
+    I.bondEnergy (fun _ => s) e = -I.coupling := by
+  induction e using Sym2.ind
+  simp
+
+variable {I} in
+/-- For a non-negative coupling constant, as in a ferromagnet, the energy of a bond is lowest
+when its two spins are aligned. -/
+lemma neg_coupling_le_bondEnergy (hJ : 0 ≤ I.coupling) (σ : V → IsingSpin) (e : Sym2 V) :
+    -I.coupling ≤ I.bondEnergy σ e := by
+  induction e using Sym2.ind
+  rw [bondEnergy_mk, neg_mul]
+  exact neg_le_neg (mul_le_of_le_one_right hJ (IsingSpin.toReal_mul_toReal_le_one _ _))
+
+/-! ## C. The bonds of a region -/
+
+section Region
+
+variable [DecidableEq V] (Λ Λ' : Finset V)
+
+/-- The bonds of the finite region `Λ`, the pairs of nearest neighbours with at least one site in
+`Λ`. They include the bonds joining `Λ` to its neighbours outside. -/
+def bonds : Finset (Sym2 V) := Λ.biUnion fun x => I.graph.incidenceFinset x
+
+variable {I Λ Λ'}
+
+/-- A bond of a region is an edge of the lattice with at least one end in the region. -/
+lemma mem_bonds {e : Sym2 V} : e ∈ I.bonds Λ ↔ e ∈ I.graph.edgeSet ∧ ∃ x ∈ Λ, x ∈ e := by
+  simp only [bonds, Finset.mem_biUnion, SimpleGraph.mem_incidenceFinset, SimpleGraph.incidenceSet,
+    Set.mem_ofPred_eq]
+  exact ⟨fun ⟨x, hx, he, hxe⟩ => ⟨he, x, hx, hxe⟩, fun ⟨he, x, hx, hxe⟩ => ⟨x, hx, he, hxe⟩⟩
+
+/-- The sites `x` and `y` form a bond of a region when they are nearest neighbours and one of
+them is in the region. -/
+lemma mk_mem_bonds {x y : V} : s(x, y) ∈ I.bonds Λ ↔ I.graph.Adj x y ∧ (x ∈ Λ ∨ y ∈ Λ) := by
+  rw [mem_bonds, SimpleGraph.mem_edgeSet]
+  refine and_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨z, hz, hze⟩
+    rcases Sym2.mem_iff.1 hze with rfl | rfl
+    exacts [Or.inl hz, Or.inr hz]
+  · rintro (h | h)
+    exacts [⟨x, h, Sym2.mem_mk_left x y⟩, ⟨y, h, Sym2.mem_mk_right x y⟩]
+
+variable (I) in
+/-- The empty region has no bonds. -/
+@[simp] lemma bonds_empty : I.bonds ∅ = ∅ := rfl
+
+/-- A larger region has more bonds. -/
+lemma bonds_mono (h : Λ ⊆ Λ') : I.bonds Λ ⊆ I.bonds Λ' :=
+  Finset.biUnion_subset_biUnion_of_subset_left _ h
+
+/-! ## D. The energy of a region -/
+
+variable (I Λ) (σ σ' : V → IsingSpin)
+
+/-- The energy of the finite region `Λ` in the spin configuration `σ`, the sum of the energies of
+the bonds of `Λ`. The spins outside `Λ` act as a boundary condition. -/
+noncomputable def energy : ℝ := ∑ e ∈ I.bonds Λ, I.bondEnergy σ e
+
+/-- The empty region has zero energy. -/
+@[simp] lemma energy_empty : I.energy ∅ σ = 0 := by
+  simp [energy]
+
+/-- Flipping every spin does not change the energy of a region. -/
+@[simp] lemma energy_neg : I.energy Λ (-σ) = I.energy Λ σ := by
+  simp [energy]
+
+variable {σ σ'} in
+/-- The energy of a region depends only on the spins in the region and on its neighbours. -/
+lemma energy_congr (hΛ : ∀ x ∈ Λ, σ x = σ' x)
+    (hN : ∀ x ∈ Λ, ∀ y, I.graph.Adj x y → σ y = σ' y) : I.energy Λ σ = I.energy Λ σ' := by
+  refine Finset.sum_congr rfl fun e => ?_
+  induction e using Sym2.ind with
+  | _ x y =>
+    intro he
+    obtain ⟨hxy, hx | hy⟩ := mk_mem_bonds.1 he
+    · rw [bondEnergy_mk, bondEnergy_mk, hΛ x hx, hN x hx y hxy]
+    · rw [bondEnergy_mk, bondEnergy_mk, hΛ y hy, hN y hy x hxy.symm]
+
+/-- The magnitude of the energy of a region is at most the magnitude of the coupling constant
+times the number of its bonds. -/
+lemma abs_energy_le : |I.energy Λ σ| ≤ |I.coupling| * (I.bonds Λ).card := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans_eq ?_
+  simp [abs_bondEnergy, mul_comm]
+
+/-- When all spins are aligned, the energy of a region is minus the coupling constant times the
+number of its bonds. -/
+lemma energy_const (s : IsingSpin) :
+    I.energy Λ (fun _ => s) = -I.coupling * (I.bonds Λ).card := by
+  simp [energy, mul_comm]
+
+variable {I} in
+/-- For a non-negative coupling constant, as in a ferromagnet, a configuration with all spins
+aligned has the lowest energy in every region. -/
+lemma energy_const_le (hJ : 0 ≤ I.coupling) (s : IsingSpin) :
+    I.energy Λ (fun _ => s) ≤ I.energy Λ σ :=
+  Finset.sum_le_sum fun e _ => by
+    rw [bondEnergy_const]
+    exact neg_coupling_le_bondEnergy hJ σ e
+
+end Region
+
+end IsingModel
+
+end Physlib.CondensedMatter

@@ -7,6 +7,8 @@ import PhyslibFrontier.Basic
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
 import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
