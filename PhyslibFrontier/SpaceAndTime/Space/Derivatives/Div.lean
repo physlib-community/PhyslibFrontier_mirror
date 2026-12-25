@@ -16,8 +16,8 @@ public import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 A vector field that depends only on the coordinate `xᵢ`, such as a field that varies only with
 the depth below a flat surface, has a simple divergence. Only the derivative along the `xᵢ` axis
 appears, so `∇ ⬝ g(xᵢ) = gᵢ'(xᵢ)`. Only the component of the field along that axis contributes.
-For example, Gauss's law `∇ ⬝ B = 0` then says that the component of the field along the axis
-is the same everywhere.
+For example, Gauss's law for magnetism `∇ ⬝ B = 0` then says that the component of the magnetic
+field `B` along the axis is the same everywhere.
 
 ## ii. Key results
 
@@ -29,7 +29,15 @@ is the same everywhere.
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Divergence, section In arbitrary finite dimensions. The divergence in
+  any number of dimensions is the sum of the derivatives of the components of the field, each
+  along its own axis.
+  <https://en.wikipedia.org/wiki/Divergence#In_arbitrary_finite_dimensions>.
+  [ref: wikipedia_divergence]
+* Wikipedia contributors, Gauss's law for magnetism, section Differential form. The law
+  `∇ ⬝ B = 0` for the magnetic field `B`.
+  <https://en.wikipedia.org/wiki/Gauss%27s_law_for_magnetism#Differential_form>.
+  [ref: wikipedia_gauss_law_for_magnetism]
 
 -/
 
