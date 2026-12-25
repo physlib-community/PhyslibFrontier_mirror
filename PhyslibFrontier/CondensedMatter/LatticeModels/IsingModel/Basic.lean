@@ -29,6 +29,9 @@ inside.
 Flipping every spin does not change the energy. This symmetry is broken spontaneously in the
 ordered phase of the ferromagnet at low temperature.
 
+A symmetry of the lattice, such as a translation, maps bonds to bonds. The energy does not change
+when such a symmetry is applied to the region and the spins together.
+
 ## ii. Key results
 
 - `IsingModel` : a lattice of sites, given as a graph, with a coupling constant.
@@ -38,6 +41,8 @@ ordered phase of the ferromagnet at low temperature.
 - `IsingModel.energy_neg` : flipping every spin does not change the energy.
 - `IsingModel.energy_congr` : the energy of a region depends only on the spins in the region and
   on its neighbours.
+- `IsingModel.energy_image` : a symmetry of the lattice, applied to the region and the spins
+  together, does not change the energy.
 - `IsingModel.energy_const_le` : in a ferromagnet, a configuration with all spins aligned has the
   lowest energy.
 
@@ -47,6 +52,7 @@ ordered phase of the ferromagnet at low temperature.
 - B. The energy of a bond
 - C. The bonds of a region
 - D. The energy of a region
+- E. Symmetries of the lattice
 
 ## iv. References
 
@@ -209,6 +215,30 @@ lemma energy_const_le (hJ : 0 ≤ I.coupling) (s : IsingSpin) :
   Finset.sum_le_sum fun e _ => by
     rw [bondEnergy_const]
     exact neg_coupling_le_bondEnergy hJ σ e
+
+/-! ## E. Symmetries of the lattice -/
+
+variable (φ : I.graph ≃g I.graph)
+
+/-- A symmetry `φ` of the lattice maps the bonds of a region to the bonds of the image of the
+region. -/
+lemma bonds_image : I.bonds (Λ.image φ) = (I.bonds Λ).image (Sym2.map φ) := by
+  ext e
+  induction e using Sym2.ind with
+  | _ x y =>
+    obtain ⟨x, rfl⟩ := φ.surjective x
+    obtain ⟨y, rfl⟩ := φ.surjective y
+    rw [← Sym2.map_mk, (Sym2.map.injective φ.injective).mem_finset_image, Sym2.map_mk,
+      mk_mem_bonds, mk_mem_bonds, φ.map_adj_iff, φ.injective.mem_finset_image,
+      φ.injective.mem_finset_image]
+
+/-- The energy of the image of a region under a symmetry `φ` of the lattice is the energy of the
+region itself, with each site `x` carrying the spin at `φ x`. -/
+lemma energy_image : I.energy (Λ.image φ) σ = I.energy Λ (σ ∘ φ) := by
+  rw [energy, bonds_image, Finset.sum_image (Sym2.map.injective φ.injective).injOn]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  induction e using Sym2.ind
+  simp
 
 end Region
 

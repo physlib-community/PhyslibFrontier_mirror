@@ -10,8 +10,15 @@
   every spin. `IsingSpin` has the discrete `MeasurableSpace` (`⊤`) and a `Nonempty` instance.
 - `IsingModel V` holds a locally finite graph on the sites `V` and one coupling constant. The
   external field is zero. Nothing in the definition assumes a sign of the coupling: lemmas that
-  need a ferromagnet take `0 ≤ I.coupling` as a hypothesis. The square lattice will be the special
-  case `graph := g.toSimpleGraph` for a `Crystal.PeriodicGraph g` of `Crystal.bravais 2`.
+  need a ferromagnet take `0 ≤ I.coupling` as a hypothesis.
+- The square lattice is `Crystal.hypercubicGraph 2`, a `Crystal.PeriodicGraph` of
+  `Crystal.bravais 2`. The graph is defined for every dimension `d`, since nothing in its basic
+  lemmas is special to `d = 2`. A neighbour of `x` is written `Pi.single j (u : ℤ) +ᵥ x`, with an
+  axis `j : Fin d` and a sign `u : ℤˣ`.
+- Symmetries of the lattice are graph automorphisms `φ : I.graph ≃g I.graph`, acting on a region as
+  `Λ.image φ` and on a configuration as `σ ∘ φ`. Prove statements for a general `φ` and specialise
+  to `squareLatticeTranslation J a`. Reflections and rotations of the square lattice need only
+  their own automorphism.
 - The energy of a region `Λ : Finset V` is a function of a configuration of the whole lattice. It
   sums `I.bondEnergy σ e` over `I.bonds Λ`, the bonds with at least one end in `Λ`, each counted
   once (as in Georgii–Häggström–Maes, arXiv:math/9905031, Section 2.5). The spins outside `Λ` are
@@ -59,24 +66,35 @@
   a non-negative coupling and aligned boundary spins the aligned configuration has the lowest
   energy and the highest probability (`canonicalEnsemble_energy_const_le`,
   `canonicalEnsemble_probability_le_const`).
+- Symmetries of the lattice: `bonds_image` and `energy_image` in `IsingModel/Basic.lean`, and
+  `configurationEquiv`, `canonicalEnsemble_image` (with `_partitionFunction`, `_probability`) in
+  `IsingModel/CanonicalEnsemble.lean`.
+- `CondensedMatter/Crystal/Bravais/HypercubicGraph.lean`: `Crystal.hypercubicGraph`, its adjacency
+  as a step along an axis and as coordinates differing by one in total, its degree `2 * d`, its
+  connectedness, and the proof that neighbours are the sites at the smallest distance for
+  orthogonal primitive vectors of equal length. `Crystal/Bravais/Basic.lean` has
+  `bravais_site_ext_iff`, the `Unique` instance of the unit cell, and the distances between sites
+  for such primitive vectors (`Embedding.dist_position_ofVectors_sq`,
+  `Embedding.le_dist_position_ofVectors`).
+- `CondensedMatter/LatticeModels/IsingModel/SquareLattice.lean`: `IsingModel.squareLattice J`, its
+  four neighbours per site, the bound of the energy by the number of sites, and the translation
+  invariance of the energy and the partition function.
 
 ## Next steps
 
-1. The square lattice: the nearest-neighbour `Crystal.PeriodicGraph` of `Crystal.bravais 2` from
-   its two bonds, with four neighbours at each site, and the Ising model on it.
-2. Nested regions: for `Λ ⊆ Λ'`, the energy of `Λ'` is the energy of `Λ` plus the energies of the
+1. Nested regions: for `Λ ⊆ Λ'`, the energy of `Λ'` is the energy of `Λ` plus the energies of the
    bonds of `Λ'` that do not touch `Λ`. From this the consistency (DLR) property: the Gibbs
    distribution of `Λ'` conditioned on the spins outside `Λ` is the Gibbs distribution of `Λ`.
-3. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
+2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
-4. Expectation values of observables in `canonicalEnsemble` (the magnetisation of a site, spin
+3. Expectation values of observables in `canonicalEnsemble` (the magnetisation of a site, spin
    correlations) as integrals against `μProd`. With `canonicalEnsemble_neg_μProd` the
    magnetisation changes sign when the boundary condition is flipped.
-5. Correlation inequalities for the ferromagnet (GKS, FKG), monotonicity in the boundary
+4. Correlation inequalities for the ferromagnet (GKS, FKG), monotonicity in the boundary
    condition, and the plus and minus states as limits over increasing regions.
-6. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
+5. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
    `LocalNet.CompatibleStates` can describe them as states on quasilocal observables, with the
    regions `Finset V` ordered by inclusion.
-7. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
+6. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
    states at low temperature (Peierls), then the critical point
    `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and sharpness of the transition).

@@ -28,6 +28,9 @@ Only the boundary spins next to `Λ` matter. Flipping the boundary condition and
 together changes nothing. In a ferromagnet whose boundary spins all point the same way, the
 configuration in which every spin of `Λ` points that way too is the most probable.
 
+A symmetry of the lattice maps a region to another region of the same shape. The two regions have
+the same thermodynamics when the boundary condition is carried along by the symmetry.
+
 ## ii. Key results
 
 - `IsingModel.canonicalEnsemble` : the canonical ensemble of a finite region with a boundary
@@ -38,6 +41,8 @@ configuration in which every spin of `Λ` points that way too is the most probab
   neighbours of the region.
 - `IsingModel.canonicalEnsemble_neg` : flipping the boundary condition gives the same ensemble
   with every spin of the region flipped.
+- `IsingModel.canonicalEnsemble_image` : a symmetry of the lattice maps the ensemble of a region
+  to the ensemble of the image of the region.
 - `IsingModel.canonicalEnsemble_probability_le_const` : in a ferromagnet whose boundary spins all
   point the same way, the configuration with every spin pointing that way is the most probable.
 
@@ -47,6 +52,7 @@ configuration in which every spin of `Λ` points that way too is the most probab
 - B. Dependence on the boundary condition
 - C. The spin flip
 - D. Aligned boundary spins
+- E. Symmetries of the lattice
 
 ## iv. References
 
@@ -187,6 +193,52 @@ lemma canonicalEnsemble_probability_le_const (hJ : 0 ≤ I.coupling) (s : IsingS
   div_le_div_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left
     (canonicalEnsemble_energy_const_le Λ hJ s σ) (neg_nonpos.2 (T.β kB).coe_nonneg)))
     (mathematicalPartitionFunction_nonneg kB _ T)
+
+/-! ## E. Symmetries of the lattice -/
+
+variable {I} (φ : I.graph ≃g I.graph)
+
+/-- A symmetry `φ` of the lattice relates the spin configurations of a region to those of its
+image. A configuration of the image gives the site `x` of the region the spin at `φ x`. -/
+def configurationEquiv : (Λ.image φ → IsingSpin) ≃ᵐ (Λ → IsingSpin) :=
+  .arrowCongr' (φ.toEquiv.subtypeEquiv fun _ => φ.injective.mem_finset_image.symm).symm (.refl _)
+
+/-- The configuration of a region obtained from a configuration `σ` of its image under a symmetry
+`φ` of the lattice has at the site `x` the spin of `σ` at `φ x`. -/
+@[simp] lemma configurationEquiv_apply (σ : Λ.image φ → IsingSpin) (x : Λ) :
+    configurationEquiv Λ φ σ x = σ ⟨φ x, Finset.mem_image_of_mem φ x.2⟩ := rfl
+
+/-- The canonical ensemble of the image of a region under a symmetry `φ` of the lattice is the
+canonical ensemble of the region itself, with the boundary spins and the spins of the region
+carried along by `φ`. -/
+lemma canonicalEnsemble_image : I.canonicalEnsemble (Λ.image φ) τ =
+    (I.canonicalEnsemble Λ (τ ∘ φ)).congr (configurationEquiv Λ φ) := by
+  have hfinite : IsFinite ((I.canonicalEnsemble Λ (τ ∘ φ)).congr (configurationEquiv Λ φ)) :=
+    inferInstance
+  refine CanonicalEnsemble.ext (funext fun σ => ?_) rfl rfl hfinite.μ_eq_count.symm
+  rw [energy_congr_apply, canonicalEnsemble_energy, canonicalEnsemble_energy, energy_image]
+  congr 1
+  funext x
+  by_cases hx : x ∈ Λ
+  · rw [Function.comp_apply, ← Subtype.coe_mk x hx, Subtype.val_injective.extend_apply,
+      configurationEquiv_apply]
+    exact Subtype.val_injective.extend_apply σ τ ⟨φ x, Finset.mem_image_of_mem φ hx⟩
+  · rw [Function.comp_apply, Function.extend_apply' _ _ _ (by simpa using hx),
+      Function.extend_apply' _ _ _ (by simpa using hx), Function.comp_apply]
+
+/-- The partition function of a region does not change when a symmetry `φ` of the lattice is
+applied to the region and the boundary condition together. -/
+lemma canonicalEnsemble_image_partitionFunction :
+    (I.canonicalEnsemble (Λ.image φ) τ).partitionFunction kB T =
+      (I.canonicalEnsemble Λ (τ ∘ φ)).partitionFunction kB T := by
+  rw [canonicalEnsemble_image, partitionFunction_congr]
+
+/-- The probability of a configuration `σ` of the image of a region under a symmetry `φ` of the
+lattice is the probability of the corresponding configuration of the region itself. -/
+lemma canonicalEnsemble_image_probability (σ : Λ.image φ → IsingSpin) :
+    (I.canonicalEnsemble (Λ.image φ) τ).probability kB T σ =
+      (I.canonicalEnsemble Λ (τ ∘ φ)).probability kB T (configurationEquiv Λ φ σ) := by
+  rw [canonicalEnsemble_image, probability_congr]
 
 end IsingModel
 
