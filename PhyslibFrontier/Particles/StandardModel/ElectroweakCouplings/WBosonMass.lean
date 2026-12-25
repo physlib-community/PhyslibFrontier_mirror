@@ -8,6 +8,7 @@ module
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.Basic
+public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.VacuumExpectationValue
 /-!
 
 # The mass of the W boson
@@ -26,15 +27,21 @@ that is when the symmetry is not broken.
 
 In Lean the coupling `g` is `c.weakIsospinCoupling`, and the mass `m_W` is `c.wBosonMass v`.
 
+The Higgs potential fixes `v`. With squared mass parameter `μ² ≥ 0` and quartic coupling
+`λ > 0`, its minimum is at `v² = μ² / λ`. The squared mass is then `m_W² = g² μ² / (4 λ)`.
+
 ## ii. Key results
 
 - `ElectroweakCouplings.wBosonMass` : the mass `g v / 2` of the `W` boson.
 - `ElectroweakCouplings.wBosonMass_eq_zero_iff` : the mass vanishes exactly when
   the coupling or the vacuum expectation value vanishes.
+- `ElectroweakCouplings.wBosonMass_vacuumExpectationValue_sq` : the squared mass at the minimum
+  of the Higgs potential is `g² μ² / (4 λ)`.
 
 ## iii. Table of contents
 
 - A. The mass of the W boson
+- B. The mass at the minimum of the Higgs potential
 
 ## iv. References
 
@@ -85,6 +92,27 @@ variable {c} {v}
 lemma wBosonMass_nonneg (hc : 0 ≤ c.weakIsospinCoupling) (hv : 0 ≤ v) : 0 ≤ c.wBosonMass v := by
   rw [wBosonMass]
   positivity
+
+/-!
+
+## B. The mass at the minimum of the Higgs potential
+
+The vacuum expectation value of the Higgs potential `P` is `v = √(μ² / λ)`. Here `μ²` is the
+squared mass parameter and `λ` is the quartic coupling. In Lean these are `P.μ2` and `P.𝓵`, and
+`v` is `P.vacuumExpectationValue`. With this `v` the squared mass of the `W` boson is
+`m_W² = g² μ² / (4 λ)`.
+
+-/
+
+/-- At the minimum of the Higgs potential `P`, with squared mass parameter `P.μ2 ≥ 0` and
+  quartic coupling `P.𝓵 > 0`, the squared mass of the `W` boson is fixed by the weak isospin
+  coupling and the two parameters of the potential. -/
+lemma wBosonMass_vacuumExpectationValue_sq (c : ElectroweakCouplings) {P : HiggsField.Potential}
+    (hμ : 0 ≤ P.μ2) (h𝓵 : 0 < P.𝓵) :
+    c.wBosonMass P.vacuumExpectationValue ^ 2 =
+      c.weakIsospinCoupling ^ 2 * P.μ2 / (4 * P.𝓵) := by
+  rw [wBosonMass_sq, HiggsField.Potential.vacuumExpectationValue_sq hμ h𝓵]
+  field_simp
 
 end ElectroweakCouplings
 

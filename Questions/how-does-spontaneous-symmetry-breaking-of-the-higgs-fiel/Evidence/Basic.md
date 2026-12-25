@@ -20,8 +20,54 @@ fields of mass `g v / 2`. Fifth, for all `g` and `g'` this kinetic term is
 `m_W² η^{μμ} |W⁺_μ|² + (m_Z² / 2) η^{μμ} (Z_μ)²`, summed over `μ`. Here
 `W⁺_μ = (W¹_μ - i W²_μ) / √2` is the charged `W` boson and
 `Z_μ = (g W³_μ - g' B_μ) / √(g² + g'²)` is the `Z` boson. The masses are `m_W = g v / 2` and
-`m_Z = √(g² + g'²) v / 2`. The photon is not yet a Lean definition, and the question itself is
-not yet stated in Lean.
+`m_Z = √(g² + g'²) v / 2`. For `μ² > 0` and `λ > 0` their squares are `m_W² = g² μ² / (4 λ)` and
+`m_Z² = (g² + g'²) μ² / (4 λ)`.
+
+The question is stated in Lean in `Evidence/Challenge.lean`, as eight lemmas, and each is proved
+in `Evidence/Solution.lean` from the library. The photon is not yet a Lean definition.
+
+## The question in Lean
+
+The lemmas of `Evidence/Challenge.lean` are in the namespace `ElectroweakSymmetryBreaking`. In
+all of them `v = √(μ² / λ)` is the vacuum expectation value of the potential, and the vacuum is
+the constant Higgs field `Φ₀ = (0, √(v² / 2))`. The notation is that of the sections below.
+
+Spontaneous symmetry breaking, for `μ² > 0` and `λ > 0`:
+
+- `vacuumExpectationValue_pos` : `v > 0`.
+- `isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two` : a Higgs field `Φ` and a spacetime
+  point `x` minimize `V(Φ, x)` exactly when `|Φ(x)|² = v² / 2`. Since `v > 0`, the field `Φ = 0`
+  is not a minimum.
+- `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : the vacuum `Φ₀` is a minimum.
+- `gaugeAlgebraRepresentation_ofReal_vacuumExpectationValue_sq_div_two_eq_zero_iff` : for a
+  generator `a = (X, W, y)` of the gauge algebra, `T_a (0, √(v² / 2)) = 0` exactly when
+  `a = (X, 0, 0) + y Q`, with `Q` the electric charge.
+
+The mass term, for every potential, all real `g`, `g'` and all gauge bosons:
+
+- `kineticTerm_toGaugeField_const_ofReal_eq_chargedWBoson_add_zBoson` : at every spacetime
+  point, `(D_μ Φ₀)† (D^μ Φ₀) = m_W² ∑_μ η^{μμ} |W⁺_μ|² + (m_Z² / 2) ∑_μ η^{μμ} (Z_μ)²`, with
+  `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2`.
+- `kineticTerm_toGaugeField_const_ofReal_of_hyperchargeCoupling_eq_zero` : assume `g' = 0`.
+  Then `(D_μ Φ₀)† (D^μ Φ₀) = (m_W² / 2) ∑_μ η^{μμ} ((W¹_μ)² + (W²_μ)² + (W³_μ)²)`.
+
+The masses, for `μ² > 0`, `λ > 0` and all real `g`, `g'`:
+
+- `wBosonMass_vacuumExpectationValue_sq` : `m_W² = g² μ² / (4 λ)`.
+- `zBosonMass_vacuumExpectationValue_sq` : `m_Z² = (g² + g'²) μ² / (4 λ)`.
+
+`Evidence/Solution.lean` proves each of these with one result of the library. Those results are
+listed in the sections below, and most of them hold under weaker assumptions.
+
+The question asks how spontaneous symmetry breaking gives the weak vector bosons a mass, in
+terms of the Lagrangian density. The challenge reads this as the textbook derivation. The first
+four lemmas are the symmetry breaking. The potential is minimized away from `Φ = 0`, and the
+chosen vacuum is annihilated only by the color generators and the electric charge. The fifth
+lemma is the mass term of the `W` and `Z` bosons, with the `SU(2)` coupling `g`, the `U(1)`
+coupling `g'` and the vacuum expectation value `v`. The sixth is the case of the `SU(2)`
+coupling alone. The last two give the masses from the parameters of the potential. A mass is
+read off from the mass term in the Lagrangian density, `m² W⁺_μ W^{-μ}` for a complex vector
+field and `(m² / 2) Z_μ Z^μ` for a real one. The Lean does not derive these two forms.
 
 ## Setup
 
@@ -44,14 +90,19 @@ in `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Basic.lean`.
   `v² = μ² / λ`.
 - `StandardModel.HiggsField.Potential.vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
   `λ > 0`, `v² / 2 = μ² / (2 λ)`.
+- `StandardModel.HiggsField.Potential.vacuumExpectationValue_pos` : for `μ² > 0` and `λ > 0`,
+  `v > 0`.
+- `StandardModel.HiggsField.Potential.isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two` :
+  for `μ² ≥ 0` and `λ > 0`, a Higgs field `φ` and a spacetime point `x` minimize `V(φ, x)` over
+  all Higgs fields and spacetime points exactly when `|φ(x)|² = v² / 2`.
 - `StandardModel.HiggsField.Potential.isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
   `λ > 0`, the constant Higgs field with value `(0, √(v² / 2))` is a minimizer of `V(φ, x)` over
   all Higgs fields and spacetime points.
 
-The lemmas assume `μ² ≥ 0` and `λ > 0`. They give the field with `|Φ|² = μ² / (2 λ)` as a
-minimizer. The definition uses `Real.sqrt`, so `v ≥ 0`; only `v²` enters the results.
-`vacuumExpectationValue_sq` gives `v = 0` when `μ² = 0`, and `v > 0` when `μ² > 0`; at `μ² = 0`
-the field `Φ = 0` is a minimizer.
+Apart from `vacuumExpectationValue_pos`, the lemmas assume `μ² ≥ 0` and `λ > 0`. They give the
+fields with `|Φ|² = μ² / (2 λ)` as the minimizers. The definition uses `Real.sqrt`, so `v ≥ 0`;
+only `v²` enters the results. `vacuumExpectationValue_sq` gives `v = 0` when `μ² = 0`. At
+`μ² = 0` the field `Φ = 0` is a minimizer.
 
 ## What the Lean shows: the gauge generators acting on the vacuum
 
@@ -197,7 +248,8 @@ above.
   `v² / 8 · ∑_μ η^{μμ} (g² (W¹_μ)² + g² (W²_μ)² + (g W³_μ - g' B_μ)²)`.
 - `StandardModel.HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero` :
   assume `g' = 0`. Then this kinetic term is
-  `(g v / 2)² / 2 · ∑_μ η^{μμ} ((W¹_μ)² + (W²_μ)² + (W³_μ)²)`.
+  `(m_W² / 2) · ∑_μ η^{μμ} ((W¹_μ)² + (W²_μ)² + (W³_μ)²)`, with `m_W = g v / 2` the mass
+  `wBosonMass` of the next section.
 
 These lemmas hold for all real `g`, `g'` and all gauge bosons. In the Lean, `g` and `g'` are
 `c.weakIsospinCoupling` and `c.hyperchargeCoupling`. The bosons `W¹_μ, W²_μ, W³_μ` at `x` are
@@ -210,7 +262,8 @@ The fields are in `ChargedWBoson.lean` and `ZBoson.lean` in the folder
 `PhyslibFrontier/Particles/StandardModel/ElectroweakGaugeBosons/`. The masses are in
 `WBosonMass.lean` and `ZBosonMass.lean` in the folder
 `PhyslibFrontier/Particles/StandardModel/ElectroweakCouplings/`. The last lemma is in
-`KineticTerm.lean`. In all of them `v` is any real number.
+`KineticTerm.lean`. In all of them `v` is any real number, except in the two lemmas on the
+masses at the minimum of the potential.
 
 - `StandardModel.ElectroweakGaugeBosons.chargedWBoson` : the charged `W` boson
   `W⁺_μ = (W¹_μ - i W²_μ) / √2`, a complex number for each spacetime point and Lorentz index.
@@ -233,6 +286,11 @@ The fields are in `ChargedWBoson.lean` and `ZBoson.lean` in the folder
 - `StandardModel.ElectroweakCouplings.zBosonMass_sq` : `m_Z² = (g² + g'²) v² / 4`.
 - `StandardModel.ElectroweakCouplings.zBosonMass_nonneg` : for `v ≥ 0`, `m_Z ≥ 0`.
 - `StandardModel.ElectroweakCouplings.wBosonMass_sq_le_zBosonMass_sq` : `m_W² ≤ m_Z²`.
+- `StandardModel.ElectroweakCouplings.wBosonMass_vacuumExpectationValue_sq` : for a potential
+  with `μ² ≥ 0` and `λ > 0`, and `v = √(μ² / λ)` its vacuum expectation value,
+  `m_W² = g² μ² / (4 λ)`.
+- `StandardModel.ElectroweakCouplings.zBosonMass_vacuumExpectationValue_sq` : under the same
+  assumptions, `m_Z² = (g² + g'²) μ² / (4 λ)`.
 - `StandardModel.HiggsField.kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson` :
   for all real `g`, `g'`, `v` and all gauge bosons, the kinetic term of the constant Higgs field
   with value `(0, √(v² / 2))` at `x` is
@@ -307,11 +365,10 @@ The photon and the weak mixing angle are not Lean definitions. So the Lean does 
 `W³_μ` and `B_μ` are an orthogonal rotation of `Z_μ` and the photon, or that the photon is
 massless. The field `W⁻_μ` is not a separate Lean definition. The mass terms of a complex and
 of a real vector field, used above to read off the masses, are not derived in Lean from a field
-equation. The vacuum expectation value `v` in the kinetic term lemmas and in the masses is any
-real number. It is not yet tied in one statement to the minimum of the potential. The couplings,
-the gauge bosons and the masses have no dimensions in the Lean. That the covariant derivative
-transforms covariantly under gauge transformations is not shown. The question itself is not yet
-stated in Lean.
+equation. The kinetic term is evaluated on the vacuum only. The Lean does not expand it in a
+fluctuation of the Higgs field around the vacuum. The couplings, the gauge bosons and the masses
+have no dimensions in the Lean. That the covariant derivative transforms covariantly under gauge
+transformations is not shown.
 
 ## References
 

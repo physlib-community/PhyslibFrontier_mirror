@@ -38,6 +38,9 @@ dimensionally correct.
 - `Potential.vacuumExpectationValue` : the vacuum expectation value `v = √(μ² / λ)`.
 - `Potential.vacuumExpectationValue_sq` : `v² = μ² / λ`.
 - `Potential.vacuumExpectationValue_sq_div_two` : `v² / 2 = μ² / (2 λ)`.
+- `Potential.vacuumExpectationValue_pos` : for `μ² > 0` and `λ > 0`, `v > 0`.
+- `Potential.isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
+  `λ > 0`, the minimizers of the potential are the Higgs fields with `|Φ|² = v² / 2`.
 - `Potential.isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
   `λ > 0`, the constant Higgs field `(0, √(v² / 2))` is a minimizer of the potential.
 - `Potential.vacuumExpectationValueSqFormula_vacuumExpectationValue` : for `μ² ≥ 0` and
@@ -87,6 +90,12 @@ lemma vacuumExpectationValue_sq {P : Potential} (hμ : 0 ≤ P.μ2) (h𝓵 : 0 <
     P.vacuumExpectationValue ^ 2 = P.μ2 / P.𝓵 := by
   rw [vacuumExpectationValue, Real.sq_sqrt (div_nonneg hμ h𝓵.le)]
 
+/-- For a squared mass parameter `P.μ2 > 0` and a quartic coupling `P.𝓵 > 0`, the vacuum
+  expectation value of the Higgs potential `P` is positive, so the symmetry is spontaneously
+  broken. -/
+lemma vacuumExpectationValue_pos {P : Potential} (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) :
+    0 < P.vacuumExpectationValue := Real.sqrt_pos.mpr (div_pos hμ h𝓵)
+
 /-- For `μ² ≥ 0` and `λ > 0`, half the squared vacuum expectation value is
   `v² / 2 = μ² / (2 λ)`. This is the squared norm of the Higgs field at the minimum of the
   potential. -/
@@ -108,6 +117,15 @@ lemma vacuumExpectationValueSqFormula_vacuumExpectationValue {P : Potential}
 ## B. The minimizing Higgs field
 
 -/
+
+/-- For a squared mass parameter `P.μ2 ≥ 0` and a quartic coupling `P.𝓵 > 0`, a Higgs field `φ`
+  and a spacetime point `x` minimize the Higgs potential `P` exactly when the squared norm of
+  `φ` at `x` is half the squared vacuum expectation value. -/
+lemma isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two {P : Potential}
+    (hμ : 0 ≤ P.μ2) (h𝓵 : 0 < P.𝓵) (φ : HiggsField) (x : SpaceTime) :
+    IsMinOn (fun (φ, x) => P.toFun φ x) Set.univ (φ, x) ↔
+      ‖φ‖_H^2 x = P.vacuumExpectationValue ^ 2 / 2 := by
+  rw [P.isMinOn_iff_field_of_μSq_nonneg_𝓵_pos h𝓵 hμ, vacuumExpectationValue_sq_div_two hμ h𝓵]
 
 /-- Let `μ²` be the squared mass parameter and `λ` the quartic coupling, with `μ² ≥ 0` and
   `λ > 0`. Let `v` be the vacuum expectation value. Then the constant Higgs field `Φ` with value

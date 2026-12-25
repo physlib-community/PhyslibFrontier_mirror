@@ -38,7 +38,8 @@ This is proved for the gauge field `ElectroweakGaugeBosons.toGaugeField`, which 
 the electroweak gauge bosons and the couplings.
 
 A real vector field `V_μ` of mass `m` has the mass term `m² / 2 * V_μ V^μ`. With no hypercharge
-coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m = g v / 2`.
+coupling, `g' = 0`, each of `W^1_μ, W^2_μ, W^3_μ` has this mass term with `m = g v / 2`. In Lean
+this mass is `ElectroweakCouplings.wBosonMass`.
 
 For every `g` and `g'`, the mass term is diagonal in the charged `W` boson `W^+_μ` and the `Z`
 boson `Z_μ`. These are `ElectroweakGaugeBosons.chargedWBoson` and
@@ -178,17 +179,17 @@ lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two (G : ElectroweakGaugeBoso
 
 /-- With no hypercharge coupling, `c.hyperchargeCoupling = 0`, the Higgs vacuum
   `ofReal (v ^ 2 / 2)`, with vacuum expectation value `v`, gives each of the three weak isospin
-  bosons `G.weakIsospinBoson i` the mass term of a real vector field of mass
-  `c.weakIsospinCoupling * v / 2`. -/
+  bosons `G.weakIsospinBoson 0`, `G.weakIsospinBoson 1` and `G.weakIsospinBoson 2` the mass term
+  of a real vector field of mass `c.wBosonMass v`. -/
 lemma kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero
     (G : ElectroweakGaugeBosons) {c : ElectroweakCouplings} (hc : c.hyperchargeCoupling = 0)
     (v : ℝ) (x : SpaceTime) :
     kineticTerm (G.toGaugeField c) (const (ofReal (v ^ 2 / 2))) x =
-      (c.weakIsospinCoupling * v / 2) ^ 2 / 2 * ∑ μ, η μ μ * (G.weakIsospinBoson 0 x μ ^ 2 +
+      c.wBosonMass v ^ 2 / 2 * ∑ μ, η μ μ * (G.weakIsospinBoson 0 x μ ^ 2 +
         G.weakIsospinBoson 1 x μ ^ 2 + G.weakIsospinBoson 2 x μ ^ 2) := by
   rw [kineticTerm_toGaugeField_const_ofReal_sq_div_two, Finset.mul_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun μ _ => ?_
-  rw [hc]
+  rw [hc, c.wBosonMass_sq]
   ring
 
 /-!

@@ -133,7 +133,35 @@
   kinetic term on the vacuum is
   `m_W² * ∑ μ, η μ μ * ‖W^+_μ‖² + m_Z² / 2 * ∑ μ, η μ μ * Z_μ²`, for all real `g`, `g'`, `v`.
 
+- `Potential/VacuumExpectationValue.lean`: `Potential.vacuumExpectationValue_pos` (`v > 0` for
+  `μ² > 0` and `λ > 0`) and `Potential.isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two`
+  (for `μ² ≥ 0` and `λ > 0`, the minimizers of the potential are exactly the fields with
+  `|Φ|² = v² / 2`).
+- `ElectroweakCouplings/WBosonMass.lean`, section B, and `ZBosonMass.lean`, section C:
+  `wBosonMass_vacuumExpectationValue_sq` (`m_W² = g² μ² / (4 λ)`) and
+  `zBosonMass_vacuumExpectationValue_sq` (`m_Z² = (g² + g'²) μ² / (4 λ)`), for `μ² ≥ 0` and
+  `λ > 0`. For these, `WBosonMass.lean` now imports `Potential/VacuumExpectationValue.lean`.
+- `KineticTerm.lean`: the right-hand side of
+  `kineticTerm_toGaugeField_const_ofReal_sq_div_two_of_hyperchargeCoupling_eq_zero` is now
+  written with `c.wBosonMass v ^ 2 / 2`, in place of `(c.weakIsospinCoupling * v / 2) ^ 2 / 2`.
+- `Evidence/Challenge.lean` and `Evidence/Solution.lean`: the question stated in Lean and
+  proved. Eight lemmas in the namespace `ElectroweakSymmetryBreaking`, all at
+  `v = P.vacuumExpectationValue`. Four are the symmetry breaking, for `μ² > 0` and `λ > 0`:
+  `v > 0`, the minimizers of the potential, the vacuum `const (ofReal (v ^ 2 / 2))` as a
+  minimizer, and the generators that annihilate it. Two are the mass term:
+  the kinetic term on the vacuum with `G.chargedWBoson`, `G.zBoson c`, `c.wBosonMass v` and
+  `c.zBosonMass v`, and the case `g' = 0`. Two are `m_W²` and `m_Z²` from `μ²` and `λ`. Each
+  proof in `Solution.lean` is one library result.
+
 ## Notes
+
+- The lemmas of the challenge are in their own namespace because several have the name of a
+  library lemma. In `Solution.lean` the library lemmas are written with their namespace, such
+  as `Potential.vacuumExpectationValue_pos`. The two mass term lemmas take the potential `P`
+  with no hypothesis, because they hold for every `v`; a hypothesis `0 < P.μ2` there would be
+  unused and Lean warns about it.
+- `Challenge.lean` and `Solution.lean` are kept identical apart from the title, one sentence of
+  the header and the proofs. Change them together.
 
 - The masses take the vacuum expectation value `v` as a real argument, with no sign assumed
   for `v` or `g`. Only their squares enter the mass term. The lemmas on `m_W²` and `m_Z²` need
@@ -209,15 +237,10 @@
 
 ## Next steps
 
-- State the challenge in Lean, and prove it in `Solution.lean`. For a potential `P` with
-  `μ² ≥ 0` and `λ > 0`, take `v` to be `P.vacuumExpectationValue`. The statement has two parts.
-  The constant field `const (ofReal (v ^ 2 / 2))` minimizes the potential
-  (`isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`). On it, `HiggsField.kineticTerm` is
-  the mass term of `G.chargedWBoson` and `G.zBoson c` with the masses `c.wBosonMass v` and
-  `c.zBosonMass v`
-  (`kineticTerm_toGaugeField_const_ofReal_sq_div_two_eq_chargedWBoson_add_zBoson`). A lemma for
-  the masses in terms of `μ²` and `λ`, such as `m_W² = g² μ² / (4 λ)`, would make the link to the
-  potential explicit.
+- The question is solved: `Solution.lean` proves `Challenge.lean`. It is not marked finished.
+  Before marking it, add the photon (next item) and decide whether the challenge should also
+  state that the photon has no mass term. A change to `Challenge.lean` may only make it state
+  the question more fully, and `Basic.md` must say why.
 - Add the photon `(g' W^3_μ + g B_μ) / √(g² + g'²)`, in `ElectroweakGaugeBosons/Photon.lean`.
   Prove that for `g² + g'² ≠ 0` the fields `W^3_μ` and `B_μ` are an orthogonal rotation of
   `Z_μ` and the photon, for example `Z_μ² + A_μ² = (W^3_μ)² + B_μ²`. Then the missing photon in
