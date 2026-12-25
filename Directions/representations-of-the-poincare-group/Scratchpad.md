@@ -2138,15 +2138,38 @@ injectivity `(restricted (d + 1)).subtype_injective`; `Subtype.val_injective` do
 Docs: reviewers rejected overview sentences stacking "with …" and "where …" clauses, and
 docstrings that interrupt the main clause ("recovers, from `Λ`, the …"); split into short ones.
 
+Lifted tachyonic little group and its double cover: `TachyonicMomentum/LiftedLittleGroup.lean`,
+`tachyonicLiftedLittleGroupEquiv c hm : SL(2, ℝ) ≃* (stabilizer … (tachyonicMomentum c m 1)).comap
+toRestrictedLorentzGroup` (`MonoidHom.ofInjective` of `SpecialLinearGroup.map Complex.ofRealHom`
+and `MulEquiv.subgroupCongr` of `comap_stabilizer_tachyonicMomentum_one_eq_range`), `coe_…_apply`
+(`rfl`), `_apply_val_apply`, `_symm_apply_val_apply` (entries), `_symm_rotationAxis_one` (the lifted
+y rotation by `θ` is the real rotation matrix by `θ / 2`); `Basic.lean` section E gained
+`rotationAxis_one_mem_comap_stabilizer_tachyonicMomentum_one` (now imports `SL2C/RotationAxis.lean`).
+`TachyonicMomentum/LittleGroupCover.lean`: `tachyonicLittleGroupCover : SL(2, ℝ) →* restricted 2`
+(no `c`, `m`: reviewers rejected parameters the type does not use; built as
+`(tachyonicLittleGroupEquiv default one_ne_zero 1).symm ∘ toRestrictedLorentzGroup.subgroupComap _ ∘
+tachyonicLiftedLittleGroupEquiv default one_ne_zero`, `default : SpeedOfLight` is Physlib's unit
+speed), `insertAxis_tachyonicLittleGroupCover` (`= toLorentzGroup (map B)`, reuse it),
+`_val_apply` (entries at `Sum.map id (1 : Fin 3).succAbove`), `_eq_comp` (the same composition for
+any `c`, `hm`), `_surjective` (Mathlib's `MonoidHom.subgroupComap_surjective` with Physlib's
+`toRestrictedLorentzGroup_surjective`), `_eq_one_iff` (`B = 1 ∨ B = -1`, via Physlib's
+`toLorentzGroup_eq_one_iff`), `_eq_iff` (`B' = B ∨ B' = -B`), `_neg`. File names are limited by the
+root import line: under `TachyonicMomentum/` a name has at most 19 characters. The `public import`
+lines of `LittleGroupCover.lean` pass 100 characters (as in
+`InducedUnitaryRepresentationContinuousSpin.lean`). Tip: `(-1 : Matrix).map ofRealHom = -1` by
+`simpa [h] using (Complex.ofRealHom.mapMatrix (m := Fin 2)).map_neg 1`.
+
 ## Next steps
 
-1. Tachyonic little group: the Lorentz side and the bundled isomorphism
-   `tachyonicLittleGroupEquiv` are done (see Done). Next: the compatibility of the lifted little
-   group `SL(2, ℝ)` (y axis, `d = 2`) with `insertAxis 1`, i.e. the double cover
-   `SL(2, ℝ) →* restricted 2` as `(tachyonicLittleGroupEquiv c hm 1).symm` of
-   `toRestrictedLorentzGroup` of real matrices (a new definition, so its own file in
-   `MassShell/TachyonicMomentum/`; surjective, kernel `±1`); then representations induced from
-   the tachyonic little group.
+1. Tachyonic little group: the Lorentz side, the bundled isomorphism
+   `tachyonicLittleGroupEquiv`, the lifted little group as `SL(2, ℝ)`
+   (`tachyonicLiftedLittleGroupEquiv`) and the double cover `tachyonicLittleGroupCover`
+   (surjective, kernel `±1`) are done (see Done). Next: explicit images (boosts along x and z
+   and the y rotation as Lorentz transformations of `2 + 1` dimensions); representations of
+   `SL(2, ℝ)` pulled back to the lifted little group through `tachyonicLiftedLittleGroupEquiv`
+   (start with the scalar tachyon, `D = Representation.trivial`, in `inducedRepresentation`);
+   a standard transformation on the tachyonic orbit; the unitary representations of `SL(2, ℝ)`
+   (principal series) need much more.
 2. The invariant measures, the one-particle Hilbert space with its unitary induced
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence

@@ -12,6 +12,7 @@ public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 /-!
 
@@ -43,7 +44,8 @@ the y axis is `SL(2, ℝ)`, the double cover of the Lorentz group of `2 + 1` dim
 the y axis here because in Physlib's convention it gives `SL(2, ℝ)` itself, not a conjugate
 copy. By
 `Lorentz.Vector.tachyonicMassShell_eq_orbit_of_mem`, the four-momentum along the y axis lies on the
-same orbit as the one along the z axis.
+same orbit as the one along the z axis. The lifted rotations about the y axis are real matrices,
+so they belong to this lifted little group.
 
 ## ii. Key results
 
@@ -67,6 +69,8 @@ same orbit as the one along the z axis.
   the four-momentum along the y axis is `SL(2, ℝ)`.
 - `Lorentz.Vector.mem_comap_stabilizer_tachyonicMomentum_one_iff_existsUnique` : each of its
   elements comes from exactly one matrix of `SL(2, ℝ)`.
+- `Lorentz.Vector.rotationAxis_one_mem_comap_stabilizer_tachyonicMomentum_one` : the lifted
+  rotations about the y axis belong to the lifted little group of the four-momentum along it.
 
 ## iii. Table of contents
 
@@ -456,6 +460,17 @@ lemma boostAxis_mem_comap_stabilizer_tachyonicMomentum_one (hm : m ≠ 0) (j : F
   · fin_cases a <;> fin_cases b <;> simp [← Complex.ofReal_inv]
   · exact absurd rfl hj
   · fin_cases a <;> fin_cases b <;> simp [← Complex.ofReal_inv]
+
+/-- For a nonzero mass parameter, the lifted rotation `SL2C.rotationAxis 1 θ` by the angle `θ`
+about the y axis lies in the lifted little group of the zero-energy four-momentum along that axis.
+A rotation about the direction of motion leaves the momentum unchanged. Its matrix is real. -/
+lemma rotationAxis_one_mem_comap_stabilizer_tachyonicMomentum_one (hm : m ≠ 0) (θ : ℝ) :
+    rotationAxis 1 θ ∈
+      (MulAction.stabilizer (restricted 3) (tachyonicMomentum c m (1 : Fin 3))).comap
+        toRestrictedLorentzGroup := by
+  rw [mem_comap_stabilizer_tachyonicMomentum_one_iff hm, coe_rotationAxis_one]
+  intro a b
+  fin_cases a <;> fin_cases b <;> simp [-Complex.ofReal_cos, -Complex.ofReal_sin]
 
 end Vector
 
