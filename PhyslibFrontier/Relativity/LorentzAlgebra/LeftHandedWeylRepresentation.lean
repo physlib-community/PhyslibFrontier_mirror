@@ -16,7 +16,7 @@ public import Physlib.Mathematics.ForMathlib.DataStructures.Matrix.LieTrace
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.BoostAxis
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
 /-!
 
 # The Lorentz algebra on left-handed Weyl spinors
@@ -27,7 +27,7 @@ A left-handed Weyl spinor, Physlib's `Fermion.LeftHandedWeyl`, has two complex c
 `SL(2, ℂ)` matrix `A` acts on it by multiplying the components, `Fermion.LeftHandedWeyl.rep`. The
 same matrix moves four-vectors by `Lorentz.SL2C.toLorentzGroup A`. It sends the matrix
 `v⁰ - v⃗·σ⃗` of a four-vector `v` to `A (v⁰ - v⃗·σ⃗) Aᴴ`. In Lean this matrix is
-`∑ μ, v μ • (pauliSelfAdjoint' μ).1`. Here we give the infinitesimal version: the representation
+`Lorentz.Vector.toHermitianMatrix v`. Here we give the infinitesimal version: the representation
 of the Lorentz algebra on left-handed Weyl spinors, by two by two complex matrices.
 
 Write `J_j` for the rotation generator `rotation j` and `K_j` for the boost generator `boost j`.
@@ -78,10 +78,9 @@ real number `t`.
 The proof differentiates `exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ` in `t`, where `V(w)` is
 the matrix `w⁰ - w⃗·σ⃗` of a four-vector `w`. In Lean, `V(w)` is
 `Lorentz.Vector.toHermitianMatrix w`, which depends linearly on `w`. So the derivative of `V`
-along a curve of four-vectors is the matrix of the tangent vector. The infinitesimal covariance,
-written with `Lorentz.Vector.toHermitianMatrix`, is
-`toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. By it the
-derivative vanishes, so the expression is constant. Every finite restricted Lorentz
+along a curve of four-vectors is the matrix of the tangent vector. The infinitesimal covariance
+is `leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. By it the derivative vanishes, so
+the expression is constant. Every finite restricted Lorentz
 transformation `exp X` therefore has an explicit spin lift `exp(ρ(X))`. In particular, a
 generator that annihilates a four-momentum `p` exponentiates into the little group of `p` in
 `SL(2, ℂ)`. This applies to each component of the Pauli–Lubanski vector at `p`.
@@ -287,18 +286,17 @@ lemma trace_leftHandedWeylRepresentation (X : lorentzAlgebra) :
   simp [leftHandedWeylRepresentation_apply, trace_vectorMatrix]
 
 /-- The representation on left-handed Weyl spinors is the infinitesimal version of the action of
-`SL(2, ℂ)` on four-vectors. The matrix of a four-vector `v` is `v⁰ - v⃗·σ⃗`, in Lean
-`∑ μ, v μ • (pauliSelfAdjoint' μ).1`. An `SL(2, ℂ)` matrix `A` sends it to `A (v⁰ - v⃗·σ⃗) Aᴴ`.
-Write `ρ(X)` for the matrix `leftHandedWeylRepresentation X` of an element `X` of the Lorentz
-algebra. Then `ρ(X) (v⁰ - v⃗·σ⃗) + (v⁰ - v⃗·σ⃗) ρ(X)ᴴ` is the matrix of the four-vector
-`X v`. -/
+`SL(2, ℂ)` on four-vectors. Write `V(v)` for the matrix `Lorentz.Vector.toHermitianMatrix v` of a
+four-vector `v`, and `ρ(X)` for the matrix `leftHandedWeylRepresentation X` of an element `X` of
+the Lorentz algebra. Then `ρ(X) V(v) + V(v) ρ(X)ᴴ = V(X v)`. In this form it gives the derivative
+of `V` along the curve `t ↦ exp(t X) v`. -/
 lemma leftHandedWeylRepresentation_mul_add_mul_conjTranspose (X : lorentzAlgebra)
     (v : Lorentz.Vector 3) :
-    leftHandedWeylRepresentation X * (∑ μ, v μ • (pauliSelfAdjoint' μ).1) +
-      (∑ μ, v μ • (pauliSelfAdjoint' μ).1) * (leftHandedWeylRepresentation X)ᴴ =
-      ∑ μ, (⟨X.1 *ᵥ v.val⟩ : Lorentz.Vector 3) μ • (pauliSelfAdjoint' μ).1 := by
-  rw [sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix,
-    sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix, mulVec_inl_zero, mulVec_inr,
+    leftHandedWeylRepresentation X * Lorentz.Vector.toHermitianMatrix v +
+      Lorentz.Vector.toHermitianMatrix v * (leftHandedWeylRepresentation X)ᴴ =
+      Lorentz.Vector.toHermitianMatrix ⟨X.1 *ᵥ v.val⟩ := by
+  rw [Lorentz.Vector.toHermitianMatrix_eq_smul_one_sub_vectorMatrix,
+    Lorentz.Vector.toHermitianMatrix_eq_smul_one_sub_vectorMatrix, mulVec_inl_zero, mulVec_inr,
     vectorMatrix_add, vectorMatrix_smul, leftHandedWeylRepresentation_apply, conjTranspose_neg,
     conjTranspose_add, conjTranspose_smul, conjTranspose_smul, conjTranspose_vectorMatrix,
     conjTranspose_vectorMatrix]
@@ -315,19 +313,6 @@ lemma leftHandedWeylRepresentation_mul_add_mul_conjTranspose (X : lorentzAlgebra
   rw [key, vectorMatrix_anticommutator, vectorMatrix_commutator, ← Complex.coe_smul]
   match_scalars <;> ring_nf
   exact I_sq
-
-/-- The infinitesimal covariance in terms of the linear map `Lorentz.Vector.toHermitianMatrix`,
-which sends a four-vector `v` to its matrix `V(v) = v⁰ - v⃗·σ⃗`. Write `ρ(X)` for the matrix
-`leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Then
-`V(X v) = ρ(X) V(v) + V(v) ρ(X)ᴴ`. In this form it gives the derivative of `V` along the curve
-`t ↦ exp(t X) v`. -/
-lemma toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose
-    (X : lorentzAlgebra) (v : Lorentz.Vector 3) :
-    Lorentz.Vector.toHermitianMatrix ⟨X.1 *ᵥ v.val⟩ =
-      leftHandedWeylRepresentation X * Lorentz.Vector.toHermitianMatrix v +
-        Lorentz.Vector.toHermitianMatrix v * (leftHandedWeylRepresentation X)ᴴ := by
-  rw [Lorentz.Vector.toHermitianMatrix_apply, Lorentz.Vector.toHermitianMatrix_apply,
-    leftHandedWeylRepresentation_mul_add_mul_conjTranspose]
 
 /-- The left-handed matrix of a generator is fixed by the infinitesimal covariance. Let `X` be an
 element of the Lorentz algebra and `M` a traceless two by two complex matrix. Write `V(v)` for the
@@ -348,8 +333,7 @@ lemma eq_leftHandedWeylRepresentation_of_trace_eq_zero (X : lorentzAlgebra)
       Lorentz.Vector.toHermitianMatrix v + Lorentz.Vector.toHermitianMatrix v *
       (M - leftHandedWeylRepresentation X)ᴴ = 0 := by
     rw [sub_mul, conjTranspose_sub, mul_sub, sub_add_sub_comm, h,
-      toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
-      sub_self]
+      leftHandedWeylRepresentation_mul_add_mul_conjTranspose, sub_self]
   generalize M - leftHandedWeylRepresentation X = D at hD h' ⊢
   have h0 := h' (Lorentz.Vector.basis (Sum.inl 0))
   have hx := h' (Lorentz.Vector.basis (Sum.inr 0))
@@ -595,7 +579,7 @@ the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, in Lean `Lorentz.Vector.to
 `exp(ρ(X)) V(v) exp(ρ(X))ᴴ = V(exp X v)`. The proof shows that
 `exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ`, with `t` a real parameter, does not depend on
 `t`. Its derivative vanishes by the infinitesimal covariance
-`toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. -/
+`leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. -/
 lemma exp_leftHandedWeylRepresentation_mul_mul_conjTranspose (X : lorentzAlgebra)
     (v : Lorentz.Vector 3) :
     NormedSpace.exp (leftHandedWeylRepresentation X) * Lorentz.Vector.toHermitianMatrix v *
@@ -615,8 +599,8 @@ lemma exp_leftHandedWeylRepresentation_mul_mul_conjTranspose (X : lorentzAlgebra
         (hasDerivAt_exp_smul_const' (𝕂 := ℝ) (-X.1) t)
     refine (((hasDerivAt_exp_smul_const (𝕂 := ℝ) ρ t).mul h2).mul
       (hasDerivAt_exp_smul_const' (𝕂 := ℝ) ρᴴ t)).congr_deriv ?_
-    have key := toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose
-      (-X) ⟨NormedSpace.exp (t • -X.1) *ᵥ u⟩
+    have key := (leftHandedWeylRepresentation_mul_add_mul_conjTranspose (-X)
+      ⟨NormedSpace.exp (t • -X.1) *ᵥ u⟩).symm
     rw [map_neg, conjTranspose_neg, NegMemClass.coe_neg, mulVec_mulVec] at key
     rw [Pi.mul_apply, key]
     noncomm_ring
@@ -639,13 +623,11 @@ lemma toLorentzGroup_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
       (NormedSpace.exp (leftHandedWeylRepresentation X)) (det_exp_leftHandedWeylRepresentation X)) =
       ⟨NormedSpace.exp X.1, exp_mem_lorentzGroup X⟩ := by
   refine Subtype.ext (Matrix.ext_iff_mulVec.mpr fun v => ?_)
-  have h := Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose
+  have h := Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose
     (Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation X))
       (det_exp_leftHandedWeylRepresentation X)) ⟨v⟩
-  rw [SpecialLinearGroup.coe_mk, ← Lorentz.Vector.toHermitianMatrix_apply,
-    exp_leftHandedWeylRepresentation_mul_mul_conjTranspose,
-    Lorentz.Vector.toHermitianMatrix_apply] at h
-  have h' := congrArg Lorentz.Vector.val (Lorentz.Vector.sum_pauliSelfAdjoint'_injective h)
+  rw [SpecialLinearGroup.coe_mk, exp_leftHandedWeylRepresentation_mul_mul_conjTranspose] at h
+  have h' := congrArg Lorentz.Vector.val (Lorentz.Vector.toHermitianMatrix_injective h)
   rw [Lorentz.Vector.smul_eq_mulVec] at h'
   exact h'.symm
 
@@ -839,18 +821,14 @@ lemma leftHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAl
     rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
   have hA' : A.1ᴴ * (A⁻¹).1ᴴ = 1 := by
     rw [← conjTranspose_mul, hA, conjTranspose_one]
-  have hV (u : Lorentz.Vector 3) : Lorentz.Vector.toHermitianMatrix
-      (Lorentz.SL2C.toLorentzGroup A • u) =
-      A.1 * Lorentz.Vector.toHermitianMatrix u * A.1ᴴ := by
-    rw [Lorentz.Vector.toHermitianMatrix_apply, Lorentz.Vector.toHermitianMatrix_apply,
-      Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose]
   refine (eq_leftHandedWeylRepresentation_of_trace_eq_zero _ ?_ fun v => ?_).symm
   · rw [trace_mul_cycle, hA, one_mul, trace_leftHandedWeylRepresentation]
   · obtain ⟨w, rfl⟩ : ∃ w, v = Lorentz.SL2C.toLorentzGroup A • w :=
       ⟨(Lorentz.SL2C.toLorentzGroup A)⁻¹ • v, (smul_inv_smul _ v).symm⟩
-    rw [adjointAction_mulVec, hV, hV,
-      toHermitianMatrix_mulVec_eq_leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
-      conjTranspose_mul, conjTranspose_mul]
+    rw [adjointAction_mulVec, ← Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose,
+      ← Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose,
+      ← leftHandedWeylRepresentation_mul_add_mul_conjTranspose, conjTranspose_mul,
+      conjTranspose_mul]
     simp only [mul_assoc, mul_add, add_mul]
     rw [← mul_assoc (A⁻¹).1 A.1, hA, one_mul, ← mul_assoc A.1ᴴ (A⁻¹).1ᴴ, hA', one_mul]
 

@@ -25,7 +25,7 @@ the representation of the Lorentz algebra on left-handed Weyl spinors. It is in
 contracting the components `v μ` of a four-vector with all four Pauli matrices `σ μ` gives `v⁰`
 times the identity plus the Pauli vector of its spatial components, the matrix `v⁰ + v⃗·σ⃗`. With
 Physlib's `vectorMatrix_sq` this gives the determinant of the matrix of a four-vector, in
-`PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix`.
+`PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix`.
 
 The product of the Pauli matrices of two consecutive axes, taken in cyclic order, is the
 imaginary unit times the Pauli matrix of the third axis: `σ_x σ_y = I σ_z` and its cyclic

@@ -317,8 +317,10 @@ lemma diracRepresentation_mul_gammaMatrix_sub_gammaMatrix_mul (X : lorentzAlgebr
       gammaMatrix ⟨X.1 *ᵥ v.val⟩ := by
   refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
   simp only [map_sub, LinearMap.toMatrix_mul, diracRepresentation_toMatrix, gammaMatrix_toMatrix,
-    submatrix_mul_equiv, fromBlocks_multiply, sum_minkowskiMatrix_smul_pauliMatrix]
-  rw [← leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
+    submatrix_mul_equiv, fromBlocks_multiply, sum_minkowskiMatrix_smul_pauliMatrix,
+    ← Lorentz.Vector.toHermitianMatrix_apply]
+  rw [← Lorentz.Vector.toHermitianMatrix_apply ⟨X.1 *ᵥ v.val⟩,
+    ← leftHandedWeylRepresentation_mul_add_mul_conjTranspose,
     ← dualRightHandedWeylRepresentation_mul_add_mul_conjTranspose,
     conjTranspose_dualRightHandedWeylRepresentation,
     dualRightHandedWeylRepresentation_eq_neg_conjTranspose]

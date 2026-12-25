@@ -180,14 +180,14 @@ lemma vSpinor_apply_dualRight (p : Lorentz.Vector) (η : EuclideanSpace ℂ (Fin
 
 /-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. Write
 `s` for `√⟪p + q, p + q⟫ₘ`. The Dirac spinor `v(p)` with two-component spinor `η` is
-`(X η / s, -X̄ η / s)`. Here `X = ∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` and
+`(X η / s, -X̄ η / s)`. Here `X = Lorentz.Vector.toHermitianMatrix (p + q)` and
 `X̄ = ∑ μ, (p + q) μ • σ μ` are the matrices `(p + q)⁰ ∓ (p⃗ + q⃗)·σ⃗` of `p + q`. Up to the factor
 `√(m c)`, this is Peskin and Schroeder's `v(p) = (√(p·σ) η, -√(p·σ̄) η)`. Here `m` is the mass and
 `c` the speed of light. -/
 lemma vSpinor_apply_of_mem_massShell (hp : p ∈ massShell c m) (η : EuclideanSpace ℂ (Fin 2)) :
     vSpinor c hm p η =
       ⟨⟨((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
-          ∑ μ, (p + restMomentum c m : Lorentz.Vector) μ • (pauliSelfAdjoint' μ).1) *ᵥ η.ofLp⟩,
+          Lorentz.Vector.toHermitianMatrix (p + restMomentum c m)) *ᵥ η.ofLp⟩,
         ⟨-(((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
           ∑ μ, (p + restMomentum c m : Lorentz.Vector) μ • σ μ) *ᵥ η.ofLp)⟩⟩ := by
   rw [vSpinor_apply_eq_mk, coe_standardBoost hm hp, coe_standardBoost_inv hm hp]

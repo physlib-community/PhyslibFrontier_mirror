@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import Physlib.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
-public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
 /-!
 
 # Basic properties of `SL(2, ℂ)`
@@ -36,9 +36,10 @@ group to the little group of the transformed four-vector. The Lorentz transforma
 continuously on the matrix. This is needed for representations of little groups built from
 Lorentz transformations, which must be continuous to be induced to the Poincaré group.
 
-Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. The
-matrix `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form
-used for the Lorentz covariance of the Dirac gamma matrices.
+Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. Write
+`V` for the matrix `v⁰ - v⃗·σ⃗` of `v`, in Lean `Lorentz.Vector.toHermitianMatrix v`. The matrix
+`A V Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form used for the
+Lorentz covariance of the Dirac gamma matrices.
 
 ## ii. Key results
 
@@ -52,7 +53,7 @@ used for the Lorentz covariance of the Dirac gamma matrices.
   matrix keeps the Minkowski product with its four-vector.
 - `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
   groups of the transformed four-vectors.
-- `Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
+- `Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
   of the transformed four-vector.
 
 ## iii. Table of contents
@@ -156,16 +157,15 @@ lemma minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer {A : SL(2, �
 
 -/
 
-/-- An `SL(2, ℂ)` matrix `A` sends the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v` to
-`A (v⁰ - v⃗·σ⃗) Aᴴ`. This is the matrix of the four-vector `toLorentzGroup A • v`. -/
-lemma mul_sum_pauliSelfAdjoint'_mul_conjTranspose (A : SL(2, ℂ)) (v : Lorentz.Vector) :
-    A.1 * (∑ μ, v μ • (pauliSelfAdjoint' μ).1) * A.1ᴴ =
-      ∑ μ, (toLorentzGroup A • v) μ • (pauliSelfAdjoint' μ).1 := by
+/-- An `SL(2, ℂ)` matrix `A` sends the matrix `V` of a four-vector `v` to `A V Aᴴ`, the matrix of
+the Lorentz-transformed four-vector `toLorentzGroup A • v`. -/
+lemma mul_toHermitianMatrix_mul_conjTranspose (A : SL(2, ℂ)) (v : Lorentz.Vector) :
+    A.1 * Vector.toHermitianMatrix v * A.1ᴴ = Vector.toHermitianMatrix (toLorentzGroup A • v) := by
   have h (ν : Fin 1 ⊕ Fin 3) := congrArg Subtype.val (toSelfAdjointMap_basis (M := A) ν)
   simp only [toSelfAdjointMap_apply_coe, pauliBasis'_apply,
     AddSubmonoidClass.coe_finsetSum, selfAdjoint.val_smul] at h
-  simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, h,
-    Finset.smul_sum, smul_smul, Lorentz.Vector.smul_eq_sum, Finset.sum_smul]
+  simp only [Vector.toHermitianMatrix_apply, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul,
+    Matrix.smul_mul, h, Finset.smul_sum, smul_smul, Lorentz.Vector.smul_eq_sum, Finset.sum_smul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by rw [mul_comm]
 

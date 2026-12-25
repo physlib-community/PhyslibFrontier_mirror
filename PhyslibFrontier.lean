@@ -242,11 +242,11 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Tachyonic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
-import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexLittleGroupRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
+import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Div

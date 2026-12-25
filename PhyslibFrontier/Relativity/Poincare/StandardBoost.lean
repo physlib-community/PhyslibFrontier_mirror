@@ -22,8 +22,8 @@ standard boost. In this module we give it explicitly in the double cover `SL(2, 
 of standard Lorentz transformations `Lorentz.ISL2C.standardBoost`.
 
 Write `P` for the Hermitian matrix `p⁰ - p⃗·σ⃗` of a four-momentum `p`. In Lean this is
-`∑ μ, p μ • (pauliSelfAdjoint' μ).1`, on which `SL(2, ℂ)` acts by `P ↦ A P Aᴴ`
-(`Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose`). The rest momentum has the matrix
+`Lorentz.Vector.toHermitianMatrix p`, on which `SL(2, ℂ)` acts by `P ↦ A P Aᴴ`
+(`Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose`). The rest momentum has the matrix
 `m c` times the identity. A matrix `B` with `B (m c) Bᴴ = P` therefore takes the rest momentum to
 `p`. The standard boost is the positive square root `B = √(P / (m c))`. For a two by two matrix
 the square root is explicit:
@@ -32,8 +32,8 @@ the square root is explicit:
 
 The numerator is the matrix of the four-vector `p + q`. The denominator makes the determinant
 one. That `B` squares to `P / (m c)` is
-`Lorentz.Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self`. Off the mass
-shell the standard boost is the identity, a value that plays no role.
+`Lorentz.Vector.inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self`. Off the mass shell
+the standard boost is the identity, a value that plays no role.
 
 A unitary `SL(2, ℂ)` matrix is a rotation, and a Hermitian one is a boost. The standard boost is
 Hermitian, so it is a pure boost. At rest it is the identity. Conjugating it by a rotation `R`, an
@@ -108,39 +108,38 @@ open scoped Lorentz.Vector
 open Classical in
 /-- The standard boost of a particle of positive mass `m`, with `c` the speed of light. Let `q` be
 the rest momentum and `p` a four-momentum on the positive-energy mass shell. Write `X` for the
-matrix `∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` of `p + q`. The standard boost at `p` is the
+matrix `Vector.toHermitianMatrix (p + q)` of `p + q`. The standard boost at `p` is the
 `SL(2, ℂ)` matrix `X / √⟪p + q, p + q⟫ₘ`. Since `X` is the matrix of `p` plus `m c` times the
 identity, this is the pure boost from rest to `p`. Off the mass shell it is the identity. -/
 noncomputable def standardBoost (c : SpeedOfLight) {m : ℝ} (hm : 0 < m) :
     StandardLorentzTransformation (Vector.restMomentum c m : Vector 3) where
   toFun p := if hp : p ∈ Vector.massShell c m then
       .mk (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
-        ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1)
-        (Vector.det_inv_sqrt_smul_sum_pauliSelfAdjoint'
+        Vector.toHermitianMatrix (p + Vector.restMomentum c m))
+        (Vector.det_inv_sqrt_smul_toHermitianMatrix
           (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp))
     else 1
   smul_eq p hp := by
     rw [← Vector.massShell_eq_orbit_restMomentum hm] at hp
     simp only [hp, ↓reduceDIte]
     rw [Subgroup.smul_def, coe_toRestrictedLorentzGroup]
-    refine Vector.sum_pauliSelfAdjoint'_injective ?_
-    dsimp only
-    rw [← mul_sum_pauliSelfAdjoint'_mul_conjTranspose,
-      Vector.sum_restMomentum_smul_pauliSelfAdjoint', SpecialLinearGroup.coe_mk, conjTranspose_smul,
-      Vector.conjTranspose_sum_pauliSelfAdjoint', star_inv₀, Complex.star_def, Complex.conj_ofReal,
-      Matrix.mul_smul _ (m * c.val), mul_one, smul_mul_assoc (m * c.val),
-      Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hm hp, smul_smul,
+    refine Vector.toHermitianMatrix_injective ?_
+    rw [← mul_toHermitianMatrix_mul_conjTranspose, Vector.toHermitianMatrix_restMomentum,
+      SpecialLinearGroup.coe_mk, conjTranspose_smul, (Vector.isHermitian_toHermitianMatrix _).eq,
+      star_inv₀, Complex.star_def, Complex.conj_ofReal, Matrix.mul_smul _ (m * c.val), mul_one,
+      smul_mul_assoc (m * c.val),
+      Vector.inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self hm hp, smul_smul,
       mul_inv_cancel₀ (mul_pos hm c.pos).ne', one_smul]
 
 variable {c : SpeedOfLight} {m : ℝ} (hm : 0 < m) {p : Vector 3}
 
 /-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. The
 matrix of the standard boost at `p` is `X / √⟪p + q, p + q⟫ₘ`. Here `X` is the matrix
-`∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` of the four-vector `p + q`. -/
+`Vector.toHermitianMatrix (p + q)` of the four-vector `p + q`. -/
 lemma coe_standardBoost (hp : p ∈ Vector.massShell c m) :
     (standardBoost c hm p).1 =
       (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
-        ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) := by
+        Vector.toHermitianMatrix (p + Vector.restMomentum c m)) := by
   simp only [standardBoost, hp, ↓reduceDIte, SpecialLinearGroup.coe_mk]
 
 /-- Off the positive-energy mass shell, the standard boost is the identity. -/
@@ -158,7 +157,7 @@ A unitary one is a rotation. So the standard boost contains no rotation. -/
 lemma conjTranspose_standardBoost (p : Vector 3) :
     (standardBoost c hm p).1ᴴ = (standardBoost c hm p).1 := by
   by_cases hp : p ∈ Vector.massShell c m
-  · rw [coe_standardBoost hm hp, conjTranspose_smul, Vector.conjTranspose_sum_pauliSelfAdjoint',
+  · rw [coe_standardBoost hm hp, conjTranspose_smul, (Vector.isHermitian_toHermitianMatrix _).eq,
       star_inv₀, Complex.star_def, Complex.conj_ofReal]
   · rw [standardBoost_of_notMem hm hp, SpecialLinearGroup.coe_one, conjTranspose_one]
 
@@ -169,13 +168,13 @@ lemma conjTranspose_coe_standardBoost_inv (p : Vector 3) :
   rw [← inverse_coe, conjTranspose_nonsing_inv, conjTranspose_standardBoost]
 
 /-- Let `p` be a four-momentum on the positive-energy mass shell. Write `P` for its matrix
-`p⁰ - p⃗·σ⃗`. The matrix of the standard boost at `p` squares to `P / (m c)`, with `m` the mass and
-`c` the speed of light. So it is a Hermitian square root of `P / (m c)`. -/
+`Vector.toHermitianMatrix p`. The matrix of the standard boost at `p` squares to `P / (m c)`,
+with `m` the mass and `c` the speed of light. So it is a Hermitian square root of `P / (m c)`. -/
 lemma coe_standardBoost_mul_self (hp : p ∈ Vector.massShell c m) :
     (standardBoost c hm p).1 * (standardBoost c hm p).1 =
-      (m * c.val)⁻¹ • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
+      (m * c.val)⁻¹ • Vector.toHermitianMatrix p := by
   rw [coe_standardBoost hm hp,
-    Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hm hp]
+    Vector.inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self hm hp]
 
 /-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. The
 matrix of the inverse of the standard boost at `p` is `X̄ / √⟪p + q, p + q⟫ₘ`. Here `X̄` is the
@@ -186,7 +185,7 @@ lemma coe_standardBoost_inv (hp : p ∈ Vector.massShell c m) :
       (((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹ •
         ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • σ μ) := by
   rw [SpecialLinearGroup.coe_inv, coe_standardBoost hm hp, adjugate_smul, Fintype.card_fin,
-    pow_one, adjugate_sum_pauliSelfAdjoint']
+    pow_one, Vector.adjugate_toHermitianMatrix]
 
 /-- Let `p` be a four-momentum on the positive-energy mass shell. Write `P̄` for the matrix
 `∑ μ, p μ • σ μ` of `p` with the Pauli matrices `σ μ`, that is `p⁰ + p⃗·σ⃗`. The matrix of the
@@ -196,8 +195,8 @@ lemma coe_standardBoost_inv_mul_self (hp : p ∈ Vector.massShell c m) :
     ((standardBoost c hm p)⁻¹).1 * ((standardBoost c hm p)⁻¹).1 =
       (m * c.val)⁻¹ • ∑ μ, p μ • σ μ := by
   rw [SpecialLinearGroup.coe_inv, ← adjugate_mul_distrib, coe_standardBoost_mul_self hm hp,
-    ← Complex.coe_smul, adjugate_smul, Fintype.card_fin, pow_one, adjugate_sum_pauliSelfAdjoint',
-    Complex.coe_smul]
+    ← Complex.coe_smul, adjugate_smul, Fintype.card_fin, pow_one,
+    Vector.adjugate_toHermitianMatrix, Complex.coe_smul]
 
 /-- A particle at rest needs no boost: the standard boost at the rest momentum is the
 identity. -/
@@ -208,9 +207,8 @@ lemma standardBoost_restMomentum :
   refine Subtype.ext ?_
   rw [coe_standardBoost hm (Vector.restMomentum_mem_massShell hm), ← two_smul ℝ,
     Vector.minkowskiProduct_smul_self, Vector.minkowskiProduct_self_eq_of_mem_massShell
-      (Vector.restMomentum_mem_massShell hm), ← mul_pow, Real.sqrt_sq (by positivity)]
-  simp only [Vector.apply_smul, mul_smul, ← Finset.smul_sum,
-    Vector.sum_restMomentum_smul_pauliSelfAdjoint', SpecialLinearGroup.coe_one]
+      (Vector.restMomentum_mem_massShell hm), ← mul_pow, Real.sqrt_sq (by positivity), map_smul,
+    Vector.toHermitianMatrix_restMomentum, SpecialLinearGroup.coe_one]
   match_scalars
   field_simp
   rfl
@@ -239,7 +237,7 @@ lemma mul_standardBoost_mul_inv {R : SL(2, ℂ)}
   rw [coe_standardBoost hm hRp, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul, hinv,
     coe_standardBoost hm hp]
   conv_rhs => rw [← hq, ← smul_add, Vector.minkowskiProduct_invariant,
-    ← mul_sum_pauliSelfAdjoint'_mul_conjTranspose]
+    ← mul_toHermitianMatrix_mul_conjTranspose]
   rw [mul_smul_comm, smul_mul_assoc, mul_assoc]
 
 /-- Let `g` be a Poincaré transformation whose Lorentz part is a rotation. Take the standard boosts
@@ -281,10 +279,8 @@ lemma continuousOn_coe_standardBoost :
       ((√⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ : ℝ) : ℂ) ≠ 0 :=
     fun p hp => Complex.ofReal_ne_zero.mpr
       (Real.sqrt_pos.mpr (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp)).ne'
-  have hX : Continuous fun p : Vector 3 =>
-      ∑ μ, (p + Vector.restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 :=
-    continuous_finsetSum _ fun μ _ =>
-      ((Vector.coordCLM μ).continuous.comp hq).smul continuous_const
+  have hX : Continuous fun p : Vector 3 => Vector.toHermitianMatrix (p + Vector.restMomentum c m) :=
+    (LinearMap.continuous_of_finiteDimensional Vector.toHermitianMatrix).comp hq
   exact ((hs.continuousOn.inv₀ hs0).smul hX.continuousOn).congr fun p hp => coe_standardBoost hm hp
 
 /-- The matrix of the standard boost is a measurable function of the four-momentum. This is

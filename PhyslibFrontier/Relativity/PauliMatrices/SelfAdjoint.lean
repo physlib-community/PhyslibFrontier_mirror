@@ -27,7 +27,7 @@ Clifford multiplication `Fermion.Dirac.gammaMatrix` in the chiral basis.
 The matrix `v⁰ - v⃗·σ⃗` is `v⁰` times the identity minus Physlib's Pauli vector `vectorMatrix` of
 the spatial components. With Physlib's `vectorMatrix_sq` this gives the square and the
 determinant of the matrix of a four-vector, in
-`PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix`.
+`PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix`.
 
 ## ii. Key results
 
