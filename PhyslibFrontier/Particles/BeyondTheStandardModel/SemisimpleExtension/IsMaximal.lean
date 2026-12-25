@@ -103,6 +103,11 @@ lemma IsMaximal.isEquivalence (hE : E.IsMaximal) (f : Hom E E')
     (hE' : E'.fermionRepresentation.IsAnomalyFree) : f.IsEquivalence :=
   ((isMaximal_iff E).mp hE).2 G' E' hE' f
 
+/-- An extension contained in a strictly larger anomaly-free extension is not maximal. -/
+lemma not_isMaximal_of_hom (f : Hom E E') (hE' : E'.fermionRepresentation.IsAnomalyFree)
+    (hf : ¬ f.IsEquivalence) : ¬ E.IsMaximal :=
+  fun hE => hf (hE.isEquivalence f hE')
+
 /-- An anomaly-free extension is maximal exactly when every anomaly-free extension containing it
   is also contained in it. -/
 lemma isMaximal_iff_forall_hom (E : SemisimpleExtension γ G) :

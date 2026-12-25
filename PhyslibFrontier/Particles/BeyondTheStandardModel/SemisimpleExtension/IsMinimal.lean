@@ -103,6 +103,10 @@ lemma IsMinimal.isAnomalyFree (hE : E.IsMinimal) : E.fermionRepresentation.IsAno
 lemma IsMinimal.isEquivalence (hE : E.IsMinimal) (f : Hom E' E) : f.IsEquivalence :=
   ((isMinimal_iff E).mp hE).2 G' E' f
 
+/-- An extension that contains a strictly smaller extension is not minimal. -/
+lemma not_isMinimal_of_hom (f : Hom E' E) (hf : ¬ f.IsEquivalence) : ¬ E.IsMinimal :=
+  fun hE => hf (hE.isEquivalence f)
+
 /-- An anomaly-free extension is minimal exactly when every extension contained in it also
   contains it. -/
 lemma isMinimal_iff_forall_hom (E : SemisimpleExtension γ G) :
