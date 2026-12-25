@@ -46,6 +46,9 @@ potential is not proved here. Nothing in this module depends on that Hamiltonian
     energy increases with `|κ|`, which is the fine structure.
 - `HydrogenAtom.diracEnergyLevel_sub_mul_sq_lt_energyLevel` : the energy `E - m c ^ 2` measured
     from the rest energy lies below the Bohr level with the same principal quantum number.
+- `HydrogenAtom.diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` : the energy `E - m c ^ 2`
+    lies above the Bohr formula `-Ry / N ^ 2` by `Ry α ^ 2 (t + 2) / (t (t + 1) ^ 2 N ^ 4)`, with
+    `t = √(1 + (α / N) ^ 2)`.
 - `HydrogenAtom.neg_rydbergEnergy_div_le_diracEnergyLevel_sub_mul_sq` : the energy measured from
     the rest energy satisfies `-Ry / N ^ 2 ≤ E - m c ^ 2`, with `Ry` the Rydberg energy.
 - `HydrogenAtom.tendsto_diracEnergyLevel_sub_mul_sq_nhds_energyLevel` : as the speed of light
@@ -53,9 +56,6 @@ potential is not proved here. Nothing in this module depends on that Hamiltonian
     number.
 - `HydrogenAtom.tendsto_diracEnergyLevel_sub_diracEnergyLevel_nhds_zero` : the fine-structure
     splitting of two levels with the same principal quantum number tends to zero in this limit.
-- `HydrogenAtom.diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` : the energy `E - m c ^ 2`
-    lies above the Bohr formula `-Ry / N ^ 2` by `Ry α ^ 2 (t + 2) / (t (t + 1) ^ 2 N ^ 4)`, with
-    `t = √(1 + (α / N) ^ 2)`.
 - `HydrogenAtom.tendsto_diracEnergyLevel_sub_mul_sq_sub_energyLevel_div_fineStructureConstant_sq` :
     the fine-structure correction. In the same limit `(E - m c ^ 2 - energyLevel n) / α ^ 2`
     tends to `-Ry (levelIndex 3 n / |κ| - 3 / 4) / levelIndex 3 n ^ 4`. Here `energyLevel n` is
@@ -249,7 +249,8 @@ from the rest energy it is `E - m c ^ 2`, which is the quantity to compare with 
 non-relativistic Bohr level `-Ry / (nᵣ + |κ|) ^ 2`. Here `Ry` is the Rydberg energy and
 `nᵣ + |κ|` is the principal quantum number. Relativity lowers every level. The energy
 `E - m c ^ 2` lies between the Bohr formula at the effective principal quantum number `N` and the
-Bohr level itself, `-Ry / N ^ 2 ≤ E - m c ^ 2 ≤ -Ry / (nᵣ + |κ|) ^ 2`.
+Bohr level itself, `-Ry / N ^ 2 ≤ E - m c ^ 2 ≤ -Ry / (nᵣ + |κ|) ^ 2`. The lower bound follows
+from an exact formula for the distance of `E - m c ^ 2` from the Bohr formula at `N`.
 -/
 
 /-- Take the state with radial quantum number `nᵣ` and Dirac quantum number `κ`, and the Bohr
@@ -272,6 +273,8 @@ lemma diracEnergyLevel_le_mul_sqrt (hα : |H.fineStructureConstant c| < 1) (nᵣ
       √(1 - H.fineStructureConstant c ^ 2 / (nᵣ + |(κ : ℝ)|) ^ 2) := by
   have hm := H.m_pos
   have hN := H.diracEffectivePrincipalQuantumNumber_pos c hα nᵣ hκ
+  have h := H.diracEffectivePrincipalQuantumNumber_sq_add_fineStructureConstant_sq_le_add_abs_sq
+    c hα nᵣ hκ
   have hsplit : H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 /
       (H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 + H.fineStructureConstant c ^ 2) =
       1 - H.fineStructureConstant c ^ 2 /
@@ -279,10 +282,7 @@ lemma diracEnergyLevel_le_mul_sqrt (hα : |H.fineStructureConstant c| < 1) (nᵣ
     field_simp
     ring
   rw [H.diracEnergyLevel_eq_mul_sqrt c hN, hsplit]
-  exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (sub_le_sub_left
-    (div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
-      (H.diracEffectivePrincipalQuantumNumber_sq_add_fineStructureConstant_sq_le_add_abs_sq
-        c hα nᵣ hκ)) 1)) (by positivity)
+  gcongr
 
 /-- Take the Dirac level `E` with radial quantum number `nᵣ` and Dirac quantum number `κ`, and
 the Bohr level of index `n` with the same principal quantum number `nᵣ + κ.natAbs = n + 1`. The
@@ -293,33 +293,22 @@ lemma diracEnergyLevel_sub_mul_sq_lt_energyLevel (hk : H.k ≠ 0)
     (hα : |H.fineStructureConstant c| < 1) {nᵣ n : ℕ} {κ : ℤ} (hκ : κ ≠ 0)
     (hn : nᵣ + κ.natAbs = n + 1) :
     H.diracEnergyLevel c nᵣ κ - H.m * (c : ℝ) ^ 2 < H.energyLevel n := by
-  have hmc : 0 < H.m * (c : ℝ) ^ 2 := mul_pos H.m_pos (pow_pos c.val_pos 2)
-  have hindex : levelIndex 3 n = n + 1 := by
-    rw [levelIndex_eq]
-    norm_num
   have hn' := add_abs_eq_levelIndex_of_add_natAbs_eq hn
-  have hL : (1 : ℝ) ≤ levelIndex 3 n ^ 2 := by
-    rw [hindex]
-    nlinarith [Nat.cast_nonneg (α := ℝ) n]
+  have hκ' : (1 : ℝ) ≤ |(κ : ℝ)| := by exact_mod_cast Int.one_le_abs hκ
+  have hL : (1 : ℝ) ≤ levelIndex 3 n ^ 2 :=
+    one_le_pow₀ (hn' ▸ le_add_of_nonneg_of_le nᵣ.cast_nonneg hκ')
   have hle := H.diracEnergyLevel_le_mul_sqrt c hα nᵣ hκ
   rw [hn'] at hle
   have hα' := (sq_lt_one_iff_abs_lt_one _).mpr hα
   have hu : 0 < H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2 :=
     div_pos (pow_two_pos_of_ne_zero (H.fineStructureConstant_ne_zero c hk)) (by linarith)
-  have hu' : H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2 ≤ H.fineStructureConstant c ^ 2 :=
-    div_le_self (sq_nonneg _) hL
+  have hu' := div_le_self (sq_nonneg (H.fineStructureConstant c)) hL
   have hsqrt : √(1 - H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2) <
       1 - H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2 / 2 := by
     rw [Real.sqrt_lt' (by linarith)]
     nlinarith
-  calc H.diracEnergyLevel c nᵣ κ - H.m * (c : ℝ) ^ 2
-    _ ≤ H.m * (c : ℝ) ^ 2 * √(1 - H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2) -
-        H.m * (c : ℝ) ^ 2 := by linarith
-    _ < H.m * (c : ℝ) ^ 2 * (1 - H.fineStructureConstant c ^ 2 / levelIndex 3 n ^ 2 / 2) -
-        H.m * (c : ℝ) ^ 2 := by gcongr
-    _ = H.energyLevel n := by
-      rw [H.energyLevel_eq_mul_fineStructureConstant_sq c]
-      ring
+  rw [H.energyLevel_eq_mul_fineStructureConstant_sq c]
+  linear_combination hle + mul_lt_mul_of_pos_left hsqrt (mul_pos H.m_pos (pow_pos c.val_pos 2))
 
 /-- Take the Dirac level `E` with radial quantum number `nᵣ` and Dirac quantum number `κ`, and
 the Bohr level of index `n` with the same principal quantum number `nᵣ + κ.natAbs = n + 1`. The
@@ -332,25 +321,58 @@ lemma diracEnergyLevel_sub_mul_sq_le_energyLevel (hα : |H.fineStructureConstant
   · rw [H.diracEnergyLevel_eq_mul_sq_of_k_eq_zero c hk, H.energyLevel_eq_zero hk, sub_self]
   · exact (H.diracEnergyLevel_sub_mul_sq_lt_energyLevel c hk hα hκ hn).le
 
+/-- Take the Dirac level `E` with radial quantum number `nᵣ` and Dirac quantum number `κ`, its
+effective principal quantum number `N` and `t = √(1 + (α / N) ^ 2)`, with `α` the fine-structure
+constant. The energy `E - m c ^ 2` measured from the rest energy lies above the Bohr formula
+`-Ry / N ^ 2` by `Ry α ^ 2 (t + 2) / (t (t + 1) ^ 2 N ^ 4)`, with `Ry` the Rydberg energy. -/
+lemma diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div (nᵣ : ℕ) (κ : ℤ) :
+    H.diracEnergyLevel c nᵣ κ - H.m * (c : ℝ) ^ 2 +
+        H.rydbergEnergy / H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 =
+      H.rydbergEnergy * H.fineStructureConstant c ^ 2 *
+        ((√(1 + (H.fineStructureConstant c /
+            H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) + 2) /
+          (√(1 + (H.fineStructureConstant c /
+              H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) *
+            (√(1 + (H.fineStructureConstant c /
+              H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) + 1) ^ 2 *
+            H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 4)) := by
+  by_cases hα0 : H.fineStructureConstant c = 0
+  · rw [H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
+    simp [diracEnergyLevel_eq, hα0]
+  by_cases hN0 : H.diracEffectivePrincipalQuantumNumber c nᵣ κ = 0
+  · simp [diracEnergyLevel_eq, hN0]
+  have hmc : H.m * (c : ℝ) ^ 2 = 2 * H.rydbergEnergy / H.fineStructureConstant c ^ 2 := by
+    rw [H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
+    field_simp
+  have hsq := Real.sq_sqrt (show 0 ≤ 1 + (H.fineStructureConstant c /
+    H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2 by positivity)
+  have ht0 : 0 < √(1 + (H.fineStructureConstant c /
+      H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) := by positivity
+  rw [diracEnergyLevel_eq, hmc]
+  generalize √(1 + (H.fineStructureConstant c /
+    H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) = t at hsq ht0 ⊢
+  have hα2 : H.fineStructureConstant c ^ 2 =
+      H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 * (t ^ 2 - 1) := by
+    rw [hsq]
+    field_simp
+    ring
+  have ht1 : t ^ 2 - 1 ≠ 0 := by
+    rw [hsq, add_sub_cancel_left]
+    positivity
+  rw [hα2]
+  field_simp
+  ring
+
 /-- A Dirac level `E`, measured from the rest energy `m c ^ 2`, satisfies
 `-Ry / N ^ 2 ≤ E - m c ^ 2`. Here `Ry` is the Rydberg energy and `N` is the effective principal
 quantum number of the level. -/
 lemma neg_rydbergEnergy_div_le_diracEnergyLevel_sub_mul_sq (nᵣ : ℕ) (κ : ℤ) :
     -H.rydbergEnergy / H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 ≤
       H.diracEnergyLevel c nᵣ κ - H.m * (c : ℝ) ^ 2 := by
-  have hmc : 0 < H.m * (c : ℝ) ^ 2 := mul_pos H.m_pos (pow_pos c.val_pos 2)
-  have hRy : -H.rydbergEnergy / H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 =
-      -(H.m * (c : ℝ) ^ 2 / 2) *
-        (H.fineStructureConstant c / H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2 := by
-    rw [H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
-    ring
-  rw [hRy, diracEnergyLevel_eq, le_sub_iff_add_le]
-  generalize H.fineStructureConstant c / H.diracEffectivePrincipalQuantumNumber c nᵣ κ = x
-  have hpos : 0 < √(1 + x ^ 2) := by positivity
-  have hsq := Real.sq_sqrt (show 0 ≤ 1 + x ^ 2 by positivity)
-  rw [le_div_iff₀ hpos]
-  nlinarith [mul_nonneg (mul_nonneg hmc.le (sq_nonneg (√(1 + x ^ 2) - 1)))
-    (add_pos hpos two_pos).le, congrArg (fun t => H.m * (c : ℝ) ^ 2 * √(1 + x ^ 2) * t) hsq]
+  have hRy := H.rydbergEnergy_nonneg
+  have h := H.diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div c nᵣ κ
+  rw [neg_div, neg_le_iff_add_nonneg, h]
+  positivity
 
 /-!
 ## E. The non-relativistic limit
@@ -403,53 +425,11 @@ number `nᵣ` and Dirac quantum number `κ` it is
 `-Ry α ^ 2 ((nᵣ + |κ|) / |κ| - 3 / 4) / (nᵣ + |κ|) ^ 4`. Here `nᵣ + |κ|` is the principal quantum
 number and `|κ| = j + 1 / 2`, with `j` the total angular momentum. This section finds it as the
 limit of the difference between the Dirac level and the Bohr level, divided by `α ^ 2`, as the
-speed of light tends to infinity. The limit rests on an exact formula for the distance of the
-Dirac level from the Bohr formula at the effective principal quantum number. The difference of
-two such corrections is the leading fine-structure splitting of two levels with the same
-principal quantum number.
+speed of light tends to infinity. The limit rests on the exact formula of section D for the
+distance of the Dirac level from the Bohr formula at the effective principal quantum number. The
+difference of two such corrections is the leading fine-structure splitting of two levels with the
+same principal quantum number.
 -/
-
-/-- Take the Dirac level `E` with radial quantum number `nᵣ` and Dirac quantum number `κ`, its
-effective principal quantum number `N` and `t = √(1 + (α / N) ^ 2)`, with `α` the fine-structure
-constant. The energy `E - m c ^ 2` measured from the rest energy lies above the Bohr formula
-`-Ry / N ^ 2` by `Ry α ^ 2 (t + 2) / (t (t + 1) ^ 2 N ^ 4)`, with `Ry` the Rydberg energy. -/
-lemma diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div (nᵣ : ℕ) (κ : ℤ) :
-    H.diracEnergyLevel c nᵣ κ - H.m * (c : ℝ) ^ 2 +
-        H.rydbergEnergy / H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 =
-      H.rydbergEnergy * H.fineStructureConstant c ^ 2 *
-        ((√(1 + (H.fineStructureConstant c /
-            H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) + 2) /
-          (√(1 + (H.fineStructureConstant c /
-              H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) *
-            (√(1 + (H.fineStructureConstant c /
-              H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) + 1) ^ 2 *
-            H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 4)) := by
-  by_cases hα0 : H.fineStructureConstant c = 0
-  · rw [H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
-    simp [diracEnergyLevel_eq, hα0]
-  by_cases hN0 : H.diracEffectivePrincipalQuantumNumber c nᵣ κ = 0
-  · simp [diracEnergyLevel_eq, hN0]
-  have hmc : H.m * (c : ℝ) ^ 2 = 2 * H.rydbergEnergy / H.fineStructureConstant c ^ 2 := by
-    rw [H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
-    field_simp
-  have hsq := Real.sq_sqrt (show 0 ≤ 1 + (H.fineStructureConstant c /
-    H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2 by positivity)
-  have ht0 : 0 < √(1 + (H.fineStructureConstant c /
-      H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) := by positivity
-  rw [diracEnergyLevel_eq, hmc]
-  generalize √(1 + (H.fineStructureConstant c /
-    H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2) = t at hsq ht0 ⊢
-  have hα2 : H.fineStructureConstant c ^ 2 =
-      H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 * (t ^ 2 - 1) := by
-    rw [hsq]
-    field_simp
-    ring
-  have ht1 : t ^ 2 - 1 ≠ 0 := by
-    rw [hsq, add_sub_cancel_left]
-    positivity
-  rw [hα2]
-  field_simp
-  ring
 
 /-- Take the Dirac level `E` with radial quantum number `nᵣ` and nonzero Dirac quantum number
 `κ`, and its effective principal quantum number `N`. As the speed of light tends to infinity,
