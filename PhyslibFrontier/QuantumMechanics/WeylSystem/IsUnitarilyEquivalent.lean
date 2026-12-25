@@ -125,7 +125,8 @@ lemma exists_linearIsometryEquiv_of_inner_apply_eq {W : WeylSystem ω (H →L[�
 
 /-- Two irreducible Weyl systems `W` and `W'` are unitarily equivalent if there are nonzero states
 `Ω` and `Ω'` with the same expectation values, `⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩` for every phase-space
-vector `x`. -/
+vector `x`. It is the uniqueness of the Gelfand–Naimark–Segal representation of a state, as in
+Theorem 2.3.16 of Bratteli and Robinson, Volume 1. -/
 lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)}
     {W' : WeylSystem ω (H' →L[ℂ] H')} (hW : W.IsIrreducible) (hW' : W'.IsIrreducible)
     {Ω : H} {Ω' : H'} (hΩ : Ω ≠ 0) (hΩ' : Ω' ≠ 0)
@@ -141,7 +142,8 @@ lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)
 -/
 
 /-- Any two regular irreducible Weyl systems `W` and `W'` of the phase space `ℝⁿ × ℝⁿ` are unitarily
-equivalent. Both have a vacuum, and the vacuum expectation values of their Weyl operators agree. -/
+equivalent. Both have a vacuum, and the vacuum expectation values of their Weyl operators agree.
+This is the Stone–von Neumann theorem in canonical coordinates, as in Chapter 14 of Hall. -/
 lemma IsIrreducible.isUnitarilyEquivalent {n : ℕ}
     {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)}
     {W' : WeylSystem (Space.symplecticForm n) (H' →L[ℂ] H')} (hW : W.IsIrreducible)

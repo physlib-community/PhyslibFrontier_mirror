@@ -88,7 +88,7 @@ density matrix. -/
 /-! ## B. The KMS condition -/
 
 /-- The Gibbs state is a KMS state at the inverse temperature `β` of the ensemble, for its
-Heisenberg dynamics. -/
+Heisenberg dynamics. This is Example 5.3.2 of Bratteli and Robinson, Volume 2. -/
 lemma isKMSState_gibbsState :
     𝓒.heisenbergDynamics.IsKMSState (T.β kB) (𝓒.gibbsState kB T) := by
   intro A B

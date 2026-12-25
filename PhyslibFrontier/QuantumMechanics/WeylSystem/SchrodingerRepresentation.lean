@@ -73,6 +73,9 @@ freedom, as in quantum field theory, and this is why the phase space must be fin
   https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 14, and Theorem 14.8 (the Stone–von Neumann
   theorem). [ref: hall2013quantum]
+* M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, announcement of the Stone–von Neumann theorem,
+  https://doi.org/10.1073/pnas.16.2.172 [ref: stone_1930]
 * J. von Neumann, Die Eindeutigkeit der Schrödingerschen Operatoren, Math. Ann. 104 (1931),
   570–578, proof of the Stone–von Neumann theorem,
   https://doi.org/10.1007/BF01457956 [ref: vonneumann_1931]
@@ -227,7 +230,8 @@ coordinates `φ : V → ℝⁿ × ℝⁿ`, for some `n`. They turn `ω` into the
 for all phase-space vectors `x` and `y`. There is also a unitary operator `U : H → L²(ℝⁿ)` with
 `U W(x) ψ = W_S(φ(x)) U ψ` for every phase-space vector `x` and every state `ψ`. Here `W_S` is the
 Schrödinger representation, `schrodingerRepresentation`. So `W` is the Schrödinger representation
-in another description. -/
+in another description. Stone announced the theorem in 1930 and von Neumann proved it in 1931. It
+is in Chapter 14 of Hall. -/
 lemma stone_von_neumann {H V : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
     {ω : LinearMap.BilinForm ℝ V} (hω : ω.IsAlt) (hnd : ω.Nondegenerate)

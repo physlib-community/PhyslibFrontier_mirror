@@ -331,7 +331,8 @@ lemma integral_apply_smul_adjoint_generator (hω : ω.IsAlt) (hW : W.IsRegular)
 and every phase-space vector `x`, the generator `Φ(x)` of `t ↦ W(t x)` is self-adjoint,
 `Φ(x)† = Φ(x)`. So the field operator `Φ(x)` is an observable. The formula
 `W(t x) = e^{itΦ(x)}` is understood here as saying that `Φ(x)` is the generator of `t ↦ W(t x)`;
-the exponential itself is not defined.
+the exponential itself is not defined. Stone announced the theorem in 1930. It is in Section VIII.4
+of Reed and Simon, Volume 1.
 
 For the proof, let `χ` be in the domain of `Φ(x)†`. By `integral_apply_smul_adjoint_generator`,
 `(W(τ x) χ - χ) / (i τ)` is the time average of `W(s x) Φ(x)† χ` over `s` from `0` to `τ`. This

@@ -249,7 +249,7 @@ lemma gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (A : Matrix ι ι ℂ) :
 /-- The Kubo–Martin–Schwinger (KMS) condition for the Gibbs state, due to Kubo (1957) and Martin and
 Schwinger (1959). In a thermal correlation of the observable `A` at complex time `z` with the
 observable `B`, moving `A` to the right of `B` shifts its time by `iℏβ`, where `β` is the inverse
-temperature. -/
+temperature. This is equation (2.4) of Birke and Fröhlich, in units with `ℏ = 1`. -/
 lemma kms_condition (z : ℂ) (A B : Matrix ι ι ℂ) :
     (𝓒.gibbsDensityMatrix kB T * (𝓒.heisenbergEvolution z A * B)).trace =
       (𝓒.gibbsDensityMatrix kB T *
