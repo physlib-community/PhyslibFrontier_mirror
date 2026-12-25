@@ -5,8 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Trace
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 /-!
 
 # The Kronecker sum of square matrices
@@ -21,15 +20,24 @@ is how a Lie algebra acts on a tensor product of two representations.
 
 Here we give its basic algebra. It is additive, and it commutes with transposes and conjugate
 transposes. It turns commutators into commutators, and its traces are computed from those of `A`
-and `B`.
+and `B`. The Kronecker sum `A ⊗ₖ 1 + 1 ⊗ₖ A` of a matrix with itself commutes with exchanging the
+two tensor factors. For a matrix `M` indexed by pairs, we write `i.swap` for the pair `i` with its
+entries exchanged. Then `∑ i, M i i.swap` is the trace of `M` composed with the exchange of the two
+tensor factors. We compute it for such a Kronecker sum, and for a product of three of them.
 
 ## ii. Key results
 
 - `Matrix.kroneckerSum` : the Kronecker sum `A ⊗ₖ 1 + 1 ⊗ₖ B`.
 - `Matrix.kroneckerSum_mul_sub_mul` : the Kronecker sum of two commutators is the commutator of
   the Kronecker sums.
+- `Matrix.submatrix_swap_kroneckerSum_self` : `A ⊗ₖ 1 + 1 ⊗ₖ A` commutes with exchanging the two
+  tensor factors.
 - `Matrix.trace_kroneckerSum_mul_mul` : the trace of a product of three Kronecker sums of
   traceless matrices.
+- `Matrix.sum_kroneckerSum_apply_swap` : the trace of `A ⊗ₖ 1 + 1 ⊗ₖ A` composed with the
+  exchange of the two tensor factors is `2 tr A`.
+- `Matrix.sum_kroneckerSum_mul_mul_apply_swap` : the same trace for a product of three Kronecker
+  sums `A ⊗ₖ 1 + 1 ⊗ₖ A`.
 - `Matrix.eq_zero_of_kroneckerSum_eq_zero` : if the index types `m` and `n` of `A` and `B` are
   non-empty and `B` is traceless, the Kronecker sum `A ⊗ₖ 1 + 1 ⊗ₖ B` vanishes only if `A` and
   `B` both vanish.
@@ -112,6 +120,14 @@ lemma conjTranspose_kroneckerSum [StarRing R] (A : Matrix m m R) (B : Matrix n n
     (kroneckerSum A B)ᴴ = kroneckerSum Aᴴ Bᴴ := by
   simp only [kroneckerSum, conjTranspose_add, conjTranspose_kronecker, conjTranspose_one]
 
+/-- The Kronecker sum `A ⊗ₖ 1 + 1 ⊗ₖ A` of a square matrix `A` with itself commutes with the
+  exchange of the two tensor factors. -/
+lemma submatrix_swap_kroneckerSum_self (A : Matrix m m R) :
+    (kroneckerSum A A).submatrix Prod.swap Prod.swap = kroneckerSum A A := by
+  ext ⟨a, b⟩ ⟨c, d⟩
+  simp only [submatrix_apply, kroneckerSum_apply, Prod.swap_prod_mk]
+  ring
+
 variable [Fintype m] [Fintype n]
 
 /-- The Kronecker sum of two commutators is the commutator of the Kronecker sums. -/
@@ -147,6 +163,27 @@ lemma trace_kroneckerSum_mul_mul {A₁ A₂ A₃ : Matrix m m R} {B₁ B₂ B₃
   simp only [kroneckerSum, add_mul, mul_add, ← mul_kronecker_mul, mul_one, one_mul, trace_add,
     trace_kronecker, trace_one, hA₁, hA₂, hA₃, hB₁, hB₂, hB₃, mul_zero, zero_mul, add_zero,
     zero_add]
+  ring
+
+/-- For a square matrix `A`, the trace `∑ i, (A ⊗ₖ 1 + 1 ⊗ₖ A) i i.swap` of the Kronecker sum
+  composed with the exchange of the two tensor factors is `2 tr A`. Here `i.swap` is the pair `i`
+  with its two entries exchanged. -/
+lemma sum_kroneckerSum_apply_swap (A : Matrix m m R) :
+    ∑ i : m × m, kroneckerSum A A i i.swap = 2 * A.trace := by
+  simp only [kroneckerSum, Matrix.add_apply, Finset.sum_add_distrib, sum_kronecker_apply_swap,
+    mul_one, one_mul, two_mul]
+
+/-- For square matrices `A`, `B` and `C`, let `M` be the product of the Kronecker sums
+  `A ⊗ₖ 1 + 1 ⊗ₖ A`, `B ⊗ₖ 1 + 1 ⊗ₖ B` and `C ⊗ₖ 1 + 1 ⊗ₖ C`. The trace `∑ i, M i i.swap` of `M`
+  composed with the exchange of the two tensor factors is `6 tr (A B C) + 2 tr (A C B)`. Here
+  `i.swap` is the pair `i` with its two entries exchanged. -/
+lemma sum_kroneckerSum_mul_mul_apply_swap (A B C : Matrix m m R) :
+    ∑ i : m × m, (kroneckerSum A A * kroneckerSum B B * kroneckerSum C C) i i.swap =
+      6 * (A * B * C).trace + 2 * (A * C * B).trace := by
+  simp only [kroneckerSum, add_mul, mul_add, ← mul_kronecker_mul, mul_one, one_mul,
+    Matrix.add_apply, Finset.sum_add_distrib, sum_kronecker_apply_swap]
+  rw [trace_mul_cycle (A := B) (B := C) (C := A), trace_mul_comm C (A * B),
+    trace_mul_comm B (A * C), ← mul_assoc]
   ring
 
 /-!

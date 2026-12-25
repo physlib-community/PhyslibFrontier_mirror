@@ -53,12 +53,16 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponentia
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
+import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
+import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
@@ -143,6 +147,7 @@ import PhyslibFrontier.Particles.StandardModel.Hypercharge
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Basic
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.KMSState
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
+import PhyslibFrontier.QFT.FermionRepresentation.AntisymmetricSquare
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
 import PhyslibFrontier.QFT.FermionRepresentation.Comp
 import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
