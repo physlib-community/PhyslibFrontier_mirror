@@ -68,8 +68,8 @@ single out Minkowski spacetime: they say nothing about its dimension, for exampl
 * Giulini, Algebraic and geometric structures of Special Relativity, section 5.2. Theorem 4 there
   is the theorem of Alexandrov and Zeeman.
   <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
-* García-Parrado & Senovilla, Causal structures and causal boundaries, definition 3.1, for the
-  causal spaces of Kronheimer and Penrose.
+* García-Parrado & Senovilla, Causal structures and causal boundaries, definition 3.1. This
+  is the definition of a causal space given by Kronheimer and Penrose.
   <https://ar5iv.labs.arxiv.org/html/gr-qc/0501069#S3.Thmdefi1>. [ref: garciaparrado_senovilla_2005]
 
 -/

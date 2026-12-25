@@ -50,6 +50,11 @@ space the theorem fails.
 * Giulini, Algebraic and geometric structures of Special Relativity, section 5.2. Theorem 4 there
   is the theorem of Alexandrov and Zeeman.
   <https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2>. [ref: giulini2006_special_relativity]
+* E. C. Zeeman, Causality Implies the Lorentz Group, J. Math. Phys. 5 (1964), 490–493. The
+  theorem is the subject of the whole paper. <https://doi.org/10.1063/1.1704140>. [ref: zeeman_1964]
+* S. Foldes, Remarks on antichains in the causality order of space-time, section 4. It gives another
+  proof of the theorem. It credits the first proof to Alexandrov and a later, independent proof to
+  Zeeman. <https://ar5iv.labs.arxiv.org/html/1206.4376#S4>. [ref: foldes_2012]
 
 -/
 
@@ -120,7 +125,8 @@ lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')
 /-- The theorem of Alexandrov and Zeeman. With at least two dimensions of space, every automorphism
 of the causal order of Minkowski spacetime is an orthochronous Lorentz transformation, followed by a
 dilation by a positive factor and a translation. Neither continuity nor linearity is assumed. This
-is Theorem 4 in section 5.2 of Giulini. It was proved by Alexandrov and, independently, by Zeeman.
+is Theorem 4 in section 5.2 of Giulini. It was first proved by Alexandrov and then, independently,
+by Zeeman in "Causality Implies the Lorentz Group" (1964).
 
 The translation is the image of the origin. Undoing it gives an automorphism which fixes the
 origin, and this is a Lorentz transformation followed by a dilation, by
