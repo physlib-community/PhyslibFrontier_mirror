@@ -32,11 +32,12 @@ Write `k` for the wave number and `𝓕.c` for the speed of light. Write `E₀ i
 amplitude and phase of the `i`-th component of the incident electric field along the mirror.
 Write `t.val` for the time `t` as a real number. The electric field of the standing wave has no
 component `0`, along the `x`-axis. Its component `i.succ`, the `i`-th component along the mirror,
-is `2 * E₀ i * sin (k * 𝓕.c * t.val + φ i) * sin (k * x 0)`. It is a
-function of time times a function of position. So the electric field vanishes at all times on
-the planes `k * x 0 = m * π`, for integers `m`. These are the nodes of the standing wave, half a
-wavelength apart. When the incident field is not zero, these are the only planes on which the
-electric field vanishes at all times.
+is `2 * E₀ i * sin (k * 𝓕.c * t.val + φ i) * sin (k * x 0)`. It is a function of time times a
+function of position. So the electric field vanishes at all times on the planes
+`k * x 0 = m * π`, for integers `m`. These are the nodal planes of the electric field, the nodes
+of the standing wave. They lie half a wavelength apart, and the mirror is one of them. When the
+incident field is not zero, these are the only planes on which the electric field vanishes at all
+times.
 
 A second mirror can only be placed where the electric field vanishes at all times. So a second
 mirror a distance `L` in front of the first, on the plane `x 0 = -L`, is possible exactly when
@@ -58,20 +59,21 @@ that of the incident magnetic field.
 
 The energy density of the standing wave, `ElectromagneticPotential.energyDensity`, has an
 electric part from the sines and a magnetic part from the cosines. On the nodes of the electric
-field all the energy is magnetic. Halfway between them all of it is electric. In time, the
-energy moves back and forth between the two parts. A quarter of a period later, the time factors
-`sin ^ 2` and `cos ^ 2` have traded places. So the energy densities at the two times add up to
-`2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2`, the same at every point. Here `𝓕.ε₀` is the permittivity of free
-space. Finally, we check that these formulas for the energy density are dimensionally correct.
+field, the planes `k * x 0 = m * π`, all the energy is magnetic. Halfway between them, on the
+planes `k * x 0 = (2 * m + 1) * π / 2`, all of it is electric. These are the nodal planes of the
+magnetic field. In time, the energy moves back and forth between the two parts. A quarter of a
+period is `π / (2 * k * 𝓕.c)`. After it, the time factors `sin ^ 2` and `cos ^ 2` have traded
+places. So the energy densities at the two times add up to `2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2`, the same
+at every point. Here `𝓕.ε₀` is the permittivity of free space.
 
 The flow of energy is given by the Poynting vector, `ElectromagneticPotential.poyntingVector`.
 For the standing wave it points along the `x`-axis. Its component `0` is
 `𝓕.ε₀ * 𝓕.c * ∑ i, E₀ i ^ 2 * sin (2 * (k * 𝓕.c * t.val + φ i)) * sin (2 * (k * x 0))`. It
-vanishes at all times on the nodes of the electric field and on the nodes of the magnetic field.
-So the energy only moves back and forth between neighbouring nodal planes, a quarter wavelength
-apart. A quarter of a period later the energy flow has the opposite sign. So the standing wave
-carries no energy on average, unlike the incident wave alone. We check that the formula for the
-energy flow is dimensionally correct too.
+vanishes at all times on the nodes of the electric field and on the nodes of the magnetic field,
+together the planes `k * x 0 = m * π / 2`. So the energy only moves back and forth between
+neighbouring nodal planes, a quarter wavelength apart. A quarter of a period later the energy
+flow has the opposite sign. So the standing wave carries no energy on average, unlike the
+incident wave alone.
 
 ## ii. Key results
 
@@ -96,11 +98,6 @@ energy flow is dimensionally correct too.
   electric field the energy is all magnetic. Halfway between them it is all electric.
 - `PlaneMirror.standingWaveX_energyDensity_add_energyDensity_vadd` : the energy densities a
   quarter period apart add up to the same value at every point.
-- `PlaneMirror.standingWaveXEnergyDensityEq_isDimensionallyCorrect`,
-  `PlaneMirror.standingWaveXNodalPlaneEnergyDensityEq_isDimensionallyCorrect`,
-  `PlaneMirror.standingWaveXQuarterPeriodEq_isDimensionallyCorrect` and
-  `PlaneMirror.standingWaveXEnergyDensityAddEq_isDimensionallyCorrect` : the formulas for the
-  energy density are dimensionally correct.
 - `PlaneMirror.standingWaveX_poyntingVector_succ` and
   `PlaneMirror.standingWaveX_poyntingVector_zero` : the Poynting vector of the standing wave
   points along the `x`-axis, and its component along that axis.
@@ -108,8 +105,6 @@ energy flow is dimensionally correct too.
   flows across the nodal planes of the electric and the magnetic field.
 - `PlaneMirror.standingWaveX_poyntingVector_add_poyntingVector_vadd` : the Poynting vectors a
   quarter period apart add up to zero.
-- `PlaneMirror.standingWaveXPoyntingVectorEq_isDimensionallyCorrect` : the formula for the energy
-  flow is dimensionally correct.
 
 ## iii. Table of contents
 
@@ -119,9 +114,7 @@ energy flow is dimensionally correct too.
 - D. The nodes of the electric field
 - E. The magnetic field of the standing wave
 - F. The energy density of the standing wave
-- G. Dimensional correctness of the energy density
-- H. The energy flow of the standing wave
-- I. Dimensional correctness of the energy flow
+- G. The energy flow of the standing wave
 
 ## iv. References
 
@@ -137,8 +130,7 @@ energy flow is dimensionally correct too.
 
 namespace Electromagnetism
 
-open Space ClassicalMechanics ElectromagneticPotential
-open scoped InnerProductSpace
+open ElectromagneticPotential
 
 namespace PlaneMirror
 
@@ -150,10 +142,9 @@ variable {d : ℕ}
 
 -/
 
-/-- The standing wave in front of the mirror at `x 0 = 0`, where `x 0` is the `x`-coordinate of
-a point `x`. It is Physlib's harmonic wave
-travelling along the `x`-axis, with wave number `k`, amplitudes `E₀` and phases `φ`, plus its
-image in the mirror. The image is the reflected wave, travelling back along the `x`-axis. -/
+/-- The standing wave in front of the plane mirror `PlaneMirror.normalX`, whose normal is along
+the `x`-axis. It is Physlib's harmonic wave travelling along the `x`-axis, with wave number `k`,
+amplitudes `E₀` and phases `φ`, plus its image in the mirror, the reflected wave. -/
 noncomputable def standingWaveX (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ) :
     ElectromagneticPotential d.succ :=
   harmonicWaveX 𝓕 k E₀ φ + normalX.imagePotential (harmonicWaveX 𝓕 k E₀ φ)
@@ -185,8 +176,8 @@ lemma standingWaveX_satisfiesBoundaryCondition (𝓕 : FreeSpace) (k : ℝ) (E�
 
 -/
 
-/-- The component `0` of the electric field of the standing wave, along the `x`-axis, is zero.
-The `x`-axis is the direction of travel of the incident and reflected waves. -/
+/-- The electric field of the standing wave has no component along the `x`-axis, the direction
+of travel of the incident and reflected waves. -/
 lemma standingWaveX_electricField_zero (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ) (t : Time)
     (x : Space d.succ) : (standingWaveX 𝓕 k E₀ φ).electricField 𝓕.c t x 0 = 0 := by
   rw [standingWaveX_def,
@@ -194,12 +185,8 @@ lemma standingWaveX_electricField_zero (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : F
     PiLp.sub_apply, normalX_reflectField_apply_zero, harmonicWaveX_electricField_zero,
     harmonicWaveX_electricField_zero, neg_zero, sub_zero]
 
-/-- The component `i.succ` of the electric field of the standing wave, its `i`-th component
-along the mirror, is a function of time times a function of position:
-`2 * E₀ i * sin (k * 𝓕.c * t.val + φ i) * sin (k * x 0)`.
-Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of the `i`-th
-component of the incident field along the mirror. `𝓕.c` is the speed of light, `t.val` is the
-time `t` as a real number, and `x 0` is the `x`-coordinate of the point `x`. -/
+/-- Each component of the electric field of the standing wave along the mirror is a function of
+time multiplied by a function of position. -/
 lemma standingWaveX_electricField_succ (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0) (E₀ φ : Fin d → ℝ)
     (t : Time) (x : Space d.succ) (i : Fin d) :
     (standingWaveX 𝓕 k E₀ φ).electricField 𝓕.c t x i.succ =
@@ -222,10 +209,8 @@ lemma standingWaveX_electricField_succ (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 
 
 -/
 
-/-- The nodes of the standing wave. On the planes `k * x 0 = m * π`, for integers `m`, the
-electric field vanishes at all times. Here `k` is the wave number of the incident wave and `x 0`
-is the `x`-coordinate of the point `x`. The nodes are half a wavelength apart, and include the
-mirror itself. -/
+/-- The electric field of the standing wave vanishes at all times on the planes a whole number
+of half wavelengths from the mirror, its nodal planes. -/
 lemma standingWaveX_electricField_eq_zero_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : ℝ}
     (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ} (hx : k * x 0 = m * Real.pi)
     (t : Time) :
@@ -236,12 +221,8 @@ lemma standingWaveX_electricField_eq_zero_of_mul_eq_int_mul_pi (𝓕 : FreeSpace
   · rw [standingWaveX_electricField_succ _ hk, hx, Real.sin_int_mul_pi, mul_zero,
       PiLp.zero_apply]
 
-/-- When the incident field is not zero, the nodes are the only places where the electric field
-of the standing wave vanishes at all times: it vanishes at all times at the point `x` exactly
-when `k * x 0 = m * π` for an integer `m`. Here `k` is the wave number of the incident wave and
-`x 0` is the `x`-coordinate of the point `x`. So a second mirror a distance `L` in front of the
-first, on the plane `x 0 = -L`, is possible exactly when `k * L = m * π` for an integer `m`. This
-is the condition for the modes of a cavity of two parallel mirrors. -/
+/-- When the incident wave is not zero, the electric field of the standing wave vanishes at all
+times exactly on the planes a whole number of half wavelengths from the mirror. -/
 lemma standingWaveX_electricField_eq_zero_iff (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
     {E₀ : Fin d → ℝ} (hE₀ : E₀ ≠ 0) (φ : Fin d → ℝ) (x : Space d.succ) :
     (∀ t, (standingWaveX 𝓕 k E₀ φ).electricField 𝓕.c t x = 0) ↔
@@ -263,9 +244,9 @@ lemma standingWaveX_electricField_eq_zero_iff (𝓕 : FreeSpace) {k : ℝ} (hk :
 
 -/
 
-/-- The entries `(i.succ, j.succ)` of the magnetic field matrix of the standing wave, pairing
-two directions along the mirror, are zero. In three dimensions this says the magnetic field has
-no component along the normal of the mirror, as at the surface of a perfect conductor. -/
+/-- The entries of the magnetic field matrix of the standing wave which pair two directions
+along the mirror are zero. In three dimensions the magnetic field therefore has no component
+along the normal of the mirror, as at the surface of a perfect conductor. -/
 lemma standingWaveX_magneticFieldMatrix_succ_succ (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ)
     (t : Time) (x : Space d.succ) (i j : Fin d) :
     (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (i.succ, j.succ) = 0 := by
@@ -276,14 +257,9 @@ lemma standingWaveX_magneticFieldMatrix_succ_succ (𝓕 : FreeSpace) (k : ℝ) (
     harmonicWaveX_magneticFieldMatrix_succ_succ, harmonicWaveX_magneticFieldMatrix_succ_succ,
     neg_zero, add_zero]
 
-/-- The entry `(0, i.succ)` of the magnetic field matrix of the standing wave, pairing the normal
-of the mirror with its `i`-th direction along the mirror, is
-`-2 * E₀ i / 𝓕.c * cos (k * 𝓕.c * t.val + φ i) * cos (k * x 0)`.
-Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of the `i`-th
-component of the incident electric field along the mirror. `𝓕.c` is the speed of light, `t.val`
-is the time `t` as a real number, and `x 0` is the `x`-coordinate of the point `x`. Like the
-electric field, it is a function of time times a function of position, with cosines in place of
-sines. -/
+/-- Each entry of the magnetic field matrix of the standing wave which pairs the normal of the
+mirror with a direction along the mirror is a function of time multiplied by a function of
+position, with cosines where the electric field has sines. -/
 lemma standingWaveX_magneticFieldMatrix_zero_succ (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
     (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) (i : Fin d) :
     (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (0, i.succ) =
@@ -301,14 +277,8 @@ lemma standingWaveX_magneticFieldMatrix_zero_succ (𝓕 : FreeSpace) {k : ℝ} (
   rw [h₁, h₂]
   ring
 
-/-- On the nodes of the electric field, the planes `k * x 0 = m * π` for integers `m`, the
-magnetic field has its antinodes. There the entry `(0, i.succ)` of the magnetic field matrix is
-`(-1) ^ m * (-2 * E₀ i / 𝓕.c * cos (k * 𝓕.c * t.val + φ i))`. This is the largest amplitude the
-standing wave reaches, twice that of the incident magnetic field. The mirror itself is the node
-with `m = 0`. Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of
-the `i`-th component of the incident electric field along the mirror. `𝓕.c` is the speed of
-light, `t.val` is the time `t` as a real number, and `x 0` is the `x`-coordinate of the point
-`x`. -/
+/-- On the nodal planes of the electric field, the magnetic field of the standing wave has its
+antinodes, with twice the amplitude of the incident magnetic field. -/
 lemma standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : ℝ}
     (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ} (hx : k * x 0 = m * Real.pi)
     (t : Time) (i : Fin d) :
@@ -318,11 +288,8 @@ lemma standingWaveX_magneticFieldMatrix_zero_succ_of_mul_eq_int_mul_pi (𝓕 : F
   ring
 
 /-- The sum of the squares of all entries of the magnetic field matrix of the standing wave is
-twice the sum of the squares of its entries `(0, i.succ)`. The entries `(i.succ, j.succ)`, which
-pair two directions along the mirror, are zero. The matrix is antisymmetric, so each entry
-`(i.succ, 0)` is minus the entry `(0, i.succ)`. Here `k` is the wave number, and `E₀` and `φ`
-give the amplitudes and phases of the incident electric field. `𝓕.c` is the speed of light. `t`
-is the time, and `x` the point. -/
+twice the sum of the squares of the entries which pair the normal of the mirror with a direction
+along the mirror. -/
 lemma standingWaveX_sum_magneticFieldMatrix_sq (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ)
     (t : Time) (x : Space d.succ) :
     ∑ i, ∑ j, (standingWaveX 𝓕 k E₀ φ).magneticFieldMatrix 𝓕.c t x (i, j) ^ 2 =
@@ -342,13 +309,8 @@ lemma standingWaveX_sum_magneticFieldMatrix_sq (𝓕 : FreeSpace) (k : ℝ) (E�
 
 -/
 
-/-- The energy density of the standing wave. Its electric part comes from the factor
-`sin (k * 𝓕.c * t.val + φ i) * sin (k * x 0)` of the electric field, and its magnetic part from
-the factor `cos (k * 𝓕.c * t.val + φ i) * cos (k * x 0)` of the magnetic field. Here `k` is the
-wave number, and `E₀ i` and `φ i` are the amplitude and phase of the `i`-th component of the
-incident electric field along the mirror. `𝓕.ε₀` is the permittivity of free space, and `𝓕.c`
-the speed of light. `t.val` is the time `t` as a real number. `x 0` is the `x`-coordinate of the
-point `x`. -/
+/-- The energy density of the standing wave is the sum of an electric part, with sines in time
+and in position, and a magnetic part, with cosines in their place. -/
 lemma standingWaveX_energyDensity (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0) (E₀ φ : Fin d → ℝ)
     (t : Time) (x : Space d.succ) :
     (standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x = 2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2 *
@@ -367,13 +329,8 @@ lemma standingWaveX_energyDensity (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0) (E
   rw [hc]
   field_simp
 
-/-- On the nodes of the electric field, the planes `k * x 0 = m * π` for integers `m`, all the
-energy of the standing wave is magnetic. There the energy density is
-`2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2 * cos (k * 𝓕.c * t.val + φ i) ^ 2`. The mirror itself is the node with
-`m = 0`. Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of the
-`i`-th component of the incident electric field along the mirror. `𝓕.ε₀` is the permittivity
-of free space, and `𝓕.c` the speed of light. `t.val` is the time `t` as a real number. `x 0` is
-the `x`-coordinate of the point `x`. -/
+/-- On the nodal planes of the electric field, all the energy of the standing wave is
+magnetic. -/
 lemma standingWaveX_energyDensity_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
     (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ} (hx : k * x 0 = m * Real.pi) (t : Time) :
     (standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x =
@@ -385,13 +342,8 @@ lemma standingWaveX_energyDensity_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : �
   rw [hs] at hc ⊢
   linear_combination E₀ i ^ 2 * Real.cos (k * 𝓕.c * t.val + φ i) ^ 2 * hc
 
-/-- Halfway between the nodes of the electric field, on the planes
-`k * x 0 = (2 * m + 1) * π / 2` for integers `m`, all the energy of the standing wave is
-electric. These are the nodes of the magnetic field. There the energy density is
-`2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2 * sin (k * 𝓕.c * t.val + φ i) ^ 2`. Here `k` is the wave number, and
-`E₀ i` and `φ i` are the amplitude and phase of the `i`-th component of the incident electric
-field along the mirror. `𝓕.ε₀` is the permittivity of free space, and `𝓕.c` the speed of light.
-`t.val` is the time `t` as a real number. `x 0` is the `x`-coordinate of the point `x`. -/
+/-- Halfway between the nodal planes of the electric field, on the nodal planes of the magnetic
+field, all the energy of the standing wave is electric. -/
 lemma standingWaveX_energyDensity_of_mul_eq_odd_mul_pi_div_two (𝓕 : FreeSpace) {k : ℝ}
     (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ}
     (hx : k * x 0 = (2 * m + 1) * Real.pi / 2) (t : Time) :
@@ -404,15 +356,9 @@ lemma standingWaveX_energyDensity_of_mul_eq_odd_mul_pi_div_two (𝓕 : FreeSpace
   rw [hcos] at hc ⊢
   linear_combination E₀ i ^ 2 * Real.sin (k * 𝓕.c * t.val + φ i) ^ 2 * hc
 
-/-- The energy densities of the standing wave at two times a quarter period apart add up to
-`2 * 𝓕.ε₀ * ∑ i, E₀ i ^ 2`, the same at every point. The quarter period is
-`π / (2 * k * 𝓕.c)`, and `π / (2 * k * 𝓕.c) +ᵥ t` is the time that much after `t`. This shift
-turns `sin (k * 𝓕.c * t.val + φ i)` into `cos (k * 𝓕.c * t.val + φ i)`, and the cosine into minus
-the sine. So in the sum of the two energy densities, `sin ^ 2 + cos ^ 2 = 1` applies both in time
-and in space. Here `k` is the wave number, and `E₀ i` and `φ i` are the amplitude and phase of
-the `i`-th component of the incident electric field along the mirror. `𝓕.ε₀` is the
-permittivity of free space, and `𝓕.c` the speed of light. `t.val` is the time `t` as a real
-number. -/
+/-- The energy densities of the standing wave at two times a quarter period apart add up to the
+same value at every point, so the energy moves back and forth between its electric and magnetic
+parts. -/
 lemma standingWaveX_energyDensity_add_energyDensity_vadd (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
     (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
     (standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x +
@@ -433,239 +379,20 @@ lemma standingWaveX_energyDensity_add_energyDensity_vadd (𝓕 : FreeSpace) {k :
 
 /-!
 
-## G. Dimensional correctness of the energy density
-
-We state the formulas of section F on quantities that carry their SI dimensions, and show that
-they are dimensionally correct. The dimensions are built from mass `M𝓭`, length `L𝓭`, time
-`T𝓭` and charge `C𝓭`. This follows `ElectromagneticPotential.EnergyDensityEq`, which does the
-same for the definition of the energy density. As there, the relations are stated on `WithDim`
-values, because Physlib has no `CarriesDimension` instances for `FreeSpace` or
-`ElectromagneticPotential`.
-
-In the relations, `k` is the wave number, `c` the speed of light and `t` the time. `x` is the
-`x`-coordinate of the point. `φ i` is the phase of the `i`-th component of the incident
-electric field along the mirror. The phases of the sines and cosines are `k * c * t + φ i` and
-`k * x`. The products `k * c * t` and `k * x` are dimensionless, and `φ i` is a plain number.
-So a change of units leaves the phases unchanged. In the proofs, Physlib's
-`WithDim.scaleUnit_dim_eq_zero` shows this for the two products.
+## G. The energy flow of the standing wave
 
 -/
 
-open Dimension
-
-/-- The closed form of the energy density of the standing wave, from
-`standingWaveX_energyDensity`, stated on quantities that carry their SI dimensions. Here `u` is
-an energy per unit volume, and `ε₀` a permittivity. `E₀` gives the amplitudes of the incident
-electric field, and `φ` its phases, which are dimensionless. `k` is a wave number, an inverse
-length. `c` is a speed, and `t` a time. `x` is the `x`-coordinate of a point, a length. The
-relation is needed to state that the closed form is dimensionally correct, in
-`standingWaveXEnergyDensityEq_isDimensionallyCorrect`. It is stated on `WithDim` values for the
-reason given at the start of this section. -/
-def StandingWaveXEnergyDensityEq (u : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
-    (ε₀ : WithDim (C𝓭 * C𝓭 * T𝓭 * T𝓭 * M𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹) ℝ)
-    (E₀ : WithDim (M𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * C𝓭⁻¹) (Fin d → ℝ)) (k : WithDim L𝓭⁻¹ ℝ)
-    (c : WithDim (L𝓭 * T𝓭⁻¹) ℝ) (t : WithDim T𝓭 ℝ) (x : WithDim L𝓭 ℝ) (φ : Fin d → ℝ) :
-    Prop :=
-  u.val = 2 * ε₀.val * ∑ i, E₀.val i ^ 2 *
-    (Real.sin (k.val * c.val * t.val + φ i) ^ 2 * Real.sin (k.val * x.val) ^ 2 +
-      Real.cos (k.val * c.val * t.val + φ i) ^ 2 * Real.cos (k.val * x.val) ^ 2)
-
-/-- The energy density of the standing wave satisfies the relation
-`StandingWaveXEnergyDensityEq`. Here `k` is the wave number, and `E₀ i` and `φ i` are the
-amplitude and phase of the `i`-th component of the incident electric field along the mirror.
-The constants are the permittivity `𝓕.ε₀` and the speed of light `𝓕.c`. The time is `t.val`,
-the time `t` as a real number. The length is `x 0`, the `x`-coordinate of the point `x`. -/
-lemma standingWaveXEnergyDensityEq_energyDensity (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
-    (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
-    StandingWaveXEnergyDensityEq ⟨(standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x⟩ ⟨𝓕.ε₀⟩ ⟨E₀⟩
-      ⟨k⟩ ⟨𝓕.c⟩ ⟨t.val⟩ ⟨x 0⟩ φ :=
-  standingWaveX_energyDensity 𝓕 hk E₀ φ t x
-
-/-- The closed form of the energy density of the standing wave is dimensionally correct. The
-relation `StandingWaveXEnergyDensityEq` holds in one system of units if and only if it holds in
-every system of units. The proof uses that the phases of the sines and cosines are
-dimensionless. -/
-lemma standingWaveXEnergyDensityEq_isDimensionallyCorrect :
-    IsDimensionallyCorrect (StandingWaveXEnergyDensityEq (d := d)) := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, StandingWaveXEnergyDensityEq, eq_iff_iff,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit]
-  intro u1 u2 u ε₀ E₀ k c t x φ
-  simp only [WithDim.scaleUnit_dim_eq_zero (k * c * t) u2 u1,
-    WithDim.scaleUnit_dim_eq_zero (k * x) u2 u1]
-  simp only [WithDim.scaleUnit_val, map_mul, map_inv, NNReal.smul_def, smul_eq_mul,
-    Pi.smul_apply, NNReal.coe_mul, NNReal.coe_inv, mul_pow,
-    mul_assoc (_ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2), ← Finset.mul_sum]
-  rw [mul_comm _ u.val, ← eq_div_iff (by simp)]
-  apply Iff.of_eq
-  congr 1
-  rw [div_eq_iff (by simp)]
-  field_simp
-  exact congrArg _ (Finset.sum_congr rfl fun i _ => by ring)
-
-/-- The relation `u = 2 * ε₀ * ∑ i, E₀ i ^ 2 * f (k * c * t + φ i) ^ 2` for the energy density
-of the standing wave on its nodal planes, stated on quantities that carry their SI dimensions.
-On the nodal planes of the electric field the energy is all magnetic, and `f` is `Real.cos`. On
-the nodal planes of the magnetic field, halfway between them, the energy is all electric, and `f`
-is `Real.sin`. Here `u` is an energy per unit volume, and `ε₀` a permittivity. `E₀` gives the
-amplitudes of the incident electric field, and `φ` its phases, which are dimensionless. `k` is a
-wave number, an inverse length. `c` is a speed, and `t` a time. The relation is needed to state
-that these formulas are dimensionally correct, in
-`standingWaveXNodalPlaneEnergyDensityEq_isDimensionallyCorrect`. It is stated on `WithDim` values
-for the reason given at the start of this section. -/
-def StandingWaveXNodalPlaneEnergyDensityEq (u : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
-    (ε₀ : WithDim (C𝓭 * C𝓭 * T𝓭 * T𝓭 * M𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹) ℝ)
-    (E₀ : WithDim (M𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * C𝓭⁻¹) (Fin d → ℝ)) (k : WithDim L𝓭⁻¹ ℝ)
-    (c : WithDim (L𝓭 * T𝓭⁻¹) ℝ) (t : WithDim T𝓭 ℝ) (f : ℝ → ℝ) (φ : Fin d → ℝ) : Prop :=
-  u.val = 2 * ε₀.val * ∑ i, E₀.val i ^ 2 * f (k.val * c.val * t.val + φ i) ^ 2
-
-/-- On the nodes of the electric field, the planes `k * x 0 = m * π` for integers `m`, the
-energy density of the standing wave satisfies the relation
-`StandingWaveXNodalPlaneEnergyDensityEq` with `Real.cos`. This is
-`standingWaveX_energyDensity_of_mul_eq_int_mul_pi`. Here `k` is the wave number, and `x 0` is the
-`x`-coordinate of the point `x`. `E₀ i` and `φ i` are the amplitude and phase of the `i`-th
-component of the incident electric field along the mirror. The constants are the permittivity
-`𝓕.ε₀` and the speed of light `𝓕.c`, and `t.val` is the time `t` as a real number. -/
-lemma standingWaveXNodalPlaneEnergyDensityEq_cos_of_mul_eq_int_mul_pi (𝓕 : FreeSpace) {k : ℝ}
-    (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ} (hx : k * x 0 = m * Real.pi)
-    (t : Time) :
-    StandingWaveXNodalPlaneEnergyDensityEq ⟨(standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x⟩
-      ⟨𝓕.ε₀⟩ ⟨E₀⟩ ⟨k⟩ ⟨𝓕.c⟩ ⟨t.val⟩ Real.cos φ :=
-  standingWaveX_energyDensity_of_mul_eq_int_mul_pi 𝓕 hk E₀ φ hx t
-
-/-- Halfway between the nodes of the electric field, on the planes
-`k * x 0 = (2 * m + 1) * π / 2` for integers `m`, the energy density of the standing wave
-satisfies the relation `StandingWaveXNodalPlaneEnergyDensityEq` with `Real.sin`. These planes are
-the nodes of the magnetic field. This is
-`standingWaveX_energyDensity_of_mul_eq_odd_mul_pi_div_two`. Here `k` is the wave number, and
-`x 0` is the `x`-coordinate of the point `x`. `E₀ i` and `φ i` are the amplitude and phase of the
-`i`-th component of the incident electric field along the mirror. The constants are the
-permittivity `𝓕.ε₀` and the speed of light `𝓕.c`, and `t.val` is the time `t` as a real
-number. -/
-lemma standingWaveXNodalPlaneEnergyDensityEq_sin_of_mul_eq_odd_mul_pi_div_two (𝓕 : FreeSpace)
-    {k : ℝ} (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ}
-    (hx : k * x 0 = (2 * m + 1) * Real.pi / 2) (t : Time) :
-    StandingWaveXNodalPlaneEnergyDensityEq ⟨(standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x⟩
-      ⟨𝓕.ε₀⟩ ⟨E₀⟩ ⟨k⟩ ⟨𝓕.c⟩ ⟨t.val⟩ Real.sin φ :=
-  standingWaveX_energyDensity_of_mul_eq_odd_mul_pi_div_two 𝓕 hk E₀ φ hx t
-
-/-- The energy density of the standing wave on its nodal planes is dimensionally correct. The
-relation `StandingWaveXNodalPlaneEnergyDensityEq` holds in one system of units if and only if it
-holds in every system of units. -/
-lemma standingWaveXNodalPlaneEnergyDensityEq_isDimensionallyCorrect :
-    IsDimensionallyCorrect (StandingWaveXNodalPlaneEnergyDensityEq (d := d)) := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, StandingWaveXNodalPlaneEnergyDensityEq, eq_iff_iff,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit]
-  intro u1 u2 u ε₀ E₀ k c t f φ
-  simp only [WithDim.scaleUnit_dim_eq_zero (k * c * t) u2 u1]
-  simp only [WithDim.scaleUnit_val, map_mul, map_inv, NNReal.smul_def, smul_eq_mul,
-    Pi.smul_apply, NNReal.coe_mul, NNReal.coe_inv, mul_pow,
-    mul_assoc (_ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2), ← Finset.mul_sum]
-  rw [mul_comm _ u.val, ← eq_div_iff (by simp)]
-  apply Iff.of_eq
-  congr 1
-  rw [div_eq_iff (by simp)]
-  field_simp
-
-/-- The relation `τ = π / (2 * k * c)` for a quarter of the period of the standing wave, stated
-on quantities that carry their SI dimensions. Here `τ` is a time. `k` is a wave number, an
-inverse length. `c` is a speed. The relation is needed to state that the quarter period is a
-time, in `standingWaveXQuarterPeriodEq_isDimensionallyCorrect`. It is stated on `WithDim` values
-for the reason given at the start of this section. -/
-def StandingWaveXQuarterPeriodEq (τ : WithDim T𝓭 ℝ) (k : WithDim L𝓭⁻¹ ℝ)
-    (c : WithDim (L𝓭 * T𝓭⁻¹) ℝ) : Prop :=
-  τ.val = Real.pi / (2 * k.val * c.val)
-
-/-- The time shift `π / (2 * k * 𝓕.c)` in `standingWaveX_energyDensity_add_energyDensity_vadd`
-satisfies the relation `StandingWaveXQuarterPeriodEq`. Here `k` is the wave number, and `𝓕.c` the
-speed of light. -/
-lemma standingWaveXQuarterPeriodEq_pi_div (𝓕 : FreeSpace) (k : ℝ) :
-    StandingWaveXQuarterPeriodEq ⟨Real.pi / (2 * k * 𝓕.c)⟩ ⟨k⟩ ⟨𝓕.c⟩ := rfl
-
-/-- The quarter period of the standing wave is dimensionally correct: `π / (2 * k * c)` is a
-time. Here `k` is a wave number, an inverse length, and `c` a speed. The relation
-`StandingWaveXQuarterPeriodEq` holds in one system of units if and only if it holds in every
-system of units. -/
-lemma standingWaveXQuarterPeriodEq_isDimensionallyCorrect :
-    IsDimensionallyCorrect StandingWaveXQuarterPeriodEq := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, StandingWaveXQuarterPeriodEq, eq_iff_iff]
-  intro u1 u2 τ k c
-  simp only [WithDim.scaleUnit_val, map_mul, map_inv, NNReal.smul_def, smul_eq_mul,
-    NNReal.coe_mul, NNReal.coe_inv]
-  rw [mul_comm _ τ.val, ← eq_div_iff (by simp)]
-  apply Iff.of_eq
-  congr 1
-  field_simp
-
-/-- The relation `u₁ + u₂ = 2 * ε₀ * ∑ i, E₀ i ^ 2` for the energy densities of the standing
-wave a quarter period apart, stated on quantities that carry their SI dimensions. Here `u₁` and
-`u₂` are energies per unit volume, and `ε₀` a permittivity. `E₀` gives the amplitudes of the
-incident electric field. The relation is needed to state that this sum is dimensionally correct,
-in `standingWaveXEnergyDensityAddEq_isDimensionallyCorrect`. It is stated on `WithDim` values for
-the reason given at the start of this section. -/
-def StandingWaveXEnergyDensityAddEq (u₁ u₂ : WithDim (M𝓭 * L𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
-    (ε₀ : WithDim (C𝓭 * C𝓭 * T𝓭 * T𝓭 * M𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹) ℝ)
-    (E₀ : WithDim (M𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * C𝓭⁻¹) (Fin d → ℝ)) : Prop :=
-  u₁.val + u₂.val = 2 * ε₀.val * ∑ i, E₀.val i ^ 2
-
-/-- The energy densities of the standing wave at the times `t` and `π / (2 * k * 𝓕.c) +ᵥ t`
-satisfy the relation `StandingWaveXEnergyDensityAddEq`. This is
-`standingWaveX_energyDensity_add_energyDensity_vadd`. Here `t` is a time, and
-`π / (2 * k * 𝓕.c) +ᵥ t` the time a quarter period later. `k` is the wave number, and `𝓕.c` the
-speed of light. `E₀ i` and `φ i` are the amplitude and phase of the `i`-th component of the
-incident electric field along the mirror. `𝓕.ε₀` is the permittivity of free space, and `x` the
-point. -/
-lemma standingWaveXEnergyDensityAddEq_energyDensity (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
-    (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
-    StandingWaveXEnergyDensityAddEq ⟨(standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 t x⟩
-      ⟨(standingWaveX 𝓕 k E₀ φ).energyDensity 𝓕 ((Real.pi / (2 * k * 𝓕.c)) +ᵥ t) x⟩ ⟨𝓕.ε₀⟩
-      ⟨E₀⟩ :=
-  standingWaveX_energyDensity_add_energyDensity_vadd 𝓕 hk E₀ φ t x
-
-/-- The sum of the energy densities a quarter period apart is dimensionally correct. The
-relation `StandingWaveXEnergyDensityAddEq` holds in one system of units if and only if it holds
-in every system of units. -/
-lemma standingWaveXEnergyDensityAddEq_isDimensionallyCorrect :
-    IsDimensionallyCorrect (StandingWaveXEnergyDensityAddEq (d := d)) := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, StandingWaveXEnergyDensityAddEq, eq_iff_iff]
-  intro u1 u2 u₁ u₂ ε₀ E₀
-  simp only [WithDim.scaleUnit_val, map_mul, map_inv, NNReal.smul_def, smul_eq_mul,
-    Pi.smul_apply, NNReal.coe_mul, NNReal.coe_inv, mul_pow, ← Finset.mul_sum, ← mul_add]
-  rw [mul_comm _ (u₁.val + u₂.val), ← eq_div_iff (by simp)]
-  apply Iff.of_eq
-  congr 1
-  rw [div_eq_iff (by simp)]
-  field_simp
-
-/-!
-
-## H. The energy flow of the standing wave
-
--/
-
-/-- The component `i.succ` of the Poynting vector of the standing wave, its `i`-th component
-along the mirror, is zero. The energy of the standing wave flows only along the `x`-axis, normal
-to the mirror. Here `k` is the wave number, and `E₀` and `φ` give the amplitudes and phases of
-the incident electric field. `𝓕` is free space. `t` is the time, and `x` the point. -/
+/-- The Poynting vector of the standing wave has no component along the mirror, so the energy
+flows only along the normal of the mirror. -/
 lemma standingWaveX_poyntingVector_succ (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ) (t : Time)
     (x : Space d.succ) (i : Fin d) :
     (standingWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x i.succ = 0 := by
   simp [poyntingVector_apply, Fin.sum_univ_succ, standingWaveX_electricField_zero,
     standingWaveX_magneticFieldMatrix_succ_succ]
 
-/-- The component `0` of the Poynting vector of the standing wave, along the `x`-axis, is
-`𝓕.ε₀ * 𝓕.c * ∑ i, E₀ i ^ 2 * sin (2 * (k * 𝓕.c * t.val + φ i)) * sin (2 * (k * x 0))`. It
-comes from the electric field along the mirror and the entries `(0, i.succ)` of the magnetic
-field matrix. The electric field is a product of two sines, and these entries a product of two
-cosines. So their product has a sine times a cosine of the same angle, in time and in space. This
-gives the sines of twice the angles. So the energy flow oscillates at twice the frequency of the
-wave, and varies along `x` with half the wavelength. Here `k` is the wave number, and `E₀ i` and
-`φ i` are the amplitude and phase of the `i`-th component of the incident electric field along
-the mirror. `𝓕.ε₀` is the permittivity of free space, and `𝓕.c` the speed of light. `t.val` is
-the time `t` as a real number. `x 0` is the `x`-coordinate of the point `x`. -/
+/-- The component of the Poynting vector of the standing wave along the normal of the mirror
+oscillates at twice the frequency of the wave, and varies in space with half its wavelength. -/
 lemma standingWaveX_poyntingVector_zero (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
     (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
     (standingWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x 0 = 𝓕.ε₀ * 𝓕.c * ∑ i, E₀ i ^ 2 *
@@ -682,13 +409,8 @@ lemma standingWaveX_poyntingVector_zero (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠
   rw [hc]
   field_simp
 
-/-- On the nodes of the electric field and on the nodes of the magnetic field, no energy flows.
-These are the planes `k * x 0 = m * π / 2` for integers `m`. For even `m` they are the nodes of
-the electric field, the mirror included. For odd `m` they are the nodes of the magnetic field,
-halfway between. There the Poynting vector of the standing wave vanishes at all times. So the
-energy of the standing wave stays between neighbouring nodal planes, a quarter wavelength apart.
-Here `k` is the wave number, and `x 0` is the `x`-coordinate of the point `x`. `E₀` and `φ` give
-the amplitudes and phases of the incident electric field. -/
+/-- No energy flows across the nodal planes of the electric field or of the magnetic field of
+the standing wave, so the energy stays between neighbouring nodal planes. -/
 lemma standingWaveX_poyntingVector_eq_zero_of_mul_eq_int_mul_pi_div_two (𝓕 : FreeSpace)
     {k : ℝ} (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) {x : Space d.succ} {m : ℤ}
     (hx : k * x 0 = m * Real.pi / 2) (t : Time) :
@@ -700,13 +422,8 @@ lemma standingWaveX_poyntingVector_eq_zero_of_mul_eq_int_mul_pi_div_two (𝓕 : 
     simp
   · rw [standingWaveX_poyntingVector_succ, PiLp.zero_apply]
 
-/-- The Poynting vectors of the standing wave at two times a quarter period apart add up to zero,
-at every point. The quarter period is `π / (2 * k * 𝓕.c)`, and `π / (2 * k * 𝓕.c) +ᵥ t` is the
-time that much after `t`. The shift adds `π` to the phase `2 * (k * 𝓕.c * t.val + φ i)` of the
-energy flow, which changes its sign. So the energy flowing one way in the first quarter period
-flows back in the next, and the standing wave carries no energy on average. Here `k` is the wave
-number, and `E₀` and `φ` give the amplitudes and phases of the incident electric field. `𝓕.c` is
-the speed of light. `t.val` is the time `t` as a real number, and `x` the point. -/
+/-- The Poynting vectors of the standing wave at two times a quarter period apart add up to
+zero, so the standing wave carries no energy on average. -/
 lemma standingWaveX_poyntingVector_add_poyntingVector_vadd (𝓕 : FreeSpace) {k : ℝ}
     (hk : k ≠ 0) (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
     (standingWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x +
@@ -726,65 +443,6 @@ lemma standingWaveX_poyntingVector_add_poyntingVector_vadd (𝓕 : FreeSpace) {k
     ring
   · rw [PiLp.add_apply, standingWaveX_poyntingVector_succ, standingWaveX_poyntingVector_succ,
       add_zero, PiLp.zero_apply]
-
-/-!
-
-## I. Dimensional correctness of the energy flow
-
-We state the closed form of the energy flow from section H on quantities that carry their SI
-dimensions, as in section G. The other results of section H say that the Poynting vector, or a
-sum of two Poynting vectors, is zero. A zero right-hand side holds in every system of units, so
-they need no such relation.
-
--/
-
-/-- The closed form of the component `0` of the Poynting vector of the standing wave, from
-`standingWaveX_poyntingVector_zero`, stated on quantities that carry their SI dimensions. Here
-`S` is an energy per unit area per unit time, and `ε₀` a permittivity. `E₀` gives the amplitudes
-of the incident electric field, and `φ` its phases, which are dimensionless. `k` is a wave number,
-an inverse length. `c` is a speed, and `t` a time. `x` is the `x`-coordinate of a point, a length.
-The relation is needed to state that the closed form is dimensionally correct, in
-`standingWaveXPoyntingVectorEq_isDimensionallyCorrect`. It is stated on `WithDim` values for the
-reason given at the start of section G. -/
-def StandingWaveXPoyntingVectorEq (S : WithDim (M𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * T𝓭⁻¹) ℝ)
-    (ε₀ : WithDim (C𝓭 * C𝓭 * T𝓭 * T𝓭 * M𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹ * L𝓭⁻¹) ℝ)
-    (E₀ : WithDim (M𝓭 * L𝓭 * T𝓭⁻¹ * T𝓭⁻¹ * C𝓭⁻¹) (Fin d → ℝ)) (k : WithDim L𝓭⁻¹ ℝ)
-    (c : WithDim (L𝓭 * T𝓭⁻¹) ℝ) (t : WithDim T𝓭 ℝ) (x : WithDim L𝓭 ℝ) (φ : Fin d → ℝ) :
-    Prop :=
-  S.val = ε₀.val * c.val * ∑ i, E₀.val i ^ 2 *
-    Real.sin (2 * (k.val * c.val * t.val + φ i)) * Real.sin (2 * (k.val * x.val))
-
-/-- The component `0` of the Poynting vector of the standing wave satisfies the relation
-`StandingWaveXPoyntingVectorEq`. Here `k` is the wave number, and `E₀ i` and `φ i` are the
-amplitude and phase of the `i`-th component of the incident electric field along the mirror.
-The constants are the permittivity `𝓕.ε₀` and the speed of light `𝓕.c`. The time is `t.val`,
-the time `t` as a real number. The length is `x 0`, the `x`-coordinate of the point `x`. -/
-lemma standingWaveXPoyntingVectorEq_poyntingVector (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
-    (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
-    StandingWaveXPoyntingVectorEq ⟨(standingWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x 0⟩ ⟨𝓕.ε₀⟩
-      ⟨E₀⟩ ⟨k⟩ ⟨𝓕.c⟩ ⟨t.val⟩ ⟨x 0⟩ φ :=
-  standingWaveX_poyntingVector_zero 𝓕 hk E₀ φ t x
-
-/-- The closed form of the energy flow of the standing wave is dimensionally correct. The
-relation `StandingWaveXPoyntingVectorEq` holds in one system of units if and only if it holds in
-every system of units. The proof uses that the phases of the sines are dimensionless. -/
-lemma standingWaveXPoyntingVectorEq_isDimensionallyCorrect :
-    IsDimensionallyCorrect (StandingWaveXPoyntingVectorEq (d := d)) := by
-  simp only [isDimensionallyCorrect_fun_iff, funext_iff, UnitDependent.scaleUnit_apply_fun,
-    UnitDependent.scaleUnit_apply_fun_left, StandingWaveXPoyntingVectorEq, eq_iff_iff,
-    WithDim.val_mul_eq_mul, DMul.hMul_scaleUnit]
-  intro u1 u2 S ε₀ E₀ k c t x φ
-  simp only [WithDim.scaleUnit_dim_eq_zero (k * c * t) u2 u1,
-    WithDim.scaleUnit_dim_eq_zero (k * x) u2 u1]
-  simp only [WithDim.scaleUnit_val, map_mul, map_inv, NNReal.smul_def, smul_eq_mul,
-    Pi.smul_apply, NNReal.coe_mul, NNReal.coe_inv, mul_pow,
-    mul_assoc (_ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2 * _ ^ 2), ← Finset.mul_sum]
-  rw [mul_comm _ S.val, ← eq_div_iff (by simp)]
-  apply Iff.of_eq
-  congr 1
-  rw [div_eq_iff (by simp)]
-  field_simp
-  exact congrArg _ (Finset.sum_congr rfl fun i _ => by ring)
 
 end PlaneMirror
 
