@@ -51,6 +51,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
@@ -227,7 +228,8 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
-import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
+import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
+import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.SmoothVectors
 import PhyslibFrontier.QuantumMechanics.WeylSystem.ShiftAverage
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SmoothVectors
 import PhyslibFrontier.QuantumMechanics.WeylSystem.TwistedRegularRepresentation

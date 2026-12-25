@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
 /-!
 
 # The Schrödinger representation with Planck's constant
