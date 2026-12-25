@@ -128,6 +128,13 @@ lemma inner_sub_sub_self (v w : TangentSpace I x) :
   rw [ContinuousLinearMap.map_sub₂, map_sub, map_sub, g.inner_comm w v]
   ring
 
+variable (x) in
+/-- The scalar product of a tangent vector with itself is a continuous function of the vector. -/
+lemma continuous_inner_self : Continuous fun v : TangentSpace I x => g.inner x v v := by
+  have h (B : E →L[ℝ] E →L[ℝ] ℝ) : Continuous fun v : E => B v v :=
+    B.continuous₂.comp (continuous_id.prodMk continuous_id)
+  exact h (g.inner x)
+
 /-- The only tangent vector orthogonal to every tangent vector is zero, so the metric is
 nondegenerate. -/
 lemma forall_inner_eq_zero_iff {v : TangentSpace I x} :
