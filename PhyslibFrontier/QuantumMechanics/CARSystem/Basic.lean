@@ -62,6 +62,15 @@ product space have a representation on a fermionic Fock space
   operators on a Hilbert space), https://arxiv.org/pdf/math-ph/0511030#page=14, and Section 4.2
   (representations of the CAR by Pauli matrices), https://arxiv.org/pdf/math-ph/0511030#page=16.
   [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 4.1, Theorem 4.1 (2) (the norm of a field is the length of its label),
+  https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S4.SS1. [ref: derezinski2006]
+* E. Majorana, Teoria simmetrica dell'elettrone e del positrone, Nuovo Cimento 14 (1937), 171–184,
+  the paper whose real spinor fields gave the self-adjoint (Majorana) form its name.
+  https://doi.org/10.1007/BF02961314 [ref: majorana_1937]
+* Wikipedia contributors, Majorana fermion, section Identities (self-adjoint operators with
+  `{γ_i, γ_j} = 2 δ_ij`).
+  <https://en.wikipedia.org/wiki/Majorana_fermion#Identities>. [ref: wikipedia_majorana_fermion]
 * M. A. Nielsen, I. L. Chuang, Quantum Computation and Quantum Information, Section 2.1.3 and
   Exercise 2.41: the Pauli matrices `σ_j` are self-adjoint with `{σ_j, σ_k} = 2 δ_jk`, so
   `B(x) = x·σ` is a CAR system on `ℝ³`. [ref: nielsen_chuang_qci]
@@ -164,7 +173,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {𝒜 : Type*} [CStarAlgebra 𝒜] [Nontrivial 𝒜] (B : CARSystem (innerₗ E) 𝒜)
 
 /-- In any nonzero unital C*-algebra, the norm of a Majorana field operator equals the norm
-of its label. Thus the label alone fixes the field norm. -/
+of its label. Thus the label alone fixes the field norm. For operators on a Hilbert space this is
+Theorem 4.1 (2) of Dereziński. -/
 @[simp]
 lemma norm_apply (x : E) : ‖B x‖ = ‖x‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp

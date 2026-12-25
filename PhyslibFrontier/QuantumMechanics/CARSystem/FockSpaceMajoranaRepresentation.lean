@@ -46,9 +46,14 @@ representation is then not irreducible if there is at least one mode.
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 7.1, Theorem 7.1 (the fields `a*(w) + a(w)` on the fermionic Fock space, for
-  `w` in the complex one-particle space; here `w` is a real superposition of the modes),
+  `w` in the complex one-particle space, form the irreducible Fock representation; here `w` is a
+  real superposition of the modes),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S7.SS1.
   [ref: derezinski2006]
+* A. Yu. Kitaev, Unpaired Majorana fermions in quantum wires, Phys.-Usp. 44 (2001), 131–136,
+  Introduction, equations (1) and (2) (the two Majorana operators `a† + a` and
+  `(a - a†) / i = i (a† - a)` of each mode),
+  https://ar5iv.labs.arxiv.org/html/cond-mat/0010440#Sx1.E1. [ref: kitaev_2001]
 
 -/
 
@@ -72,8 +77,8 @@ the modes only fixes the Jordan–Wigner signs.
 
 This explicit representation on a nonzero Hilbert space shows that the CAR are consistent for any
 number of modes and that the CAR algebra is nonzero. Irreducibility is not needed for this. The
-irreducible representation usually called the Fock representation also contains the second Majorana
-operator `i (a_i† - a_i)` of each mode. -/
+irreducible representation usually called the Fock representation (Dereziński, Theorem 7.1) also
+contains the second Majorana operator `i (a_i† - a_i)` of each mode. -/
 def fockSpaceMajoranaRepresentation (b : HilbertBasis ι ℝ E) :
     CARSystem (innerₗ E) (FermionicFockSpace ι →L[ℂ] FermionicFockSpace ι) :=
   ofHilbertBasis majoranaOperator star_majoranaOperator majoranaOperator_anticommutation b

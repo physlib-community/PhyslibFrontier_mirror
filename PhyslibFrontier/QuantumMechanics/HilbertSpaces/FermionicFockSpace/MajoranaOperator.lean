@@ -38,6 +38,16 @@ Each mode has a second Majorana operator, `i (a_i† - a_i)`, which is not treat
 
 ## iv. References
 
+* A. Yu. Kitaev, Unpaired Majorana fermions in quantum wires, Phys.-Usp. 44 (2001), 131–136,
+  Introduction, equations (1) and (2) (the two Majorana operators `a† + a` and
+  `(a - a†) / i = i (a† - a)` of each mode, and their anticommutation relations),
+  https://ar5iv.labs.arxiv.org/html/cond-mat/0010440#Sx1.E1. [ref: kitaev_2001]
+* Wikipedia contributors, Majorana fermion, section Identities (the Majorana operators `f† + f` and
+  `i (f† - f)` of a fermion mode, and the relations `{γ_i, γ_j} = 2 δ_ij`).
+  <https://en.wikipedia.org/wiki/Majorana_fermion#Identities>. [ref: wikipedia_majorana_fermion]
+* P. Jordan and E. Wigner, Über das Paulische Äquivalenzverbot, Z. Phys. 47 (1928), 631–651, the
+  paper which introduced the Jordan–Wigner construction. https://doi.org/10.1007/BF01331938
+  [ref: jordan_wigner_1928]
 * Wikipedia contributors, Jordan–Wigner transformation, introduction (the construction was proposed
   by Jordan and Wigner in 1928).
   <https://en.wikipedia.org/wiki/Jordan%E2%80%93Wigner_transformation>.
@@ -66,7 +76,8 @@ variable {ι : Type*} [LinearOrder ι]
 
 /-- The Majorana operator `γ_i = a_i† + a_i` of mode `i`. It acts on amplitudes by
 `(γ_i ψ)(S) = ± ψ(S ∆ {i})`, where `S ∆ {i}` is `S` with the occupation of mode `i` changed and the
-sign is the Jordan–Wigner sign. It preserves inner products of states. -/
+sign is the Jordan–Wigner sign. It preserves inner products of states. This is the first of the two
+Majorana operators of a mode in Kitaev (2001), equation (1). -/
 def majoranaOperator (i : ι) : FermionicFockSpace ι →L[ℂ] FermionicFockSpace ι :=
   LinearIsometry.toContinuousLinearMap <| LinearMap.isometryOfInner
     { toFun ψ := ⟨fun S => jordanWignerSign i S * ψ (S ∆ {i}), by
@@ -130,7 +141,7 @@ lemma majoranaOperator_anticommutation_of_lt {i j : ι} (h : i < j) :
   ring
 
 /-- The canonical anticommutation relations `{γ_i, γ_j} = 2 δ_ij` of the Majorana operators
-`γ_i` of the modes. -/
+`γ_i` of the modes, as in Kitaev (2001), equation (2). -/
 lemma majoranaOperator_anticommutation (i j : ι) :
     majoranaOperator i * majoranaOperator j + majoranaOperator j * majoranaOperator i =
       if i = j then 2 else 0 := by
