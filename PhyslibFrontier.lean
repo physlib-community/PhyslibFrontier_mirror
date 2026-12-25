@@ -17,7 +17,8 @@ import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice
-import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.Basic
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.WithBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema

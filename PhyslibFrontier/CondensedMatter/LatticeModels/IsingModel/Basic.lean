@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
@@ -29,6 +29,10 @@ inside.
 Flipping every spin does not change the energy. This symmetry is broken spontaneously in the
 ordered phase of the ferromagnet at low temperature.
 
+For nested regions `Λ ⊆ Λ'`, the bonds of `Λ'` that are not bonds of `Λ` have both ends outside
+`Λ`. Changing only the spins inside `Λ` therefore changes the energy of `Λ'` as much as the energy
+of `Λ`.
+
 A symmetry of the lattice, such as a translation, maps bonds to bonds. The energy does not change
 when such a symmetry is applied to the region and the spins together.
 
@@ -41,6 +45,8 @@ when such a symmetry is applied to the region and the spins together.
 - `IsingModel.energy_neg` : flipping every spin does not change the energy.
 - `IsingModel.energy_congr` : the energy of a region depends only on the spins in the region and
   on its neighbours.
+- `IsingModel.energy_sub_energy_of_subset` : changing only the spins inside a region changes the
+  energy of a larger region as much as the energy of the region itself.
 - `IsingModel.energy_image` : a symmetry of the lattice, applied to the region and the spins
   together, does not change the energy.
 - `IsingModel.energy_const_le` : in a ferromagnet, a configuration with all spins aligned has the
@@ -52,7 +58,8 @@ when such a symmetry is applied to the region and the spins together.
 - B. The energy of a bond
 - C. The bonds of a region
 - D. The energy of a region
-- E. Symmetries of the lattice
+- E. Nested regions
+- F. Symmetries of the lattice
 
 ## iv. References
 
@@ -167,6 +174,11 @@ variable (I) in
 lemma bonds_mono (h : Λ ⊆ Λ') : I.bonds Λ ⊆ I.bonds Λ' :=
   Finset.biUnion_subset_biUnion_of_subset_left _ h
 
+/-- A bond of a region `Λ'` that is not a bond of a region `Λ` has both ends outside `Λ`. -/
+lemma notMem_of_mem_bonds_sdiff {e : Sym2 V} (he : e ∈ I.bonds Λ' \ I.bonds Λ) {x : V}
+    (hx : x ∈ e) : x ∉ Λ := fun hxΛ =>
+  (Finset.mem_sdiff.1 he).2 (mem_bonds.2 ⟨(mem_bonds.1 (Finset.mem_sdiff.1 he).1).1, x, hxΛ, hx⟩)
+
 /-! ## D. The energy of a region -/
 
 variable (I Λ) (σ σ' : V → IsingSpin)
@@ -216,7 +228,32 @@ lemma energy_const_le (hJ : 0 ≤ I.coupling) (s : IsingSpin) :
     rw [bondEnergy_const]
     exact neg_coupling_le_bondEnergy hJ σ e
 
-/-! ## E. Symmetries of the lattice -/
+/-! ## E. Nested regions -/
+
+variable {Λ} in
+/-- The energy of a larger region is the energy of a smaller region inside it plus the energies
+of the bonds of the larger region that do not touch the smaller one. -/
+lemma energy_eq_energy_add_sum_sdiff (h : Λ ⊆ Λ') :
+    I.energy Λ' σ = I.energy Λ σ + ∑ e ∈ I.bonds Λ' \ I.bonds Λ, I.bondEnergy σ e := by
+  rw [energy, energy, ← Finset.sum_sdiff (bonds_mono (I := I) h), add_comm]
+
+variable {Λ σ σ'} in
+/-- When only the spins inside a region `Λ` change, the energy of a larger region `Λ'` changes by
+as much as the energy of `Λ`. -/
+lemma energy_sub_energy_of_subset (h : Λ ⊆ Λ') (hσ : ∀ x ∉ Λ, σ x = σ' x) :
+    I.energy Λ' σ - I.energy Λ' σ' = I.energy Λ σ - I.energy Λ σ' := by
+  have hbonds : ∑ e ∈ I.bonds Λ' \ I.bonds Λ, I.bondEnergy σ e =
+      ∑ e ∈ I.bonds Λ' \ I.bonds Λ, I.bondEnergy σ' e := by
+    refine Finset.sum_congr rfl fun e he => ?_
+    induction e using Sym2.ind with
+    | _ x y =>
+      rw [bondEnergy_mk, bondEnergy_mk,
+        hσ x (notMem_of_mem_bonds_sdiff he (Sym2.mem_mk_left x y)),
+        hσ y (notMem_of_mem_bonds_sdiff he (Sym2.mem_mk_right x y))]
+  rw [I.energy_eq_energy_add_sum_sdiff σ h, I.energy_eq_energy_add_sum_sdiff σ' h, hbonds,
+    add_sub_add_right_eq_sub]
+
+/-! ## F. Symmetries of the lattice -/
 
 variable (φ : I.graph ≃g I.graph)
 

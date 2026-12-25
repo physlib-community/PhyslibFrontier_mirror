@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.WithBoundaryCondition
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 /-!
 
@@ -24,9 +25,15 @@ This is a finite canonical ensemble of Physlib. Its partition function, probabil
 energy and entropy are therefore those of `CanonicalEnsemble`. In particular every configuration
 has a positive probability, and the probabilities sum to one.
 
-Only the boundary spins next to `Λ` matter. Flipping the boundary condition and every spin of `Λ`
-together changes nothing. In a ferromagnet whose boundary spins all point the same way, the
-configuration in which every spin of `Λ` points that way too is the most probable.
+Only the boundary spins next to `Λ` matter. The Gibbs distributions of nested regions `Λ ⊆ Λ'`
+are consistent. Fix the spins of `Λ'` outside `Λ`. Then the spins of `Λ` follow the Gibbs
+distribution of `Λ`, with the fixed spins as part of its boundary condition. This is the
+finite-volume form of the Dobrushin–Lanford–Ruelle (DLR) condition. That condition defines the
+Gibbs measures of the infinite lattice.
+
+Flipping the boundary condition and every spin of `Λ` together changes nothing. In a ferromagnet
+whose boundary spins all point the same way, the configuration in which every spin of `Λ` points
+that way too is the most probable.
 
 A symmetry of the lattice maps a region to another region of the same shape. The two regions have
 the same thermodynamics when the boundary condition is carried along by the symmetry.
@@ -39,6 +46,8 @@ the same thermodynamics when the boundary condition is carried along by the symm
   Boltzmann factors of the configurations of the region.
 - `IsingModel.canonicalEnsemble_congr` : the ensemble depends only on the boundary spins that are
   neighbours of the region.
+- `IsingModel.canonicalEnsemble_probability_of_subset` : the Gibbs distributions of nested
+  regions are consistent.
 - `IsingModel.canonicalEnsemble_neg` : flipping the boundary condition gives the same ensemble
   with every spin of the region flipped.
 - `IsingModel.canonicalEnsemble_image` : a symmetry of the lattice maps the ensemble of a region
@@ -50,15 +59,17 @@ the same thermodynamics when the boundary condition is carried along by the symm
 
 - A. The canonical ensemble of a region
 - B. Dependence on the boundary condition
-- C. The spin flip
-- D. Aligned boundary spins
-- E. Symmetries of the lattice
+- C. Nested regions
+- D. The spin flip
+- E. Aligned boundary spins
+- F. Symmetries of the lattice
 
 ## iv. References
 
 * Wikipedia contributors, Gibbs measure, section "Formal definition on lattices" (the Hamiltonian
   and the partition function of a finite region with boundary conditions, with the Ising model
-  as the example), <https://en.wikipedia.org/wiki/Gibbs_measure#Formal_definition_on_lattices>.
+  as the example, and the Dobrushin–Lanford–Ruelle equation),
+  <https://en.wikipedia.org/wiki/Gibbs_measure#Formal_definition_on_lattices>.
   [ref: wikipedia_gibbs_measure]
 
 -/
@@ -69,7 +80,7 @@ namespace Physlib.CondensedMatter
 
 namespace IsingModel
 
-open MeasureTheory CanonicalEnsemble
+open MeasureTheory CanonicalEnsemble IsingSpin
 
 variable {V : Type} [DecidableEq V] (I : IsingModel V) (Λ : Finset V) (τ τ' : V → IsingSpin)
   (kB : BoltzmannConstant) (T : Temperature)
@@ -81,7 +92,7 @@ fixed at the boundary condition `τ`. A microstate is a spin configuration `σ` 
 is the energy of `Λ` in the configuration of the whole lattice that agrees with `σ` inside `Λ`
 and with `τ` outside. -/
 noncomputable def canonicalEnsemble : CanonicalEnsemble (Λ → IsingSpin) where
-  energy σ := I.energy Λ (Function.extend Subtype.val σ τ)
+  energy σ := I.energy Λ (withBoundaryCondition σ τ)
   dof := 0
   μ := Measure.count
   energy_measurable := .of_discrete
@@ -89,7 +100,7 @@ noncomputable def canonicalEnsemble : CanonicalEnsemble (Λ → IsingSpin) where
 /-- The energy of the configuration `σ` of a region is the energy of the region when the whole
 lattice has the spins of `σ` inside the region and those of the boundary condition `τ` outside. -/
 @[simp] lemma canonicalEnsemble_energy (σ : Λ → IsingSpin) :
-    (I.canonicalEnsemble Λ τ).energy σ = I.energy Λ (Function.extend Subtype.val σ τ) := rfl
+    (I.canonicalEnsemble Λ τ).energy σ = I.energy Λ (withBoundaryCondition σ τ) := rfl
 
 /-- A finite region has finitely many spin configurations, and each is counted once. -/
 instance : IsFinite (I.canonicalEnsemble Λ τ) where
@@ -101,8 +112,7 @@ instance : IsFinite (I.canonicalEnsemble Λ τ) where
 factors of the spin configurations of the region. -/
 lemma canonicalEnsemble_partitionFunction :
     (I.canonicalEnsemble Λ τ).partitionFunction kB T =
-      ∑ σ : Λ → IsingSpin,
-        Real.exp (-T.β kB * I.energy Λ (Function.extend Subtype.val σ τ)) :=
+      ∑ σ : Λ → IsingSpin, Real.exp (-T.β kB * I.energy Λ (withBoundaryCondition σ τ)) :=
   partitionFunction_of_fintype kB _ T
 
 /-! ## B. Dependence on the boundary condition -/
@@ -113,17 +123,59 @@ the region. -/
 lemma canonicalEnsemble_congr (h : ∀ x ∈ Λ, ∀ y ∉ Λ, I.graph.Adj x y → τ y = τ' y) :
     I.canonicalEnsemble Λ τ = I.canonicalEnsemble Λ τ' := by
   refine CanonicalEnsemble.ext (funext fun σ => ?_) rfl rfl rfl
-  have hin (x : V) (hx : x ∈ Λ) :
-      Function.extend Subtype.val σ τ x = Function.extend Subtype.val σ τ' x := by
-    rw [← Subtype.coe_mk x hx, Subtype.val_injective.extend_apply,
-      Subtype.val_injective.extend_apply]
+  have hin (x : V) (hx : x ∈ Λ) : withBoundaryCondition σ τ x = withBoundaryCondition σ τ' x := by
+    rw [withBoundaryCondition_apply_of_mem σ τ hx, withBoundaryCondition_apply_of_mem σ τ' hx]
   refine I.energy_congr Λ hin fun x hx y hxy => ?_
   by_cases hy : y ∈ Λ
   · exact hin y hy
-  · have hy' : ¬∃ a : Λ, a.val = y := fun ⟨a, ha⟩ => hy (ha ▸ a.2)
-    rw [Function.extend_apply' _ _ _ hy', Function.extend_apply' _ _ _ hy', h x hx y hy hxy]
+  · rw [withBoundaryCondition_apply_of_notMem σ τ hy, withBoundaryCondition_apply_of_notMem σ τ' hy,
+      h x hx y hy hxy]
 
-/-! ## C. The spin flip -/
+/-! ## C. Nested regions -/
+
+variable {Λ Λ'} in
+/-- For nested regions `Λ ⊆ Λ'`, changing a configuration `σ` of `Λ'` only inside `Λ` into the
+spins `ρ` changes the energy of `Λ'` as much as the energy of `Λ`. The boundary condition of `Λ'`
+is `τ`. The boundary condition of `Λ` is `σ` in `Λ'` and `τ` outside `Λ'`. -/
+lemma canonicalEnsemble_energy_sub_of_subset (h : Λ ⊆ Λ') (σ : Λ' → IsingSpin)
+    (ρ : Λ → IsingSpin) :
+    (I.canonicalEnsemble Λ' τ).energy
+        (fun x => withBoundaryCondition ρ (withBoundaryCondition σ τ) x) -
+      (I.canonicalEnsemble Λ' τ).energy σ =
+    (I.canonicalEnsemble Λ (withBoundaryCondition σ τ)).energy ρ -
+      (I.canonicalEnsemble Λ (withBoundaryCondition σ τ)).energy fun x => σ ⟨x, h x.2⟩ := by
+  rw [canonicalEnsemble_energy, canonicalEnsemble_energy, canonicalEnsemble_energy,
+    canonicalEnsemble_energy, withBoundaryCondition_of_subset h,
+    ← withBoundaryCondition_restrict_of_subset h, withBoundaryCondition_restrict]
+  exact I.energy_sub_energy_of_subset h fun y hy => withBoundaryCondition_apply_of_notMem ρ _ hy
+
+variable {Λ Λ'} in
+/-- The Gibbs distributions of nested regions `Λ ⊆ Λ'` are consistent. Let the boundary condition
+of `Λ'` be `τ`. The probability of a configuration `σ` of `Λ'` is the probability that the spins
+of `Λ'` outside `Λ` are those of `σ`, times the probability of the spins of `σ` in `Λ`. This
+second probability is in the Gibbs distribution of `Λ` whose boundary condition is `σ` in `Λ'` and
+`τ` outside `Λ'`. -/
+lemma canonicalEnsemble_probability_of_subset (h : Λ ⊆ Λ') (σ : Λ' → IsingSpin) :
+    (I.canonicalEnsemble Λ' τ).probability kB T σ =
+      (∑ ρ : Λ → IsingSpin, (I.canonicalEnsemble Λ' τ).probability kB T
+        fun x => withBoundaryCondition ρ (withBoundaryCondition σ τ) x) *
+      (I.canonicalEnsemble Λ (withBoundaryCondition σ τ)).probability kB T
+        fun x => σ ⟨x, h x.2⟩ := by
+  set 𝓒 := I.canonicalEnsemble Λ (withBoundaryCondition σ τ)
+  set E₀ := (I.canonicalEnsemble Λ' τ).energy σ - 𝓒.energy fun x => σ ⟨x, h x.2⟩
+  have hE (ρ : Λ → IsingSpin) : (I.canonicalEnsemble Λ' τ).energy
+      (fun x => withBoundaryCondition ρ (withBoundaryCondition σ τ) x) = E₀ + 𝓒.energy ρ := by
+    have := I.canonicalEnsemble_energy_sub_of_subset τ h σ ρ
+    linarith
+  have hσ : (I.canonicalEnsemble Λ' τ).energy σ = E₀ + 𝓒.energy fun x => σ ⟨x, h x.2⟩ := by
+    simp [E₀]
+  have hZ : 0 < 𝓒.mathematicalPartitionFunction kB T :=
+    mathematicalPartitionFunction_pos_finite kB _ T
+  simp only [probability, hE, hσ, ← Finset.sum_div, mul_add, Real.exp_add, ← Finset.mul_sum]
+  rw [← mathematicalPartitionFunction_of_fintype, div_mul_div_comm,
+    mul_right_comm _ (𝓒.mathematicalPartitionFunction kB T), mul_div_mul_right _ _ hZ.ne']
+
+/-! ## D. The spin flip -/
 
 /-- Flipping the boundary condition gives the same canonical ensemble with every spin of the
 region flipped. -/
@@ -134,13 +186,13 @@ lemma canonicalEnsemble_neg : I.canonicalEnsemble Λ (-τ) =
     inferInstance
   refine CanonicalEnsemble.ext (funext fun σ => ?_) rfl rfl hfinite.μ_eq_count.symm
   rw [energy_congr_apply, canonicalEnsemble_energy, canonicalEnsemble_energy,
-    MeasurableEquiv.neg_apply, ← I.energy_neg, ← Function.extend_neg, neg_neg]
+    MeasurableEquiv.neg_apply, ← I.energy_neg, ← withBoundaryCondition_neg, neg_neg]
 
 /-- The energy of a configuration of a region does not change when the boundary condition and
 every spin of the region are flipped together. -/
 lemma canonicalEnsemble_neg_energy (σ : Λ → IsingSpin) :
     (I.canonicalEnsemble Λ (-τ)).energy (-σ) = (I.canonicalEnsemble Λ τ).energy σ := by
-  rw [canonicalEnsemble_energy, canonicalEnsemble_energy, Function.extend_neg, energy_neg]
+  rw [canonicalEnsemble_energy, canonicalEnsemble_energy, withBoundaryCondition_neg, energy_neg]
 
 /-- Flipping the boundary condition does not change the partition function of a region. -/
 lemma canonicalEnsemble_neg_partitionFunction :
@@ -162,16 +214,13 @@ lemma canonicalEnsemble_neg_μProd :
       ((I.canonicalEnsemble Λ τ).μProd kB T).map Neg.neg := by
   rw [canonicalEnsemble_neg, μProd_congr, MeasurableEquiv.symm_neg, MeasurableEquiv.neg_apply]
 
-/-! ## D. Aligned boundary spins -/
+/-! ## E. Aligned boundary spins -/
 
 /-- When every boundary spin and every spin of a region is equal to `s`, the energy is minus the
 coupling constant times the number of bonds of the region. -/
 lemma canonicalEnsemble_energy_const (s : IsingSpin) :
     (I.canonicalEnsemble Λ fun _ => s).energy (fun _ => s) = -I.coupling * (I.bonds Λ).card := by
-  rw [canonicalEnsemble_energy, ← I.energy_const Λ s]
-  congr 1
-  funext x
-  simp [Function.extend_def]
+  rw [canonicalEnsemble_energy, withBoundaryCondition_const, energy_const]
 
 variable {I} in
 /-- In a ferromagnet whose boundary spins all equal `s`, the configuration with every spin of the
@@ -194,7 +243,7 @@ lemma canonicalEnsemble_probability_le_const (hJ : 0 ≤ I.coupling) (s : IsingS
     (canonicalEnsemble_energy_const_le Λ hJ s σ) (neg_nonpos.2 (T.β kB).coe_nonneg)))
     (mathematicalPartitionFunction_nonneg kB _ T)
 
-/-! ## E. Symmetries of the lattice -/
+/-! ## F. Symmetries of the lattice -/
 
 variable {I} (φ : I.graph ≃g I.graph)
 
@@ -220,11 +269,11 @@ lemma canonicalEnsemble_image : I.canonicalEnsemble (Λ.image φ) τ =
   congr 1
   funext x
   by_cases hx : x ∈ Λ
-  · rw [Function.comp_apply, ← Subtype.coe_mk x hx, Subtype.val_injective.extend_apply,
-      configurationEquiv_apply]
-    exact Subtype.val_injective.extend_apply σ τ ⟨φ x, Finset.mem_image_of_mem φ hx⟩
-  · rw [Function.comp_apply, Function.extend_apply' _ _ _ (by simpa using hx),
-      Function.extend_apply' _ _ _ (by simpa using hx), Function.comp_apply]
+  · rw [Function.comp_apply, withBoundaryCondition_apply_of_mem σ τ (Finset.mem_image_of_mem φ hx),
+      withBoundaryCondition_apply_of_mem _ _ hx, configurationEquiv_apply]
+  · rw [Function.comp_apply,
+      withBoundaryCondition_apply_of_notMem σ τ (φ.injective.mem_finset_image.not.2 hx),
+      withBoundaryCondition_apply_of_notMem _ _ hx, Function.comp_apply]
 
 /-- The partition function of a region does not change when a symmetry `φ` of the lattice is
 applied to the region and the boundary condition together. -/

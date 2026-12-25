@@ -26,10 +26,13 @@
 - The finite-volume Gibbs distribution is Physlib's `CanonicalEnsemble`:
   `I.canonicalEnsemble Λ τ : CanonicalEnsemble (Λ → IsingSpin)` for a boundary condition
   `τ : V → IsingSpin`. The configuration of the whole lattice made from `σ : Λ → IsingSpin` and
-  `τ` is written `Function.extend Subtype.val σ τ`, with no definition of its own. Mathlib's
-  `Function.extend_neg`, `Function.Injective.extend_apply` and `Function.extend_apply'` are the
-  lemmas to use with it. If later files need it often, a named definition with its own lemmas
-  may be worth adding.
+  `τ` is `IsingSpin.withBoundaryCondition σ τ` (in `IsingSpin/WithBoundaryCondition.lean`, since it
+  uses only `IsingSpin` and not `IsingModel`; defined as `Function.extend Subtype.val σ τ`).
+  `IsingModel/CanonicalEnsemble.lean` opens `IsingSpin` to use it. Use its lemmas (`_apply_coe`, `_apply_of_mem`,
+  `_apply_of_notMem`, `_neg`, `_const`, `_of_subset`, `_restrict`, `_restrict_of_subset`) rather
+  than unfolding it. For nested regions `Λ ⊆ Λ'`, the configuration of `Λ'` with spins `ρ` in `Λ`
+  and `σ` elsewhere is `fun x : Λ' => withBoundaryCondition ρ (withBoundaryCondition σ τ) x`, and
+  the restriction of `σ` to `Λ` is `fun x : Λ => σ ⟨x, h x.2⟩`.
 - Physlib's `CanonicalEnsemble ι` needs `ι : Type`, so `IsingModel/CanonicalEnsemble.lean` takes
   `V : Type`, not `V : Type*`. The ensemble has an `IsFinite` instance, so Physlib's lemmas for
   finite ensembles apply (`partitionFunction_of_fintype`, `probability_pos`,
@@ -50,7 +53,8 @@
 
 ## Done
 
-- `CondensedMatter/LatticeModels/IsingSpin.lean`: `IsingSpin`, `toReal`, the spin flip, the
+- `CondensedMatter/LatticeModels/IsingSpin/Basic.lean` (formerly `IsingSpin.lean`): `IsingSpin`,
+  `toReal`, the spin flip, the
   product of the values of two spins (`toReal_mul_toReal_eq_one_iff`, `toReal_mul_toReal_le_one`),
   and the `MeasurableSpace`, `DiscreteMeasurableSpace` and `Nonempty` instances.
 - `CondensedMatter/LatticeModels/IsingModel/Basic.lean`: `IsingModel`, `bondEnergy`, `bonds`
@@ -79,12 +83,22 @@
 - `CondensedMatter/LatticeModels/IsingModel/SquareLattice.lean`: `IsingModel.squareLattice J`, its
   four neighbours per site, the bound of the energy by the number of sites, and the translation
   invariance of the energy and the partition function.
+- `CondensedMatter/LatticeModels/IsingSpin/WithBoundaryCondition.lean`: `withBoundaryCondition`
+  and its lemmas; `CanonicalEnsemble.lean` now uses it everywhere instead of `Function.extend`.
+- Nested regions `Λ ⊆ Λ'`: in `IsingModel/Basic.lean`, `notMem_of_mem_bonds_sdiff` (with the other
+  facts about `bonds` in section C), `energy_eq_energy_add_sum_sdiff` (the energy of `Λ'` is that
+  of `Λ` plus the bonds of `Λ'` not touching `Λ`) and `energy_sub_energy_of_subset` (changing spins only inside `Λ`
+  changes the energy of `Λ'` as much as that of `Λ`). In `IsingModel/CanonicalEnsemble.lean`,
+  `canonicalEnsemble_energy_sub_of_subset` and the finite-volume DLR consistency
+  `canonicalEnsemble_probability_of_subset`: the probability of `σ` in `Λ'` is the marginal
+  probability of the spins of `σ` in `Λ' \ Λ` (a sum over the configurations `ρ` of `Λ`) times the
+  probability of `σ` restricted to `Λ` in the ensemble of `Λ` with boundary condition
+  `withBoundaryCondition σ τ`.
 
 ## Next steps
 
-1. Nested regions: for `Λ ⊆ Λ'`, the energy of `Λ'` is the energy of `Λ` plus the energies of the
-   bonds of `Λ'` that do not touch `Λ`. From this the consistency (DLR) property: the Gibbs
-   distribution of `Λ'` conditioned on the spins outside `Λ` is the Gibbs distribution of `Λ`.
+1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
+   `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
 3. Expectation values of observables in `canonicalEnsemble` (the magnetisation of a site, spin
