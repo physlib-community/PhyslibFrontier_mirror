@@ -5,9 +5,12 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Physlib.QuantumMechanics.Operators.Symmetric
 /-!
 
@@ -44,6 +47,10 @@ Dividing by `τ` and letting `τ → 0` shows that `χ` is already in the domain
 Moreover `Φ(x)` is the only self-adjoint operator that acts as the limit above on its domain. It
 is also the closure of its restriction to any dense domain that the `W(s x)` map into itself.
 
+The correlations of quantum field theory are expectation values of products `Φ(x₁) ⋯ Φ(xₙ)`. Such a
+product is not defined on every state. It is defined on `ψ` if the expectation value `⟨ψ, W(y) ψ⟩`
+is a smooth function of `y`, on every finite-dimensional subspace of phase space.
+
 ## ii. Key results
 
 - `WeylSystem.generatorGraph` : the pairs `(ψ, φ)` with `(W(t x) ψ - ψ) / (i t) → φ`.
@@ -59,6 +66,7 @@ is also the closure of its restriction to any dense domain that the `W(s x)` map
   commutes with `Φ(x)`.
 - `WeylSystem.hasDerivAt_apply_smul_apply` : `d/dt W(t x) ψ = i W(t x) Φ(x) ψ` for `ψ` in the
   domain of `Φ(x)`.
+- `WeylSystem.hasDerivAt_apply_smul_apply_zero` : the same at `t = 0`, for any form.
 - `WeylSystem.integral_mem_graph_generator` : for a regular Weyl system,
   `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`.
 - `WeylSystem.dense_domain_generator` : for a regular Weyl system, the generator has a dense
@@ -71,6 +79,8 @@ is also the closure of its restriction to any dense domain that the `W(s x)` map
   `d/dt ⟨φ, W(t x) ψ⟩ = i ⟨φ, W(t x) χ⟩` for a dense set of states `φ`.
 - `WeylSystem.closure_eq_generator_of_le` : the generator is the closure of its restriction to a
   dense domain that the `W(s x)` map into itself.
+- `WeylSystem.mem_domain_prod_generator_of_contDiff_inner` : products of field operators are defined
+  on a state `ψ` for which `⟨ψ, W(y) ψ⟩` is smooth.
 
 ## iii. Table of contents
 
@@ -81,6 +91,7 @@ is also the closure of its restriction to any dense domain that the `W(s x)` map
 - E. The domain of the generator of a regular Weyl system is dense
 - F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
 - G. Recognising the generator on a smaller domain
+- H. Products of field operators
 
 ## iv. References
 
@@ -250,6 +261,16 @@ lemma hasDerivAt_apply_smul_apply (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
   rw [smul_smul, ← mul_apply_eq_comp, W.apply_smul_mul_apply_smul hω, add_comm t s,
     mul_inv, mul_comm I, mul_assoc, inv_mul_cancel₀ I_ne_zero, mul_one, ← ofReal_inv,
     coe_smul]
+
+/-- Let `ψ` be a state in the domain of the generator `Φ(x)` of `t ↦ W(t x)`, with `Φ(x) ψ = φ`.
+Then the curve `t ↦ W(t x) ψ` has the derivative `i φ` at `t = 0`, for any form. -/
+lemma hasDerivAt_apply_smul_apply_zero {ψ φ : H} (h : (ψ, φ) ∈ (W.generator x).graph) :
+    HasDerivAt (fun t : ℝ => W (t • x) ψ) (I • φ) 0 := by
+  rw [hasDerivAt_iff_tendsto_slope_zero]
+  refine (((W.mem_graph_generator_iff x ψ φ).1 h).const_smul I).congr fun t => ?_
+  rw [smul_smul, mul_inv, mul_comm I, mul_assoc, inv_mul_cancel₀ I_ne_zero, mul_one, ← ofReal_inv,
+    coe_smul]
+  simp
 
 /-!
 
@@ -426,6 +447,116 @@ lemma closure_eq_generator_of_le (hω : ω.IsAlt) (hW : W.IsRegular) {T : H →�
       simp
     · simp [inner_apply_eq_inner_apply_neg]
   rw [← (hsymm.isUnbounded_iff_hasDenseDomain.2 hT).adjoint_adjoint_eq_closure, hadj, hΦ]
+
+/-!
+
+## H. Products of field operators
+
+A product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on the states to which the operators can be
+applied one after the other. Let `⟨ψ, W(y) ψ⟩` be a smooth function of `y` on every
+finite-dimensional subspace of phase space. This function is the characteristic function of the
+fields in the state `ψ`, so its derivatives are their moments. The results here show that all
+products of field operators are then defined on `ψ`.
+
+-/
+
+open scoped InnerProductSpace in
+/-- Let `⟨ψ, W(y) ψ⟩` be smooth in `y` on every finite-dimensional subspace of phase space. Take
+the difference quotients of `ψ` at the times `s` and `t` along a phase-space vector `x`. Let `y` be
+the combination of the vectors `z` with the coefficients `r`. Then the matrix element of `W(y)`
+between the two quotients is a smooth function of `r`, `s` and `t`. It has a smooth extension to
+`s = 0` and `t = 0`. -/
+lemma exists_contDiff_inner_smul_apply_smul_sub {ψ : H}
+    (hψ : ∀ {m : ℕ} (z : Fin m → V),
+      ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪ψ, W (∑ i, r i • z i) ψ⟫_ℂ)
+    {m : ℕ} (z : Fin m → V) :
+    ∃ q : ((Fin m → ℝ) × ℝ) × ℝ → ℂ, ContDiff ℝ (⊤ : ℕ∞) q ∧
+      ∀ r, ∀ s ≠ (0 : ℝ), ∀ t ≠ (0 : ℝ), ⟪((s : ℂ) * I)⁻¹ • (W (s • x) ψ - ψ),
+        W (∑ i, r i • z i) (((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ))⟫_ℂ = q ((r, s), t) := by
+  have hk : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+      ⟪W (p.1.2 • x) ψ, W (∑ i, p.1.1 i • z i) (W (p.2 • x) ψ)⟫_ℂ := by
+    have hcons : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+        (Fin.cons (p.2 - p.1.2) p.1.1 : Fin (m + 1) → ℝ) := contDiff_pi.2 fun i => by
+      refine Fin.cases ?_ (fun j => ?_) i <;> simp only [Fin.cons_zero, Fin.cons_succ] <;> fun_prop
+    have hω : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+        ω (p.1.2 • x) (∑ i, p.1.1 i • z i + p.2 • x) - ω (∑ i, p.1.1 i • z i) (p.2 • x) := by
+      simp only [map_add, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+      fun_prop
+    convert ((contDiff_const (c := I)).mul (ofRealCLM.contDiff.comp hω)).div_const 2 |>.cexp.mul
+      ((hψ (Fin.cons x z)).comp hcons) using 1
+    ext p
+    rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right, inner_apply_apply,
+      ← mul_assoc, ← exp_add]
+    simp only [Function.comp_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      ofRealCLM_apply]
+    congr 2
+    · push_cast
+      ring
+    · rw [show (p.2 - p.1.2) • x + ∑ i, p.1.1 i • z i =
+        ∑ i, p.1.1 i • z i + p.2 • x - p.1.2 • x by module]
+  obtain ⟨q₁, hq₁, h₁⟩ := hk.exists_contDiff_smul_eq_sub
+  obtain ⟨q₂, hq₂, h₂⟩ := ContDiff.exists_contDiff_smul_eq_sub
+    (f := fun p : ((Fin m → ℝ) × ℝ) × ℝ => q₁ ((p.1.1, p.2), p.1.2)) (by fun_prop)
+  refine ⟨fun p => q₂ ((p.1.1, p.2), p.1.2), by fun_prop, fun r s hs t ht => ?_⟩
+  have h : (s : ℂ) * t * q₂ ((r, t), s) =
+      ⟪W (s • x) ψ - ψ, W (∑ i, r i • z i) (W (t • x) ψ - ψ)⟫_ℂ := by
+    have hst := congrArg (t • ·) (h₂ (r, t) s)
+    simp only [smul_sub, h₁] at hst
+    simp only [zero_smul, apply_zero, one_apply_eq_self, Complex.real_smul] at hst
+    rw [map_sub, inner_sub_left, inner_sub_right, inner_sub_right]
+    linear_combination hst
+  have hs' : (s : ℂ) ≠ 0 := mod_cast hs
+  have ht' : (t : ℂ) ≠ 0 := mod_cast ht
+  rw [map_smul, inner_smul_left, inner_smul_right, ← h]
+  simp only [map_inv₀, map_mul, conj_ofReal, conj_I]
+  field_simp
+  simp
+
+open scoped InnerProductSpace in
+/-- Let `⟨ψ, W(y) ψ⟩` be smooth in `y` on every finite-dimensional subspace of phase space. Then the
+field operator `Φ(x)` can be applied to `ψ`, and the state `χ = Φ(x) ψ` has the same property. -/
+lemma exists_mem_graph_generator_of_contDiff_inner {ψ : H}
+    (hψ : ∀ {m : ℕ} (z : Fin m → V),
+      ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪ψ, W (∑ i, r i • z i) ψ⟫_ℂ) :
+    ∃ χ, (ψ, χ) ∈ (W.generator x).graph ∧ ∀ {m : ℕ} (z : Fin m → V),
+      ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪χ, W (∑ i, r i • z i) χ⟫_ℂ := by
+  obtain ⟨q, hq, h⟩ := W.exists_contDiff_inner_smul_apply_smul_sub x hψ (Fin.elim0 : Fin 0 → V)
+  have hdom : ψ ∈ (W.generator x).domain := by
+    refine W.mem_domain_generator_of_tendsto_inner x (c := q ((0, 0), 0))
+      ((((hq.continuous.comp (f := fun p : ℝ × ℝ => (((0 : Fin 0 → ℝ), p.1), p.2))
+        (by fun_prop)).tendsto (0, 0)).mono_left ?_).congr' ?_)
+    · exact (prod_mono nhdsWithin_le_nhds nhdsWithin_le_nhds).trans nhds_prod_eq.ge
+    · filter_upwards [prod_mem_prod self_mem_nhdsWithin self_mem_nhdsWithin] with p hp
+      simpa using (h 0 p.1 hp.1 p.2 hp.2).symm
+  have hgraph := (W.generator x).mem_graph ⟨ψ, hdom⟩
+  refine ⟨_, hgraph, fun z => ?_⟩
+  obtain ⟨q, hq, h⟩ := W.exists_contDiff_inner_smul_apply_smul_sub x hψ z
+  have hlim := (W.mem_graph_generator_iff x _ _).1 hgraph
+  convert hq.comp (f := fun r => ((r, (0 : ℝ)), (0 : ℝ))) (by fun_prop) using 1
+  ext r
+  exact tendsto_nhds_unique (hlim.inner (((W _).continuous.tendsto _).comp hlim))
+    ((((hq.continuous.comp (f := fun t : ℝ => ((r, t), t)) (by fun_prop)).tendsto 0).mono_left
+      nhdsWithin_le_nhds).congr' (eventually_nhdsWithin_of_forall fun t ht => (h r t ht t ht).symm))
+
+open scoped InnerProductSpace in
+/-- Let `⟨ψ, W(y) ψ⟩` be smooth in `y` on every finite-dimensional subspace of phase space. Then
+every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on `ψ`. No regularity of the Weyl system
+is needed. -/
+lemma mem_domain_prod_generator_of_contDiff_inner {ψ : H}
+    (hψ : ∀ {m : ℕ} (z : Fin m → V),
+      ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪ψ, W (∑ i, r i • z i) ψ⟫_ℂ)
+    {n : ℕ} (x : Fin n → V) : ψ ∈ (List.ofFn fun i => W.generator (x i)).prod.domain := by
+  suffices ∃ χ, (ψ, χ) ∈ (List.ofFn fun i => W.generator (x i)).prod.graph ∧
+      ∀ {m : ℕ} (z : Fin m → V),
+        ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪χ, W (∑ i, r i • z i) χ⟫_ℂ from
+    LinearPMap.mem_domain_of_mem_graph this.choose_spec.1
+  induction n with
+  | zero => exact ⟨ψ, by simp, hψ⟩
+  | succ n ih =>
+    obtain ⟨φ, hφ, hφs⟩ := ih fun i => x i.succ
+    obtain ⟨χ, hχ, hχs⟩ := W.exists_mem_graph_generator_of_contDiff_inner (x 0) hφs
+    rw [List.ofFn_succ, List.prod_cons]
+    exact ⟨χ, LinearPMap.mem_graph_mul_iff.2 ⟨φ, hφ, hχ⟩, hχs⟩
 
 end WeylSystem
 

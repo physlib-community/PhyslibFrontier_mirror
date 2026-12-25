@@ -47,28 +47,36 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   (`Mathematics/ForMathlib/BigOperators/Fin.lean`): a sum over pairs `i < j` in `Fin (n + 1)`
   splits into the pairs `0 < j` and the pairs of successors. Use these for later pair sums
   (review of change 141 asked not to reprove such identities inline).
-- Same file, section H: GNS uniqueness and unitary Bogoliubov transformations.
+- Same file, section I: GNS uniqueness and unitary Bogoliubov transformations.
   `IsQuasiFree.exists_linearIsometryEquiv` (cyclic quasi-free states of two Weyl systems with the
   same `η(y, y)`: a unitary `U` with `U Ψ = Ψ'`, `U W(x) = W'(x) U`), `isUnitarilyEquivalent`,
   `exists_linearIsometryEquiv_apply_comp` (`U Ψ = Ψ'`, `U W(x) = W(S x) U` when
   `η'(S y, S y) = η(y, y)`), `exists_linearIsometryEquiv_apply_eq_self` (`S` keeps `η`: `U Ψ = Ψ`),
-  `..._of_isIrreducible`. Section I: squeeze operator
+  `..._of_isIrreducible`. Section J: squeeze operator
   `exists_linearIsometryEquiv_isQuasiFree_vacuumCovariance_compl₁₂`. The general step is
   `WeylSystem.exists_linearIsometryEquiv_of_inner_apply_eq` in `IsUnitarilyEquivalent.lean`
   (cyclic states with equal expectation values; `isUnitarilyEquivalent_of_inner_apply_eq` now
   uses it). Also `IsQuasiFree.ne_zero`.
+- Same file, section G: Wick's rule for field operators (Thm 9.2, (2) ⇒ (1)).
+  `mem_domain_prod_generator` (`Ψ` is in the domain of `Φ(x₁)⋯Φ(xₙ)`, written
+  `(List.ofFn fun i => W.generator (x i)).prod` in Physlib's monoid of `LinearPMap`s; split off a
+  factor with `LinearPMap.mem_graph_mul_iff`, ForMathlib),
+  `inner_apply_prod_generator` (`⟨Ψ, W(y)Φ(x₁)⋯Φ(xₙ)Ψ⟩` as a sum over Physlib's `WickContraction n`),
+  `wick_rule` (the case `y = 0`: sum over full contractions of products of two-point functions),
+  `inner_prod_generator_eq_zero_of_odd`. The induction removes the first field, as a derivative of
+  `W(t x₀)`, with the general recursion `WickContraction.sum_prod_mul_prod_uncontracted_succ`
+  (`QFT/PerturbationTheory/WickContraction/ExtractEquiv.lean`).
+- The domain result is general (`Generator.lean`, section H): if `⟨ψ, W(y)ψ⟩` is smooth on every
+  finite-dimensional subspace, then all products of fields are defined on `ψ`
+  (`mem_domain_prod_generator_of_contDiff_inner`). It uses Hadamard's lemma
+  `ContDiff.exists_contDiff_smul_eq_sub` (ForMathlib) and needs no regularity.
 - `SpaceAndTime/Space/VacuumCovariance.lean`: `Space.vacuumCovariance n`, `q·q' + p·p'` on
   `Space n × Space n`, with its diagonal and symmetry.
 
 ## Next steps
 
-1. Wick's rule for the field moments (Thm 9.2): odd moments vanish, even moments are sums over
-   pairings. The Weyl form is done (section F); what is left is the moments (name it
-   `IsQuasiFree.wick_rule`). With field operators
-   this needs `Φ(x₂)⋯Φ(xₙ)Ψ ∈ dom Φ(x₁)`, which section E does not give (only `Ψ ∈ dom Φ(x)`).
-   Routes: take derivatives of `wick_rule_weyl` in the `xᵢ` (with `W(t x)` scaled), or show
-   `W(y)Ψ` is in `dom Φ(x)` (the overlaps of its difference quotients are also explicit) and
-   iterate.
+1. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
+   needs `⟨Ψ, W(y)Ψ⟩` from the moments, for example from the convergent series of `‖Φ(y)ⁿΨ‖`.
 2. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
    with `inner_generator_generator` (small).
 3. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
