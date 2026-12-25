@@ -72,6 +72,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.S
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.HalfBaryonMinusLepton
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.Hypercharge
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.ThirdRightIsospin
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.AddGeneration
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Hom.IsEquivalence
@@ -79,7 +80,9 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMa
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.IsMinimal
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.PatiSalam
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.PatiSalamFlavorSymmetry
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Prod
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.SpecialUnitary
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreePatiSalam
 import PhyslibFrontier.Particles.StandardModel.ColorWeakRepresentation
 import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.Basic
 import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.WBosonMass
@@ -117,6 +120,7 @@ import PhyslibFrontier.QFT.FermionRepresentation.Defining
 import PhyslibFrontier.QFT.FermionRepresentation.DirectSum
 import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 import PhyslibFrontier.QFT.FermionRepresentation.OfCharges
+import PhyslibFrontier.QFT.FermionRepresentation.Prod
 import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
