@@ -117,6 +117,47 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
   Relations, Section 9.1 (bosonic quasi-free vectors, formula (9.70), Theorem 9.1 on regularity,
   Theorem 9.2 on the moments as sums over pairings, and Theorem 9.3),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S9.SS1. [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.3 (the field operators of a regular representation, defined with Stone's
+  theorem), https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS3. [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.4, Theorem 3.5 (Bogoliubov transformations, which turn the Weyl operators
+  `W(y)` into `W(S y)` for a linear map `S` that preserves the symplectic form). Dereziński spells
+  the name Bogolubov. https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.Thmtheorem5.
+  [ref: derezinski2006]
+* M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
+  Section VIII.4 (Stone's theorem). [ref: Reed1972]
+* M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175 (Stone's theorem),
+  https://doi.org/10.1073/pnas.16.2.172 [ref: stone_1930]
+* W. Heisenberg, Über den anschaulichen Inhalt der quantentheoretischen Kinematik und Mechanik,
+  Z. Phys. 43 (1927), 172–198, Section 1, equation (1), p. 175 (the uncertainty relation for
+  position and momentum). English translation, The Actual Content of Quantum Theoretical
+  Kinematics and Mechanics, NASA TM-77379 (1983), equation (1) on its page 5,
+  https://ntrs.nasa.gov/api/citations/19840008978/downloads/19840008978.pdf#page=7.
+  [ref: heisenberg_1927]
+* H. P. Robertson, The Uncertainty Principle, Phys. Rev. 34 (1929), 163–164 (the uncertainty
+  relation for any two observables, with their commutator on the right),
+  https://doi.org/10.1103/PhysRev.34.163 [ref: robertson1929uncertainty]
+* E. Schrödinger, Zum Heisenbergschen Unschärfeprinzip, Sitzungsberichte der Preussischen Akademie
+  der Wissenschaften, Physikalisch-mathematische Klasse (1930), 296–303 (the stronger relation
+  with the covariance of the two observables). English translation by A. Angelow and
+  M.-C. Batoni, About Heisenberg Uncertainty Relation, Section 1, equation (9),
+  https://arxiv.org/pdf/quant-ph/9903100v3#page=4. [ref: schrodinger1930heisenberg]
+* Wikipedia contributors, Uncertainty principle, section Mathematical formalism (the Robertson
+  and the Robertson–Schrödinger uncertainty relations).
+  <https://en.wikipedia.org/wiki/Uncertainty_principle#Mathematical_formalism>.
+  [ref: wikipedia_uncertainty_principle]
+* B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the uncertainty principle).
+  [ref: hall2013quantum]
+* G. C. Wick, The Evaluation of the Collision Matrix, Phys. Rev. 80 (1950), 268–272. Wick's rule
+  is named after this paper. Its abstract on p. 268 announces an algebraic theorem that simplifies
+  Dyson's reduction of the S-matrix to a sum over Feynman graphs.
+  https://journals.aps.org/pr/abstract/10.1103/PhysRev.80.268. [ref: wick_1950]
+* Wikipedia contributors, Wick's theorem, section Statement of the theorem (Wick's theorem, which
+  writes a product of creation and annihilation operators as a sum of normal-ordered products
+  with contractions). <https://en.wikipedia.org/wiki/Wick%27s_theorem#Statement_of_the_theorem>.
+  [ref: wikipedia_wicks_theorem]
 
 -/
 
@@ -247,7 +288,8 @@ form `ω` and phase-space vectors `x` and `y`. The fields `Φ(x)` and `Φ(y)` ha
 square of the covariance plus `ω(x, y)²/4`. Multiplied by `4`, this is the inequality below. It
 follows from the Cauchy–Schwarz inequality for the differences `W(t x) Ψ - Ψ` and `W(t y) Ψ - Ψ`
 between the displaced states and `Ψ`, in the limit `t → 0` of
-`tendsto_inner_apply_smul_sub_apply_smul_sub`. -/
+`tendsto_inner_apply_smul_sub_apply_smul_sub`. Robertson (1929) proved the relation without the
+covariance term, and Schrödinger (1930) added that term. -/
 lemma IsQuasiFree.robertson_schrodinger_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt)
     (x y : V) :
     ((η x y + η y x) / 2) ^ 2 + ω x y ^ 2 ≤ η x x * η y y := by
@@ -281,7 +323,8 @@ lemma IsQuasiFree.robertson_schrodinger_uncertainty (h : W.IsQuasiFree η Ψ) (h
 `ΔΦ(x) ΔΦ(y) ≥ |ω(x, y)|/2`, with the standard deviations `ΔΦ(x) = √(η(x, x)/2)`. The vacuum of
 `exists_isQuasiFree_vacuumCovariance` saturates it for a position and its conjugate momentum, where
 `ω(x, y) = η(x, x) = η(y, y) = 1`. Dereziński's Theorem 9.3(2) states a weaker bound, with an extra
-factor `2` on the right. -/
+factor `2` on the right. Heisenberg (1927) introduced the relation for a position and its momentum.
+Robertson (1929) proved it for any two observables, with their commutator on the right. -/
 lemma IsQuasiFree.heisenberg_uncertainty (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
     |ω x y| ≤ √(η x x) * √(η y y) := by
   rw [← Real.sqrt_mul (h.apply_self_nonneg hω x), ← Real.sqrt_sq_eq_abs]
@@ -528,7 +571,9 @@ Here `G(x, y) = (η(x, y) + η(y, x))/4 + iω(x, y)/2` is the two-point function
 `inner_apply_mul_apply`, each pair factor is fixed by the two-point correlation
 `⟨Ψ, W(xᵢ) W(xⱼ) Ψ⟩`. So the one- and two-point functions determine all higher correlations. The
 proof writes the product as a phase times `W(x₁ + ⋯ + xₙ)`, by `WeylSystem.prod_ofFn_apply`, and
-expands the covariance of the sum into pairs, by `LinearMap.BilinForm.apply_sum_sum`. -/
+expands the covariance of the sum into pairs, by `LinearMap.BilinForm.apply_sum_sum`. The rule is
+named after Wick (1950). Dereziński's Theorem 9.2 states it for the moments of the fields, as sums
+over pairings. -/
 lemma IsQuasiFree.wick_rule_weyl (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
     ⟪Ψ, (List.ofFn fun i => W (x i)).prod Ψ⟫_ℂ =
       (∏ i, ⟪Ψ, W (x i) Ψ⟫_ℂ) * ∏ i, ∏ j ∈ Finset.Ioi i,
@@ -560,7 +605,8 @@ lemma IsQuasiFree.comp {V' : Type*} [AddCommGroup V'] [Module ℝ V']
 /-- A Bogoliubov transformation of a quasi-free state. Let `S` be an invertible linear map of phase
 space that preserves the symplectic form. Let `Ψ` be quasi-free with covariance `η` for the
 transformed Weyl system `y ↦ W(S y)`. Then `Ψ` is quasi-free for `W` itself, with the transformed
-covariance `η(S⁻¹ y, S⁻¹ y)`. -/
+covariance `η(S⁻¹ y, S⁻¹ y)`. Dereziński treats these transformations of the Weyl operators in his
+Section 3.4. -/
 lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = ω x y)
     (h : (W.comp S.toLinearMap hS).IsQuasiFree η Ψ) :
     W.IsQuasiFree (η.compl₁₂ S.symm.toLinearMap S.symm.toLinearMap) Ψ :=

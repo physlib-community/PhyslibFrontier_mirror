@@ -46,8 +46,19 @@ operators.
 
 ## iv. References
 
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.1 (regular representations, those with every group `t ↦ W(t x)` strongly
+  continuous), https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS1.
+  [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.3 (the field operators of a regular representation, defined with Stone's
+  theorem), https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS3. [ref: derezinski2006]
 * M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
-  Section VIII.4. [ref: Reed1972]
+  Section VIII.4 (strongly continuous one-parameter unitary groups and Stone's theorem).
+  [ref: Reed1972]
+* M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175 (Stone's theorem),
+  https://doi.org/10.1073/pnas.16.2.172 [ref: stone_1930]
 
 -/
 
@@ -70,7 +81,8 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm �
 
 /-- A Weyl system on a Hilbert space is regular if, for every phase-space vector `x` and every
 state `ψ`, the vector `W(t x) ψ` depends continuously on the real parameter `t`, i.e. each
-one-parameter group `t ↦ W(t x)` is strongly continuous. -/
+one-parameter group `t ↦ W(t x)` is strongly continuous. This is the definition in Dereziński's
+Section 3.1. -/
 def IsRegular (W : WeylSystem ω (H →L[ℂ] H)) : Prop :=
   ∀ (x : V) (ψ : H), Continuous fun t : ℝ => W (t • x) ψ
 
