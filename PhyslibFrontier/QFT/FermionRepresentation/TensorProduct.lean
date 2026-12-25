@@ -48,6 +48,13 @@ and the `N` generations are combined into a single `su(4N)`.
 - `FermionRepresentation.isAnomalyFree_tensorProduct_iff` : `(R, R')` is anomaly free exactly
   when `R` and `R'` are.
 - `FermionRepresentation.conjugate_tensorProduct` : the conjugate of `(R, R')` is `(R̄, R̄')`.
+- `FermionRepresentation.isAnomalyFree_tensorProduct_directSum_conjugate_tensorProduct_trivial` :
+  `(R, R')` with `m` copies of `R̄` is anomaly free when `R'` is.
+- `isAnomalyFree_tensorProduct_directSum_conjugate_tensorProduct_trivial_directSum_trivial` in
+  the namespace `FermionRepresentation` : the same with any number of singlets added.
+- `isAnomalyFree_directSum_conjugate_tensorProduct_trivial_directSum_trivial_tensorProduct` in
+  the namespace `FermionRepresentation` : copies of `R ⊕ R̄` with copies of an anomaly-free `R'`
+  are anomaly free.
 - `FermionRepresentation.injective_toLieHom_tensorProduct_defining` : the bifundamental embeds
   `su(n) ⊕ su(m)` in `su(n m)`.
 - `FermionRepresentation.representationMatrix_directSum_tensorProduct_castAdd_castAdd` and
@@ -64,8 +71,9 @@ and the `N` generations are combined into a single `su(4N)`.
 - A. The tensor product representation
 - B. The cubic anomaly of the tensor product
 - C. The conjugate of the tensor product
-- D. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
-- E. Tensor products of direct sums and of singlets
+- D. Anomaly cancellation between a representation and its conjugate
+- E. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
+- F. Tensor products of direct sums and of singlets
 
 ## iv. References
 
@@ -216,7 +224,55 @@ lemma conjugate_tensorProduct (R : FermionRepresentation L n)
 
 /-!
 
-## D. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
+## D. Anomaly cancellation between a representation and its conjugate
+
+The cubic anomaly of `R̄` is minus that of `R`. So fermions in `R` of `L` can be made anomaly free
+by adding the same number of fermions in `R̄`. In `(R, R')` the representation `R` appears `m`
+times, once for each of the `m` fermions of `R'`, and `m` copies of `R̄` cancel its anomaly. What
+is left is the anomaly of `R'` under `L'`, so `R'` is taken anomaly free. The anomaly-free
+representations of `su(4) ⊕ sp(4)` listed by Allanach, Gripaios and Tooby-Smith are of this kind,
+with `R` the `4` or `4̄` of `su(4)` and `R'` the `4` of `sp(4)`.
+
+-/
+
+/-- Let `R` be a representation of `L` on `n` Weyl fermions and `R'` an anomaly-free
+  representation of `L'` on `m` Weyl fermions. Fermions in `(R, R')`, together with `m` copies of
+  fermions in `R̄` that are singlets of `L'`, are anomaly free. -/
+lemma isAnomalyFree_tensorProduct_directSum_conjugate_tensorProduct_trivial
+    (R : FermionRepresentation L n) {R' : FermionRepresentation L' m} (hR' : R'.IsAnomalyFree) :
+    ((R.tensorProduct R').directSum
+      (R.conjugate.tensorProduct (trivial L' m))).IsAnomalyFree := fun a b c => by
+  rw [cubicAnomaly_directSum, cubicAnomaly_tensorProduct, cubicAnomaly_tensorProduct, hR',
+    cubicAnomaly_conjugate, cubicAnomaly_trivial]
+  ring
+
+/-- Let `R` be a representation of `L` on `n` Weyl fermions and `R'` an anomaly-free
+  representation of `L'` on `m` Weyl fermions. Fermions in `(R, R')`, together with `m` copies of
+  fermions in `R̄` that are singlets of `L'` and `k` singlets of both, are anomaly free. An example
+  is the `(4, 4) ⊕ (4̄, 1)^⊕4 ⊕ (1, 1)^⊕16` of `su(4) ⊕ sp(4)`. -/
+lemma isAnomalyFree_tensorProduct_directSum_conjugate_tensorProduct_trivial_directSum_trivial
+    (R : FermionRepresentation L n) {R' : FermionRepresentation L' m} (hR' : R'.IsAnomalyFree)
+    (k : ℕ) :
+    (((R.tensorProduct R').directSum (R.conjugate.tensorProduct (trivial L' m))).directSum
+      (trivial (L × L') k)).IsAnomalyFree :=
+  (isAnomalyFree_tensorProduct_directSum_conjugate_tensorProduct_trivial R hR').directSum
+    (isAnomalyFree_trivial _ k)
+
+/-- Let `R` be a representation of `L` on Weyl fermions and `R'` an anomaly-free representation
+  of `L'` on Weyl fermions. Then `k` copies of vector-like fermions in `R ⊕ R̄` that are singlets
+  of `L'`, together with `l` copies of fermions in `R'` that are singlets of `L`, are anomaly free.
+  An example is the `(4, 1)^⊕4 ⊕ (4̄, 1)^⊕4 ⊕ (1, 4)^⊕4` of `su(4) ⊕ sp(4)`. -/
+lemma isAnomalyFree_directSum_conjugate_tensorProduct_trivial_directSum_trivial_tensorProduct
+    (R : FermionRepresentation L n) {R' : FermionRepresentation L' m} (hR' : R'.IsAnomalyFree)
+    (k l : ℕ) :
+    (((R.directSum R.conjugate).tensorProduct (trivial L' k)).directSum
+      ((trivial L l).tensorProduct R')).IsAnomalyFree :=
+  ((isAnomalyFree_directSum_conjugate R).tensorProduct (isAnomalyFree_trivial L' k)).directSum
+    ((isAnomalyFree_trivial L l).tensorProduct hR')
+
+/-!
+
+## E. Faithfulness and the embedding of `su(n) ⊕ su(m)` in `su(n m)`
 
 A representation is faithful when its Lie algebra map into `su(n)` is injective, so that only the
 zero generator acts trivially on the fermions. If `R` and `R'` are faithful and both sets of
@@ -256,7 +312,7 @@ lemma injective_toLieHom_tensorProduct_defining (hn : n ≠ 0) (hm : m ≠ 0) :
 
 /-!
 
-## E. Tensor products of direct sums and of singlets
+## F. Tensor products of direct sums and of singlets
 
 Let `R₁` and `R₂` be representations of the gauge algebra `L` on `n` and `k` Weyl fermions, and
 `R'` a representation of the gauge algebra `L'` on `m` Weyl fermions. The tensor product

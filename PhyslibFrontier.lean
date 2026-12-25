@@ -57,6 +57,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
+import PhyslibFrontier.Mathematics.Groups.CompactSymplectic.LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Exponential
@@ -134,8 +135,10 @@ import PhyslibFrontier.QFT.FermionRepresentation.Comp
 import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
 import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
 import PhyslibFrontier.QFT.FermionRepresentation.Defining
+import PhyslibFrontier.QFT.FermionRepresentation.DefiningSymplectic
 import PhyslibFrontier.QFT.FermionRepresentation.DirectSum
 import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
+import PhyslibFrontier.QFT.FermionRepresentation.IsSelfConjugate
 import PhyslibFrontier.QFT.FermionRepresentation.OfCharges
 import PhyslibFrontier.QFT.FermionRepresentation.Prod
 import PhyslibFrontier.QFT.FermionRepresentation.Reindex
