@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
+public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
 public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 /-!
@@ -59,6 +60,14 @@ as a tensor field under the Poincaré group, as for the finite superpositions. H
 moments for both the old and the new wave function. The standard Lorentz transformations may be
 unbounded on the orbit, so the gauge mode can spoil the moments.
 
+With the invariant measure `d³p / (2 ‖p‖)`, the potential determines the wave function up to a
+set of measure zero. Each component of the potential is a real field. At time zero it only fixes
+the amplitude at `p` plus the complex conjugate of the amplitude at `-p`. Its time derivative fixes
+their difference. The complex polarization is never zero, so the amplitudes fix the wave function.
+The field strength is gauge invariant, and it determines the wave function too. So distinct
+one-particle states of definite helicity with finite moments give distinct field strengths, and
+two wave functions whose potentials differ by a gauge transformation agree almost everywhere.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.planeWaveIntegral` : the plane-wave integral of a photon wave function
@@ -80,6 +89,11 @@ unbounded on the orbit, so the gauge mode can spoil the moments.
   Lorentz covariance of the field strength.
 - `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedRepresentation` : Poincaré
   covariance of the field strength.
+- `ElectromagneticPotential.planeWaveIntegral_inj` : the potential determines the wave function.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inj` : the field strength determines
+  the wave function.
+- `ElectromagneticPotential.ae_eq_of_planeWaveIntegral_eq_gaugeTransform` : gauge-equivalent
+  potentials come from the same wave function.
 
 ## iii. Table of contents
 
@@ -88,6 +102,8 @@ unbounded on the orbit, so the gauge mode can spoil the moments.
 - C. Maxwell's equations
 - D. Translations
 - E. Lorentz and Poincaré transformations
+- F. The potential determines the wave function
+- G. The field strength determines the wave function
 
 ## iv. References
 
@@ -103,6 +119,13 @@ unbounded on the orbit, so the gauge mode can spoil the moments.
   antisymmetrized derivative of the four-potential.
   <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Definition>.
   [ref: wikipedia_electromagnetic_tensor]
+* Wikipedia, Fourier transform, section Lebesgue integrable functions, the Fourier transform is
+  one-to-one on integrable functions.
+  <https://en.wikipedia.org/wiki/Fourier_transform#Lebesgue_integrable_functions>.
+  [ref: wikipedia_fourier_transform]
+* Wikipedia, Gauge fixing, section Gauge freedom, the fields are unchanged by gauge
+  transformations of the potential.
+  <https://en.wikipedia.org/wiki/Gauge_fixing#Gauge_freedom>. [ref: wikipedia_gauge_fixing]
 
 -/
 
@@ -114,7 +137,8 @@ open SpaceTime Lorentz Lorentz.Vector LorentzGroup MeasureTheory MatrixGroups
 open TensorSpecies.Tensor (toScalar)
 open Lorentz.ISL2C (momentumSpacePotential sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero)
 open Lorentz.ISL2C (momentumSpacePotential_def momentumSpacePotential_add
-  momentumSpacePotential_smul)
+  momentumSpacePotential_smul momentumSpacePotential_sub forall_momentumSpacePotential_eq_zero_iff
+  forall_mul_momentumSpacePotential_sub_mul_eq_zero_iff)
 open scoped Lorentz.Vector ContDiff
 
 variable {c : SpeedOfLight} {E : ℝ}
@@ -180,6 +204,21 @@ lemma planeWaveIntegral_smul (r : ℝ)
   simp only [momentumSpacePotential_smul]
   exact congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_smul ℏ ρ (r : ℂ)
     (fun k => momentumSpacePotential L s ψ k μ)) x)
+
+/-- The plane-wave integral of the difference of two photon wave functions `ψ` and `φ` is the
+difference of their plane-wave integrals. Each component of their momentum-space potentials must be
+integrable for the measure `ρ` on the orbit. -/
+lemma planeWaveIntegral_sub
+    {ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : ∀ μ, Integrable (fun k => momentumSpacePotential L s ψ k μ) ρ)
+    (hφ : ∀ μ, Integrable (fun k => momentumSpacePotential L s φ k μ) ρ) :
+    planeWaveIntegral ℏ L ρ s (ψ - φ) =
+      planeWaveIntegral ℏ L ρ s ψ - planeWaveIntegral ℏ L ρ s φ := by
+  ext x μ
+  rw [ElectromagneticPotential.sub_apply, Vector.apply_sub, planeWaveIntegral_apply_apply,
+    planeWaveIntegral_apply_apply, planeWaveIntegral_apply_apply, ← Complex.sub_re]
+  simp only [momentumSpacePotential_sub]
+  exact congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_sub ℏ ρ (hψ μ) (hφ μ)) x)
 
 /-!
 
@@ -520,5 +559,141 @@ lemma toFieldStrength_planeWaveIntegral_inducedRepresentation (hE : E ≠ 0)
   rw [toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation ℏ L ρ s _ _ hR,
     toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C ℏ L ρ s hE _ hψ hR,
     ISL2C.smul_def, ISL2C.lorentz_inv, ISL2C.translation_inv, map_inv, smul_sub, sub_eq_add_neg]
+
+/-!
+
+## F. The potential determines the wave function
+
+From here on the measure is the invariant measure `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the spatial momentum. Each component of the
+potential is the real part of a plane-wave integral on the positive-energy light cone. A real
+field of this kind determines its momentum-space amplitude
+(`Lorentz.ISL2C.ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero`). The complex
+polarization is never zero, so the amplitudes determine the wave function.
+
+-/
+
+section MasslessOrbit
+
+open Lorentz.Vector (masslessOrbitMeasure)
+
+variable {ℏ} (hE : 0 < E)
+
+local notation "μ₀" => masslessOrbitMeasure
+  (minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
+  (timeComponent_pos_of_mem_massShell (masslessMomentum_mem_massShell hE 2))
+
+/-- The plane-wave integral of the photon wave function `ψ` vanishes if and only if `ψ` vanishes
+almost everywhere. The measure on the orbit is the invariant measure `d³p / (2 ‖p‖)`, with `p` the
+spatial momentum. The energy `E` of the reference momentum is positive, and the reduced Planck
+constant `ℏ` is nonzero. The momentum-space potential must have finite moments. -/
+lemma planeWaveIntegral_eq_zero_iff (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s μ₀ ψ) :
+    planeWaveIntegral ℏ L μ₀ s ψ = 0 ↔ ψ =ᵐ[μ₀] 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have hμ (μ : Fin 1 ⊕ Fin 3) : (fun k => momentumSpacePotential L s ψ k μ) =ᵐ[μ₀] 0 :=
+      ISL2C.ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero _ _ hℏ
+        (hψ.integrable μ) (by simpa using hψ.integrable_pow_mul_norm 1 μ) fun x => by
+          rw [← planeWaveIntegral_apply_apply, h, zero_apply, Lorentz.Vector.zero_apply]
+    filter_upwards [ae_all_iff.2 hμ] with k hk
+    exact (forall_momentumSpacePotential_eq_zero_iff L s ψ k).1 hk
+  · ext x μ
+    rw [planeWaveIntegral_apply_apply, zero_apply, Lorentz.Vector.zero_apply,
+      ISL2C.planeWaveIntegral_def,
+      integral_eq_zero_of_ae (h.mono fun k hk => by
+        simp [(forall_momentumSpacePotential_eq_zero_iff L s ψ k).2 hk]),
+      Complex.zero_re]
+
+/-- A photon wave function is determined by its plane-wave integral. Two wave functions `ψ` and
+`φ` give the same potential if and only if they agree almost everywhere. The measure on the orbit
+is the invariant measure `d³p / (2 ‖p‖)`, with `p` the spatial momentum. The energy `E` of the
+reference momentum is positive, and the reduced Planck constant `ℏ` is nonzero. Both
+momentum-space potentials must have finite moments. -/
+lemma planeWaveIntegral_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s μ₀ ψ)
+    (hφ : momentumSpacePotential.HasFiniteMoments L s μ₀ φ) :
+    planeWaveIntegral ℏ L μ₀ s ψ = planeWaveIntegral ℏ L μ₀ s φ ↔ ψ =ᵐ[μ₀] φ := by
+  rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ L _ s hψ.integrable hφ.integrable,
+    planeWaveIntegral_eq_zero_iff L s hE hℏ (hψ.sub hφ), sub_ae_eq_zero]
+
+/-!
+
+## G. The field strength determines the wave function
+
+The potential is not observable, since a gauge transformation changes it. The field strength is
+gauge invariant, and it still determines the wave function. Each of its components is the real
+part of a plane-wave integral of the momentum-space field strength. The complex polarization is
+not a pure gauge mode, so the momentum-space field strength vanishes only where the wave function
+does.
+
+-/
+
+/-- The field strength of the plane-wave integral of the photon wave function `ψ` vanishes if and
+only if `ψ` vanishes almost everywhere. The measure on the orbit is the invariant measure
+`d³p / (2 ‖p‖)`, with `p` the spatial momentum. The energy `E` of the reference momentum is
+positive, and the reduced Planck constant `ℏ` is nonzero. The momentum-space potential must have
+finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_eq_zero_iff (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s μ₀ ψ) :
+    (planeWaveIntegral ℏ L μ₀ s ψ).toFieldStrength = 0 ↔ ψ =ᵐ[μ₀] 0 := by
+  refine ⟨fun h => ?_, fun h => funext fun x => ?_⟩
+  · have hμν (μ ν : Fin 1 ⊕ Fin 3) : (fun k : MulAction.orbit (restricted 3)
+        (masslessMomentum c E (2 : Fin 3)) => -(Complex.I / ℏ) *
+          ((k : Lorentz.Vector 3) μ * momentumSpacePotential L s ψ k ν -
+            (k : Lorentz.Vector 3) ν * momentumSpacePotential L s ψ k μ)) =ᵐ[μ₀] 0 := by
+      refine ISL2C.ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero _ _ hℏ
+        (((hψ.integrable_mul μ ν).sub (hψ.integrable_mul ν μ)).const_mul (-(Complex.I / ℏ)))
+        (hψ.integrable_norm_mul_norm_neg_I_div_mul_sub ℏ μ ν) fun x => ?_
+      rw [← toFieldStrength_eval_planeWaveIntegral ℏ L _ s hψ x μ ν, h, Pi.zero_apply]
+      simp only [map_zero]
+    filter_upwards [ae_all_iff.2 fun μ => ae_all_iff.2 (hμν μ)] with k hk
+    refine (forall_mul_momentumSpacePotential_sub_mul_eq_zero_iff L s hE.ne' ψ k).1 fun μ ν => ?_
+    exact (mul_eq_zero.1 (hk μ ν)).resolve_left (by simp [hℏ])
+  · rw [(planeWaveIntegral_eq_zero_iff L s hE hℏ hψ).2 h, toFieldStrength_zero, Pi.zero_apply]
+
+/-- A photon wave function is determined by the field strength of its plane-wave integral. Two
+wave functions `ψ` and `φ` give the same field strength if and only if they agree almost
+everywhere. The measure on the orbit is the invariant measure `d³p / (2 ‖p‖)`, with `p` the
+spatial momentum. The energy `E` of the reference momentum is positive, and the reduced Planck
+constant `ℏ` is nonzero. Both momentum-space potentials must have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s μ₀ ψ)
+    (hφ : momentumSpacePotential.HasFiniteMoments L s μ₀ φ) :
+    (planeWaveIntegral ℏ L μ₀ s ψ).toFieldStrength =
+      (planeWaveIntegral ℏ L μ₀ s φ).toFieldStrength ↔ ψ =ᵐ[μ₀] φ := by
+  have hadd (x : SpaceTime 3) : (planeWaveIntegral ℏ L μ₀ s ψ).toFieldStrength x =
+      (planeWaveIntegral ℏ L μ₀ s (ψ - φ)).toFieldStrength x +
+        (planeWaveIntegral ℏ L μ₀ s φ).toFieldStrength x := by
+    rw [← toFieldStrength_add _ _ x
+      ((contDiff_planeWaveIntegral ℏ L _ s (hψ.sub hφ)).differentiable (by simp))
+      ((contDiff_planeWaveIntegral ℏ L _ s hφ).differentiable (by simp)),
+      ← planeWaveIntegral_add ℏ L _ s (hψ.sub hφ).integrable hφ.integrable, sub_add_cancel]
+  rw [← sub_ae_eq_zero, ← toFieldStrength_planeWaveIntegral_eq_zero_iff L s hE hℏ (hψ.sub hφ)]
+  refine ⟨fun h => funext fun x => ?_, fun h => funext fun x => ?_⟩
+  · rw [Pi.zero_apply, ← add_eq_right (b := (planeWaveIntegral ℏ L μ₀ s φ).toFieldStrength x),
+      ← hadd, h]
+  · rw [hadd, h, Pi.zero_apply, zero_add]
+
+/-- Two photon wave functions `ψ` and `φ` whose plane-wave integrals differ by a gauge
+transformation agree almost everywhere. Here the gauge function `χ` is twice continuously
+differentiable. The measure on the orbit is the invariant measure `d³p / (2 ‖p‖)`, with `p` the
+spatial momentum. The energy `E` of the reference momentum is positive, and the reduced Planck
+constant `ℏ` is nonzero. Both momentum-space potentials must have finite moments. -/
+lemma ae_eq_of_planeWaveIntegral_eq_gaugeTransform (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s μ₀ ψ)
+    (hφ : momentumSpacePotential.HasFiniteMoments L s μ₀ φ)
+    {χ : SpaceTime 3 → ℝ} (hχ : ContDiff ℝ 2 χ)
+    (h : planeWaveIntegral ℏ L μ₀ s ψ = gaugeTransform χ (planeWaveIntegral ℏ L μ₀ s φ)) :
+    ψ =ᵐ[μ₀] φ := by
+  refine (toFieldStrength_planeWaveIntegral_inj L s hE hℏ hψ hφ).mp (funext fun x => ?_)
+  rw [h, toFieldStrength_gaugeTransform _ _
+    ((contDiff_planeWaveIntegral ℏ L _ s hφ).differentiable (by simp)) hχ]
+
+end MasslessOrbit
 
 end Electromagnetism.ElectromagneticPotential

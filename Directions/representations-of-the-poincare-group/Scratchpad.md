@@ -1995,6 +1995,31 @@ local `W` built at the orbit point needs an `rfl` bridge (`hW`) before rewriting
 reject `Λ⁻¹ k` for the momentum the statement writes as `toRestrictedLorentzGroup A⁻¹ • k`; name
 it with the Lean expression (or at least write the action with `•`).
 
+Photon plane-wave integral determines the wave function: scalar `Poincare/PlaneWaveIntegral.lean`
+section F (inside `section MasslessOrbit`): `ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero`
+(reviewers want `_neg` in the name, since `add_conj` alone reads as `ψ + conj ψ`; real part zero at time zero gives `ψ(p) + conj ψ(-p) = 0` a.e. in spatial coordinates; via the
+new ForMathlib `FourierInjective.lean` section B: `Real.fourier_conj_comp_neg` (reviewers want it
+in Mathlib's `Real` Fourier namespace, declared there with `_root_.`),
+`Integrable.ae_add_conj_comp_neg_eq_zero_of_re_fourier_eq_zero`; reviewers rejected these
+Fourier facts as local `have`s; additivity of `𝓕` on integrable functions is Mathlib's
+`VectorFourier.fourierIntegral_add (L := innerₗ V) Real.continuous_fourierChar continuous_inner`,
+defeq to `𝓕`, reviewers rejected a restated `Integrable.fourier_add`) and `ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero` (real
+part zero everywhere, `ψ` and `‖k‖ ‖ψ k‖` integrable: the `∂_0` derivative gives
+`-(I/ℏ) ‖p‖ (ψ(p) - conj ψ(-p)) = 0`; reuse it for any real field on the light cone).
+`MomentumSpacePotential/Basic.lean` section A: `momentumSpacePotential_sub`,
+`forall_momentumSpacePotential_eq_zero_iff`, `forall_mul_momentumSpacePotential_sub_mul_eq_zero_iff`
+(`E ≠ 0`; momentum-space field strength zero iff `ψ k = 0`). `HasFiniteMoments.lean`:
+`HasFiniteMoments.sub`, `.integrable_norm_mul_norm_mul`, `.integrable_norm_mul_norm_neg_I_div_mul_sub`
+(first moment of `-(I/ℏ)` times the momentum-space field strength; reviewers rejected it inline). Photon `Vacuum/PlaneWaveIntegral.lean`
+(now imports `Kinematics/FieldStrength.lean`): `planeWaveIntegral_sub`, sections F, G in
+`section MasslessOrbit` with `local notation "μ₀"` (`0 < E`, `ℏ ≠ 0`, finite moments):
+`planeWaveIntegral_eq_zero_iff`, `planeWaveIntegral_inj`,
+`toFieldStrength_planeWaveIntegral_eq_zero_iff`, `toFieldStrength_planeWaveIntegral_inj`,
+`ae_eq_of_planeWaveIntegral_eq_gaugeTransform`. Tips: `𝓕` needs `open scoped FourierTransform`;
+integrability of `exp(r I) • G` by `hG.norm.mono'` with `Complex.norm_exp_ofReal_mul_I`;
+`Integrable.comp_neg` exists, there is no `Integrable.conj` (use `mono'` with
+`Complex.continuous_conj.comp_aestronglyMeasurable`); `simp` needs `map_ofNat` for `conj 2`.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -2100,13 +2125,15 @@ it with the Lean expression (or at least write the action with `•`).
    `L²` limit). The photon plane-wave integral, its smoothness and Maxwell's equations are done
    (see Done), and so are its real-linearity, its field-strength formula and translations (see
    Done), and so is the Poincaré covariance of its field strength under
-   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done). Next for it:
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done), and so is its
+   injectivity with `masslessOrbitMeasure`, for the potential and for the field strength (see
+   Done). Next for it:
    `HasFiniteMoments` for the transformed wave function from a condition on `L` (e.g. for
    `lightFrontBoost`, whose null-rotation parts are explicit), so the covariance needs a
-   hypothesis on `ψ` only; its field strength for `inducedUnitaryRepresentationHelicity` states,
-   and injectivity (as for the scalar massless
-   integral, `planeWaveIntegral_masslessOrbitMeasure_inj`; the real part makes it harder, as in
-   the finite file's `forall_re_sum_mul_planeWave_eq_zero_iff`).
+   hypothesis on `ψ` only; its field strength for `inducedUnitaryRepresentationHelicity` states
+   (covariance and injectivity carry over by `integral_congr_ae`, as for spin one-half). The
+   massive analogue of the real-field lemma (`ae_eq_zero_of_re_planeWaveIntegral_…` with
+   `massiveOrbitMeasure`, same proof with `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`) would serve a Proca integral.
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

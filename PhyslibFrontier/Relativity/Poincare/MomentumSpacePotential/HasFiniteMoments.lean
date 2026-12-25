@@ -26,7 +26,8 @@ property form a complex vector space. Translations keep it, since they only mult
 function by phases.
 
 With finite moments, each component of the momentum-space potential times a component of the
-momentum is integrable. These products make up the field strength in momentum space. The
+momentum is integrable, with an integrable first moment. These products make up the field
+strength in momentum space. The
 plane-wave integral of the momentum-space potential can also be differentiated again and again.
 The first derivative multiplies the momentum-space potential by `-I/ℏ` times the covariant
 momentum, and this product is again integrable with an integrable first moment. Here `I` is the
@@ -41,8 +42,14 @@ imaginary unit and `ℏ` the reduced Planck constant.
   multiples of a wave function.
 - `momentumSpacePotential.HasFiniteMoments.inducedRepresentation_ofTranslation` : the condition
   is kept by translations.
+- `momentumSpacePotential.HasFiniteMoments.sub` : the condition holds for differences of wave
+  functions.
 - `momentumSpacePotential.HasFiniteMoments.integrable_mul` : with finite moments, each component
   times a component of the momentum is integrable.
+- `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_mul` : that product has an
+  integrable first moment.
+- `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_sub` : so has
+  the momentum-space field strength times `-I/ℏ`.
 - `momentumSpacePotential.HasFiniteMoments.integrable_neg_I_div_mul_mul` : with finite moments,
   its product with `-I/ℏ` times the covariant momentum is integrable.
 - `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_mul` : with
@@ -125,6 +132,14 @@ lemma HasFiniteMoments.const_smul (hψ : HasFiniteMoments L s ρ ψ) (a : ℂ) :
   simp only [momentumSpacePotential_smul, Complex.real_smul]
   ring
 
+/-- If the momentum-space potentials of the photon wave functions `ψ` and `φ` have finite
+moments, so does that of their difference. -/
+lemma HasFiniteMoments.sub {φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) →
+    ℂ} (hψ : HasFiniteMoments L s ρ ψ) (hφ : HasFiniteMoments L s ρ φ) :
+    HasFiniteMoments L s ρ (ψ - φ) := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℂ φ]
+  exact hψ.add (hφ.const_smul (-1))
+
 /-- Translating the photon wave function `ψ` by the spacetime displacement `a`, through the induced
 representation with any representation `D` of the little group, keeps finite moments. Here `ℏ` is
 the reduced Planck constant. -/
@@ -162,6 +177,21 @@ lemma HasFiniteMoments.integrable_mul (hψ : HasFiniteMoments L s ρ ψ) (μ ν 
   exact mul_le_mul_of_nonneg_right (Lorentz.Vector.abs_component_le_norm _ μ) (norm_nonneg _)
 
 /-- If the momentum-space potential has finite moments for the measure `ρ` on the orbit, its
+component `ν` times the component `μ` of the four-momentum `k` has an integrable first moment.
+Here `μ` and `ν` are spacetime indices, and `‖k‖` is the Euclidean norm of `k`. -/
+lemma HasFiniteMoments.integrable_norm_mul_norm_mul (hψ : HasFiniteMoments L s ρ ψ)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      ‖(k : Lorentz.Vector 3)‖ * ‖((k : Lorentz.Vector 3) μ : ℂ) *
+        momentumSpacePotential L s ψ k ν‖) ρ := by
+  refine (hψ.integrable_pow_mul_norm 2 ν).mono' ((aestronglyMeasurable_norm_orbit ρ).mul
+    (hψ.integrable_mul μ ν).aestronglyMeasurable.norm) (ae_of_all _ fun k => ?_)
+  rw [norm_mul, norm_norm, norm_norm, norm_mul, Complex.norm_real, Real.norm_eq_abs, sq,
+    mul_assoc]
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
+    (Lorentz.Vector.abs_component_le_norm _ μ) (norm_nonneg _)) (norm_nonneg _)
+
+/-- If the momentum-space potential has finite moments for the measure `ρ` on the orbit, its
 component `ν` times `-I/ℏ` times the covariant momentum `minkowskiMatrix μ μ * k μ` is integrable.
 Here `μ` and `ν` are spacetime indices, and `k` is the four-momentum on the orbit. `I` is the
 imaginary unit and `ℏ` the reduced Planck constant. -/
@@ -187,5 +217,31 @@ lemma HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_mul
           momentumSpacePotential L s ψ k ν‖) ρ :=
   ISL2C.integrable_norm_mul_norm_neg_I_div_mul_mul ℏ ρ μ (hψ.integrable ν)
     (hψ.integrable_pow_mul_norm 2 ν)
+
+/-- If the momentum-space potential has finite moments for the measure `ρ` on the orbit, the
+momentum-space field strength times `-I/ℏ` has an integrable first moment. For the spacetime
+indices `μ` and `ν`, the momentum-space field strength is `k μ` times the component `ν` minus
+`k ν` times the component `μ`. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean
+norm. `I` is the imaginary unit and `ℏ` the reduced Planck constant. -/
+lemma HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_sub
+    (hψ : HasFiniteMoments L s ρ ψ) (ℏ : ℝ) (μ ν : Fin 1 ⊕ Fin 3) :
+    Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      ‖(k : Lorentz.Vector 3)‖ * ‖-(Complex.I / ℏ) *
+        ((k : Lorentz.Vector 3) μ * momentumSpacePotential L s ψ k ν -
+          (k : Lorentz.Vector 3) ν * momentumSpacePotential L s ψ k μ)‖) ρ := by
+  have hi := ((hψ.integrable_mul μ ν).sub (hψ.integrable_mul ν μ)).const_mul (-(Complex.I / ℏ))
+  refine (((hψ.integrable_norm_mul_norm_mul μ ν).add
+    (hψ.integrable_norm_mul_norm_mul ν μ)).const_mul ‖-(Complex.I / ℏ)‖).mono'
+    ((aestronglyMeasurable_norm_orbit ρ).mul hi.aestronglyMeasurable.norm)
+    (ae_of_all _ fun k => ?_)
+  rw [norm_mul, norm_norm, norm_norm, norm_mul]
+  calc _ ≤ ‖(k : Lorentz.Vector 3)‖ * (‖-(Complex.I / ℏ)‖ *
+        (‖((k : Lorentz.Vector 3) μ : ℂ) * momentumSpacePotential L s ψ k ν‖ +
+          ‖((k : Lorentz.Vector 3) ν : ℂ) * momentumSpacePotential L s ψ k μ‖)) := by
+        gcongr
+        exact norm_sub_le _ _
+    _ = _ := by
+        rw [Pi.add_apply]
+        ring
 
 end Lorentz.ISL2C.momentumSpacePotential

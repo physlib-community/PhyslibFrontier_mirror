@@ -23,7 +23,8 @@ reference momentum to the momentum `k`. Here `s = ± 1` is the helicity sign. Fo
 index `μ`, the component `μ` of the momentum-space potential at `k` is
 `ψ k * ((Λ • e_x) μ + s * I * (Λ • e_y) μ)`. It is the amplitude of the plane wave of momentum `k`
 in the electromagnetic potential. It is complex-linear in the wave function. It satisfies the
-Lorenz condition at `k`.
+Lorenz condition at `k`. It vanishes at `k` exactly when the wave function vanishes at `k`, and so
+does the momentum-space field strength defined below.
 
 A Lorentz transformation acts on the wave function through the induced representation of the
 helicity representation with label `-2 s`. The momentum-space potential then transforms as a
@@ -38,6 +39,10 @@ so it transforms as a tensor.
 - `Lorentz.ISL2C.momentumSpacePotential_add` : it is additive in the wave function.
 - `Lorentz.ISL2C.momentumSpacePotential_smul` : it commutes with complex multiples of the wave
   function.
+- `Lorentz.ISL2C.forall_momentumSpacePotential_eq_zero_iff` : it vanishes at a momentum exactly
+  where the wave function does.
+- `Lorentz.ISL2C.forall_mul_momentumSpacePotential_sub_mul_eq_zero_iff` : so does the
+  momentum-space field strength.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero` : it satisfies the
   Lorenz condition.
 - `Lorentz.ISL2C.exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` : a Lorentz
@@ -123,6 +128,60 @@ lemma momentumSpacePotential_smul (a : ℂ)
     momentumSpacePotential L s (a • ψ) k μ = a * momentumSpacePotential L s ψ k μ := by
   rw [momentumSpacePotential_def, momentumSpacePotential_def, Pi.smul_apply, smul_eq_mul,
     mul_assoc]
+
+/-- The momentum-space potential of the difference of two photon wave functions `ψ` and `φ` is the
+difference of their momentum-space potentials. -/
+lemma momentumSpacePotential_sub
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (μ : Fin 1 ⊕ Fin 3) :
+    momentumSpacePotential L s (ψ - φ) k μ =
+      momentumSpacePotential L s ψ k μ - momentumSpacePotential L s φ k μ := by
+  rw [momentumSpacePotential_def, momentumSpacePotential_def, momentumSpacePotential_def,
+    Pi.sub_apply, sub_mul]
+
+/-- The momentum-space potential of the photon wave function `ψ` vanishes at the momentum `k` if
+and only if the wave function vanishes there. The complex polarization at `k` is never zero. -/
+lemma forall_momentumSpacePotential_eq_zero_iff
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    (∀ μ, momentumSpacePotential L s ψ k μ = 0) ↔ ψ k = 0 := by
+  refine ⟨fun h => ?_, fun h μ => by rw [momentumSpacePotential_def, h, zero_mul]⟩
+  obtain ⟨μ, hμ⟩ : ∃ μ, (toLorentzGroup (L k) • basis (Sum.inr (0 : Fin 3))) μ ≠ 0 := by
+    by_contra! h0
+    have h1 := congrArg (· (Sum.inr (0 : Fin 3))) (MulAction.injective (toLorentzGroup (L k))
+      ((ext_of_apply h0).trans (Lorentz.Vector.smul_zero _).symm))
+    simp [basis_apply] at h1
+  refine (mul_eq_zero.mp (h μ)).resolve_right fun h0 => hμ ?_
+  simpa using congrArg Complex.re h0
+
+/-- The momentum-space field strength of the photon wave function `ψ` vanishes at the momentum `k`
+if and only if the wave function vanishes there. For the spacetime indices `μ` and `ν`, the
+momentum-space field strength is `k μ` times the component `ν` of the momentum-space potential
+minus `k ν` times its component `μ`. The complex polarization at `k` is not a pure gauge mode. This
+needs a nonzero energy `E` of the reference momentum. -/
+lemma forall_mul_momentumSpacePotential_sub_mul_eq_zero_iff (hE : E ≠ 0)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    (∀ μ ν, ((k : Vector 3) μ : ℂ) * momentumSpacePotential L s ψ k ν -
+      ((k : Vector 3) ν : ℂ) * momentumSpacePotential L s ψ k μ = 0) ↔ ψ k = 0 := by
+  refine ⟨fun h => ?_, fun h μ ν => by simp [momentumSpacePotential_def, h]⟩
+  obtain ⟨μ, ν, hμν⟩ := L.exists_apply_mul_toLorentzGroup_smul_ne
+    (masslessMomentum_ne_zero hE (2 : Fin 3)) (minkowskiProduct_masslessMomentum_self _)
+    (minkowskiProduct_masslessMomentum_basis_inr_of_ne (by decide : (0 : Fin 3) ≠ 2))
+    (by simp [basis_apply]) k.2
+  have h0 : ψ k * (((k : Vector 3) μ : ℂ) * ((toLorentzGroup (L k) • basis (Sum.inr 0)) ν +
+        (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) ν) -
+      ((k : Vector 3) ν : ℂ) * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
+        (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ)) = 0 := by
+    rw [← h μ ν, momentumSpacePotential_def, momentumSpacePotential_def]
+    ring
+  refine (mul_eq_zero.mp h0).resolve_right fun h1 => hμν ?_
+  have h2 := congrArg Complex.re h1
+  simp only [Complex.sub_re, Complex.mul_re, Complex.add_re, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.intCast_re, Complex.intCast_im,
+    Complex.zero_re] at h2
+  linarith
 
 /-!
 
