@@ -32,6 +32,7 @@ The rest of the London theory is in the other modules of this folder:
   steady supercurrent flows with no electric field.
 * `SecondLondonEquation` : the curl of the supercurrent is fixed by the magnetic field.
 * `MeissnerEffect` : the superconductor expels a magnetic field from its bulk.
+* `IsHalfSpaceSolution` : a magnetic field decays below the flat surface of a superconductor.
 
 ## ii. Key results
 
