@@ -68,6 +68,11 @@ structure IsSpanningTree (T : Set E) : Prop where
   /-- The simple graph formed by a spanning tree is a tree. -/
   isTree : (G.toSimpleGraph T).IsTree
 
+/-- A spanning tree of a Feynman graph contains no self-loop. -/
+lemma IsSpanningTree.notMem_of_isDiag {T : Set E} (hT : G.IsSpanningTree T) {e : E}
+    (hdiag : (G.ends e).IsDiag) : e ∉ T :=
+  fun he => hT.not_isDiag_ends e he hdiag
+
 /-!
 
 ## B. The number of internal edges of a spanning tree

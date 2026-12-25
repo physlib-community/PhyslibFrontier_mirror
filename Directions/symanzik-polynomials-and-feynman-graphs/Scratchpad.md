@@ -20,11 +20,17 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
 - `IsConnected.lean`: `G.IsConnected`, connectedness of `G.toSimpleGraph Set.univ`, and
   `IsConnected.of_toSimpleGraph_connected`.
 - `LoopNumber.lean`: `G.loopNumber = card E + k - card V` with `k` the number of connected
-  components (eq. 70), and `IsConnected.loopNumber_add_card` (eq. 23, where `k = 1`).
+  components (eq. 70), `loopNumber_add_card` (showing the subtraction never truncates for any
+  graph), and `IsConnected.loopNumber_add_card` (eq. 23, where `k = 1`).
+- `DeleteEdge.lean`: `G.deleteEdge e`, deleting an internal edge (`deleteEdge_ends`,
+  `toSimpleGraph_deleteEdge`, `isSpanningTree_deleteEdge_iff`). For a self-loop `e`:
+  `toSimpleGraph_deleteEdge_univ_of_isDiag`, `isConnected_deleteEdge_iff_of_isDiag`,
+  `loopNumber_deleteEdge_add_one_of_isDiag`, `IsSpanningTree.exists_deleteEdge_of_isDiag`, and
+  `firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag` (`𝒰_G = x_e 𝒰_{G - e}`).
 - `IsSpanningTree.lean`: `G.IsSpanningTree T` for `T : Set E` (no self-loop in `T`, `ends`
-  injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `card_add_one`
-  (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`, `card_compl`
-  (`|Tᶜ|` is the loop number), `eq_univ_of_loopNumber_eq_zero`, and
+  injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `notMem_of_isDiag`,
+  `card_add_one` (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`,
+  `card_compl` (`|Tᶜ|` is the loop number), `eq_univ_of_loopNumber_eq_zero`, and
   `exists_compl_eq_singleton_of_loopNumber_eq_one`.
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
@@ -41,14 +47,13 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
 ## Next steps
 
 1. More on `𝒰`, in `FirstSymanzikPolynomial.lean` or new files beside it:
-   - a self-loop `e` factors out, `𝒰_G = x_e 𝒰_{G - e}`;
    - examples: define the concrete one-loop `n`-cycle Feynman graph with `n` propagators and prove
      every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. Deletion and contraction of an internal edge (section 6): define `G.deleteEdge e` and
-   `G.contractEdge e` (new files, one definition each) and prove
-   `𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for an edge that is neither a self-loop nor a bridge.
+2. Contraction of an internal edge (section 6): define `G.contractEdge e` (new file) and prove
+   the deletion-contraction recurrence `𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for an edge that is
+   neither a self-loop nor a bridge (`G.deleteEdge e` is ready).
 3. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). It needs the masses `E → ℝ` and the
    external momentum flowing in at each vertex (`V → Lorentz.Vector d`, summing to zero). Decide
    whether these become fields of `FeynmanGraph` or a structure extending it. Then spanning
@@ -56,9 +61,6 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
    homogeneous of degree the loop number plus one, and `ℱ₀` linear in each parameter.
 4. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
-5. For any graph, `G.loopNumber + card V = card E + k`, so the subtraction in `loopNumber` never
-   truncates. Use `SimpleGraph.exists_isAcyclic_reachable_eq_le` and
-   `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`.
 
 ## Notes
 
