@@ -80,6 +80,24 @@ lemma notMem_support_iff (p : PauliGroup ι) (i : ι) :
     i ∉ p.support ↔ p.xPart i = 0 ∧ p.zPart i = 0 := by
   simp [mem_support_iff]
 
+/-- If an element of the Pauli group acts at most on the qubit `i`, its bit flips take the bit
+string `b` to `a` exactly when `a` and `b` agree on the other qubits and the bit flip on `i` takes
+`b i` to `a i`. -/
+lemma eq_add_xPart_iff_of_support_subset_singleton {p : PauliGroup ι} {i : ι}
+    (hp : p.support ⊆ {i}) (a b : ι → ZMod 2) :
+    a = b + p.xPart ↔ (∀ j, j ≠ i → a j = b j) ∧ a i = b i + p.xPart i := by
+  have hx (j : ι) (hj : j ≠ i) : p.xPart j = 0 :=
+    ((notMem_support_iff p j).mp fun h => hj (Finset.mem_singleton.mp (hp h))).1
+  rw [funext_iff, ← and_forall_ne i, and_comm]
+  simp +contextual [hx]
+
+/-- For an element of the Pauli group whose support is at most the qubit `i`, the sign that its
+phase flips give to a bit string depends only on the bit of the qubit `i`. -/
+lemma zPart_dotProduct_of_support_subset_singleton {p : PauliGroup ι} {i : ι}
+    (hp : p.support ⊆ {i}) (b : ι → ZMod 2) : p.zPart ⬝ᵥ b = p.zPart i * b i := by
+  refine Finset.sum_eq_single i (fun j _ hj => ?_) (by simp)
+  simp [((notMem_support_iff p j).mp fun h => hj (Finset.mem_singleton.mp (hp h))).2]
+
 /-- The support of an element of the Pauli group is empty exactly when the element is a power of
 `imaginaryUnit`. -/
 lemma support_eq_empty_iff (p : PauliGroup ι) :

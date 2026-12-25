@@ -189,6 +189,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.Basic
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.JordanWignerSign
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.MajoranaOperator
+import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
 import PhyslibFrontier.QuantumMechanics.Hydrogen.DiracEffectivePrincipalQuantumNumber
 import PhyslibFrontier.QuantumMechanics.Hydrogen.DiracEnergyLevel
 import PhyslibFrontier.QuantumMechanics.Hydrogen.FineStructureConstant
@@ -200,7 +201,9 @@ import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
 import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
+import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterRepresentation
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
+import PhyslibFrontier.QuantumMechanics.PauliGroup.ToMatrix
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
