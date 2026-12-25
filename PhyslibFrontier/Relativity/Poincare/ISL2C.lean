@@ -80,7 +80,7 @@ the same mass. This is the spacetime side of the massive spin-zero representatio
 
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open scoped Lorentz.Vector
 
@@ -94,37 +94,35 @@ open MatrixGroups
 
 -/
 
-/-- The inhomogeneous `SL(2, ℂ)`, written `ISL(2, ℂ)`: the double cover, and universal cover, of
-the restricted Poincaré group in `3 + 1` dimensions. An element is a spacetime translation
-together with an `SL(2, ℂ)` matrix. The matrix covers the Lorentz part of the transformation. -/
+/-- The inhomogeneous `SL(2, ℂ)`, written `ISL(2, ℂ)`, is the double cover of the restricted
+Poincaré group in `3 + 1` dimensions. An element is a spacetime translation together with an
+`SL(2, ℂ)` matrix, which gives the Lorentz part of the transformation. -/
 @[ext]
 structure ISL2C where
   /-- The spacetime translation. -/
   translation : SpaceTime 3
-  /-- The `SL(2, ℂ)` matrix. It acts on spacetime by the Lorentz transformation
-  `SL2C.toLorentzGroup` gives it. -/
+  /-- The `SL(2, ℂ)` matrix, which acts on spacetime by the Lorentz transformation that
+  `SL2C.toLorentzGroup` assigns to it. -/
   lorentz : SL(2, ℂ)
 
 namespace ISL2C
 
 open SL2C
 
-/-- The product `g * h` applies `h` first, then `g`. Its translation is
-`g.translation + toLorentzGroup g.lorentz • h.translation`, and its matrix is
-`g.lorentz * h.lorentz`. -/
-noncomputable instance : Mul ISL2C :=
+/-- The product of two elements of `ISL(2, ℂ)` is the composition of their Poincaré
+transformations, with the right factor applied first. -/
+instance : Mul ISL2C :=
   ⟨fun g h => ⟨g.translation + toLorentzGroup g.lorentz • h.translation, g.lorentz * h.lorentz⟩⟩
 
-/-- The identity `⟨0, 1⟩`: no translation and no Lorentz transformation. -/
+/-- The identity of `ISL(2, ℂ)` has no translation and the identity matrix. -/
 instance : One ISL2C := ⟨⟨0, 1⟩⟩
 
-/-- The inverse `g⁻¹` undoes `g`. Its translation is
-`-(toLorentzGroup g.lorentz⁻¹ • g.translation)`, and its matrix is `g.lorentz⁻¹`. -/
-noncomputable instance : Inv ISL2C :=
+/-- The inverse of an element of `ISL(2, ℂ)` undoes its Poincaré transformation. -/
+instance : Inv ISL2C :=
   ⟨fun g => ⟨-(toLorentzGroup g.lorentz⁻¹ • g.translation), g.lorentz⁻¹⟩⟩
 
-/-- The translation of `g * h` is the translation of `g` plus the translation of `h`, Lorentz
-transformed by `g.lorentz`. -/
+/-- The translation of a product is the translation of the left factor plus the translation of
+the right factor, Lorentz transformed by the left factor. -/
 @[simp]
 lemma translation_mul (g h : ISL2C) :
     (g * h).translation = g.translation + toLorentzGroup g.lorentz • h.translation := rfl
@@ -141,7 +139,8 @@ lemma translation_one : (1 : ISL2C).translation = 0 := rfl
 @[simp]
 lemma lorentz_one : (1 : ISL2C).lorentz = 1 := rfl
 
-/-- The inverse translation is minus the inverse Lorentz transform of the translation. -/
+/-- The translation of an inverse is minus the translation, Lorentz transformed by the inverse
+matrix. -/
 @[simp]
 lemma translation_inv (g : ISL2C) :
     g⁻¹.translation = -(toLorentzGroup g.lorentz⁻¹ • g.translation) := rfl
@@ -150,22 +149,15 @@ lemma translation_inv (g : ISL2C) :
 @[simp]
 lemma lorentz_inv (g : ISL2C) : g⁻¹.lorentz = g.lorentz⁻¹ := rfl
 
-/-- `ISL(2, ℂ)` is a group: composing two transformations is associative, the identity `⟨0, 1⟩`
-changes nothing, and every transformation can be undone. -/
-noncomputable instance : Group ISL2C where
-  mul_assoc g h k := by
-    ext1
-    · simp [mul_smul, smul_add, add_assoc]
-    · simp [mul_assoc]
+/-- `ISL(2, ℂ)` is a group under the composition of Poincaré transformations. -/
+instance : Group ISL2C where
+  mul_assoc g h k := by ext1 <;> simp [mul_smul, smul_add, add_assoc, mul_assoc]
   one_mul g := by ext1 <;> simp
   mul_one g := by ext1 <;> simp
-  inv_mul_cancel g := by
-    ext1
-    · simp
-    · simp
+  inv_mul_cancel g := by ext1 <;> simp
 
 /-- The projection to `SL(2, ℂ)`, which forgets the translation. -/
-noncomputable def toSL2C : ISL2C →* SL(2, ℂ) where
+def toSL2C : ISL2C →* SL(2, ℂ) where
   toFun g := g.lorentz
   map_one' := rfl
   map_mul' _ _ := rfl
@@ -180,8 +172,9 @@ lemma toSL2C_apply (g : ISL2C) : toSL2C g = g.lorentz := rfl
 
 -/
 
-/-- The pure translation of spacetime by `a`, the element `⟨a, 1⟩` with the identity matrix. -/
-noncomputable def ofTranslation (a : SpaceTime 3) : ISL2C := ⟨a, 1⟩
+/-- The pure translation of spacetime by a four-vector, the element of `ISL(2, ℂ)` with this
+translation and the identity matrix. -/
+def ofTranslation (a : SpaceTime 3) : ISL2C := ⟨a, 1⟩
 
 /-- A pure translation has the translation it is built from. -/
 @[simp]
@@ -191,7 +184,8 @@ lemma translation_ofTranslation (a : SpaceTime 3) : (ofTranslation a).translatio
 @[simp]
 lemma lorentz_ofTranslation (a : SpaceTime 3) : (ofTranslation a).lorentz = 1 := rfl
 
-/-- Composing the translations by `a` and `b` gives the translation by `a + b`. -/
+/-- Composing two pure translations gives the pure translation by the sum of their
+four-vectors. -/
 lemma ofTranslation_add (a b : SpaceTime 3) :
     ofTranslation (a + b) = ofTranslation a * ofTranslation b := by
   ext1 <;> simp
@@ -202,14 +196,11 @@ lemma ofTranslation_zero : ofTranslation 0 = 1 := rfl
 
 /-- The elements with the identity matrix are exactly the pure translations. -/
 lemma toSL2C_eq_one_iff (g : ISL2C) : toSL2C g = 1 ↔ g = ofTranslation g.translation := by
-  refine ⟨fun h => ?_, fun h => by rw [h, toSL2C_apply, lorentz_ofTranslation]⟩
-  ext1
-  · rfl
-  · exact h
+  simp [ISL2C.ext_iff]
 
-/-- The pure `SL(2, ℂ)` transformation `⟨0, A⟩` of the matrix `A`, with no translation. As a map
-of spacetime it is the Lorentz transformation `toLorentzGroup A`. -/
-noncomputable def ofSL2C : SL(2, ℂ) →* ISL2C where
+/-- The pure `SL(2, ℂ)` transformation of a matrix, the element of `ISL(2, ℂ)` with this matrix
+and no translation. -/
+def ofSL2C : SL(2, ℂ) →* ISL2C where
   toFun A := ⟨0, A⟩
   map_one' := rfl
   map_mul' A B := by ext1 <;> simp
@@ -226,15 +217,14 @@ lemma lorentz_ofSL2C (A : SL(2, ℂ)) : (ofSL2C A).lorentz = A := rfl
 @[simp]
 lemma toSL2C_ofSL2C (A : SL(2, ℂ)) : toSL2C (ofSL2C A) = A := rfl
 
-/-- Every element `g` is the pure `SL(2, ℂ)` transformation by `g.lorentz` followed by the
-translation by `g.translation`. -/
+/-- Every element of `ISL(2, ℂ)` is the pure `SL(2, ℂ)` transformation by its matrix followed by
+the pure translation by its translation. -/
 lemma ofTranslation_mul_ofSL2C (g : ISL2C) :
     ofTranslation g.translation * ofSL2C g.lorentz = g := by
   ext1 <;> simp
 
-/-- Conjugating the translation by `a` with the pure `SL(2, ℂ)` transformation `ofSL2C A` gives
-the translation by `toLorentzGroup A • a`. So the Lorentz transformations act on the
-translations, which makes `ISL(2, ℂ)` a semidirect product. -/
+/-- Conjugating a pure translation by a pure `SL(2, ℂ)` transformation gives the pure translation
+by the Lorentz-transformed four-vector. -/
 lemma ofSL2C_mul_ofTranslation_mul_inv (A : SL(2, ℂ)) (a : SpaceTime 3) :
     ofSL2C A * ofTranslation a * (ofSL2C A)⁻¹ = ofTranslation (toLorentzGroup A • a) := by
   ext1 <;> simp
@@ -245,24 +235,25 @@ lemma ofSL2C_mul_ofTranslation_mul_inv (A : SL(2, ℂ)) (a : SpaceTime 3) :
 
 -/
 
-/-- `ISL(2, ℂ)` acts on spacetime by `g • x = toLorentzGroup g.lorentz • x + g.translation`: the
-Lorentz transformation of `g`, followed by its translation. -/
-noncomputable instance : SMul ISL2C (SpaceTime 3) :=
+/-- An element of `ISL(2, ℂ)` acts on spacetime by its Lorentz transformation followed by its
+translation. -/
+instance : SMul ISL2C (SpaceTime 3) :=
   ⟨fun g x => toLorentzGroup g.lorentz • x + g.translation⟩
 
-/-- The element `g` maps the event `x` to `toLorentzGroup g.lorentz • x + g.translation`. -/
+/-- An element of `ISL(2, ℂ)` maps an event to its Lorentz transform plus the translation of the
+element. -/
 lemma smul_def (g : ISL2C) (x : SpaceTime 3) :
     g • x = toLorentzGroup g.lorentz • x + g.translation := rfl
 
-/-- The action on spacetime is a group action: the identity moves nothing, and acting by a
-product is acting by each factor in turn. -/
-noncomputable instance : MulAction ISL2C (SpaceTime 3) where
+/-- Acting on spacetime by a product of two elements of `ISL(2, ℂ)` is acting by the right
+factor and then by the left factor. -/
+instance : MulAction ISL2C (SpaceTime 3) where
   one_smul x := by rw [smul_def, lorentz_one, map_one, one_smul, translation_one, add_zero]
   mul_smul g h x := by
     rw [smul_def, smul_def, smul_def, lorentz_mul, translation_mul, map_mul, mul_smul, smul_add,
       add_comm g.translation, add_assoc]
 
-/-- A pure translation moves every event by the same vector. -/
+/-- A pure translation moves every event by the same four-vector. -/
 @[simp]
 lemma ofTranslation_smul (a x : SpaceTime 3) : ofTranslation a • x = x + a := by
   rw [smul_def, lorentz_ofTranslation, map_one, one_smul, translation_ofTranslation]
@@ -272,7 +263,8 @@ lemma ofTranslation_smul (a x : SpaceTime 3) : ofTranslation a • x = x + a := 
 lemma ofSL2C_smul (A : SL(2, ℂ)) (x : SpaceTime 3) : ofSL2C A • x = toLorentzGroup A • x := by
   rw [smul_def, lorentz_ofSL2C, translation_ofSL2C, add_zero]
 
-/-- The separation of two events transforms by the Lorentz part only: the translation cancels. -/
+/-- The separation of two events transforms by the Lorentz part of an element of `ISL(2, ℂ)`
+alone. -/
 lemma smul_sub_smul (g : ISL2C) (x y : SpaceTime 3) :
     g • x - g • y = toLorentzGroup g.lorentz • (x - y) := by
   rw [smul_def, smul_def, add_sub_add_right_eq_sub, smul_sub]
@@ -282,17 +274,15 @@ lemma minkowskiProduct_smul_sub_smul (g : ISL2C) (x y : SpaceTime 3) :
     ⟪g • x - g • y, g • x - g • y⟫ₘ = ⟪x - y, x - y⟫ₘ := by
   rw [smul_sub_smul, Vector.minkowskiProduct_invariant]
 
-/-- Every element of `ISL(2, ℂ)` preserves the causal order: the event `g • y` is in the causal
-future of `g • x` exactly when `y` is in the causal future of `x`. The Lorentz part is
-orthochronous, and translations do not change the causal order. -/
+/-- Every element of `ISL(2, ℂ)` preserves the causal order between two events. -/
 lemma causallyFollows_smul_iff (g : ISL2C) {x y : SpaceTime 3} :
     Vector.causallyFollows (g • x) (g • y) ↔ Vector.causallyFollows x y := by
   rw [smul_def, smul_def, Vector.causallyFollows_add_right_iff,
     Vector.causallyFollows_lorentzGroup_smul_iff (toLorentzGroup_isOrthochronous g.lorentz)]
 
 open Dimension UnitDependent LTMCTUnitChoices in
-/-- The action on spacetime is independent of units: events and translations are both measured
-in units of length, and the Lorentz part has no dimension. -/
+/-- The action on spacetime does not depend on the choice of units, when events and translations
+are both measured in units of length. -/
 lemma smul_isDimensionallyCorrect (A : SL(2, ℂ)) :
     IsDimensionallyCorrect (fun (a x : WithDim L𝓭 (SpaceTime 3)) =>
       (⟨(⟨a.val, A⟩ : ISL2C) • x.val⟩ : WithDim L𝓭 (SpaceTime 3))) := by
@@ -310,33 +300,21 @@ lemma smul_isDimensionallyCorrect (A : SL(2, ℂ)) :
 -/
 
 /-- An element of `ISL(2, ℂ)` leaves every event in place exactly when it has no translation and
-its matrix is `1` or `-1`. So two elements act on spacetime in the same way exactly when they
-differ by the sign of their matrix: `ISL(2, ℂ)` covers the Poincaré transformations twice. -/
+its matrix is `1` or `-1`. -/
 lemma forall_smul_eq_self_iff (g : ISL2C) :
     (∀ x : SpaceTime 3, g • x = x) ↔ g.translation = 0 ∧ (g.lorentz.1 = 1 ∨ g.lorentz.1 = -1) := by
   rw [← toLorentzGroup_eq_one_iff]
-  constructor
-  · intro h
-    have ha : g.translation = 0 := by simpa [smul_def] using h 0
-    refine ⟨ha, Subtype.ext ?_⟩
-    ext μ ν
-    have hν := congrArg (· μ) (h (Vector.basis ν))
-    simp only [smul_def, ha, add_zero, Vector.smul_basis, Vector.apply_sum, Vector.apply_smul,
-      Vector.basis_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
-      ite_true] at hν
-    rw [hν]
-    by_cases hμν : μ = ν
-    · simp [hμν]
-    · simp [hμν, Ne.symm hμν]
-  · rintro ⟨ha, hΛ⟩ x
-    rw [smul_def, ha, hΛ, one_smul, add_zero]
+  refine ⟨fun h => ?_, fun ⟨ha, hΛ⟩ x => by rw [smul_def, ha, hΛ, one_smul, add_zero]⟩
+  have ha : g.translation = 0 := by simpa [smul_def] using h 0
+  refine ⟨ha, FaithfulSMul.eq_of_smul_eq_smul fun x : SpaceTime 3 => ?_⟩
+  simpa only [smul_def, ha, add_zero, one_smul] using h x
 
-/-- Every restricted Poincaré transformation `x ↦ Λ.1 • x + a` is the action of an element of
-`ISL(2, ℂ)`, because `SL(2, ℂ)` covers the restricted Lorentz group. -/
+/-- Every restricted Poincaré transformation, a restricted Lorentz transformation followed by a
+translation, is the action of an element of `ISL(2, ℂ)`. -/
 lemma exists_smul_eq_lorentzGroup_smul_add (Λ : LorentzGroup.restricted 3) (a : SpaceTime 3) :
     ∃ g : ISL2C, ∀ x : SpaceTime 3, g • x = Λ.1 • x + a := by
   obtain ⟨A, rfl⟩ := toRestrictedLorentzGroup_surjective Λ
-  exact ⟨⟨a, A⟩, fun x => rfl⟩
+  exact ⟨⟨a, A⟩, smul_def _⟩
 
 /-!
 
@@ -344,32 +322,25 @@ lemma exists_smul_eq_lorentzGroup_smul_add (Λ : LorentzGroup.restricted 3) (a :
 
 -/
 
-/-- The d'Alembertian is invariant under `ISL(2, ℂ)`. Take a twice continuously differentiable
-field and an element `g` of `ISL(2, ℂ)`. At an event `x`, the d'Alembertian of the field composed
-with the action of `g` is the d'Alembertian of the field at the transformed event `g • x`. -/
+/-- The d'Alembertian of a twice continuously differentiable field composed with the action of an
+element of `ISL(2, ℂ)` is the d'Alembertian of the field at the transformed event. -/
 lemma dAlembertian_comp_smul {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : SpaceTime 3 → M} (hf : ContDiff ℝ 2 f) (g : ISL2C) (x : SpaceTime 3) :
     SpaceTime.dAlembertian (fun y => f (g • y)) x = SpaceTime.dAlembertian f (g • x) := by
-  have hshift : (fun y => f (g • y)) =
-      fun y => (fun z => f (z - -g.translation)) (toLorentzGroup g.lorentz • y) := by
-    funext y
-    simp only [smul_def, sub_neg_eq_add]
-  have hf' : ContDiff ℝ 2 (fun z => f (z - -g.translation)) :=
-    hf.comp (contDiff_id.sub contDiff_const)
-  rw [hshift, SpaceTime.dAlembertian_comp_lorentz_action hf', SpaceTime.dAlembertian_comp_sub]
-  simp only [sub_neg_eq_add, smul_def]
+  have hf' : ContDiff ℝ 2 fun z => f (z + g.translation) :=
+    hf.comp (contDiff_id.add contDiff_const)
+  simp only [smul_def]
+  rw [SpaceTime.dAlembertian_comp_lorentz_action hf', SpaceTime.dAlembertian_comp_add]
 
-/-- A twice continuously differentiable field whose d'Alembertian is the constant `a` times the
-field, such as a solution of the Klein–Gordon equation, gives another such field when composed
-with the action of an element `g` of `ISL(2, ℂ)`. So the Klein–Gordon equation is invariant
-under `ISL(2, ℂ)`, and so under the restricted Poincaré group. -/
+/-- Composing a solution of the Klein–Gordon equation with the action of an element of
+`ISL(2, ℂ)` gives another solution with the same mass. Here a solution is a twice continuously
+differentiable field whose d'Alembertian is a constant multiple of the field. -/
 lemma dAlembertian_comp_smul_eq_smul {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
     {f : SpaceTime 3 → M} (hf : ContDiff ℝ 2 f) {a : ℝ}
     (h : SpaceTime.dAlembertian f = a • f) (g : ISL2C) :
     SpaceTime.dAlembertian (fun y => f (g • y)) = a • fun y => f (g • y) := by
   funext x
-  rw [dAlembertian_comp_smul hf g x, h]
-  rfl
+  rw [dAlembertian_comp_smul hf g x, h, Pi.smul_apply, Pi.smul_apply]
 
 end ISL2C
 

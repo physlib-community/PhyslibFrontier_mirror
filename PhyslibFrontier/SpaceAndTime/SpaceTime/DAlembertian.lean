@@ -39,7 +39,8 @@ composed with a Lorentz transformation is again a solution, with the same mass.
 - `SpaceTime.dAlembertian_const_smul` : the d'Alembertian commutes with constant factors.
 - `SpaceTime.dAlembertian_finset_sum` : the d'Alembertian of a finite sum of fields is the sum of
   their d'Alembertians.
-- `SpaceTime.dAlembertian_comp_sub` : the d'Alembertian is invariant under translations.
+- `SpaceTime.dAlembertian_comp_sub`, `SpaceTime.dAlembertian_comp_add` : the d'Alembertian is
+  invariant under translations.
 - `SpaceTime.dAlembertian_comp_lorentz_action` : the d'Alembertian is invariant under Lorentz
   transformations.
 - `SpaceTime.dAlembertian_comp_lorentz_action_eq_smul` : the Klein–Gordon equation is Lorentz
@@ -128,6 +129,12 @@ lemma dAlembertian_comp_sub (f : SpaceTime d → M) (a : SpaceTime d) :
     dAlembertian (fun x => f (x - a)) = fun x => dAlembertian f (x - a) := by
   funext x
   simp only [dAlembertian_apply, deriv_comp_sub]
+
+/-- The d'Alembertian of a field composed with the translation of spacetime by the four-vector
+`a` is the d'Alembertian of the field at the translated event. -/
+lemma dAlembertian_comp_add (f : SpaceTime d → M) (a : SpaceTime d) :
+    dAlembertian (fun x => f (x + a)) = fun x => dAlembertian f (x + a) := by
+  simpa only [sub_neg_eq_add] using dAlembertian_comp_sub f (-a)
 
 /-- The d'Alembertian is invariant under Lorentz transformations. Take a twice continuously
 differentiable field and a Lorentz transformation `Λ`. At an event `x`, the d'Alembertian of the
