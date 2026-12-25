@@ -1,0 +1,114 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.KMSState
+public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergDynamics
+
+/-!
+# The Gibbs state of a finite canonical ensemble
+
+## i. Overview
+
+The Gibbs density matrix `ρ` of a canonical ensemble with finitely many microstates gives a
+state on the algebra of observables. Its expectation value of an operator `A` is `Tr(ρ A)`.
+
+The Gibbs state is a KMS state at the inverse temperature `β` of the ensemble, for the Heisenberg
+dynamics of the ensemble. Take two operators `A` and `B`. Let `heisenbergEvolution z B` be the
+operator `B` evolved for the complex time `z`. Then the thermal correlation
+`F(z) = Tr(ρ A (heisenbergEvolution z B))` is defined at every complex time. It is analytic,
+because the matrix elements of `heisenbergEvolution z B` are. It is bounded on the strip
+`0 ≤ Im z ≤ ℏβ`, because these matrix elements grow at most exponentially with `Im z`. On the
+upper edge of the strip the KMS identity `kms_condition` of the Gibbs density matrix gives the
+correlation in the opposite order. So the Gibbs state satisfies the KMS condition.
+
+## ii. Key results
+
+* `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
+* `CanonicalEnsemble.gibbsState_extend` gives its expectation values `Tr(ρ A)`.
+* `CanonicalEnsemble.isKMSState_gibbsState` says that the Gibbs state is a KMS state.
+
+## iii. Table of contents
+
+- A. The Gibbs state
+- B. The KMS condition
+
+## iv. References
+
+* L. Birke and J. Fröhlich, KMS, etc.,
+  [§2.1, equations (2.1)–(2.4)](https://arxiv.org/pdf/math-ph/0204023#page=4).
+  [ref: birke_frohlich_kms]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3 KMS-States, Example 5.3.2](https://doi.org/10.1007/978-3-662-03444-6_3).
+  [ref: bratteli_robinson_2]
+-/
+
+@[expose] public section
+
+namespace CanonicalEnsemble
+
+open ProbabilisticTheory Constants Complex
+open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] [MeasurableSpace ι]
+  [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [IsFinite 𝓒]
+  (kB : BoltzmannConstant) (T : Temperature)
+
+/-! ## A. The Gibbs state -/
+
+/-- The Gibbs state of the ensemble at temperature `T`, with Boltzmann constant `kB`. Its
+expectation value of an operator `A` is `Tr(ρ A)`, with `ρ` the Gibbs density matrix. -/
+noncomputable def gibbsState : (ofCStarAlgebra (Matrix ι ι ℂ)).State :=
+  (State.complexEquiv (Matrix ι ι ℂ)).symm
+    ⟨.mk₀ ((Matrix.traceLinearMap ι ℂ ℂ).comp (LinearMap.mulLeft ℂ (𝓒.gibbsDensityMatrix kB T)))
+      fun A hA => by
+        rw [LinearMap.comp_apply, Matrix.traceLinearMap_apply, LinearMap.mulLeft_apply,
+          trace_gibbsDensityMatrix_mul]
+        exact Finset.sum_nonneg fun i _ => mul_nonneg
+          (zero_le_real.mpr (𝓒.probability_nonneg_finite kB T i))
+          (Matrix.nonneg_iff_posSemidef.mp hA).diag_nonneg,
+    (congrArg Matrix.trace (Matrix.mul_one _)).trans (𝓒.trace_gibbsDensityMatrix kB T)⟩
+
+/-- The expectation value of an operator `A` in the Gibbs state is `Tr(ρ A)`, with `ρ` the Gibbs
+density matrix. -/
+@[simp] lemma gibbsState_extend (A : Matrix ι ι ℂ) :
+    (𝓒.gibbsState kB T).extend A = (𝓒.gibbsDensityMatrix kB T * A).trace :=
+  congrArg (fun f => f.1 A) ((State.complexEquiv (Matrix ι ι ℂ)).apply_symm_apply _)
+
+/-! ## B. The KMS condition -/
+
+/-- The Gibbs state is a KMS state at the inverse temperature `β` of the ensemble, for its
+Heisenberg dynamics. -/
+lemma isKMSState_gibbsState :
+    𝓒.heisenbergDynamics.IsKMSState (T.β kB) (𝓒.gibbsState kB T) := by
+  intro A B
+  set ρ := 𝓒.gibbsDensityMatrix kB T
+  have hF (z : ℂ) : (ρ * (A * 𝓒.heisenbergEvolution z B)).trace =
+      ∑ i, ∑ j, (ρ * A) i j * 𝓒.heisenbergEvolution z B j i := by
+    rw [← Matrix.mul_assoc]
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+  have hd : Differentiable ℂ fun z => (ρ * (A * 𝓒.heisenbergEvolution z B)).trace := by
+    simp only [hF]
+    exact Differentiable.fun_sum fun i _ => Differentiable.fun_sum fun j _ =>
+      (differentiable_const _).mul (𝓒.differentiable_heisenbergEvolution_apply B j i)
+  refine ⟨fun z => (ρ * (A * 𝓒.heisenbergEvolution z B)).trace, hd.differentiableOn,
+    hd.continuous.continuousOn, isBounded_iff_forall_norm_le.mpr ⟨∑ i, ∑ j, ‖(ρ * A) i j‖ *
+      (Real.exp (|ℏ * (T.β kB : ℝ)| * |𝓒.energy j - 𝓒.energy i| / ℏ) * ‖B j i‖), ?_⟩,
+    fun t => by simp [ρ], fun t => by simp [ρ, kms_condition]⟩
+  rintro _ ⟨z, hz, rfl⟩
+  have him : |z.im| ≤ |ℏ * (T.β kB : ℝ)| := by simpa using Set.abs_sub_left_of_mem_uIcc hz
+  dsimp only
+  rw [hF]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
+    (Finset.sum_le_sum fun j _ => ?_))
+  rw [norm_mul]
+  refine mul_le_mul_of_nonneg_left ((𝓒.norm_heisenbergEvolution_apply_le z B j i).trans ?_)
+    (norm_nonneg _)
+  gcongr
+  exact ℏ_pos.le
+
+end CanonicalEnsemble

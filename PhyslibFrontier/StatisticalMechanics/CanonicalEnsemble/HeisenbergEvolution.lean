@@ -18,7 +18,9 @@ In the Heisenberg picture an observable `A` evolves in time `t` as `e^{itH/ℏ} 
 where `H` is the Hamiltonian. For a system with finitely many microstates this formula also
 makes sense at complex times. As in `hamiltonianMatrix`, the microstates label an orthonormal
 energy eigenbasis. At real times the evolution is conjugation by the unitary time evolution
-operator of the quantum system `toFiniteTarget` of the ensemble.
+operator of the quantum system `toFiniteTarget` of the ensemble. At complex times the matrix
+elements of an observable are analytic, and they grow at most exponentially with the imaginary
+part of the time.
 
 Thermal equilibrium is a statement about this evolution. The Gibbs state does not change in
 time. Moreover, moving an observable from the left to the right of another inside a thermal
@@ -33,6 +35,7 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * `heisenbergEvolution` is the time evolution of observables at complex time.
 * `toEuclideanCLM_heisenbergEvolution` relates it to the time evolution operator.
 * `heisenbergEvolution_add` is the group law of the evolution.
+* `norm_heisenbergEvolution_apply_le` bounds the matrix elements at complex time.
 * `trace_gibbsDensityMatrix_mul_heisenbergEvolution` says that thermal expectations are
   stationary.
 * `kms_condition` is the KMS condition for the Gibbs state.
@@ -97,8 +100,9 @@ lemma toEuclideanCLM_heisenbergEvolution (t : ℝ) (A : Matrix ι ι ℂ) :
     heisenbergEvolution_eq_exp_mul_mul_exp]
   simp only [ofReal_neg, mul_neg, neg_div, neg_neg]
 
-/-- The matrix element of an evolved observable between energy eigenstates `i` and `j`
-oscillates with the Bohr frequency `(𝓒.energy i - 𝓒.energy j) / ℏ`. -/
+/-- The matrix element of an evolved observable between the energy eigenstates of the
+microstates `i` and `j` oscillates with the Bohr frequency `(E_i - E_j) / ℏ`, where `E_i` and
+`E_j` are the energies of these microstates. -/
 lemma heisenbergEvolution_apply (z : ℂ) (A : Matrix ι ι ℂ) (i j : ι) :
     𝓒.heisenbergEvolution z A i j =
       exp (I * z * (𝓒.energy i - 𝓒.energy j) / ℏ) * A i j := by
@@ -107,6 +111,33 @@ lemma heisenbergEvolution_apply (z : ℂ) (A : Matrix ι ι ℂ) (i j : ι) :
     ← Complex.exp_add]
   congr 2
   ring
+
+/-- Each matrix element of an evolved observable is an analytic function of the complex time. -/
+lemma differentiable_heisenbergEvolution_apply (A : Matrix ι ι ℂ) (i j : ι) :
+    Differentiable ℂ fun z => 𝓒.heisenbergEvolution z A i j := by
+  simp only [heisenbergEvolution_apply]
+  fun_prop
+
+/-- Evolution for the complex time `z` multiplies the matrix element between the energy
+eigenstates of the microstates `i` and `j` by at most `e^{|Im z| |E_i - E_j| / ℏ}` in absolute
+value, where `E_i` and `E_j` are the energies of these microstates. -/
+lemma norm_heisenbergEvolution_apply_le (z : ℂ) (A : Matrix ι ι ℂ) (i j : ι) :
+    ‖𝓒.heisenbergEvolution z A i j‖ ≤
+      Real.exp (|z.im| * |𝓒.energy i - 𝓒.energy j| / ℏ) * ‖A i j‖ := by
+  have hre : (I * z * (𝓒.energy i - 𝓒.energy j) / ℏ).re =
+      -(z.im * (𝓒.energy i - 𝓒.energy j)) / ℏ := by
+    rw [← ofReal_sub, div_ofReal_re]
+    simp [mul_re]
+  rw [heisenbergEvolution_apply, norm_mul, norm_exp, hre, ← abs_mul]
+  gcongr
+  · exact ℏ_pos.le
+  · exact neg_le_abs _
+
+/-- Every observable evolves continuously in real time. -/
+lemma continuous_heisenbergEvolution_ofReal (A : Matrix ι ι ℂ) :
+    Continuous fun t : ℝ => 𝓒.heisenbergEvolution t A :=
+  continuous_pi fun i => continuous_pi fun j =>
+    (𝓒.differentiable_heisenbergEvolution_apply A i j).continuous.comp continuous_ofReal
 
 /-- An observable does not change under evolution for zero time. -/
 @[simp] lemma heisenbergEvolution_zero (A : Matrix ι ι ℂ) : 𝓒.heisenbergEvolution 0 A = A := by
