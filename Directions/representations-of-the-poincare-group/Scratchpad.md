@@ -2159,13 +2159,34 @@ lines of `LittleGroupCover.lean` pass 100 characters (as in
 `InducedUnitaryRepresentationContinuousSpin.lean`). Tip: `(-1 : Matrix).map ofRealHom = -1` by
 `simpa [h] using (Complex.ofRealHom.mapMatrix (m := Fin 2)).map_neg 1`.
 
+Explicit images of the tachyonic double cover: `LittleGroupCover.lean` sections C, D.
+`tachyonicLittleGroupCover_val` (the `3 × 3` matrix as `Matrix.fromBlocks` in the entries of
+`B`, rows/columns time, x, z; proof by `toLorentzGroup_eq_trace` with the frontier Pauli
+lemmas, no unfolding; reuse it for any image), `_val_of_val_eq_cos_sin` (real rotation by
+`θ / 2` ↦ rotation by `θ` about y, spatial block `!![cos θ, sin θ; -sin θ, cos θ]`),
+`coe_…_eq_boost_one_of_val_eq_exp` (`diag(exp(r/2), exp(-(r/2)))` ↦ Physlib's
+`LorentzGroup.boost (1 : Fin 2) (tanh r)`, z axis), `coe_…_eq_boost_zero_of_val_eq_cosh_sinh`
+(x axis), `_val_of_val_eq_transvection` (Mathlib's `Matrix.transvection 0 1 s` ↦ a null rotation
+fixing `e_t - e_z`). The matrices are hypotheses `hB : B.1 = …` (no named `SL(2, ℝ)` elements).
+These are Physlib's `SL2C.boostAxis 2 / 0 (exp (r / 2))` with real entries. Cites Wikipedia SL2(R)
+`#Iwasawa_or_KAN_decomposition` (`wikipedia_sl2r`). New `Relativity/LorentzGroup/Boosts/Basic.lean`
+(mirrors Physlib's file): `LorentzGroup.γ_tanh_mul_tanh` (`γ (tanh r) * tanh r = sinh r`,
+companion of Physlib's `γ_tanh`; reviewers rejected it as a repeated local `have`; cites Wikipedia
+Rapidity `#Hyperbolic_functions`, `wikipedia_rapidity`). Proof tips: Physlib's `boost` entries via
+`boost_inl_0_inr_other` etc.; give `simp` `γ_tanh_mul_tanh` but not `γ_tanh` (simp rewrites the
+inner `γ (tanh r)` first), then `γ_tanh` in a second step; `simp` turns `cosh r + sinh r` into `exp r`, so
+rewrite exponentials to `exp r`, `exp (-r)` and finish with `simp only [Real.cosh_eq,
+Real.sinh_eq]`; for the x boost, `linarith [hc, hp, Real.cosh_sq_sub_sinh_sq (r / 2)]` closes
+the entries (products `C * C` and squares `C ^ 2` are one atom after normalisation).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
    `tachyonicLittleGroupEquiv`, the lifted little group as `SL(2, ℝ)`
    (`tachyonicLiftedLittleGroupEquiv`) and the double cover `tachyonicLittleGroupCover`
-   (surjective, kernel `±1`) are done (see Done). Next: explicit images (boosts along x and z
-   and the y rotation as Lorentz transformations of `2 + 1` dimensions); representations of
+   (surjective, kernel `±1`) and its explicit matrix with the images of rotations, x and z
+   boosts and shears are done (see Done). Next: possibly the relation of these 3+1 images
+   (`insertAxis`) to `LorentzGroup.boostAxis`; representations of
    `SL(2, ℝ)` pulled back to the lifted little group through `tachyonicLiftedLittleGroupEquiv`
    (start with the scalar tachyon, `D = Representation.trivial`, in `inducedRepresentation`);
    a standard transformation on the tachyonic orbit; the unitary representations of `SL(2, ℝ)`
