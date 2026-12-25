@@ -76,6 +76,11 @@ This gives the spin representation of a vector particle used in Wigner's constru
   dimension, section 5.3.1, for the transversality condition and the gauge equivalence
   `ϕ ∼ ϕ + p ϵ` of massless vector fields.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. The "little group" of a reference momentum is introduced
+  there. Its representation fixes that of the Poincaré group up to equivalence.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 

@@ -71,6 +71,10 @@ of one function of `s`, `t` and `u`.
   incoming and two outgoing particles, with the mostly minus metric. It credits the variables to
   Mandelstam (1958).
   <https://en.wikipedia.org/wiki/Mandelstam_variables>. [ref: wikipedia_mandelstam_variables]
+* S. Mandelstam, Determination of the Pion-Nucleon Scattering Amplitude from Dispersion Relations
+  and Unitarity. General Theory, Phys. Rev. 112 (1958), pp. 1344–1360, abstract, the scattering
+  amplitude as an analytic function of the energy and the momentum transfer.
+  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.112.1344>. [ref: mandelstam_1958]
 * Wikipedia, Mandelstam variables, section Sum, the sum of the three variables.
   <https://en.wikipedia.org/wiki/Mandelstam_variables#Sum>. [ref: wikipedia_mandelstam_variables]
 

@@ -87,6 +87,12 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E64>. Section 5.3, after equation (123), the
   light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. For every momentum on the orbit, a matrix of determinant
+  one is chosen whose Lorentz transformation brings the reference momentum into that momentum.
+  Wigner writes this matrix `a(p)`.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 

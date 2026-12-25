@@ -55,6 +55,11 @@ with composing spin equivalences and with changing the standard Lorentz transfor
   dimension, section 3.2, the remark on the Poincaré-invariant scalar product with the invariant
   measure on the mass shell.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 191. Representations with the same momentum orbit and equivalent
+  representations of the little group are equivalent.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/191>.
+  [ref: wigner_1939]
 
 -/
 
