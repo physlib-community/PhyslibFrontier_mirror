@@ -42,7 +42,11 @@ smaller than the lattice spacing.
 
 ## iv. References
 
-* None.
+* F. Göhmann, Introduction to Solid State Physics, lecture L3, Section 3.1, Eq. (3.1) (the
+  Bravais lattice as the integer combinations of the primitive vectors),
+  <https://arxiv.org/html/2101.01780#S3.SS1>. [ref: goehmann_solid_state_2021]
+* N. W. Ashcroft and N. D. Mermin, Solid State Physics, Chapter 4 (Bravais lattices, primitive
+  vectors and the simple cubic lattice). [ref: ashcroft_mermin_1976]
 
 -/
 
