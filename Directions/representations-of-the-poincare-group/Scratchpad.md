@@ -2052,6 +2052,38 @@ formula), section H (inside `section MasslessOrbit`, `μ₀`, `lightFrontBoost`,
 `planeWaveIntegral_congr_ae` with `coeFn_inducedUnitaryRepresentationHelicity`, then the
 wave-function lemma.
 
+Photon states under upper triangular Lorentz transformations: `MomentumSpacePotential/Basic.lean`
+section C `momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq` (if the Wigner
+element at `toRestrictedLorentzGroup A⁻¹ • k` is `(axialRotation c hE w).1`, the new momentum-space
+potential is exactly `∑ ν, Λ μ ν * Ã(p) ν`, no gauge mode; proof as the `exists_…_add_mul` lemma
+but with `toLorentzGroup_axialRotation_smul_basis_inr_zero/_one` and
+`smul_comm (toLorentzGroup _) (_ : ℝ) (_ : Vector 3)` to pull scalars out of `Λ •`). Shared
+helper `SL2C/Basic.lean` `toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul`
+(`toLorentzGroup A • ↑(toRestrictedLorentzGroup A⁻¹ • k) = k` on an orbit; reviewers rejected
+repeating the `coe_toRestrictedLorentzGroup`/`smul_inv_smul` chain, reuse it). Shared lemmas
+both Lorentz-transformation proofs now use (reviewers rejected the repeated `have`s, reuse them):
+`MomentumAction.lean` `momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul`
+(`momentumAction.smul (ofSL2C A) ↑(toRestrictedLorentzGroup A⁻¹ • k) = k`),
+`MomentumSpacePotential/Basic.lean` section C `sum_lorentzGroup_mul_momentumSpacePotential`
+(`∑ ν, Λ μ ν * Ã k ν = ψ k * ((Λ Λ_{L k} e_x) μ + s I (Λ Λ_{L k} e_y) μ)`, any `Λ`), and
+`HelicityRep.lean` `helicityRepresentation_neg_two_mul_apply_mul_add` (label `-2 s` on
+`v * (x + s I y)` turns `(x, y)` by the angle of `w²`; holds the `s * s = 1` step, so the
+proofs close with `push_cast; ring`). Docs must gloss "Wigner element" in each overview using it
+(the little-group element a Lorentz transformation induces at a momentum, the analogue of the
+Wigner rotation).
+`HasFiniteMoments.lean` (now imports `InducedUnitaryRepresentationHelicity.lean`) section C:
+`HasFiniteMoments.inducedRepresentation_ofSL2C` (invariant `ρ`, `∀ᵐ k, ∃ w, wignerElement … =
+axialRotation w`; bound `‖Λ v‖ ≤ ‖actionCLM Λ‖ ‖v‖` via `ContinuousLinearMap.le_opNorm`, then
+`MeasurePreserving.integrable_comp_of_integrable` with `measurePreserving_smul`) and
+`HasFiniteMoments.inducedUnitaryRepresentationHelicity` (`lightFrontBoost`, `μ₀`, `g` with
+`g.lorentz.1 1 0 = 0`, `g.lorentz.1 1 1 = r * w`; via `ofTranslation_mul_ofSL2C` and
+`wignerElement_lightFrontBoost_eq_axialRotation`). Photon `Vacuum/PlaneWaveIntegral.lean` section H:
+`toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two` and
+`…_ofSL2C_boostAxis_two` (field-strength covariance with finite moments of `⇑f` only). Tips: in
+section H of the photon file `ℏ` is an implicit variable; dot notation on a multi-line `refine
+(…).` fails to parse, write `HasFiniteMoments.inducedRepresentation_ofTranslation (…) ℏ _ _`.
+Key-results entries for 94-character names: "- `name`:" then the description on the next line.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -2162,10 +2194,11 @@ wave-function lemma.
    injectivity with `masslessOrbitMeasure`, for the potential and for the field strength (see
    Done), and so are the field and field strength of `inducedUnitaryRepresentationHelicity`
    states (translations, covariance, injectivity; see Done). Next for it:
-   `HasFiniteMoments` for the transformed wave function from a condition on `L` (e.g. for
-   `lightFrontBoost`, whose null-rotation parts are explicit; first case: rotations about z,
-   whose Wigner element is `rotationAxis 2 θ`, so the polarization only changes by a phase and a
-   rotation of components), so the covariance of states needs a hypothesis on `f` only. The
+   `HasFiniteMoments` of transformed states for upper triangular Lorentz parts (z rotations and
+   boosts) is done (see Done). Next: other transformations, whose `lightFrontBoost` Wigner element
+   has a null-rotation part (e.g. rotations about x or y); the gauge term `b` there is
+   `ψ p` times the null-rotation parameter contracted with the polarization, and needs a moment
+   bound on that parameter along the orbit. The
    massive analogue of the real-field lemma (`ae_eq_zero_of_re_planeWaveIntegral_…` with
    `massiveOrbitMeasure`, same proof with `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`) would serve a Proca integral.
    Photon polarizations: the polarization space, its little-group representation and the linear

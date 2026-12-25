@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
 public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 /-!
@@ -25,6 +26,17 @@ integrable. Here `‖k‖` is the Euclidean norm of the momentum. Changing the w
 of measure zero does not change this property. So it is a property of a one-particle state, not
 only of a chosen wave function. The wave functions with this property form a complex vector
 space. Translations keep it, since they only multiply the wave function by phases.
+
+At each momentum, a Lorentz transformation induces an element of the little group of the
+reference momentum, the Wigner element (`Lorentz.ISL2C.wignerElement`). It is the analogue of the
+Wigner rotation of a massive particle. An axial rotation is a lifted rotation about the z axis.
+Suppose the measure is Lorentz invariant. Then a Lorentz transformation keeps finite moments if
+its Wigner element is an axial rotation at almost every momentum. The momentum-space potential
+then transforms as a four-vector, with no gauge mode. A Lorentz transformation changes `‖k‖` by
+at most a fixed factor. Take the light-front boosts as standard Lorentz transformations. The
+Wigner element is then an axial rotation for every `SL(2, ℂ)` matrix whose lower-left entry
+vanishes. The lifts of rotations about the z axis and of boosts along it are such matrices. So
+they keep the finite moments of every one-particle state of a photon.
 
 With finite moments, each component of the momentum-space potential times a component of the
 momentum is integrable, with an integrable first moment. These products make up the field
@@ -57,11 +69,16 @@ imaginary unit and `ℏ` the reduced Planck constant.
   its product with `-I/ℏ` times the covariant momentum is integrable.
 - `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_mul` : with
   finite moments, that product has an integrable first moment.
+- `momentumSpacePotential.HasFiniteMoments.inducedRepresentation_ofSL2C` : the condition is kept
+  by a Lorentz transformation whose Wigner element is an axial rotation.
+- `momentumSpacePotential.HasFiniteMoments.inducedUnitaryRepresentationHelicity` : the condition is
+  kept for photon states by Poincaré transformations with upper triangular `SL(2, ℂ)` matrix.
 
 ## iii. Table of contents
 
 - A. Finite moments
 - B. Integrability of the derivatives
+- C. Lorentz transformations
 
 ## iv. References
 
@@ -69,6 +86,9 @@ imaginary unit and `ℏ` the reduced Planck constant.
   differentiated under the integral when the function times the variable is integrable.
   <https://en.wikipedia.org/wiki/Fourier_transform#Differentiation>.
   [ref: wikipedia_fourier_transform]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.3, after
+  equation (123), the light-front boosts form a group and their Wigner rotations are the identity.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
 
 -/
 
@@ -252,5 +272,87 @@ lemma HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_sub
     _ = _ := by
         rw [Pi.add_apply]
         ring
+
+/-!
+
+## C. Lorentz transformations
+
+-/
+
+/-- A Lorentz transformation whose Wigner element is an axial rotation keeps finite moments. The
+Lorentz transformation is given by the `SL(2, ℂ)` matrix `A`. It acts on the photon wave function
+`ψ` through the induced representation of the helicity representation with label `-2 s`. Here
+`s = ± 1` is the helicity sign and `ℏ` the reduced Planck constant. At almost every momentum `k`,
+the Wigner element at `toRestrictedLorentzGroup A⁻¹ • k` must be an axial rotation. The measure `ρ`
+on the orbit must be Lorentz invariant. -/
+lemma HasFiniteMoments.inducedRepresentation_ofSL2C
+    [SMulInvariantMeasure (restricted 3)
+      (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) ρ]
+    (hψ : HasFiniteMoments L s ρ ψ) (hE : E ≠ 0) (ℏ : ℝ) (A : SL(2, ℂ))
+    (hA : ∀ᵐ k ∂ρ, ∃ w : Circle, wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k :
+      MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) =
+        (axialRotation c hE w).1) :
+    HasFiniteMoments L s ρ (inducedRepresentation ℏ L
+      (helicityRepresentation c hE (-2 * (s : ℤ))) (ofSL2C A) ψ) := fun n μ => by
+  have hF (ν : Fin 1 ⊕ Fin 3) : Integrable (fun p : MulAction.orbit (restricted 3)
+      (masslessMomentum c E (2 : Fin 3)) => ‖actionCLM (toLorentzGroup A) (p : Vector 3)‖ ^ n •
+        momentumSpacePotential L s ψ p ν) ρ := by
+    refine ((hψ.integrable_pow_mul_norm n ν).const_mul (‖actionCLM (toLorentzGroup A)‖ ^ n)).mono'
+      ((((actionCLM (toLorentzGroup A)).continuous.comp continuous_subtypeVal).norm.pow
+        n).aestronglyMeasurable.smul (hψ.integrable ν).aestronglyMeasurable)
+      (ae_of_all _ fun p => ?_)
+    rw [norm_smul, norm_pow, norm_norm, ← mul_assoc, ← mul_pow]
+    gcongr
+    exact (actionCLM (toLorentzGroup A)).le_opNorm _
+  refine (integrable_finsetSum' Finset.univ fun ν _ =>
+    ((measurePreserving_smul (toRestrictedLorentzGroup A⁻¹) ρ).integrable_comp_of_integrable
+      (hF ν)).const_mul ((toLorentzGroup A).1 μ ν : ℂ)).congr ?_
+  filter_upwards [hA] with k ⟨w, hw⟩
+  have hk : actionCLM (toLorentzGroup A) ((toRestrictedLorentzGroup A⁻¹ • k :
+      MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3) = k := by
+    rw [actionCLM_apply, toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul]
+  rw [Finset.sum_apply, momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq
+    L s hE ℏ A ψ k w hw, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  simp only [Function.comp_apply, hk, Complex.real_smul]
+  ring
+
+section MasslessOrbit
+
+variable (hE : 0 < E)
+
+local notation "μ₀" => masslessOrbitMeasure
+  (minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
+  (timeComponent_pos_of_mem_massShell (masslessMomentum_mem_massShell hE 2))
+
+/-- A Poincaré transformation `g` whose `SL(2, ℂ)` matrix `g.lorentz` is upper triangular keeps the
+finite moments of a photon state `f`. Upper triangular means that its lower-left entry vanishes.
+Rotations about the z axis and boosts along it are such transformations. The bottom-right entry of
+`g.lorentz` is a positive real number `r` times a phase `w`. The
+state has helicity sign `s`, and `ℏ` is the reduced Planck constant. The standard Lorentz
+transformations are the light-front boosts. The measure on the orbit is the invariant measure
+`d³p / (2 ‖p‖)`, with `p` the spatial momentum. -/
+lemma HasFiniteMoments.inducedUnitaryRepresentationHelicity {f : Lp ℂ 2 μ₀}
+    (hf : HasFiniteMoments (lightFrontBoost c hE) s μ₀ ⇑f) (ℏ : ℝ) {g : ISL2C}
+    (h10 : g.lorentz.1 1 0 = 0) {r : ℝ} (hr : 0 < r) (w : Circle)
+    (h11 : g.lorentz.1 1 1 = r * w) :
+    HasFiniteMoments (lightFrontBoost c hE) s μ₀
+      ⇑(inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ)) g f) := by
+  refine HasFiniteMoments.congr (ψ := inducedRepresentation ℏ (lightFrontBoost c hE)
+    (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) g ⇑f) ?_
+    (coeFn_inducedUnitaryRepresentationHelicity ℏ c hE _ g f).symm
+  rw [← ofTranslation_mul_ofSL2C g, map_mul, mul_apply_eq_comp]
+  refine HasFiniteMoments.inducedRepresentation_ofTranslation
+    (HasFiniteMoments.inducedRepresentation_ofSL2C hf hE.ne' ℏ g.lorentz ?_) ℏ _ _
+  filter_upwards [(measurePreserving_smul (toRestrictedLorentzGroup g.lorentz⁻¹)
+    μ₀).quasiMeasurePreserving.ae (ae_masslessOrbitMeasure_add_pos _ _ 2)] with k hk
+  have hp : ((toRestrictedLorentzGroup g.lorentz⁻¹ • k : MulAction.orbit (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))) : Vector 3) ∈ massShell c 0 := by
+    rw [massShell_zero_eq_orbit_masslessMomentum hE]
+    exact (toRestrictedLorentzGroup g.lorentz⁻¹ • k).2
+  exact ⟨w, wignerElement_lightFrontBoost_eq_axialRotation hE (by rwa [lorentz_ofSL2C]) hr w
+    (by rwa [lorentz_ofSL2C]) hp hk⟩
+
+end MasslessOrbit
 
 end Lorentz.ISL2C.momentumSpacePotential

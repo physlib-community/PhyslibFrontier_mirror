@@ -51,6 +51,8 @@ definite helicity.
   little group for the integer `n`, multiplication by the `n`-th power of the helicity phase.
 - `Lorentz.Vector.helicityRepresentation_neg_two_mul_apply` : the action for the label `-2 s`,
   that of a circularly polarized photon, in terms of the square of the helicity phase.
+- `Lorentz.Vector.helicityRepresentation_neg_two_mul_apply_mul_add` : this action turns the two
+  linear polarizations of the photon.
 - `Lorentz.Vector.helicityRepresentation_nullRotation` : the null rotations act trivially.
 - `Lorentz.Vector.helicityRepresentation_axialRotation_circleExp` : the lifted rotation by the
   angle `θ` about the direction of motion acts by `exp(i n θ / 2)`, so the helicity is `-n / 2`.
@@ -137,6 +139,26 @@ lemma helicityRepresentation_neg_two_mul_apply (hE : E ≠ 0) (s : ℤˣ)
   · rw [Units.val_neg, Units.val_one, mul_neg_one, neg_neg, zpow_ofNat]
     generalize (helicityPhase c hE A : ℂ) ^ 2 = u
     apply Complex.ext <;> simp
+
+/-- The helicity representation for `-2 s`, with the helicity sign `s = ± 1`, acts on a
+circularly polarized photon by turning its two linear polarizations. Here `x` and `y` are the same
+component of the two linear polarizations, and `I` is the imaginary unit. Let `w` be the helicity
+phase of the little-group element `A`. The representation of `A` applied to the amplitude `v`,
+times `x + s I y`, is `v` times `x' + s I y'`. Here `x'` is `(w ^ 2).re * x + (w ^ 2).im * y`, and
+`y'` is `-(w ^ 2).im * x + (w ^ 2).re * y`. They are the same component of the two polarizations
+after turning both by the angle of `w ^ 2` in their plane. -/
+lemma helicityRepresentation_neg_two_mul_apply_mul_add (hE : E ≠ 0) (s : ℤˣ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (v : ℂ) (x y : ℝ) :
+    helicityRepresentation c hE (-2 * (s : ℤ)) A v * ((x : ℂ) + (s : ℤ) * Complex.I * (y : ℂ)) =
+      v * ((((helicityPhase c hE A : ℂ) ^ 2).re * x + ((helicityPhase c hE A : ℂ) ^ 2).im * y :
+        ℝ) + (s : ℤ) * Complex.I * ((-((helicityPhase c hE A : ℂ) ^ 2).im * x +
+          ((helicityPhase c hE A : ℂ) ^ 2).re * y : ℝ) : ℂ)) := by
+  rw [helicityRepresentation_neg_two_mul_apply]
+  have hs : ((s : ℤ) : ℂ) * ((s : ℤ) : ℂ) = 1 := by exact_mod_cast Int.units_coe_mul_self s
+  push_cast
+  linear_combination (v * (((helicityPhase c hE A : ℂ) ^ 2).im : ℂ) * (y : ℂ)) *
+    (-(((s : ℤ) : ℂ) * ((s : ℤ) : ℂ)) * Complex.I_mul_I + hs)
 
 /-- The helicity representation for `n = 0` is the trivial representation, a massless particle of
 helicity zero. -/

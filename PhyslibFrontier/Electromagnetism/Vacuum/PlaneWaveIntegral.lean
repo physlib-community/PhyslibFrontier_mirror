@@ -74,8 +74,9 @@ The one-particle states of a photon of definite helicity form the Hilbert space 
 functions that agree almost everywhere, so it has a well-defined plane-wave integral. With the
 light-front boosts as standard Lorentz transformations, the results above carry over to states.
 Translating a state translates its potential and its field strength. The field strength of a
-transformed state is the transformed field strength. A state with finite moments is determined by
-its field strength.
+transformed state is the transformed field strength. In general this needs finite moments of both
+states. Rotations about the z axis and boosts along it keep finite moments, so for them only the
+old state needs finite moments. A state with finite moments is determined by its field strength.
 
 ## ii. Key results
 
@@ -107,6 +108,10 @@ its field strength.
   translating a one-particle state translates its potential.
 - `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity`:
   Poincaré covariance of the field strength of a one-particle state.
+- `toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two`:
+  rotating a one-particle state about the z axis rotates its field strength.
+- `toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofSL2C_boostAxis_two`:
+  boosting a one-particle state along the z axis boosts its field strength.
 - `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_coeFn_inj` : the field strength
   determines the one-particle state.
 
@@ -737,7 +742,8 @@ the Poincaré group, `ISL(2, ℂ)`, acts on these states by
 `Lorentz.ISL2C.inducedUnitaryRepresentationHelicity`. For the helicity
 sign `s`, the photon uses the helicity representation with label `-2 s`. Each state with finite
 moments gives a potential that solves Maxwell's equations, by `isExtrema_planeWaveIntegral`. Its
-field strength transforms as a tensor field, and it determines the state.
+field strength transforms as a tensor field, and it determines the state. Rotations about the z
+axis and boosts along it keep finite moments.
 
 -/
 
@@ -790,6 +796,47 @@ lemma toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity (g 
   rw [planeWaveIntegral_congr_ae ℏ _ _ s h]
   exact toFieldStrength_planeWaveIntegral_inducedRepresentation ℏ _ _ s hE.ne' g hf
     (hf'.congr h) x
+
+/-- Rotate a photon state `f` of helicity sign `s` by the angle `θ` about the z axis. The rotation
+is lifted to `SL2C.rotationAxis 2 θ`. The field strength of the new state at the event `x` is the
+old field strength at the event `(ofSL2C (rotationAxis 2 θ))⁻¹ • x`, transformed as a tensor by the
+rotation. Here `ℏ` is the reduced Planck constant. The standard
+Lorentz transformations are the light-front boosts. Only the momentum-space potential of the old
+state needs finite moments, since the rotation keeps them. -/
+lemma toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two
+    (θ : ℝ) {f : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀ ⇑f)
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ))
+          (ISL2C.ofSL2C (SL2C.rotationAxis 2 θ)) f)).toFieldStrength x =
+      SL2C.toLorentzGroup (SL2C.rotationAxis 2 θ) •
+        (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s ⇑f).toFieldStrength
+          ((ISL2C.ofSL2C (SL2C.rotationAxis 2 θ))⁻¹ • x) :=
+  toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity s hE _ hf
+    (hf.inducedUnitaryRepresentationHelicity hE ℏ
+      (by rw [ISL2C.lorentz_ofSL2C, SL2C.coe_rotationAxis_two_one_zero]) one_pos
+      (Circle.exp (θ / 2)) (by rw [ISL2C.lorentz_ofSL2C, SL2C.coe_rotationAxis_two_one_one,
+        Complex.ofReal_one, one_mul, Circle.coe_exp])) x
+
+/-- Boost a photon state `f` of helicity sign `s` along the z axis. The boost is lifted to
+Physlib's `SL2C.boostAxis 2 t` with `t > 0`, of rapidity `2 log t`. The field strength of the new
+state at the event `x` is the old field strength at the event `(ofSL2C (boostAxis 2 t))⁻¹ • x`,
+transformed as a tensor by the boost. Here `ℏ` is the reduced Planck constant. The standard
+Lorentz transformations are the light-front boosts. Only the momentum-space potential of the old
+state needs finite moments, since the boost keeps them. -/
+lemma toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity_ofSL2C_boostAxis_two
+    {t : ℝ} (ht : 0 < t) {f : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀ ⇑f)
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑(ISL2C.inducedUnitaryRepresentationHelicity ℏ c hE (-2 * (s : ℤ))
+          (ISL2C.ofSL2C (SL2C.boostAxis 2 t ht.ne')) f)).toFieldStrength x =
+      SL2C.toLorentzGroup (SL2C.boostAxis 2 t ht.ne') •
+        (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s ⇑f).toFieldStrength
+          ((ISL2C.ofSL2C (SL2C.boostAxis 2 t ht.ne'))⁻¹ • x) :=
+  toFieldStrength_planeWaveIntegral_inducedUnitaryRepresentationHelicity s hE _ hf
+    (hf.inducedUnitaryRepresentationHelicity hE ℏ (by simp) (inv_pos.mpr ht) 1 (by simp)) x
 
 /-- Two photon states `f` and `f'` whose momentum-space potentials have finite moments have the
 same potential only if they are equal. The energy `E` of the reference momentum is positive, and

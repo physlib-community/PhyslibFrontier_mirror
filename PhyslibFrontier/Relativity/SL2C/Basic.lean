@@ -53,6 +53,8 @@ Lorentz covariance of the Dirac gamma matrices.
   matrix keeps the Minkowski product with its four-vector.
 - `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
   groups of the transformed four-vectors.
+- `Lorentz.SL2C.toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul` : the Lorentz
+  transformation of a matrix undoes that of its inverse on an orbit.
 - `Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
   of the transformed four-vector.
 
@@ -150,6 +152,16 @@ lemma minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer {A : SL(2, �
     ⟪p, toLorentzGroup A • q⟫ₘ = ⟪p, q⟫ₘ := by
   conv_lhs => rw [← toLorentzGroup_smul_eq_of_mem_comap_stabilizer hA]
   exact minkowskiProduct_invariant p q (toLorentzGroup A)
+
+/-- The Lorentz transformation `toLorentzGroup A` of an `SL(2, ℂ)` matrix `A` undoes its inverse.
+Let `k` be a four-vector in the orbit of `q` under the restricted Lorentz group. Then
+`toLorentzGroup A` sends the four-vector `toRestrictedLorentzGroup A⁻¹ • k` back to `k`. -/
+lemma toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul (A : SL(2, ℂ))
+    {q : Lorentz.Vector 3} (k : MulAction.orbit (LorentzGroup.restricted 3) q) :
+    toLorentzGroup A • ((toRestrictedLorentzGroup A⁻¹ • k :
+      MulAction.orbit (LorentzGroup.restricted 3) q) : Lorentz.Vector 3) = k := by
+  rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, ← MulAction.orbit.coe_smul, map_inv,
+    smul_inv_smul]
 
 /-!
 

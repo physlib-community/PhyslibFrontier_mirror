@@ -31,7 +31,12 @@ helicity representation with label `-2 s`. The momentum-space potential then tra
 four-vector, up to a multiple of the momentum. Such a multiple is a gauge mode. For the spacetime
 indices `μ` and `ν`, the momentum-space field strength at `k` is `k μ` times the component `ν` of
 the momentum-space potential minus `k ν` times its component `μ`. The gauge mode drops out of it,
-so it transforms as a tensor.
+so it transforms as a tensor. At each momentum, the Lorentz transformation induces an element of
+the little group of the reference momentum, the Wigner element (`Lorentz.ISL2C.wignerElement`).
+It is the analogue of the Wigner rotation of a massive particle. It is a null rotation times an
+axial rotation, a lifted rotation about the z axis. The gauge mode comes from the null rotation.
+When the Wigner element is an axial rotation, it only turns the polarization. Then there is no
+gauge mode, and the momentum-space potential transforms exactly as a four-vector.
 
 ## ii. Key results
 
@@ -45,10 +50,14 @@ so it transforms as a tensor.
   momentum-space field strength.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero` : it satisfies the
   Lorenz condition.
+- `Lorentz.ISL2C.sum_lorentzGroup_mul_momentumSpacePotential` : a Lorentz transformation of the
+  momentum-space potential transforms the complex polarization.
 - `Lorentz.ISL2C.exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` : a Lorentz
   transformation transforms it as a four-vector, up to a gauge mode.
 - `Lorentz.ISL2C.mul_momentumSpacePotential_inducedRepresentation_ofSL2C_sub_mul` : the
   momentum-space field strength transforms as a tensor.
+- `Lorentz.ISL2C.momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq` : with
+  an axial rotation as Wigner element, it transforms exactly as a four-vector.
 
 ## iii. Table of contents
 
@@ -221,6 +230,24 @@ lemma sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero
 
 -/
 
+/-- The Lorentz transformation `Λ` applied to the momentum-space potential of the photon wave
+function `ψ` at the momentum `k` is the wave function times the transformed complex polarization.
+Here `L k` is the standard Lorentz transformation to `k`, and `s = ± 1` the helicity sign. Write
+`e_x` and `e_y` for the spatial basis vectors `basis (Sum.inr 0)` and `basis (Sum.inr 1)`, and `I`
+for the imaginary unit. The component `μ` of the result is the wave function times
+`(Λ • toLorentzGroup (L k) • e_x) μ + s * I * (Λ • toLorentzGroup (L k) • e_y) μ`. -/
+lemma sum_lorentzGroup_mul_momentumSpacePotential (Λ : LorentzGroup 3)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (μ : Fin 1 ⊕ Fin 3) :
+    ∑ ν, (Λ.1 μ ν : ℂ) * momentumSpacePotential L s ψ k ν =
+      ψ k * (((Λ • toLorentzGroup (L k) • basis (Sum.inr 0)) μ : ℂ) +
+        (s : ℤ) * Complex.I * ((Λ • toLorentzGroup (L k) • basis (Sum.inr 1)) μ : ℂ)) := by
+  rw [← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply,
+    ← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply]
+  simp only [momentumSpacePotential_def, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun ν _ => by ring
+
 /-- A Lorentz transformation of the photon wave function `ψ` transforms its momentum-space
 potential as a four-vector, up to a gauge mode. The Lorentz transformation is given by the
 `SL(2, ℂ)` matrix `A`. It acts on the wave function through the induced representation of the
@@ -239,37 +266,22 @@ lemma exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul (hE : E
   set W : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
       toRestrictedLorentzGroup :=
     ⟨wignerElement L (ofSL2C A) p, L.wignerElement_mem_comap_stabilizer (ofSL2C A) p.2⟩
-  have hk : momentumAction.smul (ofSL2C A) (p : Vector 3) = k := by
-    rw [momentumAction_smul, lorentz_ofSL2C, ← MulAction.orbit.coe_smul]
-    simp only [p, map_inv, smul_inv_smul]
   have hL (v : Vector 3) := toLorentzGroup_lorentz_smul_toLorentzGroup_smul L (ofSL2C A) p v
-  rw [hk, lorentz_ofSL2C] at hL
+  rw [momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul, lorentz_ofSL2C] at hL
   obtain ⟨b₀, hb₀⟩ := exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_zero_eq hE
     (toLorentzGroup (L k)) W
   obtain ⟨b₁, hb₁⟩ := exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_one_eq hE
     (toLorentzGroup (L k)) W
   rw [L.toLorentzGroup_smul_eq k.2] at hb₀ hb₁
   refine ⟨ψ p * (b₀ + (s : ℤ) * Complex.I * b₁), fun μ => ?_⟩
-  have hR : ∑ ν, ((toLorentzGroup A).1 μ ν : ℂ) * momentumSpacePotential L s ψ p ν =
-      ψ p * (((toLorentzGroup A • toLorentzGroup (L p) • basis (Sum.inr 0)) μ : ℂ) +
-        (s : ℤ) * Complex.I * ((toLorentzGroup A • toLorentzGroup (L p) • basis (Sum.inr 1)) μ :
-          ℂ)) := by
-    rw [← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply,
-      ← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply]
-    simp only [momentumSpacePotential_def, Finset.mul_sum, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl fun ν _ => by ring
   have hW : helicityPhase c hE ⟨wignerElement L (ofSL2C A)
       (toRestrictedLorentzGroup A⁻¹ • (k : Vector 3)), L.wignerElement_mem_comap_stabilizer _
         (toRestrictedLorentzGroup A⁻¹ • k).2⟩ = helicityPhase c hE W := rfl
-  rw [hR, hL, hL, hb₀, hb₁, momentumSpacePotential_def, inducedRepresentation_ofSL2C_apply,
-    helicityRepresentation_neg_two_mul_apply, hW]
+  rw [sum_lorentzGroup_mul_momentumSpacePotential, hL, hL, hb₀, hb₁, momentumSpacePotential_def,
+    inducedRepresentation_ofSL2C_apply, helicityRepresentation_neg_two_mul_apply_mul_add, hW]
   simp only [apply_add, apply_smul]
   push_cast
-  linear_combination (ψ p * ((helicityPhase c hE W : ℂ) ^ 2).im *
-    ((toLorentzGroup (L k) • basis (Sum.inr 1)) μ : ℂ)) *
-      (-(((s : ℤ) : ℂ) * ((s : ℤ) : ℂ)) * Complex.I_mul_I +
-        (by rw [← Int.cast_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, Int.cast_one] :
-          ((s : ℤ) : ℂ) * ((s : ℤ) : ℂ) = 1))
+  ring
 
 /-- The momentum-space field strength of the photon wave function `ψ` transforms as a tensor. At
 the momentum `k` and for the spacetime indices `μ` and `ν`, it is `k μ` times the component `ν` of
@@ -299,10 +311,8 @@ lemma mul_momentumSpacePotential_inducedRepresentation_ofSL2C_sub_mul (hE : E �
     A ψ k
   have hk (σ : Fin 1 ⊕ Fin 3) : ((k : Vector 3) σ : ℂ) =
       ∑ α, ((toLorentzGroup A).1 σ α : ℂ) * ((p : Vector 3) α : ℂ) := by
-    have h : (k : Vector 3) = toLorentzGroup A • (p : Vector 3) := by
-      rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, ← MulAction.orbit.coe_smul]
-      simp only [p, map_inv, smul_inv_smul]
-    rw [h, ← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply]
+    rw [← toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul A k,
+      ← sum_ofReal_mul_ofReal_eq_ofReal_smul_apply]
   rw [eq_sub_of_add_eq (hb ν), eq_sub_of_add_eq (hb μ)]
   calc _ = (∑ α, ((toLorentzGroup A).1 μ α : ℂ) * ((p : Vector 3) α : ℂ)) *
         (∑ β, ((toLorentzGroup A).1 ν β : ℂ) * momentumSpacePotential L s ψ p β) -
@@ -317,5 +327,42 @@ lemma mul_momentumSpacePotential_inducedRepresentation_ofSL2C_sub_mul (hE : E �
         refine Finset.sum_congr rfl fun β _ => ?_
         push_cast
         ring
+
+/-- A Lorentz transformation whose Wigner element is an axial rotation transforms the
+momentum-space potential of the photon wave function `ψ` exactly as a four-vector. The Lorentz
+transformation is given by the `SL(2, ℂ)` matrix `A`. It acts on the wave function through the
+induced representation of the helicity representation with label `-2 s`. Here `s = ± 1` is the
+helicity sign and `ℏ` the reduced Planck constant. The Wigner element at the momentum
+`toRestrictedLorentzGroup A⁻¹ • k` is the axial rotation of the phase `w`. It only turns the
+polarization, so no gauge mode appears. Write `Λ` for `toLorentzGroup A`. The new momentum-space
+potential at the momentum `k` is `Λ` applied to the old one at the momentum
+`toRestrictedLorentzGroup A⁻¹ • k`. -/
+lemma momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq
+    (hE : E ≠ 0) (ℏ : ℝ) (A : SL(2, ℂ))
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) (w : Circle)
+    (hw : wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k : MulAction.orbit
+      (restricted 3) (masslessMomentum c E (2 : Fin 3))) = (axialRotation c hE w).1)
+    (μ : Fin 1 ⊕ Fin 3) :
+    momentumSpacePotential L s (inducedRepresentation ℏ L
+        (helicityRepresentation c hE (-2 * (s : ℤ))) (ofSL2C A) ψ) k μ =
+      ∑ ν, ((toLorentzGroup A).1 μ ν : ℂ) *
+        momentumSpacePotential L s ψ (toRestrictedLorentzGroup A⁻¹ • k) ν := by
+  set p := toRestrictedLorentzGroup A⁻¹ • k
+  have hL (v : Vector 3) := toLorentzGroup_lorentz_smul_toLorentzGroup_smul L (ofSL2C A) p v
+  rw [momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul, lorentz_ofSL2C, hw] at hL
+  have hW : helicityPhase c hE ⟨wignerElement L (ofSL2C A)
+      (toRestrictedLorentzGroup A⁻¹ • (k : Vector 3)), L.wignerElement_mem_comap_stabilizer _
+        (toRestrictedLorentzGroup A⁻¹ • k).2⟩ = w := by
+    rw [← helicityPhase_axialRotation hE w]
+    exact congrArg (helicityPhase c hE) (Subtype.ext hw)
+  rw [sum_lorentzGroup_mul_momentumSpacePotential, hL, hL,
+    toLorentzGroup_axialRotation_smul_basis_inr_zero,
+    toLorentzGroup_axialRotation_smul_basis_inr_one, momentumSpacePotential_def,
+    inducedRepresentation_ofSL2C_apply, helicityRepresentation_neg_two_mul_apply_mul_add, hW]
+  simp only [smul_add, smul_comm (toLorentzGroup (L k)) (_ : ℝ) (_ : Vector 3), apply_add,
+    apply_smul]
+  push_cast
+  ring
 
 end Lorentz.ISL2C

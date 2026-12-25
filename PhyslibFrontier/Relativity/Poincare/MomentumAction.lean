@@ -28,6 +28,8 @@ on spacetime.
 - `Lorentz.ISL2C.orbit_momentumAction` : passing to the cover leaves momentum orbits unchanged.
 - `Lorentz.ISL2C.stabilizer_momentumAction` : the stabilizer is the inverse image of the
   Lorentz little group.
+- `Lorentz.ISL2C.momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul` : a Lorentz
+  transformation undoes its inverse on a momentum orbit.
 - `Lorentz.ISL2C.momentumAction_smul_mem_massShell_iff` : positive-energy shells are invariant.
 
 ## iii. Table of contents
@@ -84,6 +86,16 @@ the original four-momentum. -/
 lemma momentumAction_inv_smul_smul (g : ISL2C) (p : Vector 3) :
     momentumAction.smul g⁻¹ (momentumAction.smul g p) = p := by
   simpa only [inv_inv] using momentumAction_smul_inv_smul g⁻¹ p
+
+open MatrixGroups in
+/-- The Lorentz transformation given by the `SL(2, ℂ)` matrix `A` sends the four-momentum
+`toRestrictedLorentzGroup A⁻¹ • k` back to `k`. Here `k` lies on the orbit of the four-momentum
+`q` under the restricted Lorentz group. -/
+lemma momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul (A : SL(2, ℂ))
+    {q : Vector 3} (k : MulAction.orbit (restricted 3) q) :
+    momentumAction.smul (ofSL2C A) ((toRestrictedLorentzGroup A⁻¹ • k :
+      MulAction.orbit (restricted 3) q) : Vector 3) = k := by
+  rw [momentumAction_smul, lorentz_ofSL2C, MulAction.orbit.coe_smul, map_inv, smul_inv_smul]
 
 /-- Every restricted Lorentz transformation lifts to the cover, so the two groups give
 exactly the same orbit of each four-momentum. -/
