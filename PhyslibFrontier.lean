@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
+import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
+import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
 import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
