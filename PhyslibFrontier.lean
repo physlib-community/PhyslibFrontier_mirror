@@ -211,6 +211,7 @@ import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
 import PhyslibFrontier.Relativity.LorentzGroup.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
+import PhyslibFrontier.Relativity.LorentzGroup.InsertAxis
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations

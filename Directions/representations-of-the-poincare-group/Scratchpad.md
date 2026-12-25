@@ -2097,13 +2097,41 @@ since it is about any equivalence, not the new one; `[NeZero ν]`; nonzero state
 `Measure.exists_subset_measure_lt_top`, then the `2 π` rotation lemma). Reuse the
 nonzero-state argument for any other induced space on an infinite orbit measure.
 
+Tachyonic little group, Lorentz side: new `Relativity/LorentzGroup/InsertAxis.lean`,
+`LorentzGroup.insertAxis i : LorentzGroup d →* LorentzGroup (d + 1)` (`i : Fin (d + 1)`; acts as
+`Λ` on time and the other axes, identity on axis `i`; matrix `(fromBlocks Λ 0 0 1).submatrix E E`
+with `E` the index reordering putting `inr i` last, a `local notation "𝓔[" i "]"` built from
+`finSuccEquiv' i`, `optionEquivSumPUnit`, `sumAssoc`; the def is `@[no_expose]` because its body
+uses private lemmas, and a public def body may not mention private declarations). Lemmas:
+`insertAxis_val_apply_inr_self` / `_inr_self_apply` (column/row `i` are the identity's),
+`insertAxis_val_map_map` (entries at `Sum.map id i.succAbove`), `insertAxis_injective`,
+`det_insertAxis`, `isProper_/isOrthochronous_insertAxis_iff`, `insertAxis_mem_restricted_iff`,
+`insertAxis_smul_basis_inr_self`, `exists_insertAxis_eq_of_smul_basis_inr_self`,
+`mem_range_insertAxis_iff`, `map_insertAxis_restricted` (restricted stabilizer of
+`basis (inr i)`, mapped by `subtype`, `= (restricted d).map (insertAxis i)`).
+`LorentzGroup/Basic.lean` section B (now imports Physlib's `Vector/Tensorial.lean`; reviewers
+placed these there, not in `Restricted/Basic.lean`, since they hold for any `LorentzGroup d`):
+`LorentzGroup.smul_basis_eq_basis_iff` (column test; `mem_stabilizer_basis_iff` now follows from
+it) and `LorentzGroup.val_apply_eq_of_smul_basis_eq` (fixing a basis vector fixes the row too, via
+`inv_eq_dual`, `dual_apply`). The private reordering lemmas are named after existing
+declarations (`sumAssoc_finSuccEquiv'_inr_self`): reviewers reject names of things that don't
+exist, such as a notation-only `axisEquiv`. `TachyonicMomentum.lean` section D:
+`map_subtype_stabilizer_tachyonicMomentum` (`m ≠ 0`, any `d`: the little group is
+`(restricted d).map (insertAxis i)`, i.e. `SO⁺(1, 2)` for `d = 2`; Bekaert–Boulanger §3.2 writes
+`SO(D-2, 1)↑`) with unit check. Tips: `rw` on `↑⟨M, h⟩` inside `Subtype.ext` fails (motive), do
+`dsimp only` first; `simp` turns `⇑(e.trans f)` into a composition, which breaks
+`submatrix_mul_equiv`, so use `rw` there; `if_neg` is deprecated, use `simp only [h, ↓reduceIte]`.
+
 ## Next steps
 
-1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
-   `restricted 3` as the restricted Lorentz group of the `(t, x, z)` block (2+1 dimensions), e.g.
-   the 4×4 image of a real `SL(2, ℝ)` matrix as `Matrix.fromBlocks`-style data. Possibly a bundled
-   `SL(2, ℝ) ≃*` lifted little group (would need `TachyonicMomentum/` as a directory, like
-   `MasslessMomentum/`).
+1. Tachyonic little group: the Lorentz side is done (see Done). Next: a bundled
+   `restricted d ≃* MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i)` (from
+   `insertAxis`, `insertAxis_injective`, `MonoidHom.codRestrict`; one definition, so its own file,
+   e.g. `MassShell/TachyonicMomentum/LittleGroupEquiv.lean`, which would make
+   `TachyonicMomentum.lean` a directory, as done for `RestMomentum/`); the compatibility of the
+   lifted little group `SL(2, ℝ)` (y axis, `d = 2`) with `insertAxis 1`, i.e. the double cover
+   `SL(2, ℝ) → SO⁺(1, 2)` as `toLorentzGroup` of real matrices; then representations induced
+   from the tachyonic little group.
 2. The invariant measures, the one-particle Hilbert space with its unitary induced
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence

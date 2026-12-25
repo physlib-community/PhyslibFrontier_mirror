@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.LorentzGroup.Boosts.Axis
 public import Physlib.Relativity.SL2C.Cover
+public import PhyslibFrontier.Relativity.LorentzGroup.InsertAxis
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
@@ -30,7 +31,10 @@ the tachyonic mass shell is a single orbit of the restricted Lorentz group. Unli
 massless shells, it does not split into two orbits by the sign of the energy.
 For a nonzero mass parameter, a restricted Lorentz transformation belongs to the little group
 exactly when the matrix column along the momentum axis matches the corresponding column of the
-identity matrix. The magnitude of the momentum does not matter.
+identity matrix. The magnitude of the momentum does not matter. These transformations leave the
+momentum axis unchanged and act only on time and the other spatial axes. So the little group is
+the restricted Lorentz group of one spatial dimension fewer. In `3 + 1` dimensions it is the
+restricted Lorentz group `SO⁺(1, 2)` of `2 + 1` dimensions.
 
 In the double cover `SL(2, ℂ)`, a matrix `A` fixes the four-momentum along the axis `i` exactly
 when it fixes the Pauli matrix of that axis, `A σ (Sum.inr i) Aᴴ = σ (Sum.inr i)`. For the
@@ -52,6 +56,9 @@ same orbit as the one along the z axis.
   z axis under the restricted Lorentz group.
 - `Lorentz.Vector.stabilizer_tachyonicMomentum` : the little group for a nonzero mass parameter
   is the stabilizer of the spatial basis vector.
+- `Lorentz.Vector.map_subtype_stabilizer_tachyonicMomentum` : the little group for a nonzero mass
+  parameter is the restricted Lorentz group of time and the other spatial axes, acting with the
+  momentum axis unchanged.
 - `Lorentz.Vector.mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix` : an `SL(2, ℂ)`
   matrix fixes the four-momentum along an axis exactly when it fixes that axis's Pauli matrix.
 - `Lorentz.Vector.comap_stabilizer_tachyonicMomentum_one_eq_range` : the lifted little group of
@@ -289,6 +296,31 @@ lemma stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin d) :
   by_cases hm : m.val = 0
   · simp [hm, tachyonicMomentum_eq_smul_basis]
   rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum
+    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
+
+/-- For a nonzero mass parameter, the little group of the zero-energy four-momentum along the
+spatial axis `i` consists of the restricted Lorentz transformations of time and the other `d`
+spatial axes, acting with the axis `i` unchanged. In `3 + 1` dimensions this is the restricted
+Lorentz group `SO⁺(1, 2)` of `2 + 1` dimensions. -/
+lemma map_subtype_stabilizer_tachyonicMomentum (hm : m ≠ 0) (c : SpeedOfLight)
+    (i : Fin (d + 1)) :
+    (MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i)).map
+      (restricted (d + 1)).subtype = (restricted d).map (insertAxis i) := by
+  rw [stabilizer_tachyonicMomentum hm, map_insertAxis_restricted]
+
+/-- Changing mass and velocity units leaves the tachyonic little group, as a group of Lorentz
+transformations, unchanged. -/
+lemma map_subtype_stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin (d + 1)) :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
+      (MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m.val i)).map
+        (restricted (d + 1)).subtype) := by
+  rw [isDimensionallyCorrect_fun_iff]
+  intro u v c
+  funext m
+  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
+  by_cases hm : m.val = 0
+  · simp [hm, tachyonicMomentum_eq_smul_basis]
+  rw [map_subtype_stabilizer_tachyonicMomentum hm, map_subtype_stabilizer_tachyonicMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
 
 /-!

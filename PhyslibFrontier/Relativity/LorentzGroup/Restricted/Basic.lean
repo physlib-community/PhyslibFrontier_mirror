@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
@@ -177,13 +178,7 @@ little group of a momentum equal to that basis vector. -/
 lemma mem_stabilizer_basis_iff (ν : Fin 1 ⊕ Fin d) (Λ : restricted d) :
     Λ ∈ MulAction.stabilizer (restricted d) (basis ν) ↔
       ∀ μ, Λ.1.1 μ ν = if ν = μ then 1 else 0 := by
-  rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
-  constructor
-  · intro h μ
-    simpa [smul_eq_sum, basis_apply] using congrArg (fun p : Vector d => p μ) h
-  · intro h
-    ext μ
-    simp [smul_eq_sum, basis_apply, h]
+  rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def, LorentzGroup.smul_basis_eq_basis_iff]
 
 end Vector
 
