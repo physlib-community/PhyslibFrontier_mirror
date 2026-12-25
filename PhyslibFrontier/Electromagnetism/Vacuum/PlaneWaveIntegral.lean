@@ -476,10 +476,7 @@ lemma toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation
     (planeWaveIntegral ℏ L ρ s
         (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ)).toFieldStrength x =
       (planeWaveIntegral ℏ L ρ s ψ).toFieldStrength (x - a) := by
-  rw [toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s
-      (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ)),
-    toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s ψ)]
-  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  refine toFieldStrength_apply_eq_iff.mpr fun μ ν => ?_
   rw [toFieldStrength_eval_planeWaveIntegral ℏ L ρ s
       (hψ.inducedRepresentation_ofTranslation ℏ D a),
     toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ,
@@ -526,12 +523,8 @@ lemma toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C (hE : E ≠
         ((k : Lorentz.Vector 3) κ * momentumSpacePotential L s ψ k τ -
           (k : Lorentz.Vector 3) τ * momentumSpacePotential L s ψ k κ)) ρ :=
     ((hψ.integrable_mul κ τ).sub (hψ.integrable_mul τ κ)).const_mul (-(Complex.I / ℏ))
-  rw [← toFieldStrength_equivariant _ _ hdiff,
-    toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s (ISL2C.inducedRepresentation
-      ℏ L (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ)),
-    toFieldStrength_eq_sum_basis_eval (A := SL2C.toLorentzGroup A • planeWaveIntegral ℏ L ρ s ψ)]
-  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
-    congrArg (fun r : ℝ => r • Lorentz.Vector.basis μ ⊗ₜ[ℝ] Lorentz.Vector.basis ν) ?_
+  rw [← toFieldStrength_equivariant _ _ hdiff]
+  refine toFieldStrength_apply_eq_iff.mpr fun μ ν => ?_
   rw [toFieldStrength_eval_equivariant _ _ hdiff,
     toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ']
   simp only [toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ]
