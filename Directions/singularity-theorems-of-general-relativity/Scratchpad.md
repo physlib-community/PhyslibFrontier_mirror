@@ -37,31 +37,43 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - `Relativity/General/LorentzianMetric/IsTimelike.lean`: `IsTimelike`; the vectors orthogonal to a
   timelike vector have positive scalar product with themselves; the reverse Cauchy-Schwarz
   inequality with its equality case; two timelike vectors are never orthogonal.
+- `Relativity/General/LorentzianMetric/IsNull.lean`: `IsNull`; a timelike vector is never
+  orthogonal to a null vector; a vector orthogonal to a null vector `v` which is not a multiple of
+  `v` has positive scalar product with itself (`IsNull.inner_self_pos_of_inner_eq_zero`, the fact
+  behind the Euclidean cross-section of a beam of light rays, needed for null focusing); two null
+  vectors are orthogonal exactly when proportional (`IsNull.inner_eq_zero_iff`).
+- `Relativity/General/LorentzianMetric/IsCausal.lean`: `IsCausal`, with
+  `isCausal_iff_ne_zero_and_inner_self_nonpos`; a timelike vector is never orthogonal to a causal
+  vector; two orthogonal causal vectors are null and proportional; the reverse Cauchy-Schwarz
+  inequality for a causal vector.
+- `Relativity/General/LorentzianMetric/IsSpacelike.lean`: `IsSpacelike` (zero is spacelike);
+  spacelike is the same as not causal; every vector is timelike, null or spacelike; the vectors
+  orthogonal to a timelike vector are spacelike.
 
 ## Next steps, in order
 
-1. `IsNull`, `IsCausal`, `IsSpacelike`, one file each in `LorentzianMetric/`. A timelike vector is
-   not orthogonal to a causal vector; two orthogonal null vectors are proportional.
-2. Time cones: for timelike `v`, the timelike `w` with `g.inner x v w < 0`. This is an equivalence
+1. Time cones: for timelike `v`, the timelike `w` with `g.inner x v w < 0`. This is an equivalence
    relation with two classes (transitivity from the reverse Cauchy-Schwarz inequality), each cone
    is convex, and the reverse triangle inequality holds in a cone (O'Neill, Chapter 5, the part on
-   timecones).
-3. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
-   `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike` to Physlib's
-   `causalCharacter`. For the `contMDiff` field copy the proof of Mathlib's
-   `riemannianMetricVectorSpace`.
-4. Time orientation: a continuous timelike vector field. A spacetime is a Lorentzian metric with a
+   timecones). The causal vectors `w` with `g.inner x v w < 0` extend a cone to its closure
+   without zero; `IsTimelike.inner_ne_zero_of_isCausal` says every causal vector is in one of the
+   two.
+2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
+   `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
+   `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
+   Mathlib's `riemannianMetricVectorSpace`.
+3. Time orientation: a continuous timelike vector field. A spacetime is a Lorentzian metric with a
    time orientation. Future-directed causal vectors.
-5. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
+4. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
    transitivity; achronal sets.
-6. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
+5. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-7. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
+6. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-8. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+7. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
 ## Notes
@@ -71,3 +83,5 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - For linearity of `g.inner x` in the first vector use `inner_smul_left` or
   `ContinuousLinearMap.map_add₂`, `map_sub₂`, `map_smul₂`; in the second vector `map_add`,
   `map_sub` and `inner_smul_right` work.
+- The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`. A
+  lemma about two of these goes in the later file.
