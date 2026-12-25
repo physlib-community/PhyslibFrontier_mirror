@@ -8,8 +8,7 @@ module
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 /-!
 
@@ -63,15 +62,25 @@ symplectic form. It turns the Weyl system `W` into the Weyl system `y ↦ W(S y)
 quasi-free for the new system is also quasi-free for `W`, with the covariance
 `η(S⁻¹ y, S⁻¹ y)`.
 
+The covariance of a cyclic quasi-free state fixes the whole representation. Two Weyl systems with
+cyclic quasi-free states of the same covariance are unitarily equivalent, by a unitary operator that
+maps one state to the other. This is the uniqueness of the Gelfand–Naimark–Segal representation.
+So a Bogoliubov transformation `S` that turns one cyclic quasi-free state into another is carried
+out by a unitary operator `U`, with `U W(x) = W(S x) U`. When `S` keeps the covariance, `U` leaves
+the state unchanged.
+
 The examples are for `n` harmonic oscillators, with phase space `ℝⁿ × ℝⁿ`. Their vacuum, the state
 in which every oscillator is in its ground state, is quasi-free with the vacuum covariance
 `η((q, p), (q', p')) = q·q' + p·p'` of `Space.vacuumCovariance`. Applying a Bogoliubov
-transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, S⁻¹ y)`.
+transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, S⁻¹ y)`. In an
+irreducible Weyl system the squeeze operator, a unitary operator `U` with `U W(x) = W(S x) U`, maps
+the vacuum to a squeezed vacuum.
 
 ## ii. Key results
 
 - `WeylSystem.IsQuasiFree` : a state is quasi-free with covariance `η`.
 - `WeylSystem.IsQuasiFree.norm_eq_one` : a quasi-free state is normalised.
+- `WeylSystem.IsQuasiFree.ne_zero` : a quasi-free state is not zero.
 - `WeylSystem.IsQuasiFree.apply_self_nonneg` : the covariance is nonnegative.
 - `WeylSystem.IsQuasiFree.apply_self_eq` : the state fixes its covariance.
 - `WeylSystem.IsQuasiFree.inner_apply_apply` : the covariance fixes the overlaps of `W(x) Ψ` and
@@ -95,10 +104,22 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - `WeylSystem.IsQuasiFree.wick_rule_weyl` : Wick's rule for products of Weyl operators.
 - `WeylSystem.IsQuasiFree.comp` : quasi-free states in other phase-space coordinates.
 - `WeylSystem.IsQuasiFree.of_comp` : Bogoliubov transformations of quasi-free states.
+- `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv` : cyclic quasi-free states of the same
+  covariance are related by a unitary operator that turns one Weyl system into the other.
+- `WeylSystem.IsQuasiFree.isUnitarilyEquivalent` : Weyl systems with cyclic quasi-free states of
+  the same covariance are unitarily equivalent.
+- `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv_apply_comp` : a Bogoliubov transformation
+  between cyclic quasi-free states is carried out by a unitary operator.
+- `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv_apply_eq_self` : a Bogoliubov transformation
+  that keeps the covariance is carried out by a unitary operator that leaves the state unchanged.
+- `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv_apply_comp_of_isIrreducible` : the same for
+  irreducible Weyl systems, without assuming cyclic states.
 - `WeylSystem.exists_isQuasiFree_vacuumCovariance` : every regular Weyl system of `ℝⁿ × ℝⁿ` has a
   quasi-free vacuum.
 - `WeylSystem.exists_isQuasiFree_vacuumCovariance_compl₁₂` : it also has a squeezed vacuum for
   every Bogoliubov transformation.
+- `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv_isQuasiFree_vacuumCovariance_compl₁₂` : the
+  squeeze operator maps the vacuum to a squeezed vacuum.
 
 ## iii. Table of contents
 
@@ -109,7 +130,8 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
 - E. Field operators: mean, two-point function and variance
 - F. Wick's rule for Weyl operators
 - G. Bogoliubov transformations
-- H. Examples: the vacuum and squeezed vacua
+- H. The covariance fixes the representation
+- I. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
@@ -125,6 +147,15 @@ transformation `S` to it gives a squeezed vacuum, with covariance `η(S⁻¹ y, 
   `W(y)` into `W(S y)` for a linear map `S` that preserves the symplectic form). Dereziński spells
   the name Bogolubov. https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.Thmtheorem5.
   [ref: derezinski2006]
+* O. Bratteli, D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1,
+  Section 2.3.3, Theorem 2.3.16 (the Gelfand–Naimark–Segal representation of a state, unique up to
+  unitary equivalence). [ref: bratteli_robinson_1]
+* Wikipedia contributors, Gelfand–Naimark–Segal construction, section The GNS construction (two
+  representations with cyclic vectors that give the same state are unitarily equivalent).
+  <https://en.wikipedia.org/wiki/Gelfand%E2%80%93Naimark%E2%80%93Segal_construction#The_GNS_construction>.
+  [ref: wikipedia_gns_construction]
+* Wikipedia contributors, Squeeze operator (a unitary operator that maps the vacuum to a squeezed
+  vacuum). <https://en.wikipedia.org/wiki/Squeeze_operator>. [ref: wikipedia_squeeze_operator]
 * M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
   Section VIII.4 (Stone's theorem). [ref: Reed1972]
 * M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
@@ -203,6 +234,10 @@ lemma IsQuasiFree.norm_eq_one (h : W.IsQuasiFree η Ψ) : ‖Ψ‖ = 1 := by
     inner_self_eq_norm_sq_to_K] at h0
   have h1 : ‖Ψ‖ ^ 2 = 1 := by exact_mod_cast (by simpa using h0 : ((‖Ψ‖ : ℂ)) ^ 2 = 1)
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg Ψ) two_ne_zero).1 h1
+
+/-- A quasi-free state is not the zero vector, since it is normalised. -/
+lemma IsQuasiFree.ne_zero (h : W.IsQuasiFree η Ψ) : Ψ ≠ 0 :=
+  norm_ne_zero_iff.1 (by simp [h.norm_eq_one])
 
 /-- For an antisymmetric form `ω`, the covariance of a quasi-free state is nonnegative,
 `η(y, y) ≥ 0`. The Weyl operator `W(y)` is unitary and the state is normalised. So the expectation
@@ -385,7 +420,7 @@ Every nonzero state of an irreducible Weyl system is cyclic, by
 `WeylSystem.IsIrreducible.denseRange_linearCombination`. -/
 lemma IsQuasiFree.isRegular_of_isIrreducible (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt)
     (hW : W.IsIrreducible) : W.IsRegular :=
-  h.isRegular hω (hW.denseRange_linearCombination (norm_ne_zero_iff.1 (by simp [h.norm_eq_one])))
+  h.isRegular hω (hW.denseRange_linearCombination h.ne_zero)
 
 /-!
 
@@ -614,14 +649,85 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## H. Examples: the vacuum and squeezed vacua
+## H. The covariance fixes the representation
+
+-/
+
+variable? {H' : Type*} [QuantumHilbertSpace H'] =>
+  {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
+
+/-- **Uniqueness of quasi-free representations.** Let `Ψ` be a cyclic quasi-free state of the Weyl
+system `W`, and `Ψ'` a cyclic quasi-free state of a second Weyl system `W'` for the same form. If
+their covariances agree, `η(y, y) = η'(y, y)` for every phase-space vector `y`, then a unitary
+operator `U` maps `Ψ` to `Ψ'` and turns each `W(x)` into `W'(x)`. -/
+lemma IsQuasiFree.exists_linearIsometryEquiv {W' : WeylSystem ω (H' →L[ℂ] H')}
+    {η' : LinearMap.BilinForm ℝ V} {Ψ' : H'} (h : W.IsQuasiFree η Ψ)
+    (hΨ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ)) (h' : W'.IsQuasiFree η' Ψ')
+    (hΨ' : DenseRange (Finsupp.linearCombination ℂ fun y => W' y Ψ')) (hη : ∀ y, η y y = η' y y) :
+    ∃ U : H ≃ₗᵢ[ℂ] H', U Ψ = Ψ' ∧ ∀ x ψ, U (W x ψ) = W' x (U ψ) :=
+  exists_linearIsometryEquiv_of_inner_apply_eq hΨ hΨ' fun y => by rw [h, h', hη]
+
+/-- Two Weyl systems with cyclic quasi-free states of the same covariance are unitarily equivalent.
+So the covariance of a cyclic quasi-free state fixes the whole representation. -/
+lemma IsQuasiFree.isUnitarilyEquivalent {W' : WeylSystem ω (H' →L[ℂ] H')}
+    {η' : LinearMap.BilinForm ℝ V} {Ψ' : H'} (h : W.IsQuasiFree η Ψ)
+    (hΨ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ)) (h' : W'.IsQuasiFree η' Ψ')
+    (hΨ' : DenseRange (Finsupp.linearCombination ℂ fun y => W' y Ψ')) (hη : ∀ y, η y y = η' y y) :
+    W.IsUnitarilyEquivalent W' :=
+  let ⟨U, _, hU⟩ := h.exists_linearIsometryEquiv hΨ h' hΨ' hη
+  ⟨U, hU⟩
+
+/-- A Bogoliubov transformation between two quasi-free states is carried out by a unitary operator.
+Let `S` be an invertible linear map of phase space that preserves the symplectic form. Let `Ψ` and
+`Ψ'` be cyclic quasi-free states of `W` with covariances `η` and `η'`, related by
+`η'(S y, S y) = η(y, y)`. Then a unitary operator `U` maps `Ψ` to `Ψ'`, with `U W(x) = W(S x) U`
+for every phase-space vector `x`. -/
+lemma IsQuasiFree.exists_linearIsometryEquiv_apply_comp {η' : LinearMap.BilinForm ℝ V} {Ψ' : H}
+    (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = ω x y) (h : W.IsQuasiFree η Ψ)
+    (hΨ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ)) (h' : W.IsQuasiFree η' Ψ')
+    (hΨ' : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ'))
+    (hη : ∀ y, η' (S y) (S y) = η y y) :
+    ∃ U : H ≃ₗᵢ[ℂ] H, U Ψ = Ψ' ∧ ∀ x ψ, U (W x ψ) = W (S x) (U ψ) := by
+  have hd : DenseRange (Finsupp.linearCombination ℂ fun y => W.comp S.toLinearMap hS y Ψ') := by
+    rw [DenseRange, ← LinearMap.coe_range, Finsupp.range_linearCombination] at hΨ' ⊢
+    convert hΨ' using 3
+    exact S.surjective.range_comp fun y => W y Ψ'
+  exact h.exists_linearIsometryEquiv hΨ (h'.comp S.toLinearMap hS) hd fun y => by simp [hη]
+
+/-- A Bogoliubov transformation `S` that keeps the covariance of a cyclic quasi-free state `Ψ` is
+carried out by a unitary operator `U` that leaves `Ψ` unchanged. Here the covariance is kept if
+`η(S y, S y) = η(y, y)` for every phase-space vector `y`. Then `U Ψ = Ψ` and `U W(x) = W(S x) U`
+for every phase-space vector `x`. For the vacuum of `n` harmonic oscillators these are the
+transformations that keep `‖q‖² + ‖p‖²`, such as the time evolution. -/
+lemma IsQuasiFree.exists_linearIsometryEquiv_apply_eq_self (S : V ≃ₗ[ℝ] V)
+    (hS : ∀ x y, ω (S x) (S y) = ω x y) (h : W.IsQuasiFree η Ψ)
+    (hΨ : DenseRange (Finsupp.linearCombination ℂ fun y => W y Ψ))
+    (hη : ∀ y, η (S y) (S y) = η y y) :
+    ∃ U : H ≃ₗᵢ[ℂ] H, U Ψ = Ψ ∧ ∀ x ψ, U (W x ψ) = W (S x) (U ψ) :=
+  h.exists_linearIsometryEquiv_apply_comp S hS hΨ h hΨ hη
+
+/-- In an irreducible Weyl system, a Bogoliubov transformation `S` between two quasi-free states `Ψ`
+and `Ψ'` is carried out by a unitary operator. If their covariances are related by
+`η'(S y, S y) = η(y, y)`, a unitary `U` maps `Ψ` to `Ψ'`, with `U W(x) = W(S x) U` for every
+phase-space vector `x`. -/
+lemma IsQuasiFree.exists_linearIsometryEquiv_apply_comp_of_isIrreducible
+    {η' : LinearMap.BilinForm ℝ V} {Ψ' : H} (hW : W.IsIrreducible) (S : V ≃ₗ[ℝ] V)
+    (hS : ∀ x y, ω (S x) (S y) = ω x y) (h : W.IsQuasiFree η Ψ) (h' : W.IsQuasiFree η' Ψ')
+    (hη : ∀ y, η' (S y) (S y) = η y y) :
+    ∃ U : H ≃ₗᵢ[ℂ] H, U Ψ = Ψ' ∧ ∀ x ψ, U (W x ψ) = W (S x) (U ψ) :=
+  h.exists_linearIsometryEquiv_apply_comp S hS (hW.denseRange_linearCombination h.ne_zero) h'
+    (hW.denseRange_linearCombination h'.ne_zero) hη
+
+/-!
+
+## I. Examples: the vacuum and squeezed vacua
 
 -/
 
 /-- Every regular Weyl system of the phase space `ℝⁿ × ℝⁿ`, on a nonzero Hilbert space, has a
 quasi-free vacuum: a state `Ω` with the vacuum covariance `Space.vacuumCovariance`, so
-`⟨Ω, W(q, p) Ω⟩ = e^{-(q² + p²)/4}`. This is the state in which every oscillator is in its ground
-state, found by `WeylSystem.exists_inner_apply_eq_exp_neg_sq_norm_add_sq_norm`. -/
+`⟨Ω, W(q, p) Ω⟩ = e^{-(‖q‖² + ‖p‖²)/4}`. This is the state in which every oscillator is in its
+ground state, found by `WeylSystem.exists_inner_apply_eq_exp_neg_sq_norm_add_sq_norm`. -/
 lemma exists_isQuasiFree_vacuumCovariance {n : ℕ}
     {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)} [Nontrivial H] (hW : W.IsRegular) :
     ∃ Ω : H, W.IsQuasiFree (Space.vacuumCovariance n) Ω := by
@@ -633,11 +739,11 @@ lemma exists_isQuasiFree_vacuumCovariance {n : ℕ}
 
 /-- Every regular Weyl system of the phase space `ℝⁿ × ℝⁿ`, on a nonzero Hilbert space, has a
 squeezed vacuum for every Bogoliubov transformation `S`. This is a quasi-free state with the
-covariance `η(y, y) = ‖S⁻¹ y‖²`, the vacuum covariance after `S`. For one oscillator and
-`S(q, p) = (e^r q, e^{-r} p)` with a real `r`, the covariance is `e^{-2r} q² + e^{2r} p²`. For
-`r > 0` the fluctuations of the position are squeezed below those of the vacuum, at the cost of
-larger fluctuations of the momentum. The state is the vacuum of the transformed Weyl system
-`y ↦ W(S y)`. -/
+vacuum covariance after `S`. For `S⁻¹ y = (q', p')` this covariance is `‖q'‖² + ‖p'‖²`. For one
+oscillator and `S(q, p) = (e^r q, e^{-r} p)` with a real `r`, the covariance is
+`e^{-2r} q² + e^{2r} p²`. For `r > 0` the fluctuations of the position are squeezed below those
+of the vacuum, at the cost of larger fluctuations of the momentum. The state is the vacuum of the
+transformed Weyl system `y ↦ W(S y)`. -/
 lemma exists_isQuasiFree_vacuumCovariance_compl₁₂ {n : ℕ}
     {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)} [Nontrivial H] (hW : W.IsRegular)
     (S : (Space n × Space n) ≃ₗ[ℝ] (Space n × Space n))
@@ -646,6 +752,26 @@ lemma exists_isQuasiFree_vacuumCovariance_compl₁₂ {n : ℕ}
       ((Space.vacuumCovariance n).compl₁₂ S.symm.toLinearMap S.symm.toLinearMap) Ψ := by
   obtain ⟨Ψ, h⟩ := exists_isQuasiFree_vacuumCovariance (hW.comp S.toLinearMap hS)
   exact ⟨Ψ, h.of_comp S hS⟩
+
+/-- The **squeeze operator**. Let `W` be an irreducible Weyl system of the phase space `ℝⁿ × ℝⁿ`
+with a quasi-free vacuum `Ω`, and let `S` be a Bogoliubov transformation. Then a unitary operator
+`U` turns each `W(x)` into `W(S x)`, `U W(x) = W(S x) U`. It maps the vacuum to the squeezed vacuum
+`U Ω`, which is quasi-free with the vacuum covariance after `S`. For `S⁻¹ y = (q', p')` this
+covariance is `‖q'‖² + ‖p'‖²`. -/
+lemma IsQuasiFree.exists_linearIsometryEquiv_isQuasiFree_vacuumCovariance_compl₁₂ {n : ℕ}
+    {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)} {Ω : H}
+    (h : W.IsQuasiFree (Space.vacuumCovariance n) Ω) (hW : W.IsIrreducible)
+    (S : (Space n × Space n) ≃ₗ[ℝ] (Space n × Space n))
+    (hS : ∀ x y, Space.symplecticForm n (S x) (S y) = Space.symplecticForm n x y) :
+    ∃ U : H ≃ₗᵢ[ℂ] H, W.IsQuasiFree
+      ((Space.vacuumCovariance n).compl₁₂ S.symm.toLinearMap S.symm.toLinearMap) (U Ω) ∧
+      ∀ x ψ, U (W x ψ) = W (S x) (U ψ) := by
+  have := hW.nontrivial
+  obtain ⟨Ψ, hΨ⟩ := exists_isQuasiFree_vacuumCovariance_compl₁₂
+    (h.isRegular_of_isIrreducible (Space.symplecticForm_isAlt n) hW) S hS
+  obtain ⟨U, hU, hUW⟩ := h.exists_linearIsometryEquiv_apply_comp_of_isIrreducible hW S hS hΨ
+    fun y => by simp
+  exact ⟨U, hU ▸ hΨ, hUW⟩
 
 end WeylSystem
 

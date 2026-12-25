@@ -19,13 +19,15 @@ unitary operator `U : H → H'` turns one into the other, `U W(x) = W'(x) U` for
 vector `x`. They are then called unitarily equivalent. For example, the position and momentum
 pictures of a particle are related in this way by the Fourier transform.
 
-For irreducible Weyl systems it is enough to compare one state of each. If states `Ω` and `Ω'` give
-all Weyl operators the same expectation values, `⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩`, then the two systems
-are unitarily equivalent. The operator `U` sends each finite superposition `∑_x c_x W(x) Ω`, with
-complex coefficients `c_x`, to `∑_x c_x W'(x) Ω'`. By the Weyl relations the norms of these
-superpositions depend only on the coefficients and the expectation values,
-`WeylSystem.norm_linearCombination_apply_eq`, so `U` preserves norms. By irreducibility the
-superpositions are dense, so `U` extends to all states.
+It is enough to compare one cyclic state of each. A state `Ω` is cyclic if the finite
+superpositions `∑_x c_x W(x) Ω`, with complex coefficients `c_x`, are dense. Let `Ω` and `Ω'` be
+cyclic states that give all Weyl operators the same expectation values,
+`⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩`. Then the two systems are unitarily equivalent, by a unitary operator
+`U` with `U Ω = Ω'`. It sends each superposition `∑_x c_x W(x) Ω` to `∑_x c_x W'(x) Ω'`. By the Weyl
+relations the norms of these superpositions depend only on the coefficients and the expectation
+values, `WeylSystem.norm_linearCombination_apply_eq`, so `U` preserves norms. The superpositions are
+dense, so `U` extends to all states. This is the uniqueness part of the Gelfand–Naimark–Segal (GNS)
+construction. In an irreducible Weyl system every nonzero state is cyclic.
 
 This applies to all regular irreducible Weyl systems of the phase space `ℝⁿ × ℝⁿ`. Each has a vacuum
 `Ω`, a state with `⟨Ω, W(q, p) Ω⟩ = e^{-(‖q‖² + ‖p‖²)/4}`. These expectation values are the same for
@@ -35,6 +37,9 @@ Stone–von Neumann theorem, `WeylSystem.stone_von_neumann`.
 ## ii. Key results
 
 - `WeylSystem.IsUnitarilyEquivalent` : unitary equivalence of two Weyl systems.
+- `WeylSystem.exists_linearIsometryEquiv_of_inner_apply_eq` : Weyl systems with cyclic states of
+  the same expectation values are unitarily equivalent, by a unitary operator that maps one state
+  to the other.
 - `WeylSystem.isUnitarilyEquivalent_of_inner_apply_eq` : irreducible Weyl systems with a state of
   the same expectation values are unitarily equivalent.
 - `WeylSystem.IsIrreducible.isUnitarilyEquivalent` : regular irreducible Weyl systems of `ℝⁿ × ℝⁿ`
@@ -50,6 +55,13 @@ Stone–von Neumann theorem, `WeylSystem.stone_von_neumann`.
 
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 14 (the Stone–von Neumann theorem).
   [ref: hall2013quantum]
+* O. Bratteli, D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1,
+  Section 2.3.3, Theorem 2.3.16 (the Gelfand–Naimark–Segal representation of a state, unique up to
+  unitary equivalence). [ref: bratteli_robinson_1]
+* Wikipedia contributors, Gelfand–Naimark–Segal construction, section The GNS construction (two
+  representations with cyclic vectors that give the same state are unitarily equivalent).
+  <https://en.wikipedia.org/wiki/Gelfand%E2%80%93Naimark%E2%80%93Segal_construction#The_GNS_construction>.
+  [ref: wikipedia_gns_construction]
 
 -/
 
@@ -84,17 +96,17 @@ def IsUnitarilyEquivalent (W : WeylSystem ω (H →L[ℂ] H)) (W' : WeylSystem �
 
 -/
 
-/-- Two irreducible Weyl systems `W` and `W'` are unitarily equivalent if there are nonzero states
-`Ω` and `Ω'` with the same expectation values, `⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩` for every phase-space
-vector `x`. The unitary operator sends each finite superposition `∑_x c_x W(x) Ω`, with complex
-coefficients `c_x`, to `∑_x c_x W'(x) Ω'`. These two superpositions have the same norm by
-`norm_linearCombination_apply_eq`. -/
-lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)}
-    {W' : WeylSystem ω (H' →L[ℂ] H')} (hW : W.IsIrreducible) (hW' : W'.IsIrreducible)
-    {Ω : H} {Ω' : H'} (hΩ : Ω ≠ 0) (hΩ' : Ω' ≠ 0)
-    (h : ∀ x, ⟪Ω, W x Ω⟫_ℂ = ⟪Ω', W' x Ω'⟫_ℂ) : W.IsUnitarilyEquivalent W' := by
-  have hd := hW.denseRange_linearCombination hΩ
-  have hd' := hW'.denseRange_linearCombination hΩ'
+/-- Let `Ω` and `Ω'` be cyclic states of the Weyl systems `W` and `W'`. A state `Ω` is cyclic if its
+superpositions `∑_x c_x W(x) Ω`, with complex coefficients `c_x`, are dense. If the two states give
+the same expectation values, `⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩` for every phase-space vector `x`, then a
+unitary operator `U` maps `Ω` to `Ω'` and turns `W` into `W'`. This is the uniqueness of the
+Gelfand–Naimark–Segal representation of a state. -/
+lemma exists_linearIsometryEquiv_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)}
+    {W' : WeylSystem ω (H' →L[ℂ] H')} {Ω : H} {Ω' : H'}
+    (hd : DenseRange (Finsupp.linearCombination ℂ fun x => W x Ω))
+    (hd' : DenseRange (Finsupp.linearCombination ℂ fun x => W' x Ω'))
+    (h : ∀ x, ⟪Ω, W x Ω⟫_ℂ = ⟪Ω', W' x Ω'⟫_ℂ) :
+    ∃ U : H ≃ₗᵢ[ℂ] H', U Ω = Ω' ∧ ∀ x ψ, U (W x ψ) = W' x (U ψ) := by
   have hn c := (norm_linearCombination_apply_eq h c).symm
   let T := (Finsupp.linearCombination ℂ fun x => W' x Ω').extendOfIsometry hd hn
   have hT (x : V) : T (W x Ω) = W' x Ω' := by
@@ -104,11 +116,23 @@ lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)
     refine (hd'.mono ?_).closure_eq
     rintro _ ⟨c, rfl⟩
     exact ⟨_, LinearMap.extendOfIsometry_eq _ hd hn c⟩
-  refine ⟨.ofSurjective T hsurj, fun x ψ => ?_⟩
+  refine ⟨.ofSurjective T hsurj, ?_, fun x ψ => ?_⟩
+  · simpa [LinearIsometryEquiv.coe_ofSurjective] using hT 0
   simp only [LinearIsometryEquiv.coe_ofSurjective]
   refine hd.induction_on ψ (isClosed_eq (by fun_prop) (by fun_prop)) fun c => ?_
   simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul, hT,
     ← mul_apply_eq_comp, apply_mul_apply, smul_apply]
+
+/-- Two irreducible Weyl systems `W` and `W'` are unitarily equivalent if there are nonzero states
+`Ω` and `Ω'` with the same expectation values, `⟨Ω, W(x) Ω⟩ = ⟨Ω', W'(x) Ω'⟩` for every phase-space
+vector `x`. -/
+lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)}
+    {W' : WeylSystem ω (H' →L[ℂ] H')} (hW : W.IsIrreducible) (hW' : W'.IsIrreducible)
+    {Ω : H} {Ω' : H'} (hΩ : Ω ≠ 0) (hΩ' : Ω' ≠ 0)
+    (h : ∀ x, ⟪Ω, W x Ω⟫_ℂ = ⟪Ω', W' x Ω'⟫_ℂ) : W.IsUnitarilyEquivalent W' :=
+  let ⟨U, _, hU⟩ := exists_linearIsometryEquiv_of_inner_apply_eq
+    (hW.denseRange_linearCombination hΩ) (hW'.denseRange_linearCombination hΩ') h
+  ⟨U, hU⟩
 
 /-!
 
