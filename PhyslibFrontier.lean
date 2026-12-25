@@ -4,6 +4,8 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.ClassicalFieldTheory.ScalarField.Basic
+import PhyslibFrontier.ClassicalFieldTheory.ScalarField.SmearedField
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.LevelSet
@@ -45,6 +47,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -158,6 +161,8 @@ import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsCon
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsSpanningTree
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.LoopNumber
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ToSimpleGraph
+import PhyslibFrontier.QFT.ScalarField.Basic
+import PhyslibFrontier.QFT.ScalarField.CoherentState
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic

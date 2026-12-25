@@ -42,6 +42,20 @@ argument order `f p q`, momentum first).
   `|ℏ| • Space.vacuumCovariance n` (`exists_isQuasiFree_schrodingerRepresentation`, from the vacuum
   of `W_S` in coordinates rescaled by `√|ℏ|`), and the displaced ground states have the classical
   limit (`tendsto_inner_displacedState_schrodingerRepresentation`).
+- Scalar field at a fixed time (first field-theory step). Phase space: pairs `x = (f, g)` of real
+  Schwartz functions on `Space d`, `f` smearing the field and `g` its canonical momentum.
+  - `ClassicalFieldTheory/ScalarField/Basic.lean`: `ScalarField.symplecticForm d`,
+    `∫ f g' - ∫ g f'`, antisymmetric and nondegenerate.
+  - `ClassicalFieldTheory/ScalarField/SmearedField.lean`: `ScalarField.smearedField x π φ`,
+    `∫ f φ + ∫ g π`, for `π` and `φ` in the real `L²(Space d)`. It is
+    `ClassicalMechanics.linearObservable` on `L²`, so Physlib's Poisson bracket applies, and the
+    bracket of two smeared fields is `symplecticForm d x y`.
+  - `QFT/ScalarField/Basic.lean`: `QuantumScalarField d A`, an abbreviation for
+    `HbarFamily (ScalarField.symplecticForm d) A`, with the equal-time commutation relations in
+    Weyl form and Dirac's correspondence with the classical field Poisson bracket.
+  - `QFT/ScalarField/CoherentState.lean`: `W.coherentState ℏ π φ Ω`, the displaced state for
+    `ξ = (π, -φ)`, and its limit (also for products of Weyl operators), which is the classical field
+    `φ` with momentum `π`.
 
 ## Notes
 
@@ -50,6 +64,19 @@ argument order `f p q`, momentum first).
   `x ↦ W(√ℏ x)`. For the particle, `(q, p) ↦ (q, ℏ p)` works for every `ℏ`.
 - A proof of `(W.comp f hf).IsRegular` by `IsRegular.comp _ _` cannot find `hf` by unification.
   Give `f` and `hf`, or prove regularity pointwise with `simpa`.
+- The coherent-state results for the scalar field assume quasi-free vacua with covariance `|ℏ| • η`.
+  No example is constructed for the field yet (next step 4). `WeylSystem.twistedRegularRepresentation`
+  for `ℏ • ω` at each `ℏ` gives an `HbarFamily` for every phase space, but only as an example for
+  the commutator results. It has no quasi-free vector state. The mass enters only through `η` and
+  through the dynamics.
+- `SchwartzMap.toLp` needs its measure written out in `rw` arguments (`π.toLp 2 volume`), or the
+  pattern is not found. There is no `toLp_neg` or `toLp_add`; use `map_neg` of
+  `SchwartzMap.toLpCLM ℝ ℝ 2 volume`.
+- `Mathematics/ForMathlib/Analysis/Distribution/SchwartzSpace.lean` has
+  `SchwartzMap.inner_toL2_eq_integral_inner`: the `L²` inner product of a Schwartz function with any
+  element of `L²` is an integral (real or complex values). Mathlib's
+  `SchwartzMap.inner_toL2_toL2_eq` needs two Schwartz functions with complex values. General
+  analysis facts like this belong there, not in the `ScalarField` namespace.
 - References: N. P. Landsman, Between classical and quantum (arXiv:quant-ph/0506082, readable on
   ar5iv), Section 4.2 (coherent states) and Sections 5.1 and 5.2 (the limit `ℏ → 0` of expectation
   values in coherent states, and of the dynamics; 5.2 credits Hepp 1974). The web tool could not
@@ -67,8 +94,10 @@ argument order `f p q`, momentum first).
    the Heisenberg evolution of `W(x)` is `W(T_t x)` with `T_t` the classical flow; relate `T_t` to
    Physlib's classical harmonic oscillator / `ClassicalFieldTheory/KleinGordon`. With
    `displacedState` this gives that a coherent state follows the classical trajectory.
-4. Field theory proper: a Weyl system on the test-function space of the free scalar field, and its
-   `ℏ → 0` limit giving the classical Klein–Gordon Poisson brackets; coherent states of the field
-   as displaced vacua, with limit the classical field configuration.
+4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
+   space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
+   `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
+   `QFT/ScalarField/CoherentState.lean`. Then the dynamics: the classical Klein–Gordon flow on
+   pairs of test functions preserves `ScalarField.symplecticForm`, and coherent states follow it.
 5. Complex-valued plane-wave Poisson bracket `{e^{iA_cl(x)}, e^{iA_cl(y)}}` is only explained in
    docs (Physlib's bracket is real-valued); formalize via real and imaginary parts if needed.
