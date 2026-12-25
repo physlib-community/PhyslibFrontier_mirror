@@ -18,8 +18,13 @@
   vectors, use `isReciprocalBasis_iff` (the `if i = j then 2π else 0` form) or, for `ofVectors v`,
   `isReciprocalBasis_ofVectors_iff` (the condition `⟪b i, v j⟫ = 2π δᵢⱼ`). State later results
   about reciprocal primitive vectors with this predicate, not with the bare hypothesis.
-- One definition per file: a new definition (Brillouin zone, Bloch phase, honeycomb crystal) gets
-  its own file under `CondensedMatter/Crystal/`.
+- One definition per file: a new definition (for example the honeycomb crystal) gets its own file
+  under `CondensedMatter/Crystal/`.
+- The Bloch phases of `k` are the character `R.blochPhase k : AddChar G Circle`. State periodicity
+  in `k` with it: a quantity that depends on `k` only through `R.blochPhase k` is periodic under the
+  reciprocal lattice by `blochPhase_eq_blochPhase_iff`. A Bloch Hamiltonian should be built from it.
+- The first Brillouin zone is the set `R.firstBrillouinZone`, with its whole boundary included.
+  Physlib's `TightBindingChain.BrillouinZone` is half open; its closure is our zone.
 - Reference for graphene: Castro Neto et al., arXiv:0709.1163, Section II.A. Eq. (1) gives the
   primitive vectors `a₁ = (a/2)(3, √3)`, `a₂ = (a/2)(3, -√3)`, Eq. (2) the reciprocal vectors
   `b₁ = (2π/3a)(1, √3)`, `b₂ = (2π/3a)(1, -√3)`, Eq. (3) the Dirac points
@@ -36,7 +41,19 @@
   (`mem_reciprocalLattice_iff_exp_eq_one`, `mem_reciprocalLattice_iff_exp_position_vadd`);
   membership checked on generators or on a basis of the translation group
   (`mem_reciprocalLattice_iff_of_closure`, `mem_reciprocalLattice_iff_of_basis`); the same test
-  for Bravais lattices (`mem_reciprocalLattice_ofVectors_iff`).
+  for Bravais lattices (`mem_reciprocalLattice_ofVectors_iff`) and for a chain in `ℝ`
+  (`mem_reciprocalLattice_ofVectors_const_iff`); the reciprocal lattice is closed
+  (`isClosed_reciprocalLattice`).
+- `CondensedMatter/Crystal/Embedding/BlochPhase.lean`: `Crystal.Embedding.blochPhase`; plane waves
+  pick it up under translations (`exp_inner_position_vadd`); sums and differences of wave vectors;
+  equal phases exactly for wave vectors that differ by a reciprocal lattice vector
+  (`blochPhase_eq_blochPhase_iff`); the phases of a Bravais lattice (`blochPhase_ofVectors`).
+- `CondensedMatter/Crystal/Embedding/FirstBrillouinZone.lean`:
+  `Crystal.Embedding.firstBrillouinZone`; the bisecting planes
+  (`mem_firstBrillouinZone_iff_inner_le`); symmetric under `k ↦ -k`, convex and closed; every wave
+  vector reduces to the zone (`exists_sub_mem_firstBrillouinZone`,
+  `exists_mem_firstBrillouinZone_blochPhase_eq`); uniqueness away from the boundary and equal
+  lengths on it; the zone of a chain, and its agreement with `TightBindingChain.BrillouinZone`.
 - `CondensedMatter/Crystal/Embedding/IsReciprocalBasis.lean`: the predicate
   `Crystal.Embedding.IsReciprocalBasis` with `isReciprocalBasis_iff`; each reciprocal primitive
   vector and each integer combination of them is in the reciprocal lattice
@@ -52,19 +69,20 @@
 
 ## Next steps
 
-1. Bloch phases and the Brillouin zone: the phase `exp (I * ⟪k, R.vector a⟫)` as a character of
-   the translation group, equal for `k` and `k'` exactly when `k - k'` is in the reciprocal
-   lattice. The Brillouin zone as the quotient `E ⧸ R.reciprocalLattice`, and the first Brillouin
-   zone as the wave vectors at least as close to `0` as to any other reciprocal lattice point.
+1. Bloch waves: the functions on the sites (or on `E`) that are multiplied by `R.blochPhase k` under
+   translations, each a plane wave times a function with the periodicity of the crystal, and
+   Bloch's theorem. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which
+   `R.blochPhase` is injective (needed for Chern numbers).
 2. Existence of reciprocal primitive vectors (`IsReciprocalBasis`) for linearly independent
    primitive vectors (the dual basis for the inner product, times `2π`), their linear
    independence, and that the reciprocal of the reciprocal lattice is the lattice of translation
-   vectors.
+   vectors. With reciprocal primitive vectors that span `E`, the first Brillouin zone is bounded,
+   so it is compact.
 3. The honeycomb crystal: translation group `Fin 2 → ℤ`, two sites per cell (sublattices A and
    B), its embedding in the plane with the vectors of Eq. (1), the three nearest-neighbour bonds
    of Eq. (4) as a `Crystal.PeriodicGraph`, the reciprocal vectors of Eq. (2) as an
-   `IsReciprocalBasis`, and the Dirac points `K`, `K'` of Eq. (3), which differ by no reciprocal
-   lattice vector.
+   `IsReciprocalBasis`, and the Dirac points `K`, `K'` of Eq. (3), which have different Bloch phases
+   and are corners of the first Brillouin zone.
 4. Tight-binding models on a crystal: translation-invariant hopping amplitudes on finitely many
    bonds, the Bloch Hamiltonian `H(k)` as a Hermitian matrix on the unit cell, periodic in `k`
    under the reciprocal lattice, and the bands as its eigenvalues.
