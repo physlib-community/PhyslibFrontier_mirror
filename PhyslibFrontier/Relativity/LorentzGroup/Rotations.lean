@@ -46,7 +46,19 @@ the particles.
 
 ## iv. References
 
-* None.
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, orbits and stability subgroups (the rotations are the Lorentz
+  transformations that fix the four-momentum of a massive particle at rest).
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 192. The little group of a timelike momentum contains all
+  rotations of space.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/192>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part A, pp. 193–197, the representations of the group of rotations of space.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
 
 -/
 

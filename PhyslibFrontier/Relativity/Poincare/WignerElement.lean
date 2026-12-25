@@ -56,6 +56,11 @@ functions.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.1, equations (11)–(13).
   <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, pp. 189–191. The "little group" of a reference momentum is
+  introduced there. A Lorentz transformation is then split into factors, one of which belongs to
+  the little group. <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/189>.
+  [ref: wigner_1939]
 
 -/
 

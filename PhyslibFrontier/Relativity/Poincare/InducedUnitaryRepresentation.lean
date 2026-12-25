@@ -53,6 +53,11 @@ between the two states. This makes the induced representation unitary.
   dimension, section 3.2, the remark on the Poincaré-invariant scalar product with the invariant
   measure on the mass shell.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, pp. 184–193, the reduction of the unitary representations of the
+  inhomogeneous Lorentz group to representations of the little group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/184>.
+  [ref: wigner_1939]
 
 -/
 
@@ -79,8 +84,9 @@ variable {q : Vector 3} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 -/
 
-/-- Wigner's induced representation of `ISL(2, ℂ)` on the one-particle Hilbert space. The states
-are the square-integrable wave functions on the orbit of the reference momentum `q`, for the
+/-- Wigner's induced representation of `ISL(2, ℂ)` on the one-particle Hilbert space. This is
+Wigner, 1939, section 6, and Bekaert and Boulanger, sections 3.1 and 3.2. The states are the
+square-integrable wave functions on the orbit of the reference momentum `q`, for the
 Lorentz-invariant measure `μ`. Here `ℏ` is the reduced Planck constant. The matrices of the
 standard Lorentz transformations `L` depend measurably on the four-momentum. The spin
 representation `D` of the lifted little group of `q` is continuous and unitary. A Poincaré
