@@ -43,6 +43,18 @@ Standard Model gauge algebra, with its abelian hypercharge factor `u(1)`.
   extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 1, where
   the Pati–Salam algebra is written `ps := su(4) ⊕ su(2)^⊕2`,
   https://arxiv.org/pdf/2104.14555v3#page=1 [ref: allanach_2021_semisimple]
+* Wikipedia contributors, Killing form, section Properties (the Killing form of a direct sum of
+  ideals is the direct sum of the Killing forms of the summands).
+  <https://en.wikipedia.org/wiki/Killing_form#Properties>. [ref: wikipedia_killing_form]
+* Wikipedia contributors, Cartan's criterion, section Cartan's criterion for semisimplicity (in
+  characteristic zero, a finite-dimensional Lie algebra is semisimple exactly when its Killing
+  form is non-degenerate).
+  <https://en.wikipedia.org/wiki/Cartan%27s_criterion#Cartan%27s_criterion_for_semisimplicity>.
+  [ref: wikipedia_cartans_criterion]
+* J. Dieudonné, On semi-simple Lie algebras, Proc. Amer. Math. Soc. 4 (1953), pages 931–932 (the
+  proof that a non-degenerate Killing form makes a Lie algebra a direct sum of simple ones, which
+  Mathlib follows).
+  <https://www.ams.org/proc/1953-004-06/S0002-9939-1953-0059262-6/>. [ref: dieudonne1953]
 
 -/
 
@@ -71,7 +83,8 @@ of the gauge algebra is non-degenerate, and the gauge algebra is semisimple by C
 
 -/
 
-/-- The Pati–Salam gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` is semisimple. -/
+/-- The Pati–Salam gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` is semisimple, by Cartan's criterion
+  (Dieudonné, On semi-simple Lie algebras, pages 931–932). -/
 lemma GaugeAlgebra.isSemisimple : LieAlgebra.IsSemisimple ℝ GaugeAlgebra := inferInstance
 
 end PatiSalam

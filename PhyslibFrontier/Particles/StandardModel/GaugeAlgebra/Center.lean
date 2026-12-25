@@ -43,6 +43,10 @@ right-handed neutrinos.
   extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 2, where
   `su(3) ⊕ su(2) ⊕ u(1)` is noted not to be semisimple,
   https://arxiv.org/pdf/2104.14555v3#page=2 [ref: allanach_2021_semisimple]
+* Wikipedia contributors, Semisimple Lie algebra, section Basic properties (the center of a
+  semisimple Lie algebra is zero, since the center is an abelian ideal).
+  <https://en.wikipedia.org/wiki/Semisimple_Lie_algebra#Basic_properties>.
+  [ref: wikipedia_semisimple_lie_algebra]
 
 -/
 

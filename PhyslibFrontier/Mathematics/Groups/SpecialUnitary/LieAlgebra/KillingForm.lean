@@ -44,6 +44,15 @@ For `n ≤ 1` the Lie algebra `su(n)` is zero, and all of the statements here ho
   section Connection with real forms (the Killing form of a compact semisimple Lie algebra is
   negative definite).
   <https://en.wikipedia.org/wiki/Killing_form#Matrix_elements>. [ref: wikipedia_killing_form]
+* Wikipedia contributors, Cartan's criterion, section Cartan's criterion for semisimplicity (in
+  characteristic zero, a finite-dimensional Lie algebra is semisimple exactly when its Killing
+  form is non-degenerate).
+  <https://en.wikipedia.org/wiki/Cartan%27s_criterion#Cartan%27s_criterion_for_semisimplicity>.
+  [ref: wikipedia_cartans_criterion]
+* J. Dieudonné, On semi-simple Lie algebras, Proc. Amer. Math. Soc. 4 (1953), pages 931–932 (the
+  proof that a non-degenerate Killing form makes a Lie algebra a direct sum of simple ones, which
+  Mathlib follows).
+  <https://www.ams.org/proc/1953-004-06/S0002-9939-1953-0059262-6/>. [ref: dieudonne1953]
 
 -/
 
@@ -95,7 +104,8 @@ instance isKilling : IsKilling ℝ (SULieAlgebra n ℂ) where
     exact (killingForm_self_neg hx0).ne
       ((LieIdeal.mem_killingCompl ℝ _ _).mp hx x (LieSubmodule.mem_top x))
 
-/-- The Lie algebra `su(n)` is semisimple, by Cartan's criterion. -/
+/-- The Lie algebra `su(n)` is semisimple, by Cartan's criterion (Dieudonné, On semi-simple Lie
+  algebras, pages 931–932). -/
 lemma isSemisimple (n : ℕ) : IsSemisimple ℝ (SULieAlgebra n ℂ) := inferInstance
 
 end SULieAlgebra

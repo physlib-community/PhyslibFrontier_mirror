@@ -19,9 +19,9 @@ adjoint action of `(x₁, x₂)` is the adjoint action of `x₁` on `L₁` toget
 If both of these are non-degenerate, so is that of the product. Mathlib has the Killing form and
 the product of Lie algebras, but not this relation between them.
 
-Over a field, a finite-dimensional Lie algebra with non-degenerate Killing form is semisimple,
-`LieAlgebra.IsKilling.instSemisimple`. So this shows that a direct sum of such Lie algebras, such
-as `su(4) ⊕ su(2) ⊕ su(2)`, is semisimple.
+Over a field, a finite-dimensional Lie algebra with non-degenerate Killing form is semisimple.
+This is one direction of Cartan's criterion, `LieAlgebra.IsKilling.instSemisimple` in Mathlib. So
+a direct sum of such Lie algebras, such as `su(4) ⊕ su(2) ⊕ su(2)`, is semisimple.
 
 ## ii. Key results
 
@@ -36,7 +36,18 @@ as `su(4) ⊕ su(2) ⊕ su(2)`, is semisimple.
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Killing form, section Properties (the Killing form of a direct sum of
+  ideals is the direct sum of the Killing forms of the summands).
+  <https://en.wikipedia.org/wiki/Killing_form#Properties>. [ref: wikipedia_killing_form]
+* Wikipedia contributors, Cartan's criterion, section Cartan's criterion for semisimplicity (in
+  characteristic zero, a finite-dimensional Lie algebra is semisimple exactly when its Killing
+  form is non-degenerate).
+  <https://en.wikipedia.org/wiki/Cartan%27s_criterion#Cartan%27s_criterion_for_semisimplicity>.
+  [ref: wikipedia_cartans_criterion]
+* J. Dieudonné, On semi-simple Lie algebras, Proc. Amer. Math. Soc. 4 (1953), pages 931–932 (the
+  proof that a non-degenerate Killing form makes a Lie algebra a direct sum of simple ones, which
+  Mathlib's `LieAlgebra.IsKilling.instSemisimple` follows).
+  <https://www.ams.org/proc/1953-004-06/S0002-9939-1953-0059262-6/>. [ref: dieudonne1953]
 
 -/
 
