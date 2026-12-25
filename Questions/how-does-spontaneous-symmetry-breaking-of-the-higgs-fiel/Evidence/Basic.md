@@ -393,29 +393,6 @@ together give the massless directions for a general gauge field. For `v ≠ 0`, 
 exactly when the generator of the gauge field at `x` for the index `μ` is the sum of a color
 generator and a multiple of the electric charge `Q`.
 
-## Dimensional correctness
-
-With the reduced Planck constant `Constants.ℏ` and the speed of light `c` kept, the vacuum
-expectation value has dimension `√(Constants.ℏ * c) / L`, the quartic coupling has dimension
-`(Constants.ℏ * c)⁻¹`, and the squared mass parameter has dimension `L⁻²`. These dimensions are
-`StandardModel.HiggsField.dimension` in
-`PhyslibFrontier/Particles/StandardModel/HiggsBoson/Dimension.lean`,
-`StandardModel.HiggsField.Potential.quarticCouplingDimension` in
-`PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/QuarticCouplingDimension.lean`
-and `StandardModel.HiggsField.Potential.squaredMassParameterDimension` in
-`PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/SquaredMassParameterDimension.lean`.
-The dimension `√(Constants.ℏ * c)` is
-`Dimension.sqrtReducedPlanckConstantSpeedOfLightDimension` in
-`PhyslibFrontier/Units/SqrtReducedPlanckConstantSpeedOfLightDimension.lean`.
-
-The dimensionful relation is
-`StandardModel.HiggsField.Potential.VacuumExpectationValueSqFormula` (`v² = μ² / λ`) in
-`PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/VacuumExpectationValueSqFormula.lean`.
-The Lean proves
-`StandardModel.HiggsField.Potential.vacuumExpectationValueSqFormula_isDimensionallyCorrect` and
-links it to the lemma above with
-`StandardModel.HiggsField.Potential.vacuumExpectationValueSqFormula_vacuumExpectationValue`.
-
 ## What is not shown
 
 The ten lemmas of the challenge cover what the question asks. They give the symmetry breaking,
@@ -431,8 +408,9 @@ not show that the photon couples to the electric charge, with the coupling
 `e = g g' / √(g² + g'²)`. The field `W⁻_μ` is not a separate Lean definition. The kinetic term
 is evaluated on the vacuum only. The Lean does not expand it in a fluctuation of the Higgs field
 around the vacuum, which would give the couplings of the Higgs boson to the `W` and `Z` bosons.
-The couplings, the gauge bosons and the masses have no dimensions in the Lean. That the
-covariant derivative transforms covariantly under gauge transformations is not shown.
+The parameters of the potential, the couplings, the gauge bosons and the masses are real
+numbers with no physical dimensions in the Lean. That the covariant derivative transforms
+covariantly under gauge transformations is not shown.
 
 ## References
 
