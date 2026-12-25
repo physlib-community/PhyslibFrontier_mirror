@@ -23,103 +23,38 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMa
 
 ## i. Overview
 
-A left-handed Weyl spinor, Physlib's `Fermion.LeftHandedWeyl`, has two complex components. An
-`SL(2, ℂ)` matrix `A` acts on it by multiplying the components, `Fermion.LeftHandedWeyl.rep`. The
-same matrix moves four-vectors by `Lorentz.SL2C.toLorentzGroup A`. It sends the matrix
-`v⁰ - v⃗·σ⃗` of a four-vector `v` to `A (v⁰ - v⃗·σ⃗) Aᴴ`. In Lean this matrix is
-`Lorentz.Vector.toHermitianMatrix v`. Here we give the infinitesimal version: the representation
-of the Lorentz algebra on left-handed Weyl spinors, by two by two complex matrices.
+A left-handed Weyl spinor, Physlib's `Fermion.LeftHandedWeyl`, has two complex components. The
+group `SL(2, ℂ)` acts on them by `Fermion.LeftHandedWeyl.rep`. This module gives the infinitesimal
+version of that action. It is the representation `leftHandedWeylRepresentation` of the Lorentz
+algebra by two by two complex matrices.
 
-Write `J_j` for the rotation generator `rotation j` and `K_j` for the boost generator `boost j`.
-The representation `leftHandedWeylRepresentation` sends `J_j` to `-(I / 2) σ_j` and `K_j` to
-`-(1 / 2) σ_j`, with `σ_j` the Pauli matrices and `I` the imaginary unit. An element `X` of
-the Lorentz algebra has boost coordinates `a⃗ = boostCoordinates X` and rotation coordinates
-`b⃗ = rotationCoordinates X`. It goes to `-(a⃗·σ⃗ + I b⃗·σ⃗) / 2`.
-Since both coordinate maps are linear, so is the representation. The factor one half is the
-spin one-half. The Hermitian spin operator about the axis `j` is the imaginary unit times the
-matrix of `J_j`, which is `σ_j / 2`, with eigenvalues `± 1 / 2`. The matrix of `K_j` is `-I`
-times the matrix of `J_j`. So the representation has one chirality: it is the representation
-`(1 / 2, 0)` of the Lorentz algebra.
+The representation sends the rotation generator `rotation i` to `-(I / 2) • σ (Sum.inr i)`. It
+sends the boost generator `boost i` to `-(1 / 2) • σ (Sum.inr i)`. Here `σ (Sum.inr i)` is the
+Pauli matrix of the axis `i` and `I` is the imaginary unit. The factor one half is the spin
+one-half. The matrix of each boost generator is `-I` times the matrix of the rotation generator
+about the same axis. So the spinors have one chirality, and form the representation `(1 / 2, 0)`
+of the Lorentz algebra.
 
-The textbooks write the same matrix as a contraction with the Minkowski metric. Write `σ^μ` for
-the Pauli matrix `σ μ`, with `σ^0` the identity, and `σ̄^μ` for `minkowskiMatrix μ μ • σ μ`, the
-matrices `(1, -σ⃗)`. Write `X_{μν}` for the entry `minkowskiMatrix μ μ * X.1 μ ν` of `X` with its
-first index lowered. Then the matrix of `X` is `(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`.
-It is the left-handed block of the Dirac formula `(1 / 4) X_{μν} γ^μ γ^ν`, since in the chiral
-basis the product `γ^μ γ^ν` has the blocks `σ^μ σ̄^ν` and `σ̄^μ σ^ν`.
+The signs follow Physlib's action of `SL(2, ℂ)` on four-vectors. A matrix `A` sends the Hermitian
+matrix `Lorentz.Vector.toHermitianMatrix v` of a four-vector `v` to
+`A * Lorentz.Vector.toHermitianMatrix v * Aᴴ`. The representation is the derivative of this
+action.
 
-The signs are fixed by Physlib's conventions. Write `ρ(X)` for the matrix
-`leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Take `A = exp(t ρ(X))`
-in `A (v⁰ - v⃗·σ⃗) Aᴴ` and differentiate at `t = 0`. This gives
-`ρ(X) (v⁰ - v⃗·σ⃗) + (v⁰ - v⃗·σ⃗) ρ(X)ᴴ`. We prove that it is the matrix of the four-vector `X v`,
-the change of `v` under the generator `X`. So the representation is the infinitesimal version of
-Physlib's action of `SL(2, ℂ)` on four-vectors.
+With the representation we show the following.
 
-The matrices `ρ(X)` are traceless, so they lie in the Lie algebra of `SL(2, ℂ)`. The rotation
-generators go to anti-Hermitian matrices, so rotations act unitarily. The boost generators go to
-Hermitian matrices, so boosts do not act unitarily.
-
-Exponentiating the generators gives the finite spin transformations. The rotation by the angle `θ`
-about the axis `j` becomes `exp(ρ(θ J_j)) = exp(-I θ σ_j / 2)`, the spin rotation
-`Lorentz.SL2C.rotationAxis j θ`. The boost of rapidity `η` along the axis `j` becomes
-`exp(ρ(η K_j)) = exp(-η σ_j / 2)`, Physlib's lifted boost `Lorentz.SL2C.boostAxis j t` with
-`t = exp(-η / 2)`. The Lorentz image of the spin rotation is `exp(θ J_j)`
-(`Lorentz.SL2C.toLorentzGroup_rotationAxis`). Physlib defines its Lorentz boost
-`LorentzGroup.boostAxis j t` as the image of the lifted boost,
-`Lorentz.SL2C.toLorentzGroup (Lorentz.SL2C.boostAxis j t)`. For `t = exp(-η / 2)` this Lorentz
-boost is `exp(η K_j)` (`LorentzGroup.coe_boostAxis_exp_neg_div_two_eq_exp_smul_boost`). So
-exponentiating in the spinor representation and then mapping to the Lorentz group agrees with
-exponentiating the generator itself.
-
-This holds for every element `X` of the Lorentz algebra, not only for the generators. Since
-`ρ(X)` is traceless, `exp(ρ(X))` has determinant one, so it is an `SL(2, ℂ)` matrix. The Lorentz
-image of `exp(ρ(X))` under `Lorentz.SL2C.toLorentzGroup` is `exp X`. Take a four-vector `v` and a
-real number `t`.
-The proof differentiates `exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ` in `t`, where `V(w)` is
-the matrix `w⁰ - w⃗·σ⃗` of a four-vector `w`. In Lean, `V(w)` is
-`Lorentz.Vector.toHermitianMatrix w`, which depends linearly on `w`. So the derivative of `V`
-along a curve of four-vectors is the matrix of the tangent vector. The infinitesimal covariance
-is `leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. By it the derivative vanishes, so
-the expression is constant. Every finite restricted Lorentz
-transformation `exp X` therefore has an explicit spin lift `exp(ρ(X))`. In particular, a
-generator that annihilates a four-momentum `p` exponentiates into the little group of `p` in
-`SL(2, ℂ)`. This applies to each component of the Pauli–Lubanski vector at `p`.
-
-The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. In this
-representation it is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`. This
-follows from the single chirality, by
-`lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation`. For a
-particle of mass `m` this is `(3 / 4) (m c)²`, with `c` the speed of light, at rest and in every
-other frame. This is `(m c)² s (s + 1)` for the spin `s = 1 / 2`. For a massless particle it
-vanishes, as it does in every helicity representation.
-
-For a massless particle the Pauli–Lubanski vector itself gives the helicity. On a state of
-helicity `h`, the Pauli–Lubanski vector is `h` times the four-momentum. This uses the physicists'
-convention. There the generators carry a factor of the imaginary unit `I`. This makes the
-rotation generators Hermitian. In this convention the Pauli–Lubanski vector is `I ρ(W^μ)`,
-with `W^μ` the component `pauliLubanski p μ`. Take a particle of energy `E` moving along the z
-axis, with four-momentum `masslessMomentum c E 2`. We compute the matrices `ρ(W^μ)` at this
-four-momentum. The time and z components are both `E / c` times `!![-(I / 2), 0; 0, I / 2]`. The
-transverse components are nilpotent: they lower spin up to spin down. The spin-down spinor
-`ψ = Fermion.LeftHandedWeyl.basis 1` therefore satisfies `I ρ(W^μ) ψ = -(1 / 2) p^μ ψ` for every
-`μ`. So it has helicity `-1 / 2`, as found from the massless little group in
-`PhyslibFrontier/Relativity/Fermions/Weyl/LeftHanded.lean`. Conversely, a nonzero left-handed
-spinor `ψ` with `I ρ(W^μ) ψ = h p^μ ψ` for every `μ` is a multiple of the spin-down spinor, and
-`h` is `-1 / 2`. So a massless left-handed spinor has the single helicity `-1 / 2`.
-
-The representation is covariant under finite Lorentz transformations. Let `A` be an `SL(2, ℂ)`
-matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Conjugating a generator
-`X` by `Λ` gives the generator `Λ X Λ⁻¹`, the adjoint action `adjointAction Λ X`. Its matrix is
-`A ρ(X) A⁻¹`. This covariance carries the Pauli–Lubanski matrices from `p` to `Λ • p`. The proof
-uses that a traceless matrix `M` with `M V(v) + V(v) Mᴴ = V(X v)` for every four-vector `v` is
-`ρ(X)`. Here `V(v)` is again the Hermitian matrix `Lorentz.Vector.toHermitianMatrix v`.
-
-So helicity is Lorentz invariant. A spinor `ψ` with `I ρ(W^μ(p)) ψ = h p^μ ψ` for every `μ` is
-carried by `A` to a spinor with the same property at `Λ • p`, with the same `h`. Every massless
-four-momentum is `Λ • p` for `p` along the z axis. So the helicity `-1 / 2` found along the z axis
-holds at every massless four-momentum. This is done in
-`PhyslibFrontier/Relativity/Fermions/Dirac/MomentumSpaceSolutions/Helicity.lean`, where the
-massless left-handed spinors are described by the massless Dirac equation.
+- The square of the Pauli–Lubanski vector is three quarters of the Minkowski square of the
+  four-momentum. For a massive particle this is spin one-half, and for a massless particle it
+  vanishes.
+- The matrices of the rotation and boost generators exponentiate to the spin rotations
+  `Lorentz.SL2C.rotationAxis` and the lifted boosts `Lorentz.SL2C.boostAxis`. For every element
+  `X` of the Lorentz algebra, the exponential of its matrix is an `SL(2, ℂ)` matrix, and its
+  Lorentz transformation is the exponential of `X`.
+- A massless left-handed spinor has helicity `-1 / 2`. A spinor has helicity `h` when the
+  imaginary unit times the matrix of each component of the Pauli–Lubanski vector acts on it as
+  `h` times that component of the four-momentum. For a particle moving along the z axis, only the
+  multiples of the spin-down spinor have a helicity, and it is `-1 / 2`.
+- The representation is Lorentz covariant. Conjugating a generator by the Lorentz transformation
+  of an `SL(2, ℂ)` matrix `A` conjugates its matrix by `A`. So helicity is Lorentz invariant.
 
 ## ii. Key results
 
@@ -128,50 +63,20 @@ massless left-handed spinors are described by the massless Dirac equation.
 - `lorentzAlgebra.leftHandedWeylRepresentation_boost` and
   `lorentzAlgebra.leftHandedWeylRepresentation_rotation` : the matrices of the boost and rotation
   generators.
-- `lorentzAlgebra.leftHandedWeylRepresentation_boost_eq_smul_rotation` : each boost generator is
-  `-I` times the rotation generator about the same axis, one chirality.
-- `lorentzAlgebra.leftHandedWeylRepresentation_eq_sum` : the matrix of every element of the
-  Lorentz algebra is `(1 / 4) X_{μν} σ^μ σ̄^ν`.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
   the infinitesimal version of the action of `SL(2, ℂ)` on four-vectors.
-- `lorentzAlgebra.eq_leftHandedWeylRepresentation_of_trace_eq_zero` : conversely, the
-  infinitesimal covariance determines the matrix of a generator.
-- `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation` and
-  `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_boost` : the exponentials of the rotation
-  and boost generators are the lifted rotations `Lorentz.SL2C.rotationAxis` and Physlib's lifted
-  boosts `Lorentz.SL2C.boostAxis`.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation` : the square of the
-  Pauli–Lubanski vector is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`.
-- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell` : it gives
-  spin one-half at every four-momentum on a positive-energy mass shell.
-- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum` : at rest the
-  square of the Pauli–Lubanski vector gives spin one-half.
-- `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero` and
-  `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum` : for a
-  massless particle it vanishes.
-- `lorentzAlgebra.det_exp_leftHandedWeylRepresentation` : `exp(ρ(X))` has determinant one for
-  every element `X` of the Lorentz algebra, so it is an `SL(2, ℂ)` matrix.
-- `lorentzAlgebra.mk_exp_leftHandedWeylRepresentation_smul_rotation` and
-  `lorentzAlgebra.mk_exp_leftHandedWeylRepresentation_smul_boost` : as elements of `SL(2, ℂ)`,
-  the exponentials of the rotation and boost generators are `Lorentz.SL2C.rotationAxis` and
-  `Lorentz.SL2C.boostAxis`.
-- `lorentzAlgebra.toLorentzGroup_exp_leftHandedWeylRepresentation` : the Lorentz image of
-  `exp(ρ(X))` is `exp X`, for every element `X` of the Lorentz algebra.
-- `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer` : the
-  components of the Pauli–Lubanski vector at a four-momentum generate elements of its little group
-  in `SL(2, ℂ)`.
-- `lorentzAlgebra.leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl` and the
-  `_inr_zero`, `_inr_one`, `_inr_two` versions : the matrices of the components of the
-  Pauli–Lubanski vector for a massless particle moving along the z axis.
-- `I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_one` : on the
-  spin-down spinor, `I ρ(W^μ)` is `-1 / 2` times the four-momentum. So its helicity is `-1 / 2`.
+  Pauli–Lubanski vector gives spin one-half.
+- `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation` and
+  `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_boost` : the matrices of the generators
+  exponentiate to the spin rotations and the lifted boosts.
+- `lorentzAlgebra.toLorentzGroup_exp_leftHandedWeylRepresentation` : the Lorentz transformation
+  of the exponential of the matrix of an element `X` of the Lorentz algebra is the exponential of
+  `X`.
 - `forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff` :
-  the multiples of the spin-down spinor are the only left-handed spinors of definite helicity,
-  and `-1 / 2` is the only helicity.
-- `lorentzAlgebra.leftHandedWeylRepresentation_adjointAction` : the finite Lorentz covariance of
-  the representation, `A ρ(X) A⁻¹` for the conjugated generator.
-- `lorentzAlgebra.leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul` : the
-  Pauli–Lubanski vector at a transformed four-momentum.
+  a massless left-handed spinor has the single helicity `-1 / 2`.
+- `lorentzAlgebra.leftHandedWeylRepresentation_adjointAction` : the representation is Lorentz
+  covariant.
 - `forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff` :
   helicity is Lorentz invariant.
 
@@ -245,9 +150,8 @@ namespace lorentzAlgebra
 -/
 
 /-- The representation of the Lorentz algebra on left-handed Weyl spinors, by two by two complex
-matrices. An element with boost coordinates `a⃗` and rotation coordinates `b⃗` goes to
-`-(a⃗·σ⃗ + I b⃗·σ⃗) / 2`, with `I` the imaginary unit. Its exponentials are `SL(2, ℂ)` matrices,
-which act on the spinors by Physlib's `Fermion.LeftHandedWeyl.rep`. -/
+matrices. It sends each boost generator to minus one half times a Pauli matrix, and each rotation
+generator to minus the imaginary unit over two times a Pauli matrix. -/
 noncomputable def leftHandedWeylRepresentation :
     lorentzAlgebra →ₗ⁅ℝ⁆ Matrix (Fin 2) (Fin 2) ℂ where
   toFun X := -((1 / 2 : ℂ) • vectorMatrix (boostCoordinates X) +
@@ -273,23 +177,20 @@ noncomputable def leftHandedWeylRepresentation :
       vectorMatrix_commutator]
     match_scalars <;> ring_nf <;> simp only [I_sq, I_pow_three] <;> ring
 
-/-- On left-handed Weyl spinors, an element of the Lorentz algebra with boost coordinates `a⃗` and
-rotation coordinates `b⃗` goes to `-(a⃗·σ⃗ + I b⃗·σ⃗) / 2`, with `I` the imaginary unit. -/
+/-- The matrix of an element `X` of the Lorentz algebra on left-handed Weyl spinors, in terms of
+the boost and rotation coordinates of `X`. -/
 lemma leftHandedWeylRepresentation_apply (X : lorentzAlgebra) :
     leftHandedWeylRepresentation X = -((1 / 2 : ℂ) • vectorMatrix (boostCoordinates X) +
       (I / 2) • vectorMatrix (rotationCoordinates X)) := rfl
 
-/-- The matrices of the Lorentz algebra on left-handed Weyl spinors are traceless. So they lie in
-the Lie algebra of `SL(2, ℂ)`, and their exponentials have determinant one. -/
+/-- The matrix of an element `X` of the Lorentz algebra on left-handed Weyl spinors is
+traceless. -/
 lemma trace_leftHandedWeylRepresentation (X : lorentzAlgebra) :
     (leftHandedWeylRepresentation X).trace = 0 := by
   simp [leftHandedWeylRepresentation_apply, trace_vectorMatrix]
 
 /-- The representation on left-handed Weyl spinors is the infinitesimal version of the action of
-`SL(2, ℂ)` on four-vectors. Write `V(v)` for the matrix `Lorentz.Vector.toHermitianMatrix v` of a
-four-vector `v`, and `ρ(X)` for the matrix `leftHandedWeylRepresentation X` of an element `X` of
-the Lorentz algebra. Then `ρ(X) V(v) + V(v) ρ(X)ᴴ = V(X v)`. In this form it gives the derivative
-of `V` along the curve `t ↦ exp(t X) v`. -/
+`SL(2, ℂ)` on the Hermitian matrix of a four-vector `v`. -/
 lemma leftHandedWeylRepresentation_mul_add_mul_conjTranspose (X : lorentzAlgebra)
     (v : Lorentz.Vector 3) :
     leftHandedWeylRepresentation X * Lorentz.Vector.toHermitianMatrix v +
@@ -314,13 +215,9 @@ lemma leftHandedWeylRepresentation_mul_add_mul_conjTranspose (X : lorentzAlgebra
   match_scalars <;> ring_nf
   exact I_sq
 
-/-- The left-handed matrix of a generator is fixed by the infinitesimal covariance. Let `X` be an
-element of the Lorentz algebra and `M` a traceless two by two complex matrix. Write `V(v)` for the
-matrix `Lorentz.Vector.toHermitianMatrix v` of a four-vector `v`. Suppose
-`M V(v) + V(v) Mᴴ = V(X v)` for every `v`. Then `M` is the matrix
-`leftHandedWeylRepresentation X`. The time basis vector shows that the difference `D` of the two
-matrices is anti-Hermitian. The spatial basis vectors then show that `D` commutes with the Pauli
-matrices, so `D` is a multiple of the identity. Its trace vanishes, so `D` is zero. -/
+/-- A traceless matrix `M` is the matrix on left-handed Weyl spinors of an element `X` of the
+Lorentz algebra, if its infinitesimal action on the Hermitian matrix of every four-vector `v` gives
+the Hermitian matrix of `X` applied to `v`. -/
 lemma eq_leftHandedWeylRepresentation_of_trace_eq_zero (X : lorentzAlgebra)
     {M : Matrix (Fin 2) (Fin 2) ℂ} (hM : M.trace = 0)
     (h : ∀ v, M * Lorentz.Vector.toHermitianMatrix v + Lorentz.Vector.toHermitianMatrix v * Mᴴ =
@@ -363,26 +260,24 @@ lemma eq_leftHandedWeylRepresentation_of_trace_eq_zero (X : lorentzAlgebra)
 
 -/
 
-/-- On left-handed Weyl spinors, the boost generator along the axis `i` is minus one half times
-the Pauli matrix of that axis. It is Hermitian, so boosts do not act unitarily. -/
+/-- On left-handed Weyl spinors, the matrix of the boost generator along the axis `i` is minus one
+half times the Pauli matrix of that axis. -/
 lemma leftHandedWeylRepresentation_boost (i : Fin 3) :
     leftHandedWeylRepresentation (boost i) = -(1 / 2 : ℂ) • σ (Sum.inr i) := by
   rw [leftHandedWeylRepresentation_apply, boostCoordinates_boost, rotationCoordinates_boost,
     vectorMatrix_single, vectorMatrix_zero]
   module
 
-/-- On left-handed Weyl spinors, the rotation generator about the axis `i` is minus the imaginary
-unit over two times the Pauli matrix of that axis. The Hermitian spin operator about that axis is
-the imaginary unit times it, one half times the Pauli matrix. -/
+/-- On left-handed Weyl spinors, the matrix of the rotation generator about the axis `i` is minus
+the imaginary unit over two times the Pauli matrix of that axis. -/
 lemma leftHandedWeylRepresentation_rotation (i : Fin 3) :
     leftHandedWeylRepresentation (rotation i) = -(I / 2) • σ (Sum.inr i) := by
   rw [leftHandedWeylRepresentation_apply, boostCoordinates_rotation, rotationCoordinates_rotation,
     vectorMatrix_single, vectorMatrix_zero]
   module
 
-/-- On left-handed Weyl spinors, the boost generator along the axis `i` is minus the imaginary unit
-`I` times the rotation generator about the same axis. So these spinors have one chirality: they
-form the representation `(1 / 2, 0)` of the Lorentz algebra. -/
+/-- On left-handed Weyl spinors, the matrix of the boost generator along the axis `i` is minus the
+imaginary unit times the matrix of the rotation generator about the same axis. -/
 lemma leftHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
     leftHandedWeylRepresentation (boost i) = (-I) • leftHandedWeylRepresentation (rotation i) := by
   rw [leftHandedWeylRepresentation_boost, leftHandedWeylRepresentation_rotation, smul_smul]
@@ -391,11 +286,10 @@ lemma leftHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
   rw [I_sq]
   ring
 
-/-- On left-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the textbook
-contraction `(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered
-entry `minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^μ` is the Pauli matrix `σ μ`, with `σ^0` the
-identity. The matrix `σ̄^ν` is `minkowskiMatrix ν ν • σ ν`, that is `(1, -σ⃗)`. Both sides are
-linear in `X`, so it is enough to check the boost and rotation generators. -/
+/-- On left-handed Weyl spinors, the matrix of an element `X` of the Lorentz algebra is one quarter
+of the sum over the spacetime indices `μ` and `ν` of `minkowskiMatrix μ μ * X.1 μ ν` times
+`σ μ * (minkowskiMatrix ν ν • σ ν)`. Here `X.1 μ ν` is a component of `X`, `minkowskiMatrix` is
+the Minkowski metric and `σ μ` is a Pauli matrix. -/
 lemma leftHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
     leftHandedWeylRepresentation X = (1 / 4 : ℝ) • ∑ μ, ∑ ν,
       (minkowskiMatrix μ μ * X.1 μ ν) • (σ μ * (minkowskiMatrix ν ν • σ ν)) := by
@@ -414,9 +308,8 @@ lemma leftHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
       minkowskiMatrix.inr_i_inr_i, pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two]
     all_goals (try constructor) <;> ring_nf <;> simp only [I_sq] <;> ring
 
-/-- On left-handed Weyl spinors, the square of a rotation generator is minus one quarter times
-the identity. The spin operator about any axis squares to one quarter: its eigenvalues are
-`± 1 / 2`. -/
+/-- On left-handed Weyl spinors, the square of the matrix of the rotation generator about the axis
+`i` is minus one quarter times the identity, as for spin one-half. -/
 lemma leftHandedWeylRepresentation_rotation_mul_self (i : Fin 3) :
     leftHandedWeylRepresentation (rotation i) * leftHandedWeylRepresentation (rotation i) =
       -(1 / 4 : ℂ) • 1 := by
@@ -435,11 +328,8 @@ lemma leftHandedWeylRepresentation_rotation_mul_self (i : Fin 3) :
 variable {c : SpeedOfLight} {m E : ℝ}
 
 open Lorentz.Vector in
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at any four-momentum `p`
-is `(3 / 4) ⟪p, p⟫ₘ` times the identity. For a particle of mass `m` this is `(3 / 4) (m c)²`, with
-`c` the speed of light: spin one-half in every frame. The boost generators are minus the imaginary
-unit times the rotation generators. So the square is `-⟪p, p⟫ₘ` times the sum of the three squared
-rotation generators, each `-(1 / 4)` times the identity. -/
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum `p` is
+three quarters of the Minkowski square of `p`, times the identity. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation (p : Lorentz.Vector 3) :
     pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * ⟪p, p⟫ₘ) • 1 := by
   rw [pauliLubanskiSquare_of_boost_eq_smul_rotation leftHandedWeylRepresentation
@@ -451,9 +341,9 @@ lemma pauliLubanskiSquare_leftHandedWeylRepresentation (p : Lorentz.Vector 3) :
   push_cast
   ring
 
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at every four-momentum
-`p` on the positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, with
-`c` the speed of light. So the whole orbit carries spin one-half, not only the rest momentum. -/
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum `p` on
+the positive-energy mass shell of mass `m` is `(3 / 4) * (m * c.val) ^ 2` times the identity, with
+`c` the speed of light. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell {p : Lorentz.Vector 3}
     (hp : p ∈ Lorentz.Vector.massShell c m) :
     pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
@@ -462,23 +352,22 @@ lemma pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell {p : Lor
 
 open Lorentz.Vector in
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes at every
-four-momentum `p` with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
+four-momentum `p` with zero Minkowski square, the four-momenta of massless particles. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero
     {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
     pauliLubanskiSquare leftHandedWeylRepresentation p = 0 := by
   rw [pauliLubanskiSquare_leftHandedWeylRepresentation, hp, mul_zero, zero_smul]
 
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a particle at rest is
-`(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the speed of light. This is
-`(m c)² s (s + 1)` for the spin `s = 1 / 2`. -/
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a particle of mass `m`
+at rest is `(3 / 4) * (m * c.val) ^ 2` times the identity, with `c` the speed of light. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum :
     pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.restMomentum c m) =
       ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
   rw [pauliLubanskiSquare_leftHandedWeylRepresentation,
     Lorentz.Vector.minkowskiProduct_restMomentum_self]
 
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a massless particle
-of energy `E` moving along the `z` axis vanishes, as for every massless four-momentum. -/
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes for a massless
+particle of energy `E` moving along the z axis. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum :
     pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2) =
       0 :=
@@ -491,10 +380,8 @@ lemma pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum :
 
 -/
 
-/-- On left-handed Weyl spinors, the rotation by the angle `θ` about the axis `i` is
-`exp(ρ(θ J_i)) = exp(-I θ σ_i / 2)`. Here `ρ(θ J_i)` is the matrix of `θ` times the rotation
-generator, `σ_i` is the Pauli matrix of the axis `i`, and `I` is the imaginary unit. It is the
-spin rotation `rotationAxis i θ`, whose Lorentz image is `exp(θ J_i)`. -/
+/-- On left-handed Weyl spinors, the matrix of the angle `θ` times the rotation generator about the
+axis `i` exponentiates to the spin rotation `rotationAxis i θ`. -/
 lemma exp_leftHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
     NormedSpace.exp (leftHandedWeylRepresentation (θ • rotation i)) =
       (Lorentz.SL2C.rotationAxis i θ).1 := by
@@ -512,10 +399,8 @@ lemma exp_leftHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
     ← Complex.coe_smul, smul_smul]
   match_scalars <;> ring
 
-/-- On left-handed Weyl spinors, the boost of rapidity `η` along the axis `i` is
-`exp(ρ(η K_i)) = exp(-η σ_i / 2)`. Here `ρ(η K_i)` is the matrix of `η` times the boost generator,
-and `σ_i` is the Pauli matrix of the axis `i`. It is Physlib's lifted boost `boostAxis i t` with
-`t = exp(-η / 2)`, whose Lorentz image is `exp(η K_i)`. -/
+/-- On left-handed Weyl spinors, the matrix of the rapidity `η` times the boost generator along the
+axis `i` exponentiates to the lifted boost `boostAxis i (Real.exp (-η / 2))`. -/
 lemma exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
     NormedSpace.exp (leftHandedWeylRepresentation (η • boost i)) =
       (Lorentz.SL2C.boostAxis i (Real.exp (-η / 2)) (Real.exp_pos _).ne').1 := by
@@ -539,33 +424,27 @@ lemma exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
 
 -/
 
-/-- On left-handed Weyl spinors, the finite transformation `exp(ρ(X))` generated by an element `X`
-of the Lorentz algebra has determinant one. Here `ρ(X)` is the matrix
-`leftHandedWeylRepresentation X`. Its trace vanishes, and `det(exp A) = exp(tr A)` for every
-square complex matrix `A`. So
-`exp(ρ(X))` is an `SL(2, ℂ)` matrix. -/
+/-- On left-handed Weyl spinors, the exponential of the matrix of an element `X` of the Lorentz
+algebra has determinant one. -/
 lemma det_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
     (NormedSpace.exp (leftHandedWeylRepresentation X)).det = 1 := by
   rw [Matrix.det_exp_of_fintype, trace_leftHandedWeylRepresentation, NormedSpace.exp_zero]
 
-/-- The rotation by the angle `θ` about the axis `i`, as an element of `SL(2, ℂ)`. The matrix
-`exp(ρ(θ J_i))`, with `ρ(θ J_i)` the left-handed matrix of `θ` times the rotation generator, is the
-spin rotation `rotationAxis i θ`. -/
+/-- On left-handed Weyl spinors, the matrix of the angle `θ` times the rotation generator about the
+axis `i` exponentiates, as an element of `SL(2, ℂ)`, to the spin rotation `rotationAxis i θ`. -/
 lemma mk_exp_leftHandedWeylRepresentation_smul_rotation (i : Fin 3) (θ : ℝ) :
     Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation (θ • rotation i)))
-      (det_exp_leftHandedWeylRepresentation _) = Lorentz.SL2C.rotationAxis i θ := by
-  refine Subtype.ext ?_
-  exact exp_leftHandedWeylRepresentation_smul_rotation i θ
+      (det_exp_leftHandedWeylRepresentation _) = Lorentz.SL2C.rotationAxis i θ :=
+  Subtype.ext (exp_leftHandedWeylRepresentation_smul_rotation i θ)
 
-/-- The boost of rapidity `η` along the axis `i`, as an element of `SL(2, ℂ)`. The matrix
-`exp(ρ(η K_i))`, with `ρ(η K_i)` the left-handed matrix of `η` times the boost generator, is
-Physlib's lifted boost `boostAxis i t` with `t = exp(-η / 2)`. -/
+/-- On left-handed Weyl spinors, the matrix of the rapidity `η` times the boost generator along the
+axis `i` exponentiates, as an element of `SL(2, ℂ)`, to the lifted boost
+`boostAxis i (Real.exp (-η / 2))`. -/
 lemma mk_exp_leftHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
     Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation (η • boost i)))
       (det_exp_leftHandedWeylRepresentation _) =
-      Lorentz.SL2C.boostAxis i (Real.exp (-η / 2)) (Real.exp_pos _).ne' := by
-  refine Subtype.ext ?_
-  exact exp_leftHandedWeylRepresentation_smul_boost i η
+      Lorentz.SL2C.boostAxis i (Real.exp (-η / 2)) (Real.exp_pos _).ne' :=
+  Subtype.ext (exp_leftHandedWeylRepresentation_smul_boost i η)
 
 section
 
@@ -573,13 +452,9 @@ attribute [local instance] Matrix.linftyOpNormedAlgebra
 attribute [local instance] Matrix.linftyOpNormedRing
 attribute [local instance] Matrix.instCompleteSpace
 
-/-- The finite spin transformation `exp(ρ(X))` moves four-vectors by `exp X`. Here `ρ(X)` is the
-matrix `leftHandedWeylRepresentation X` of an element `X` of the Lorentz algebra. Write `V(v)` for
-the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, in Lean `Lorentz.Vector.toHermitianMatrix v`. Then
-`exp(ρ(X)) V(v) exp(ρ(X))ᴴ = V(exp X v)`. The proof shows that
-`exp(t ρ(X)) V(exp(-t X) exp X v) exp(t ρ(X))ᴴ`, with `t` a real parameter, does not depend on
-`t`. Its derivative vanishes by the infinitesimal covariance
-`leftHandedWeylRepresentation_mul_add_mul_conjTranspose`. -/
+/-- The exponential of the matrix on left-handed Weyl spinors of an element `X` of the Lorentz
+algebra acts on the Hermitian matrix of a four-vector `v` as the exponential of `X` acts on
+`v`. -/
 lemma exp_leftHandedWeylRepresentation_mul_mul_conjTranspose (X : lorentzAlgebra)
     (v : Lorentz.Vector 3) :
     NormedSpace.exp (leftHandedWeylRepresentation X) * Lorentz.Vector.toHermitianMatrix v *
@@ -613,11 +488,8 @@ lemma exp_leftHandedWeylRepresentation_mul_mul_conjTranspose (X : lorentzAlgebra
 
 end
 
-/-- The spin lift of a finite Lorentz transformation. Let `X` be an element of the Lorentz
-algebra, and `ρ(X)` its matrix `leftHandedWeylRepresentation X`. The Lorentz image
-`toLorentzGroup` of the `SL(2, ℂ)` matrix `exp(ρ(X))` is the Lorentz transformation `exp X`. So
-exponentiating on spinors and then mapping to the Lorentz group agrees with exponentiating `X`
-itself. -/
+/-- The Lorentz transformation of the `SL(2, ℂ)` matrix generated on left-handed Weyl spinors by
+an element `X` of the Lorentz algebra is the exponential of `X`. -/
 lemma toLorentzGroup_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
     Lorentz.SL2C.toLorentzGroup (Matrix.SpecialLinearGroup.mk
       (NormedSpace.exp (leftHandedWeylRepresentation X)) (det_exp_leftHandedWeylRepresentation X)) =
@@ -631,9 +503,8 @@ lemma toLorentzGroup_exp_leftHandedWeylRepresentation (X : lorentzAlgebra) :
   rw [Lorentz.Vector.smul_eq_mulVec] at h'
   exact h'.symm
 
-/-- A Lorentz generator `X` that annihilates a four-vector `p` exponentiates on spinors into the
-little group of `p` in `SL(2, ℂ)`. The Lorentz image of `exp(ρ(X))`, with `ρ(X)` the matrix
-`leftHandedWeylRepresentation X`, is `exp X`, which leaves `p` unchanged. -/
+/-- On left-handed Weyl spinors, the matrix of an element `X` of the Lorentz algebra that
+annihilates a four-momentum `p` exponentiates into the little group of `p` in `SL(2, ℂ)`. -/
 lemma exp_leftHandedWeylRepresentation_mem_comap_stabilizer_of_mulVec_eq_zero (X : lorentzAlgebra)
     {p : Lorentz.Vector 3} (h : X.1 *ᵥ p.val = 0) :
     Matrix.SpecialLinearGroup.mk (NormedSpace.exp (leftHandedWeylRepresentation X))
@@ -644,11 +515,9 @@ lemma exp_leftHandedWeylRepresentation_mem_comap_stabilizer_of_mulVec_eq_zero (X
     Lorentz.SL2C.coe_toRestrictedLorentzGroup, toLorentzGroup_exp_leftHandedWeylRepresentation]
   exact exp_mem_stabilizer_of_mulVec_eq_zero X h
 
-/-- The components of the Pauli–Lubanski vector exponentiate on spinors into the little group.
-Let `W^μ` be the component
-`pauliLubanski p μ` of the Pauli–Lubanski vector at a four-momentum `p`, and `t` a real parameter.
-The spin transformation `exp(ρ(t W^μ))`, with `ρ` the representation
-`leftHandedWeylRepresentation`, lies in the little group of `p` in `SL(2, ℂ)`. -/
+/-- On left-handed Weyl spinors, the matrix of a real multiple `t` of the component `μ` of the
+Pauli–Lubanski vector at a four-momentum `p` exponentiates into the little group of `p` in
+`SL(2, ℂ)`. -/
 lemma exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer
     (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) (t : ℝ) :
     Matrix.SpecialLinearGroup.mk
@@ -663,12 +532,16 @@ lemma exp_leftHandedWeylRepresentation_smul_pauliLubanski_mem_comap_stabilizer
 
 ## F. The helicity of massless spinors
 
+A spinor has helicity `h` at a four-momentum when the imaginary unit times the matrix of each
+component of the Pauli–Lubanski vector acts on it as `h` times that component of the
+four-momentum. The factor of the imaginary unit makes the matrices of the rotation generators
+Hermitian.
+
 -/
 
-/-- On left-handed Weyl spinors, the time component of the Pauli–Lubanski vector of a massless
-particle of energy `E` moving along the z axis is `E / c` times `!![-(I / 2), 0; 0, I / 2]`.
-Here `c` is the speed of light and `I` is the imaginary unit. It is `E / c` times the matrix of
-the rotation generator about the direction of motion. -/
+/-- On left-handed Weyl spinors, the matrix of the time component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis is `E / c.val` times the matrix of the
+rotation generator about the z axis, with `c` the speed of light. -/
 lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl (μ : Fin 1) :
     leftHandedWeylRepresentation
       (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inl μ)) =
@@ -680,9 +553,9 @@ lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl (μ : Fin 
   fin_cases a <;> fin_cases b
   all_goals simp
 
-/-- On left-handed Weyl spinors, the z component of the Pauli–Lubanski vector of a massless
-particle of energy `E` moving along the z axis equals its time component. It is `E / c` times
-`!![-(I / 2), 0; 0, I / 2]`, with `c` the speed of light and `I` the imaginary unit. -/
+/-- On left-handed Weyl spinors, the matrix of the z component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis is `E / c.val` times the matrix of the
+rotation generator about the z axis, with `c` the speed of light. -/
 lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_two :
     leftHandedWeylRepresentation
       (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 2)) =
@@ -690,10 +563,9 @@ lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_two :
   rw [pauliLubanski_masslessMomentum_inr_two, ← pauliLubanski_masslessMomentum_inl 0,
     leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl]
 
-/-- On left-handed Weyl spinors, the x component of the Pauli–Lubanski vector of a massless
-particle of energy `E` moving along the z axis is `E / c` times `!![0, 0; -I, 0]`. Here `c` is the
-speed of light and `I` is the imaginary unit. This matrix sends spin up to spin down and spin
-down to zero. -/
+/-- On left-handed Weyl spinors, the matrix of the x component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis sends spin up to a multiple of spin down,
+and spin down to zero. -/
 lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero :
     leftHandedWeylRepresentation
       (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 0)) =
@@ -707,9 +579,9 @@ lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero :
   all_goals simp
   all_goals ring_nf
 
-/-- On left-handed Weyl spinors, the y component of the Pauli–Lubanski vector of a massless
-particle of energy `E` moving along the z axis is `E / c` times `!![0, 0; 1, 0]`, with `c` the
-speed of light. This matrix sends spin up to spin down and spin down to zero. -/
+/-- On left-handed Weyl spinors, the matrix of the y component of the Pauli–Lubanski vector of a
+massless particle of energy `E` moving along the z axis sends spin up to a multiple of spin down,
+and spin down to zero. -/
 lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one :
     leftHandedWeylRepresentation
       (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) (Sum.inr 1)) =
@@ -724,12 +596,10 @@ lemma leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one :
   all_goals ring_nf
   all_goals norm_num [I_sq]
 
-/-- The spin-down spinor `basis 1` has helicity `-1 / 2`. Take a massless particle of energy `E`
-moving along the z axis, with four-momentum `p = masslessMomentum c E 2`, where `c` is the speed of
-light. Write `ρ(W^μ)` for the matrix of the component `μ` of its Pauli–Lubanski vector, and `I`
-for the imaginary unit. On the spin-down spinor, the matrix `I ρ(W^μ)` acts as `-(1 / 2) p^μ`,
-for every `μ`. The factor `I` is the physicists' convention. It makes the rotation generators
-Hermitian. -/
+/-- The spin-down left-handed Weyl spinor `basis 1` has helicity `-1 / 2`. For a massless particle
+of energy `E` moving along the z axis, the imaginary unit times the matrix of the component `μ` of
+the Pauli–Lubanski vector acts on it as `-(1 / 2)` times the component `μ` of the
+four-momentum. -/
 lemma I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_one
     (μ : Fin 1 ⊕ Fin 3) :
     (I • leftHandedWeylRepresentation
@@ -761,12 +631,11 @@ lemma I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_
     all_goals simp [mulVec, dotProduct]
     linear_combination (E / c.val / 2 : ℂ) * I_sq
 
-/-- A massless left-handed spinor has the single helicity `-1 / 2`. Take a massless particle of
-nonzero energy `E` moving along the z axis, with four-momentum `p = masslessMomentum c E 2`, where
-`c` is the speed of light. Write `ρ(W^μ)` for the matrix of the component `μ` of its
-Pauli–Lubanski vector, and `I` for the imaginary unit. Let `ψ` be a nonzero left-handed spinor and
-`h` a real number. Then `I ρ(W^μ) ψ = h p^μ ψ` for every `μ` exactly when `h = -1 / 2` and `ψ` is
-a multiple of the spin-down spinor `basis 1`. -/
+/-- A massless left-handed Weyl spinor has the single helicity `-1 / 2`. For a massless particle of
+nonzero energy `E` moving along the z axis, a nonzero spinor `ψ` has helicity `h` exactly when
+`h = -(1 / 2)` and `ψ` is a multiple of the spin-down spinor `basis 1`. Here `ψ` has helicity `h`
+when the imaginary unit times the matrix of each component of the Pauli–Lubanski vector acts on
+`ψ` as `h` times that component of the four-momentum. -/
 lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff
     (hE : E ≠ 0) {ψ : Fermion.LeftHandedWeyl} (hψ : ψ ≠ 0) (h : ℝ) :
     (∀ μ, (I • leftHandedWeylRepresentation
@@ -808,17 +677,12 @@ lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_masslessMomentum_
 
 -/
 
-/-- The representation on left-handed Weyl spinors is Lorentz covariant. Let `A` be an
-`SL(2, ℂ)` matrix and `Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `X` be
-an element of the Lorentz algebra, and write `ρ(X)` for its matrix
-`leftHandedWeylRepresentation X`. The matrix of the conjugated generator `Λ X Λ⁻¹`, the adjoint
-action `adjointAction Λ X`, is `A ρ(X) A⁻¹`. So the spin lift `A` conjugates the spinor matrix of
-a generator as `Λ` conjugates the generator. -/
+/-- On left-handed Weyl spinors, conjugating an element `X` of the Lorentz algebra by the Lorentz
+transformation of an `SL(2, ℂ)` matrix `A` conjugates the matrix of `X` by `A`. -/
 lemma leftHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAlgebra) :
     leftHandedWeylRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) X) =
       A.1 * leftHandedWeylRepresentation X * (A⁻¹).1 := by
-  have hA : (A⁻¹).1 * A.1 = 1 := by
-    rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
+  have hA : (A⁻¹).1 * A.1 = 1 := congrArg Subtype.val (inv_mul_cancel A)
   have hA' : A.1ᴴ * (A⁻¹).1ᴴ = 1 := by
     rw [← conjTranspose_mul, hA, conjTranspose_one]
   refine (eq_leftHandedWeylRepresentation_of_trace_eq_zero _ ?_ fun v => ?_).symm
@@ -832,12 +696,9 @@ lemma leftHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAl
     simp only [mul_assoc, mul_add, add_mul]
     rw [← mul_assoc (A⁻¹).1 A.1, hA, one_mul, ← mul_assoc A.1ᴴ (A⁻¹).1ᴴ, hA', one_mul]
 
-/-- On left-handed Weyl spinors, the Pauli–Lubanski vector transforms as a four-vector, with its
-components conjugated by the spin lift. Let `A` be an `SL(2, ℂ)` matrix and `Λ` its Lorentz
-transformation `Lorentz.SL2C.toLorentzGroup A`. Write `ρ(W^ν(p))` for the matrix of the component
-`pauliLubanski p ν` at a four-momentum `p`. Then `ρ(W^μ(Λ • p))` is the sum over `ν` of the matrix
-entry `Λ.1 μ ν` times `A ρ(W^ν(p)) A⁻¹`. This carries results at one four-momentum, for example
-along the z axis, to its whole orbit. -/
+/-- On left-handed Weyl spinors, the matrix of the component `μ` of the Pauli–Lubanski vector at
+the transform of a four-momentum `p` by an `SL(2, ℂ)` matrix `A` is the Lorentz transform of the
+matrices of the components at `p`, each conjugated by `A`. -/
 lemma leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, ℂ))
     (p : Lorentz.Vector 3) (μ : Fin 1 ⊕ Fin 3) :
     leftHandedWeylRepresentation (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ) =
@@ -847,14 +708,11 @@ lemma leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : SL(2, 
     map_sum]
   simp only [map_smul, leftHandedWeylRepresentation_adjointAction]
 
-/-- Helicity is Lorentz invariant on left-handed Weyl spinors. Let `A` be an `SL(2, ℂ)` matrix and
-`Λ` its Lorentz transformation `Lorentz.SL2C.toLorentzGroup A`. Let `p` be a four-momentum, `ψ` a
-left-handed spinor and `h` a real number. Write `ρ(W^μ(p))` for the matrix of the component
-`pauliLubanski p μ` of the Pauli–Lubanski vector at `p`, and `I` for the imaginary unit. Write
-`ψ'` for the transformed spinor `Fermion.LeftHandedWeyl.rep A ψ`. Then
-`I ρ(W^μ(Λ • p)) ψ' = h (Λ • p)^μ ψ'` for every `μ` exactly when `I ρ(W^μ(p)) ψ = h p^μ ψ` for
-every `μ`. So a spinor of helicity `h` at `p` is carried to a spinor of the same helicity at
-`Λ • p`. -/
+/-- Helicity is Lorentz invariant on left-handed Weyl spinors. A spinor `ψ` has helicity `h` at a
+four-momentum `p` exactly when its transform by an `SL(2, ℂ)` matrix `A` has helicity `h` at the
+transformed four-momentum. Here `ψ` has helicity `h` at `p` when the imaginary unit times the
+matrix of each component of the Pauli–Lubanski vector at `p` acts on `ψ` as `h` times that
+component of `p`. -/
 lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff
     (A : SL(2, ℂ)) (p : Lorentz.Vector 3) (ψ : Fermion.LeftHandedWeyl) (h : ℝ) :
     (∀ μ, (I • leftHandedWeylRepresentation
@@ -874,8 +732,7 @@ lemma forall_I_smul_leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_sm
     have h' := H A⁻¹ _ _ H'
     rwa [map_inv, inv_smul_smul, Representation.inv_self_apply] at h'
   intro A p ψ H μ
-  have hA : (A⁻¹).1 * A.1 = 1 := by
-    rw [← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one]
+  have hA : (A⁻¹).1 * A.1 = 1 := congrArg Subtype.val (inv_mul_cancel A)
   simp only [Fermion.LeftHandedWeyl.rep_apply]
   rw [leftHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul, Finset.smul_sum, sum_mulVec,
     Lorentz.Vector.smul_eq_sum, Finset.mul_sum, Finset.sum_smul]
