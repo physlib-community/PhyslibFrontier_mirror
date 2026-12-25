@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Set.Card
 /-!
 
 # The simple graph formed by internal edges of a Feynman graph
@@ -82,5 +83,15 @@ lemma toSimpleGraph_eq_of_image_ends_eq {T : Set E} {H : SimpleGraph V}
 /-- A larger set of internal edges forms a larger simple graph. -/
 lemma toSimpleGraph_mono {S T : Set E} (h : S ⊆ T) : G.toSimpleGraph S ≤ G.toSimpleGraph T :=
   SimpleGraph.fromEdgeSet_mono (Set.image_mono h)
+
+/-- When a set of internal edges contains no self-loops and no parallel edges, the simple graph
+it forms has as many edges as the set. -/
+lemma ncard_edgeSet_toSimpleGraph {T : Set E} (hdiag : ∀ e ∈ T, ¬ (G.ends e).IsDiag)
+    (hinj : Set.InjOn G.ends T) :
+    (G.toSimpleGraph T).edgeSet.ncard = T.ncard := by
+  rw [edgeSet_toSimpleGraph, sdiff_eq_left.mpr, hinj.ncard_image]
+  rw [Set.disjoint_left]
+  rintro _ ⟨e, he, rfl⟩
+  exact hdiag e he
 
 end FeynmanGraph
