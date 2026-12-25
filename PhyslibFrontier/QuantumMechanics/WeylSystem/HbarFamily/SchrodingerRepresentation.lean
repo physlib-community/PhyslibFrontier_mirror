@@ -63,6 +63,14 @@ classical particle with a definite position and momentum is the limit of quantum
   expectation value of a quantized observable in the coherent state at a phase-space point tends
   to the value of the classical observable at that point),
   https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E3. [ref: landsman_2005]
+* K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
+  (1974), 265–277, abstract on p. 265 (the classical limit of products of Weyl operators in coherent
+  states). Hepp includes the time evolution, which is not treated here.
+  https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
+  [ref: hepp_1974]
+* N. P. Landsman, Between classical and quantum, Section 5.2, equation (5.20) and the text after it
+  (the same limit with time evolution, first established by Hepp),
+  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E20. [ref: landsman_2005]
 * Wikipedia contributors, Coherent state, section The wavefunction of a coherent state (a
   coherent state of the harmonic oscillator is a displaced Gaussian wave packet).
   <https://en.wikipedia.org/wiki/Coherent_state#The_wavefunction_of_a_coherent_state>.
@@ -164,7 +172,8 @@ lemma exists_isQuasiFree_schrodingerRepresentation (n : ℕ) {ℏ : ℝ} (hℏ :
 
 /-- For quasi-free states `Ω ℏ` with covariance `|ℏ| • Space.vacuumCovariance n`, displaced to the
 position `q` and the momentum `p`, the expectation value of the Weyl operator of the phase-space
-vector `x` tends to the classical plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. -/
+vector `x` tends to the classical plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. This limit
+for coherent states is due to Hepp (1974). -/
 lemma tendsto_inner_displacedState_schrodingerRepresentation {Ω : ℝ → SpaceDHilbertSpace n}
     (hΩ : ∀ ℏ : ℝ, ℏ ≠ 0 →
       (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) (Ω ℏ))

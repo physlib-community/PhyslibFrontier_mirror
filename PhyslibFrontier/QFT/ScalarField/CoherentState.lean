@@ -53,6 +53,15 @@ regular representation, which is an example for the commutators in
   expectation value of a quantized observable in the coherent state at a phase-space point tends
   to the value of the classical observable at that point),
   https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E3. [ref: landsman_2005]
+* K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
+  (1974), 265–277, abstract on p. 265 (the classical limit of products of
+  Weyl operators in coherent states, also for boson fields). Hepp includes the time evolution, which
+  is not treated here.
+  https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
+  [ref: hepp_1974]
+* N. P. Landsman, Between classical and quantum, Section 5.2, equation (5.20) and the text after it
+  (the same limit with time evolution, first established by Hepp),
+  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E20. [ref: landsman_2005]
 * Wikipedia contributors, Coherent state, section Quantum mechanical definition (a coherent state
   is the vacuum displaced to a point of phase space).
   <https://en.wikipedia.org/wiki/Coherent_state#Quantum_mechanical_definition>.
@@ -104,7 +113,8 @@ lemma inner_coherentState_apply_coherentState (W : QuantumScalarField d (H →L[
 expectation value of the Weyl operator `W ℏ x` in the coherent state of the classical field `φ` with
 canonical momentum `π` tends to `e^{i smearedField x π φ}`, its value for the classical field. The
 vacuum states `Ω ℏ` are assumed quasi-free with covariance `|ℏ| • η`. This means that their
-fluctuations are Gaussian, with `⟨Ω ℏ, W ℏ x (Ω ℏ)⟩ = e^{-|ℏ| η(x, x)/4}`. -/
+fluctuations are Gaussian, with `⟨Ω ℏ, W ℏ x (Ω ℏ)⟩ = e^{-|ℏ| η(x, x)/4}`. This kind of limit is due
+to Hepp (1974). -/
 lemma tendsto_inner_coherentState_apply_coherentState (W : QuantumScalarField d (H →L[ℂ] H))
     {η : LinearMap.BilinForm ℝ (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))} {Ω : ℝ → H}
     (hΩ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ω ℏ))
@@ -119,7 +129,8 @@ lemma tendsto_inner_coherentState_apply_coherentState (W : QuantumScalarField d 
 operators `W ℏ (x i)` tends to the product of the values `e^{i smearedField (x i) π φ}` for the
 classical field `φ` with canonical momentum `π`, as `ℏ → 0`. So the field has no fluctuations in the
 classical limit. The vacuum states `Ω ℏ` are assumed quasi-free with covariance `|ℏ| • η`. This
-means that their fluctuations are Gaussian, with `⟨Ω ℏ, W ℏ x (Ω ℏ)⟩ = e^{-|ℏ| η(x, x)/4}`. -/
+means that their fluctuations are Gaussian, with `⟨Ω ℏ, W ℏ x (Ω ℏ)⟩ = e^{-|ℏ| η(x, x)/4}`. This
+kind of limit is due to Hepp (1974). -/
 lemma tendsto_inner_coherentState_prod_ofFn_apply_coherentState
     (W : QuantumScalarField d (H →L[ℂ] H))
     {η : LinearMap.BilinForm ℝ (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))} {Ω : ℝ → H}

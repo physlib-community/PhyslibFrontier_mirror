@@ -51,6 +51,12 @@ vacuum, so it is an example only for the commutators.
 * C. J. Fewster and K. Rejzner, Algebraic Quantum Field Theory -- an introduction, Section 3,
   equation (6) (the equal-time commutation relations of the free scalar field, with `ℏ = 1`),
   https://ar5iv.labs.arxiv.org/html/1904.04051#S3.E6. [ref: fewster_rejzner_2019]
+* P. A. M. Dirac, The Principles of Quantum Mechanics, 4th ed., chapter IV, section 21 (commutators
+  correspond to `iℏ` times Poisson brackets). [ref: dirac_principles_1958]
+* N. P. Landsman, Between classical and quantum, Section 4.3, equation (4.25) (as `ℏ → 0`,
+  commutators divided by `iℏ` tend in norm to quantized Poisson brackets, up to the sign convention
+  for the bracket). A footnote there credits the analogy to Dirac.
+  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S4.E25. [ref: landsman_2005]
 * Wikipedia contributors, Canonical quantization, section Classical and quantum brackets (Poisson
   brackets are replaced by commutators divided by `iℏ`).
   <https://en.wikipedia.org/wiki/Canonical_quantization#Classical_and_quantum_brackets>.
@@ -113,7 +119,8 @@ lemma equal_time_commutation_relation {A : Type*} [Ring A] [StarRing A] [Algebra
 operators of two pairs `x` and `y` of test functions, divided by `iℏ`, tends in norm to
 `-{smearedField x, smearedField y} • W ℏ (x + y)`. Here `{·, ·}` is the Poisson bracket of the
 classical scalar field. It is evaluated at a field `φ` with momentum `π`, but it is the same for
-all of them. -/
+all of them. The correspondence is due to Dirac (The Principles of Quantum Mechanics,
+section 21). -/
 lemma dirac_correspondence_smearedField {𝒜 : Type*} [CStarAlgebra 𝒜]
     (W : QuantumScalarField d 𝒜) (x y : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))
     (π φ : Space d →₂[volume] ℝ) :

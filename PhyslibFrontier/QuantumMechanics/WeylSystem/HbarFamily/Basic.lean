@@ -80,6 +80,12 @@ representation with Planck's constant, `WeylSystem.HbarFamily.schrodingerReprese
 
 ## iv. References
 
+* P. A. M. Dirac, The Principles of Quantum Mechanics, 4th ed., chapter IV, section 21 (commutators
+  correspond to `iℏ` times Poisson brackets). [ref: dirac_principles_1958]
+* N. P. Landsman, Between classical and quantum, Section 4.3, equation (4.25) (as `ℏ → 0`,
+  commutators divided by `iℏ` tend in norm to quantized Poisson brackets, up to the sign convention
+  for the bracket). A footnote there credits the analogy to Dirac.
+  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S4.E25. [ref: landsman_2005]
 * B. C. Hall, Quantum Theory for Mathematicians, Section 13.1 (Dirac's condition that commutators
   divided by `iℏ` correspond to Poisson brackets) and Section 14.2 (the Weyl relations with
   Planck's constant). [ref: hall2013quantum]
@@ -170,7 +176,8 @@ lemma tendsto_apply_mul_apply_mul_apply_neg_mul_apply_neg (hω : ω.IsAlt) (W : 
 `ℏ → 0`, the commutator divided by `iℏ` tends in norm to `-ω(x, y) W ℏ (x + y)`, that is
 `(iℏ)⁻¹ (W ℏ x * W ℏ y - W ℏ y * W ℏ x) + ω(x, y) W ℏ (x + y) → 0`. This matches the Poisson bracket
 `{e^{iA_cl(x)}, e^{iA_cl(y)}} = -ω(x, y) e^{iA_cl(x + y)}` of the classical plane waves, for linear
-observables with `{A_cl(x), A_cl(y)} = ω(x, y)`. -/
+observables with `{A_cl(x), A_cl(y)} = ω(x, y)`. The correspondence is due to Dirac (The
+Principles of Quantum Mechanics, section 21). -/
 lemma dirac_correspondence (hω : ω.IsAlt) (W : HbarFamily ω 𝒜) (x y : V) :
     Tendsto (fun ℏ : ℝ =>
         ‖(I * ℏ)⁻¹ • (W ℏ x * W ℏ y - W ℏ y * W ℏ x) + (ω x y : ℂ) • W ℏ (x + y)‖)
@@ -210,7 +217,8 @@ particle in `n` dimensions. Take Weyl systems `W ℏ` for the form `ℏ • Spac
 `W ℏ x` is the plane wave `e^{i linearObservable x}` of the linear observable `linearObservable x`.
 As `ℏ → 0`, `(iℏ)⁻¹ (W ℏ x * W ℏ y - W ℏ y * W ℏ x)` tends in norm to
 `-poissonBracket (linearObservable x) (linearObservable y) p q • W ℏ (x + y)`. The Poisson bracket
-is evaluated at a phase-space point `(p, q)`, but it is the same at every point. -/
+is evaluated at a phase-space point `(p, q)`, but it is the same at every point. The correspondence
+is due to Dirac (The Principles of Quantum Mechanics, section 21). -/
 lemma dirac_correspondence_poissonBracket
     {n : ℕ} (W : HbarFamily (Space.symplecticForm n) 𝒜)
     (x y : Space n × Space n) (p q : Space n) :

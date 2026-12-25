@@ -67,6 +67,14 @@ with its ground states, is `WeylSystem.HbarFamily.schrodingerRepresentation`.
   expectation value of a quantized observable in the coherent state at a phase-space point tends
   to the value of the classical observable at that point),
   https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E3. [ref: landsman_2005]
+* K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
+  (1974), 265–277, abstract on p. 265 (the classical limit of products of Weyl operators in coherent
+  states). Hepp includes the time evolution, which is not treated here.
+  https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
+  [ref: hepp_1974]
+* N. P. Landsman, Between classical and quantum, Section 5.2, equation (5.20) and the text after it
+  (the same limit with time evolution, first established by Hepp),
+  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E20. [ref: landsman_2005]
 * Wikipedia contributors, Coherent state, section Quantum mechanical definition (a coherent state
   is the vacuum displaced to a point of phase space).
   <https://en.wikipedia.org/wiki/Coherent_state#Quantum_mechanical_definition>.
@@ -133,7 +141,8 @@ numbers, and a covariance is nonnegative.
 
 /-- For an antisymmetric form `ω` and quasi-free states `Ψ ℏ` with covariance `|ℏ| • η`, displaced
 to the phase-space point `ξ`, the expectation value of the Weyl operator `W ℏ x` tends to the
-value `e^{iω(ξ, x)}` of the classical plane wave at `ξ` as `ℏ → 0`. -/
+value `e^{iω(ξ, x)}` of the classical plane wave at `ξ` as `ℏ → 0`. For coherent states this limit
+is due to Hepp (1974). -/
 lemma tendsto_inner_displacedState_apply_displacedState (hω : ω.IsAlt)
     (W : HbarFamily ω (H →L[ℂ] H)) {η : LinearMap.BilinForm ℝ V} {Ψ : ℝ → H}
     (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ)) (ξ x : V) :
@@ -152,7 +161,8 @@ lemma tendsto_inner_displacedState_apply_displacedState (hω : ω.IsAlt)
 /-- For an antisymmetric form `ω` and quasi-free states `Ψ ℏ` with covariance `|ℏ| • η`, displaced
 to the phase-space point `ξ`, the expectation value of a product of Weyl operators `W ℏ (x i)`
 tends to the product of the classical values `e^{iω(ξ, x i)}` as `ℏ → 0`. So the displaced states
-have no fluctuations in the classical limit. -/
+have no fluctuations in the classical limit. For coherent states this limit is due to
+Hepp (1974). -/
 lemma tendsto_inner_displacedState_prod_ofFn_apply_displacedState (hω : ω.IsAlt)
     (W : HbarFamily ω (H →L[ℂ] H)) {η : LinearMap.BilinForm ℝ V} {Ψ : ℝ → H}
     (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ)) (ξ : V) {n : ℕ} (x : Fin n → V) :
@@ -177,7 +187,8 @@ lemma tendsto_inner_displacedState_prod_ofFn_apply_displacedState (hω : ω.IsAl
 
 /-- For a particle in `n` dimensions and quasi-free states `Ψ ℏ` with covariance `|ℏ| • η`,
 displaced to the position `q` and the momentum `p`, the expectation value of the Weyl operator
-`W ℏ x` tends to the classical plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. -/
+`W ℏ x` tends to the classical plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. For coherent
+states this limit is due to Hepp (1974). -/
 lemma tendsto_inner_displacedState_apply_displacedState_linearObservable {n : ℕ}
     (W : HbarFamily (Space.symplecticForm n) (H →L[ℂ] H))
     {η : LinearMap.BilinForm ℝ (Space n × Space n)} {Ψ : ℝ → H}
