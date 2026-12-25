@@ -2265,6 +2265,28 @@ Docs: write Hilbert-space inner products as `inner ℂ x x` as in the code (revi
 beside `⟪k, a⟫ₘ`), say "for a real bound `r`" in every docstring and key-results entry using `r`,
 and keep proof-only identities out of the overview's physics story (one short sentence at most).
 
+Linearity, commuting components and the spectrum condition: `FourMomentumOperator/Basic.lean`
+new section B (old B, C, D are now C, D, E): `mem_domain_fourMomentumOperator_add`,
+`fourMomentumOperator_add`, `mem_domain_fourMomentumOperator_smul`, `fourMomentumOperator_smul`
+(real `r`), `fourMomentumOperator_fourMomentumOperator_comm` (each operator applied to `f` in the
+domain of the other). Kept before the `ℏ L D` variable block, so the
+`SMulInvariantMeasure` instance is not picked up. New `FourMomentumOperator/SpectrumCondition.lean`:
+`sqrt_mul_sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator` (`q`, `a` in Physlib's
+`causallyFollows 0`: `√⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖² ≤ re (inner ℂ f (P_a f))`, via Physlib's reverse
+Cauchy–Schwarz `sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows`),
+`re_inner_fourMomentumOperator_nonneg`, and the energy bound
+`sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator_basis_inl` (`a = basis (inl 0)`: energy at
+least rest energy). Helper `Restricted/Basic.lean` `causallyFollows_zero_of_mem_orbit`. Cites
+Wikipedia Wightman axioms `#W0_(assumptions_of_relativistic_quantum_mechanics)`
+(`wikipedia_wightman_axioms`). Tips: after `ae_of_all _ fun k => by` use `beta_reduce` before
+`rw`; for `re` of an integral use `← integral_re (L2.integrable_inner _ _)` with the statement
+in `RCLike.re`, and pointwise `RCLike.re_to_complex` after `inner_self_eq_norm_sq_to_K`.
+Names: reviewers read `add_mem_domain_…` as "a sum is in the domain"; when the sum is in the
+four-vector, write `mem_domain_…_add`; and `0 ≤ x` is `x_nonneg`, not `zero_le_x`. The overview
+must say only the expectation-value form is proved (not the spectrum itself).
+Bekaert–Boulanger never discusses energy positivity as a physical selection (§3.2 only notes that
+orthochronous transformations keep the energy sign).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2298,8 +2320,10 @@ and keep proof-only identities out of the overview's physics story (one short se
    continuous on a set of full measure, e.g. `standardBoost` on the shell, and the Wigner element
    continuous in `A`). The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
-   Done). Their dense domain and self-adjointness are done (see Done). Next for them:
-   linearity in `a` on the common domain, the joint spectral picture (commuting resolvents or
+   Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
+   the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,
+   `a`) are done (see Done). Next for them: the spectrum condition at the level of the spectrum
+   (e.g. `P_a - r` invertible for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ`), the joint spectral picture (commuting resolvents or
    spectral measure, e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators), and the Pauli–Lubanski operators on the one-particle space (`W²` as the
    second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),

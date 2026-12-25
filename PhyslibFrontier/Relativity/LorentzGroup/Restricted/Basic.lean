@@ -24,10 +24,11 @@ identity. They keep the direction of time and the handedness of space.
 In this module we find what such a transformation keeps of a Lorentz vector, such as a
 four-momentum. Like every Lorentz transformation, it keeps the Minkowski square `⟪p, p⟫ₘ`. Being
 orthochronous, it also keeps the sign of the time component of a vector that is not spacelike. For
-a four-momentum this is the sign of the energy. A spacelike four-momentum can be boosted to an
-energy of either sign, so there is no such invariant for it. For an orbit of positive energy,
-the invariant has a consequence. No four-momentum of the orbit is minus another one, or minus
-itself.
+a four-momentum this is the sign of the energy. So it keeps the causal future of the origin. These
+are the four-momenta that are not spacelike and have nonnegative energy. A spacelike four-momentum
+can be boosted to an energy of either sign, so there is no such invariant for it. For an orbit of
+positive energy, the invariant has a consequence. No four-momentum of the orbit is minus another
+one, or minus itself.
 
 These are the invariants of the momentum orbits in Wigner's classification of the particles. The
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
@@ -51,6 +52,8 @@ of the Lorentz matrix with the same column of the identity matrix.
   is not spacelike have time components of the same sign.
 - `Lorentz.Vector.timeComponent_pos_of_mem_orbit` : in particular, the orbit of a
   positive-energy four-momentum that is not spacelike has positive energy throughout.
+- `Lorentz.Vector.causallyFollows_zero_of_mem_orbit` : the orbit of a four-momentum in the causal
+  future of the origin stays in it.
 - `Lorentz.Vector.ne_neg_of_mem_orbit` : so no four-momentum of such an orbit is minus another
   one, or minus itself.
 - `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
@@ -162,6 +165,14 @@ lemma timeComponent_pos_of_mem_orbit {p q : Vector d} (hp : 0 ≤ ⟪p, p⟫ₘ)
     0 < q.timeComponent := by
   have hs := sign_timeComponent_eq_of_mem_orbit hp h
   rwa [sign_pos ht, sign_eq_one_iff] at hs
+
+/-- Every four-momentum in the orbit of a four-momentum in the causal future of the origin is also
+in the causal future of the origin. -/
+lemma causallyFollows_zero_of_mem_orbit {p q : Vector d} (hp : causallyFollows 0 p)
+    (h : q ∈ MulAction.orbit (restricted d) p) : causallyFollows 0 q := by
+  obtain ⟨Λ, rfl⟩ := MulAction.mem_orbit_iff.mp h
+  simpa [Subgroup.smul_def] using
+    causallyFollows_lorentzGroup_smul (isOrthochronous_of_restricted Λ) hp
 
 /-- Take the orbit of a positive-energy four-momentum that is not spacelike. No four-momentum of
 the orbit is minus another one, or minus itself. Both have positive energy, so their sum has
