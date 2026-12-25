@@ -149,8 +149,13 @@
   `ChargedWBoson.lean` and `ZBoson.lean`.
 - `Evidence/Challenge.lean` and `Evidence/Solution.lean` now have ten lemmas. The two new ones
   are `zBoson_sq_add_photon_sq` and `covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff`
-  at `r = v² / 2`, for `μ² > 0`, `λ > 0` and `g ≠ 0`. The first eight are unchanged. `Basic.md`
-  says why the two were added.
+  at `r = v² / 2`, for `μ² > 0`, `λ > 0` and `g ≠ 0`. They were added after the first eight, to
+  state the question more fully: `m_Z` is read off only for a normalized `Z_μ`, and the photon
+  stays massless. The first eight are unchanged.
+- Clean-up of `Basic.md`: the history of when the photon lemmas were added moved here.
+  `Basic.md` now says that the minimizer lemma `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`
+  is stated for the vacuum at the spacetime point `0`, as the Lean is. It also says that
+  `vacuumExpectationValue_sq` gives `v² = 0` at `μ² = 0`.
 
 ## Notes
 

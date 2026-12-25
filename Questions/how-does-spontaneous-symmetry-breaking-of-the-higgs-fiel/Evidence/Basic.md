@@ -1,7 +1,8 @@
 # Evidence: the Higgs vacuum and the mass term of the gauge fields
 
 The Lean shows six things. First, the constant Higgs field with value `(0, √(v² / 2))`, where
-`v² / 2 = μ² / (2 λ)`, is a minimizer of the classical Higgs potential. The vacuum expectation
+`v² / 2 = μ² / (2 λ)`, is a minimizer of the classical Higgs potential at the spacetime point
+`0`. The vacuum expectation
 value is `v = √(μ² / λ)`, where `μ²` is the squared mass parameter and `λ` is the quartic
 coupling. Second, a generator of the gauge algebra `su(3) ⊕ su(2) ⊕ u(1)` sends this vacuum to
 a doublet of squared norm `v² / 8 · (w₁² + w₂² + (w₃ - y)²)`, where `w₁, w₂, w₃` are the weak
@@ -41,7 +42,8 @@ Spontaneous symmetry breaking, for `μ² > 0` and `λ > 0`:
 - `isMinOn_iff_normSq_eq_vacuumExpectationValue_sq_div_two` : a Higgs field `Φ` and a spacetime
   point `x` minimize `V(Φ, x)` exactly when `|Φ(x)|² = v² / 2`. Since `v > 0`, the field `Φ = 0`
   is not a minimum.
-- `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : the vacuum `Φ₀` is a minimum.
+- `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : the vacuum `Φ₀` and the spacetime
+  point `0` minimize `V(Φ, x)`.
 - `gaugeAlgebraRepresentation_ofReal_vacuumExpectationValue_sq_div_two_eq_zero_iff` : for a
   generator `a = (X, W, y)` of the gauge algebra, `T_a (0, √(v² / 2)) = 0` exactly when
   `a = (X, 0, 0) + y Q`, with `Q` the electric charge.
@@ -81,8 +83,7 @@ coupling alone. The next two give the masses from the parameters of the potentia
 read off from the mass term in the Lagrangian density, `m² W⁺_μ W^{-μ}` for a complex vector
 field and `(m² / 2) Z_μ Z^μ` for a real one. The Lean does not derive these two forms.
 
-The two lemmas on the photon were added to the challenge after the first eight, to state the
-question more fully. The eight are unchanged. The mass `m_Z` is read off from
+The last two lemmas are on the photon. The mass `m_Z` is read off from
 `(m_Z² / 2) Z_μ Z^μ` only if `Z_μ` is normalized as `W³_μ` and `B_μ` are. The lemma
 `zBoson_sq_add_photon_sq` states this. It shows that `Z_μ` and the photon `A_μ` are an
 orthogonal rotation of `W³_μ` and `B_μ`. The question asks how the weak vector bosons get a
@@ -117,12 +118,13 @@ in `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Basic.lean`.
   for `μ² ≥ 0` and `λ > 0`, a Higgs field `φ` and a spacetime point `x` minimize `V(φ, x)` over
   all Higgs fields and spacetime points exactly when `|φ(x)|² = v² / 2`.
 - `StandardModel.HiggsField.Potential.isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
-  `λ > 0`, the constant Higgs field with value `(0, √(v² / 2))` is a minimizer of `V(φ, x)` over
-  all Higgs fields and spacetime points.
+  `λ > 0`, the constant Higgs field with value `(0, √(v² / 2))` and the spacetime point `0`
+  minimize `V(φ, x)` over all Higgs fields and spacetime points.
 
 Apart from `vacuumExpectationValue_pos`, the lemmas assume `μ² ≥ 0` and `λ > 0`. They give the
 fields with `|Φ|² = μ² / (2 λ)` as the minimizers. The definition uses `Real.sqrt`, so `v ≥ 0`;
-only `v²` enters the results. `vacuumExpectationValue_sq` gives `v = 0` when `μ² = 0`. At
+only `v²` enters the results. `vacuumExpectationValue_sq` gives `v² = 0`, so `v = 0`, when
+`μ² = 0`. At
 `μ² = 0` the field `Φ = 0` is a minimizer.
 
 ## What the Lean shows: the gauge generators acting on the vacuum
