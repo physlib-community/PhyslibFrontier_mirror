@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Algebra.Lie.Semisimple.Basic
+public import Mathlib.Algebra.Ring.Semiconj
 public import PhyslibFrontier.QFT.FermionRepresentation.Basic
 /-!
 
@@ -38,6 +39,8 @@ The cubic anomaly here also covers non-abelian gauge algebras, such as `su(5)` o
   boson of one simple ideal has no cubic anomaly with gauge bosons of other simple ideals.
 - `FermionRepresentation.cubicAnomaly_eq_of_representationMatrix_eq_conj` : the cubic anomaly
   does not change under a unitary change of fermion basis.
+- `FermionRepresentation.cubicAnomaly_eq_of_representationMatrix_mul_eq` : equivalent
+  representations have the same cubic anomaly.
 
 ## iii. Table of contents
 
@@ -46,6 +49,7 @@ The cubic anomaly here also covers non-abelian gauge algebras, such as `su(5)` o
 - C. The anomaly of a commutator
 - D. Mixed anomalies between simple ideals
 - E. Unitary changes of fermion basis
+- F. Equivalent representations
 
 ## iv. References
 
@@ -309,5 +313,38 @@ lemma cubicAnomaly_eq_of_representationMatrix_eq_conj (R : FermionRepresentation
       U.1 * C * star U.1 * (U.1 * B * star U.1)) = U.1 * (A * (B * C + C * B)) * star U.1 := by
     simp only [mul_assoc, ← mul_assoc (star U.1) U.1, hU, one_mul, mul_add, add_mul]
   rw [h, Matrix.trace_mul_cycle, hU, one_mul]
+
+/-!
+
+## F. Equivalent representations
+
+Two representations on the same `n` fermions are equivalent when an invertible matrix `U` relates
+their representation matrices by `T_a U = U T'_a`. Then `T_a {T_b, T_c} U = U T'_a {T'_b, T'_c}`.
+Since the trace is cyclic, the two cubic anomalies are equal. The matrix `U` need not be unitary.
+
+-/
+
+/-- Equivalent representations have the same cubic anomaly. Let `R` and `R'` be actions of two
+  gauge algebras `L` and `L'` on the same `n` fermions, and `U` an invertible matrix. Suppose the
+  gauge bosons `a`, `b` and `c` of `L` act through `R` by matrices `T`, and the gauge bosons `a'`,
+  `b'` and `c'` of `L'` act through `R'` by matrices `T'` with `T U = U T'`. Then the cubic
+  anomaly of `a`, `b` and `c` equals that of `a'`, `b'` and `c'`. -/
+lemma cubicAnomaly_eq_of_representationMatrix_mul_eq (R : FermionRepresentation L n)
+    {L' : Type*} [LieRing L'] [LieAlgebra ℝ L'] (R' : FermionRepresentation L' n)
+    {U : Matrix (Fin n) (Fin n) ℂ} (hU : IsUnit U) {a b c : L} {a' b' c' : L'}
+    (ha : R.representationMatrix a * U = U * R'.representationMatrix a')
+    (hb : R.representationMatrix b * U = U * R'.representationMatrix b')
+    (hc : R.representationMatrix c * U = U * R'.representationMatrix c') :
+    R.cubicAnomaly a b c = R'.cubicAnomaly a' b' c' := by
+  obtain ⟨U, rfl⟩ := hU
+  have ha' : SemiconjBy (U : Matrix (Fin n) (Fin n) ℂ) (R'.representationMatrix a')
+      (R.representationMatrix a) := ha.symm
+  have hb' : SemiconjBy (U : Matrix (Fin n) (Fin n) ℂ) (R'.representationMatrix b')
+      (R.representationMatrix b) := hb.symm
+  have hc' : SemiconjBy (U : Matrix (Fin n) (Fin n) ℂ) (R'.representationMatrix c')
+      (R.representationMatrix c) := hc.symm
+  have hM := ha'.mul_right ((hb'.mul_right hc').add_right (hc'.mul_right hb'))
+  rw [cubicAnomaly, cubicAnomaly, (Units.eq_mul_inv_iff_mul_eq U).mpr hM.eq.symm,
+    Matrix.trace_units_conj]
 
 end FermionRepresentation
