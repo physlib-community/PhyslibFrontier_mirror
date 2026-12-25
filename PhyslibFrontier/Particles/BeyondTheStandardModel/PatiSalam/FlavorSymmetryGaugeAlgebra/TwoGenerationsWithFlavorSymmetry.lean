@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.FlavorSymmetryGaugeAlgebra.Basic
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.OneGeneration
 /-!
 
@@ -19,7 +20,8 @@ generations, each of these comes twice. A flavor `su(2)` can then rotate the two
 `(4, 2, 1)` into each other, and a second flavor `su(2)` the two copies of the `(4̄, 1, 2)`. Such a
 flavor symmetry needs at least two generations.
 
-This gives the algebra `su(4) ⊕ su(2)^⊕4`, with factors in this order:
+This gives the algebra `su(4) ⊕ su(2)^⊕4`, `PatiSalam.FlavorSymmetryGaugeAlgebra`, with factors in
+this order:
 
 - the `su(4)` of the four colors;
 - the left-handed weak `su(2)`;
@@ -80,9 +82,8 @@ the `(4̄, (2, 2))`.
   generations. It exists because each one-generation Pati–Salam representation comes twice. It is
   an example of an anomaly-free algebra that adds a flavor symmetry, acting on the two copies of
   each Pati–Salam representation, to the gauge symmetry. -/
-noncomputable def twoGenerationsWithFlavorSymmetry : FermionRepresentation
-    (SULieAlgebra 4 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ ×
-      SULieAlgebra 2 ℂ) 32 :=
+noncomputable def twoGenerationsWithFlavorSymmetry :
+    FermionRepresentation FlavorSymmetryGaugeAlgebra 32 :=
   (((defining 4).tensorProduct ((defining 2).tensorProduct (defining 2))).comp
       ((LieHom.fst ℝ _ _).prod (((LieHom.fst ℝ _ _).prod
         ((LieHom.fst ℝ _ _).comp (LieHom.snd ℝ _ _))).comp (LieHom.snd ℝ _ _)))).directSum
@@ -93,9 +94,7 @@ noncomputable def twoGenerationsWithFlavorSymmetry : FermionRepresentation
 /-- A generator `a` acts on two generations by the block-diagonal matrix whose blocks are its
   action `(a.1, (a.2.1, a.2.2.1))` on the `(4, (2, 2))` and `(a.1, (a.2.2.2.1, a.2.2.2.2))` on the
   `(4̄, (2, 2))`. -/
-lemma representationMatrix_twoGenerationsWithFlavorSymmetry
-    (a : SULieAlgebra 4 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ ×
-      SULieAlgebra 2 ℂ) :
+lemma representationMatrix_twoGenerationsWithFlavorSymmetry (a : FlavorSymmetryGaugeAlgebra) :
     twoGenerationsWithFlavorSymmetry.representationMatrix a =
       Matrix.reindex finSumFinEquiv finSumFinEquiv (Matrix.fromBlocks
         (((defining 4).tensorProduct ((defining 2).tensorProduct (defining 2))).representationMatrix

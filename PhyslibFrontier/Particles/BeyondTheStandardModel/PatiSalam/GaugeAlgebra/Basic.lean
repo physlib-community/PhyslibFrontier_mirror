@@ -5,8 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Mathlib.Algebra.Lie.Prod
-public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
+public import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
 /-!
 
 # The gauge algebra of the Pati–Salam model
@@ -22,13 +22,18 @@ the right-handed fermions. The Lie algebra of this group, the gauge algebra, is
 As for the Standard Model gauge algebra, we use the hermitian presentation of `SULieAlgebra`. A
 generator `T` gives the group elements `exp(i θ T)`, and the bracket is `⁅x, y⁆ = i (x y - y x)`.
 
+Each of the three factors is semisimple, so the gauge algebra is semisimple. This is unlike the
+Standard Model gauge algebra, with its abelian hypercharge factor `u(1)`.
+
 ## ii. Key results
 
 - `PatiSalam.GaugeAlgebra` : the gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` of the Pati–Salam model.
+- `PatiSalam.GaugeAlgebra.isSemisimple` : the gauge algebra is semisimple.
 
 ## iii. Table of contents
 
 - A. The gauge algebra
+- B. The gauge algebra is semisimple
 
 ## iv. References
 
@@ -55,5 +60,18 @@ namespace PatiSalam
   group `SU(4) × SU(2) × SU(2)`. Its elements are traceless hermitian `4 × 4` matrices for the four
   colors, and `2 × 2` ones for the left-handed and for the right-handed weak isospin. -/
 abbrev GaugeAlgebra : Type := SULieAlgebra 4 ℂ × SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ
+
+/-!
+
+## B. The gauge algebra is semisimple
+
+The Killing form of each `su(n)` factor is non-degenerate, `SULieAlgebra.isKilling`, and the
+Killing form of a direct sum is the sum of the Killing forms of the summands. So the Killing form
+of the gauge algebra is non-degenerate, and the gauge algebra is semisimple by Cartan's criterion.
+
+-/
+
+/-- The Pati–Salam gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` is semisimple. -/
+lemma GaugeAlgebra.isSemisimple : LieAlgebra.IsSemisimple ℝ GaugeAlgebra := inferInstance
 
 end PatiSalam
