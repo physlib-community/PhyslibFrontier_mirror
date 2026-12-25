@@ -2,28 +2,9 @@
 
 ## Done
 
-- `PhyslibFrontier/Units/SqrtReducedPlanckConstantSpeedOfLightDimension.lean`:
-  `Dimension.sqrtReducedPlanckConstantSpeedOfLightDimension`, the dimension
-  `√(Constants.ℏ * c)`. Checked that Physlib does not yet give `Constants.ℏ` or
-  `Constants.ℏ * c` a dimension in its units library.
-- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Dimension.lean`:
-  `StandardModel.HiggsField.dimension`, the dimension `√(Constants.ℏ * c) / L` of the Higgs
-  doublet and the vacuum expectation value.
-- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/QuarticCouplingDimension.lean`:
-  `StandardModel.HiggsField.Potential.quarticCouplingDimension`.
-- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/SquaredMassParameterDimension.lean`:
-  `StandardModel.HiggsField.Potential.squaredMassParameterDimension`.
-- `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/VacuumExpectationValueSqFormula.lean`:
-  `Potential.VacuumExpectationValueSqFormula`, its `_iff` lemma and its
-  `IsDimensionallyCorrect` proof. The proof is direct, as in Physlib's `Units/Examples.lean`:
-  `simp only` with the `_iff` lemma, then `WithDim.scaleUnit_val_eq_scaleUnit_val_of_dim_eq`,
-  which checks that the dimensions of the two sides agree. Prove later dimensional-correctness
-  lemmas the same way. The tactic `dimensionally_correct_prop` and its helper
-  `LTMCTUnitChoices.coe_dimScale_ne_zero` were removed in a clean-up; do not add them back.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Potential/VacuumExpectationValue.lean`:
   `Potential.vacuumExpectationValue`, `vacuumExpectationValue_sq`,
-  `vacuumExpectationValue_sq_div_two`, `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` and the bridging
-  lemma `vacuumExpectationValueSqFormula_vacuumExpectationValue`.
+  `vacuumExpectationValue_sq_div_two` and `isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two`.
 - `PhyslibFrontier/Particles/StandardModel/HiggsBoson/Basic.lean`:
   `HiggsVec.ofReal_apply_zero` and `HiggsVec.ofReal_apply_one`, the components `0` and `√r` of
   the vacuum `HiggsVec.ofReal r`. Both are `simp` lemmas. Use them in place of unfolding
@@ -257,11 +238,14 @@
   (arXiv:hep-ph/0503172, open access; Section 1.1.1 has the gauge fields and Section 1.1.2 the
   covariant derivative of the Higgs doublet, `|D_μ Φ|²` on the vacuum and the `W` and `Z`
   masses).
-- The dimension files above keep `Constants.ℏ` and `c`. With the Higgs doublet and the gauge
-  fields of dimension `√(Constants.ℏ * c) / L`, a coupling `g` of dimension
-  `(Constants.ℏ * c)^(-1/2)` makes `g W_μ` an inverse length, with no extra constants in the
-  covariant derivative. Then `g v / 2` is an inverse length, the inverse reduced Compton
-  wavelength of the `W` boson. This is not yet in Lean.
+- A clean-up deleted the dimension files `Units/SqrtReducedPlanckConstantSpeedOfLightDimension.lean`,
+  `HiggsBoson/Dimension.lean`, `Potential/QuarticCouplingDimension.lean`,
+  `Potential/SquaredMassParameterDimension.lean` and `Potential/VacuumExpectationValueSqFormula.lean`,
+  and the lemma `vacuumExpectationValueSqFormula_vacuumExpectationValue`. Physlib's `Potential`
+  has dimensionless real parameters, so these named dimensions belonged to no Lean quantity, and
+  the dimensional-correctness lemma was about separate `WithDim` copies of `μ²`, `λ` and `v²`.
+  Don't add them back. Dimensional analysis of the Higgs sector needs Physlib to give
+  `Constants.ℏ` a dimension and the potential dimensionful parameters first.
 
 ## Next steps
 

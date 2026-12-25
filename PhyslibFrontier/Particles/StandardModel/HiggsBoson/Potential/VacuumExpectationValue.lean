@@ -6,11 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Particles.StandardModel.HiggsBoson.Potential
-public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Dimension
-public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.QuarticCouplingDimension
-public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.SquaredMassParameterDimension
-public import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Potential.VacuumExpectationValueSqFormula
-public import Physlib.Units.WithDim.Basic
 
 /-!
 # The vacuum expectation value of the Higgs potential
@@ -24,15 +19,6 @@ Physlib's `HiggsField.Potential` is the classical Higgs potential
 When `μ² ≥ 0` and `λ > 0`, it is minimized at `|Φ|² = μ² / (2 λ)`. The vacuum expectation value
 is `v = √(μ² / λ)`, so that the minimizing field value has squared norm `v² / 2`.
 
-Here `Constants.ℏ` is the reduced Planck constant and `c` is the speed of light. The vacuum
-expectation value `v` has dimension `√(Constants.ℏ * c) / L`, so `v²` has dimension
-`(√(Constants.ℏ * c) / L)²`. The quartic coupling `λ` has dimension `(Constants.ℏ * c)⁻¹`, and
-the squared mass parameter `μ²` has dimension `L⁻²`. The named dimensions are
-`StandardModel.HiggsField.dimension`, `StandardModel.HiggsField.Potential.quarticCouplingDimension`
-and `StandardModel.HiggsField.Potential.squaredMassParameterDimension`. The file
-`VacuumExpectationValueSqFormula.lean` states the relation `v² = μ² / λ` and proves it
-dimensionally correct.
-
 ## ii. Key results
 
 - `Potential.vacuumExpectationValue` : the vacuum expectation value `v = √(μ² / λ)`.
@@ -43,8 +29,6 @@ dimensionally correct.
   `λ > 0`, the minimizers of the potential are the Higgs fields with `|Φ|² = v² / 2`.
 - `Potential.isMinOn_const_ofReal_vacuumExpectationValue_sq_div_two` : for `μ² ≥ 0` and
   `λ > 0`, the constant Higgs field `(0, √(v² / 2))` is a minimizer of the potential.
-- `Potential.vacuumExpectationValueSqFormula_vacuumExpectationValue` : for `μ² ≥ 0` and
-  `λ > 0`, the vacuum expectation value satisfies the dimensionful relation `v² = μ² / λ`.
 
 ## iii. Table of contents
 
@@ -103,14 +87,6 @@ lemma vacuumExpectationValue_sq_div_two {P : Potential} (hμ : 0 ≤ P.μ2) (h�
     P.vacuumExpectationValue ^ 2 / 2 = P.μ2 / (2 * P.𝓵) := by
   rw [vacuumExpectationValue_sq hμ h𝓵]
   field_simp [h𝓵.ne']
-
-/-- For `μ² ≥ 0` and `λ > 0`, the vacuum expectation value satisfies the dimensionful relation
-  `v² = μ² / λ`. -/
-lemma vacuumExpectationValueSqFormula_vacuumExpectationValue {P : Potential}
-    (hμ : 0 ≤ P.μ2) (h𝓵 : 0 < P.𝓵) :
-    VacuumExpectationValueSqFormula ⟨P.μ2⟩ ⟨P.𝓵⟩ ⟨P.vacuumExpectationValue ^ 2⟩ := by
-  rw [vacuumExpectationValueSqFormula_iff]
-  exact vacuumExpectationValue_sq hμ h𝓵
 
 /-!
 
