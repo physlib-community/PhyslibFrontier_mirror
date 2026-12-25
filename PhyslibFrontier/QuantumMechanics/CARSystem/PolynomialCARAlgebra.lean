@@ -23,9 +23,12 @@ As in `CARSystem.universalSeminorm`, target C*-algebras range over `Type`.
 ## ii. Key results
 
 - `PolynomialCARAlgebra.mk_eq_mk_iff` : equality modulo the universal seminorm.
+- `PolynomialCARAlgebra.star_mk` : the adjoint of a class is the class of the adjoint polynomial.
 - `PolynomialCARAlgebra.carSystem` : the canonical Majorana fields in the quotient.
 - `PolynomialCARAlgebra.existsUnique_lift` : each CAR system in a unital C*-algebra
   determines a unique unital *-homomorphism on field polynomials.
+- `PolynomialCARAlgebra.universalNorm` : the supremum of the norms of a polynomial class over all
+  realizations of the CAR.
 - `PolynomialCARAlgebra.norm_mk` : the universal seminorm becomes a norm on the quotient.
 - `PolynomialCARAlgebra.norm_lift_le` : evaluation in a CAR system does not increase the norm.
 
@@ -65,6 +68,12 @@ has universal seminorm zero. -/
 def EvaluationAgreement (p q : FreeAlgebra ℂ V) : Prop :=
   ∀ (A : Type) [CStarAlgebra A] (B : CARSystem (innerₗ V) A),
     FreeAlgebra.lift ℂ (fun x => B x) p = FreeAlgebra.lift ℂ (fun x => B x) q
+
+/-- Field polynomials that agree in every realization have adjoints that agree in every
+realization. -/
+lemma EvaluationAgreement.unop_conjStar {p q : FreeAlgebra ℂ V} (h : EvaluationAgreement p q) :
+    EvaluationAgreement (conjStar p).unop (conjStar q).unop := fun D _ S => by
+  rw [lift_conjStar, lift_conjStar, h D S]
 
 /-- Complex polynomials in Majorana fields modulo identities common to all realizations.
 This is the algebraic stage of the universal CAR C*-algebra construction. -/
@@ -121,21 +130,24 @@ lemma mk_eq_mk_iff (p q : FreeAlgebra ℂ V) :
 
 -/
 
-/-- Take the adjoint of any representative. Evaluating the result gives the same
-adjoint in every realization, independently of the representative. -/
+/-- The adjoint of a polynomial class is the class of the adjoint of a representative. It does not
+depend on the representative, by `EvaluationAgreement.unop_conjStar`. -/
 instance : Star (PolynomialCARAlgebra V) where
-  star a := mk (conjStar (Function.surjInv mk_surjective a)).unop
+  star a := (RingQuot.lift ⟨(RingHom.op (mk (V := V) : FreeAlgebra ℂ V →+* _)).comp conjStar,
+    fun _ _ h => congrArg MulOpposite.op (RingQuot.mkAlgHom_rel ℂ h.unop_conjStar)⟩ a).unop
+
+/-- The adjoint of the class of a field polynomial is the class of the polynomial with the order
+of the fields reversed and the coefficients conjugated. -/
+lemma star_mk (p : FreeAlgebra ℂ V) : star (mk p) = mk (conjStar p).unop := by
+  rw [show mk p = RingQuot.mkRingHom EvaluationAgreement p from
+    DFunLike.congr_fun (RingQuot.mkAlgHom_coe ℂ EvaluationAgreement) p]
+  exact congrArg MulOpposite.unop (RingQuot.lift_mkRingHom_apply _ _ p)
 
 @[simp]
 lemma liftAlgHom_star (a : PolynomialCARAlgebra V) :
     liftAlgHom B (star a) = star (liftAlgHom B a) := by
-  simp only [star]
-  rw [liftAlgHom_mk, lift_conjStar, ← liftAlgHom_mk B, Function.surjInv_eq mk_surjective]
-
-lemma star_mk (p : FreeAlgebra ℂ V) : star (mk p) = mk (conjStar p).unop := by
-  apply ext
-  intros
-  simp [lift_conjStar]
+  obtain ⟨p, rfl⟩ := mk_surjective a
+  rw [star_mk, liftAlgHom_mk, liftAlgHom_mk, lift_conjStar]
 
 instance : StarRing (PolynomialCARAlgebra V) where
   star_involutive a := by apply ext; intros; simp
@@ -189,40 +201,48 @@ lemma existsUnique_lift :
 
 -/
 
-private lemma universalSeminorm_surjInv (p : FreeAlgebra ℂ V) :
-    universalSeminorm V (Function.surjInv mk_surjective (mk p)) = universalSeminorm V p := by
-  have h := (mk_eq_mk_iff _ p).1 (Function.surjInv_eq mk_surjective (mk p))
-  have h' := abs_sub_map_le_sub (universalSeminorm V) (Function.surjInv mk_surjective (mk p)) p
-  rw [h] at h'
-  exact sub_eq_zero.1 (abs_nonpos_iff.1 h')
+/-- The universal norm of a polynomial class, the supremum of the norms of its values in all CAR
+systems in unital C*-algebras. -/
+def universalNorm (a : PolynomialCARAlgebra V) : ℝ :=
+  ⨆ i : Σ (A : Type) (_ : CStarAlgebra A), CARSystem (innerₗ V) A,
+    letI := i.2.1; ‖liftAlgHom i.2.2 a‖
 
-/-- The universal seminorm is a norm on polynomial classes, because classes agree exactly when their
+/-- The universal norm of the class of a field polynomial is the universal seminorm of the
+polynomial. -/
+lemma universalNorm_mk (p : FreeAlgebra ℂ V) : universalNorm (mk p) = universalSeminorm V p := by
+  rw [universalNorm, universalSeminorm_apply]
+  exact iSup_congr fun i => by let := i.2.1; exact congrArg norm (liftAlgHom_mk i.2.2 p)
+
+/-- The universal norm is a norm on polynomial classes, because classes agree exactly when their
 universal seminorm distance vanishes. -/
 instance : NormedRing (PolynomialCARAlgebra V) :=
   RingNorm.toNormedRing
-    { toFun a := universalSeminorm V (Function.surjInv mk_surjective a)
-      map_zero' := by rw [← map_zero mk, universalSeminorm_surjInv, map_zero]
+    { toFun := universalNorm
+      map_zero' := by rw [← map_zero mk, universalNorm_mk, map_zero]
       add_le' a b := by
         obtain ⟨p, rfl⟩ := mk_surjective a
         obtain ⟨q, rfl⟩ := mk_surjective b
-        simpa only [← map_add, universalSeminorm_surjInv] using map_add_le_add _ p q
+        simpa only [← map_add, universalNorm_mk] using map_add_le_add _ p q
       neg' a := by
         obtain ⟨p, rfl⟩ := mk_surjective a
-        simp only [← map_neg, universalSeminorm_surjInv, map_neg_eq_map]
+        simp only [← map_neg, universalNorm_mk, map_neg_eq_map]
       mul_le' a b := by
         obtain ⟨p, rfl⟩ := mk_surjective a
         obtain ⟨q, rfl⟩ := mk_surjective b
-        simpa only [← map_mul, universalSeminorm_surjInv] using universalSeminorm_mul_le p q
+        simpa only [← map_mul, universalNorm_mk] using universalSeminorm_mul_le p q
       eq_zero_of_map_eq_zero' a h := by
         obtain ⟨p, rfl⟩ := mk_surjective a
-        rw [universalSeminorm_surjInv] at h
+        rw [universalNorm_mk] at h
         simpa using (mk_eq_mk_iff p 0).2 (by simpa using h) }
+
+/-- The norm of a polynomial class is its universal norm. -/
+lemma norm_eq_universalNorm (a : PolynomialCARAlgebra V) : ‖a‖ = universalNorm a := rfl
 
 /-- The norm of a polynomial class is the supremum of the norms of the polynomial over all
 realizations of the CAR. -/
 @[simp]
 lemma norm_mk (p : FreeAlgebra ℂ V) : ‖mk p‖ = universalSeminorm V p :=
-  universalSeminorm_surjInv p
+  universalNorm_mk p
 
 instance : NormedAlgebra ℂ (PolynomialCARAlgebra V) where
   norm_smul_le c a := by
