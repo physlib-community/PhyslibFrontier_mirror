@@ -1,0 +1,101 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Algebra.Lie.Killing
+public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
+/-!
+
+# The Killing form of `su(n)` is negative definite
+
+## i. Overview
+
+The Killing form of a Lie algebra is `K(x, y) = tr(ad x ∘ ad y)`, where `ad x` is the map
+`y ↦ ⁅x, y⁆`. In the hermitian presentation `SULieAlgebra n ℂ` of `su(n)`, where the bracket is
+`⁅x, y⁆ = i (x y - y x)`, it is `K(x, y) = -2n tr(x y)`. Since `tr(x x) > 0` for every non-zero
+hermitian matrix `x`, the Killing form is negative definite. Negative definiteness is the
+property of the Lie algebra of a compact semisimple group, such as `SU(n)`.
+
+A negative definite form is non-degenerate. By Cartan's criterion, `su(n)` is then semisimple.
+That is, it is a direct sum of simple Lie algebras, and has no non-zero abelian ideal.
+
+For `n ≤ 1` the Lie algebra `su(n)` is zero, and all of the statements here hold trivially.
+
+## ii. Key results
+
+- `SULieAlgebra.killingForm_apply` : the Killing form of `su(n)` is `K(x, y) = -2n tr(x y)`.
+- `SULieAlgebra.killingForm_self_neg` : the Killing form of `su(n)` is negative definite.
+- `SULieAlgebra.isKilling` : the Killing form of `su(n)` is non-degenerate.
+- `SULieAlgebra.isSemisimple` : `su(n)` is semisimple.
+
+## iii. Table of contents
+
+- A. The Killing form
+- B. Semisimplicity
+
+## iv. References
+
+* Wikipedia contributors, Killing form, section Matrix elements (the Killing form of `su(n)` is
+  `2n tr(X Y)` for skew-hermitian `X` and `Y`), section Properties (Cartan's criterion), and
+  section Connection with real forms (the Killing form of a compact semisimple Lie algebra is
+  negative definite).
+  <https://en.wikipedia.org/wiki/Killing_form#Matrix_elements>. [ref: wikipedia_killing_form]
+
+-/
+
+@[expose] public section
+
+open TensorProduct LieAlgebra
+
+namespace SULieAlgebra
+
+variable {n : ℕ}
+
+/-!
+
+## A. The Killing form
+
+-/
+
+/-- The Killing form of `su(n)` is `K(x, y) = -2n tr(x y)`, for traceless hermitian matrices `x`
+  and `y`. The trace `tr(x y)` is real, and is written here as its real part. -/
+lemma killingForm_apply (x y : SULieAlgebra n ℂ) :
+    killingForm ℝ (SULieAlgebra n ℂ) x y = -(2 * n) * (x.1 * y.1).trace.re := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [Subsingleton.elim x 0]
+  · have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    rw [← adjointContr_tmul, adjointContr_eq_killingForm]
+    field_simp
+
+/-- The Killing form of `su(n)` is negative definite. -/
+lemma killingForm_self_neg {x : SULieAlgebra n ℂ} (hx : x ≠ 0) :
+    killingForm ℝ (SULieAlgebra n ℂ) x x < 0 := by
+  have hn : 0 < (n : ℝ) := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact (hx (Subsingleton.elim x 0)).elim
+    · exact_mod_cast hn
+  rw [killingForm_apply, ← adjointContr_tmul]
+  exact mul_neg_of_neg_of_pos (by linarith) (adjointContr_self_pos hx)
+
+/-!
+
+## B. Semisimplicity
+
+-/
+
+/-- The Killing form of `su(n)` is non-degenerate. -/
+instance isKilling : IsKilling ℝ (SULieAlgebra n ℂ) where
+  killingCompl_top_eq_bot := by
+    refine (LieSubmodule.eq_bot_iff _).mpr fun x hx => ?_
+    by_contra hx0
+    exact (killingForm_self_neg hx0).ne
+      ((LieIdeal.mem_killingCompl ℝ _ _).mp hx x (LieSubmodule.mem_top x))
+
+/-- The Lie algebra `su(n)` is semisimple, by Cartan's criterion. -/
+lemma isSemisimple (n : ℕ) : IsSemisimple ℝ (SULieAlgebra n ℂ) := inferInstance
+
+end SULieAlgebra
