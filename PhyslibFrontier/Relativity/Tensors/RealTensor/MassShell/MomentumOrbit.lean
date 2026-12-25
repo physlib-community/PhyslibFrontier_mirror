@@ -65,6 +65,16 @@ orbits: each splits into a left-moving and a right-moving orbit.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, orbits and stability subgroups.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, pp. 186–187. The representations are sorted by their four-momenta,
+  which are timelike, null, zero or spacelike. The timelike and the null ones are sorted again by
+  the sign of the energy.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 3, p. 157, where the timelike, null, zero and spacelike four-momenta are first
+  listed. <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/157>.
+  [ref: wigner_1939]
 
 -/
 
@@ -125,11 +135,12 @@ lemma tachyonicMassShell_eq_orbit_of_mem (hm : m ≠ 0) {p : Vector 3}
 
 -/
 
-/-- Wigner's classification of the momentum orbits in `3 + 1` dimensions. Every four-momentum
-lies in the orbit of one standard momentum: a massive particle at rest with positive or negative
+/-- Wigner's classification of the momentum orbits in `3 + 1` dimensions. Every four-momentum lies
+in the orbit of one standard momentum: a massive particle at rest with positive or negative
 energy, a massless particle along the z axis (axis `2`) with positive or negative energy, the zero
-four-momentum, or a zero-energy tachyonic momentum along the z axis. The energy `E` of the massless
-standard momentum may be any positive value. -/
+four-momentum, or a zero-energy tachyonic momentum along the z axis. The energy `E` of the
+massless standard momentum may be any positive value. This is Wigner, 1939, section 6, and Bekaert
+and Boulanger, section 3.2. -/
 lemma orbit_classification (c : SpeedOfLight) {E : ℝ} (hE : 0 < E) (p : Vector 3) :
     (∃ m, 0 < m ∧ p ∈ MulAction.orbit (restricted 3) (restMomentum c m)) ∨
       (∃ m, 0 < m ∧ p ∈ MulAction.orbit (restricted 3) (-restMomentum c m)) ∨

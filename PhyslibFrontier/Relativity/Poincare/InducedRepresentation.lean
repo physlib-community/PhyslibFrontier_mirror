@@ -108,6 +108,16 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
   dimension, section 3.2, the remark on the Poincaré-invariant scalar product with the invariant
   measure on the mass shell.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, pp. 184–193, the reduction of the representations of the inhomogeneous
+  Lorentz group to representations of the little group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/184>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part B, p. 190. The momentum orbit and the representation of the little
+  group together fix the representation of the Poincaré group up to equivalence.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/190>.
+  [ref: wigner_1939]
 
 -/
 
@@ -127,9 +137,10 @@ variable {V : Type*} [AddCommGroup V] [Module ℂ V] {q : Vector 3}
 -/
 
 /-- Wigner's induced representation of `ISL(2, ℂ)` on wave functions over the momentum orbit of
-the reference momentum `q`, with values in the spin space `V`. Here `ℏ` is the reduced Planck
-constant. The lifted standard Lorentz transformations `L` take `q` to each momentum on the orbit,
-and `D` is a representation of the lifted little group of `q` on the spin space.
+the reference momentum `q`, with values in the spin space `V`. This is Wigner, 1939, section 6,
+and Bekaert and Boulanger, section 3.1. Here `ℏ` is the reduced Planck constant. The lifted
+standard Lorentz transformations `L` take `q` to each momentum on the orbit, and `D` is a
+representation of the lifted little group of `q` on the spin space.
 
 Let `k'` be the momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which the Poincaré
 transformation `g` moves to `k`. Then `g` sends the wave function `ψ` to the wave function whose
