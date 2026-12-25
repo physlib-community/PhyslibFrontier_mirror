@@ -466,9 +466,9 @@ lemma exp_toMatrix_diracRepresentation (X : lorentzAlgebra) :
       LinearMap.toMatrix chiralBasis chiralBasis (rep (SpecialLinearGroup.mk
         (NormedSpace.exp (leftHandedWeylRepresentation X))
         (det_exp_leftHandedWeylRepresentation X))) := by
-  rw [diracRepresentation_toMatrix, rep_toMatrix, Matrix.exp_submatrix_equiv_self,
+  rw [diracRepresentation_toMatrix, rep_toMatrix, Matrix.exp_reindex,
     Matrix.exp_fromBlocks_zero_zero, exp_dualRightHandedWeylRepresentation,
-    SpecialLinearGroup.coe_mk]
+    SpecialLinearGroup.coe_mk, reindex_apply]
 
 /-- On Dirac spinors, the rotation by the angle `θ` about the axis `i` is the action of the spin
 rotation `rotationAxis i θ`. In the chiral basis, the exponential of the matrix of

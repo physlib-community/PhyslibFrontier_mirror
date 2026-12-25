@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Trace
 public import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 /-!
 
@@ -84,29 +84,28 @@ noncomputable def directSum (R : FermionRepresentation L n) (R' : FermionReprese
     FermionRepresentation L (n + m) where
   toLieHom :=
     { toFun a := SULieAlgebra.ofMatrix
-        (Matrix.reindex finSumFinEquiv finSumFinEquiv
+        (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv
           (Matrix.fromBlocks (R.representationMatrix a) 0 0 (R'.representationMatrix a)))
         (by
-          rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex,
-            Matrix.fromBlocks_conjTranspose, ← Matrix.star_eq_conjTranspose,
-            ← Matrix.star_eq_conjTranspose, star_representationMatrix, star_representationMatrix,
-            Matrix.conjTranspose_zero, Matrix.conjTranspose_zero])
-        (by rw [Matrix.trace_reindex, Matrix.trace_fromBlocks, trace_representationMatrix,
+          rw [Matrix.star_eq_conjTranspose, Matrix.coe_reindexAlgEquiv,
+            Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose,
+            ← Matrix.star_eq_conjTranspose, ← Matrix.star_eq_conjTranspose,
+            star_representationMatrix, star_representationMatrix, Matrix.conjTranspose_zero,
+            Matrix.conjTranspose_zero])
+        (by rw [Matrix.trace_map, Matrix.trace_fromBlocks, trace_representationMatrix,
           trace_representationMatrix, add_zero])
       map_add' a b := Subtype.ext (by
         simp only [representationMatrix_add, SULieAlgebra.val_ofMatrix, Submodule.coe_add]
-        rw [← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_add, Matrix.fromBlocks_add, add_zero,
-          add_zero])
+        rw [← map_add, Matrix.fromBlocks_add, add_zero, add_zero])
       map_smul' r a := Subtype.ext (by
         simp only [representationMatrix_smul, SULieAlgebra.val_ofMatrix, RingHom.id_apply,
           Submodule.coe_smul_of_tower]
-        rw [← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul,
-          ← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_smul, Matrix.fromBlocks_smul, smul_zero,
-          smul_zero])
+        rw [← Complex.coe_smul, ← Complex.coe_smul, ← Complex.coe_smul, ← map_smul,
+          Matrix.fromBlocks_smul, smul_zero, smul_zero])
       map_lie' {a b} := Subtype.ext (by
         simp only [representationMatrix_lie, SULieAlgebra.val_ofMatrix, SULieAlgebra.val_bracket]
-        rw [← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_mul, ← map_mul, ← map_sub, ← map_smul,
-          Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+        rw [← map_mul, ← map_mul, ← map_sub, ← map_smul, Matrix.fromBlocks_multiply,
+          Matrix.fromBlocks_multiply]
         congr 1
         ext (i | i) (j | j) <;> simp) }
 
@@ -211,7 +210,7 @@ lemma cubicAnomaly_directSum (R : FermionRepresentation L n) (R' : FermionRepres
     (R.directSum R').cubicAnomaly a b c = R.cubicAnomaly a b c + R'.cubicAnomaly a b c := by
   rw [cubicAnomaly, representationMatrix_directSum, representationMatrix_directSum,
     representationMatrix_directSum, ← Matrix.coe_reindexAlgEquiv ℂ ℂ, ← map_mul, ← map_mul,
-    ← map_add, ← map_mul, Matrix.coe_reindexAlgEquiv, Matrix.trace_reindex]
+    ← map_add, ← map_mul, Matrix.trace_map]
   simp [Matrix.fromBlocks_multiply, Matrix.fromBlocks_add, Matrix.trace_fromBlocks, cubicAnomaly]
 
 /-- Two anomaly-free sets of fermions together are anomaly free. -/

@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Algebra.Lie.Prod
+public import Mathlib.LinearAlgebra.Trace
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 public import PhyslibFrontier.QFT.FermionRepresentation.Conjugate
 public import PhyslibFrontier.QFT.FermionRepresentation.Trivial
@@ -123,7 +124,7 @@ noncomputable def tensorProduct (R : FermionRepresentation L n)
           have h' := R'.star_representationMatrix a.2
           rw [star_eq_conjTranspose] at h h' ⊢
           rw [coe_reindexAlgEquiv, conjTranspose_reindex, conjTranspose_kroneckerSum, h, h'])
-        (by rw [coe_reindexAlgEquiv, trace_reindex, trace_kroneckerSum,
+        (by rw [trace_map, trace_kroneckerSum,
           trace_representationMatrix, trace_representationMatrix, mul_zero, mul_zero, add_zero])
       map_add' a b := Subtype.ext (by
         simp only [Prod.fst_add, Prod.snd_add, representationMatrix_add, kroneckerSum_add,
@@ -176,7 +177,7 @@ lemma cubicAnomaly_tensorProduct (R : FermionRepresentation L n)
     (R.tensorProduct R').cubicAnomaly a b c =
       m * R.cubicAnomaly a.1 b.1 c.1 + n * R'.cubicAnomaly a.2 b.2 c.2 := by
   simp only [cubicAnomaly_eq_trace_add_trace, representationMatrix_tensorProduct, ← map_mul]
-  rw [coe_reindexAlgEquiv, trace_reindex, trace_reindex, trace_kroneckerSum_mul_mul,
+  rw [trace_map, trace_map, trace_kroneckerSum_mul_mul,
     trace_kroneckerSum_mul_mul]
   · simp only [Fintype.card_fin]
     ring

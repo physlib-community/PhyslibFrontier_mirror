@@ -10,36 +10,30 @@ import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Topology.UniformSpace.Matrix
 /-!
 
-# Exponentials of reindexed and block diagonal matrices
+# Exponentials of block diagonal matrices
 
 ## i. Overview
 
-Mathlib computes the exponential of a block diagonal matrix built with `Matrix.blockDiagonal`
-(`Matrix.exp_blockDiagonal`). Here we give two related facts. Relabelling the rows and columns
-of a square matrix by the same bijection commutes with the exponential. The exponential of a
-matrix `fromBlocks A 0 0 D`, with square blocks `A` and `D` on the diagonal, is the matrix with
-blocks `exp A` and `exp D`.
+Mathlib computes the exponential of a block diagonal matrix built from a family of blocks with
+`Matrix.blockDiagonal` (`Matrix.exp_blockDiagonal`). Here we do the same for a matrix built from
+two blocks with `Matrix.fromBlocks`. The exponential of `fromBlocks A 0 0 D`, with square blocks
+`A` and `D` on the diagonal, is the matrix with blocks `exp A` and `exp D`.
 
 As in Mathlib's `Mathlib/Analysis/Normed/Algebra/MatrixExponential.lean`, the entries lie in a
-complete normed algebra over `ℚ`. The proofs use the operator norm on matrices, opened as a scoped
-instance, but the statements need no norm on matrices.
+complete normed algebra over `ℚ`. The proof uses the operator norm on matrices, opened as a scoped
+instance, but the statement needs no norm on matrices.
 
 ## ii. Key results
 
-- `Matrix.exp_submatrix_equiv_self` : the exponential commutes with relabelling rows and columns.
 - `Matrix.exp_fromBlocks_zero_zero` : the exponential of a block diagonal matrix is block
   diagonal, with the exponentials of the blocks.
 
 ## iii. Table of contents
 
-- A. Reindexed and block diagonal matrices
+- A. Block diagonal matrices
 
 ## iv. References
 
-* Wikipedia contributors, Matrix exponential, section Elementary properties (the exponential of
-  a conjugate `Y X Y⁻¹`; relabelling rows and columns is conjugation by a permutation matrix).
-  <https://en.wikipedia.org/wiki/Matrix_exponential#Elementary_properties>.
-  [ref: wikipedia_matrix_exponential]
 * Wikipedia contributors, Matrix exponential, section Using the Jordan canonical form (the
   exponential of a direct sum of blocks is the direct sum of their exponentials).
   <https://en.wikipedia.org/wiki/Matrix_exponential#Using_the_Jordan_canonical_form>.
@@ -60,16 +54,9 @@ open scoped Norms.Operator
 
 /-!
 
-## A. Reindexed and block diagonal matrices
+## A. Block diagonal matrices
 
 -/
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Relabelling the rows and columns of a square matrix by the same bijection `e` commutes with
-the exponential. -/
-lemma exp_submatrix_equiv_self (e : n ≃ m) (A : Matrix m m 𝔸) :
-    exp (A.submatrix e e) = (exp A).submatrix e e :=
-  (map_exp (reindexAlgEquiv ℚ 𝔸 e.symm) (continuous_id.matrix_reindex e.symm e.symm) A).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The exponential of the block diagonal matrix with square blocks `A` and `D` is the block

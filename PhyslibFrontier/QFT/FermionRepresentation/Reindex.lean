@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Trace
 public import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 /-!
 
@@ -71,7 +71,7 @@ noncomputable def reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin 
         (by
           rw [coe_reindexAlgEquiv, star_eq_conjTranspose, conjTranspose_reindex,
             ← star_eq_conjTranspose, star_representationMatrix])
-        (by rw [coe_reindexAlgEquiv, trace_reindex, trace_representationMatrix])
+        (by rw [trace_map, trace_representationMatrix])
       map_add' a b := Subtype.ext (by
         simp only [representationMatrix_add, map_add, SULieAlgebra.val_ofMatrix,
           Submodule.coe_add])
@@ -108,9 +108,7 @@ lemma representationMatrix_reindex_apply (R : FermionRepresentation L n)
 @[simp]
 lemma cubicAnomaly_reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin n))
     (a b c : L) : (R.reindex σ).cubicAnomaly a b c = R.cubicAnomaly a b c := by
-  rw [cubicAnomaly, representationMatrix_reindex, representationMatrix_reindex,
-    representationMatrix_reindex, ← map_mul, ← map_mul, ← map_add, ← map_mul,
-    coe_reindexAlgEquiv, trace_reindex, cubicAnomaly]
+  simp only [cubicAnomaly, representationMatrix_reindex, ← map_mul, ← map_add, trace_map]
 
 /-- The renumbered fermions are anomaly free exactly when the original ones are. -/
 @[simp]

@@ -66,7 +66,6 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
-import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
