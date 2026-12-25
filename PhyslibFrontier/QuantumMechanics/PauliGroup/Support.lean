@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QuantumMechanics.PauliGroup.Basic
+public import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
 /-!
 
 # The support of an element of the Pauli group
