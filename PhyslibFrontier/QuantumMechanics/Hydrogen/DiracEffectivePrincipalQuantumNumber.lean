@@ -112,18 +112,12 @@ For `nᵣ = 0` the effective principal quantum number is `√(κ ^ 2 - α ^ 2)`.
 positive for every `κ ≠ 0` when the fine-structure constant `α` satisfies `|α| < 1`.
 -/
 
-/-- Without radial excitation the effective principal quantum number squares to
-`κ ^ 2 - α ^ 2`. This holds when the fine-structure constant `α` satisfies `|α| < 1` and the
-Dirac quantum number `κ` is nonzero. -/
-lemma diracEffectivePrincipalQuantumNumber_zero_sq (hα : |H.fineStructureConstant c| < 1)
-    {κ : ℤ} (hκ : κ ≠ 0) :
-    H.diracEffectivePrincipalQuantumNumber c 0 κ ^ 2 =
-      (κ : ℝ) ^ 2 - H.fineStructureConstant c ^ 2 := by
-  have hκ' : (1 : ℝ) ≤ (κ : ℝ) ^ 2 :=
-    (one_le_sq_iff_one_le_abs _).mpr (by exact_mod_cast Int.one_le_abs hκ)
-  have hα' := (sq_lt_one_iff_abs_lt_one _).mpr hα
-  rw [diracEffectivePrincipalQuantumNumber_eq, Nat.cast_zero, zero_add,
-    Real.sq_sqrt (by linarith)]
+/-- Without radial excitation the effective principal quantum number is `√(κ ^ 2 - α ^ 2)`, with
+`κ` the Dirac quantum number and `α` the fine-structure constant. -/
+lemma diracEffectivePrincipalQuantumNumber_zero (κ : ℤ) :
+    H.diracEffectivePrincipalQuantumNumber c 0 κ =
+      √((κ : ℝ) ^ 2 - H.fineStructureConstant c ^ 2) := by
+  rw [diracEffectivePrincipalQuantumNumber_eq, Nat.cast_zero, zero_add]
 
 /-- The effective principal quantum number is positive when the fine-structure constant `α`
 satisfies `|α| < 1` and the Dirac quantum number `κ` is nonzero. -/
@@ -132,16 +126,26 @@ lemma diracEffectivePrincipalQuantumNumber_pos (hα : |H.fineStructureConstant c
   have hκ' : (1 : ℝ) ≤ (κ : ℝ) ^ 2 :=
     (one_le_sq_iff_one_le_abs _).mpr (by exact_mod_cast Int.one_le_abs hκ)
   have hα' := (sq_lt_one_iff_abs_lt_one _).mpr hα
-  have := Real.sqrt_pos.mpr (by linarith : 0 < (κ : ℝ) ^ 2 - H.fineStructureConstant c ^ 2)
   rw [diracEffectivePrincipalQuantumNumber_eq]
-  positivity
+  exact add_pos_of_nonneg_of_pos nᵣ.cast_nonneg (Real.sqrt_pos.mpr (by linarith))
+
+/-- Without radial excitation the effective principal quantum number squares to
+`κ ^ 2 - α ^ 2`. This holds when the fine-structure constant `α` satisfies `|α| < 1` and the
+Dirac quantum number `κ` is nonzero. -/
+lemma diracEffectivePrincipalQuantumNumber_zero_sq (hα : |H.fineStructureConstant c| < 1)
+    {κ : ℤ} (hκ : κ ≠ 0) :
+    H.diracEffectivePrincipalQuantumNumber c 0 κ ^ 2 =
+      (κ : ℝ) ^ 2 - H.fineStructureConstant c ^ 2 := by
+  have h := H.diracEffectivePrincipalQuantumNumber_pos c hα 0 hκ
+  rw [diracEffectivePrincipalQuantumNumber_zero] at h ⊢
+  exact Real.sq_sqrt (Real.sqrt_pos.mp h).le
 
 /-- Without radial excitation the effective principal quantum number is below `|κ|`. This holds
 when the strength `k` of the Coulomb potential and the Dirac quantum number `κ` are nonzero. -/
 lemma diracEffectivePrincipalQuantumNumber_zero_lt_abs (hk : H.k ≠ 0) {κ : ℤ} (hκ : κ ≠ 0) :
     H.diracEffectivePrincipalQuantumNumber c 0 κ < |(κ : ℝ)| := by
   have hα := pow_two_pos_of_ne_zero (H.fineStructureConstant_ne_zero c hk)
-  rw [diracEffectivePrincipalQuantumNumber_eq, Nat.cast_zero, zero_add,
+  rw [diracEffectivePrincipalQuantumNumber_zero,
     Real.sqrt_lt' (abs_pos.mpr (by exact_mod_cast hκ)), sq_abs]
   linarith
 
@@ -149,8 +153,18 @@ lemma diracEffectivePrincipalQuantumNumber_zero_lt_abs (hk : H.k ≠ 0) {κ : �
 the Dirac quantum number. -/
 lemma diracEffectivePrincipalQuantumNumber_zero_le_abs (κ : ℤ) :
     H.diracEffectivePrincipalQuantumNumber c 0 κ ≤ |(κ : ℝ)| := by
-  rw [diracEffectivePrincipalQuantumNumber_eq, Nat.cast_zero, zero_add, ← Real.sqrt_sq_eq_abs]
+  rw [diracEffectivePrincipalQuantumNumber_zero, ← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (sub_le_self _ (sq_nonneg _))
+
+/-- Without radial excitation the effective principal quantum number does not decrease when the
+magnitude `κ.natAbs` of the Dirac quantum number `κ` increases. -/
+lemma diracEffectivePrincipalQuantumNumber_zero_le_of_natAbs_le {κ κ' : ℤ}
+    (h : κ.natAbs ≤ κ'.natAbs) :
+    H.diracEffectivePrincipalQuantumNumber c 0 κ ≤
+      H.diracEffectivePrincipalQuantumNumber c 0 κ' := by
+  rw [diracEffectivePrincipalQuantumNumber_zero, diracEffectivePrincipalQuantumNumber_zero]
+  exact Real.sqrt_le_sqrt (sub_le_sub_right (sq_le_sq.mpr
+    (by simpa [Nat.cast_natAbs] using (Nat.cast_le (α := ℝ)).mpr h)) _)
 
 /-!
 ## C. Fixed principal quantum number
@@ -164,11 +178,10 @@ lemma diracEffectivePrincipalQuantumNumber_sq_add_fineStructureConstant_sq_le_ad
     (hα : |H.fineStructureConstant c| < 1) (nᵣ : ℕ) {κ : ℤ} (hκ : κ ≠ 0) :
     H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 + H.fineStructureConstant c ^ 2 ≤
       (nᵣ + |(κ : ℝ)|) ^ 2 := by
-  have h := H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ
-  rw [← sq_abs (κ : ℝ)] at h
   rw [H.diracEffectivePrincipalQuantumNumber_eq_add_diracEffectivePrincipalQuantumNumber_zero c nᵣ]
-  nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) nᵣ)
-    (sub_nonneg.mpr (H.diracEffectivePrincipalQuantumNumber_zero_le_abs c κ))]
+  linear_combination H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ - sq_abs (κ : ℝ) +
+    2 * mul_le_mul_of_nonneg_left (H.diracEffectivePrincipalQuantumNumber_zero_le_abs c κ)
+      nᵣ.cast_nonneg
 
 /-- The effective principal quantum number `N` of the state with radial quantum number `nᵣ` and
 Dirac quantum number `κ` lies below the principal quantum number `nᵣ + |κ|` by
@@ -180,14 +193,12 @@ lemma add_abs_sub_diracEffectivePrincipalQuantumNumber (hα : |H.fineStructureCo
     nᵣ + |(κ : ℝ)| - H.diracEffectivePrincipalQuantumNumber c nᵣ κ =
       H.fineStructureConstant c ^ 2 /
         (|(κ : ℝ)| + H.diracEffectivePrincipalQuantumNumber c 0 κ) := by
-  have h := H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ
-  rw [← sq_abs (κ : ℝ)] at h
   have hpos : 0 < |(κ : ℝ)| + H.diracEffectivePrincipalQuantumNumber c 0 κ :=
     add_pos_of_pos_of_nonneg (abs_pos.mpr (by exact_mod_cast hκ))
       (H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ)
   rw [H.diracEffectivePrincipalQuantumNumber_eq_add_diracEffectivePrincipalQuantumNumber_zero c nᵣ,
     eq_div_iff hpos.ne']
-  linear_combination -h
+  linear_combination sq_abs (κ : ℝ) - H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ
 
 /-- Take two states with radial quantum numbers `nᵣ`, `nᵣ'` and Dirac quantum numbers `κ`,
 `κ'`, and the same principal quantum number `nᵣ + κ.natAbs = nᵣ' + κ'.natAbs`. The state with
@@ -204,19 +215,13 @@ lemma diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt (hk : H.k ≠ 0)
     simpa [Nat.cast_natAbs] using congrArg (Nat.cast : ℕ → ℝ) hn
   have h' : |(κ : ℝ)| < |(κ' : ℝ)| := by
     simpa [Nat.cast_natAbs] using (Nat.cast_lt (α := ℝ)).mpr h
-  have hpos : 0 < |(κ : ℝ)| := abs_pos.mpr (by exact_mod_cast hκ)
-  have h₁ := H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ
-  have h₂ := H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ'
-  have hlt₁ := H.diracEffectivePrincipalQuantumNumber_zero_lt_abs c hk hκ
-  have hlt₂ := H.diracEffectivePrincipalQuantumNumber_zero_lt_abs c hk hκ'
-  rw [← sq_abs (κ : ℝ)] at h₁
-  rw [← sq_abs (κ' : ℝ)] at h₂
-  rw [H.diracEffectivePrincipalQuantumNumber_eq_add_diracEffectivePrincipalQuantumNumber_zero c nᵣ,
-    H.diracEffectivePrincipalQuantumNumber_eq_add_diracEffectivePrincipalQuantumNumber_zero c nᵣ']
-  by_contra hcon
-  nlinarith [mul_pos (sub_pos.mpr h') (add_pos hpos (hpos.trans h')),
-    H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ,
-    H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ']
+  have hlt := div_lt_div_of_pos_left
+    (pow_two_pos_of_ne_zero (H.fineStructureConstant_ne_zero c hk))
+    (add_pos_of_pos_of_nonneg (abs_pos.mpr (by exact_mod_cast hκ))
+      (H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ))
+    (add_lt_add_of_lt_of_le h' (H.diracEffectivePrincipalQuantumNumber_zero_le_of_natAbs_le c h.le))
+  linarith [H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ hκ,
+    H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ' hκ']
 
 /-!
 ## D. The non-relativistic limit
