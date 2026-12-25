@@ -17,11 +17,11 @@ public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergD
 The Gibbs density matrix `ρ` of a canonical ensemble with finitely many microstates gives a
 state on the algebra of observables. Its expectation value of an operator `A` is `Tr(ρ A)`.
 
-The Gibbs state is a KMS state at the inverse temperature `β` of the ensemble, for the Heisenberg
-dynamics of the ensemble. Take two operators `A` and `B`. Let `heisenbergEvolution z B` be the
-operator `B` evolved for the complex time `z`. Then the thermal correlation
-`F(z) = Tr(ρ A (heisenbergEvolution z B))` is defined at every complex time. It is analytic,
-because the matrix elements of `heisenbergEvolution z B` are. It is bounded on the strip
+The Gibbs state is a Kubo–Martin–Schwinger (KMS) state at the inverse temperature `β` of the
+ensemble, for the Heisenberg dynamics of the ensemble. Take two operators `A` and `B`. Let
+`heisenbergEvolution z B` be the operator `B` evolved for the complex time `z`. Then the thermal
+correlation `F(z) = Tr(ρ A (heisenbergEvolution z B))` is defined at every complex time. It is
+analytic, because the matrix elements of `heisenbergEvolution z B` are. It is bounded on the strip
 `0 ≤ Im z ≤ ℏβ`, because these matrix elements grow at most exponentially with `Im z`. On the
 upper edge of the strip the KMS identity `kms_condition` of the Gibbs density matrix gives the
 correlation in the opposite order. So the Gibbs state satisfies the KMS condition.
@@ -39,6 +39,9 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 
 ## iv. References
 
+* Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957) and
+  Martin and Schwinger (1959).
+  <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
 * L. Birke and J. Fröhlich, KMS, etc., §2.1,
   [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the Gibbs density matrix),
   [equation (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (its expectation values),

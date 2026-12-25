@@ -50,6 +50,9 @@ state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 
 ## iv. References
 
+* Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957),
+  Martin and Schwinger (1959) and Haag, Hugenholtz and Winnink (1967).
+  <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
 * L. Birke and J. Fröhlich, KMS, etc., §2.1,
   [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the time evolution of a finite
   system) and [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (its KMS
@@ -93,7 +96,11 @@ the real time `t`. Then the thermal correlation `ω(A (τ t B))` extends to a bo
 function `F` on the strip of complex times `z` whose imaginary part lies between `0` and `ℏβ`.
 The function `F` is analytic inside the strip. On the edge of the strip at height `ℏβ` it gives
 the correlation in the opposite order, `F(t + iℏβ) = ω((τ t B) A)`. For negative `β` the strip
-lies below the real axis. -/
+lies below the real axis.
+
+Kubo (1957) introduced the condition, and Martin and Schwinger (1959) used it to define
+thermodynamic Green's functions. Haag, Hugenholtz and Winnink (1967) used it to define equilibrium
+states. -/
 def IsKMSState (β : ℝ) (ω : (ofCStarAlgebra 𝒜).State) : Prop :=
   ∀ A B : 𝒜, ∃ F : ℂ → ℂ,
     DifferentiableOn ℂ F (im ⁻¹' Set.uIoo 0 (ℏ * β)) ∧

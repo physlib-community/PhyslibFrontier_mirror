@@ -38,6 +38,10 @@ Each mode has a second Majorana operator, `i (a_i† - a_i)`, which is not treat
 
 ## iv. References
 
+* Wikipedia contributors, Jordan–Wigner transformation, introduction (the construction was proposed
+  by Jordan and Wigner in 1928).
+  <https://en.wikipedia.org/wiki/Jordan%E2%80%93Wigner_transformation>.
+  [ref: wikipedia_jordan_wigner_transformation]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.2 (the Jordan–Wigner construction),
   https://arxiv.org/pdf/math-ph/0511030#page=16, and Section 7.1 (the fields `a*(w) + a(w)` on the
