@@ -30,7 +30,14 @@ about the spinor metric, such as its invariance under `SL(2, ℂ)`, be used for 
 
 ## iv. References
 
-* None.
+* Steane, An introduction to spinors, section III, equations (42) and (43), the spinor Minkowski
+  metric `ε` and its Lorentz invariance.
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S3.E42>. [ref: steane2013_spinors]
+* Steane, An introduction to spinors, section IV.B, equation (65), where `ε` equals
+  `exp(i (π/2) σ_y)`. This is `i` times the second Pauli matrix, written `σ_y` there.
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S4.SS2>. [ref: steane2013_spinors]
+* Steane, An introduction to spinors, section IV.C, raising and lowering spinor indices with the
+  matrix `ε`. <https://ar5iv.labs.arxiv.org/html/1312.3824#S4.SS3>. [ref: steane2013_spinors]
 
 -/
 
