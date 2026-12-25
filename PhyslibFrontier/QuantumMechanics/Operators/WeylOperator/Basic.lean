@@ -60,8 +60,15 @@ operator is shown, in terms of generators, in `WeylSystem.generator_schrodingerR
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
-  https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
+  https://arxiv.org/pdf/math-ph/0511030#page=11. Its Theorem 3.2 states that the Weyl operators
+  `W_S(q, p)` form an irreducible regular representation of the canonical commutation relations.
+  [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.1 (the Weyl relations `W_S(x) W_S(y) = e^{-iΠ(x, y)/2} W_S(x + y)`, with
+  the same sign of the phase as here),
+  https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS1. [ref: derezinski2006]
+* B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the Weyl relations, the
+  exponentiated form of the canonical commutation relations). [ref: hall2013quantum]
 
 -/
 

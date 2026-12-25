@@ -43,6 +43,10 @@ group `t ↦ W_S(t x)`.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
   https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.3 (the field operator of a phase-space vector `x` as the self-adjoint
+  generator of the group `t ↦ W_S(t x)`),
+  https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS3. [ref: derezinski2006]
 * B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the Weyl relations).
   [ref: hall2013quantum]
 

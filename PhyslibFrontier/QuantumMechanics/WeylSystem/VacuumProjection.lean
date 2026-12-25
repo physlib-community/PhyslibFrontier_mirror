@@ -61,7 +61,7 @@ apply this to the phase space `ℝⁿ × ℝⁿ` with the standard symplectic fo
 
 * J. von Neumann, Die Eindeutigkeit der Schrödingerschen Operatoren, Math. Ann. 104 (1931),
   570–578, https://doi.org/10.1007/BF01457956 [ref: vonneumann_1931]
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14 (the Stone–von Neumann theorem).
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
   [ref: hall2013quantum]
 
 -/

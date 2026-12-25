@@ -54,7 +54,18 @@ relations.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
   https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
-* B. C. Hall, Quantum Theory for Mathematicians, Chapters 12 and 14. [ref: hall2013quantum]
+* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
+  Relations, Section 3.3 (the field operator of a phase-space vector `x` as the self-adjoint
+  generator of the group `t ↦ W_S(t x)`),
+  https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.S3.SS3. [ref: derezinski2006]
+* B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the canonical commutation
+  relations of position and momentum, and the Weyl relations obtained from them by a formal
+  computation). [ref: hall2013quantum]
+* Wikipedia contributors, Canonical commutation relation, introduction (the relations
+  between the components of position and momentum, here `[Q_j, P_k] = i δ_jk` in units with
+  `ℏ = 1`).
+  <https://en.wikipedia.org/wiki/Canonical_commutation_relation>.
+  [ref: wikipedia_canonical_commutation_relation]
 
 -/
 

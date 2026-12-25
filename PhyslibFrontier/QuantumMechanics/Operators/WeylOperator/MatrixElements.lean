@@ -15,8 +15,8 @@ public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
 
 The matrix element `⟨φ, W_S(q, p) ψ⟩` is the overlap of the state `φ` with the state `ψ` after `ψ`
 has been shifted by `p` and multiplied by a plane wave of wavevector `q`. As a function on phase
-space it is known as the Fourier–Wigner transform of the two states, because for each shift `p` it
-is a Fourier transform in `q`:
+space it is known as the Fourier–Wigner transform of the two states. For each shift `p` it is a
+Fourier transform in `q`. Explicitly,
 `⟨φ, W_S(q, p) ψ⟩ = e^{iq·p/2} ∫ φ(r)* ψ(r + p) e^{iq·r} dr`.
 
 The matrix elements at all `q` therefore determine the product `φ(r)* ψ(r + p)` of the two
@@ -42,10 +42,16 @@ in the irreducibility of the Schrödinger representation,
 
 ## iv. References
 
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14. [ref: hall2013quantum]
+* G. B. Folland, Harmonic Analysis in Phase Space, Chapter 1 (the Fourier–Wigner transform of
+  two states, built from the matrix elements of the Schrödinger representation, and its use to
+  show that this representation is irreducible). Folland puts `2π` in the exponent of the plane
+  waves. [ref: folland1989harmonic]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
-  https://arxiv.org/pdf/math-ph/0511030#page=11. [ref: derezinski2006]
+  https://arxiv.org/pdf/math-ph/0511030#page=11. Its Theorem 3.2 states that the Schrödinger
+  representation is irreducible. [ref: derezinski2006]
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem
+  for the Weyl relations). [ref: hall2013quantum]
 
 -/
 

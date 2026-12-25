@@ -53,7 +53,7 @@ Stone–von Neumann theorem, `WeylSystem.stone_von_neumann`.
 
 ## iv. References
 
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 14 (the Stone–von Neumann theorem).
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
   [ref: hall2013quantum]
 * O. Bratteli, D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1,
   Section 2.3.3, Theorem 2.3.16 (the Gelfand–Naimark–Segal representation of a state, unique up to
@@ -143,7 +143,7 @@ lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)
 
 /-- Any two regular irreducible Weyl systems `W` and `W'` of the phase space `ℝⁿ × ℝⁿ` are unitarily
 equivalent. Both have a vacuum, and the vacuum expectation values of their Weyl operators agree.
-This is the Stone–von Neumann theorem in canonical coordinates, as in Chapter 14 of Hall. -/
+This is the Stone–von Neumann theorem in canonical coordinates, Theorem 14.8 of Hall. -/
 lemma IsIrreducible.isUnitarilyEquivalent {n : ℕ}
     {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)}
     {W' : WeylSystem (Space.symplecticForm n) (H' →L[ℂ] H')} (hW : W.IsIrreducible)
