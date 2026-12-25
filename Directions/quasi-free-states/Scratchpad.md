@@ -47,6 +47,16 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   (`Mathematics/ForMathlib/BigOperators/Fin.lean`): a sum over pairs `i < j` in `Fin (n + 1)`
   splits into the pairs `0 < j` and the pairs of successors. Use these for later pair sums
   (review of change 141 asked not to reprove such identities inline).
+- Same file, section H: GNS uniqueness and unitary Bogoliubov transformations.
+  `IsQuasiFree.exists_linearIsometryEquiv` (cyclic quasi-free states of two Weyl systems with the
+  same `η(y, y)`: a unitary `U` with `U Ψ = Ψ'`, `U W(x) = W'(x) U`), `isUnitarilyEquivalent`,
+  `exists_linearIsometryEquiv_apply_comp` (`U Ψ = Ψ'`, `U W(x) = W(S x) U` when
+  `η'(S y, S y) = η(y, y)`), `exists_linearIsometryEquiv_apply_eq_self` (`S` keeps `η`: `U Ψ = Ψ`),
+  `..._of_isIrreducible`. Section I: squeeze operator
+  `exists_linearIsometryEquiv_isQuasiFree_vacuumCovariance_compl₁₂`. The general step is
+  `WeylSystem.exists_linearIsometryEquiv_of_inner_apply_eq` in `IsUnitarilyEquivalent.lean`
+  (cyclic states with equal expectation values; `isUnitarilyEquivalent_of_inner_apply_eq` now
+  uses it). Also `IsQuasiFree.ne_zero`.
 - `SpaceAndTime/Space/VacuumCovariance.lean`: `Space.vacuumCovariance n`, `q·q' + p·p'` on
   `Space n × Space n`, with its diagonal and symmetry.
 
@@ -62,9 +72,9 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
 2. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
    with `inner_generator_generator` (small).
 3. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
-   `PartialOrder`/`StarOrderedRing` on the algebra), and GNS uniqueness: two cyclic quasi-free
-   vectors with the same covariance give unitarily equivalent representations
-   (`norm_linearCombination_apply_eq` is the key input).
+   `PartialOrder`/`StarOrderedRing` on the algebra). Possible small addition: in an irreducible
+   Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
+   library does not have yet).
 4. Free thermal states: covariance `coth(β/2)·‖·‖²`; realise via the Araki–Woods representation
    (Thm 9.4), then Araki–Wyss for CAR.
 5. Fermionic quasi-free states for `CARSystem` (Section 9.2 onward).
