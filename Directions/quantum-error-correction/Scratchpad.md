@@ -10,7 +10,10 @@ computable: equalities of concrete elements, such as `pauliX 0 * pauliZ 0 ≠ pa
 in `PauliGroup (Fin 3)`, are proved by `decide`.
 
 Physlib has no register of qubits yet (only `Qubit = 𝓗[Fin 2]` and `Qubit.pauli μ : 𝓑(Qubit)` in
-`Physlib/QuantumMechanics/HilbertSpaces/Qubit/`). The natural register is `𝓗[ι → Fin 2]`.
+`Physlib/QuantumMechanics/HilbertSpaces/Qubit/`). We use `𝓗[ι → ZMod 2]` for the register, with one
+basis state for every bit string. The labels are `ZMod 2` and not `Fin 2`, so that they have the
+same type as `xPart` and `zPart` and a bit flip is an addition. `ZMod.finEquiv 2` translates a
+label to the `Fin 2` of `Qubit`.
 
 ## Done
 
@@ -19,28 +22,46 @@ Physlib has no register of qubits yet (only `Qubit = 𝓗[Fin 2]` and `Qubit.pau
   `imaginaryUnit_pow_four`, `orderOf_imaginaryUnit`, `exists_imaginaryUnit_pow_iff` and
   `mem_zpowers_imaginaryUnit_iff`), `commute_iff` and `mul_eq_neg_mul_iff` (symplectic product
   `z ⬝ᵥ x' + x ⬝ᵥ z'` equal to `0` or `1`), `commute_or_mul_eq_neg_mul`,
-  `mul_self_eq_one_or_neg_one`, the single-qubit operators `pauliX i`, `pauliY i`, `pauliZ i`
-  with their products and commutation rules, the centre (`mem_center_iff`,
-  `center_eq_zpowers_imaginaryUnit`, `natCard_center`), and generation
+  `mul_self_eq_one_or_neg_one`, and the parts of powers and of products of commuting elements
+  (`noncommProd_xPart` and similar). For bit strings `a b : ι → ZMod 2`: `eq_add_xPart_iff`.
+- `QuantumMechanics/PauliGroup/PauliOperator.lean`: the single-qubit operators `pauliX i`,
+  `pauliY i`, `pauliZ i` with their products and commutation rules, and generation
   (`eq_imaginaryUnit_pow_mul_noncommProd_pauliX_mul_noncommProd_pauliZ`,
   `closure_imaginaryUnit_pauliX_pauliZ`).
+- `QuantumMechanics/PauliGroup/Center.lean`: the centre (`mem_center_iff`,
+  `center_eq_zpowers_imaginaryUnit`, `natCard_center`).
 - `QuantumMechanics/PauliGroup/Support.lean`: `support p : Finset ι`, the qubits with a bit flip
   or a phase flip, with `mem_support_iff`, `notMem_support_iff`, `support_eq_empty_iff` (as a
   power of `imaginaryUnit`), `support_mul_subset`, `support_mul_comm`,
   `support_mul_of_disjoint`, `support_conj`, `commute_of_disjoint_support`, and the supports of
-  `1`, `imaginaryUnit`, `-p`, `p⁻¹`, `pauliX i`, `pauliY i`, `pauliZ i`.
+  `1`, `imaginaryUnit`, `-p`, `p⁻¹`, `pauliX i`, `pauliY i`, `pauliZ i`. For elements
+  that act on one qubit only (`p.support ⊆ {i}`): `eq_add_xPart_iff_of_support_subset_singleton`
+  and `zPart_dotProduct_of_support_subset_singleton`.
 - `QuantumMechanics/PauliGroup/Weight.lean`: `weight p : ℕ`, the size of the support, with
   `weight_le_card`, `weight_eq_zero_iff` (as a power of `imaginaryUnit`), `weight_mul_le`,
   `weight_mul_comm`, `weight_mul_of_disjoint`, `weight_le_weight_mul_add`, `weight_conj`, and
   the weights of the same elements (`pauliX i`, `pauliY i`, `pauliZ i` have weight `1`).
+- `QuantumMechanics/PauliGroup/ToMatrix.lean`: `toMatrix : PauliGroup ι →* Matrix _ _ ℂ`, with
+  rows and columns labelled by `ι → ZMod 2`, its entries (`toMatrix_apply`, and for `pauliX i`,
+  `pauliY i`, `pauliZ i`), `conjTranspose_toMatrix`, `toMatrix_neg`, `toMatrix_imaginaryUnit` and
+  `toMatrix_injective`.
+- `QuantumMechanics/PauliGroup/RegisterRepresentation.lean`: the unitary representation
+  `registerRepresentation : PauliGroup ι →* unitary 𝓑(𝓗[ι → ZMod 2])`, its action on amplitudes
+  and basis states, signs and phases, `registerRepresentation_injective`,
+  `isSelfAdjoint_registerRepresentation_iff` (self-adjoint exactly when `p * p = 1`), and the
+  agreement of `pauliX i`, `pauliY i`, `pauliZ i` with Physlib's `Qubit.pauli` on the qubit `i`,
+  from a general lemma for elements that act on one qubit only.
+- `QuantumMechanics/HilbertSpaces/FiniteTarget/Operators.lean`: `toOperator_apply_val_eq_mulVec`,
+  the action of Physlib's `FiniteHilbertSpace.toOperator` on the amplitudes of a state.
 
 ## Next steps
 
-1. Representation on the register `𝓗[ι → Fin 2]`: a group homomorphism into the unitaries of
-   `𝓑(𝓗[ι → Fin 2])`, faithful, agreeing with Physlib's `Qubit.pauli` for a single qubit.
-2. Stabilizer codes: a structure for a commuting subgroup that does not contain `-1`. Its code
-   space is the joint `+1` eigenspace (needs step 1), of dimension `2 ^ (n - r)` for `r`
-   independent generators.
+1. Stabilizer groups: a structure for a commuting subgroup of `PauliGroup ι` that does not contain
+   `-1`, with its basic lemmas (every element squares to `1`, so it acts as an observable). Its code
+   space is the joint `+1` eigenspace of `registerRepresentation`.
+2. The dimension of the code space, `2 ^ (n - r)` for `r` independent generators. This needs the
+   trace of `toMatrix p`, which is `0` unless `p` is a power of `imaginaryUnit`. The projection on
+   the code space is the average of the operators of the stabilizer group.
 3. Syndromes: the bits recording with which stabilizers an error anticommutes
    (use `commute_or_mul_eq_neg_mul`). Errors with the same syndrome differ by a centralizer element.
 4. Logical operators and distance: the centralizer of the stabilizer group, the logical operators
@@ -64,5 +85,7 @@ Physlib has no register of qubits yet (only `Qubit = 𝓗[Fin 2]` and `Qubit.pau
   weights of concrete elements are proved by `decide`, for example
   `(pauliX 0 * pauliZ 1 : PauliGroup (Fin 3)).weight = 2`. Lemmas about unions of supports also
   need `[DecidableEq ι]`; the weight lemmas avoid it with `classical` in the proof.
+- The operators are built from matrices with Physlib's `FiniteHilbertSpace.toOperator`, a star
+  algebra equivalence, so identities between them can be proved for `toMatrix` and transferred.
 - Support and weight are in separate files because the reviewers ask for one key definition per
   file (Organization handbook, section 3).

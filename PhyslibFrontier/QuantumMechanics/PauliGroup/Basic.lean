@@ -84,6 +84,12 @@ variable {ι : Type*}
 
 -/
 
+/-- The bit string `a` is obtained from `b` by the bit flips of an element of the Pauli group
+exactly when `b` is obtained from `a` by them. -/
+lemma eq_add_xPart_iff (p : PauliGroup ι) (a b : ι → ZMod 2) :
+    a = b + p.xPart ↔ b = a + p.xPart := by
+  constructor <;> rintro rfl <;> ext i <;> simp [add_assoc, CharTwo.add_self_eq_zero]
+
 instance [Fintype ι] : DecidableEq (PauliGroup ι) :=
   fun _ _ => decidable_of_iff _ PauliGroup.ext_iff.symm
 
