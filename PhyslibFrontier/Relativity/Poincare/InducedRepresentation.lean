@@ -289,6 +289,18 @@ lemma inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer (hq : L q = 1)
   rw [momentumAction_smul, lorentz_ofSL2C, hAq, hq, inv_one, one_mul, mul_one] at hW
   simp only [hAq', ← hW]
 
+/-- Multiply the wave function at each four-momentum `k` by `⟪k, a⟫ₘ`, the component of `k`
+along the four-vector `a`. Then apply the Poincaré transformation `g`. The result at `k` is the
+transformed wave function at `k` times `⟪k, toLorentzGroup g.lorentz • a⟫ₘ`. -/
+lemma inducedRepresentation_minkowskiProduct_smul_apply (g : ISL2C) (a : SpaceTime 3)
+    (ψ : MulAction.orbit (restricted 3) q → V) (k : MulAction.orbit (restricted 3) q) :
+    inducedRepresentation ℏ L D g (fun k => (⟪(k : Vector 3), a⟫ₘ : ℂ) • ψ k) k =
+      (⟪(k : Vector 3), toLorentzGroup g.lorentz • a⟫ₘ : ℂ) •
+        inducedRepresentation ℏ L D g ψ k := by
+  rw [inducedRepresentation_apply, inducedRepresentation_apply, map_smul, smul_comm,
+    lorentz_inv, ← Vector.minkowskiProduct_invariant _ _ (toLorentzGroup g.lorentz),
+    toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul]
+
 /-!
 
 ## C. Unitarity and changes of spin frame

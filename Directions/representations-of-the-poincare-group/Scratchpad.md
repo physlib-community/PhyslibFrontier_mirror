@@ -2207,6 +2207,28 @@ slope identity with `(↑t)⁻¹`; `module` closes the pointwise vector identity
 `← Complex.coe_smul`; `Real.norm_of_nonneg (by positivity)` for the norm of a nonnegative
 integrand.
 
+Four-momentum operators: new `Poincare/FourMomentumOperator.lean`,
+`ISL2C.fourMomentumOperator μ a : Lp E 2 μ →ₗ.[ℂ] Lp E 2 μ` (Mathlib `LinearPMap`; multiplication by
+`⟪k, a⟫ₘ`, domain the `f` with `k ↦ ⟪k, a⟫ₘ • f k` in `L²`, built inline in the def; any measure
+`μ` on the orbit, no `ℏ`, `L`, `D`), `mem_domain_…_iff` (`Iff.rfl`), `_apply` (`rfl`), `coeFn_…`,
+`isFormalAdjoint_fourMomentumOperator` (symmetric), the mass shell
+`sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator` (`∑ ν, η νν • P_{e_ν}(P_{e_ν}
+f) = ⟪q, q⟫ₘ • f`, hypotheses: `f` and `P_{e_ν} f` in the domain for each `ν`; via
+`Lp.coeFn_finsetSum`), the generator
+`hasDerivAt_inducedUnitaryRepresentation_ofTranslation_fourMomentumOperator`, covariance
+`inducedUnitaryRepresentation_mem_domain_fourMomentumOperator` (`U g` maps the domain along `a` to
+that along `toLorentzGroup g.lorentz • a`) and `fourMomentumOperator_inducedUnitaryRepresentation`
+(`P_{Λ a} (U g f) = U g (P_a f)`), and the translation case (`_ofTranslation_mem_domain_…`,
+`fourMomentumOperator_inducedUnitaryRepresentation_ofTranslation`). Pointwise helper in
+`InducedRepresentation.lean` section B: `inducedRepresentation_minkowskiProduct_smul_apply`.
+Tips: in the def, give `f.2` the type `MemLp (fun k => … • (f : Lp E 2 μ) k) 2 μ` explicitly;
+`map_smul'` with `rw [← MemLp.toLp_const_smul]` gets stuck on metavariables, use
+`(MemLp.toLp_congr _ (hf.const_smul c) ?_).trans (MemLp.toLp_const_smul _ _)`; for the zero
+case `exact (smul_eq_zero_of_right _ hk).symm` (the two coercions of `0` differ syntactically).
+Docs: call `⟪k, a⟫ₘ` "the component of `k` along the four-vector `a`" (reviewers reject "its
+four-momentum along `a`", a scalar is not a four-momentum), and always say what an operator is
+applied to ("the operator along `a` applied to the translated state", not "changes at the rate").
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2238,8 +2260,12 @@ integrand.
    `⟪k, a⟫ₘ f` square integrable) are done (see Done). Next: strong continuity of the Lorentz
    part `A ↦ inducedUnitaryRepresentation … (ofSL2C A) f` (needs a standard transformation
    continuous on a set of full measure, e.g. `standardBoost` on the shell, and the Wigner element
-   continuous in `A`); the self-adjoint momentum operator as a definition with its domain;
-   `P² = ⟪q, q⟫ₘ` on these domains (the mass-shell condition as an operator identity). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
+   continuous in `A`). The four-momentum operators `fourMomentumOperator` with their domains,
+   symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
+   Done). Next for them: self-adjointness (`IsSelfAdjoint` of the `LinearPMap`: the adjoint
+   domain lies in the domain, via indicators of `{k | |⟪k, a⟫ₘ| ≤ n}`), density of the domain,
+   linearity in `a` on the common domain, and the Pauli–Lubanski operators on the one-particle
+   space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.

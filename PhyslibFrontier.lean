@@ -228,6 +228,7 @@ import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 import PhyslibFrontier.Relativity.PauliMatrices.Basic
 import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
+import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator
 import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
