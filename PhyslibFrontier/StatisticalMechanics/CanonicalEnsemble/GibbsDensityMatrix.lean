@@ -36,8 +36,11 @@ then averages its diagonal entries, even if the operator mixes energy levels.
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc., [§2.1, equations (2.1)–(2.2)](https://arxiv.org/pdf/math-ph/0204023#page=4).
-  [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
+  [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the Gibbs density matrix,
+  here without chemical potentials) and
+  [equation (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (thermal expectations as
+  traces). [ref: birke_frohlich_kms]
 -/
 
 @[expose] public section

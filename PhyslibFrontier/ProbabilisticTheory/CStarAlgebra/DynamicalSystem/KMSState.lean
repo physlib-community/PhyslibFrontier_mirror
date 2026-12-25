@@ -50,18 +50,30 @@ state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc., the KMS identity of a finite system,
-  [§2.1, equations (2.3)–(2.4)](https://arxiv.org/pdf/math-ph/0204023#page=4).
-  [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., §2.1,
+  [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the time evolution of a finite
+  system) and [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (its KMS
+  identity). [ref: birke_frohlich_kms]
 * L. Birke and J. Fröhlich, KMS, etc., the KMS condition for a C⋆-dynamical system,
   [§2.2, equation (2.8)](https://arxiv.org/html/math-ph/0204023v1#S2.E8).
   [ref: birke_frohlich_kms]
 * L. Birke and J. Fröhlich, KMS, etc., the analytic continuation of thermal correlations to the
-  strip, [§2.5, equations (2.33)–(2.35)](https://arxiv.org/html/math-ph/0204023v1#S2.SS5).
+  strip, [§2.5, equations (2.33)–(2.35)](https://arxiv.org/html/math-ph/0204023v1#S2.E33).
   [ref: birke_frohlich_kms]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Def. 5.3.1, Prop. 5.3.7](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
+* R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
+  mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
+  boundary condition for thermal equilibrium).
+  <https://projecteuclid.org/euclid.cmp/1103840050>. [ref: haag_hugenholtz_winnink_1967]
+* L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
+  thermal equilibrium, credited to Kubo and to Martin and Schwinger).
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
+* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
+  pp. 1342–1373, abstract (time-dependent correlation functions, or Green's functions, and the
+  boundary conditions of their equations).
+  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.115.1342>. [ref: martin_schwinger_1959]
 -/
 
 @[expose] public section

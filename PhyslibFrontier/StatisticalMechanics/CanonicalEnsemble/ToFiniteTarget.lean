@@ -34,7 +34,9 @@ time evolution.
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc., [§2.1](https://arxiv.org/pdf/math-ph/0204023#page=4).
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
+  [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the operators `e^{-itH}`
+  which evolve a finite system with Hamiltonian `H` in time, in units with `ℏ = 1`).
   [ref: birke_frohlich_kms]
 -/
 

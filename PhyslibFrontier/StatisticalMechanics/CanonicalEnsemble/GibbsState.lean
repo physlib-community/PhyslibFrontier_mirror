@@ -39,8 +39,11 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc.,
-  [§2.1, equations (2.1)–(2.4)](https://arxiv.org/pdf/math-ph/0204023#page=4).
+* L. Birke and J. Fröhlich, KMS, etc., §2.1,
+  [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the Gibbs density matrix),
+  [equation (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (its expectation values),
+  [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the time evolution) and
+  [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the KMS identity).
   [ref: birke_frohlich_kms]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Example 5.3.2](https://doi.org/10.1007/978-3-662-03444-6_3).
