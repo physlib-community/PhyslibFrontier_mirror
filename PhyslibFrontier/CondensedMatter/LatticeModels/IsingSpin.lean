@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.DeriveFintype -- shake: keep (deriving handlers not tracked yet)
 /-!
@@ -21,6 +22,9 @@ of the value.
 The interaction of two Ising spins depends only on the product of their values. This product is
 `1` when the spins are aligned and `-1` when they are opposite.
 
+In statistical mechanics a spin is a random variable. Every set of spin values is an event, so
+it can be given a probability.
+
 ## ii. Key results
 
 - `IsingSpin` : a spin pointing up or down.
@@ -34,6 +38,7 @@ The interaction of two Ising spins depends only on the product of their values. 
 - A. The value of a spin
 - B. The spin flip
 - C. Pairs of spins
+- D. Events
 
 ## iv. References
 
@@ -56,6 +61,10 @@ inductive IsingSpin
   deriving DecidableEq, Fintype
 
 namespace IsingSpin
+
+/-- There is at least one spin direction, so every region of a lattice has at least one spin
+configuration. -/
+instance : Nonempty IsingSpin := ⟨up⟩
 
 /-! ## A. The value of a spin -/
 
@@ -124,6 +133,14 @@ lemma abs_toReal_mul_toReal (s t : IsingSpin) : |s.toReal * t.toReal| = 1 := by
 /-- The product of the values of two spins is at most one. -/
 lemma toReal_mul_toReal_le_one (s t : IsingSpin) : s.toReal * t.toReal ≤ 1 :=
   (le_abs_self _).trans (abs_toReal_mul_toReal s t).le
+
+/-! ## D. Events -/
+
+/-- A spin takes only two values. Every set of spin values is an event, so it can be given a
+probability. -/
+instance : MeasurableSpace IsingSpin := ⊤
+
+instance : DiscreteMeasurableSpace IsingSpin := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
 
 end IsingSpin
 
