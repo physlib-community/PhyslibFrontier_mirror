@@ -2283,9 +2283,31 @@ Wikipedia Wightman axioms `#W0_(assumptions_of_relativistic_quantum_mechanics)`
 in `RCLike.re`, and pointwise `RCLike.re_to_complex` after `inner_self_eq_norm_sq_to_K`.
 Names: reviewers read `add_mem_domain_…` as "a sum is in the domain"; when the sum is in the
 four-vector, write `mem_domain_…_add`; and `0 ≤ x` is `x_nonneg`, not `zero_le_x`. The overview
-must say only the expectation-value form is proved (not the spectrum itself).
+must say which form is proved: the expectation-value bound and (since the resolvent step) the
+resolvent set below the bound; that attained values lie in the spectrum is not proved.
 Bekaert–Boulanger never discusses energy positivity as a physical selection (§3.2 only notes that
 orthochronous transformations keep the energy sign).
+
+Resolvent and the spectrum below the mass gap: new `FourMomentumOperator/Resolvent.lean`,
+`ISL2C.fourMomentumResolvent μ a z hz : Lp E 2 μ →L[ℂ] Lp E 2 μ` (multiplication by
+`(⟪k, a⟫ₘ - z)⁻¹`; hypothesis `hz : ∃ δ > 0, ∀ k : orbit, δ ≤ ‖(⟪k, a⟫ₘ : ℂ) - z‖`; built with
+`LinearMap.mkContinuousOfExistsBound`; its square integrability is the lemma
+`memLp_inv_sub_smul`, placed before the definition so that `coeFn_fourMomentumResolvent` can name
+it), `norm_fourMomentumResolvent_apply_le` (`≤ δ⁻¹ ‖f‖`), `fourMomentumResolvent_apply_mem_domain`,
+the two inverse identities `fourMomentumOperator_fourMomentumResolvent_sub_smul` and
+`fourMomentumResolvent_fourMomentumOperator_sub_smul`, `bijective_fourMomentumOperator_sub_smul`
+and `norm_le_mul_norm_fourMomentumOperator_sub_smul`. `SpectrumCondition.lean` section C:
+`bijective_fourMomentumOperator_sub_smul_of_lt` and
+`norm_le_mul_norm_fourMomentumOperator_sub_smul_of_lt` (`r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ`, `q`, `a` causal
+future: `r` is in the resolvent set), `bijective_fourMomentumOperator_basis_inl_sub_smul_of_lt`
+(no energy below the rest energy). Helpers `Vector/MinkowskiProduct.lean`
+`minkowskiProduct_basis_inl_self` and `Causality/CausallyFollows.lean`
+`causallyFollows_zero_basis_inl` (the time unit vector; reviewers rejected repeating them as
+`have`s), and `Restricted/Basic.lean`
+`sqrt_mul_sqrt_le_minkowskiProduct_of_mem_orbit` (pointwise bound on the orbit; section A of
+`SpectrumCondition.lean` now uses it too). Cites Wikipedia Resolvent formalism
+(`wikipedia_resolvent_formalism`, its convention is `(A - zI)⁻¹`). Tip: pointwise module identities
+with an inverse close by `linear_combination (norm := module) -(mul_inv_cancel₀ hne) • f k`.
 
 ## Next steps
 
@@ -2322,8 +2344,12 @@ orthochronous transformations keep the energy sign).
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,
-   `a`) are done (see Done). Next for them: the spectrum condition at the level of the spectrum
-   (e.g. `P_a - r` invertible for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ`), the joint spectral picture (commuting resolvents or
+   `a`), and the resolvent `fourMomentumResolvent` with `P_a - r` invertible (bounded inverse)
+   for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ` are done (see Done). Next for them: the resolvent at non-real `z`
+   (`δ = |Im z|`; the self-adjointness criterion), that values `⟪k, a⟫ₘ` actually attained on the
+   orbit are in the spectrum (e.g. the rest energy for massive orbits, via approximate
+   eigenvectors cut off near `k`, needs a measure positive on neighbourhoods), resolvent
+   identities and covariance of the resolvent, the joint spectral picture (commuting resolvents or
    spectral measure, e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators), and the Pauli–Lubanski operators on the one-particle space (`W²` as the
    second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
