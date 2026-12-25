@@ -184,6 +184,9 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.VSpinor
 import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
+import PhyslibFrontier.Relativity.General.LorentzianMetric.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
+import PhyslibFrontier.Relativity.General.SpacetimeManifold
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basis

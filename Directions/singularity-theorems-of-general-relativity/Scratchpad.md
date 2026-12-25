@@ -1,0 +1,73 @@
+# Singularity theorems of general relativity: scratchpad
+
+## Reading of the direction
+
+The goal is the Penrose singularity theorem (Steinbauer, Theorem 3.9): null energy condition, a
+non-compact Cauchy surface and a closed future trapped surface give future null geodesic
+incompleteness. Physlib has no general relativity outside PhyslibAlpha, which may not be imported,
+and Mathlib's metrics and Levi-Civita connection are Riemannian only. So the Lorentzian geometry is
+built here, on Mathlib's manifolds and tangent bundle.
+
+Main source: Steinbauer, arXiv:2206.05939. The web fetch tool cannot decode the arXiv PDF; the HTML
+version at ar5iv.labs.arxiv.org/html/2206.05939 works, with anchors such as `#S2.SS1`. For the
+linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry, Chapter 5.
+
+## Conventions
+
+- Signature `(-, +, ..., +)`, as in Steinbauer. Physlib's `minkowskiProduct` is `(+, -, ..., -)`.
+- Namespace `GeneralRelativity`. Files in `PhyslibFrontier/Relativity/General/`.
+- The manifold is not bundled. `SpacetimeManifold I M` is a `variable_alias` for a smooth manifold
+  (`IsManifold I ∞ M`). Hausdorff, second countable and connected are not in the alias, because an
+  instance which a lemma does not use gives a build warning. Add them as instances where needed.
+- `LorentzianMetric I n M` has the regularity `n` of the metric as a parameter (`n = ∞` for the
+  classical theorems, `n = 1` for the low regularity ones).
+- The signature is a field about one observer: some `u` with `g.inner x u u < 0`, and the scalar
+  product positive on the nonzero vectors orthogonal to `u`. This is easy to check in examples.
+  That it holds for every timelike vector is a lemma.
+- Causal character follows Steinbauer: timelike `< 0`, null `= 0` and nonzero, causal is timelike
+  or null, spacelike `> 0` or zero.
+
+## Done
+
+- `Relativity/General/SpacetimeManifold.lean`: the variable alias.
+- `Relativity/General/LorentzianMetric/Basic.lean`: `LorentzianMetric`, symmetry and bilinearity
+  lemmas (`inner_comm`, `inner_smul_left`, `inner_add_add_self`, ...), nondegeneracy
+  (`forall_inner_eq_zero_iff`), and `contMDiff_inner` (the scalar product of two `C^n` vector
+  fields is `C^n`).
+- `Relativity/General/LorentzianMetric/IsTimelike.lean`: `IsTimelike`; the vectors orthogonal to a
+  timelike vector have positive scalar product with themselves; the reverse Cauchy-Schwarz
+  inequality with its equality case; two timelike vectors are never orthogonal.
+
+## Next steps, in order
+
+1. `IsNull`, `IsCausal`, `IsSpacelike`, one file each in `LorentzianMetric/`. A timelike vector is
+   not orthogonal to a causal vector; two orthogonal null vectors are proportional.
+2. Time cones: for timelike `v`, the timelike `w` with `g.inner x v w < 0`. This is an equivalence
+   relation with two classes (transitivity from the reverse Cauchy-Schwarz inequality), each cone
+   is convex, and the reverse triangle inequality holds in a cone (O'Neill, Chapter 5, the part on
+   timecones).
+3. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
+   `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike` to Physlib's
+   `causalCharacter`. For the `contMDiff` field copy the proof of Mathlib's
+   `riemannianMetricVectorSpace`.
+4. Time orientation: a continuous timelike vector field. A spacetime is a Lorentzian metric with a
+   time orientation. Future-directed causal vectors.
+5. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
+   transitivity; achronal sets.
+6. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
+   (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
+   formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
+   redone. Then geodesics and geodesic completeness (Section 2.3).
+7. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
+   diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
+   but it should be stated for the expansion of a family of geodesics.
+8. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+   the Penrose theorem (Section 3.5).
+
+## Notes
+
+- `TangentSpace I x` is a type synonym of the model space `E`. Give `z : TangentSpace I x`
+  explicitly in `set` and `have`, otherwise the event `x` cannot be inferred.
+- For linearity of `g.inner x` in the first vector use `inner_smul_left` or
+  `ContinuousLinearMap.map_add₂`, `map_sub₂`, `map_smul₂`; in the second vector `map_add`,
+  `map_sub` and `inner_smul_right` work.
