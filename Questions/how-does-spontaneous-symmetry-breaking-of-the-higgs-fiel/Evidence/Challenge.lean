@@ -18,17 +18,21 @@ The `SU(2)` coupling `g` is `c.weakIsospinCoupling`. The `U(1)` coupling `g'` is
 `G.weakIsospinBoson 1` and `G.weakIsospinBoson 2`. The gauge boson `B_μ` is
 `G.hyperchargeBoson`. The charged `W` boson `W^+_μ = (W^1_μ - W^2_μ * Complex.I) / √2` is
 `G.chargedWBoson`. The `Z` boson `Z_μ = (g W^3_μ - g' B_μ) / √(g² + g'²)` is `G.zBoson c`. The
-masses `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2` are `c.wBosonMass v` and `c.zBosonMass v`.
+photon `A_μ = (g' W^3_μ + g B_μ) / √(g² + g'²)` is `G.photon c`. The masses `m_W = g v / 2` and
+`m_Z = √(g² + g'²) v / 2` are `c.wBosonMass v` and `c.zBosonMass v`.
 
-The kinetic term `(D_μ Φ)† (D^μ Φ)` of the Higgs field in the Lagrangian density is
+The covariant derivative `D_μ Φ` of the Higgs field is `HiggsField.covariantDerivative`. The
+kinetic term `(D_μ Φ)† (D^μ Φ)` of the Higgs field in the Lagrangian density is
 `HiggsField.kineticTerm`. The Minkowski metric `η` has signature `(+, -, -, -)`. A complex
 vector field `W^+_μ` of mass `m` has the mass term `m² W^+_μ W^{- μ}`. Here `W^-_μ` is the
 complex conjugate of `W^+_μ`, so this is `m²` times the sum over `μ` of `η μ μ * ‖W^+_μ‖²`. A
 real vector field `Z_μ` of mass `m` has the mass term `m² / 2 * Z_μ Z^μ`.
 
 The lemmas follow the derivation. The first four are the spontaneous symmetry breaking. The
-next two give the mass term of the gauge bosons. The last two give the masses from the
-couplings and the parameters of the potential.
+next two give the mass term of the gauge bosons. The next two give the masses from the
+couplings and the parameters of the potential. The last two are on the photon. The `Z` boson
+and the photon are normalized as `W^3_μ` and `B_μ` are, and the vacuum does not couple to the
+photon.
 
 -/
 
@@ -107,5 +111,25 @@ lemma zBosonMass_vacuumExpectationValue_sq {P : Potential} (hμ : 0 < P.μ2) (h�
     (c : ElectroweakCouplings) :
     c.zBosonMass P.vacuumExpectationValue ^ 2 =
       (c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2) * P.μ2 / (4 * P.𝓵) := sorry
+
+/-- When the two gauge couplings are not both zero, the squares of the `Z` boson and the photon
+  add up to the squares of the third weak isospin boson and the hypercharge boson, so the `Z`
+  boson and the photon are normalized as those two fields are. -/
+lemma zBoson_sq_add_photon_sq (G : ElectroweakGaugeBosons) {c : ElectroweakCouplings}
+    (hc : c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2 ≠ 0) (x : SpaceTime)
+    (μ : Fin 1 ⊕ Fin 3) :
+    G.zBoson c x μ ^ 2 + G.photon c x μ ^ 2 =
+      G.weakIsospinBoson 2 x μ ^ 2 + G.hyperchargeBoson x μ ^ 2 := sorry
+
+/-- For a squared mass parameter `P.μ2 > 0`, a quartic coupling `P.𝓵 > 0` and a nonzero weak
+  isospin coupling, the covariant derivative of the vacuum of the Higgs potential `P` vanishes
+  exactly when the charged `W` boson and the `Z` boson vanish, so the photon gets no mass
+  term. -/
+lemma covariantDerivative_toGaugeField_const_ofReal_eq_zero_iff {P : Potential}
+    (hμ : 0 < P.μ2) (h𝓵 : 0 < P.𝓵) (G : ElectroweakGaugeBosons) {c : ElectroweakCouplings}
+    (hc : c.weakIsospinCoupling ≠ 0) (μ : Fin 1 ⊕ Fin 3) (x : SpaceTime) :
+    covariantDerivative (G.toGaugeField c) μ
+        (const (ofReal (P.vacuumExpectationValue ^ 2 / 2))) x = 0 ↔
+      G.chargedWBoson x μ = 0 ∧ G.zBoson c x μ = 0 := sorry
 
 end ElectroweakSymmetryBreaking

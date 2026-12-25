@@ -34,6 +34,8 @@ and `c.hyperchargeCoupling`. The field `Z` is `G.zBoson c`.
 - `ElectroweakGaugeBosons.zBoson` : the `Z` boson `Z_μ`.
 - `ElectroweakGaugeBosons.weakIsospinCoupling_sq_add_hyperchargeCoupling_sq_mul_zBoson_sq` :
   the square of `g W^3_μ - g' B_μ` is `(g² + g'²) Z_μ²`.
+- `ElectroweakGaugeBosons.zBoson_eq_zero_iff` : when `g` and `g'` are not both zero, `Z_μ = 0`
+  exactly when `g W^3_μ = g' B_μ`.
 
 ## iii. Table of contents
 
@@ -97,6 +99,16 @@ lemma weakIsospinCoupling_sq_add_hyperchargeCoupling_sq_mul_zBoson_sq :
     have hc' : c.hyperchargeCoupling = 0 := by nlinarith [sq_nonneg c.weakIsospinCoupling]
     simp [hc, hc']
   · field_simp
+
+/-- When the two gauge couplings are not both zero, the `Z` boson vanishes exactly when the
+  third weak isospin boson and the hypercharge boson, each times its own gauge coupling, are
+  equal. -/
+lemma zBoson_eq_zero_iff {c : ElectroweakCouplings}
+    (hc : c.weakIsospinCoupling ^ 2 + c.hyperchargeCoupling ^ 2 ≠ 0) :
+    G.zBoson c x μ = 0 ↔ c.weakIsospinCoupling * G.weakIsospinBoson 2 x μ =
+      c.hyperchargeCoupling * G.hyperchargeBoson x μ := by
+  rw [zBoson_apply, div_eq_zero_iff,
+    or_iff_left ((Real.sqrt_ne_zero (by positivity)).mpr hc), sub_eq_zero]
 
 end ElectroweakGaugeBosons
 

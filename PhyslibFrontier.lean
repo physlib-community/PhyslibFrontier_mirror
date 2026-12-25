@@ -66,6 +66,7 @@ import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.WBosonMass
 import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.ZBosonMass
 import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.Basic
 import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ChargedWBoson
+import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.Photon
 import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ToGaugeField
 import PhyslibFrontier.Particles.StandardModel.ElectroweakGaugeBosons.ZBoson
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basic
