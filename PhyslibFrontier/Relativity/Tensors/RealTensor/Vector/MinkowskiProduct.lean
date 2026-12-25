@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
-public import Physlib.Units.WithDim.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 /-!
 
@@ -131,19 +130,6 @@ lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero {u : Vect
   rw [minkowskiProduct_self_eq_sq_sub, h0] at hu
   exact eq_zero_of_timeComponent_of_spatialPart h0
     (norm_eq_zero.mp (by nlinarith [norm_nonneg u.spatialPart]))
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- That a four-momentum with no energy that is not spacelike has no momentum holds in every system
-of units. -/
-lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero_isDimensionallyCorrect
-    (d : ℕ) :
-    IsDimensionallyCorrect (fun (u : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 ≤ ⟪u.val, u.val⟫ₘ → u.val.timeComponent = 0 → u.val = 0) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left]
-  exact propext (iff_of_true eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero
-    eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero)
 
 /-!
 

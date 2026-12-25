@@ -119,43 +119,6 @@ lemma tachyonicMassShell_eq_orbit_of_mem (hm : m ≠ 0) {p : Vector 3}
   rw [hk]
   exact (MulAction.orbit_eq_iff.mpr (hk ▸ hp)).symm
 
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- That a mass shell is the orbit of any of its four-momenta holds in every system of units. -/
-lemma massShell_eq_orbit_of_mem_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      p.val ∈ massShell c m.val → massShell c m.val = MulAction.orbit (restricted 3) p.val) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true massShell_eq_orbit_of_mem massShell_eq_orbit_of_mem)
-
-/-- That a negative-energy mass shell is the orbit of any of its four-momenta holds in every system
-of units. -/
-lemma neg_massShell_eq_orbit_of_mem_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      p.val ∈ -(massShell c m.val) →
-        -(massShell c m.val) = MulAction.orbit (restricted 3) p.val) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true neg_massShell_eq_orbit_of_mem neg_massShell_eq_orbit_of_mem)
-
-/-- That a tachyonic shell of nonzero mass parameter is the orbit of any of its four-momenta holds
-in every system of units. -/
-lemma tachyonicMassShell_eq_orbit_of_mem_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      m.val ≠ 0 → p.val ∈ tachyonicMassShell c m.val →
-        tachyonicMassShell c m.val = MulAction.orbit (restricted 3) p.val) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (fun hm hp => tachyonicMassShell_eq_orbit_of_mem hm hp)
-    (fun hm hp => tachyonicMassShell_eq_orbit_of_mem hm hp))
-
 /-!
 
 ## B. The standard momenta
@@ -188,23 +151,6 @@ lemma orbit_classification (c : SpeedOfLight) {E : ℝ} (hE : 0 < E) (p : Vector
     rcases h with h | h
     · exact Or.inl ⟨m, hm, massShell_eq_orbit_restMomentum hm ▸ h⟩
     · exact Or.inr (Or.inl ⟨m, hm, (orbit_neg_restMomentum hm).symm ▸ h⟩)
-
-/-- Wigner's classification of the momentum orbits holds in every system of units. -/
-lemma orbit_classification_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (E : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) => 0 < E.val →
-      (∃ m, 0 < m ∧ p.val ∈ MulAction.orbit (restricted 3) (restMomentum c m)) ∨
-        (∃ m, 0 < m ∧ p.val ∈ MulAction.orbit (restricted 3) (-restMomentum c m)) ∨
-        p.val ∈ MulAction.orbit (restricted 3) (masslessMomentum c E.val 2) ∨
-        p.val ∈ MulAction.orbit (restricted 3) (-masslessMomentum c E.val 2) ∨
-        p.val = 0 ∨
-        (∃ m, 0 < m ∧ p.val ∈ MulAction.orbit (restricted 3) (tachyonicMomentum c m 2))) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (fun hE => orbit_classification _ hE _)
-    (fun hE => orbit_classification _ hE _))
 
 end Vector
 

@@ -50,7 +50,6 @@ particles, also called infinite-spin particles.
 ## iii. Table of contents
 
 - A. The helicity phase
-- B. Independence of units
 
 ## iv. References
 
@@ -149,75 +148,6 @@ lemma helicityPhase_surjective (hE : E ≠ 0) : Function.Surjective (helicityPha
     (mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE D).mpr
       ⟨w, 0, Circle.norm_coe w, rfl⟩
   exact ⟨⟨D, hD⟩, Circle.ext (by simp [D])⟩
-
-/-!
-
-## B. Independence of units
-
--/
-
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- The helicity phase is the bottom-right entry of the little-group element in any units of
-energy and velocity. -/
-lemma helicityPhase_apply_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      ∀ (hE : E.val ≠ 0) (A : (MulAction.stabilizer (restricted 3)
-        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup),
-        (helicityPhase c hE A : ℂ) = A.1.1 1 1) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE A => helicityPhase_apply hE A, fun _ hE A => helicityPhase_apply hE A⟩
-
-/-- The helicity phase has unit modulus in any units of energy and velocity. -/
-lemma conj_helicityPhase_mul_helicityPhase_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      ∀ (hE : E.val ≠ 0) (A : (MulAction.stabilizer (restricted 3)
-        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup),
-        starRingEnd ℂ (helicityPhase c hE A : ℂ) * (helicityPhase c hE A : ℂ) = 1) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A,
-    fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A⟩
-
-/-- The helicity phase depends continuously on the little-group element in any units of energy
-and velocity. -/
-lemma continuous_helicityPhase_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      ∀ hE : E.val ≠ 0, Continuous (helicityPhase c hE)) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE => continuous_helicityPhase hE, fun _ hE => continuous_helicityPhase hE⟩
-
-/-- The null rotations are the kernel of the helicity phase in any units of energy and
-velocity. -/
-lemma helicityPhase_eq_one_iff_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      ∀ (hE : E.val ≠ 0) (A : (MulAction.stabilizer (restricted 3)
-        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup),
-        helicityPhase c hE A = 1 ↔ ∃ z : ℂ, A.1.1 = !![1, 0; z, 1]) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE A => helicityPhase_eq_one_iff hE A,
-    fun _ hE A => helicityPhase_eq_one_iff hE A⟩
-
-/-- Every phase is a helicity phase in any units of energy and velocity. -/
-lemma helicityPhase_surjective_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      ∀ hE : E.val ≠ 0, Function.Surjective (helicityPhase c hE)) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE => helicityPhase_surjective hE, fun _ hE => helicityPhase_surjective hE⟩
 
 end Vector
 

@@ -291,24 +291,6 @@ lemma stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin d) :
   rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
 
-/-- Changing mass and velocity units preserves the nonzero mass condition and the requirement
-that the column along the momentum axis match the corresponding column of the identity matrix. -/
-lemma mem_stabilizer_tachyonicMomentum_iff_isDimensionallyCorrect (i : Fin d)
-    (Λ : restricted d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      m.val ≠ 0 ∧ (Λ ∈ MulAction.stabilizer (restricted d) (tachyonicMomentum c m.val i) ↔
-        ∀ μ, Λ.1.1 μ (Sum.inr i) = if Sum.inr i = μ then 1 else 0)) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext m
-  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
-  apply propext
-  have h := NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne'
-  simp only [ne_eq, mul_eq_zero, h, false_or]
-  by_cases hm : m.val = 0
-  · simp [hm]
-  rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum (mul_ne_zero h hm)]
-
 /-!
 
 ## E. The lifted tachyonic little group

@@ -145,16 +145,6 @@ lemma measurableSet_massShell : MeasurableSet (massShell c m : Set (Vector d)) :
     continuous_const).measurableSet.inter
     (isOpen_lt continuous_const (coordCLM (Sum.inl 0)).continuous).measurableSet
 
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- The mass shell is a measurable set in every system of units. -/
-lemma measurableSet_massShell_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      MeasurableSet (massShell c m.val : Set (Vector d))) := by
-  intro u v
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true measurableSet_massShell measurableSet_massShell)
-
 /-- A four-momentum on the mass shell is in the causal future of the origin. -/
 lemma causallyFollows_zero_of_mem_massShell (hp : p ∈ massShell c m) : causallyFollows 0 p :=
   causallyFollows_zero_iff.mpr ⟨(minkowskiProduct_self_eq_of_mem_massShell hp).symm ▸ sq_nonneg _,
@@ -227,35 +217,6 @@ lemma apply_inr_eq_of_mem_massShell_zero_of_add_nonpos (hp : p ∈ massShell c 0
   · exact pow_eq_zero_iff two_ne_zero |>.mp <|
       (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => sq_nonneg _).mp hrest j
         (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ _⟩)
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- For a massless particle, the energy divided by the speed of light is the size of the
-momentum. This holds in every system of units. -/
-lemma apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      p.val ∈ massShell c 0 → p.val (Sum.inl 0) ^ 2 = ∑ i, p.val (Sum.inr i) ^ 2) := by
-  intro u v
-  funext c p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ => apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero,
-    fun _ => apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero⟩
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- Take a massless particle whose energy divided by the speed of light, plus its momentum along
-an axis, is not positive. It moves along the negative direction of that axis. This holds in every
-system of units. -/
-lemma apply_inr_eq_of_mem_massShell_zero_of_add_nonpos_isDimensionallyCorrect {d : ℕ}
-    (i j : Fin d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      p.val ∈ massShell c 0 → p.val (Sum.inl 0) + p.val (Sum.inr i) ≤ 0 →
-        p.val (Sum.inr j) = if j = i then -p.val (Sum.inl 0) else 0) := by
-  intro u v
-  funext c p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hp h => apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp h j,
-    fun _ hp h => apply_inr_eq_of_mem_massShell_zero_of_add_nonpos hp h j⟩
 
 /-!
 
@@ -347,8 +308,7 @@ lemma smul_mem_neg_massShell_iff {k m' : ℝ} {c' : SpeedOfLight} (hk : 0 < k)
     timeComponent_smul, h, mul_pow, mul_right_inj' (pow_ne_zero 2 hk.ne'),
     ← mul_zero k, mul_lt_mul_iff_right₀ hk, mul_zero]
 
-open Dimension UnitDependent LTMCTUnitChoices
-
+open Dimension UnitDependent LTMCTUnitChoices in
 /-- Membership in the negative-energy shell is independent of units. -/
 lemma mem_neg_massShell_isDimensionallyCorrect (d : ℕ) :
     IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
@@ -360,15 +320,6 @@ lemma mem_neg_massShell_isDimensionallyCorrect (d : ℕ) :
   apply propext
   apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
-
-/-- That a mass and its absolute value give the same mass shell holds in every system of units. -/
-lemma massShell_abs_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (massShell c |m.val| : Set (Vector d)) = massShell c m.val) := by
-  intro u v
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (massShell_abs _ _) (massShell_abs _ _))
 
 /-!
 
@@ -400,20 +351,6 @@ lemma minkowskiProduct_self_eq_zero_iff
     · exact hp
     · simp
 
-/-- The light-cone decomposition holds in every system of units. -/
-lemma minkowskiProduct_self_eq_zero_iff_isDimensionallyCorrect
-    (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      ⟪p.val, p.val⟫ₘ = 0 ↔ p.val ∈ massShell c 0 ∨ p.val ∈ -(massShell c 0) ∨
-        p.val ∈ MulAction.orbit (LorentzGroup.restricted d) (0 : Vector d)) := by
-  intro u v
-  funext c p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true
-    (minkowskiProduct_self_eq_zero_iff _)
-    (minkowskiProduct_self_eq_zero_iff _))
-
 /-!
 
 ## H. Timelike momenta
@@ -439,17 +376,6 @@ lemma minkowskiProduct_self_pos_iff (c : SpeedOfLight) :
   · rintro ⟨m, ⟨hm, heq, _⟩, _⟩
     rw [heq]
     exact pow_pos (mul_pos hm c.pos) _
-
-/-- The classification of timelike momenta by positive mass holds in every system of units. -/
-lemma minkowskiProduct_self_pos_iff_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 < ⟪p.val, p.val⟫ₘ ↔ ∃! m : ℝ, 0 < m ∧
-        (p.val ∈ massShell c m ∨ p.val ∈ -(massShell c m))) := by
-  intro u v
-  funext c p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (minkowskiProduct_self_pos_iff _) (minkowskiProduct_self_pos_iff _))
 
 end Vector
 
