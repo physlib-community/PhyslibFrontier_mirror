@@ -182,7 +182,9 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
-import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily
+import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
+import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
+import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree

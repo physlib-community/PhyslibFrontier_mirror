@@ -22,7 +22,7 @@ The Poisson bracket of two linear observables is a constant,
 the two coefficient vectors `x = (a, b)` and `y = (a', b')`. It is the classical counterpart of the
 canonical commutation relations `[A(x), A(y)] = iℏω(x, y)`. Through it, classical mechanics
 appears as the limit `ℏ → 0` of quantum mechanics, in
-`PhyslibFrontier/QuantumMechanics/WeylSystem/HbarFamily.lean`.
+`PhyslibFrontier/QuantumMechanics/WeylSystem/HbarFamily/Basic.lean`.
 
 As in `ClassicalMechanics.poissonBracket`, phase-space functions are read as `f p q`, with the
 momentum `p` first and the position `q` second.

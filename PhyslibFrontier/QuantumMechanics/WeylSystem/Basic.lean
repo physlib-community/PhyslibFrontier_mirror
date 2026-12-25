@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 /-!
 
@@ -74,6 +75,8 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.inner_apply_eq_inner_apply_neg` : on a Hilbert space, `⟨W(y) ψ, φ⟩ = ⟨ψ, W(-y) φ⟩`.
 - `WeylSystem.inner_apply_apply` : the overlap of `W(x) ψ` and `W(y) φ` is a matrix element of
   `W(y - x)`.
+- `WeylSystem.inner_apply_apply_apply` : displacing a state with `W(y)` multiplies the expectation
+  value of `W(x)` by `e^{iω(y, x)}`.
 - `WeylSystem.norm_linearCombination_apply_eq` : the norm of a superposition `∑_x c_x W(x) Ω`
   depends only on the coefficients `c_x` and the expectation values `⟨Ω, W(x) Ω⟩`.
 - `WeylSystem.norm_apply_apply` : Weyl operators on a Hilbert space preserve norms.
@@ -348,6 +351,22 @@ lemma inner_apply_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
   rw [inner_apply_eq_inner_apply_neg, ← mul_apply_eq_comp, apply_mul_apply, smul_apply,
     inner_smul_right, neg_add_eq_sub]
   simp
+
+section
+
+variable? {H : Type*} [QuantumHilbertSpace H] =>
+  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- For an antisymmetric form `ω`, displacing a state `ψ` with the Weyl operator `W(y)` multiplies
+the expectation value of `W(x)` by a phase, `⟨W(y) ψ, W(x) W(y) ψ⟩ = e^{iω(y, x)} ⟨ψ, W(x) ψ⟩`. -/
+lemma inner_apply_apply_apply (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAlt) (x y : V) (ψ : H) :
+    inner ℂ (W y ψ) (W x (W y ψ)) = exp (I * ω y x) * inner ℂ ψ (W x ψ) := by
+  have h := W.apply_mul_apply_mul_apply_neg hω x (-y)
+  rw [neg_neg, map_neg, ← LinearMap.IsAlt.neg hω y x, neg_neg] at h
+  rw [inner_apply_eq_inner_apply_neg, ← mul_apply_eq_comp, ← mul_apply_eq_comp, h, smul_apply,
+    inner_smul_right]
+
+end
 
 /-- Let `W` and `W'` be two Weyl systems for the same form `ω`, on two Hilbert spaces. Let `Ω` be a
 state of the first and `Ω'` a state of the second, with the same expectation values,

@@ -54,6 +54,11 @@ correspondence can be stated with Physlib's Poisson bracket.
 The plane-wave Poisson bracket above is the motivation. It is not formalized here, since Physlib's
 Poisson bracket is for real-valued observables.
 
+States have a classical limit too. Take a quasi-free state whose fluctuations are proportional to
+`ℏ`, and displace it to a point of phase space. As `ℏ → 0` it tends to the classical state at that
+point, see `WeylSystem.HbarFamily.displacedState`. An example of a family is the Schrödinger
+representation with Planck's constant, `WeylSystem.HbarFamily.schrodingerRepresentation`.
+
 ## ii. Key results
 
 - `WeylSystem.HbarFamily` : Weyl operators `W ℏ x` for the form `ℏω`, for every value of `ℏ`.
