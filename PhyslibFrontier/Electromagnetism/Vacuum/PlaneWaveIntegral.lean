@@ -208,10 +208,9 @@ lemma planeWaveIntegral_congr_ae
     (h : ψ =ᵐ[ρ] φ) :
     planeWaveIntegral ℏ L ρ s ψ = planeWaveIntegral ℏ L ρ s φ := by
   ext x μ
-  rw [planeWaveIntegral_apply_apply, planeWaveIntegral_apply_apply, ISL2C.planeWaveIntegral_def,
-    ISL2C.planeWaveIntegral_def]
-  refine congrArg Complex.re (integral_congr_ae (h.mono fun k hk => ?_))
-  simp only [momentumSpacePotential_def, hk]
+  rw [planeWaveIntegral_apply_apply, planeWaveIntegral_apply_apply]
+  refine congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_congr_ae ℏ ρ ?_) x)
+  exact h.mono fun k hk => by simp only [momentumSpacePotential_def, hk]
 
 /-- The plane-wave integral of the sum of two photon wave functions `ψ` and `φ` is the sum of their
 plane-wave integrals. This is the superposition principle. Each component of their momentum-space

@@ -77,6 +77,8 @@ under the integral sign.
 ## ii. Key results
 
 - `Lorentz.ISL2C.planeWaveIntegral` : the plane-wave integral of a spin-zero wave function.
+- `Lorentz.ISL2C.planeWaveIntegral_congr_ae` : wave functions that agree almost everywhere give
+  the same field.
 - `Lorentz.ISL2C.planeWaveIntegral_inducedRepresentation_trivial` : it transforms as a scalar
   field.
 - `Lorentz.ISL2C.planeWaveIntegral_inducedUnitaryRepresentation_trivial` : the same for the
@@ -180,6 +182,11 @@ lemma norm_planeWaveIntegral_le (ψ : MulAction.orbit (restricted 3) q → ℂ) 
   refine (norm_integral_le_integral_norm _).trans_eq ?_
   simp
 
+/-- Two wave functions that agree almost everywhere have the same plane-wave integral. -/
+lemma planeWaveIntegral_congr_ae {ψ φ : MulAction.orbit (restricted 3) q → ℂ} (h : ψ =ᵐ[ν] φ) :
+    planeWaveIntegral ℏ ν ψ = planeWaveIntegral ℏ ν φ :=
+  funext fun _ => integral_congr_ae (h.mono fun _ hk => congrArg (· * _) hk)
+
 /-- The superposition principle: the plane-wave integral of the sum of two integrable wave
 functions is the sum of their plane-wave integrals. -/
 lemma planeWaveIntegral_add {ψ φ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ ν)
@@ -276,12 +283,9 @@ lemma planeWaveIntegral_inducedUnitaryRepresentation_trivial
     (f : Lp ℂ 2 ν) (x : SpaceTime 3) :
     planeWaveIntegral ℏ ν (inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ)
       continuous_snd (fun _ _ => rfl) ν g f) x = planeWaveIntegral ℏ ν f (g⁻¹ • x) := by
-  rw [← planeWaveIntegral_inducedRepresentation_trivial ℏ ν L g, planeWaveIntegral_def,
-    planeWaveIntegral_def]
-  refine integral_congr_ae ?_
-  filter_upwards [coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ)
-    continuous_snd (fun _ _ => rfl) ν g f] with k hk
-  rw [hk]
+  rw [← planeWaveIntegral_inducedRepresentation_trivial ℏ ν L g, planeWaveIntegral_congr_ae ℏ ν
+    (coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ) continuous_snd
+      (fun _ _ => rfl) ν g f)]
 
 /-!
 
@@ -404,10 +408,8 @@ reduced Planck constant. -/
 private lemma norm_mul_mul_le (μ : Fin 1 ⊕ Fin 3) (k : MulAction.orbit (restricted 3) q) (z : ℂ) :
     ‖-(Complex.I / ℏ) * (minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) * z‖ ≤
       |ℏ|⁻¹ * (‖(k : Vector 3)‖ * ‖z‖) := by
-  have hη : |minkowskiMatrix μ μ| = 1 := by
-    have h : |minkowskiMatrix μ μ| * |minkowskiMatrix μ μ| = 1 := by
-      rw [← abs_mul, minkowskiMatrix.η_apply_mul_η_apply_diag, abs_one]
-    nlinarith [abs_nonneg (minkowskiMatrix μ μ)]
+  have hη : |minkowskiMatrix μ μ| = 1 := (abs_eq zero_le_one).2
+    (mul_self_eq_one_iff.1 (minkowskiMatrix.η_apply_mul_η_apply_diag μ))
   rw [norm_mul, norm_mul, norm_neg, norm_div, Complex.norm_I, Complex.norm_real, Complex.norm_real,
     Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, hη, one_mul, one_div, mul_assoc]
   gcongr
@@ -586,18 +588,6 @@ lemma ae_eq_zero_of_planeWaveIntegral_eq_zero (hℏ : ℏ ≠ 0)
   rw [hF, Pi.zero_apply, smul_eq_zero] at hp
   exact hp.resolve_left (by positivity)
 
-/-- An integrable spin-zero wave function on the positive-energy mass shell gives the zero field
-if and only if it vanishes almost everywhere. The measure is the invariant measure
-`d³p / (2 p⁰)` of `Lorentz.Vector.massiveOrbitMeasure`. It needs a nonzero reduced Planck
-constant `ℏ`. -/
-lemma planeWaveIntegral_eq_zero_iff (hℏ : ℏ ≠ 0) {ψ : MulAction.orbit (restricted 3) q → ℂ}
-    (hψ : Integrable ψ (massiveOrbitMeasure hm ht)) :
-    planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) ψ = 0 ↔ ψ =ᵐ[massiveOrbitMeasure hm ht] 0 := by
-  refine ⟨fun h => ae_eq_zero_of_planeWaveIntegral_eq_zero hm ht hℏ hψ fun x _ => congrFun h x,
-    fun h => funext fun x => ?_⟩
-  rw [planeWaveIntegral_def, Pi.zero_apply]
-  exact integral_eq_zero_of_ae (h.mono fun k hk => by simp [hk])
-
 /-- A spin-zero wave function on the positive-energy mass shell is determined by its field. Two
 integrable wave functions give the same plane-wave integral if and only if they agree almost
 everywhere. The measure is the invariant measure `d³p / (2 p⁰)` of
@@ -606,9 +596,11 @@ lemma planeWaveIntegral_inj (hℏ : ℏ ≠ 0) {ψ φ : MulAction.orbit (restric
     (hψ : Integrable ψ (massiveOrbitMeasure hm ht))
     (hφ : Integrable φ (massiveOrbitMeasure hm ht)) :
     planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) ψ =
-      planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) φ ↔ ψ =ᵐ[massiveOrbitMeasure hm ht] φ := by
-  rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ _ hψ hφ,
-    planeWaveIntegral_eq_zero_iff hm ht hℏ (hψ.sub hφ), sub_ae_eq_zero]
+      planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) φ ↔ ψ =ᵐ[massiveOrbitMeasure hm ht] φ :=
+  ⟨fun h => (sub_ae_eq_zero _ _).1 <|
+    ae_eq_zero_of_planeWaveIntegral_eq_zero hm ht hℏ (hψ.sub hφ) fun x _ => by
+      rw [planeWaveIntegral_sub ℏ _ hψ hφ, h, sub_self, Pi.zero_apply],
+    planeWaveIntegral_congr_ae ℏ _⟩
 
 end MassiveOrbit
 
@@ -654,19 +646,6 @@ lemma ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : ℏ �
   simp only [hF, hp0, ↓reduceDIte, Pi.zero_apply, smul_eq_zero] at hp
   exact hp.resolve_left (one_div_ne_zero (mul_ne_zero two_ne_zero (norm_ne_zero_iff.2 hp0)))
 
-/-- An integrable spin-zero wave function on the positive-energy massless shell gives the zero
-field if and only if it vanishes almost everywhere. The measure is the invariant measure
-`d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. It
-needs a nonzero reduced Planck constant `ℏ`. -/
-lemma planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff (hℏ : ℏ ≠ 0)
-    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ (masslessOrbitMeasure hm ht)) :
-    planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ = 0 ↔
-      ψ =ᵐ[masslessOrbitMeasure hm ht] 0 := by
-  refine ⟨fun h => ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero hm ht hℏ hψ
-    fun x _ => congrFun h x, fun h => funext fun x => ?_⟩
-  rw [planeWaveIntegral_def, Pi.zero_apply]
-  exact integral_eq_zero_of_ae (h.mono fun k hk => by simp [hk])
-
 /-- A spin-zero wave function on the positive-energy massless shell is determined by its field.
 Two integrable wave functions give the same plane-wave integral if and only if they agree almost
 everywhere. The measure is the invariant measure `d³p / (2 ‖p‖)` of
@@ -678,9 +657,11 @@ lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
     (hφ : Integrable φ (masslessOrbitMeasure hm ht)) :
     planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ =
       planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) φ ↔
-      ψ =ᵐ[masslessOrbitMeasure hm ht] φ := by
-  rw [← sub_eq_zero, ← planeWaveIntegral_sub ℏ _ hψ hφ,
-    planeWaveIntegral_masslessOrbitMeasure_eq_zero_iff hm ht hℏ (hψ.sub hφ), sub_ae_eq_zero]
+      ψ =ᵐ[masslessOrbitMeasure hm ht] φ :=
+  ⟨fun h => (sub_ae_eq_zero _ _).1 <|
+    ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero hm ht hℏ (hψ.sub hφ) fun x _ => by
+      rw [planeWaveIntegral_sub ℏ _ hψ hφ, h, sub_self, Pi.zero_apply],
+    planeWaveIntegral_congr_ae ℏ _⟩
 
 /-!
 
