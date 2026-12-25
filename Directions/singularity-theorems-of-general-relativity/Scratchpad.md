@@ -49,31 +49,44 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - `Relativity/General/LorentzianMetric/IsSpacelike.lean`: `IsSpacelike` (zero is spacelike);
   spacelike is the same as not causal; every vector is timelike, null or spacelike; the vectors
   orthogonal to a timelike vector are spacelike.
+- `Relativity/General/LorentzianMetric/TimeCone.lean`: `timeCone v`, the timelike `w` with
+  `g.inner x v w < 0`. Every timelike vector is in `timeCone v` or `timeCone (-v)`, and these are
+  disjoint; two vectors of a time cone have negative scalar product
+  (`inner_neg_of_mem_timeCone_of_mem_timeCone`, O'Neill, Chapter 5, Lemma 29); every vector of a
+  time cone has that cone as its time cone (`IsTimelike.timeCone_eq_of_mem_timeCone`); a time cone
+  contains sums and positive multiples, and is convex and open. `continuous_inner_self` was added
+  to `Basic.lean` for the openness.
 
 ## Next steps, in order
 
-1. Time cones: for timelike `v`, the timelike `w` with `g.inner x v w < 0`. This is an equivalence
-   relation with two classes (transitivity from the reverse Cauchy-Schwarz inequality), each cone
-   is convex, and the reverse triangle inequality holds in a cone (O'Neill, Chapter 5, the part on
-   timecones). The causal vectors `w` with `g.inner x v w < 0` extend a cone to its closure
-   without zero; `IsTimelike.inner_ne_zero_of_isCausal` says every causal vector is in one of the
-   two.
-2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
+1. The causal cone of a timelike `v`, in `LorentzianMetric/CausalCone.lean`: the causal vectors
+   `w` with `g.inner x v w < 0`. It is the closure of the time cone without zero.
+   `IsTimelike.inner_ne_zero_of_isCausal` says every causal vector is in the causal cone of `v` or
+   of `-v`. `inner_neg_of_mem_timeCone_of_isCausal` already gives the scalar product of a vector
+   of the time cone with one of the causal cone. Still to prove: two vectors of a causal cone
+   have `g.inner x v w ≤ 0`, with equality only for proportional null vectors (same proof, with
+   `z = g.inner x u w • v - g.inner x u v • w` orthogonal to `u`); sums and positive multiples.
+2. The length `√(-g.inner x v v)` of a timelike vector (the proper time), as its own definition,
+   and the reverse triangle inequality in a time cone (O'Neill, Chapter 5, Corollary 31). It
+   follows from `IsTimelike.inner_self_mul_inner_self_le_inner_sq` and
+   `inner_neg_of_mem_timeCone_of_mem_timeCone`. Not needed for the Penrose theorem, only for
+   the theorems on timelike geodesics.
+3. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
    Mathlib's `riemannianMetricVectorSpace`.
-3. Time orientation: a continuous timelike vector field. A spacetime is a Lorentzian metric with a
-   time orientation. Future-directed causal vectors.
-4. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
+4. Time orientation: a continuous timelike vector field, whose time cone is the future. A
+   spacetime is a Lorentzian metric with a time orientation. Future-directed causal vectors.
+5. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
    transitivity; achronal sets.
-5. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
+6. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-6. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
+7. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-7. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+8. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
 ## Notes
@@ -83,5 +96,8 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - For linearity of `g.inner x` in the first vector use `inner_smul_left` or
   `ContinuousLinearMap.map_add₂`, `map_sub₂`, `map_smul₂`; in the second vector `map_add`,
   `map_sub` and `inner_smul_right` work.
-- The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`. A
-  lemma about two of these goes in the later file.
+- The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`,
+  `TimeCone`. A lemma about two of these goes in the later file.
+- `TangentSpace I x` has a topology but no norm instance, so `ContinuousLinearMap.continuous₂` and
+  `Continuous.clm_apply` do not apply to `g.inner x` directly. Prove the continuity for a bilinear
+  map on `E` and apply it to `g.inner x`, as in `continuous_inner_self`.
