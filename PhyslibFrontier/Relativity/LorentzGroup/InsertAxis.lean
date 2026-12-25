@@ -85,26 +85,34 @@ variable {d : ℕ}
 
 /-- The reordering of the indices of `d + 1` spatial dimensions that puts the axis `i` last, after
 the time direction and the other spatial axes, in their order. -/
-local notation "𝓔[" i "]" => Equiv.trans (Equiv.sumCongr (Equiv.refl (Fin 1))
-  (Equiv.trans (finSuccEquiv' i)
-    (Equiv.optionEquivSumPUnit (Fin _) : Option (Fin _) ≃ Fin _ ⊕ Unit)))
-    (Equiv.symm (Equiv.sumAssoc (Fin 1) (Fin _) Unit))
+private def axisLastEquiv (i : Fin (d + 1)) : Fin 1 ⊕ Fin (d + 1) ≃ (Fin 1 ⊕ Fin d) ⊕ Unit :=
+  ((Equiv.refl (Fin 1)).sumCongr ((finSuccEquiv' i).trans
+    (Equiv.optionEquivSumPUnit (Fin d) : Option (Fin d) ≃ Fin d ⊕ Unit))).trans
+    (Equiv.sumAssoc (Fin 1) (Fin d) Unit).symm
+
+/-- The reordering keeps the time direction first. -/
+@[simp]
+private lemma axisLastEquiv_inl (i : Fin (d + 1)) (a : Fin 1) :
+    axisLastEquiv i (Sum.inl a) = Sum.inl (Sum.inl a) := rfl
 
 /-- The reordering puts the axis `i` in the last place. -/
-private lemma sumAssoc_finSuccEquiv'_inr_self (i : Fin (d + 1)) :
-    𝓔[i] (Sum.inr i) = Sum.inr PUnit.unit := by
-  simp [finSuccEquiv'_at]
+@[simp]
+private lemma axisLastEquiv_inr_self (i : Fin (d + 1)) :
+    axisLastEquiv i (Sum.inr i) = Sum.inr () := by
+  simp [axisLastEquiv, finSuccEquiv'_at]
 
 /-- The reordering keeps the other spatial axes, in their order. -/
-private lemma sumAssoc_finSuccEquiv'_inr_succAbove (i : Fin (d + 1)) (j : Fin d) :
-    𝓔[i] (Sum.inr (i.succAbove j)) = Sum.inl (Sum.inr j) := by
-  simp [finSuccEquiv'_succAbove]
+@[simp]
+private lemma axisLastEquiv_inr_succAbove (i : Fin (d + 1)) (j : Fin d) :
+    axisLastEquiv i (Sum.inr (i.succAbove j)) = Sum.inl (Sum.inr j) := by
+  simp [axisLastEquiv, finSuccEquiv'_succAbove]
 
 /-- After the reordering, the Minkowski metric of `d + 1` spatial dimensions has two blocks. One
 is the Minkowski metric of `d` spatial dimensions, the other is `-1` for the axis `i`. -/
 private lemma minkowskiMatrix_eq_submatrix (i : Fin (d + 1)) :
     @minkowskiMatrix (d + 1) =
-      (fromBlocks (@minkowskiMatrix d) 0 0 (-1)).submatrix 𝓔[i] 𝓔[i] := by
+      (fromBlocks (@minkowskiMatrix d) 0 0 (-1)).submatrix (axisLastEquiv i)
+        (axisLastEquiv i) := by
   have h1 : -(1 : Matrix Unit Unit ℝ) = diagonal (fun _ => -1) := by
     rw [← diagonal_one, diagonal_neg]
   rw [as_diagonal, as_diagonal, h1, fromBlocks_diagonal, submatrix_diagonal_equiv]
@@ -112,15 +120,13 @@ private lemma minkowskiMatrix_eq_submatrix (i : Fin (d + 1)) :
   funext μ
   rcases μ with a | j
   · rfl
-  · rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩
-    · simp only [Function.comp_apply, sumAssoc_finSuccEquiv'_inr_self]; rfl
-    · simp only [Function.comp_apply, sumAssoc_finSuccEquiv'_inr_succAbove]; rfl
+  · rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩ <;> simp
 
 /-- The dual of a block matrix of this form, the metric-weighted transpose, has the same form. -/
 private lemma dual_submatrix_fromBlocks (i : Fin (d + 1))
     (A : Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin d) ℝ) :
-    dual ((fromBlocks A 0 0 1).submatrix 𝓔[i] 𝓔[i]) =
-      (fromBlocks (dual A) 0 0 1).submatrix 𝓔[i] 𝓔[i] := by
+    dual ((fromBlocks A 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i)) =
+      (fromBlocks (dual A) 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i) := by
   rw [dual, minkowskiMatrix_eq_submatrix i, transpose_submatrix, submatrix_mul_equiv,
     submatrix_mul_equiv, fromBlocks_transpose, fromBlocks_multiply, fromBlocks_multiply]
   simp [dual]
@@ -129,13 +135,14 @@ private lemma dual_submatrix_fromBlocks (i : Fin (d + 1))
 when its block of `d` spatial dimensions is a Lorentz transformation. -/
 private lemma submatrix_fromBlocks_mem_iff (i : Fin (d + 1))
     (A : Matrix (Fin 1 ⊕ Fin d) (Fin 1 ⊕ Fin d) ℝ) :
-    (fromBlocks A 0 0 1).submatrix 𝓔[i] 𝓔[i] ∈ LorentzGroup (d + 1) ↔ A ∈ LorentzGroup d := by
+    (fromBlocks A 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i) ∈ LorentzGroup (d + 1) ↔
+      A ∈ LorentzGroup d := by
   rw [mem_iff_self_mul_dual, mem_iff_self_mul_dual, dual_submatrix_fromBlocks,
-    submatrix_mul_equiv, fromBlocks_multiply, ← submatrix_one_equiv 𝓔[i]]
+    submatrix_mul_equiv, fromBlocks_multiply, ← submatrix_one_equiv (axisLastEquiv i)]
   simp only [Matrix.mul_zero, add_zero, Matrix.zero_mul, Matrix.mul_one, zero_add]
   constructor
   · intro h
-    have h' := congrArg (fun M => (M.submatrix (𝓔[i]).symm (𝓔[i]).symm)) h
+    have h' := congrArg (fun M => (M.submatrix (axisLastEquiv i).symm (axisLastEquiv i).symm)) h
     simp only [submatrix_submatrix, Equiv.self_comp_symm, submatrix_id_id] at h'
     rw [← fromBlocks_one] at h'
     exact (fromBlocks_inj.mp h').1
@@ -154,7 +161,7 @@ transformation `Λ` on time and on the spatial axes other than the axis `i`, and
 are the Lorentz transformations of time and of the x and z axes. -/
 @[no_expose]
 def insertAxis (i : Fin (d + 1)) : LorentzGroup d →* LorentzGroup (d + 1) where
-  toFun Λ := ⟨(fromBlocks Λ.1 0 0 1).submatrix 𝓔[i] 𝓔[i],
+  toFun Λ := ⟨(fromBlocks Λ.1 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i),
     (submatrix_fromBlocks_mem_iff i Λ.1).2 Λ.2⟩
   map_one' := Subtype.ext (by
     dsimp only
@@ -168,14 +175,15 @@ def insertAxis (i : Fin (d + 1)) : LorentzGroup d →* LorentzGroup (d + 1) wher
 
 /-- The matrix of the Lorentz transformation that leaves the axis `i` unchanged, in blocks. -/
 private lemma coe_insertAxis (i : Fin (d + 1)) (Λ : LorentzGroup d) :
-    (insertAxis i Λ).1 = (fromBlocks Λ.1 0 0 1).submatrix 𝓔[i] 𝓔[i] := rfl
+    (insertAxis i Λ).1 = (fromBlocks Λ.1 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i) :=
+  rfl
 
 /-- The column of the axis `i` of the transformation leaving that axis unchanged is the same column
 of the identity matrix. -/
 lemma insertAxis_val_apply_inr_self (i : Fin (d + 1)) (Λ : LorentzGroup d)
     (μ : Fin 1 ⊕ Fin (d + 1)) :
     (insertAxis i Λ).1 μ (Sum.inr i) = if Sum.inr i = μ then 1 else 0 := by
-  rw [coe_insertAxis, submatrix_apply, sumAssoc_finSuccEquiv'_inr_self]
+  rw [coe_insertAxis, submatrix_apply, axisLastEquiv_inr_self]
   rcases μ with a | j
   · simp
   · rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩ <;> simp
@@ -185,7 +193,7 @@ identity matrix. -/
 lemma insertAxis_val_inr_self_apply (i : Fin (d + 1)) (Λ : LorentzGroup d)
     (ν : Fin 1 ⊕ Fin (d + 1)) :
     (insertAxis i Λ).1 (Sum.inr i) ν = if Sum.inr i = ν then 1 else 0 := by
-  rw [coe_insertAxis, submatrix_apply, sumAssoc_finSuccEquiv'_inr_self]
+  rw [coe_insertAxis, submatrix_apply, axisLastEquiv_inr_self]
   rcases ν with a | j
   · simp
   · rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩ <;> simp
@@ -233,8 +241,8 @@ lemma isOrthochronous_insertAxis_iff (i : Fin (d + 1)) (Λ : LorentzGroup d) :
 /-- The transformation leaving the axis `i` unchanged is proper and orthochronous exactly when the
 Lorentz transformation `Λ` is. -/
 lemma insertAxis_mem_restricted_iff (i : Fin (d + 1)) (Λ : LorentzGroup d) :
-    insertAxis i Λ ∈ restricted (d + 1) ↔ Λ ∈ restricted d := by
-  exact and_congr (isProper_insertAxis_iff i Λ) (isOrthochronous_insertAxis_iff i Λ)
+    insertAxis i Λ ∈ restricted (d + 1) ↔ Λ ∈ restricted d :=
+  and_congr (isProper_insertAxis_iff i Λ) (isOrthochronous_insertAxis_iff i Λ)
 
 /-!
 
@@ -246,8 +254,8 @@ open Lorentz.Vector
 
 /-- The transformation leaving the axis `i` unchanged fixes the basis vector of that axis. -/
 lemma insertAxis_smul_basis_inr_self (i : Fin (d + 1)) (Λ : LorentzGroup d) :
-    insertAxis i Λ • basis (Sum.inr i) = basis (Sum.inr i) := by
-  exact (smul_basis_eq_basis_iff _ _).2 (insertAxis_val_apply_inr_self i Λ)
+    insertAxis i Λ • basis (Sum.inr i) = basis (Sum.inr i) :=
+  (smul_basis_eq_basis_iff _ _).2 (insertAxis_val_apply_inr_self i Λ)
 
 /-- Every Lorentz transformation of `d + 1` spatial dimensions that fixes the basis vector of the
 spatial axis `i` acts only on time and on the other spatial axes. -/
@@ -255,28 +263,16 @@ lemma exists_insertAxis_eq_of_smul_basis_inr_self (i : Fin (d + 1)) (Λ : Lorent
     (h : Λ • basis (Sum.inr i) = basis (Sum.inr i)) : ∃ Λ', insertAxis i Λ' = Λ := by
   have hcol := (smul_basis_eq_basis_iff (Sum.inr i) Λ).1 h
   have hrow := val_apply_eq_of_smul_basis_eq (Sum.inr i) Λ h
-  set E := 𝓔[i] with hE
-  set M := (Λ.1.submatrix E.symm E.symm).toBlocks₁₁ with hM
-  have hEi : E.symm (Sum.inr ()) = Sum.inr i := by
-    rw [Equiv.symm_apply_eq, hE, sumAssoc_finSuccEquiv'_inr_self]
-  have hne (a : Fin 1 ⊕ Fin d) : Sum.inr i ≠ E.symm (Sum.inl a) := by
-    rw [← hEi]
-    exact fun h' => Sum.inr_ne_inl (E.symm.injective h')
-  have hblocks : fromBlocks M 0 0 1 = Λ.1.submatrix E.symm E.symm := by
-    rw [← fromBlocks_toBlocks (Λ.1.submatrix E.symm E.symm)]
-    refine fromBlocks_inj.2 ⟨rfl, ?_, ?_, ?_⟩
-    · ext a u
-      rw [toBlocks₁₂, of_apply, submatrix_apply, hEi, hcol]
-      simp only [hne a, ↓reduceIte, Matrix.zero_apply]
-    · ext u b
-      rw [toBlocks₂₁, of_apply, submatrix_apply, hEi, hrow]
-      simp only [hne b, ↓reduceIte, Matrix.zero_apply]
-    · ext u u'
-      rw [toBlocks₂₂, of_apply, submatrix_apply, hEi, hcol, Subsingleton.elim u u',
-        one_apply_eq]
-      simp only [↓reduceIte]
-  have hΛ : Λ.1 = (fromBlocks M 0 0 1).submatrix E E := by
-    rw [hblocks, submatrix_submatrix, Equiv.symm_comp_self, submatrix_id_id]
+  set M := Λ.1.submatrix (Sum.map id i.succAbove) (Sum.map id i.succAbove)
+  have hΛ : Λ.1 = (fromBlocks M 0 0 1).submatrix (axisLastEquiv i) (axisLastEquiv i) := by
+    ext μ ν
+    rcases μ with a | j <;> rcases ν with b | k
+    · simp [M]
+    · rcases Fin.eq_self_or_eq_succAbove i k with rfl | ⟨k, rfl⟩ <;> simp [M, hcol]
+    · rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨j, rfl⟩ <;> simp [M, hrow]
+    · rcases Fin.eq_self_or_eq_succAbove i j with hj | ⟨j, rfl⟩ <;>
+        rcases Fin.eq_self_or_eq_succAbove i k with hk | ⟨k, rfl⟩ <;> subst_vars <;>
+        simp [M, hcol, hrow]
   exact ⟨⟨M, (submatrix_fromBlocks_mem_iff i M).1 (hΛ ▸ Λ.2)⟩, Subtype.ext hΛ.symm⟩
 
 /-- A Lorentz transformation of `d + 1` spatial dimensions leaves the axis `i` unchanged, acting
