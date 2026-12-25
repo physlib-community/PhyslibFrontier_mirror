@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
-public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
+public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.OfWeylSystem
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
 /-!
 
@@ -41,6 +41,8 @@ relations.
   generates the Weyl operators `W_S(t x)`.
 - `CCRRepresentation.fieldOperator_schrodingerRepresentation_isEssentiallySelfAdjoint` : the
   closure of `A_S(x)` is self-adjoint.
+- `CCRRepresentation.closure_fieldOperator_ofWeylSystem_schrodingerRepresentation` : the field
+  operators recovered from the Weyl operators `W_S` have the same closures as `A_S(x)`.
 
 ## iii. Table of contents
 
@@ -147,6 +149,15 @@ lemma fieldOperator_schrodingerRepresentation_isEssentiallySelfAdjoint (x : Spac
   rw [LinearPMap.isEssentiallySelfAdjoint_def, closure_fieldOperator_schrodingerRepresentation]
   exact WeylSystem.isSelfAdjoint_generator _ x (Space.symplecticForm_isAlt n)
     (WeylSystem.schrodingerRepresentation_isRegular n)
+
+/-- In the Schrödinger representation, the field operator of a phase-space vector `x` recovered from
+the Weyl operators on the smooth vectors and `A_S(x)` on the Schwartz functions have the same
+closure. -/
+lemma closure_fieldOperator_ofWeylSystem_schrodingerRepresentation (x : Space n × Space n) :
+    ((ofWeylSystem (WeylSystem.schrodingerRepresentation n) (Space.symplecticForm_isAlt n)
+      (WeylSystem.schrodingerRepresentation_isRegular n)).fieldOperator x).closure =
+      ((schrodingerRepresentation n).fieldOperator x).closure := by
+  rw [closure_fieldOperator_ofWeylSystem, closure_fieldOperator_schrodingerRepresentation]
 
 end
 

@@ -182,6 +182,7 @@ import PhyslibFrontier.QuantumMechanics.CARSystem.OfOrthonormal
 import PhyslibFrontier.QuantumMechanics.CARSystem.PolynomialCARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.UniversalSeminorm
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
+import PhyslibFrontier.QuantumMechanics.CCRRepresentation.OfWeylSystem
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.PolynomialRepresentation
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
@@ -214,6 +215,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.ShiftAverage
+import PhyslibFrontier.QuantumMechanics.WeylSystem.SmoothVectors
 import PhyslibFrontier.QuantumMechanics.WeylSystem.TwistedRegularRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.VacuumProjection
 import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra

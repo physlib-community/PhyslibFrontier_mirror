@@ -35,13 +35,19 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `CCRRepresentation/SchrodingerRepresentation.lean`: `A_S` on the Schwartz functions as a
    `CCRRepresentation`, the closure of its field operators generates `W_S(t x)`, and they are
    essentially self-adjoint.
+   From Weyl to CCR: `WeylSystem/SmoothVectors.lean` (`smoothVectors`, the states `ψ` with
+   `x ↦ W(x) ψ` smooth; mapped into themselves by Weyl and field operators; dense for a regular
+   Weyl system on a finite-dimensional phase space) and `CCRRepresentation/OfWeylSystem.lean`
+   (`ofWeylSystem`, the generators on the smooth vectors as a `CCRRepresentation`; their closures
+   are the generators `Φ(x)`, also in the Schrödinger representation).
 
 ## Next steps
 
-1. From a regular Weyl system to a `CCRRepresentation`: its generators `Φ(x)` satisfy the CCR on a
-   common dense domain mapped into itself (smooth vectors, finite-dimensional phase space). A first
-   lemma is covariance: `W(y)` maps the domain of `Φ(x)` into itself, with
-   `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)` (check the sign against
+1. Smooth vectors of the Schrödinger representation: the Schwartz functions are smooth vectors of
+   `WeylSystem.schrodingerRepresentation`, and conversely, so `CCRRepresentation.ofWeylSystem` of it
+   is `CCRRepresentation.schrodingerRepresentation`. So far only the closures of the field operators
+   are known to agree. A related lemma for all Weyl systems is covariance: `W(y)` maps the domain of
+   `Φ(x)` into itself, with `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)` (check the sign against
    `WeylSystem.apply_mul_apply_mul_apply_neg`).
 2. Uniqueness of the CAR algebra, as `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv` gives for Weyl:
    `CARAlgebra.lift B` preserves norms when the target is nonzero. Not started.
@@ -51,6 +57,8 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
 
 ## Notes
 
+- `open scoped ContDiff` turns `ω` into a reserved token and breaks files that call the form `ω`.
+  Use a local notation for `∞`, as in `WeylSystem/SmoothVectors.lean`.
 - `W(t x) = e^{itΦ(x)}` is expressed as "`Φ(x)` is the generator of `t ↦ W(t x)`". The exponential
   of an unbounded self-adjoint operator is not available in Mathlib or Physlib.
 - A real scalar `r` acts on `Module.End ℂ domain` through the real structure of the domain. To
