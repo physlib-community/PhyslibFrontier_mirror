@@ -38,6 +38,8 @@ nothing. So `N ≥ 1` generations are anomaly free exactly when `oneGeneration` 
 
 - `StandardModel.generationsWithRightHandedNeutrinos` : the Standard Model gauge algebra acting on
   `N` generations of fermions, each with a right-handed neutrino.
+- `StandardModel.generationsWithRightHandedNeutrinos_succ_eq_directSum_one` : the fermions of
+  `N + 1` generations are those of `N` generations followed by those of one generation.
 - `StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_one_eq_smul_diagonal` :
   with one generation, the hypercharge generator acts on each fermion by its hypercharge.
 - `StandardModel.injective_toLieHom_generationsWithRightHandedNeutrinos` : when there is at
@@ -108,6 +110,19 @@ lemma representationMatrix_generationsWithRightHandedNeutrinos_one (a : GaugeAlg
   have hij := representationMatrix_directSum_natAdd_natAdd (trivial GaugeAlgebra 0)
     (oneGeneration.directSum (trivial GaugeAlgebra 1)) a i j
   rwa [h, h] at hij
+
+/-- One generation with its right-handed neutrino is `oneGeneration` followed by one Standard
+  Model singlet. -/
+lemma generationsWithRightHandedNeutrinos_one :
+    generationsWithRightHandedNeutrinos 1 = oneGeneration.directSum (trivial GaugeAlgebra 1) :=
+  FermionRepresentation.ext representationMatrix_generationsWithRightHandedNeutrinos_one
+
+/-- The fermions of `N + 1` generations are those of `N` generations followed by those of one
+  generation, each generation with its right-handed neutrino. -/
+lemma generationsWithRightHandedNeutrinos_succ_eq_directSum_one (N : ℕ) :
+    generationsWithRightHandedNeutrinos (N + 1) = (generationsWithRightHandedNeutrinos N).directSum
+      (generationsWithRightHandedNeutrinos 1) := by
+  rw [generationsWithRightHandedNeutrinos_one, generationsWithRightHandedNeutrinos_succ]
 
 /-- With one generation, the hypercharge generator acts on each fermion by its hypercharge, which
   is zero for the right-handed neutrino, the last fermion. -/
