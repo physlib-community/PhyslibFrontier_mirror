@@ -63,6 +63,9 @@ related to the *-algebra of polynomials in the field operators by
   [ref: fewster_rejzner_2019]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the uncertainty principle).
   [ref: hall2013quantum]
+* H. P. Robertson, The Uncertainty Principle, Phys. Rev. 34 (1929), 163–164 (the uncertainty
+  relation for any two observables, with their commutator on the right),
+  https://doi.org/10.1103/PhysRev.34.163 [ref: robertson1929uncertainty]
 
 -/
 
@@ -204,7 +207,8 @@ lemma rawCommutatorExpectation_fieldOperator (x y : V) (u : A.domain) :
 
 /-- In every normalised state `u` of the common domain, the standard deviations of the field
 operators `A(x)` and `A(y)` satisfy Heisenberg's uncertainty relation
-`σ(A(x)) σ(A(y)) ≥ |ω(x, y)| / 2`. -/
+`σ(A(x)) σ(A(y)) ≥ |ω(x, y)| / 2`. It is Robertson's (1929) uncertainty relation for two
+observables, applied to the commutator `[A(x), A(y)] = iω(x, y) 1`, as in Chapter 12 of Hall. -/
 lemma heisenberg_uncertainty (x y : V) (u : A.domain) (hu : ‖(u : H)‖ = 1) :
     |ω x y| / 2 ≤ LinearPMap.standardDeviation (A.fieldOperator x) u *
       LinearPMap.standardDeviation (A.fieldOperator y) u := by
