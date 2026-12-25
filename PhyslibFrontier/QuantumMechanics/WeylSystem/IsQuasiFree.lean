@@ -5,8 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Physlib.QFT.PerturbationTheory.WickContraction.IsFull
 public import Physlib.QuantumMechanics.HilbertSpaces.Basic
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic
+public import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
@@ -54,8 +56,14 @@ operators themselves, not just as a limit. The fields have mean `⟨Ψ, Φ(x) Ψ
 Wick's rule says that in a Gaussian state the two-point function determines all higher
 correlations. For the Weyl operators, `⟨Ψ, W(x₁) ⋯ W(xₙ) Ψ⟩` is the product of the one-point
 functions `⟨Ψ, W(xᵢ) Ψ⟩` times one factor `e^{-G(xᵢ, xⱼ)}` for each pair `i < j`, with the two-point
-function `G(x, y) = (η(x, y) + η(y, x))/4 + iω(x, y)/2`. Formally `W(x) = e^{iΦ(x)}`, and expanding
-in powers of the `xᵢ` gives the rule for the moments of the fields as sums over pairings.
+function `G(x, y) = (η(x, y) + η(y, x))/4 + iω(x, y)/2`.
+
+The same rule holds for the field operators. Every product `Φ(x₁) ⋯ Φ(xₙ)` is defined on a
+quasi-free state. Its expectation value is the sum over all pairings of the `n` fields, where each
+pairing contributes the product of the two-point functions of its pairs. For an odd number of fields
+there is no pairing, so the moment vanishes. For four fields there are three pairings. With the
+two-point function `G`, the moment `⟨Ψ, Φ(x₁) Φ(x₂) Φ(x₃) Φ(x₄) Ψ⟩` is
+`G(x₁, x₂) G(x₃, x₄) + G(x₁, x₃) G(x₂, x₄) + G(x₁, x₄) G(x₂, x₃)`.
 
 A Bogoliubov transformation is a linear change of phase-space coordinates `S` that preserves the
 symplectic form. It turns the Weyl system `W` into the Weyl system `y ↦ W(S y)`. A state that is
@@ -102,6 +110,12 @@ the vacuum to a squeezed vacuum.
 - `WeylSystem.IsQuasiFree.norm_generator_sq` : the variance of a field.
 - `WeylSystem.IsQuasiFree.inner_apply_mul_apply` : the two-point correlation of Weyl operators.
 - `WeylSystem.IsQuasiFree.wick_rule_weyl` : Wick's rule for products of Weyl operators.
+- `WeylSystem.IsQuasiFree.mem_domain_prod_generator` : products of field operators are defined on a
+  quasi-free state.
+- `WeylSystem.IsQuasiFree.inner_apply_prod_generator` : the correlation of a Weyl operator with a
+  product of field operators, as a sum over Wick contractions.
+- `WeylSystem.IsQuasiFree.wick_rule` : Wick's rule for the moments of the fields.
+- `WeylSystem.IsQuasiFree.inner_prod_generator_eq_zero_of_odd` : odd moments vanish.
 - `WeylSystem.IsQuasiFree.comp` : quasi-free states in other phase-space coordinates.
 - `WeylSystem.IsQuasiFree.of_comp` : Bogoliubov transformations of quasi-free states.
 - `WeylSystem.IsQuasiFree.exists_linearIsometryEquiv` : cyclic quasi-free states of the same
@@ -129,9 +143,10 @@ the vacuum to a squeezed vacuum.
 - D. Quasi-free representations are regular
 - E. Field operators: mean, two-point function and variance
 - F. Wick's rule for Weyl operators
-- G. Bogoliubov transformations
-- H. The covariance fixes the representation
-- I. Examples: the vacuum and squeezed vacua
+- G. Wick's rule for field operators
+- H. Bogoliubov transformations
+- I. The covariance fixes the representation
+- J. Examples: the vacuum and squeezed vacua
 
 ## iv. References
 
@@ -579,10 +594,8 @@ lemma IsQuasiFree.norm_generator_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (
 
 Formally `W(x) = e^{iΦ(x)}`. Wick's rule for a Gaussian state then takes the form
 `⟨Ψ, e^{iΦ(x₁)} ⋯ e^{iΦ(xₙ)} Ψ⟩ = exp(-½ Σᵢ ⟨Φ(xᵢ) Ψ, Φ(xᵢ) Ψ⟩ - Σ_{i<j} ⟨Φ(xᵢ) Ψ, Φ(xⱼ) Ψ⟩)`.
-Expanding both sides in powers of the `xᵢ` gives the usual rule for the moments of the fields: odd
-moments vanish, and even moments are sums over pairings of two-point functions. Here this is proved
-for the Weyl operators themselves, with the two-point function
-`(η(x, y) + η(y, x))/4 + iω(x, y)/2` of `inner_generator_generator`.
+Here this is proved with the two-point function `(η(x, y) + η(y, x))/4 + iω(x, y)/2` of
+`inner_generator_generator`. Section G proves the usual rule for the moments of the fields.
 
 -/
 
@@ -624,7 +637,147 @@ lemma IsQuasiFree.wick_rule_weyl (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n 
 
 /-!
 
-## G. Bogoliubov transformations
+## G. Wick's rule for field operators
+
+The products `Φ(x₁) ⋯ Φ(xₙ)` of field operators are all defined on a quasi-free state `Ψ`, since the
+Gaussian expectation values `⟨Ψ, W(y) Ψ⟩` are smooth in `y`. Their expectation values are the
+moments of the fields. A pairing of the `n` fields is a full `WickContraction n`, which leaves no
+field uncontracted. Wick's rule writes each moment as a sum over pairings.
+
+-/
+
+/-- Every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on a quasi-free state `Ψ`. -/
+lemma IsQuasiFree.mem_domain_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
+    Ψ ∈ (List.ofFn fun i => W.generator (x i)).prod.domain := by
+  refine W.mem_domain_prod_generator_of_contDiff_inner (fun z => ?_) x
+  have hη : ContDiff ℝ (⊤ : ℕ∞) fun r : Fin _ → ℝ => η (∑ i, r i • z i) (∑ i, r i • z i) := by
+    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+    fun_prop
+  convert ((ofRealCLM.contDiff.comp hη).neg.div_const 4).cexp using 1
+  exact funext fun r => h _
+
+/-- In a quasi-free state `Ψ`, the correlation `⟨Ψ, W(y) W(t x) Ψ⟩` of Weyl operators has the
+derivative `-⟨Φ(y) Ψ, Φ(x) Ψ⟩ ⟨Ψ, W(y) Ψ⟩` at `t = 0`, for phase-space vectors `x` and `y`. -/
+lemma IsQuasiFree.hasDerivAt_inner_apply_apply_smul (h : W.IsQuasiFree η Ψ) (x y : V) :
+    HasDerivAt (fun t : ℝ => ⟪Ψ, W y (W (t • x) Ψ)⟫_ℂ)
+      (-⟪W.generator y ⟨Ψ, h.mem_domain_generator y⟩,
+        W.generator x ⟨Ψ, h.mem_domain_generator x⟩⟫_ℂ * ⟪Ψ, W y Ψ⟫_ℂ) 0 := by
+  rw [h.inner_generator_generator]
+  set G : ℂ := (η y x + η x y : ℂ) / 4 + I * ω y x / 2 with hG
+  have hone : HasDerivAt (fun t : ℝ => ⟪Ψ, W (t • x) Ψ⟫_ℂ) 0 0 :=
+    hasDerivAt_iff_tendsto_slope_zero.2 (by
+      simpa [h.norm_eq_one] using h.tendsto_inv_smul_inner_apply_smul_sub_one x)
+  have hpair : HasDerivAt (fun t : ℝ => cexp (-(t * G))) (-G) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const G).neg.cexp
+  refine (((hone.mul hpair).const_mul ⟪Ψ, W y Ψ⟫_ℂ).congr_of_eventuallyEq
+    (.of_forall fun t => ?_)).congr_deriv ?_
+  · simp only [← mul_apply_eq_comp, h.inner_apply_mul_apply, Pi.mul_apply, hG, map_smul,
+      LinearMap.smul_apply, smul_eq_mul]
+    push_cast
+    ring_nf
+  · simp [h.norm_eq_one, mul_comm]
+
+/-- The correlation of a Weyl operator `W(y)` with a product of field operators in a quasi-free
+state `Ψ`, for phase-space vectors `y` and `x₁, …, xₙ`. It is `⟨Ψ, W(y) Ψ⟩` times a sum over all
+Wick contractions of the `n` fields. Each contracted pair `j < k` contributes its two-point function
+`⟨Φ(xⱼ) Ψ, Φ(xₖ) Ψ⟩`. Each uncontracted field `Φ(xₖ)` contributes the two-point function
+`⟨Φ(y) Ψ, Φ(xₖ) Ψ⟩` times the imaginary unit. -/
+lemma IsQuasiFree.inner_apply_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V)
+    (y : V) :
+    ⟪Ψ, W y ((List.ofFn fun i => W.generator (x i)).prod ⟨Ψ, h.mem_domain_prod_generator x⟩)⟫_ℂ =
+      ⟪Ψ, W y Ψ⟫_ℂ * ∑ c : WickContraction n,
+        (∏ p, ⟪W.generator (x (c.fstFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩,
+          W.generator (x (c.sndFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩⟫_ℂ) *
+        ∏ i ∈ c.uncontracted, I * ⟪W.generator y ⟨Ψ, h.mem_domain_generator y⟩,
+          W.generator (x i) ⟨Ψ, h.mem_domain_generator _⟩⟫_ℂ := by
+  set G : V → V → ℂ := fun x y => ⟪W.generator x ⟨Ψ, h.mem_domain_generator x⟩,
+    W.generator y ⟨Ψ, h.mem_domain_generator y⟩⟫_ℂ with hG
+  suffices hχ : ∀ χ, (Ψ, χ) ∈ (List.ofFn fun i => W.generator (x i)).prod.graph →
+      ⟪Ψ, W y χ⟫_ℂ = ⟪Ψ, W y Ψ⟫_ℂ * ∑ c : WickContraction n,
+        (∏ p, G (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p))) *
+          ∏ i ∈ c.uncontracted, I * G y (x i) from
+    hχ _ (LinearPMap.mem_graph _ ⟨Ψ, h.mem_domain_prod_generator x⟩)
+  induction n generalizing y with
+  | zero =>
+    intro χ hχ
+    rw [List.ofFn_zero, List.prod_nil] at hχ
+    obtain ⟨u, rfl, rfl⟩ := (LinearPMap.mem_graph_iff _).1 hχ
+    have : IsEmpty (WickContraction.empty (n := 0)).1 := ⟨fun p => Finset.notMem_empty _ p.2⟩
+    rw [WickContraction.sum_WickContraction_nil, Finset.univ_eq_empty, Finset.prod_empty]
+    simp
+  | succ n ih =>
+    intro χ hχ
+    rw [List.ofFn_succ, List.prod_cons, LinearPMap.mem_graph_mul_iff] at hχ
+    obtain ⟨φ, hφ, hφχ⟩ := hχ
+    rw [WickContraction.sum_prod_mul_prod_uncontracted_succ (fun i j => G (x i) (x j))
+      (fun i => I * G y (x i))]
+    have hmove (t : ℝ) (ψ : H) : ⟪Ψ, W y (W (t • x 0) ψ)⟫_ℂ =
+        cexp (-(I * ω y (t • x 0)) / 2) * ⟪Ψ, W (y + t • x 0) ψ⟫_ℂ := by
+      rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right]
+    have hadd (t : ℝ) (z : V) : G (y + t • x 0) z = G y z + t * G (x 0) z := by
+      simp only [hG, h.inner_generator_generator, map_add, map_smul, LinearMap.add_apply,
+        LinearMap.smul_apply, smul_eq_mul]
+      push_cast
+      ring
+    have hfield (z : V) : HasDerivAt (fun t : ℝ => I * (G y z + t * G (x 0) z))
+        (I * G (x 0) z) 0 := by
+      simpa using (((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const (G (x 0) z)).const_add
+        (G y z)).const_mul I
+    have hleft := (((innerSL ℂ Ψ ∘L W y).restrictScalars ℝ).hasFDerivAt).comp_hasDerivAt 0
+      (W.hasDerivAt_apply_smul_apply_zero (x 0) hφχ)
+    have hright := (h.hasDerivAt_inner_apply_apply_smul (x 0) y).mul
+      (HasDerivAt.fun_sum (u := Finset.univ) fun (c : WickContraction n) _ =>
+        (HasDerivAt.fun_finsetProd (u := c.uncontracted) fun i _ => hfield (x i.succ)).const_mul
+          (∏ p, G (x (c.fstFieldOfContract p).succ) (x (c.sndFieldOfContract p).succ)))
+    have hd := hleft.unique (hright.congr_of_eventuallyEq (.of_forall fun t => ?_))
+    · refine mul_left_cancel₀ I_ne_zero (Eq.trans (by simp) (hd.trans ?_))
+      simp only [ofReal_zero, zero_mul, add_zero, zero_smul, apply_zero, one_apply_eq_self,
+        Finset.mul_sum, mul_add, Finset.sum_add_distrib, smul_eq_mul]
+      congr 1
+      · refine Finset.sum_congr rfl fun c _ => ?_
+        linear_combination (-(G y (x 0)) * ⟪Ψ, W y Ψ⟫_ℂ *
+          (∏ p, G (x (c.fstFieldOfContract p).succ) (x (c.sndFieldOfContract p).succ)) *
+          ∏ i ∈ c.uncontracted, I * G y (x i.succ)) * I_sq
+      · refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun j _ => ?_
+        ring
+    · refine (hmove t φ).trans ?_
+      rw [Pi.mul_apply, ih _ _ φ hφ, hmove]
+      simp only [hadd, mul_assoc]
+
+/-- **Wick's rule** for the field operators in a quasi-free state `Ψ`. For phase-space vectors
+`x₁, …, xₙ`, the moment `⟨Ψ, Φ(x₁) ⋯ Φ(xₙ) Ψ⟩` is a sum over the pairings of the `n` fields. Each
+pairing contributes the product of the two-point functions `⟨Φ(xᵢ) Ψ, Φ(xⱼ) Ψ⟩` of its pairs
+`i < j`. So the two-point function determines all higher correlations. Dereziński's Theorem 9.2
+states this rule together with its converse. -/
+lemma IsQuasiFree.wick_rule (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
+    ⟪Ψ, (List.ofFn fun i => W.generator (x i)).prod ⟨Ψ, h.mem_domain_prod_generator x⟩⟫_ℂ =
+      ∑ c : {c : WickContraction n // c.IsFull},
+        ∏ p, ⟪W.generator (x (c.1.fstFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩,
+          W.generator (x (c.1.sndFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩⟫_ℂ := by
+  have hzero := h.inner_apply_prod_generator x 0
+  simp only [apply_zero, one_apply_eq_self, inner_self_eq_norm_sq_to_K, h.norm_eq_one] at hzero
+  rw [hzero, RCLike.ofReal_one, one_pow, one_mul, ← Finset.sum_subtype
+    (Finset.univ.filter WickContraction.IsFull) (by simp) fun c : WickContraction n =>
+      ∏ p, ⟪W.generator (x (c.fstFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩,
+        W.generator (x (c.sndFieldOfContract p)) ⟨Ψ, h.mem_domain_generator _⟩⟫_ℂ,
+    Finset.sum_filter]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  split_ifs with hc
+  · rw [show c.uncontracted = ∅ from hc, Finset.prod_empty, mul_one]
+  · obtain ⟨i, hi⟩ := Finset.ne_empty_iff_nonempty.1 hc
+    rw [Finset.prod_eq_zero hi (by simp [h.inner_generator_generator]), mul_zero]
+
+/-- The moments `⟨Ψ, Φ(x₁) ⋯ Φ(xₙ) Ψ⟩` of an odd number `n` of fields vanish in a quasi-free state
+`Ψ`, since an odd number of fields has no pairing. -/
+lemma IsQuasiFree.inner_prod_generator_eq_zero_of_odd (h : W.IsQuasiFree η Ψ) {n : ℕ} (hn : Odd n)
+    (x : Fin n → V) :
+    ⟪Ψ, (List.ofFn fun i => W.generator (x i)).prod ⟨Ψ, h.mem_domain_prod_generator x⟩⟫_ℂ = 0 := by
+  have := Fintype.card_eq_zero_iff.1 (WickContraction.card_of_isfull_odd hn)
+  rw [h.wick_rule, Finset.univ_eq_empty, Finset.sum_empty]
+
+/-!
+
+## H. Bogoliubov transformations
 
 -/
 
@@ -649,7 +802,7 @@ lemma IsQuasiFree.of_comp (S : V ≃ₗ[ℝ] V) (hS : ∀ x y, ω (S x) (S y) = 
 
 /-!
 
-## H. The covariance fixes the representation
+## I. The covariance fixes the representation
 
 -/
 
@@ -720,7 +873,7 @@ lemma IsQuasiFree.exists_linearIsometryEquiv_apply_comp_of_isIrreducible
 
 /-!
 
-## I. Examples: the vacuum and squeezed vacua
+## J. Examples: the vacuum and squeezed vacua
 
 -/
 

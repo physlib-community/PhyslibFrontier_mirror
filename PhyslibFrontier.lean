@@ -51,6 +51,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
@@ -68,6 +69,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Symplec
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
+import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
@@ -174,6 +176,7 @@ import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsCon
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsSpanningTree
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.LoopNumber
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ToSimpleGraph
+import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
