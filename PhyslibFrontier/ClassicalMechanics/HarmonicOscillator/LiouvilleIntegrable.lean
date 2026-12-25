@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Basic
-public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
+public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.LevelSet
 /-!
 
 # Liouville integrability of the harmonic oscillator
@@ -20,6 +20,9 @@ The Hamiltonian is stationary only at the equilibrium, where the momentum and th
 both vanish. The harmonic oscillator is therefore Liouville integrable on the phase space with the
 equilibrium removed.
 
+Its level sets are the curves of constant energy in phase space, the ellipses around the
+equilibrium. The oscillator stays on the ellipse on which it starts.
+
 The Hamiltonian `HarmonicOscillator.hamiltonian` takes a time as its first argument, on which it
 does not depend. As in `ClassicalMechanics.poissonBracket`, phase-space functions are read with
 the momentum `p` first and the position `q` second.
@@ -30,16 +33,20 @@ the momentum `p` first and the position `q` second.
   stationary only at the equilibrium.
 - `ClassicalMechanics.HarmonicOscillator.liouvilleIntegrable` : the harmonic oscillator is
   Liouville integrable away from the equilibrium.
+- `ClassicalMechanics.HarmonicOscillator.mem_liouvilleIntegrable_levelSet_iff` : the level sets
+  of the harmonic oscillator are its curves of constant energy, without the equilibrium.
 
 ## iii. Table of contents
 
 - A. Stationary states of the Hamiltonian
 - B. Liouville integrability
+- C. Level sets
 
 ## iv. References
 
 * A. Torrielli, Lectures on Classical Integrability, Section 2.2 (the harmonic oscillator,
-  equation (2.23)). <https://ar5iv.labs.arxiv.org/html/1606.02946#S2.SS2>.
+  equation (2.23), and its level sets of constant energy, described just after it).
+  <https://ar5iv.labs.arxiv.org/html/1606.02946#S2.SS2>.
   [ref: torrielli2016integrability]
 
 -/
@@ -85,5 +92,18 @@ noncomputable def liouvilleIntegrable (t : Time) :
 @[simp]
 lemma liouvilleIntegrable_conservedQuantity (t : Time) (i : Fin 1) :
     (S.liouvilleIntegrable t).conservedQuantity i = S.hamiltonian t := rfl
+
+/-!
+
+## C. Level sets
+
+-/
+
+/-- A state of the harmonic oscillator is on a level set exactly when it is not the equilibrium
+and has the prescribed energy. -/
+lemma mem_liouvilleIntegrable_levelSet_iff (t : Time) (c : Fin 1 → ℝ)
+    (p q : EuclideanSpace ℝ (Fin 1)) :
+    (p, q) ∈ (S.liouvilleIntegrable t).levelSet c ↔ (p, q) ≠ 0 ∧ S.hamiltonian t p q = c 0 :=
+  LiouvilleIntegrableOn.mem_ofOneDegreeOfFreedom_levelSet_iff _ _ _ _ c p q
 
 end ClassicalMechanics.HarmonicOscillator

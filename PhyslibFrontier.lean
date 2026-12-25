@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 import PhyslibFrontier.Basic
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
+import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.LevelSet
 import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
