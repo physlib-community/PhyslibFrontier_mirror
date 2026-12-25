@@ -19,7 +19,7 @@ Physlib's `SL(2, ℂ)` is the double cover of the restricted Lorentz group. Its 
 two-component Weyl spinors. The second Pauli matrix `σ (Sum.inr 1)` is `-Complex.I` times the
 spinor metric `Fermion.metricRaw`, which raises and lowers spinor indices. Its invariance under
 `SL(2, ℂ)` is Physlib's `Fermion.comm_metricRaw`. We restate that invariance for the Pauli
-matrix: every matrix `A` of determinant one satisfies `A σ (Sum.inr 1) Aᵀ = σ (Sum.inr 1)`.
+matrix. Every matrix `A` of determinant one satisfies `A σ (Sum.inr 1) Aᵀ = σ (Sum.inr 1)`.
 The proof derives it from `Fermion.comm_metricRaw`, using
 `Fermion.pauliMatrix_inr_one_eq_smul_metricRaw`, so the two statements agree. Physically,
 raising and lowering spinor indices commutes with Lorentz transformations.
