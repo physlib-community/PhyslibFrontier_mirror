@@ -5,7 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.SmoothVectors
 /-!
@@ -32,6 +34,15 @@ So the field operators on the smooth vectors form a `CCRRepresentation`.
 Nothing is lost by working on the smooth vectors, because the closure of each field operator there
 is the self-adjoint operator `Φ(x)`.
 
+The smooth vectors are also the largest possible common domain. Suppose that the field operators of
+some `CCRRepresentation` are restrictions of the generators `Φ(x)`. Then every state of its common
+domain is a smooth vector. For a state `ψ` of the common domain, the derivative of `W(z) ψ` in the
+direction `x` is `i W(z) Φ(x) ψ + (i ω(z, x) / 2) W(z) ψ`. The state `Φ(x) ψ` is again in the common
+domain. So the derivative can itself be differentiated, and so on to every order.
+
+A Weyl operator `W(y)` displaces the field operators by constants. The expectation value of `Φ(x)`
+in the state `W(y) ψ` is its value in `ψ` minus `ω(x, y) ‖ψ‖²`.
+
 ## ii. Key results
 
 - `CCRRepresentation.ofWeylSystem` : the field operators of a regular Weyl system on the smooth
@@ -42,11 +53,21 @@ is the self-adjoint operator `Φ(x)`.
   is the generator of `t ↦ W(t x)`.
 - `CCRRepresentation.fieldOperator_ofWeylSystem_isEssentiallySelfAdjoint` : this closure is
   self-adjoint.
+- `CCRRepresentation.ofWeylSystem_apply_weylSystem_apply` : the Weyl operators displace the field
+  operators, `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)`.
+- `CCRRepresentation.inner_ofWeylSystem_apply_weylSystem_apply` : the expectation value of `Φ(x)`
+  in the state `W(y) ψ`.
+- `CCRRepresentation.domain_le_smoothVectors` : a common domain on which the field operators are
+  restrictions of the generators consists of smooth vectors.
+- `CCRRepresentation.fieldOperator_le_fieldOperator_ofWeylSystem` : the field operators on such a
+  domain are restrictions of those on the smooth vectors.
 
 ## iii. Table of contents
 
 - A. The field operators on the smooth vectors
 - B. The field operators generate the Weyl operators
+- C. The Weyl operators displace the field operators
+- D. The smooth vectors are the largest common domain
 
 ## iv. References
 
@@ -154,6 +175,81 @@ lemma fieldOperator_ofWeylSystem_isEssentiallySelfAdjoint (x : V) :
     ((ofWeylSystem W hω hW).fieldOperator x).IsEssentiallySelfAdjoint := by
   rw [LinearPMap.isEssentiallySelfAdjoint_def, closure_fieldOperator_ofWeylSystem]
   exact W.isSelfAdjoint_generator x hω hW
+
+/-!
+
+## C. The Weyl operators displace the field operators
+
+-/
+
+/-- For phase-space vectors `x` and `y`, the Weyl operator `W(y)` displaces the field operator
+`Φ(x)` by a constant, `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)` for every smooth vector `ψ`. -/
+lemma ofWeylSystem_apply_weylSystem_apply (x y : V) (ψ : W.smoothVectors) :
+    (ofWeylSystem W hω hW x ⟨W y ψ, W.apply_mem_smoothVectors y ψ.2⟩ : H) =
+      W y (ofWeylSystem W hω hW x ψ - (ω x y : ℂ) • (ψ : H)) :=
+  (W.generator x).mem_graph_snd_inj
+    (W.mem_graph_generator_of_mem_smoothVectors x (W.apply_mem_smoothVectors y ψ.2))
+    (W.apply_mem_graph_generator x hω y (W.mem_graph_generator_of_mem_smoothVectors x ψ.2)) rfl
+
+/-- For phase-space vectors `x` and `y`, displacing a smooth vector `ψ` with the Weyl operator
+`W(y)` lowers the expectation value of the field operator `Φ(x)` by `ω(x, y) ‖ψ‖²`. -/
+lemma inner_ofWeylSystem_apply_weylSystem_apply (x y : V) (ψ : W.smoothVectors) :
+    ⟪W y ψ, (ofWeylSystem W hω hW x ⟨W y ψ, W.apply_mem_smoothVectors y ψ.2⟩ : H)⟫_ℂ =
+      ⟪(ψ : H), (ofWeylSystem W hω hW x ψ : H)⟫_ℂ - ω x y * ‖(ψ : H)‖ ^ 2 := by
+  rw [ofWeylSystem_apply_weylSystem_apply, inner_apply_apply, hω y, sub_self, apply_zero,
+    one_apply_eq_self, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K]
+  simp
+
+/-!
+
+## D. The smooth vectors are the largest common domain
+
+-/
+
+include hω hW in
+/-- If the field operators of a representation of the canonical commutation relations are
+restrictions of the generators of a regular Weyl system, then every state of its common domain is a
+smooth vector of the Weyl system. -/
+lemma domain_le_smoothVectors {A : CCRRepresentation ω H}
+    (hA : ∀ x, A.fieldOperator x ≤ W.generator x) : A.domain ≤ W.smoothVectors := by
+  have hgraph (x : V) (ψ : A.domain) : ((ψ : H), (A x ψ : H)) ∈ (W.generator x).graph :=
+    LinearPMap.le_graph_of_le (hA x) ((A.fieldOperator x).mem_graph ψ)
+  let D (ψ : A.domain) (z : V) : V →L[ℝ] H := LinearMap.toContinuousLinearMap
+    { toFun x := I • W z (A x ψ) + (I * ω z x / 2) • W z ψ
+      map_add' x y := by
+        simp only [map_add, LinearMap.add_apply, Submodule.coe_add, ofReal_add]
+        module
+      map_smul' r x := by
+        simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, ofReal_mul, RingHom.id_apply,
+          Submodule.coe_smul_of_tower, ← coe_smul]
+        module }
+  have hD (n : ℕ) (hn : ∀ ψ : A.domain, ContDiff ℝ n fun z => W z ψ) (ψ : A.domain) :
+      ContDiff ℝ n (D ψ) := by
+    refine contDiff_clm_apply_iff.2 fun x => ?_
+    have hωx : ContDiff ℝ n fun z => ω z x := (ω.flip x).toContinuousLinearMap.contDiff
+    exact ((hn (A x ψ)).const_smul I).add
+      (((contDiff_const.mul (ofRealCLM.contDiff.comp hωx)).div_const 2).smul (hn ψ))
+  have hsmooth (n : ℕ) : ∀ ψ : A.domain, ContDiff ℝ n fun z => W z ψ := by
+    induction n with
+    | zero => exact fun ψ => contDiff_zero.2 (hW.continuous_apply hω ψ)
+    | succ n ih =>
+      exact fun ψ => contDiff_succ_iff_hasFDerivAt.2 ⟨D ψ, hD n ih ψ, fun z =>
+        hasFDerivAt_of_hasLineDerivAt
+          (.of_forall fun y x => W.hasLineDerivAt_apply x y (hgraph x ψ))
+          (hD n ih ψ).continuous.continuousAt⟩
+  exact fun ψ hψ => (W.mem_smoothVectors_iff).2 (contDiff_infty.2 fun n => hsmooth n ⟨ψ, hψ⟩)
+
+/-- If the field operators of a representation of the canonical commutation relations are
+restrictions of the generators of a regular Weyl system, then they are also restrictions of its
+field operators on the smooth vectors. -/
+lemma fieldOperator_le_fieldOperator_ofWeylSystem {A : CCRRepresentation ω H}
+    (hA : ∀ x, A.fieldOperator x ≤ W.generator x) (x : V) :
+    A.fieldOperator x ≤ (ofWeylSystem W hω hW).fieldOperator x := by
+  refine ⟨domain_le_smoothVectors W hω hW hA, fun ψ φ h => ?_⟩
+  rw [(hA x).2 (y := ⟨ψ, (hA x).1 ψ.2⟩) rfl,
+    (fieldOperator_ofWeylSystem_le_generator W hω hW x).2
+      (y := ⟨φ, (fieldOperator_ofWeylSystem_le_generator W hω hW x).1 φ.2⟩) rfl]
+  exact congrArg _ (Subtype.ext h)
 
 end
 

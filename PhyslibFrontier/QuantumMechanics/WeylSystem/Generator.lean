@@ -9,6 +9,7 @@ public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.Parametri
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Physlib.QuantumMechanics.Operators.Symmetric
@@ -37,6 +38,9 @@ antisymmetric form the `W(t x)` form a one-parameter group, so they commute with
 map the domain of `Φ(x)` into itself and commute with `Φ(x)`. On that domain `t ↦ W(t x) ψ` solves
 the Schrödinger-type equation `d/dt W(t x) ψ = i Φ(x) W(t x) ψ = i W(t x) Φ(x) ψ`.
 
+The other Weyl operators `W(y)` also map the domain of `Φ(x)` into itself. They displace the field
+operator by a constant, `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)`.
+
 For a regular Weyl system the domain of `Φ(x)` is dense: the time average
 `τ⁻¹ ∫₀^τ W(s x) ψ ds` of any state lies in the domain and tends to `ψ` as `τ → 0`.
 
@@ -62,11 +66,15 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 - `WeylSystem.generator_isFormalAdjoint` : the generator is symmetric.
 - `WeylSystem.generator_le_adjoint` : if its domain is dense, the generator is contained in its
   adjoint.
+- `WeylSystem.apply_mem_graph_generator` : a Weyl operator displaces the field operator by a
+  constant, `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)`.
 - `WeylSystem.apply_smul_mem_graph_generator` : `W(s x)` maps the domain of `Φ(x)` into itself and
   commutes with `Φ(x)`.
 - `WeylSystem.hasDerivAt_apply_smul_apply` : `d/dt W(t x) ψ = i W(t x) Φ(x) ψ` for `ψ` in the
   domain of `Φ(x)`.
 - `WeylSystem.hasDerivAt_apply_smul_apply_zero` : the same at `t = 0`, for any form.
+- `WeylSystem.hasLineDerivAt_apply` : the derivative of `W(z) ψ` in the direction `x` at any point
+  `z` of phase space, for `ψ` in the domain of `Φ(x)`.
 - `WeylSystem.integral_mem_graph_generator` : for a regular Weyl system,
   `Φ(x) ∫₀^τ W(s x) ψ ds = (W(τ x) ψ - ψ) / i`.
 - `WeylSystem.dense_domain_generator` : for a regular Weyl system, the generator has a dense
@@ -87,7 +95,7 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 - A. The graph of the generator
 - B. The generator
 - C. Symmetry of the generator
-- D. The generator commutes with the Weyl operators along its direction
+- D. The generator and the Weyl operators
 - E. The domain of the generator of a regular Weyl system is dense
 - F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
 - G. Recognising the generator on a smaller domain
@@ -230,22 +238,44 @@ lemma generator_le_adjoint (hd : Dense ((W.generator x).domain : Set H)) :
 
 /-!
 
-## D. The generator commutes with the Weyl operators along its direction
+## D. The generator and the Weyl operators
 
 -/
 
+/-- For an antisymmetric form, every Weyl operator `W(y)` maps the domain of the generator `Φ(x)` of
+`t ↦ W(t x)` into itself and displaces `Φ(x)` by the constant `-ω(x, y)`. If `Φ(x) ψ = φ` for a
+state `ψ`, then `Φ(x) W(y) ψ = W(y) (φ - ω(x, y) ψ)`. -/
+lemma apply_mem_graph_generator (hω : ω.IsAlt) (y : V) {ψ φ : H}
+    (h : (ψ, φ) ∈ (W.generator x).graph) :
+    (W y ψ, W y (φ - (ω x y : ℂ) • ψ)) ∈ (W.generator x).graph := by
+  rw [mem_graph_generator_iff] at h ⊢
+  have hphase : HasDerivAt (fun t : ℝ => exp (-(I * ω x y) * t)) (-(I * ω x y)) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul (-(I * ω x y))).cexp
+  have hone : Tendsto (fun t : ℝ => exp (-(I * ω x y) * t)) (𝓝[≠] 0) (𝓝 1) := by
+    simpa using hphase.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  have hlim := (hone.smul h).add
+    (((hasDerivAt_iff_tendsto_slope_zero.1 hphase).const_smul I⁻¹).smul_const ψ)
+  rw [one_smul, smul_eq_mul, mul_neg, inv_mul_cancel_left₀ I_ne_zero, neg_smul,
+    ← sub_eq_add_neg] at hlim
+  refine (((W y).continuous.tendsto _).comp hlim).congr fun t => ?_
+  have hW : W (t • x) (W y ψ) = exp (-(I * ω x y) * t) • W y (W (t • x) ψ) := by
+    rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, apply_mul_apply, apply_mul_apply, smul_apply,
+      smul_apply, smul_smul, ← exp_add, add_comm (t • x) y, ← LinearMap.IsAlt.neg hω (t • x) y]
+    congr 2
+    push_cast [map_smul, LinearMap.smul_apply, smul_eq_mul]
+    ring
+  simp only [Function.comp_apply, hW, map_add, map_smul, map_sub, zero_add, ofReal_zero, mul_zero,
+    exp_zero, mul_inv, ← ofReal_inv, ← coe_smul, smul_sub, smul_smul, smul_eq_mul]
+  module
+
 /-- For an antisymmetric form, a phase-space vector `x` and a real time `s`, the Weyl operator
 `W(s x)` maps the domain of the generator `Φ(x)` of `t ↦ W(t x)` into itself and commutes with
-`Φ(x)`: if `Φ(x) ψ = φ` then `Φ(x) W(s x) ψ = W(s x) φ`. This holds because `W(s x)`
-commutes with every `W(t x)` and is continuous. -/
+`Φ(x)`: if `Φ(x) ψ = φ` then `Φ(x) W(s x) ψ = W(s x) φ`. This holds because the displacement
+`-ω(x, s x)` of `Φ(x)` by `W(s x)` vanishes. -/
 lemma apply_smul_mem_graph_generator (hω : ω.IsAlt) (s : ℝ) {ψ φ : H}
     (h : (ψ, φ) ∈ (W.generator x).graph) :
     (W (s • x) ψ, W (s • x) φ) ∈ (W.generator x).graph := by
-  rw [mem_graph_generator_iff] at h ⊢
-  refine (((W (s • x)).continuous.tendsto φ).comp h).congr fun t => ?_
-  simp only [Function.comp_apply, map_smul, map_sub]
-  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp,
-    W.apply_smul_mul_apply_smul hω, W.apply_smul_mul_apply_smul hω, add_comm]
+  simpa [hω x] using W.apply_mem_graph_generator x hω (s • x) h
 
 /-- Consider an antisymmetric form, a phase-space vector `x`, and a state `ψ` in the domain of the
 generator `Φ(x)` of `t ↦ W(t x)`, with `Φ(x) ψ = φ`. Then the curve `t ↦ W(t x) ψ` is
@@ -271,6 +301,21 @@ lemma hasDerivAt_apply_smul_apply_zero {ψ φ : H} (h : (ψ, φ) ∈ (W.generato
   rw [smul_smul, mul_inv, mul_comm I, mul_assoc, inv_mul_cancel₀ I_ne_zero, mul_one, ← ofReal_inv,
     coe_smul]
   simp
+
+/-- Let `ψ` be a state in the domain of the generator `Φ(x)` of `t ↦ W(t x)`, with `Φ(x) ψ = φ`.
+Then `W(z) ψ` has a derivative in the direction `x` at every point `z` of phase space, equal to
+`i W(z) φ + (i ω(z, x) / 2) W(z) ψ`. -/
+lemma hasLineDerivAt_apply (z : V) {ψ φ : H} (h : (ψ, φ) ∈ (W.generator x).graph) :
+    HasLineDerivAt ℝ (fun y => W y ψ) (I • W z φ + (I * ω z x / 2) • W z ψ) z x := by
+  have hphase : HasDerivAt (fun t : ℝ => exp (I * ω z x / 2 * t)) (I * ω z x / 2) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul (I * ω z x / 2)).cexp
+  have hW := ((W z).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+    (W.hasDerivAt_apply_smul_apply_zero x h)
+  refine ((hphase.smul hW).congr_deriv (by simp)).congr_of_eventuallyEq (.of_forall fun t => ?_)
+  simp only [Function.comp_apply, ContinuousLinearMap.coe_restrictScalars', Pi.smul_apply']
+  rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, smul_smul, ← exp_add, map_smul,
+    smul_eq_mul, ofReal_mul, show I * ω z x / 2 * t + -(I * (t * ω z x)) / 2 = 0 by ring, exp_zero,
+    one_smul]
 
 /-!
 

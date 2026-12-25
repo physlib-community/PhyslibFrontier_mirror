@@ -7,7 +7,7 @@ module
 
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.OfWeylSystem
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
 /-!
 
 # The Schrödinger representation of the canonical commutation relations
@@ -31,6 +31,9 @@ closure of `A_S(x)` is the generator of the Weyl operators `t ↦ W_S(t x)` of
 links the Schrödinger representation of the canonical commutation relations to that of the Weyl
 relations.
 
+The Weyl operators `W_S` also give field operators on their smooth vectors, by
+`CCRRepresentation.ofWeylSystem`. On the Schwartz functions these are again `A_S(x)`.
+
 ## ii. Key results
 
 - `CCRRepresentation.schrodingerRepresentation` : the field operators `A_S(q, p) = q·Q + p·P` on
@@ -43,11 +46,14 @@ relations.
   closure of `A_S(x)` is self-adjoint.
 - `CCRRepresentation.closure_fieldOperator_ofWeylSystem_schrodingerRepresentation` : the field
   operators recovered from the Weyl operators `W_S` have the same closures as `A_S(x)`.
+- `CCRRepresentation.fieldOperator_schrodingerRepresentation_le_fieldOperator_ofWeylSystem` : on
+  the Schwartz functions the field operators recovered from `W_S` are `A_S(x)`.
 
 ## iii. Table of contents
 
 - A. The Schrödinger representation
 - B. The field operators generate the Weyl operators
+- C. The field operators recovered from the Weyl operators
 
 ## iv. References
 
@@ -160,6 +166,22 @@ lemma fieldOperator_schrodingerRepresentation_isEssentiallySelfAdjoint (x : Spac
   rw [LinearPMap.isEssentiallySelfAdjoint_def, closure_fieldOperator_schrodingerRepresentation]
   exact WeylSystem.isSelfAdjoint_generator _ x (Space.symplecticForm_isAlt n)
     (WeylSystem.schrodingerRepresentation_isRegular n)
+
+/-!
+
+## C. The field operators recovered from the Weyl operators
+
+-/
+
+/-- The field operator `A_S(x)` on the Schwartz functions is a restriction of the field operator of
+the phase-space vector `x` recovered from the Weyl operators on the smooth vectors. -/
+lemma fieldOperator_schrodingerRepresentation_le_fieldOperator_ofWeylSystem
+    (x : Space n × Space n) :
+    (schrodingerRepresentation n).fieldOperator x ≤
+      (ofWeylSystem (WeylSystem.schrodingerRepresentation n) (Space.symplecticForm_isAlt n)
+        (WeylSystem.schrodingerRepresentation_isRegular n)).fieldOperator x :=
+  fieldOperator_le_fieldOperator_ofWeylSystem _ _ _
+    WeylSystem.schrodingerRepresentationFieldOperator_le_generator x
 
 /-- In the Schrödinger representation, the field operator of a phase-space vector `x` recovered from
 the Weyl operators on the smooth vectors and `A_S(x)` on the Schwartz functions have the same
