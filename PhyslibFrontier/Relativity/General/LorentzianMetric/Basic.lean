@@ -27,8 +27,9 @@ of space for this observer. On them the scalar product is positive. It follows t
 nondegenerate, so only the zero vector is orthogonal to every tangent vector.
 
 The metric is of class `C^n` as a function of the event, so the scalar product of two `C^n` vector
-fields is a `C^n` function on spacetime. The classical singularity theorems take a smooth metric,
-and their low regularity extensions take `n = 1`.
+fields is a `C^n` function on spacetime. The scalar product of two continuous vector fields is
+continuous. The classical singularity theorems take a smooth metric, and their low regularity
+extensions take `n = 1`.
 
 ## ii. Key results
 
@@ -38,6 +39,8 @@ and their low regularity extensions take `n = 1`.
   vector.
 - `LorentzianMetric.contMDiff_inner` : the scalar product of two `C^n` vector fields is a `C^n`
   function on spacetime.
+- `LorentzianMetric.continuous_inner` : the scalar product of two continuous vector fields is a
+  continuous function on spacetime.
 
 ## iii. Table of contents
 
@@ -159,6 +162,18 @@ lemma contMDiff_inner {X Y : (x : M) → TangentSpace I x}
       (fun x ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) x (g.inner x (X x) (Y x))) :=
     fun x ↦ ContMDiffAt.clm_bundle_apply₂ (F₁ := E) (F₂ := E) (g.contMDiff x) (hX x) (hY x)
   exact fun x ↦ (contMDiffAt_totalSpace_iff.mp (h x)).2
+
+/-- The scalar product of two continuous vector fields is a continuous function on spacetime. -/
+lemma continuous_inner {X Y : (x : M) → TangentSpace I x}
+    (hX : Continuous (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
+    (hY : Continuous (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M))) :
+    Continuous (fun x ↦ g.inner x (X x) (Y x)) := by
+  have h : ContMDiff I (I.prod 𝓘(ℝ)) 0
+      (fun x ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) x (g.inner x (X x) (Y x))) :=
+    fun x ↦ ContMDiffAt.clm_bundle_apply₂ (F₁ := E) (F₂ := E)
+      ((g.contMDiff x).of_le zero_le) (contMDiff_zero_iff.mpr hX x)
+      (contMDiff_zero_iff.mpr hY x)
+  exact contMDiff_zero_iff.mp fun x ↦ (contMDiffAt_totalSpace_iff.mp (h x)).2
 
 end LorentzianMetric
 

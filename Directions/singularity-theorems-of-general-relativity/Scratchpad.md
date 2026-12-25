@@ -65,6 +65,16 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   contains sums and positive multiples and is convex; time cone plus causal cone is in the time
   cone; the closure of a time cone is its causal cone with the zero vector
   (`IsTimelike.closure_timeCone`).
+- `Relativity/General/LorentzianMetric/TimeOrientation.lean`: `TimeOrientation g`, a continuous
+  timelike vector field (coerced to a function; Steinbauer takes it smooth, continuous is more
+  general). `IsFutureDirected v` is `v ∈ g.causalCone (T x)`, `IsPastDirected v` is
+  `IsFutureDirected (-v)`. The reverse time orientation `-T`. Every causal vector is future- or
+  past-directed, never both; sums, positive multiples, convexity; scalar products of
+  future-directed vectors (`IsFutureDirected.inner_nonpos`, `inner_neg_of_isTimelike`,
+  `inner_neg`); `isFutureDirected_iff_inner_neg` (the future seen by any future-directed
+  observer); on a connected spacetime (`PreconnectedSpace M`) every time orientation has the same
+  future as `T` or as `-T` (`isFutureDirected_iff_or_isFutureDirected_iff_neg`).
+  `continuous_inner` (scalar product of continuous vector fields) was added to `Basic.lean`.
 
 ## Next steps, in order
 
@@ -76,25 +86,23 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
-   Mathlib's `riemannianMetricVectorSpace`.
-3. Time orientation: a continuous timelike vector field, whose time cone is the future and whose
-   causal cone holds the future-directed causal vectors. A spacetime is a Lorentzian metric with
-   a time orientation. `add_mem_causalCone`, `smul_mem_causalCone` and
-   `mem_causalCone_of_inner_neg` are the facts about future-directed vectors this needs.
-4. Causal curves and the relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2);
-   transitivity; achronal sets.
-5. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
+   Mathlib's `riemannianMetricVectorSpace`. Give it the time orientation of the constant field
+   `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone.
+3. Causal curves, future-directed when their velocity satisfies `T.IsFutureDirected`, and the
+   relations `≪` and `≤`; `I⁺` and `J⁺` (Steinbauer, Section 2.2); transitivity; achronal sets.
+4. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-6. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
+5. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-7. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+6. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
-Small things left out, to add when needed: the time cone is the interior of the causal cone; the
-causal cone of a null vector (the definition allows it, the lemmas take a timelike vector).
+Small things left out, to add when needed: `IsTimeOrientable` (a time orientation exists); the
+time cone is the interior of the causal cone; the causal cone of a null vector (the definition
+allows it, the lemmas take a timelike vector).
 
 ## Notes
 
@@ -104,9 +112,13 @@ causal cone of a null vector (the definition allows it, the lemmas take a timeli
   `ContinuousLinearMap.map_add₂`, `map_sub₂`, `map_smul₂`; in the second vector `map_add`,
   `map_sub` and `inner_smul_right` work.
 - The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`,
-  `TimeCone`, `CausalCone`. A lemma about two of these goes in the later file.
+  `TimeCone`, `CausalCone`, `TimeOrientation`. A lemma about two of these goes in the later file.
 - For a closure, `ContinuousWithinAt.mem_closure` along the path `c ↦ c • v + w` with `c` in
   `Set.Ioi 0` avoids sequences, see `IsTimelike.closure_timeCone`.
+- To build a section of the tangent bundle from another (as for `-T`), turn `Continuous` into
+  `ContMDiff I I.tangent 0` with `contMDiff_zero_iff`, use Mathlib's `ContMDiff.neg_section`
+  (`Mathlib/Geometry/Manifold/VectorBundle/ContMDiffSection.lean`), and give the type of the
+  section explicitly, otherwise the model of the tangent bundle cannot be inferred.
 - `TangentSpace I x` has a topology but no norm instance, so `ContinuousLinearMap.continuous₂` and
   `Continuous.clm_apply` do not apply to `g.inner x` directly. Prove the continuity for a bilinear
   map on `E` and apply it to `g.inner x`, as in `continuous_inner_self`.

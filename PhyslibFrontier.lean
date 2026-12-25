@@ -247,6 +247,7 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeCone
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation
 import PhyslibFrontier.Relativity.General.SpacetimeManifold
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
