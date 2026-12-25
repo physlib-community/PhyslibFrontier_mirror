@@ -13,16 +13,19 @@ public import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 
 ## i. Overview
 
-For a field that depends on only one Cartesian coordinate, such as a plane wave or a field that
-varies only with the depth below a flat surface, the Laplacian `Δ` reduces to the second
-derivative along that coordinate. This turns a three-dimensional equation such as the London
-screening equation into an ordinary differential equation. The vector Laplacian `Δᵥ` acts on each
-Cartesian component, so the same holds for vector fields.
+A field that depends only on the coordinate `xᵢ`, such as a plane wave or a field that varies
+only with the depth below a flat surface, has a simple Laplacian. It is the second derivative
+along that coordinate, so `Δ g(xᵢ) = g''(xᵢ)`. This turns a three-dimensional equation such as the
+London screening equation into an ordinary differential equation. The vector Laplacian `Δᵥ` acts
+on each Cartesian component, so the same holds for vector fields.
+
+The formula `Δ g(xᵢ) = g''(xᵢ)` holds for every function `g` of one coordinate, differentiable or
+not. It uses Lean's convention that a derivative which does not exist has the value zero.
 
 ## ii. Key results
 
 - `Space.laplacianVec_apply` : the components of the vector Laplacian `Δᵥ`.
-- `Space.laplacian_comp_eval` : the Laplacian of `x ↦ g (x i)` is `g''(x i)`.
+- `Space.laplacian_comp_eval` : the Laplacian of `x ↦ g (x i)` is `g''(xᵢ)`.
 
 ## iii. Table of contents
 
@@ -56,22 +59,16 @@ lemma laplacianVec_apply {d : ℕ} (f : Space d → EuclideanSpace ℝ (Fin d)) 
 
 -/
 
-/-- The Laplacian of a twice differentiable function `x ↦ g (x i)` of the `i`-th coordinate
-alone is its second derivative `g''(x i)`. -/
-lemma laplacian_comp_eval {d : ℕ} {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) (i : Fin d) (x : Space d) :
+/-- The Laplacian of a function `x ↦ g (x i)` of the coordinate `xᵢ` alone is the second
+derivative `g''(xᵢ)`. -/
+lemma laplacian_comp_eval {d : ℕ} (g : ℝ → ℝ) (i : Fin d) (x : Space d) :
     Δ (fun x => g (x i)) x = _root_.deriv (_root_.deriv g) (x i) := by
-  have hg1 : Differentiable ℝ g := hg.differentiable (by norm_num)
-  have hg2 : Differentiable ℝ (_root_.deriv g) :=
-    (contDiff_succ_iff_deriv (n := 1).mp hg).2.2.differentiable (by norm_num)
-  have h1 : ∀ j, ∂[j] (fun x => g (x i)) =
+  have h (j : Fin d) : ∂[j] (fun x => g (x i)) =
       fun x => if j = i then _root_.deriv g (x i) else 0 :=
-    fun j => funext fun y => deriv_comp_eval i j y (hg1 _)
+    funext (deriv_comp_eval g i j)
   rw [laplacian_eq_sum_snd_deriv]
-  simp only [h1]
-  rw [Finset.sum_eq_single i]
-  · simpa using deriv_comp_eval i i x (hg2 _)
-  · intro j _ hj
-    simp [hj, deriv_const]
-  · simp
+  simp only [h]
+  rw [Finset.sum_eq_single i (fun j _ hj => by simp [hj, deriv_const]) (by simp)]
+  simpa using deriv_comp_eval (_root_.deriv g) i i x
 
 end Space
