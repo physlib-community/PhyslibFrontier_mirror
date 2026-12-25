@@ -25,11 +25,12 @@ second form, for example `K.mandelstam 0 1 = K.mandelstam 2 3`. The three add up
 Minkowski products of the four four-momenta with themselves. For particles on their mass shells
 this sum is fixed by the masses, so only two of the three variables are independent.
 
-For incoming four-momenta `p₁`, `p₂` and outgoing four-momenta `p₃`, `p₄` we recover the textbook
-forms. The variable `s` is `⟪p₁ + p₂, p₁ + p₂⟫ₘ`, the variable `t` is `⟪p₁ - p₃, p₁ - p₃⟫ₘ` and
-the variable `u` is `⟪p₁ - p₄, p₁ - p₄⟫ₘ`. The time component of a four-momentum is the energy
-divided by the speed of light. So `s` is the square of the total energy in the centre-of-mass
-frame, divided by the square of the speed of light.
+For incoming four-momenta `p₁`, `p₂` and outgoing four-momenta `p₃`, `p₄` we recover the usual
+forms, those of the Wikipedia article Mandelstam variables. The variable `s` is
+`⟪p₁ + p₂, p₁ + p₂⟫ₘ`, the variable `t` is `⟪p₁ - p₃, p₁ - p₃⟫ₘ` and the variable `u` is
+`⟪p₁ - p₄, p₁ - p₄⟫ₘ`. The time component of a four-momentum is the energy divided by the speed of
+light. So `s` is the square of the total energy in the centre-of-mass frame, divided by the square
+of the speed of light.
 
 Crossing relabels the particles. Exchanging the labels `1` and `2` exchanges `s` and `t` and
 keeps `u`. This is why the amplitudes of the three processes related by crossing can be values
@@ -66,6 +67,9 @@ of one function of `s`, `t` and `u`.
 * Mizera, Crossing symmetry in the planar limit, section II.D, the Mandelstam invariants of
   four incoming four-momenta. The reference calls `u` what is `t` here, and conversely.
   <https://ar5iv.labs.arxiv.org/html/2104.12776#S2.SS4>. [ref: mizera2021_crossing]
+* Wikipedia, Mandelstam variables, introduction, the definitions of `s`, `t` and `u` for two
+  incoming and two outgoing particles, with the mostly minus metric.
+  <https://en.wikipedia.org/wiki/Mandelstam_variables>. [ref: wikipedia_mandelstam_variables]
 * Wikipedia, Mandelstam variables, section Sum, the sum of the three variables.
   <https://en.wikipedia.org/wiki/Mandelstam_variables#Sum>. [ref: wikipedia_mandelstam_variables]
 

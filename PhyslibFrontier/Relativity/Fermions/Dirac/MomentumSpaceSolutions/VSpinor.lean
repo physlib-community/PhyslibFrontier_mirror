@@ -12,14 +12,15 @@ public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.U
 
 ## i. Overview
 
-A massive particle of spin one-half at rest has the Dirac spinors `(ξ, ξ)`, for a two-component
-spin state `ξ` in `ℂ²`. Boosted to the four-momentum `p`, they are the spinors `u(p)`
-(`Fermion.Dirac.uSpinor`), which solve the Dirac equation `p̸ u = m c u`. Here `m` is the mass
-and `c` the speed of light. The other half of the Dirac spinors at rest, `(η, -η)` for `η` in
-`ℂ²`, solve the equation `p̸ v = -m c v` with the opposite sign of the mass. Boosted to `p` by the
-standard boost `Lorentz.ISL2C.standardBoost`, they are the textbook spinors `v(p)`. In quantum
-field theory these describe the antiparticles. We call them `Fermion.Dirac.vSpinor c hm p η`, with
-`hm` the proof that the mass `m` is positive. They are linear in `η`.
+A massive particle of spin one-half at rest has the Dirac spinors `(ξ, ξ)`, for a two-component spin
+state `ξ` in `ℂ²`. Boosted to the four-momentum `p`, they are the spinors `u(p)`
+(`Fermion.Dirac.uSpinor`), which solve the Dirac equation `p̸ u = m c u`. Here `m` is the mass and
+`c` the speed of light. The other half of the Dirac spinors at rest, `(η, -η)` for `η` in `ℂ²`,
+solve the equation `p̸ v = -m c v` with the opposite sign of the mass. Boosted to `p` by the
+standard boost `Lorentz.ISL2C.standardBoost`, they are the spinors `v(p)`. Up to normalization,
+these are the `v(p)` of Peskin and Schroeder, section 3.3. In quantum field theory
+these describe the antiparticles. We call them `Fermion.Dirac.vSpinor c hm p η`, with `hm` the
+proof that the mass `m` is positive. They are linear in `η`.
 
 The chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, is minus one on the left-handed
 and plus one on the dual right-handed component. It commutes with every Lorentz transformation and

@@ -150,6 +150,9 @@ carried by `A` to a spinor with the same property at `Λ • p`, with the same `
   opposite sign; the dual right-handed block of `(1 / 4) X_{μν} γ^μ γ^ν` is
   `(1 / 4) X_{μν} σ̄^μ σ^ν`).
   <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
+* Peskin & Schroeder, An Introduction to Quantum Field Theory, section 3.2 (the generators
+  `(I / 4) [γ^μ, γ^ν]` on Dirac spinors, block diagonal in the chiral basis).
+  [ref: peskin_schroeder_qft]
 * Wikipedia contributors, Pauli matrices, section Pauli vectors (the products, commutators and
   anticommutators of Pauli vectors used here).
   <https://en.wikipedia.org/wiki/Pauli_matrices#Pauli_vectors>. [ref: wikipedia_pauli_matrices]
@@ -310,10 +313,11 @@ lemma dualRightHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
   ring
 
 /-- On dual right-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the
-textbook contraction `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the
+contraction `(1 / 4) X_{μν} σ̄^μ σ^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the
 lowered entry `minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^ν` is the Pauli matrix `σ ν`, with
 `σ^0` the identity. The matrix `σ̄^μ` is `minkowskiMatrix μ μ • σ μ`, that is `(1, -σ⃗)`. The
-left-handed formula has `σ^μ σ̄^ν` instead (`leftHandedWeylRepresentation_eq_sum`). -/
+left-handed formula has `σ^μ σ̄^ν` instead (`leftHandedWeylRepresentation_eq_sum`). The two are
+the chiral blocks of the Dirac representation in Peskin and Schroeder, section 3.2. -/
 lemma dualRightHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
     dualRightHandedWeylRepresentation X = (1 / 4 : ℝ) • ∑ μ, ∑ ν,
       (minkowskiMatrix μ μ * X.1 μ ν) • ((minkowskiMatrix μ μ • σ μ) * σ ν) := by

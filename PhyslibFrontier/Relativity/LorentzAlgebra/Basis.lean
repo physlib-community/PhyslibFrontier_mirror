@@ -29,11 +29,12 @@ hyperbolic sine and cosine (`lorentzAlgebra.exp_smul_boost`), the boost of rapid
 
 The three boost and three rotation generators form a basis of the Lorentz algebra (Physlib's
 `lorentzAlgebra.basis`). So a real-linear map on the algebra is determined by its values on them.
-The textbooks often write such a map as a contraction `X_{μν} S^{μν}` of a generator `X` with a
-family `S^{μν}`. Here `X_{μν}` is the entry of `X` with its first index lowered by the Minkowski
-metric, which is `minkowskiMatrix μ μ * X.1 μ ν`. For example, the Lorentz generators on Dirac
-spinors are `(1 / 4) X_{μν} γ^μ γ^ν` (`lorentzAlgebra.diracRepresentation_eq_sum`). To prove such a
-formula it is enough to check it on the six generators.
+Such a map is often written as a contraction `X_{μν} S^{μν}` of a generator `X` with a family
+`S^{μν}`, as Peskin and Schroeder, section 3.2, do for Dirac spinors. Here `X_{μν}` is the entry of
+`X` with its first index lowered by the Minkowski metric, which is `minkowskiMatrix μ μ * X.1 μ ν`.
+For example, the Lorentz generators on Dirac spinors are `(1 / 4) X_{μν} γ^μ γ^ν`
+(`lorentzAlgebra.diracRepresentation_eq_sum`). To prove such a formula it is enough to check it on
+the six generators.
 
 ## ii. Key results
 
@@ -63,6 +64,9 @@ formula it is enough to check it on the six generators.
 * Wikipedia contributors, Lorentz group, section Lie algebra (the six generators as a basis of
   the Lorentz algebra). <https://en.wikipedia.org/wiki/Lorentz_group#Lie_algebra>.
   [ref: wikipedia_lorentz_group]
+* Peskin & Schroeder, An Introduction to Quantum Field Theory, section 3.2 (a Lorentz
+  transformation of Dirac spinors as a contraction `ω_{μν} S^{μν}` with the generators).
+  [ref: peskin_schroeder_qft]
 
 -/
 

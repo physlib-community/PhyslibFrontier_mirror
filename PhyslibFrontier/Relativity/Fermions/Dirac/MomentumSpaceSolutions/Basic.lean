@@ -18,8 +18,8 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMoment
 A free spin-1/2 particle of mass `m` and four-momentum `p` is described by a plane wave whose
 Dirac spinor `u` solves the Dirac equation in momentum space, `p̸ u = m c u`, with `c` the speed
 of light. Here the slash `p̸` is Physlib's `Fermion.Dirac.gammaMatrix p`, and the time component
-of `p` is the energy divided by `c`. These spinors are the `u(p)` of the textbooks. They form the
-complex vector space `Fermion.Dirac.momentumSpaceSolutions c m p`.
+of `p` is the energy divided by `c`. These spinors are the `u(p)` of Peskin and Schroeder,
+section 3.3. They form the complex vector space `Fermion.Dirac.momentumSpaceSolutions c m p`.
 
 Squaring the slash gives `p̸ p̸ = ⟪p, p⟫ₘ`. So the equation has nonzero solutions only on the mass
 shell, where `⟪p, p⟫ₘ` is the square of the product of the mass and the speed of light.
@@ -39,10 +39,10 @@ have dimension two: the two spin states of a massive spin-1/2 particle. Every mo
 positive-energy mass shell is a Lorentz transform of the rest momentum, so the solutions there
 have dimension two as well.
 
-Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the textbook spinors
-`v(p)`, which describe antiparticles. The chirality `γ⁵`, which is Physlib's
-`Fermion.Dirac.gamma5`, anticommutes with the slash. So it maps the solutions for the mass `m`
-onto those for the mass `-m`.
+Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the spinors `v(p)` of
+Peskin and Schroeder, section 3.3. These describe antiparticles. The chirality `γ⁵`, which is
+Physlib's `Fermion.Dirac.gamma5`, anticommutes with the slash. So it maps the solutions for the
+mass `m` onto those for the mass `-m`.
 
 For a massless particle the equation is `p̸ u = 0`. The slash exchanges the left-handed and dual
 right-handed components, so the equation splits into one Weyl equation for each component.
