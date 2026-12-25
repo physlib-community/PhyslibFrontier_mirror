@@ -2179,6 +2179,34 @@ rewrite exponentials to `exp r`, `exp (-r)` and finish with `simp only [Real.cos
 Real.sinh_eq]`; for the x boost, `linarith [hc, hp, Real.cosh_sq_sub_sinh_sq (r / 2)]` closes
 the entries (products `C * C` and squares `C ^ 2` are one atom after normalisation).
 
+Translations on the one-particle space: `InducedUnitaryRepresentation.lean` section C (any
+`L`, `D`, `μ`): `norm_inducedUnitaryRepresentation_ofTranslation_sub_sq` (squared distance of two
+translates as `∫ ‖phase(a) - phase(b)‖² ‖f k‖²`), `continuous_inducedUnitaryRepresentation_ofTranslation`
+(strong continuity in `a`, by `continuous_of_dominated`),
+`hasDerivAt_inducedUnitaryRepresentation_ofTranslation_smul_zero` (`MemLp` of
+`k ↦ ⟪k, a⟫ₘ • f k`: derivative of `t ↦ U(ofTranslation (t • a)) f` at `0` is
+`(I / ℏ) • hf.toLp _`, the four-momentum generator; by `tendsto_integral_filter_of_dominated_convergence`
+with bound `4 θ² ‖f‖²`; the difference-quotient identity is its own lemma
+`norm_inv_smul_inducedUnitaryRepresentation_ofTranslation_smul_sub_sq`, reviewers rejected it as a
+`have`) and
+`hasDerivAt_inducedUnitaryRepresentation_ofTranslation_smul` (at every `t₀`, via the group law
+and the isometry as a CLM). New ForMathlib `MeasureTheory/Function/L2Space.lean`
+`MeasureTheory.L2.norm_sq_eq_integral_norm_sq` (`‖f‖ ^ 2 = ∫ ‖f a‖ ^ 2`, the `L²` analogue of
+Mathlib's `L1.norm_eq_integral_norm`; reuse it for any `L²` convergence). ForMathlib
+`Analysis/SpecialFunctions/Complex/Circle.lean` section B: `Circle.norm_inv_mul_coe_exp_mul_sub_one_le`
+(`‖t⁻¹ (exp (t θ) - 1)‖ ≤ |θ|`), `_sub_le` (distance to `I θ` at most `2 |θ|`) and
+`Circle.tendsto_inv_mul_coe_exp_mul_sub_one` (limit `I θ` on `𝓝[≠] 0`; reviewers wanted these
+bounds and the limit out of the derivative proof). Cites Wikipedia Stone's
+theorem `#Formal_statement` (`wikipedia_stone_theorem`). Docs: write `Circle.exp (t * θ)` as in
+the code, not `exp (i t θ)` (the `i` is inside `Circle.exp`); if a complex form is given, write
+`e^{I t θ}` with `I` defined (reviewers reject a lowercase `i`), and explain `t`, `a`, `I`, `ℏ` in
+every docstring that uses them. Reviewers want a lemma's docstring to state the result in its
+first sentence. Tips: `fun_prop` proves continuity of
+`k ↦ Circle.exp (⟪(k : Vector 3), a⟫ₘ / ℏ)` jointly; `ring` fails but `ring_nf` closes the
+slope identity with `(↑t)⁻¹`; `module` closes the pointwise vector identity after
+`← Complex.coe_smul`; `Real.norm_of_nonneg (by positivity)` for the norm of a nonnegative
+integrand.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2206,8 +2234,12 @@ the entries (products `C * C` and squares `C ^ 2` are one atom after normalisati
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
    `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
-   of `g ↦ inducedUnitaryRepresentation … g f`, and the momentum operators as generators of the
-   translations. Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
+   of the translations and the four-momentum as their generator (on the states with
+   `⟪k, a⟫ₘ f` square integrable) are done (see Done). Next: strong continuity of the Lorentz
+   part `A ↦ inducedUnitaryRepresentation … (ofSL2C A) f` (needs a standard transformation
+   continuous on a set of full measure, e.g. `standardBoost` on the shell, and the Wigner element
+   continuous in `A`); the self-adjoint momentum operator as a definition with its domain;
+   `P² = ⟪q, q⟫ₘ` on these domains (the mass-shell condition as an operator identity). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.

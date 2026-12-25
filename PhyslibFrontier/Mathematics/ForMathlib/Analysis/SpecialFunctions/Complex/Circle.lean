@@ -10,9 +10,10 @@ public import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Topology.Algebra.Module.LocallyConvex
 public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Topology.Instances.RealVectorSpace
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 
-# The continuous characters of the circle
+# The continuous characters of the circle and the difference quotients of its exponential
 
 ## i. Overview
 
@@ -27,14 +28,25 @@ The proof lifts the homomorphism through the covering map `Circle.exp : ℝ → 
 a continuous additive map `ℝ → ℝ`, hence multiplication by a real number. Since `Circle.exp` has
 period `2 π`, this number is an integer.
 
+The file also bounds the difference quotients of `t ↦ Circle.exp (t * θ)` at `t = 0`, for real
+numbers `t` and `θ`. Here `I` is the imaginary unit. `Circle.exp (t * θ)` is the complex number
+`e^{I t θ}`. The quotient `t⁻¹ * (Circle.exp (t * θ) - 1)` has norm at most `|θ|`. It differs
+from its limit `I * θ` by at most `2 |θ|`. These uniform bounds allow dominated convergence for
+one-parameter groups of phases.
+
 ## ii. Key results
 
 - `Circle.exists_eq_zpow_of_continuous` : every continuous group homomorphism from the circle to
   itself is an integer power.
+- `Circle.norm_inv_mul_coe_exp_mul_sub_one_le` : the difference quotient
+  `t⁻¹ * (Circle.exp (t * θ) - 1)` has norm at most `|θ|`.
+- `Circle.norm_inv_mul_coe_exp_mul_sub_one_sub_le` : it differs from `I * θ` by at most `2 |θ|`.
+- `Circle.tendsto_inv_mul_coe_exp_mul_sub_one` : it tends to `I * θ` as `t` tends to zero.
 
 ## iii. Table of contents
 
 - A. Continuous homomorphisms of the circle
+- B. Difference quotients of the exponential
 
 ## iv. References
 
@@ -79,5 +91,45 @@ lemma exists_eq_zpow_of_continuous (f : Circle →* Circle) (hf : Continuous f) 
   refine ⟨n, fun w => ?_⟩
   obtain ⟨t, rfl⟩ := exp_surjective w
   rw [← hFexp, hlin, hF1, mul_comm, exp_intCast_mul]
+
+/-!
+
+## B. Difference quotients of the exponential
+
+-/
+
+/-- For real numbers `t` and `θ`, the difference quotient `t⁻¹ * (Circle.exp (t * θ) - 1)` has
+norm at most `|θ|`. -/
+lemma norm_inv_mul_coe_exp_mul_sub_one_le (t θ : ℝ) :
+    ‖(t : ℂ)⁻¹ * ((exp (t * θ) : ℂ) - 1)‖ ≤ |θ| := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp
+  rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, coe_exp, mul_comm _ Complex.I]
+  calc |t|⁻¹ * ‖Complex.exp (Complex.I * ((t * θ : ℝ) : ℂ)) - 1‖
+      ≤ |t|⁻¹ * ‖t * θ‖ := by gcongr; exact Real.norm_exp_I_mul_ofReal_sub_one_le
+    _ = |θ| := by
+      rw [Real.norm_eq_abs, abs_mul, ← mul_assoc, inv_mul_cancel₀ (abs_ne_zero.2 ht), one_mul]
+
+/-- For real numbers `t` and `θ`, the difference quotient `t⁻¹ * (Circle.exp (t * θ) - 1)`
+differs from its limit `I * θ` by at most `2 |θ|`, where `I` is the imaginary unit. -/
+lemma norm_inv_mul_coe_exp_mul_sub_one_sub_le (t θ : ℝ) :
+    ‖(t : ℂ)⁻¹ * ((exp (t * θ) : ℂ) - 1) - Complex.I * θ‖ ≤ 2 * |θ| := by
+  refine (norm_sub_le _ _).trans ?_
+  rw [norm_mul Complex.I, Complex.norm_I, one_mul, Complex.norm_real, Real.norm_eq_abs]
+  linarith [norm_inv_mul_coe_exp_mul_sub_one_le t θ]
+
+/-- For a real number `θ`, the difference quotient `t⁻¹ * (Circle.exp (t * θ) - 1)` tends to
+`I * θ` as the nonzero real number `t` tends to zero, where `I` is the imaginary unit. -/
+lemma tendsto_inv_mul_coe_exp_mul_sub_one (θ : ℝ) :
+    Filter.Tendsto (fun t : ℝ => (t : ℂ)⁻¹ * ((exp (t * θ) : ℂ) - 1)) (nhdsWithin 0 {0}ᶜ)
+      (nhds (Complex.I * θ)) := by
+  have hd := ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const ((θ : ℂ) * Complex.I)).cexp
+  rw [hasDerivAt_iff_tendsto_slope_zero] at hd
+  convert hd using 2 with t
+  · rw [coe_exp, Complex.real_smul, id, id, zero_add, Complex.ofReal_zero, zero_mul,
+      Complex.exp_zero, Complex.ofReal_inv]
+    push_cast
+    ring_nf
+  · simp [mul_comm]
 
 end Circle
