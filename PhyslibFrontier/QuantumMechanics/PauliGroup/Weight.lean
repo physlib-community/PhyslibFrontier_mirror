@@ -25,8 +25,7 @@ smallest weight of a logical operator is the distance of the code.
 
 - `PauliGroup.weight` : the number of qubits on which an element of the Pauli group acts
   non-trivially.
-- `PauliGroup.weight_eq_zero_iff` : the elements of weight zero are those with no bit flips and no
-  phase flips.
+- `PauliGroup.weight_eq_zero_iff` : the elements of weight zero are the powers of `imaginaryUnit`.
 - `PauliGroup.weight_mul_le` : the weight of a product is at most the sum of the weights.
 - `PauliGroup.weight_mul_of_disjoint` : the weight of a product of elements with disjoint supports
   is the sum of the weights.
@@ -76,9 +75,10 @@ register. -/
 lemma weight_le_card (p : PauliGroup ι) : p.weight ≤ Fintype.card ι :=
   Finset.card_le_univ p.support
 
-/-- The weight of an element of the Pauli group vanishes exactly when the element has no bit
-flips and no phase flips, so that it is a phase. -/
-lemma weight_eq_zero_iff (p : PauliGroup ι) : p.weight = 0 ↔ p.xPart = 0 ∧ p.zPart = 0 := by
+/-- The weight of an element of the Pauli group vanishes exactly when the element is a power of
+`imaginaryUnit`. -/
+lemma weight_eq_zero_iff (p : PauliGroup ι) :
+    p.weight = 0 ↔ ∃ k : ℕ, p = imaginaryUnit ^ k := by
   rw [weight_eq_card_support, Finset.card_eq_zero, support_eq_empty_iff]
 
 /-- The identity operator has weight zero. -/

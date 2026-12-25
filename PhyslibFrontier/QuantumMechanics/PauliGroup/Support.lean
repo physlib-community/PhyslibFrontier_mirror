@@ -80,16 +80,17 @@ lemma notMem_support_iff (p : PauliGroup ι) (i : ι) :
     i ∉ p.support ↔ p.xPart i = 0 ∧ p.zPart i = 0 := by
   simp [mem_support_iff]
 
-/-- The support of an element of the Pauli group is empty exactly when the element has no bit
-flips and no phase flips, so that it is a phase. -/
+/-- The support of an element of the Pauli group is empty exactly when the element is a power of
+`imaginaryUnit`. -/
 lemma support_eq_empty_iff (p : PauliGroup ι) :
-    p.support = ∅ ↔ p.xPart = 0 ∧ p.zPart = 0 := by
+    p.support = ∅ ↔ ∃ k : ℕ, p = imaginaryUnit ^ k := by
+  rw [exists_imaginaryUnit_pow_iff]
   simp [Finset.eq_empty_iff_forall_notMem, notMem_support_iff, funext_iff, forall_and]
 
 /-- The identity operator acts trivially on every qubit. -/
 @[simp]
-lemma support_one : (1 : PauliGroup ι).support = ∅ := by
-  simp [support_eq_empty_iff]
+lemma support_one : (1 : PauliGroup ι).support = ∅ :=
+  (support_eq_empty_iff 1).mpr ⟨0, rfl⟩
 
 /-!
 
@@ -99,8 +100,8 @@ lemma support_one : (1 : PauliGroup ι).support = ∅ := by
 
 /-- The phase `imaginaryUnit` acts trivially on every qubit. -/
 @[simp]
-lemma support_imaginaryUnit : (imaginaryUnit : PauliGroup ι).support = ∅ := by
-  simp [support_eq_empty_iff]
+lemma support_imaginaryUnit : (imaginaryUnit : PauliGroup ι).support = ∅ :=
+  (support_eq_empty_iff imaginaryUnit).mpr ⟨1, (pow_one _).symm⟩
 
 /-- Changing the sign of an element of the Pauli group does not change its support. -/
 @[simp]
