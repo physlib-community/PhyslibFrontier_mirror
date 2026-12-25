@@ -42,6 +42,10 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 * Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957) and
   Martin and Schwinger (1959).
   <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
+* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
+  pp. 1342–1373, third section (time-dependent Green's functions) and fifth section (their boundary
+  conditions), as numbered in the abstract. <https://doi.org/10.1103/PhysRev.115.1342>.
+  [ref: martin_schwinger_1959]
 * L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
   thermal equilibrium, credited to Kubo and to Martin and Schwinger).
   <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]

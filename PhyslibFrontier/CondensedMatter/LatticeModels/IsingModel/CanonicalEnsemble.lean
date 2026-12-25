@@ -71,6 +71,12 @@ the same thermodynamics when the boundary condition is carried along by the symm
   as the example, and the Dobrushin–Lanford–Ruelle equation),
   <https://en.wikipedia.org/wiki/Gibbs_measure#Formal_definition_on_lattices>.
   [ref: wikipedia_gibbs_measure]
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases, Section 2.6,
+  Definition 2.1 with [equation (3)](https://arxiv.org/html/math/9905031#S2.E3) (the DLR condition,
+  credited to Dobrushin and to Lanford and Ruelle),
+  [equation (4)](https://arxiv.org/html/math/9905031#S2.E4) (the finite-volume Gibbs distribution)
+  and the text after [equation (5)](https://arxiv.org/html/math/9905031#S2.E5) (the compatibility
+  of the distributions of nested regions). [ref: georgii_haggstrom_maes_1999]
 
 -/
 
@@ -90,7 +96,8 @@ variable {V : Type} [DecidableEq V] (I : IsingModel V) (Λ : Finset V) (τ τ' :
 /-- The canonical ensemble of the spins in the finite region `Λ`, with the spins outside `Λ` held
 fixed at the boundary condition `τ`. A microstate is a spin configuration `σ` of `Λ`. Its energy
 is the energy of `Λ` in the configuration of the whole lattice that agrees with `σ` inside `Λ`
-and with `τ` outside. -/
+and with `τ` outside. Its probabilities are the finite-volume Gibbs distribution of
+Georgii–Häggström–Maes, Section 2.6, equation (4). -/
 noncomputable def canonicalEnsemble : CanonicalEnsemble (Λ → IsingSpin) where
   energy σ := I.energy Λ (withBoundaryCondition σ τ)
   dof := 0
@@ -154,7 +161,7 @@ variable {Λ Λ'} in
 of `Λ'` be `τ`. The probability of a configuration `σ` of `Λ'` is the probability that the spins
 of `Λ'` outside `Λ` are those of `σ`, times the probability of the spins of `σ` in `Λ`. This
 second probability is in the Gibbs distribution of `Λ` whose boundary condition is `σ` in `Λ'` and
-`τ` outside `Λ'`. -/
+`τ` outside `Λ'`. This is the compatibility condition of Georgii–Häggström–Maes, Section 2.6. -/
 lemma canonicalEnsemble_probability_of_subset (h : Λ ⊆ Λ') (σ : Λ' → IsingSpin) :
     (I.canonicalEnsemble Λ' τ).probability kB T σ =
       (∑ ρ : Λ → IsingSpin, (I.canonicalEnsemble Λ' τ).probability kB T

@@ -53,6 +53,10 @@ state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 * Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957),
   Martin and Schwinger (1959) and Haag, Hugenholtz and Winnink (1967).
   <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
+* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
+  pp. 1342–1373, third section (time-dependent Green's functions) and fifth section (their boundary
+  conditions), as numbered in the abstract. <https://doi.org/10.1103/PhysRev.115.1342>.
+  [ref: martin_schwinger_1959]
 * L. Birke and J. Fröhlich, KMS, etc., §2.1,
   [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the time evolution of a finite
   system) and [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (its KMS
