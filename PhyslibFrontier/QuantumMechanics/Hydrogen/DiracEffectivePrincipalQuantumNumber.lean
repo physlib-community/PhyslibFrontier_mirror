@@ -20,10 +20,12 @@ The total angular momentum is `j = |κ| - 1 / 2`. The orbital angular momentum i
 `(1, -1)`, `2P_{1/2}` is `(1, 1)` and `2P_{3/2}` is `(0, -2)`.
 
 The energy of such a state depends on the quantum numbers only through the effective principal
-quantum number `N = nᵣ + √(κ ^ 2 - α ^ 2)`, with `α` the fine-structure constant. For `α = 0` it
-is the principal quantum number, and relativity lowers it slightly. This module defines it and
-proves the properties that the Dirac levels of the module `DiracEnergyLevel` need. One of them is
-the non-relativistic limit, in which the speed of light tends to infinity and `N` tends to the
+quantum number `N = nᵣ + √(κ ^ 2 - α ^ 2)`, with `α` the fine-structure constant. This is how the
+quantum numbers enter the exact solution of the Dirac equation with a Coulomb potential, which
+Darwin and Gordon found in 1928. For `α = 0` the effective principal quantum number is the
+principal quantum number, and relativity lowers it slightly. This module defines it and proves
+the properties that the Dirac levels of the module `DiracEnergyLevel` need. One of them is the
+non-relativistic limit, in which the speed of light tends to infinity and `N` tends to the
 principal quantum number.
 
 ## ii. Key results
@@ -54,9 +56,29 @@ principal quantum number.
   equation (5). <https://ar5iv.labs.arxiv.org/html/hep-ph/0002158#S2>.
   [ref: eides_grotch_shelyuto_2001]
 * Wikipedia, Hydrogen-like atom, section "Solution to Dirac equation", subsection "Quantum
-  numbers" (the quantum number `κ`).
+  numbers" (the quantum number `κ`). The opening of the section says that Gordon and Darwin
+  solved the Dirac equation for hydrogen-like atoms independently.
   <https://en.wikipedia.org/wiki/Hydrogen-like_atom#Solution_to_Dirac_equation>.
   [ref: wikipedia_hydrogen_like_atom]
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  section 2, equations (4) and (9). The section introduces the Dirac equation, the relativistic
+  wave equation of the electron whose bound states are labelled here. Equation (4), on p. 613, is
+  its first form for no field, and equation (9), on p. 615, gives it with explicit matrices. In
+  the publisher's PDF, p. 613 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=4> and p. 615 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6>.
+  [ref: dirac_1928]
+* W. Gordon, Die Energieniveaus des Wasserstoffatoms nach der Diracschen Quantentheorie des
+  Elektrons, Z. Phys. 48 (1928), 11–14. The whole note is the exact solution of the Dirac
+  equation with a Coulomb potential. https://doi.org/10.1007/BF01351570 [ref: gordon_1928]
+* C. G. Darwin, The wave equations of the electron, Proc. R. Soc. Lond. A 118 (1928), 654–680,
+  sections 7 and 8, pp. 667–672. Section 7 reduces the Dirac equation in a central field to
+  radial equations. Section 8 solves the radial equations exactly for hydrogen. The energy
+  levels follow on p. 672 from the condition that the series solution ends. This is the second
+  exact solution, beside Gordon's. In the publisher's PDF, p. 667 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0076#page=14> and p. 672 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0076#page=19>.
+  [ref: darwin_1928]
 
 -/
 

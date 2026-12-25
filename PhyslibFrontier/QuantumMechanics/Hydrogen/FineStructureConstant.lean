@@ -17,9 +17,10 @@ dimensionless fine-structure constant `α = k / (ℏ c)`, with `c` the speed of 
 `k = e² / (4 π ε₀)` and `α ≈ 1 / 137`. For a hydrogen-like ion with nuclear charge `Z` the
 coefficient `k` carries a factor of `Z`, and the quantity defined here is `Z α`.
 
-The fine-structure constant is the ratio of the speed of the electron in the first Bohr orbit to
-the speed of light. It sets the size of the fine structure, which is the relativistic correction
-to the Bohr levels, and of the Lamb shift. This module defines it and writes the Rydberg energy
+Sommerfeld introduced the fine-structure constant in 1916, when he extended the Bohr model of the
+atom. It is the ratio of the speed of the electron in the first Bohr orbit to the speed of light.
+It sets the size of the fine structure, which is the relativistic correction to the Bohr levels,
+and of the Lamb shift. This module defines it and writes the Rydberg energy
 and the Bohr levels in terms of it and the rest energy `m c ^ 2`. It also shows that the
 fine-structure constant vanishes in the non-relativistic limit, in which the speed of light tends
 to infinity.
@@ -47,6 +48,20 @@ to infinity.
 * M. I. Eides, H. Grotch, V. A. Shelyuto, Theory of Light Hydrogenlike Atoms, section II (the
   expansion parameter `Z α`). <https://ar5iv.labs.arxiv.org/html/hep-ph/0002158#S2>.
   [ref: eides_grotch_shelyuto_2001]
+* A. Sommerfeld, Zur Quantentheorie der Spektrallinien, Ann. Phys. 356 (1916), 1–94, part II,
+  section 3, equation (12a), p. 51. Volume 356 is volume 51 of the fourth series of the journal.
+  The paper extends the Bohr model of the atom to relativistic orbits. Equation (12a) introduces
+  the constant `α`. <https://archive.org/details/sim_annalen-der-physik_1916_51_17/page/51>.
+  Section 12 of part II, equation (49), p. 91, calls it the characteristic constant of the fine
+  structures. <https://archive.org/details/sim_annalen-der-physik_1916_51_17/page/91>.
+  [ref: sommerfeld_1916]
+* Wikipedia contributors, Fine-structure constant, sections History and Physical
+  interpretations. Section History says that Sommerfeld introduced the constant in 1916.
+  <https://en.wikipedia.org/wiki/Fine-structure_constant#History>.
+  Section Physical interpretations gives the constant as the ratio of the speed of the electron
+  in the first Bohr orbit to the speed of light.
+  <https://en.wikipedia.org/wiki/Fine-structure_constant#Physical_interpretations>.
+  [ref: wikipedia_fine_structure_constant]
 
 -/
 
@@ -63,8 +78,8 @@ variable {d : ℕ} (H : HydrogenAtom d) (c : SpeedOfLight)
 ## A. The fine-structure constant
 -/
 
-/-- The fine-structure constant `α = k / (ℏ c)` of the atom, the dimensionless strength of its
-Coulomb potential `-k / r`. Here `c` is the speed of light. -/
+/-- Sommerfeld's fine-structure constant `α = k / (ℏ c)` of the atom, the dimensionless strength
+of its Coulomb potential `-k / r`. Here `c` is the speed of light. -/
 def fineStructureConstant : ℝ := H.k / ((ℏ : ℝ) * c)
 
 /-- The defining formula of the fine-structure constant. -/

@@ -16,13 +16,15 @@ In Dirac's relativistic theory the bound state of the three-dimensional hydrogen
 quantum number `nᵣ` and Dirac quantum number `κ` has the energy
 `E = m c ^ 2 / √(1 + (α / N) ^ 2)`. Here `m c ^ 2` is the rest energy and `α` is the
 fine-structure constant. `N` is the effective principal quantum number. The module
-`DiracEffectivePrincipalQuantumNumber` defines it and explains the quantum numbers.
+`DiracEffectivePrincipalQuantumNumber` defines it and explains the quantum numbers. Darwin and
+Gordon found these levels in 1928, by solving the Dirac equation with a Coulomb potential.
 
 This module defines these Dirac levels and derives their basic properties by algebra. Levels
 with the same principal quantum number are split according to `|κ|`, which is the fine structure.
 They do not depend on the sign of `κ`, so that `2S_{1/2}` and `2P_{1/2}` have the same energy.
-The Lamb shift is the small splitting of these two levels found in experiment. Dirac's theory
-does not give it, and quantum electrodynamics explains it.
+The Lamb shift is the small splitting of these two levels, which Lamb and Retherford measured in
+1947. Dirac's theory does not give it, and quantum electrodynamics explains it. Bethe gave the
+first explanation in the same year.
 
 Measured from the rest energy, the Dirac levels lie slightly below the non-relativistic Bohr
 levels. The module bounds the energy `E - m c ^ 2` from both sides by the Bohr formula. In the
@@ -81,7 +83,54 @@ potential is not proved here. Nothing in this module depends on that Hamiltonian
   levels and the Lamb shift).
   <https://ar5iv.labs.arxiv.org/html/hep-ph/0002158#S2>. [ref: eides_grotch_shelyuto_2001]
 * Wikipedia, Hydrogen-like atom, section "Solution to Dirac equation", subsection "Energy".
-  <https://en.wikipedia.org/wiki/Hydrogen-like_atom#Energy>. [ref: wikipedia_hydrogen_like_atom]
+  <https://en.wikipedia.org/wiki/Hydrogen-like_atom#Energy>. The opening of the section says
+  that Gordon and Darwin solved the Dirac equation for hydrogen-like atoms independently.
+  <https://en.wikipedia.org/wiki/Hydrogen-like_atom#Solution_to_Dirac_equation>.
+  [ref: wikipedia_hydrogen_like_atom]
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  section 2, equations (4) and (9), and section 6. Section 2 introduces the Dirac equation, the
+  relativistic wave equation of the electron on which these levels rest. Equation (4), on p. 613,
+  is its first form for no field, and equation (9), on p. 615, gives it with explicit matrices.
+  Section 6, which begins on p. 621, finds the energy levels in a central field to the first
+  approximation only. In the publisher's PDF, p. 613 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=4>, p. 615 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6> and p. 621 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=12>.
+  [ref: dirac_1928]
+* W. Gordon, Die Energieniveaus des Wasserstoffatoms nach der Diracschen Quantentheorie des
+  Elektrons, Z. Phys. 48 (1928), 11–14. The whole note is the exact solution of the Dirac
+  equation with a Coulomb potential, which gives the Dirac levels.
+  https://doi.org/10.1007/BF01351570 [ref: gordon_1928]
+* C. G. Darwin, The wave equations of the electron, Proc. R. Soc. Lond. A 118 (1928), 654–680,
+  section 8, pp. 670–672. The section solves the radial equations of section 7 exactly for
+  hydrogen. The energy levels follow on p. 672 from the condition that the series solution
+  ends. The paper says there that they are exactly Sommerfeld's original expression.
+  In the publisher's PDF, p. 670 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0076#page=17> and p. 672 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0076#page=19>.
+  [ref: darwin_1928]
+* A. Sommerfeld, Zur Quantentheorie der Spektrallinien, Ann. Phys. 356 (1916), 1–94, part II,
+  section 4, pp. 52–54. Volume 356 is volume 51 of the fourth series of the journal. The section
+  quantises the relativistic orbits of the Bohr model. It begins on p. 52,
+  <https://archive.org/details/sim_annalen-der-physik_1916_51_17/page/52>. Its equation (17), on
+  p. 53, is Sommerfeld's relativistic formula for the spectrum of hydrogen. It comes from the old
+  quantum theory, before Dirac's theory.
+  <https://archive.org/details/sim_annalen-der-physik_1916_51_17/page/53>.
+  [ref: sommerfeld_1916]
+* W. E. Lamb and R. C. Retherford, Fine Structure of the Hydrogen Atom by a Microwave Method,
+  Phys. Rev. 72 (1947), 241–243. The whole letter reports the measurement of the splitting of
+  `2S_{1/2}` and `2P_{1/2}`, now called the Lamb shift.
+  https://doi.org/10.1103/PhysRev.72.241 [ref: lamb_retherford_1947]
+* H. A. Bethe, The Electromagnetic Shift of Energy Levels, Phys. Rev. 72 (1947), 339–341. The
+  whole letter is the first calculation of the Lamb shift.
+  https://doi.org/10.1103/PhysRev.72.339 [ref: bethe_1947]
+* Wikipedia contributors, Lamb shift, sections Lamb–Retherford experiment and In the hydrogen
+  spectrum. Section Lamb–Retherford experiment describes the measurement of 1947 on the levels
+  `2S_{1/2}` and `2P_{1/2}`.
+  <https://en.wikipedia.org/wiki/Lamb_shift#Lamb%E2%80%93Retherford_experiment>.
+  Section In the hydrogen spectrum describes Bethe's explanation of 1947.
+  <https://en.wikipedia.org/wiki/Lamb_shift#In_the_hydrogen_spectrum>.
+  [ref: wikipedia_lamb_shift]
 
 -/
 
@@ -103,8 +152,8 @@ variable (H : HydrogenAtom 3) (c : SpeedOfLight)
 effective principal quantum number.
 
 It includes the rest energy `m c ^ 2`. These are the bound-state energies of the Dirac equation
-with a Coulomb potential, which is not proved here. The physical states have `κ ≠ 0`, and
-`0 < nᵣ` when `0 < κ`. -/
+with a Coulomb potential, as Darwin and Gordon found. That result is not proved here. The
+physical states have `κ ≠ 0`, and `0 < nᵣ` when `0 < κ`. -/
 def diracEnergyLevel (nᵣ : ℕ) (κ : ℤ) : ℝ :=
   H.m * (c : ℝ) ^ 2 /
     √(1 + (H.fineStructureConstant c / H.diracEffectivePrincipalQuantumNumber c nᵣ κ) ^ 2)
@@ -212,8 +261,8 @@ lemma diracEnergyLevel_strictMono (hk : H.k ≠ 0) (hα : |H.fineStructureConsta
 The Dirac levels depend on `κ` only through `|κ| = j + 1 / 2`, with `j` the total angular
 momentum. Two states with the same principal quantum number and the same `j`, but opposite signs
 of `κ`, therefore have the same energy. The first such pair is `2S_{1/2}` and `2P_{1/2}`, and the
-Lamb shift is the splitting of this pair found in experiment. States with the same principal
-quantum number and different `|κ|` are split, which is the fine structure.
+Lamb shift is the splitting of this pair measured by Lamb and Retherford. States with the same
+principal quantum number and different `|κ|` are split, which is the fine structure.
 -/
 
 /-- The Dirac levels of the states with Dirac quantum numbers `κ` and `-κ` and the same radial
