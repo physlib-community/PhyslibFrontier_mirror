@@ -25,8 +25,9 @@ part of the time.
 Thermal equilibrium is a statement about this evolution. The Gibbs state does not change in
 time. Moreover, moving an observable from the left to the right of another inside a thermal
 correlation shifts its time by the imaginary amount `iℏβ`, where `β` is the inverse
-temperature. This is the KMS condition. For infinite systems it replaces the Gibbs density
-matrix as the definition of equilibrium.
+temperature. This is the KMS condition, named after Kubo, Martin and Schwinger. For infinite
+systems it replaces the Gibbs density matrix as the definition of equilibrium, following Haag,
+Hugenholtz and Winnink.
 
 Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary time shift is `iℏβ`.
 
@@ -48,9 +49,24 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc.,
-  [§2.1, equations (2.3)–(2.4)](https://arxiv.org/pdf/math-ph/0204023#page=4).
-  [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
+  [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the Heisenberg evolution
+  of observables) and [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the
+  KMS condition for a finite system). [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.2,
+  [equation (2.8)](https://arxiv.org/html/math-ph/0204023v1#S2.E8) (the KMS condition as the
+  characterisation of equilibrium for infinite systems). [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
+  thermal equilibrium, credited to Kubo and to Martin and Schwinger).
+  <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
+* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
+  pp. 1342–1373, abstract (time-dependent correlation functions, or Green's functions, and the
+  boundary conditions of their equations).
+  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.115.1342>. [ref: martin_schwinger_1959]
+* R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
+  mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
+  boundary condition for thermal equilibrium).
+  <https://projecteuclid.org/euclid.cmp/1103840050>. [ref: haag_hugenholtz_winnink_1967]
 -/
 
 @[expose] public section
@@ -227,9 +243,9 @@ lemma gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (A : Matrix ι ι ℂ) :
     hβ, Matrix.mul_smul, Matrix.smul_mul, mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul,
     mul_one]
 
-/-- The KMS condition for the Gibbs state. In a thermal correlation of the observable `A` at
-complex time `z` with the observable `B`, moving `A` to the right of `B` shifts its time by
-`iℏβ`, where `β` is the inverse temperature. -/
+/-- The Kubo–Martin–Schwinger (KMS) condition for the Gibbs state. In a thermal correlation of the
+observable `A` at complex time `z` with the observable `B`, moving `A` to the right of `B` shifts
+its time by `iℏβ`, where `β` is the inverse temperature. -/
 lemma kms_condition (z : ℂ) (A B : Matrix ι ι ℂ) :
     (𝓒.gibbsDensityMatrix kB T * (𝓒.heisenbergEvolution z A * B)).trace =
       (𝓒.gibbsDensityMatrix kB T *

@@ -35,8 +35,11 @@ Hamiltonian. In the energy eigenbasis they are diagonal.
 
 ## iv. References
 
-* L. Birke and J. Fröhlich, KMS, etc., [§2.1](https://arxiv.org/pdf/math-ph/0204023#page=4).
-  [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
+  [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the exponential of the
+  Hamiltonian of a finite system in the Boltzmann factor) and
+  [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (its exponentials in the
+  time evolution). [ref: birke_frohlich_kms]
 -/
 
 @[expose] public section
