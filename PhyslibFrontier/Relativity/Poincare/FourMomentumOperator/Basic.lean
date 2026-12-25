@@ -96,6 +96,13 @@ four-momentum.
   continuous one-parameter unitary groups and their generators.
   <https://en.wikipedia.org/wiki/Stone%27s_theorem_on_one-parameter_unitary_groups#Formal_statement>
   [ref: wikipedia_stone_theorem]
+* M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
+  Section VIII.4 (Stone's theorem). [ref: Reed1972]
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 10.15 (Stone's theorem).
+  [ref: hall2013quantum]
+* M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, announcement of Stone's theorem.
+  <https://doi.org/10.1073/pnas.16.2.172> [ref: stone_1930]
 
 -/
 
