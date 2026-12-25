@@ -5,11 +5,11 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Trace
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
 public import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
-public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
 /-!
 
 # Fermions in the antisymmetric square of a representation
@@ -101,7 +101,7 @@ noncomputable def antisymmetricSquare (R : FermionRepresentation L n) :
             conjTranspose_restrictAntisymmetric (submatrix_swap_kroneckerSum_self _),
             conjTranspose_kroneckerSum, h])
         (by
-          rw [coe_reindexAlgEquiv, trace_reindex]
+          rw [trace_map]
           have h := two_mul_trace_restrictAntisymmetric
             (submatrix_swap_kroneckerSum_self (R.representationMatrix a))
           simp only [trace_kroneckerSum, sum_kroneckerSum_apply_swap, trace_representationMatrix,
@@ -160,8 +160,8 @@ lemma two_mul_trace_antisymmetricSquare (R : FermionRepresentation L n) (a b c :
         R.representationMatrix b).trace := by
   simp only [representationMatrix_antisymmetricSquare, ← map_mul]
   rw [← restrictAntisymmetric_mul _ (submatrix_swap_kroneckerSum_self _),
-    ← restrictAntisymmetric_mul _ (submatrix_swap_kroneckerSum_self _), coe_reindexAlgEquiv,
-    trace_reindex, two_mul_trace_restrictAntisymmetric (submatrix_swap_mul_of_submatrix_swap
+    ← restrictAntisymmetric_mul _ (submatrix_swap_kroneckerSum_self _), trace_map,
+    two_mul_trace_restrictAntisymmetric (submatrix_swap_mul_of_submatrix_swap
       (submatrix_swap_mul_of_submatrix_swap (submatrix_swap_kroneckerSum_self _)
         (submatrix_swap_kroneckerSum_self _))
       (submatrix_swap_kroneckerSum_self _)),
