@@ -42,6 +42,47 @@ potential `-k / r`), with `c : SpeedOfLight` an explicit argument and Physlib's 
   `nᵣ = 0`), `diracEnergyLevel_sub_mul_sq_lt_energyLevel` (strict, needs `k ≠ 0`),
   `diracEnergyLevel_sub_mul_sq_le_energyLevel` and
   `neg_rydbergEnergy_div_le_diracEnergyLevel_sub_mul_sq` (no hypothesis).
+- The non-relativistic limit `c → ∞` at fixed `m`, `k`, `ℏ`: section C of
+  `FineStructureConstant.lean`, section D of `DiracEffectivePrincipalQuantumNumber.lean` and
+  section E of `DiracEnergyLevel.lean` (the fine-structure correction is in its section F).
+  `SpeedOfLight` is a structure, so the limits are taken along the filter
+  `comap SpeedOfLight.val atTop` (no new definition), with `c` bound in the function:
+  `tendsto_fineStructureConstant_nhds_zero` (`α → 0`),
+  `eventually_abs_fineStructureConstant_lt_one` (eventually `|α| < 1`, which discharges the
+  `hα` hypothesis of the other lemmas inside a limit),
+  `tendsto_diracEffectivePrincipalQuantumNumber_nhds_add_abs` (`N → nᵣ + |κ|`, any `κ`),
+  `tendsto_diracEnergyLevel_sub_mul_sq_nhds_energyLevel` (`E - m c² → energyLevel n` for
+  `κ ≠ 0` and `nᵣ + κ.natAbs = n + 1`, squeezed between the two bounds of section D) and
+  `tendsto_diracEnergyLevel_sub_diracEnergyLevel_nhds_zero` (the fine-structure splitting of
+  two levels with the same `nᵣ + κ.natAbs` tends to `0`).
+- The fine-structure correction of order `α⁴` (Eides–Grotch–Shelyuto, equation (5)), as a
+  limit along the same filter, for `k ≠ 0` and `κ ≠ 0`. Write `p = nᵣ + |κ|`.
+  - In `DiracEffectivePrincipalQuantumNumber.lean`:
+    `add_abs_sub_diracEffectivePrincipalQuantumNumber` (`p - N = α² / (|κ| + N(0, κ))`, exact,
+    for `|α| < 1`) and
+    `tendsto_add_abs_sub_diracEffectivePrincipalQuantumNumber_div_fineStructureConstant_sq`
+    (`(p - N) / α² → 1 / (2 |κ|)`).
+  - In `DiracEnergyLevel.lean`, section F: the exact formula
+    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div`
+    (`E - m c² + Ry / N² = Ry α² (t + 2) / (t (t + 1)² N⁴)` with `t = √(1 + (α / N)²)`, no
+    hypothesis: for `α = 0` or `N = 0` both sides vanish), then
+    `tendsto_diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div_div_fineStructureConstant_sq`
+    (`(E - m c² + Ry / N²) / α² → 3 Ry / (4 p⁴)`) and the result,
+    `tendsto_diracEnergyLevel_sub_mul_sq_sub_energyLevel_div_fineStructureConstant_sq`
+    (`(E - m c² - energyLevel n) / α² → -Ry (p / |κ| - 3 / 4) / p⁴` for
+    `nᵣ + κ.natAbs = n + 1`, with `p` written `levelIndex 3 n`).
+    The leading splitting of two levels with the same `nᵣ + κ.natAbs` follows by subtraction,
+    `tendsto_diracEnergyLevel_sub_diracEnergyLevel_div_fineStructureConstant_sq`
+    (`(E - E') / α² → Ry (1 / |κ'| - 1 / |κ|) / p³`).
+  - Section D has the private helper `add_abs_eq_levelIndex_of_add_natAbs_eq`
+    (`nᵣ + |κ| = levelIndex 3 n` when `nᵣ + κ.natAbs = n + 1`). It is private because its
+    statement uses no definition of the file (from review); it can only be used inside
+    `DiracEnergyLevel.lean`.
+  - How the proofs go: the exact formula substitutes `m c² = 2 Ry / α²` and
+    `α² = N² (t² - 1)`, then `field_simp; ring`. For the main limit,
+    `(1 / N² - 1 / p²) / α² = ((p - N) / α²) (p + N) / (N² p²)`. The limits follow from
+    `t → 1` and `N → p`. `Tendsto.div` gives a quotient of functions, so `rw [Pi.div_apply]`
+    first in the pointwise identity.
 
 Conventions: states are `(nᵣ, κ)`; principal quantum number `nᵣ + |κ|`, `j = |κ| - 1/2`,
 `ℓ = κ` for `κ > 0` and `-κ - 1` for `κ < 0`. So `1S_{1/2} = (0, -1)`, `2S_{1/2} = (1, -1)`,
@@ -52,14 +93,17 @@ inequalities.
 
 ## Next steps
 
-1. Non-relativistic limit: `diracEnergyLevel c nᵣ κ - m c²` tends to the Bohr level as
-   `c → ∞` (`SpeedOfLight` is a structure, so take the limit over its value). The two bounds
-   of section D squeeze it: `-Ry / N²` tends to `-Ry / (nᵣ + |κ|)²`, since `N → nᵣ + |κ|` as
-   `α → 0`. Then the fine-structure expansion to order `α⁴`,
-   `E ≈ m c² (1 - α² / (2 n²) - α⁴ / (2 n⁴) (n / |κ| - 3 / 4))` with `n = nᵣ + |κ|`
-   (Eides–Grotch–Shelyuto, equation (5)), as a bound or a limit.
+1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
+   bound on `E - m c² - energyLevel n` with an explicit error term of order `α⁶`, and possibly
+   a definition of the correction itself (for example a `fineStructureEnergy` in its own
+   file) so that later results on the Lamb shift can compare with it. The exact formula
+   `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
+   `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
+   `N` instead of taking their limits.
 2. The named low-lying states (the last two were checked to compile and left out only for
    size):
+   - the leading `2P_{3/2}`–`2P_{1/2}` splitting `Ry α² / 16`, the case `(0, -2)`, `(1, 1)`
+     of `tendsto_diracEnergyLevel_sub_diracEnergyLevel_div_fineStructureConstant_sq`;
    - closed forms of the `n = 2` levels, `E(2S_{1/2}) = m c² √((1 + √(1 - α²)) / 2)` and
      `E(2P_{3/2}) = m c² √(1 - α² / 4)` (the second is `diracEnergyLevel_zero`);
    - the ground state `diracEnergyLevel c 0 (-1) = m c² √(1 - α²)` for `|α| < 1` (rewrite
@@ -106,3 +150,9 @@ inequalities.
   in formulas, and the Bohr level as `energyLevel n`: a made-up symbol for a Lean definition
   (the second version wrote `L n` and `E_n`) was sent back. Say there that `d` is the number
   of spatial dimensions.
+- Docstrings of limits (from review): state the result once, as the limit. A docstring that
+  gave the formula "to leading order" and then again "precisely" as a limit was sent back.
+  Explain the symbols in one sentence and give the hypothesis in a separate one ("This holds
+  when ...").
+- Proofs (from review): an exact formula proved inside a limit proof is physics of its own, so
+  give it its own lemma for a single `c`, and let the limit lemma only rewrite with it.
