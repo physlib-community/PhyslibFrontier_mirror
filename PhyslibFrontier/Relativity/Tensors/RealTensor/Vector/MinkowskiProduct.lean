@@ -69,19 +69,11 @@ variable {d : ℕ}
 
 -/
 
-/-- The transformed time component is the Minkowski product with the inverse transform
-of the unit time vector. -/
-lemma timeComponent_smul_eq_minkowskiProduct_inv_smul_basis (Λ : LorentzGroup d) (k : Vector d) :
-    (Λ • k).timeComponent = ⟪k, Λ⁻¹ • basis (.inl 0)⟫ₘ := by
-  rw [← minkowskiProduct_invariant k _ Λ, smul_inv_smul, minkowskiProduct_basis_right,
-    minkowskiMatrix.inl_0_inl_0, one_mul, timeComponent_eq_apply_inl_zero]
-
 /-- The Minkowski product of the unit vector in the time direction with a vector is the time
 component of the vector. -/
 lemma minkowskiProduct_basis_inl_left (w : Vector d) :
     ⟪basis (Sum.inl 0), w⟫ₘ = w.timeComponent := by
-  rw [minkowskiProduct_eq_timeComponent_spatialPart, timeComponent_basis_sum_inl,
-    spatialPart_basis_inl, inner_zero_left, one_mul, sub_zero]
+  rw [minkowskiProduct_basis_left, minkowskiMatrix.inl_0_inl_0, one_mul]
 
 /-- The Minkowski product of a vector with the sum of the unit vector in the time direction and a
 multiple of the unit vector along an axis of space. -/
@@ -101,7 +93,7 @@ lemma minkowskiProduct_basis_add_smul_basis (u : Vector d) (i : Fin d) (s : ℝ)
 
 /-- The Minkowski product of a vector with itself does not change when the vector is reversed. -/
 lemma minkowskiProduct_neg_neg (u : Vector d) : ⟪-u, -u⟫ₘ = ⟪u, u⟫ₘ := by
-  rw [map_neg, map_neg, _root_.neg_apply, neg_neg]
+  rw [minkowskiProduct.map_neg₂, map_neg, neg_neg]
 
 /-- The Minkowski product of the vector between two events with itself does not depend on the order
 of the events. -/
@@ -115,8 +107,8 @@ lemma minkowskiProduct_sub_sub_self (u v : Vector d) :
   rw [ContinuousLinearMap.map_sub₂, map_sub, map_sub, minkowskiProduct_symm v u]
   ring
 
-/-- A vector that is not spacelike and has zero time component is zero: a four-momentum with no
-energy that is not spacelike has no momentum either. -/
+/-- A Lorentz vector that is not spacelike and has zero time component is zero. For example, a
+four-momentum that is not spacelike and has no energy has no momentum either. -/
 lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero {u : Vector d}
     (hu : 0 ≤ ⟪u, u⟫ₘ) (h0 : u.timeComponent = 0) : u = 0 := by
   rw [minkowskiProduct_self_eq_sq_sub, h0] at hu
