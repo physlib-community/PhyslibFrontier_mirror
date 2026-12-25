@@ -27,14 +27,25 @@ rapidly together with all its derivatives. If `𝓕 f = 0`, then `∫ 𝓕 g •
 Schwartz function `g`. Every Schwartz function is the Fourier transform of another one, so the
 integral of `f` against every smooth function of compact support vanishes.
 
+The real part of the Fourier transform of a complex function `f` is half the Fourier transform of
+the function `v ↦ f v + conj (f (-v))`. So if the real part vanishes everywhere, this function is
+zero almost everywhere. Real fields, such as the electromagnetic potential, are real parts of
+Fourier transforms, so their values only fix this function.
+
 ## ii. Key results
 
 - `MeasureTheory.Integrable.ae_eq_zero_of_fourier_eq_zero` : an integrable function with zero
   Fourier transform is zero almost everywhere.
+- `Real.fourier_conj_comp_neg` : the Fourier transform of `v ↦ conj (f (-v))` is the
+  complex conjugate of the Fourier transform of `f`.
+- `MeasureTheory.Integrable.ae_add_conj_comp_neg_eq_zero_of_re_fourier_eq_zero` : if the
+  Fourier transform of an integrable function has zero real part, then
+  `f v + conj (f (-v)) = 0` almost everywhere.
 
 ## iii. Table of contents
 
 - A. Injectivity of the Fourier transform
+- B. Functions with purely imaginary Fourier transform
 
 ## iv. References
 
@@ -85,5 +96,37 @@ lemma Integrable.ae_eq_zero_of_fourier_eq_zero {f : V → E} (hf : Integrable f)
   have hcomp : HasCompactSupport fun v => (g v : ℂ) := hsupp.comp_left Complex.ofReal_zero
   exact (integral_congr_ae (.of_forall fun v => (Complex.coe_smul (g v) (f v)).symm)).trans
     (hschwartz (hcomp.toSchwartzMap (Complex.ofRealCLM.contDiff.comp hg)))
+
+/-!
+
+## B. Functions with purely imaginary Fourier transform
+
+-/
+
+/-- For a complex function `f` on the finite-dimensional real inner product space `V`, the Fourier
+transform of `v ↦ conj (f (-v))` is the complex conjugate of the Fourier transform of `f`. -/
+lemma _root_.Real.fourier_conj_comp_neg (f : V → ℂ) (w : V) :
+    𝓕 (fun v => starRingEnd ℂ (f (-v))) w = starRingEnd ℂ (𝓕 f w) := by
+  rw [Real.fourier_eq', Real.fourier_eq', ← integral_conj,
+    ← integral_neg_eq_self (fun v => Complex.exp (↑(-2 * Real.pi * inner ℝ v w) *
+      Complex.I) • starRingEnd ℂ (f (-v)))]
+  refine integral_congr_ae (ae_of_all _ fun v => ?_)
+  simp [inner_neg_left, ← Complex.exp_conj, map_ofNat]
+
+/-- An integrable complex function `f` whose Fourier transform has zero real part everywhere
+satisfies `f v + conj (f (-v)) = 0` for almost every `v`. -/
+lemma Integrable.ae_add_conj_comp_neg_eq_zero_of_re_fourier_eq_zero {f : V → ℂ}
+    (hf : Integrable f) (h : ∀ w, (𝓕 f w).re = 0) :
+    ∀ᵐ v, f v + starRingEnd ℂ (f (-v)) = 0 := by
+  have hf' : Integrable fun v => starRingEnd ℂ (f (-v)) :=
+    hf.comp_neg.norm.mono' (Complex.continuous_conj.comp_aestronglyMeasurable
+      hf.comp_neg.aestronglyMeasurable) (ae_of_all _ fun v => by simp)
+  have hadd : 𝓕 (f + fun v => starRingEnd ℂ (f (-v))) =
+      𝓕 f + 𝓕 (fun v => starRingEnd ℂ (f (-v))) :=
+    VectorFourier.fourierIntegral_add (L := innerₗ V) Real.continuous_fourierChar
+      continuous_inner hf hf'
+  refine (hf.add hf').ae_eq_zero_of_fourier_eq_zero fun w => ?_
+  rw [congrFun hadd w, Pi.add_apply, Real.fourier_conj_comp_neg, Complex.add_conj, h w]
+  simp
 
 end MeasureTheory

@@ -642,9 +642,8 @@ lemma toFieldStrength_planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hE : 0 
 /-- A photon wave function is determined by the field strength of its plane-wave expansion. Two
 wave functions whose expansions have the same field strength are equal. This holds for wave
 functions that are nonzero at only finitely many momenta, a positive energy `E` of the reference
-momentum and a nonzero reduced Planck constant `ℏ`. The field strength is gauge invariant, so the
-one-particle states of definite helicity embed into the physical, gauge-invariant solutions of
-Maxwell's equations in vacuum. -/
+momentum and a nonzero reduced Planck constant `ℏ`. The field strength is gauge invariant, so
+distinct wave functions give potentials that are not related by a gauge transformation. -/
 lemma toFieldStrength_planeWaveExpansion_inj (hℏ : ℏ ≠ 0) (hE : 0 < E)
     (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
     (hψ : (Function.support ψ).Finite) (hφ : (Function.support φ).Finite) :
