@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.LiftedLittleGroup
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.LittleGroupEquiv
 /-!
@@ -31,6 +32,15 @@ It is the double cover `SL(2, ℝ) → SO⁺(1, 2)`. Every restricted Lorentz tr
 same transformation. So the representations of the lifted tachyonic little group are the
 representations of `SL(2, ℝ)`. These can be induced to the Poincaré group.
 
+We also write the transformation of `2 + 1` dimensions out as an explicit matrix in the entries
+of `B`. The two spatial axes of `2 + 1` dimensions are the x axis (`0 : Fin 2`) and the z axis
+(`1 : Fin 2`). The standard elements of `SL(2, ℝ)` then give the familiar transformations. A real
+rotation matrix by the half angle `θ / 2` gives the rotation by `θ` about the y axis, the
+direction of motion. A diagonal matrix gives a boost along the z axis. A symmetric matrix with
+entries `cosh (r / 2)` and `sinh (r / 2)` gives a boost along the x axis. A shear matrix
+`!![1, s; 0, 1]` gives a null rotation. These are the elliptic, hyperbolic and parabolic elements
+of `SL(2, ℝ)`.
+
 ## ii. Key results
 
 - `Lorentz.Vector.tachyonicLittleGroupCover` : the homomorphism from `SL(2, ℝ)` to the restricted
@@ -43,17 +53,32 @@ representations of `SL(2, ℝ)`. These can be induced to the Poincaré group.
 - `Lorentz.Vector.tachyonicLittleGroupCover_eq_one_iff` : its kernel is `{1, -1}`.
 - `Lorentz.Vector.tachyonicLittleGroupCover_eq_iff` : two real matrices give the same Lorentz
   transformation exactly when they are equal or opposite.
+- `Lorentz.Vector.tachyonicLittleGroupCover_val` : the matrix of the Lorentz transformation in the
+  entries of the real matrix.
+- `Lorentz.Vector.tachyonicLittleGroupCover_val_of_val_eq_cos_sin` : a real rotation matrix by
+  `θ / 2` gives the rotation by `θ` about the y axis.
+- `Lorentz.Vector.coe_tachyonicLittleGroupCover_eq_boost_one_of_val_eq_exp` : a diagonal matrix
+  gives Physlib's boost along the z axis.
+- `Lorentz.Vector.coe_tachyonicLittleGroupCover_eq_boost_zero_of_val_eq_cosh_sinh` : a symmetric
+  matrix of `cosh` and `sinh` gives Physlib's boost along the x axis.
+- `Lorentz.Vector.tachyonicLittleGroupCover_val_of_val_eq_transvection` : a shear matrix gives a
+  null rotation.
 
 ## iii. Table of contents
 
 - A. The homomorphism from `SL(2, ℝ)`
 - B. The double cover
+- C. The matrix of the double cover
+- D. Rotations, boosts and null rotations
 
 ## iv. References
 
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, the little group of a spacelike momentum.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia, SL2(R), section Iwasawa or KAN decomposition, the rotation, diagonal and shear
+  matrices as the elliptic, hyperbolic and parabolic elements.
+  <https://en.wikipedia.org/wiki/SL2(R)#Iwasawa_or_KAN_decomposition>. [ref: wikipedia_sl2r]
 
 -/
 
@@ -149,6 +174,106 @@ transformation. -/
 lemma tachyonicLittleGroupCover_neg (B : SL(2, ℝ)) :
     tachyonicLittleGroupCover (-B) = tachyonicLittleGroupCover B :=
   ((tachyonicLittleGroupCover_eq_iff B (-B)).mpr (Or.inr rfl)).symm
+
+/-!
+
+## C. The matrix of the double cover
+
+-/
+
+/-- The matrix of the Lorentz transformation of `2 + 1` dimensions given by a real matrix `B` of
+determinant one, in terms of the entries `B.1 j k` of `B`. Its rows and columns are ordered as
+time, x and z. -/
+lemma tachyonicLittleGroupCover_val (B : SL(2, ℝ)) :
+    (tachyonicLittleGroupCover B).1.1 = Matrix.fromBlocks
+      !![(B.1 0 0 ^ 2 + B.1 0 1 ^ 2 + B.1 1 0 ^ 2 + B.1 1 1 ^ 2) / 2]
+      !![-(B.1 0 0 * B.1 0 1 + B.1 1 0 * B.1 1 1),
+        (B.1 0 1 ^ 2 + B.1 1 1 ^ 2 - B.1 0 0 ^ 2 - B.1 1 0 ^ 2) / 2]
+      !![-(B.1 0 0 * B.1 1 0 + B.1 0 1 * B.1 1 1);
+        (B.1 1 0 ^ 2 + B.1 1 1 ^ 2 - B.1 0 0 ^ 2 - B.1 0 1 ^ 2) / 2]
+      !![B.1 0 0 * B.1 1 1 + B.1 0 1 * B.1 1 0, B.1 0 0 * B.1 1 0 - B.1 0 1 * B.1 1 1;
+        B.1 0 0 * B.1 0 1 - B.1 1 0 * B.1 1 1,
+        (B.1 0 0 ^ 2 + B.1 1 1 ^ 2 - B.1 0 1 ^ 2 - B.1 1 0 ^ 2) / 2] := by
+  ext μ ν
+  rw [tachyonicLittleGroupCover_val_apply]
+  apply Complex.ofReal_injective
+  rw [toLorentzGroup_eq_trace, PauliMatrix.trace_pauliSelfAdjoint'_mul_apply]
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [PauliMatrix.pauliSelfAdjoint'_inl_val, PauliMatrix.pauliSelfAdjoint'_inr_val,
+      PauliMatrix.pauliMatrix_inl_zero_eq_one, PauliMatrix.pauliMatrix_inr_zero,
+      PauliMatrix.pauliMatrix_inr_two, Matrix.mul_apply, Fin.sum_univ_two, Fin.succAbove] <;>
+    ring
+
+/-!
+
+## D. Rotations, boosts and null rotations
+
+-/
+
+/-- The real rotation matrix by the half angle `θ / 2` gives the rotation by the angle `θ` about
+the y axis, in the plane of the x and z axes. It leaves the time direction alone. -/
+lemma tachyonicLittleGroupCover_val_of_val_eq_cos_sin (B : SL(2, ℝ)) (θ : ℝ)
+    (hB : B.1 = !![Real.cos (θ / 2), -Real.sin (θ / 2); Real.sin (θ / 2), Real.cos (θ / 2)]) :
+    (tachyonicLittleGroupCover B).1.1 = Matrix.fromBlocks 1 0 0
+      !![Real.cos θ, Real.sin θ; -Real.sin θ, Real.cos θ] := by
+  have hc : Real.cos θ = 2 * Real.cos (θ / 2) ^ 2 - 1 := by
+    rw [← Real.cos_two_mul, mul_div_cancel₀ θ two_ne_zero]
+  have hs : Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
+    rw [← Real.sin_two_mul, mul_div_cancel₀ θ two_ne_zero]
+  rw [tachyonicLittleGroupCover_val, hB, hc, hs]
+  ext μ ν
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp <;> nlinarith [Real.sin_sq_add_cos_sq (θ / 2)]
+
+/-- The real diagonal matrix with entries `exp (r / 2)` and `exp (-(r / 2))` gives Physlib's boost
+along the z axis with velocity `tanh r`, that is with rapidity `r`. -/
+lemma coe_tachyonicLittleGroupCover_eq_boost_one_of_val_eq_exp (B : SL(2, ℝ)) (r : ℝ)
+    (hB : B.1 = !![Real.exp (r / 2), 0; 0, Real.exp (-(r / 2))]) :
+    (tachyonicLittleGroupCover B : LorentzGroup 2) =
+      boost (1 : Fin 2) (Real.tanh r) (abs_lt.2 ⟨Real.neg_one_lt_tanh r, Real.tanh_lt_one r⟩) := by
+  have h1 : Real.exp (r / 2) ^ 2 = Real.exp r := by rw [← Real.exp_natCast_mul]; ring_nf
+  have h2 : Real.exp (-(r / 2)) ^ 2 = Real.exp (-r) := by rw [← Real.exp_natCast_mul]; ring_nf
+  have hp : Real.exp (r / 2) * Real.exp (-(r / 2)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  ext μ ν
+  rw [tachyonicLittleGroupCover_val, hB]
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [h1, h2, hp, γ_tanh_mul_tanh, boost_inl_0_inr_other, boost_inr_other_inl_0,
+      boost_inr_other_inr, boost_inr_self_inr_other] <;>
+    simp only [γ_tanh, Real.cosh_eq, Real.sinh_eq] <;> ring
+
+/-- The real symmetric matrix with diagonal entries `cosh (r / 2)` and off-diagonal entries
+`sinh (r / 2)` gives Physlib's boost along the x axis with velocity `tanh r`, that is with
+rapidity `r`. -/
+lemma coe_tachyonicLittleGroupCover_eq_boost_zero_of_val_eq_cosh_sinh (B : SL(2, ℝ)) (r : ℝ)
+    (hB : B.1 = !![Real.cosh (r / 2), Real.sinh (r / 2); Real.sinh (r / 2), Real.cosh (r / 2)]) :
+    (tachyonicLittleGroupCover B : LorentzGroup 2) =
+      boost (0 : Fin 2) (Real.tanh r) (abs_lt.2 ⟨Real.neg_one_lt_tanh r, Real.tanh_lt_one r⟩) := by
+  have hc : Real.cosh r = Real.cosh (r / 2) ^ 2 + Real.sinh (r / 2) ^ 2 := by
+    rw [← Real.cosh_two_mul, mul_div_cancel₀ r two_ne_zero]
+  have hp : Real.sinh (r / 2) * Real.cosh (r / 2) = Real.sinh r / 2 := by
+    have h := Real.sinh_two_mul (r / 2)
+    rw [mul_div_cancel₀ r two_ne_zero] at h
+    linarith
+  ext μ ν
+  rw [tachyonicLittleGroupCover_val, hB]
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [γ_tanh_mul_tanh, boost_inl_0_inr_other, boost_inr_other_inl_0, boost_inr_other_inr,
+      boost_inr_self_inr_other] <;> (try rw [γ_tanh]) <;>
+    linarith [hc, hp, Real.cosh_sq_sub_sinh_sq (r / 2)]
+
+/-- The shear matrix `Matrix.transvection 0 1 s`, which is `!![1, s; 0, 1]`, gives a null rotation.
+It fixes the light-like vector of `2 + 1` dimensions with time component one, x component zero
+and z component minus one. -/
+lemma tachyonicLittleGroupCover_val_of_val_eq_transvection (B : SL(2, ℝ)) (s : ℝ)
+    (hB : B.1 = Matrix.transvection 0 1 s) :
+    (tachyonicLittleGroupCover B).1.1 = Matrix.fromBlocks
+      !![1 + s ^ 2 / 2] !![-s, s ^ 2 / 2] !![-s; -(s ^ 2 / 2)]
+      !![1, -s; s, 1 - s ^ 2 / 2] := by
+  rw [tachyonicLittleGroupCover_val, hB]
+  ext μ ν
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [Matrix.transvection] <;> ring
 
 end Vector
 
