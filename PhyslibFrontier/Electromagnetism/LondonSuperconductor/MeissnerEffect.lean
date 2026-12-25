@@ -81,9 +81,39 @@ vacuum is not covered: there the supercurrent jumps to zero at the surface, so i
 
 ## iv. References
 
+* W. Meissner and R. Ochsenfeld, Ein neuer Effekt bei Eintritt der Supraleitfähigkeit,
+  Naturwissenschaften 21 (1933), 787–788. The two-page note reporting the discovery of the
+  effect. https://doi.org/10.1007/BF01504252 [ref: meissner_ochsenfeld_1933]
+* A. M. Forrest, Meissner and Ochsenfeld revisited, Eur. J. Phys. 4 (1983), 117–120. An English
+  translation of the note of Meissner and Ochsenfeld, with a commentary.
+  https://doi.org/10.1088/0143-0807/4/2/011 [ref: forrest_1983]
+* F. London and H. London, The Electromagnetic Equations of the Supraconductor,
+  Proc. R. Soc. Lond. A 149 (1935), 71–88, section 1, pp. 72–73. Equation (3) on p. 72 is the
+  screening equation for the time derivative `∂B/∂t`. Equation (4) on p. 72 is its integral over
+  time. It holds for the field minus the field at the initial time. Equation (5) on p. 72 is the
+  screening equation `Δᵥ B = (1 / λ²) B` for the field itself, in the units of the paper. Its
+  solutions decrease exponentially away from the surface. Equation (6) on p. 73 is the second
+  London equation, which is said there to include the Meissner effect.
+  In the publisher's PDF, p. 72 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=2> and p. 73 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=3>.
+  [ref: london_london_1935]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the London
   equations, the penetration depth, the Meissner effect and the decay of the field into a
   superconductor). [ref: jackson1999classical]
+* Wikipedia contributors, London equations, section London penetration depth. The screening
+  equation `Δᵥ B = (1 / λ²) B`. A field parallel to a flat surface decays as `e^{-x₀/λ}`, where
+  `x₀` is the depth.
+  <https://en.wikipedia.org/wiki/London_equations#London_penetration_depth>.
+  [ref: wikipedia_london_equations]
+* Wikipedia contributors, Meissner effect, section Explanation. Currents near the surface
+  shield the bulk from the applied field. Within the penetration depth of the surface, the
+  field is not fully cancelled.
+  <https://en.wikipedia.org/wiki/Meissner_effect#Explanation>. [ref: wikipedia_meissner_effect]
+* Wikipedia contributors, Meissner effect, section Distinction from perfect conductivity. A
+  perfect conductor keeps a magnetic field frozen in. A superconductor expels it.
+  <https://en.wikipedia.org/wiki/Meissner_effect#Distinction_from_perfect_conductivity>.
+  [ref: wikipedia_meissner_effect]
 
 -/
 

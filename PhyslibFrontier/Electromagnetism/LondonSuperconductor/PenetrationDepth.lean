@@ -32,8 +32,22 @@ magnetic field `B`. That equation is proved in the module `MeissnerEffect`.
 
 ## iv. References
 
+* F. London and H. London, The Electromagnetic Equations of the Supraconductor,
+  Proc. R. Soc. Lond. A 149 (1935), 71–88, section 1, p. 72. Equation (3) is the screening
+  equation for the time derivative `∂B/∂t`. Equation (4) is its integral over time. It holds
+  for the field minus the field at the initial time. Equation (5) is the screening equation
+  `Δᵥ B = (1 / λ²) B` for the field itself, in the units of the paper. Its solutions decrease
+  exponentially away from the surface.
+  In the publisher's PDF, p. 72 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=2>.
+  [ref: london_london_1935]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the penetration
   depth). [ref: jackson1999classical]
+* Wikipedia contributors, London equations, section London penetration depth. The penetration
+  depth `λ = √(Λ / μ₀)` is written there with `Λ = m / (n q²)`. The section also gives the
+  screening equation for the magnetic field.
+  <https://en.wikipedia.org/wiki/London_equations#London_penetration_depth>.
+  [ref: wikipedia_london_equations]
 
 -/
 
@@ -53,7 +67,7 @@ variable (S : LondonSuperconductor)
 
 /-- The London penetration depth `λ = √(Λ / μ₀)`, the distance over which a magnetic field decays
 into the superconductor. Here `Λ` is the London parameter and `μ₀` is the permeability of free
-space. -/
+space. It follows from the equations of F. and H. London (1935). -/
 noncomputable def penetrationDepth (𝓕 : FreeSpace) : ℝ :=
   √(S.londonParameter / 𝓕.μ₀)
 
