@@ -1960,6 +1960,41 @@ in the photon file `toRestrictedLorentzGroup` is not opened: an unknown name the
 shorthand `Ã` in Lean docstrings (no Lean code uses it): write `momentumSpacePotential L s ψ k ν`,
 and name both indices `μ`, `ν` before using them.
 
+Photon plane-wave integral, Poincaré covariance of the field strength: `MomentumSpacePotential/Basic.lean`
+(now imports `InducedRepresentation.lean` and `HelicityRep.lean`) section C
+`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` (`hE`, any `A : SL(2, ℂ)`:
+the new momentum-space potential at `k` plus `b * k μ` is `∑ ν, Λ μ ν * Ã(Λ⁻¹ k) ν`, `Λ =
+toLorentzGroup A`; from `toLorentzGroup_lorentz_smul_toLorentzGroup_smul` and the two
+`exists_lorentzGroup_smul_toLorentzGroup_smul_basis_inr_*_eq`, and the new `HelicityRep.lean`
+`helicityRepresentation_neg_two_mul_apply`: label `-2 s` multiplies by `(w²).re - s I (w²).im`,
+`w` the helicity phase; reuse it) and `mul_momentumSpacePotential_inducedRepresentation_ofSL2C_sub_mul` (the momentum-space
+field strength `k μ Ã ν - k ν Ã μ` transforms with `Λ μ α Λ ν β`; via `Finset.sum_mul_sum`).
+`HasFiniteMoments.lean` `HasFiniteMoments.integrable_mul` (`k μ * Ã k ν` integrable).
+`Vector/Representation.lean` `sum_ofReal_mul_ofReal_eq_ofReal_smul_apply` (`∑ ν, (Λ μ ν : ℂ) *
+(v ν : ℂ) = ((Λ • v) μ : ℂ)`; reviewers rejected repeating `smul_eq_sum; push_cast; rfl` as local
+`have`s, reuse it for complex combinations of Lorentz vectors).
+`Vacuum/PlaneWaveIntegral.lean` (imports `MatrixGroups`; write `SL2C.toLorentzGroup`, the bare
+name is not open there) end of section D
+`toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation` (any `D`, `hψ`) and new
+section E `toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C` (`hE`,
+`[SMulInvariantMeasure]`, finite moments of `ψ` and of the transformed `ψ`: `F'(x) = Λ • F(Λ⁻¹ x)`)
+and `toFieldStrength_planeWaveIntegral_inducedRepresentation` (any `g`; hypotheses on `ψ` and on
+`g ψ`; the intermediate `ofSL2C g.lorentz` moments come from `ofTranslation (-a) * g = ofSL2C
+g.lorentz` and `HasFiniteMoments.inducedRepresentation_ofTranslation`). The finite moments of the
+transformed wave function are a hypothesis: the gauge term `b` involves the null-rotation part of
+the Wigner element, not controlled for a general measurable `L`. Proof pattern: Physlib's
+`toFieldStrength_equivariant` and `toFieldStrength_eval_equivariant`, then compare components
+via `toFieldStrength_eq_sum_basis_eval (A := …)` on both sides; the new integrand is
+`inducedRepresentation … (Representation.trivial ℂ _ ℂ) (ofSL2C A)` of a double sum, so the
+scalar `planeWaveIntegral_inducedRepresentation_trivial` does the change of variables. Tips:
+`congr 1` on `r • basis μ ⊗ₜ basis ν` hits max recursion, use
+`congrArg (fun r : ℝ => r • basis μ ⊗ₜ[ℝ] basis ν)`; the sum of functions needs
+`integrable_finsetSum'` (the unprimed one is pointwise); the Wigner element inside
+`inducedRepresentation_ofSL2C_apply` is at `toRestrictedLorentzGroup A⁻¹ • (k : Vector 3)`, so a
+local `W` built at the orbit point needs an `rfl` bridge (`hW`) before rewriting. Docs: reviewers
+reject `Λ⁻¹ k` for the momentum the statement writes as `toRestrictedLorentzGroup A⁻¹ • k`; name
+it with the Lean expression (or at least write the action with `•`).
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -2064,13 +2099,12 @@ and name both indices `μ`, `ν` before using them.
    field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
    `L²` limit). The photon plane-wave integral, its smoothness and Maxwell's equations are done
    (see Done), and so are its real-linearity, its field-strength formula and translations (see
-   Done). Next for it: Lorentz covariance of its field strength under
-   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (as in the finite file's
-   section E, now under the integral with `integral_smul_eq_self` and
-   `toFieldStrength_eval_planeWaveIntegral`; finite moments are kept by Lorentz transformations
-   only if `‖k‖ ^ n` is controlled along the orbit, so state it with integrable components of
-   both sides or prove `HasFiniteMoments` is Lorentz invariant), its field strength for
-   `inducedUnitaryRepresentationHelicity` states, and injectivity (as for the scalar massless
+   Done), and so is the Poincaré covariance of its field strength under
+   `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done). Next for it:
+   `HasFiniteMoments` for the transformed wave function from a condition on `L` (e.g. for
+   `lightFrontBoost`, whose null-rotation parts are explicit), so the covariance needs a
+   hypothesis on `ψ` only; its field strength for `inducedUnitaryRepresentationHelicity` states,
+   and injectivity (as for the scalar massless
    integral, `planeWaveIntegral_masslessOrbitMeasure_inj`; the real part makes it harder, as in
    the finite file's `forall_re_sum_mul_planeWave_eq_zero_iff`).
    Photon polarizations: the polarization space, its little-group representation and the linear

@@ -49,6 +49,8 @@ definite helicity.
 
 - `Lorentz.Vector.helicityRepresentation` : the helicity representation of the lifted massless
   little group for the integer `n`, multiplication by the `n`-th power of the helicity phase.
+- `Lorentz.Vector.helicityRepresentation_neg_two_mul_apply` : the action for the label `-2 s`,
+  that of a circularly polarized photon, in terms of the square of the helicity phase.
 - `Lorentz.Vector.helicityRepresentation_nullRotation` : the null rotations act trivially.
 - `Lorentz.Vector.helicityRepresentation_axialRotation_circleExp` : the lifted rotation by the
   angle `θ` about the direction of motion acts by `exp(i n θ / 2)`, so the helicity is `-n / 2`.
@@ -114,6 +116,27 @@ lemma helicityRepresentation_apply (hE : E ≠ 0) (n : ℤ)
       toRestrictedLorentzGroup) (v : ℂ) :
     helicityRepresentation c hE n A v = (helicityPhase c hE A : ℂ) ^ n * v :=
   rfl
+
+/-- The helicity representation for `-2 s`, with the helicity sign `s = ± 1`, is that of a
+circularly polarized photon of helicity `s`. A little-group element multiplies by the real part of
+the square of its helicity phase, minus `s I` times its imaginary part. Here `I` is the imaginary
+unit. -/
+lemma helicityRepresentation_neg_two_mul_apply (hE : E ≠ 0) (s : ℤˣ)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (v : ℂ) :
+    helicityRepresentation c hE (-2 * (s : ℤ)) A v =
+      (((helicityPhase c hE A : ℂ) ^ 2).re -
+        (s : ℤ) * Complex.I * ((helicityPhase c hE A : ℂ) ^ 2).im) * v := by
+  rw [helicityRepresentation_apply]
+  congr 1
+  obtain rfl | rfl := Int.units_eq_one_or s
+  · rw [Units.val_one, mul_one, zpow_neg, zpow_ofNat, ← Circle.coe_pow, ← Circle.coe_inv,
+      Circle.coe_inv_eq_conj, Circle.coe_pow]
+    generalize (helicityPhase c hE A : ℂ) ^ 2 = u
+    apply Complex.ext <;> simp
+  · rw [Units.val_neg, Units.val_one, mul_neg_one, neg_neg, zpow_ofNat]
+    generalize (helicityPhase c hE A : ℂ) ^ 2 = u
+    apply Complex.ext <;> simp
 
 /-- The helicity representation for `n = 0` is the trivial representation, a massless particle of
 helicity zero. -/

@@ -46,7 +46,18 @@ This is the photon analogue of `Lorentz.ISL2C.dAlembertian_planeWaveIntegral` (K
 The potential is real-linear in the wave function, for wave functions whose momentum-space
 potentials are integrable. A translation by `a` acts on the wave function through the induced
 representation. It only multiplies the wave function by phases, which the plane waves absorb. So
-the potential of the translated wave function is the old potential translated by `a`.
+the potential of the translated wave function is the old potential translated by `a`, and so is
+its field strength.
+
+A Lorentz transformation acts on the wave function through the induced representation of the
+helicity representation with label `-2 s`. At each momentum it transforms the momentum-space
+potential as a four-vector, up to a multiple of the momentum. Such a multiple is a gauge mode, see
+`Lorentz.ISL2C.exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul`. The gauge
+mode drops out of the field strength. A Lorentz-invariant measure on the orbit then turns this into
+the covariance of the field strength. So the field strength of the plane-wave integral transforms
+as a tensor field under the Poincaré group, as for the finite superpositions. Here we need finite
+moments for both the old and the new wave function. The standard Lorentz transformations may be
+unbounded on the orbit, so the gauge mode can spoil the moments.
 
 ## ii. Key results
 
@@ -63,6 +74,12 @@ the potential of the translated wave function is the old potential translated by
   vacuum.
 - `ElectromagneticPotential.planeWaveIntegral_inducedRepresentation_ofTranslation` : translating
   the wave function translates the potential.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation` :
+  translating the wave function translates the field strength.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C` :
+  Lorentz covariance of the field strength.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedRepresentation` : Poincaré
+  covariance of the field strength.
 
 ## iii. Table of contents
 
@@ -70,9 +87,14 @@ the potential of the translated wave function is the old potential translated by
 - B. Smoothness and derivatives
 - C. Maxwell's equations
 - D. Translations
+- E. Lorentz and Poincaré transformations
 
 ## iv. References
 
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 5.3.1, the massless vector field. A polarization is defined up to adding a
+  multiple of the momentum `k`, a gauge mode.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
 * Wikipedia, Electromagnetic wave equation, section Covariant form of the homogeneous wave
   equation, the wave equation for the four-potential in the Lorenz gauge.
   <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
@@ -88,7 +110,7 @@ the potential of the translated wave function is the old potential translated by
 
 namespace Electromagnetism.ElectromagneticPotential
 
-open SpaceTime Lorentz Lorentz.Vector LorentzGroup MeasureTheory
+open SpaceTime Lorentz Lorentz.Vector LorentzGroup MeasureTheory MatrixGroups
 open TensorSpecies.Tensor (toScalar)
 open Lorentz.ISL2C (momentumSpacePotential sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero)
 open Lorentz.ISL2C (momentumSpacePotential_def momentumSpacePotential_add
@@ -366,5 +388,137 @@ lemma planeWaveIntegral_inducedRepresentation_ofTranslation
   rw [momentumSpacePotential_def, ISL2C.inducedRepresentation_ofTranslation_apply,
     ISL2C.inducedRepresentation_ofTranslation_apply, momentumSpacePotential_def, smul_eq_mul,
     smul_eq_mul, mul_assoc]
+
+/-- Translate the photon wave function `ψ` by the spacetime displacement `a`, through the induced
+representation with any representation `D` of the little group. The field strength of the new
+potential at the event `x` is the old field strength at `x - a`. This needs the momentum-space
+potential to have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap SL2C.toRestrictedLorentzGroup) ℂ)
+    (a : SpaceTime 3) {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ) (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ L ρ s
+        (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ)).toFieldStrength x =
+      (planeWaveIntegral ℏ L ρ s ψ).toFieldStrength (x - a) := by
+  rw [toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s
+      (ISL2C.inducedRepresentation ℏ L D (ISL2C.ofTranslation a) ψ)),
+    toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s ψ)]
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  rw [toFieldStrength_eval_planeWaveIntegral ℏ L ρ s
+      (hψ.inducedRepresentation_ofTranslation ℏ D a),
+    toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ,
+    ← ISL2C.planeWaveIntegral_inducedRepresentation_ofTranslation ℏ ρ L
+      (Representation.trivial ℂ _ ℂ) a]
+  congr 4
+  funext k
+  rw [ISL2C.inducedRepresentation_ofTranslation_apply, momentumSpacePotential_def,
+    momentumSpacePotential_def, momentumSpacePotential_def, momentumSpacePotential_def,
+    ISL2C.inducedRepresentation_ofTranslation_apply, smul_eq_mul, smul_eq_mul]
+  ring
+
+/-!
+
+## E. Lorentz and Poincaré transformations
+
+The field strength, unlike the potential, is covariant. A general Poincaré transformation is a
+translation after a pure Lorentz transformation, so the two parts are handled separately.
+
+-/
+
+/-- Lorentz covariance of the field strength of the photon plane-wave integral. The Lorentz
+transformation given by the `SL(2, ℂ)` matrix `A` acts on the wave function `ψ` through the induced
+representation of the helicity representation with label `-2 s`. Here `s = ± 1` is the helicity
+sign. The field strength of the new potential at the event `x` is the old field strength at
+`(SL2C.toLorentzGroup A)⁻¹ • x`, transformed as a tensor by `SL2C.toLorentzGroup A`. The measure
+`ρ` on the orbit must be Lorentz invariant. The momentum-space potentials of both wave functions
+must have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C (hE : E ≠ 0)
+    [SMulInvariantMeasure (restricted 3)
+      (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) ρ]
+    (A : SL(2, ℂ)) {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (hψ' : momentumSpacePotential.HasFiniteMoments L s ρ (ISL2C.inducedRepresentation ℏ L
+      (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ))
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ L ρ s (ISL2C.inducedRepresentation ℏ L
+        (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ)).toFieldStrength x =
+      SL2C.toLorentzGroup A •
+        (planeWaveIntegral ℏ L ρ s ψ).toFieldStrength ((SL2C.toLorentzGroup A)⁻¹ • x) := by
+  have hdiff := (contDiff_planeWaveIntegral ℏ L ρ s hψ).differentiable (by simp)
+  have hi (κ τ : Fin 1 ⊕ Fin 3) : Integrable (fun k : MulAction.orbit (restricted 3)
+      (masslessMomentum c E (2 : Fin 3)) => -(Complex.I / ℏ) *
+        ((k : Lorentz.Vector 3) κ * momentumSpacePotential L s ψ k τ -
+          (k : Lorentz.Vector 3) τ * momentumSpacePotential L s ψ k κ)) ρ :=
+    ((hψ.integrable_mul κ τ).sub (hψ.integrable_mul τ κ)).const_mul (-(Complex.I / ℏ))
+  rw [← toFieldStrength_equivariant _ _ hdiff,
+    toFieldStrength_eq_sum_basis_eval (A := planeWaveIntegral ℏ L ρ s (ISL2C.inducedRepresentation
+      ℏ L (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C A) ψ)),
+    toFieldStrength_eq_sum_basis_eval (A := SL2C.toLorentzGroup A • planeWaveIntegral ℏ L ρ s ψ)]
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ =>
+    congrArg (fun r : ℝ => r • Lorentz.Vector.basis μ ⊗ₜ[ℝ] Lorentz.Vector.basis ν) ?_
+  rw [toFieldStrength_eval_equivariant _ _ hdiff,
+    toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ']
+  simp only [toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ]
+  have hG : (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      -(Complex.I / ℏ) * ((k : Lorentz.Vector 3) μ * momentumSpacePotential L s
+        (ISL2C.inducedRepresentation ℏ L (helicityRepresentation c hE (-2 * (s : ℤ)))
+          (ISL2C.ofSL2C A) ψ) k ν - (k : Lorentz.Vector 3) ν * momentumSpacePotential L s
+        (ISL2C.inducedRepresentation ℏ L (helicityRepresentation c hE (-2 * (s : ℤ)))
+          (ISL2C.ofSL2C A) ψ) k μ)) =
+      ISL2C.inducedRepresentation ℏ L (Representation.trivial ℂ _ ℂ) (ISL2C.ofSL2C A)
+        (∑ κ, ∑ τ, ((((SL2C.toLorentzGroup A).1 μ κ * (SL2C.toLorentzGroup A).1 ν τ : ℝ) : ℂ) •
+          fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+            -(Complex.I / ℏ) * ((k : Lorentz.Vector 3) κ * momentumSpacePotential L s ψ k τ -
+              (k : Lorentz.Vector 3) τ * momentumSpacePotential L s ψ k κ))) := by
+    funext k
+    rw [ISL2C.inducedRepresentation_trivial_apply, ISL2C.lorentz_inv, ISL2C.lorentz_ofSL2C,
+      ISL2C.translationPhase_ofSL2C, Circle.coe_one, one_smul,
+      ISL2C.mul_momentumSpacePotential_inducedRepresentation_ofSL2C_sub_mul L s hE ℏ A ψ k μ ν,
+      Finset.mul_sum, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun κ _ => ?_
+    rw [Finset.mul_sum, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun τ _ => ?_
+    rw [Pi.smul_apply, smul_eq_mul]
+    ring
+  rw [hG, ISL2C.planeWaveIntegral_inducedRepresentation_trivial,
+    ISL2C.planeWaveIntegral_finsetSum ℏ ρ _ fun κ _ =>
+      integrable_finsetSum' _ fun τ _ => (hi κ τ).smul _,
+    Finset.sum_apply, Complex.re_sum, ← map_inv, ISL2C.ofSL2C_smul, map_inv]
+  refine Finset.sum_congr rfl fun κ _ => ?_
+  rw [ISL2C.planeWaveIntegral_finsetSum ℏ ρ _ fun τ _ => (hi κ τ).smul _, Finset.sum_apply,
+    Complex.re_sum]
+  refine Finset.sum_congr rfl fun τ _ => ?_
+  rw [ISL2C.planeWaveIntegral_smul, Pi.smul_apply, smul_eq_mul, Complex.re_ofReal_mul]
+
+/-- Poincaré covariance of the field strength of the photon plane-wave integral. The Poincaré
+transformation `g` acts on the wave function `ψ` through the induced representation of the
+helicity representation with label `-2 s`. Here `s = ± 1` is the helicity sign. The field strength
+of the new potential at the event `x` is the old field strength at `g⁻¹ • x`, transformed as a
+tensor by the Lorentz part of `g`. The measure `ρ` on the orbit must be Lorentz invariant. The
+momentum-space potentials of both wave functions must have finite moments. -/
+lemma toFieldStrength_planeWaveIntegral_inducedRepresentation (hE : E ≠ 0)
+    [SMulInvariantMeasure (restricted 3)
+      (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) ρ]
+    (g : ISL2C) {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (hψ' : momentumSpacePotential.HasFiniteMoments L s ρ (ISL2C.inducedRepresentation ℏ L
+      (helicityRepresentation c hE (-2 * (s : ℤ))) g ψ))
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ L ρ s (ISL2C.inducedRepresentation ℏ L
+        (helicityRepresentation c hE (-2 * (s : ℤ))) g ψ)).toFieldStrength x =
+      SL2C.toLorentzGroup g.lorentz • (planeWaveIntegral ℏ L ρ s ψ).toFieldStrength (g⁻¹ • x) := by
+  have hg : ISL2C.ofTranslation (-g.translation) * g = ISL2C.ofSL2C g.lorentz := by
+    nth_rw 2 [← ISL2C.ofTranslation_mul_ofSL2C g]
+    rw [← mul_assoc, ← ISL2C.ofTranslation_add, neg_add_cancel, ISL2C.ofTranslation_zero,
+      one_mul]
+  have hR : momentumSpacePotential.HasFiniteMoments L s ρ (ISL2C.inducedRepresentation ℏ L
+      (helicityRepresentation c hE (-2 * (s : ℤ))) (ISL2C.ofSL2C g.lorentz) ψ) := by
+    rw [← hg, map_mul, mul_apply_eq_comp]
+    exact hψ'.inducedRepresentation_ofTranslation ℏ _ _
+  conv_lhs => rw [← ISL2C.ofTranslation_mul_ofSL2C g, map_mul, mul_apply_eq_comp]
+  rw [toFieldStrength_planeWaveIntegral_inducedRepresentation_ofTranslation ℏ L ρ s _ _ hR,
+    toFieldStrength_planeWaveIntegral_inducedRepresentation_ofSL2C ℏ L ρ s hE _ hψ hR,
+    ISL2C.smul_def, ISL2C.lorentz_inv, ISL2C.translation_inv, map_inv, smul_sub, sub_eq_add_neg]
 
 end Electromagnetism.ElectromagneticPotential

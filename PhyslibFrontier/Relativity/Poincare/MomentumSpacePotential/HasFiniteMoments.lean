@@ -25,11 +25,12 @@ integrable. Here `‖k‖` is the Euclidean norm of the momentum. The wave funct
 property form a complex vector space. Translations keep it, since they only multiply the wave
 function by phases.
 
-With finite moments, the plane-wave integral of the momentum-space potential can be
-differentiated again and again. The first derivative multiplies the
-momentum-space potential by `-I/ℏ` times the covariant momentum, and this product is again
-integrable with an integrable first moment. Here `I` is the imaginary unit and `ℏ` the reduced
-Planck constant.
+With finite moments, each component of the momentum-space potential times a component of the
+momentum is integrable. These products make up the field strength in momentum space. The
+plane-wave integral of the momentum-space potential can also be differentiated again and again.
+The first derivative multiplies the momentum-space potential by `-I/ℏ` times the covariant
+momentum, and this product is again integrable with an integrable first moment. Here `I` is the
+imaginary unit and `ℏ` the reduced Planck constant.
 
 ## ii. Key results
 
@@ -40,6 +41,8 @@ Planck constant.
   multiples of a wave function.
 - `momentumSpacePotential.HasFiniteMoments.inducedRepresentation_ofTranslation` : the condition
   is kept by translations.
+- `momentumSpacePotential.HasFiniteMoments.integrable_mul` : with finite moments, each component
+  times a component of the momentum is integrable.
 - `momentumSpacePotential.HasFiniteMoments.integrable_neg_I_div_mul_mul` : with finite moments,
   its product with `-I/ℏ` times the covariant momentum is integrable.
 - `momentumSpacePotential.HasFiniteMoments.integrable_norm_mul_norm_neg_I_div_mul_mul` : with
@@ -144,6 +147,19 @@ lemma HasFiniteMoments.inducedRepresentation_ofTranslation (hψ : HasFiniteMomen
 ## B. Integrability of the derivatives
 
 -/
+
+/-- If the momentum-space potential has finite moments for the measure `ρ` on the orbit, its
+component `ν` times the component `μ` of the four-momentum `k` is integrable. Here `μ` and `ν` are
+spacetime indices. These products make up the field strength in momentum space. -/
+lemma HasFiniteMoments.integrable_mul (hψ : HasFiniteMoments L s ρ ψ) (μ ν : Fin 1 ⊕ Fin 3) :
+    Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      ((k : Lorentz.Vector 3) μ : ℂ) * momentumSpacePotential L s ψ k ν) ρ := by
+  refine (hψ.integrable_pow_mul_norm 1 ν).mono'
+    ((Complex.continuous_ofReal.comp ((Lorentz.Vector.coordCLM μ).continuous.comp
+      continuous_subtypeVal)).aestronglyMeasurable.mul (hψ.integrable ν).aestronglyMeasurable)
+    (ae_of_all _ fun k => ?_)
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, pow_one]
+  exact mul_le_mul_of_nonneg_right (Lorentz.Vector.abs_component_le_norm _ μ) (norm_nonneg _)
 
 /-- If the momentum-space potential has finite moments for the measure `ρ` on the orbit, its
 component `ν` times `-I/ℏ` times the covariant momentum `minkowskiMatrix μ μ * k μ` is integrable.

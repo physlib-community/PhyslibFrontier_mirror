@@ -29,6 +29,8 @@ from it such as the Pauli–Lubanski vector, pick up a sign under improper trans
 
 - `Lorentz.Vector.rep_apply_eq_smul` : the representation acts on a Lorentz vector as the Lorentz
   transformation does.
+- `Lorentz.Vector.sum_ofReal_mul_ofReal_eq_ofReal_smul_apply` : the components of a Lorentz
+  transform, as complex numbers.
 - `Lorentz.Vector.det_rep` : the determinant of the representation is the determinant of the
   Lorentz matrix.
 - `Lorentz.Vector.basis_det_lorentzGroup_smul` : transforming four Lorentz vectors multiplies the
@@ -71,6 +73,16 @@ lemma rep_apply_eq_smul (Λ : LorentzGroup d) (v : Vector d) : rep Λ v = Λ •
   ext μ
   rw [smul_eq_mulVec]
   exact congrFun (rep_apply_eq_mulVec d Λ v) μ
+
+/-- The Lorentz transform `Λ • v` has the component `μ` given by the sum over `ν` of the entries
+`Λ μ ν` times the components `v ν`. This states it for the components taken as complex numbers, as
+needed for complex combinations of Lorentz vectors such as complex polarizations. -/
+lemma sum_ofReal_mul_ofReal_eq_ofReal_smul_apply (Λ : LorentzGroup d) (v : Vector d)
+    (μ : Fin 1 ⊕ Fin d) :
+    ∑ ν, ((Λ.1 μ ν : ℝ) : ℂ) * ((v ν : ℝ) : ℂ) = (((Λ • v) μ : ℝ) : ℂ) := by
+  rw [smul_eq_sum]
+  push_cast
+  rfl
 
 /-!
 
