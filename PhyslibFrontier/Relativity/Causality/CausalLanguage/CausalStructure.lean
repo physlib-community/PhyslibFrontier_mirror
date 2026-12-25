@@ -289,10 +289,11 @@ lemma minkowskiProduct_map_sub_map_eq_zero_iff (h0 : g 0 = 0)
   have hy (z : SpaceTime (d + 1)) : ⟪g z - g y, g (y + v) - g y⟫ₘ = 0 ↔ ⟪z - y, v⟫ₘ = 0 := by
     simpa using minkowskiProduct_map_sub_map_map_sub_map_eq_zero_iff g (x := z)
       (add_mem_futureLightConeBoundary hv y) hne
-  obtain ⟨c, hc⟩ := exists_eq_smul_of_minkowskiProduct_eq_zero hgv hgv0
-    ((hy (y + v)).mpr (by
-      rw [add_sub_cancel_left, minkowskiProduct_self_eq_zero_of_mem_futureLightConeBoundary hv]))
-    (minkowskiProduct_map_add_sub_map_eq_zero h0 hv hv0)
+  obtain ⟨c, hc⟩ := (minkowskiProduct_eq_zero_iff_of_lightLike
+    (causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary hgv)
+    ((lightLike_iff_norm_sq_zero _).mpr ((hy (y + v)).mpr (by
+      rw [add_sub_cancel_left, minkowskiProduct_self_eq_zero_of_mem_futureLightConeBoundary hv])))
+    hgv0).mp (by rw [minkowskiProduct_symm, minkowskiProduct_map_add_sub_map_eq_zero h0 hv hv0])
   have hc0 : c ≠ 0 := by
     rintro rfl
     exact hne (g.injective (sub_eq_zero.mp (by simpa using hc)))
@@ -305,12 +306,14 @@ lemma exists_map_add_smul_sub_map_eq_smul (h0 : g 0 = 0) (hv : v ∈ futureLight
     (hv0 : v ≠ 0) (x : SpaceTime (d + 1)) (b : ℝ) : ∃ c : ℝ, g (x + b • v) - g x = c • g v := by
   obtain ⟨hgv, hgv0⟩ := map_mem_futureLightConeBoundary_zero_and_map_ne_zero h0 hv hv0
   have hvv := minkowskiProduct_self_eq_zero_of_mem_futureLightConeBoundary hv
-  refine exists_eq_smul_of_minkowskiProduct_eq_zero hgv hgv0 ?_ ?_
-  · rw [← mem_futureLightConeBoundary_or_mem_iff, map_mem_futureLightConeBoundary_iff,
-      map_mem_futureLightConeBoundary_iff, mem_futureLightConeBoundary_or_mem_iff,
-      add_sub_cancel_left, minkowskiProduct_smul_self, hvv, mul_zero]
-  · rw [minkowskiProduct_map_sub_map_eq_zero_iff h0 hv hv0, add_sub_cancel_left, map_smul₂, hvv,
-      _root_.smul_zero]
+  refine (minkowskiProduct_eq_zero_iff_of_lightLike
+    (causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary hgv) ?_ hgv0).mp ?_
+  · rw [lightLike_iff_norm_sq_zero, ← mem_futureLightConeBoundary_or_mem_iff,
+      map_mem_futureLightConeBoundary_iff, map_mem_futureLightConeBoundary_iff,
+      mem_futureLightConeBoundary_or_mem_iff, add_sub_cancel_left, minkowskiProduct_smul_self, hvv,
+      mul_zero]
+  · rw [minkowskiProduct_symm, minkowskiProduct_map_sub_map_eq_zero_iff h0 hv hv0,
+      add_sub_cancel_left, map_smul₂, hvv, _root_.smul_zero]
 
 /-- Let `u` and `v` be two nonzero future-directed lightlike vectors which are not orthogonal, so
 they are not parallel. An automorphism of the causal order which fixes the origin maps the sum of a

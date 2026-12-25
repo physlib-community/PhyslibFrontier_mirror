@@ -20,8 +20,10 @@ Minkowski product, and by distance and elapsed time. Light travels at speed `1` 
 event is on the light cone of `p` when its distance from `p` equals the elapsed time.
 
 We then study future-directed lightlike vectors. These are the nonzero vectors on the future light
-cone of the origin, and they give the directions in which light can travel. Two of them have zero
-Minkowski product only if they are parallel. With at least one dimension of space, every vector is a
+cone of the origin, and they give the directions in which light can travel. They are lightlike in
+the sense of Physlib's `causalCharacter`, so Physlib's results on lightlike vectors apply to them.
+For example, two of them have zero Minkowski product only if they are parallel, by
+`minkowskiProduct_eq_zero_iff_of_lightLike`. With at least one dimension of space, every vector is a
 combination of two of them. With at least two dimensions of space, light can travel in more than two
 directions. With a single dimension of space it can only go left or right.
 
@@ -31,8 +33,8 @@ directions. With a single dimension of space it can only go left or right.
   product.
 - `Lorentz.Vector.mem_futureLightConeBoundary_iff_norm_spatialPart_eq` : the light cone in terms of
   distance and elapsed time.
-- `Lorentz.Vector.exists_eq_smul_of_minkowskiProduct_eq_zero` : two orthogonal lightlike
-  vectors are parallel.
+- `Lorentz.Vector.causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary` : a vector on the
+  future light cone of the origin is lightlike.
 - `Lorentz.Vector.exists_eq_smul_add_smul_mem_futureLightConeBoundary` : with at least one dimension
   of space, every vector is a combination of two future-directed lightlike vectors.
 - `Lorentz.Vector.exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero` : with at least two
@@ -120,29 +122,17 @@ lemma mem_futureLightConeBoundary_iff_norm_spatialPart_eq {p q : Vector d} :
 
 -/
 
+/-- A vector on the future light cone of the origin is lightlike. -/
+lemma causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary {v : Vector d}
+    (hv : v ∈ futureLightConeBoundary 0) : causalCharacter v = .lightLike := by
+  simpa using hv.1
+
 /-- A nonzero vector on the future light cone of the origin has a positive time component. -/
 lemma timeComponent_pos_of_mem_futureLightConeBoundary {v : Vector d}
-    (hv : v ∈ futureLightConeBoundary 0) (hv0 : v ≠ 0) : 0 < v.timeComponent := by
-  obtain ⟨hself, ht⟩ := mem_futureLightConeBoundary_zero_iff.mp hv
-  refine ht.lt_of_ne' fun h => hv0 (eq_zero_of_timeComponent_of_spatialPart h ?_)
-  rw [minkowskiProduct_self_eq_sq_sub, h] at hself
-  simpa using hself
-
-/-- A lightlike vector which is orthogonal to a nonzero future-directed lightlike vector is parallel
-to it. -/
-lemma exists_eq_smul_of_minkowskiProduct_eq_zero {v w : Vector d}
-    (hv : v ∈ futureLightConeBoundary 0) (hv0 : v ≠ 0) (hw : ⟪w, w⟫ₘ = 0) (hwv : ⟪w, v⟫ₘ = 0) :
-    ∃ c : ℝ, w = c • v := by
-  have ht := timeComponent_pos_of_mem_futureLightConeBoundary hv hv0
-  have hself := minkowskiProduct_self_eq_zero_of_mem_futureLightConeBoundary hv
-  set c := w.timeComponent / v.timeComponent with hc
-  have htime : (w - c • v).timeComponent = 0 := by
-    rw [timeComponent_sub, timeComponent_smul, hc, div_mul_cancel₀ _ ht.ne', sub_self]
-  have hnull : ⟪w - c • v, w - c • v⟫ₘ = 0 := by
-    rw [minkowskiProduct_sub_sub_self, minkowskiProduct_smul_self, map_smul, hself, hw, hwv]
-    simp
-  rw [minkowskiProduct_self_eq_sq_sub, htime] at hnull
-  exact ⟨c, sub_eq_zero.mp (eq_zero_of_timeComponent_of_spatialPart htime (by simpa using hnull))⟩
+    (hv : v ∈ futureLightConeBoundary 0) (hv0 : v ≠ 0) : 0 < v.timeComponent :=
+  (mem_futureLightConeBoundary_zero_iff.mp hv).2.lt_of_ne'
+    (timeComponent_ne_zero_of_lightLike_of_ne_zero
+      (causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary hv) hv0)
 
 /-- Light can travel along every axis of space, in both directions. Here `i` is the axis and the
 sign `s` is `1` or `-1`. -/
