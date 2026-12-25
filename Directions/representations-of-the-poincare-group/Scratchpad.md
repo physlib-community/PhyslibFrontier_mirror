@@ -2207,7 +2207,7 @@ slope identity with `(↑t)⁻¹`; `module` closes the pointwise vector identity
 `← Complex.coe_smul`; `Real.norm_of_nonneg (by positivity)` for the norm of a nonnegative
 integrand.
 
-Four-momentum operators: new `Poincare/FourMomentumOperator.lean`,
+Four-momentum operators: new `Poincare/FourMomentumOperator.lean` (now `FourMomentumOperator/Basic.lean`),
 `ISL2C.fourMomentumOperator μ a : Lp E 2 μ →ₗ.[ℂ] Lp E 2 μ` (Mathlib `LinearPMap`; multiplication by
 `⟪k, a⟫ₘ`, domain the `f` with `k ↦ ⟪k, a⟫ₘ • f k` in `L²`, built inline in the def; any measure
 `μ` on the orbit, no `ℏ`, `L`, `D`), `mem_domain_…_iff` (`Iff.rfl`), `_apply` (`rfl`), `coeFn_…`,
@@ -2228,6 +2228,42 @@ case `exact (smul_eq_zero_of_right _ hk).symm` (the two coercions of `0` differ 
 Docs: call `⟪k, a⟫ₘ` "the component of `k` along the four-vector `a`" (reviewers reject "its
 four-momentum along `a`", a scalar is not a four-momentum), and always say what an operator is
 applied to ("the operator along `a` applied to the translated state", not "changes at the rate").
+
+Self-adjointness of the four-momentum operators: `Poincare/FourMomentumOperator.lean` moved
+unchanged to `Poincare/FourMomentumOperator/Basic.lean` (a named property gets its own file). Its
+section A gained `mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_abs` (a state vanishing a.e.
+where `r < |⟪k, a⟫ₘ|` is in the domain), `toLp_indicator_mem_domain_fourMomentumOperator` (the
+`L²` cut-off of any `F` to `{k | |⟪k, a⟫ₘ| ≤ r}` is in the domain; reuse it for any cut-off)
+and `dense_domain_fourMomentumOperator`. The bound behind the domain lemma and the adjoint proof
+is the general ForMathlib `MeasureTheory.L2.memLp_indicator_abs_le_smul` (`L2Space.lean` section C:
+`{a | |φ a| ≤ r}.indicator (φ a • f a)` is in `L²`, any `RCLike 𝕜`; reviewers rejected repeating
+the bound, and also an orbit version in `FourMomentumOperator/Basic.lean`, since it never mentions
+the operator; with `𝕜 := ℂ` the cast is `RCLike.ofReal`, so close by
+`RCLike.ofReal_eq_complex_ofReal` where `rw` needs syntactic equality). Section B gained
+`inner_self_eq_inner_sub_inner_fourMomentumOperator` (`x` in the domain with
+`x =ᵐ S.indicator (w - ⟪k, a⟫ₘ • g)`: `⟪x, x⟫ = ⟪w, x⟫ - ⟪g, P_a x⟫`; reviewers rejected it as a
+`have` in the adjoint proof). `Restricted/Basic.lean` gained
+`Vector.measurableSet_abs_minkowskiProduct_le` (the cut-off set on any orbit is measurable;
+reviewers rejected repeating its proof). The convergence of the cut-offs is the general ForMathlib
+`MeasureTheory.L2.tendsto_toLp_indicator` (`MeasureTheory/Function/L2Space.lean` section B:
+measurable `S n` with `∀ᵐ a, ∀ᶠ n, a ∈ S n`, then `(S n).indicator f → f` in `L²`; dominated
+convergence through `L2.norm_sq_eq_integral_norm_sq`; reuse it for any other multiplication
+operator). Reviewers rejected an orbit-specific version, both in `FourMomentumOperator/Basic.lean`
+(it never mentions the operator) and in `Restricted/Basic.lean` (a little math result). New
+`FourMomentumOperator/SelfAdjoint.lean` (`[CompleteSpace E]`, needed by Mathlib's
+`LinearPMap.adjoint`): `coeFn_adjoint_fourMomentumOperator_of_abs_le` (on `|⟪k, a⟫ₘ| ≤ r` the
+adjoint multiplies by `⟪k, a⟫ₘ`; pairs the adjoint with the cut-off of `w - ⟪k, a⟫ₘ g`; reviewers
+wanted it split from the global statement), `coeFn_adjoint_fourMomentumOperator` and
+`isSelfAdjoint_fourMomentumOperator` (`le_antisymm` with Mathlib's `IsFormalAdjoint.le_adjoint`).
+Cites Wikipedia Self-adjoint operator `#Multiplication_operator_form_of_the_spectral_theorem`
+(`wikipedia_self_adjoint_operator`). Tips: write `fourMomentumOperator (E := E) μ a` in every
+statement involving `.adjoint` (otherwise `isDefEq` times out); `set x := hm.toLp _` does not
+rewrite later `coeFn_toLp` facts, state `hxk : ⇑x =ᵐ[μ] …` first; for `≤` of `LinearPMap`s build
+the pair in a separate `have h : A.adjoint ≤ A := ⟨…, …⟩` (inside `le_antisymm` it is not
+elaborated as an `And`); with a real bound `r` of either sign use `MemLp.of_le_mul (c := |r|)`.
+Docs: write Hilbert-space inner products as `inner ℂ x x` as in the code (reviewers reject `⟪x, x⟫`
+beside `⟪k, a⟫ₘ`), say "for a real bound `r`" in every docstring and key-results entry using `r`,
+and keep proof-only identities out of the overview's physics story (one short sentence at most).
 
 ## Next steps
 
@@ -2262,10 +2298,11 @@ applied to ("the operator along `a` applied to the translated state", not "chang
    continuous on a set of full measure, e.g. `standardBoost` on the shell, and the Wigner element
    continuous in `A`). The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
-   Done). Next for them: self-adjointness (`IsSelfAdjoint` of the `LinearPMap`: the adjoint
-   domain lies in the domain, via indicators of `{k | |⟪k, a⟫ₘ| ≤ n}`), density of the domain,
-   linearity in `a` on the common domain, and the Pauli–Lubanski operators on the one-particle
-   space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
+   Done). Their dense domain and self-adjointness are done (see Done). Next for them:
+   linearity in `a` on the common domain, the joint spectral picture (commuting resolvents or
+   spectral measure, e.g. via Mathlib's continuous functional calculus once available for
+   unbounded operators), and the Pauli–Lubanski operators on the one-particle space (`W²` as the
+   second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.

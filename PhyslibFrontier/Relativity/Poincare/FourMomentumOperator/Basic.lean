@@ -18,10 +18,14 @@ the four-momentum acts by multiplication. Its component along a fixed four-vecto
 the wave function at the four-momentum `k` by `⟪k, a⟫ₘ`. The result need not be square integrable,
 since the four-momenta on an orbit are unbounded. So the four-momentum operator is only defined on
 the states for which the product stays square integrable. This is its domain. It is an unbounded
-operator, a Mathlib `LinearPMap`.
+operator, a Mathlib `LinearPMap`. Its domain is dense. To see this, cut off a state to the
+four-momenta `k` with `|⟪k, a⟫ₘ| ≤ n`, for a natural number `n`. This cut-off is in the domain. As
+`n` grows, the cut-offs tend to the state.
 
-The four-momentum operator is symmetric. Its expectation values are real. Take a state for which
-the four-momentum operator can be applied twice. On it, the square of the four-momentum is the
+The four-momentum operator is symmetric. Its expectation values are real. It is even
+self-adjoint, as shown in `SelfAdjoint.lean`, so it is an observable. Section B also gives an
+inner-product identity used in that proof. Take a state for which the four-momentum operator can
+be applied twice. On it, the square of the four-momentum is the
 constant `⟪q, q⟫ₘ` of the orbit of the reference momentum `q`. This is the mass-shell condition as
 an operator identity. On a massive orbit this constant is the square of the product of the mass and
 the speed of light. The square of the four-momentum is the first Casimir operator of the Poincaré
@@ -42,7 +46,15 @@ four-momentum.
 - `Lorentz.ISL2C.fourMomentumOperator` : the four-momentum operator along a four-vector.
 - `Lorentz.ISL2C.mem_domain_fourMomentumOperator_iff` : its domain.
 - `Lorentz.ISL2C.coeFn_fourMomentumOperator` : it multiplies the wave function by `⟪k, a⟫ₘ`.
+- `Lorentz.ISL2C.mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_abs` : states vanishing
+  where `⟪k, a⟫ₘ` is large are in the domain.
+- `Lorentz.ISL2C.toLp_indicator_mem_domain_fourMomentumOperator` : so are the cut-offs of wave
+  functions to the four-momenta `k` with `|⟪k, a⟫ₘ| ≤ r`, for a real bound `r`.
+- `Lorentz.ISL2C.dense_domain_fourMomentumOperator` : the domain is dense.
 - `Lorentz.ISL2C.isFormalAdjoint_fourMomentumOperator` : it is symmetric.
+- `Lorentz.ISL2C.inner_self_eq_inner_sub_inner_fourMomentumOperator` : a state `x` with wave
+  function `w k - ⟪k, a⟫ₘ • g k` on a set `S` and zero outside it has `inner ℂ x x` equal to
+  `inner ℂ w x` minus the inner product of `g` with the operator applied to `x`.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator` : the square
   of the four-momentum is the constant `⟪q, q⟫ₘ` of the orbit.
 - `Lorentz.ISL2C.hasDerivAt_inducedUnitaryRepresentation_ofTranslation_fourMomentumOperator` :
@@ -82,7 +94,7 @@ four-momentum.
 
 namespace Lorentz.ISL2C
 
-open MatrixGroups SL2C LorentzGroup MeasureTheory
+open MatrixGroups SL2C LorentzGroup MeasureTheory Filter Topology
 open scoped Lorentz.Vector
 
 variable {q : Vector 3} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -154,6 +166,42 @@ lemma coeFn_fourMomentumOperator (a : SpaceTime 3)
       fun k => (⟪(k : Vector 3), a⟫ₘ : ℂ) • (f : Lp E 2 μ) k :=
   MemLp.coeFn_toLp ((mem_domain_fourMomentumOperator_iff μ a (f : Lp E 2 μ)).1 f.2)
 
+/-- A state `f` whose wave function vanishes at almost every four-momentum `k` with
+`r < |⟪k, a⟫ₘ|` is in the domain of the four-momentum operator along the four-vector `a`. Here `r`
+is a real bound on the component `⟪k, a⟫ₘ`. -/
+lemma mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_abs (a : SpaceTime 3) (r : ℝ)
+    (f : Lp E 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < |⟪(k : Vector 3), a⟫ₘ| → f k = 0) :
+    f ∈ (fourMomentumOperator μ a).domain := by
+  refine (L2.memLp_indicator_abs_le_smul (𝕜 := ℂ) (Continuous.aestronglyMeasurable
+    (by fun_prop)) (Vector.measurableSet_abs_minkowskiProduct_le a r) f).ae_eq ?_
+  filter_upwards [hf] with k hk
+  by_cases h : |⟪(k : Vector 3), a⟫ₘ| ≤ r
+  · rw [Set.indicator_of_mem h, RCLike.ofReal_eq_complex_ofReal]
+  · rw [Set.indicator_of_notMem h, hk (not_le.1 h), smul_zero]
+
+/-- The cut-off of a wave function `F` to the four-momenta `k` with `|⟪k, a⟫ₘ| ≤ r`, when square
+integrable, is in the domain of the four-momentum operator along the four-vector `a`. Here `r` is
+a real bound on the component `⟪k, a⟫ₘ`. -/
+lemma toLp_indicator_mem_domain_fourMomentumOperator (a : SpaceTime 3) (r : ℝ)
+    {F : MulAction.orbit (restricted 3) q → E}
+    (hF : MemLp ({k : MulAction.orbit (restricted 3) q | |⟪(k : Vector 3), a⟫ₘ| ≤ r}.indicator F)
+      2 μ) :
+    hF.toLp _ ∈ (fourMomentumOperator μ a).domain :=
+  mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_abs μ a r _ (by
+    filter_upwards [hF.coeFn_toLp] with k hk hlt
+    rw [hk, Set.indicator_of_notMem (not_le.2 hlt)])
+
+/-- The domain of the four-momentum operator along the four-vector `a` is dense in the
+one-particle Hilbert space. -/
+lemma dense_domain_fourMomentumOperator (a : SpaceTime 3) :
+    Dense ((fourMomentumOperator (E := E) μ a).domain : Set (Lp E 2 μ)) := fun f =>
+  mem_closure_of_tendsto (L2.tendsto_toLp_indicator
+    (fun n : ℕ => Vector.measurableSet_abs_minkowskiProduct_le a n)
+    (ae_of_all _ fun k => (eventually_ge_atTop ⌈|⟪(k : Vector 3), a⟫ₘ|⌉₊).mono
+      fun _ hn => (Nat.le_ceil _).trans (Nat.cast_le.2 hn)) f)
+    (Eventually.of_forall fun n => toLp_indicator_mem_domain_fourMomentumOperator μ a n _)
+
 /-!
 
 ## B. Symmetry and the mass shell
@@ -171,6 +219,26 @@ lemma isFormalAdjoint_fourMomentumOperator (a : SpaceTime 3) :
   filter_upwards [coeFn_fourMomentumOperator μ a f, coeFn_fourMomentumOperator μ a f']
     with k hk hk'
   rw [hk, hk', inner_smul_left, inner_smul_right, Complex.conj_ofReal]
+
+/-- Take two states `w` and `g`. Let `x` be a state in the domain of the four-momentum operator
+along the four-vector `a`. Its wave function is `w k - ⟪k, a⟫ₘ • g k` on the set `S` of
+four-momenta `k` and zero outside it. Then `inner ℂ x x` is `inner ℂ w x` minus the inner product
+of `g` with the operator applied to `x`. -/
+lemma inner_self_eq_inner_sub_inner_fourMomentumOperator (a : SpaceTime 3)
+    (S : Set (MulAction.orbit (restricted 3) q)) (w g x : Lp E 2 μ)
+    (hx : x ∈ (fourMomentumOperator μ a).domain)
+    (hxS : x =ᵐ[μ] S.indicator fun k => w k - (⟪(k : Vector 3), a⟫ₘ : ℂ) • g k) :
+    inner ℂ x x = inner ℂ w x - inner ℂ g (fourMomentumOperator μ a ⟨x, hx⟩) := by
+  rw [L2.inner_def, L2.inner_def, L2.inner_def,
+    ← integral_sub (L2.integrable_inner _ _) (L2.integrable_inner _ _)]
+  refine integral_congr_ae ?_
+  filter_upwards [hxS, coeFn_fourMomentumOperator μ a ⟨x, hx⟩] with k h1 h2
+  rw [h2, h1]
+  by_cases hk : k ∈ S
+  · rw [Set.indicator_of_mem hk, inner_sub_left, inner_smul_left, inner_smul_right,
+      Complex.conj_ofReal]
+  · rw [Set.indicator_of_notMem hk, inner_zero_left, inner_zero_right, smul_zero,
+      inner_zero_right, sub_zero]
 
 /-- The square of the four-momentum is the constant `⟪q, q⟫ₘ` of the orbit of the reference
 momentum `q`. Here the state `f` is in the domain of the four-momentum operator along each basis

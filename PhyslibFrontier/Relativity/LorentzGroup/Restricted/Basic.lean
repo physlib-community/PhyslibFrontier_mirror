@@ -35,7 +35,9 @@ To change variables in integrals over such an orbit, we show that each restricte
 transformation acts measurably on it. We use this when proving invariance of the measure on
 the positive-energy mass shell of a massive or massless particle. The Euclidean norm of the
 four-momenta is measurable on the orbit too, so that fall-off conditions at large momenta make
-sense.
+sense. So is the set of four-momenta whose component along a fixed four-vector is bounded. Wave
+functions can be cut off to it. These cut-offs show that the four-momentum operator on the
+one-particle space has a dense domain.
 
 The little group of a standard momentum consists of the transformations that fix it. When the
 momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
@@ -56,7 +58,7 @@ of the Lorentz matrix with the same column of the identity matrix.
 
 ## iii. Table of contents
 
-- A. The orbit action and the Minkowski square
+- A. The orbit action, measurability and the Minkowski square
 - B. The sign of the time component
 - C. Stabilizers of basis vectors
 
@@ -80,7 +82,7 @@ variable {d : ℕ}
 
 /-!
 
-## A. The orbit action and the Minkowski square
+## A. The orbit action, measurability and the Minkowski square
 
 -/
 
@@ -106,6 +108,12 @@ lemma aestronglyMeasurable_norm_orbit {q : Vector d}
     MeasureTheory.AEStronglyMeasurable
       (fun k : MulAction.orbit (restricted d) q => ‖(k : Vector d)‖) ν :=
   (continuous_norm.comp continuous_subtypeVal).aestronglyMeasurable
+
+/-- The four-momenta `k` of an orbit whose component `⟪k, a⟫ₘ` along the four-vector `a` is at
+most the real bound `r` in absolute value form a measurable set. -/
+lemma measurableSet_abs_minkowskiProduct_le {q : Vector d} (a : Vector d) (r : ℝ) :
+    MeasurableSet {k : MulAction.orbit (restricted d) q | |⟪(k : Vector d), a⟫ₘ| ≤ r} :=
+  measurableSet_le (Continuous.measurable (by fun_prop)) measurable_const
 
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of
