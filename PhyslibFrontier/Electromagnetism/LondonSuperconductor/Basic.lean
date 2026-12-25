@@ -5,9 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Physlib.Electromagnetism.Dynamics.Basic
-public import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
-public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Positivity
 /-!
 
 # London superconductors
@@ -38,15 +37,11 @@ The rest of the London theory is in the other modules of this folder:
 
 - `LondonSuperconductor` : the density, charge and mass of the superconducting carriers.
 - `LondonSuperconductor.londonParameter` : the London parameter `Λ = m / (n q²)`.
-- `londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time` (in the
-  namespace `LondonSuperconductor`) : the combination `Λ ∇ × J + B` is differentiable in time at
-  each point.
 
 ## iii. Table of contents
 
 - A. The London superconductor
 - B. The London parameter
-- C. The combination `Λ ∇ × J + B`
 
 ## iv. References
 
@@ -114,29 +109,6 @@ lemma londonParameter_pos : 0 < S.londonParameter := by
   positivity
 
 lemma londonParameter_ne_zero : S.londonParameter ≠ 0 := S.londonParameter_pos.ne'
-
-/-!
-
-## C. The combination `Λ ∇ × J + B`
-
-The combination `Λ ∇ × J + B` of the curl of the supercurrent density `J` and the magnetic field
-`B` is constant in time in a perfect conductor, see the module `FirstLondonEquation`. The second
-London equation sets it to zero. Here we show it is differentiable in time.
-
--/
-
-open Space
-
-/-- At each point, `Λ ∇ × J + B` is differentiable in time, so it is constant in time once its
-time derivative vanishes. Here `J` is the supercurrent density, `B` is the magnetic field and `Λ`
-is the London parameter. The potential and the current are twice differentiable. -/
-lemma londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time
-    {c : SpeedOfLight} {V : ElectromagneticPotential 3} {J : LorentzCurrentDensity 3}
-    (hV : ContDiff ℝ 2 V) (hJ : ContDiff ℝ 2 J) (x : Space) :
-    Differentiable ℝ (fun t => S.londonParameter • (∇ ⨯ J.currentDensity c t) x +
-      V.magneticField c t x) :=
-  ((J.curl_currentDensity_differentiable_time hJ x).fun_const_smul _).fun_add
-    (V.magneticField_differentiable_time hV x)
 
 end LondonSuperconductor
 

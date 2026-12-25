@@ -9,6 +9,8 @@ public import Physlib.Electromagnetism.Dynamics.CurrentDensity
 public import Physlib.Electromagnetism.Kinematics.ElectricField
 public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
 public import Physlib.Electromagnetism.Vacuum.Constant
+public import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
+public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 /-!
 
@@ -149,8 +151,8 @@ lemma londonParameter_smul_curl_currentDensity_add_magneticField_eq
     S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x + V.magneticField 𝓕.c t x =
       S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t₀) x + V.magneticField 𝓕.c t₀ x := by
   refine is_const_of_fderiv_eq_zero (𝕜 := ℝ)
-    (S.londonParameter_smul_curl_currentDensity_add_magneticField_differentiable_time
-      (hV.of_le (by simp)) (hJ.of_le (by simp)) x) (fun t => ?_) t t₀
+    (((J.curl_currentDensity_differentiable_time (hJ.of_le (by simp)) x).fun_const_smul _).fun_add
+      (V.magneticField_differentiable_time (hV.of_le (by simp)) x)) (fun t => ?_) t t₀
   ext r
   rw [_root_.zero_apply, show r = r.val • (1 : Time) by ext; simp, map_smul, ← Time.deriv_eq,
     S.time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_zero h hV hJ t x,
