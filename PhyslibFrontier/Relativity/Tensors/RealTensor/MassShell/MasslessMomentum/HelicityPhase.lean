@@ -44,6 +44,8 @@ particles, also called infinite-spin particles.
 - `Lorentz.Vector.helicityPhase_eq_one_iff` : its kernel is the null rotations.
 - `Lorentz.Vector.helicityPhase_surjective` : every phase comes from a lifted rotation about the
   direction of motion.
+- `Lorentz.Vector.continuous_helicityPhase` : the helicity phase depends continuously on the
+  little-group element.
 
 ## iii. Table of contents
 
@@ -106,6 +108,15 @@ lemma conj_helicityPhase_mul_helicityPhase (hE : E ≠ 0)
       toRestrictedLorentzGroup) :
     starRingEnd ℂ (helicityPhase c hE A : ℂ) * (helicityPhase c hE A : ℂ) = 1 := by
   rw [← Circle.coe_inv_eq_conj, ← Circle.coe_mul, inv_mul_cancel, Circle.coe_one]
+
+/-- The helicity phase depends continuously on the little-group element. -/
+lemma continuous_helicityPhase (hE : E ≠ 0) : Continuous (helicityPhase c hE) := by
+  have h : Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup =>
+      (helicityPhase c hE A : ℂ) := by
+    simp only [helicityPhase_apply]
+    fun_prop
+  exact continuous_induced_rng.2 h
 
 /-- The little-group elements with trivial helicity phase are exactly the null rotations
 `!![1, 0; z, 1]`, for a complex number `z`. They play the role of the translations of the
@@ -172,6 +183,17 @@ lemma conj_helicityPhase_mul_helicityPhase_isDimensionallyCorrect :
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
   exact propext ⟨fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A,
     fun _ hE A => conj_helicityPhase_mul_helicityPhase hE A⟩
+
+/-- The helicity phase depends continuously on the little-group element in any units of energy
+and velocity. -/
+lemma continuous_helicityPhase_isDimensionallyCorrect :
+    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
+      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
+      ∀ hE : E.val ≠ 0, Continuous (helicityPhase c hE)) := by
+  intro u v
+  funext c E
+  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
+  exact propext ⟨fun _ hE => continuous_helicityPhase hE, fun _ hE => continuous_helicityPhase hE⟩
 
 /-- The null rotations are the kernel of the helicity phase in any units of energy and
 velocity. -/

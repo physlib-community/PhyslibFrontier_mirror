@@ -6,7 +6,10 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Algebra.Ring.NegOnePow
+public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
+public import Mathlib.MeasureTheory.Function.LpSpace.DomAct.Continuous
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinRep
 /-!
 
@@ -36,6 +39,13 @@ nonzero finite measure, there are exactly two continuous-spin representations fo
 square-integrable states too: the single-valued one for even `n`, and the double-valued one for
 odd `n`.
 
+For a finite measure, the transformed state depends continuously on the little-group element and
+on the old state together. A small change of the little-group element changes the phase only a
+little at every direction, and turns the circle only a little. Turning a square-integrable state
+is continuous in the angle by Mathlib's `MeasureTheory.Lp.instContinuousSMulDomMulAct`. This
+continuity is what Wigner's induction needs to build the one-particle states of a
+continuous-spin particle (`Lorentz.ISL2C.inducedUnitaryRepresentationContinuousSpin`).
+
 ## ii. Key results
 
 - `Lorentz.Vector.continuousSpinL2Representation` : the continuous-spin representation on the
@@ -50,6 +60,8 @@ odd `n`.
 - `Lorentz.Vector.nonempty_continuousSpinL2Representation_equiv_iff` : for a nonzero finite
   measure, two representations of the same radius are equivalent exactly when their labels have the
   same parity.
+- `Lorentz.Vector.continuous_continuousSpinL2Representation_apply` : for a finite measure, the
+  transformed state depends continuously on the little-group element and the state together.
 
 ## iii. Table of contents
 
@@ -57,6 +69,7 @@ odd `n`.
 - B. The null rotations and the axial rotations
 - C. Unitarity
 - D. The two continuous-spin representations
+- E. Continuity
 
 ## iv. References
 
@@ -330,6 +343,54 @@ lemma nonempty_continuousSpinL2Representation_equiv_iff [IsFiniteMeasure ν] [Ne
   · rintro ⟨k, hk⟩
     rw [show m = n + 2 * k by omega]
     exact ⟨continuousSpinL2RepresentationEquiv c ν hE μ n k⟩
+
+/-!
+
+## E. Continuity
+
+-/
+
+/-- For a finite rotation-invariant measure `ν` on the circle of directions, the transformed
+square-integrable state depends continuously on the little-group element and the old state
+together. -/
+lemma continuous_continuousSpinL2Representation_apply [IsFiniteMeasure ν] (hE : E ≠ 0) (μ : ℝ)
+    (n : ℤ) :
+    Continuous fun x : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup × Lp ℂ 2 ν =>
+      continuousSpinL2Representation c hE μ n ν x.1 x.2 := by
+  have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
+  let φ : C((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup, C(Circle, ℂ)) :=
+    ContinuousMap.curry ⟨fun x => (helicityPhase c hE x.1 : ℂ) ^ n *
+        Complex.exp ((μ * (((x.2⁻¹ : Circle) : ℂ) *
+          (x.1.1.1 1 0 * helicityPhase c hE x.1)).re : ℝ) * Complex.I), by
+      have := continuous_helicityPhase (c := c) hE
+      refine Continuous.mul (Continuous.zpow₀ (by fun_prop) n
+        (fun _ => .inl (Circle.coe_ne_zero _))) ?_
+      fun_prop⟩
+  have key : ∀ x : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup × Lp ℂ 2 ν,
+      continuousSpinL2Representation c hE μ n ν x.1 x.2 =
+        (ContinuousLinearMap.lsmul ℂ ℂ).holderL ν ⊤ 2 2
+          (ContinuousMap.toLp ⊤ ν ℂ (φ x.1))
+          (DomMulAct.mk ((helicityPhase c hE x.1)⁻¹ ^ 2) • x.2) := by
+    intro x
+    refine Lp.ext ?_
+    filter_upwards [coeFn_continuousSpinL2Representation hE μ n x.1 x.2,
+      ContinuousLinearMap.coeFn_holder (r := 2) (ContinuousLinearMap.lsmul ℂ ℂ)
+        (ContinuousMap.toLp ⊤ ν ℂ (φ x.1))
+        (DomMulAct.mk ((helicityPhase c hE x.1)⁻¹ ^ 2) • x.2),
+      ContinuousMap.coeFn_toLp (E := ℂ) (p := ⊤) (𝕜 := ℂ) ν (φ x.1),
+      DomMulAct.smul_Lp_ae_eq (DomMulAct.mk ((helicityPhase c hE x.1)⁻¹ ^ 2)) x.2]
+      with u h1 h2 h3 h4
+    rw [h1, ContinuousLinearMap.holderL_apply_apply, h2, h3, h4,
+      continuousSpinRepresentation_apply]
+    simp [φ, smul_eq_mul]
+  simp only [key]
+  refine (((ContinuousLinearMap.lsmul ℂ ℂ).holderL ν ⊤ 2 2).continuous.comp
+    ((ContinuousMap.toLp ⊤ ν ℂ).continuous.comp (φ.continuous.comp continuous_fst))).clm_apply ?_
+  exact continuous_smul.comp₂ (DomMulAct.continuous_mk.comp
+    (((continuous_helicityPhase hE).comp continuous_fst).inv.pow 2)) continuous_snd
 
 end Vector
 

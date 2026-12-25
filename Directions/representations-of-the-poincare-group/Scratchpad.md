@@ -731,6 +731,24 @@ tauto` (`Int.coe_negOnePow` gives a natural power, not `zpow`); in the intertwin
 `Representation.Equiv.mk`, `simp only [LinearMap.coe_comp, LinearMap.coe_mk, AddHom.coe_mk,
 Function.comp_apply]` then `MemLp.toLp_congr` and `filter_upwards` with both a.e. equalities.
 
+Continuous-spin one-particle states: `ContinuousSpinL2Rep.lean` section E
+`continuous_continuousSpinL2Representation_apply` (`[IsFiniteMeasure ν]`: joint continuity in
+the little-group element and the state, as `inducedUnitaryRepresentation` needs; the action is
+written as Mathlib's `ContinuousLinearMap.holderL` (`L∞ × L² → L²`, `lsmul`) of
+`ContinuousMap.toLp ⊤` of the curried phase and `DomMulAct.mk (w⁻¹ ^ 2) • f`, whose continuity is
+Mathlib's `Lp.instContinuousSMulDomMulAct`; it needs a local `Fact ((2 : ℝ≥0∞) ≠ ⊤)`).
+`HelicityPhase.lean` `continuous_helicityPhase` (+ unit check). New
+`Poincare/InducedUnitaryRepresentationContinuousSpin.lean`:
+`ISL2C.inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν` on `Lp (Lp ℂ 2 ν) 2 μ₀`
+(`lightFrontBoost`, `masslessOrbitMeasure`), `coeFn_…`, `_ofTranslation`, `_eq_smul` (upper
+triangular Lorentz part: the same `axialRotation w` at almost every momentum),
+`_ofSL2C_rotationAxis_two` (axial rotation of `Circle.exp (θ / 2)`), `_rotationAxis_two_two_pi`
+(`(-1) ^ n • f`), `_ofSL2C_boostAxis_two`, `norm_…`, `inner_…`. Tip: after
+`rw [hk, inducedRepresentation_apply]; congr 2` the goal is `D ⟨W, _⟩ = D A`; close with
+`refine congrArg _ (Subtype.ext ?_)` then the Wigner lemma (`Subtype.ext h` directly fails to
+unify). Docs: reviewers want the integer label `n` named in every docstring that uses it, and
+long conditions (upper triangular `g` with entry `r * w`) split into short sentences.
+
 `Vector/Basic.lean` supplies Borel instances. `MassShell/OnShellMomentum.lean`:
 `onShellMomentum q p = (√(‖p‖² + ⟪q, q⟫ₘ), p)` (defined on all spatial momenta; only
 `⟪q, q⟫ₘ` matters), with the spatial Jacobian of a restricted `Λ` shared by the massive and
@@ -2122,10 +2140,11 @@ wave-function lemma.
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
    it needs the measure-preserving `AddCircle 1 ≃ Circle`; the null-rotation phases separate the
-   directions), the `μ ≠ 0` faithfulness of null rotations on `L²`, and inducing them
-   (`inducedUnitaryRepresentation` with `E = Lp ℂ 2 ν`: needs joint continuity `hD`, i.e. strong
-   continuity of `continuousSpinL2Representation`, and an explicit measurable standard
-   transformation such as `lightFrontBoost`).
+   directions), and the `μ ≠ 0` faithfulness of null rotations on `L²`. Inducing them
+   (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
+   the action of transformations whose Wigner element contains a null rotation (e.g. boosts
+   along x), and comparing the labels `n`, `n + 2 k` on the induced spaces via
+   `inducedUnitaryRepresentationCongr` with `continuousSpinL2RepresentationEquiv`.
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
    The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
