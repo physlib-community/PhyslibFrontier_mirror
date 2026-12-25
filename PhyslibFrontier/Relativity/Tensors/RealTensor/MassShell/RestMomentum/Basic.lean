@@ -11,7 +11,7 @@ public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PauliMatrix
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 /-!
 
@@ -37,11 +37,12 @@ mass shell is therefore the orbit of the four-momentum at rest under the restric
 
 For a four-momentum `p` on the mass shell, the sum `p + restMomentum c m` is timelike, with
 Minkowski square `2 m c (p⁰ + m c)`. In 3+1 dimensions this gives the boost from rest to `p` as
-an explicit `SL(2, ℂ)` matrix. Write `P` for the matrix `p⁰ - p⃗·σ⃗` of `p`. At rest this matrix
-is `m c` times the identity. So the matrix `X` of `p + restMomentum c m` is `P` plus `m c` times
-the identity. On the mass shell it obeys `X * X = 2 (p⁰ + m c) P`. Dividing `X` by the square root
-of the Minkowski square of `p + restMomentum c m` therefore gives a square root of `P / (m c)`.
-This matrix is the boost from rest to `p`.
+an explicit `SL(2, ℂ)` matrix. Write `P` for the matrix `p⁰ - p⃗·σ⃗` of `p`, in Lean
+`toHermitianMatrix p`. At rest this matrix is `m c` times the identity. So the matrix `X` of
+`p + restMomentum c m` is `P` plus `m c` times the identity. On the mass shell it obeys
+`X * X = 2 (p⁰ + m c) P`. Dividing `X` by the square root of the Minkowski square of
+`p + restMomentum c m` therefore gives a square root of `P / (m c)`. This matrix is the boost
+from rest to `p`.
 
 For nonzero mass, the spatial rotations are exactly the transformations in the restricted
 Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
@@ -73,12 +74,12 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   orbit of the four-momentum at rest under the restricted Lorentz group.
 - `Lorentz.Vector.minkowskiProduct_add_restMomentum_self` : the Minkowski square of a four-momentum
   on the mass shell plus the rest momentum.
-- `Lorentz.Vector.sum_restMomentum_smul_pauliSelfAdjoint'` : at rest the matrix of the
-  four-momentum is `m c` times the identity.
-- `Lorentz.Vector.sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` : the square of the
-  matrix of a four-momentum `p` on the mass shell plus the rest momentum.
-- `Lorentz.Vector.inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self` : that
-  matrix, normalized, is a square root of `(p⁰ - p⃗·σ⃗) / (m c)`, the boost from rest to `p`.
+- `Lorentz.Vector.toHermitianMatrix_restMomentum` : at rest the matrix of the four-momentum is
+  `m c` times the identity.
+- `Lorentz.Vector.toHermitianMatrix_add_restMomentum_mul_self` : the square of the matrix of a
+  four-momentum `p` on the mass shell plus the rest momentum.
+- `Lorentz.Vector.inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self` : that matrix,
+  normalized, is a square root of `(p⁰ - p⃗·σ⃗) / (m c)`, the boost from rest to `p`.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
 - `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
 - `Lorentz.Vector.rotationAxis_mem_comap_stabilizer_restMomentum` : the lifted rotations about the
@@ -299,50 +300,39 @@ lemma minkowskiProduct_add_restMomentum_self_pos (hm : 0 < m) (hp : p ∈ massSh
 
 open PauliMatrix SL2C
 
-/-- The matrix `q⁰ - q⃗·σ⃗` of the rest momentum `q = (m c, 0)` is `m c` times the identity, where
-`m` is the mass and `c` the speed of light. So the action `P ↦ A P Aᴴ` of a unitary `SL(2, ℂ)`
-matrix `A` leaves it unchanged. -/
-lemma sum_restMomentum_smul_pauliSelfAdjoint' :
-    ∑ μ, (restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 = (m * c.val) • 1 := by
+/-- The matrix of the rest momentum is `m c` times the identity, where `m` is the mass and `c` the
+speed of light. So the action `P ↦ A P Aᴴ` of a unitary `SL(2, ℂ)` matrix `A` leaves it
+unchanged. -/
+lemma toHermitianMatrix_restMomentum :
+    toHermitianMatrix (restMomentum c m) = (m * c.val) • 1 := by
   have hspace : (fun i => (restMomentum c m : Vector 3) (Sum.inr i)) = 0 := by
     funext i
     simp [restMomentum_eq_smul_basis, basis_apply]
-  rw [sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix, hspace, vectorMatrix_zero, sub_zero,
+  rw [toHermitianMatrix_eq_smul_one_sub_vectorMatrix, hspace, vectorMatrix_zero, sub_zero,
     ← timeComponent_eq_apply_inl_zero, timeComponent_restMomentum]
 
-/-- Adding the rest momentum to a four-momentum `p` adds the identity, times the product of the
-mass `m` and the speed of light `c`, to the matrix `p⁰ - p⃗·σ⃗` of `p`. -/
-lemma sum_add_restMomentum_smul_pauliSelfAdjoint' (p : Vector 3) :
-    ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 =
-      ∑ μ, p μ • (pauliSelfAdjoint' μ).1 + (m * c.val) • 1 := by
-  rw [← sum_restMomentum_smul_pauliSelfAdjoint', ← Finset.sum_add_distrib]
-  simp only [apply_add, add_smul]
-
-/-- Let `p` be a four-momentum on the positive-energy mass shell of mass `m`, with `c` the speed
-of light. Write `P` for its matrix `p⁰ - p⃗·σ⃗`. Write `X = P + m c` for the matrix of `p` plus the
-rest momentum. Then `X * X = 2 (p⁰ + m c) P`. The factor `2 (p⁰ + m c)` is the Minkowski square
-of `p` plus the rest momentum, divided by `m c`. -/
-lemma sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self {p : Vector 3}
-    (hp : p ∈ massShell c m) :
-    (∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) *
-        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1 =
-      (2 * (p.timeComponent + m * c.val)) • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
-  rw [sum_pauliSelfAdjoint'_mul_self, minkowskiProduct_add_restMomentum_self hp,
-    sum_add_restMomentum_smul_pauliSelfAdjoint', timeComponent_add, timeComponent_restMomentum]
+/-- Let `m` be the mass, `c` the speed of light and `p⁰` the time component of a four-momentum `p`
+on the positive-energy mass shell. The matrix of `p` plus the rest momentum squares to
+`2 (p⁰ + m c)` times the matrix of `p`. -/
+lemma toHermitianMatrix_add_restMomentum_mul_self {p : Vector 3} (hp : p ∈ massShell c m) :
+    toHermitianMatrix (p + restMomentum c m) * toHermitianMatrix (p + restMomentum c m) =
+      (2 * (p.timeComponent + m * c.val)) • toHermitianMatrix p := by
+  rw [toHermitianMatrix_mul_self, minkowskiProduct_add_restMomentum_self hp, map_add,
+    toHermitianMatrix_restMomentum, timeComponent_add, timeComponent_restMomentum]
   module
 
-/-- Let `p` be a four-momentum on the positive-energy mass shell of a positive mass `m`, with `c`
-the speed of light. Write `P` for its matrix `p⁰ - p⃗·σ⃗`. Let `q` be the rest momentum. Let `X`
-be the matrix of `p + q`. Then `B = X / √⟪p + q, p + q⟫ₘ` squares to `P / (m c)`. So `B` is a
-square root of `P / (m c)`. It is the boost from rest to `p`, `Lorentz.ISL2C.standardBoost`. -/
-lemma inv_sqrt_smul_sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self (hm : 0 < m)
+/-- Let `q` be the rest momentum of a positive mass `m`, and `c` the speed of light. For a
+four-momentum `p` on the positive-energy mass shell, the matrix of `p + q` divided by
+`√⟪p + q, p + q⟫ₘ` squares to the matrix of `p` divided by `m c`. This square root is the boost
+from rest to `p`, `Lorentz.ISL2C.standardBoost`. -/
+lemma inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self (hm : 0 < m)
     {p : Vector 3} (hp : p ∈ massShell c m) :
     ((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
-        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) *
+        toHermitianMatrix (p + restMomentum c m)) *
       ((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
-        ∑ μ, (p + restMomentum c m : Vector 3) μ • (pauliSelfAdjoint' μ).1) =
-      (m * c.val)⁻¹ • ∑ μ, p μ • (pauliSelfAdjoint' μ).1 := by
-  rw [smul_mul_smul_comm, sum_add_restMomentum_smul_pauliSelfAdjoint'_mul_self hp]
+        toHermitianMatrix (p + restMomentum c m)) =
+      (m * c.val)⁻¹ • toHermitianMatrix p := by
+  rw [smul_mul_smul_comm, toHermitianMatrix_add_restMomentum_mul_self hp]
   have hpos := minkowskiProduct_add_restMomentum_self_pos hm hp
   rw [minkowskiProduct_add_restMomentum_self hp] at hpos ⊢
   have hsq := Real.sq_sqrt hpos.le
@@ -498,13 +488,14 @@ lemma mul_sum_pauliMatrix_mul_conjTranspose (hm : m ≠ 0)
         σ (Sum.inr i) := by
   have hj (j : Fin 3) : A.1.1 * σ (Sum.inr j) * A.1.1ᴴ =
       ∑ i, ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ) • σ (Sum.inr i) := by
-    have h := mul_sum_pauliSelfAdjoint'_mul_conjTranspose A.1 (basis (Sum.inr j))
+    have h := mul_toHermitianMatrix_mul_conjTranspose A.1 (basis (Sum.inr j))
     have h0 := rotation_val_inl_inr (littleGroupToRotations c hm A) j
     rw [coe_littleGroupToRotations] at h0
+    rw [toHermitianMatrix_basis, toHermitianMatrix_apply] at h
     simp only [smul_eq_sum, basis_apply, mul_ite, mul_one, mul_zero, ↓reduceIte,
       Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, zero_smul, zero_add,
-      pauliSelfAdjoint'_inr_val, ite_smul, Finset.sum_ite_eq, Finset.mem_univ,
-      Fin.default_eq_zero, h0, Matrix.mul_neg, Matrix.neg_mul, one_smul] at h
+      pauliSelfAdjoint'_inr_val, Finset.sum_ite_eq, Finset.mem_univ, Fin.default_eq_zero, h0,
+      Matrix.mul_neg, Matrix.neg_mul] at h
     refine neg_injective (h.trans ?_)
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl fun i _ => by rw [_root_.smul_neg, Complex.coe_smul]

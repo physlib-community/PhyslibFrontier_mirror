@@ -156,8 +156,9 @@ lemma rep_mul_gammaMatrix (A : SL(2, ℂ)) (v : Lorentz.Vector) :
     rep A * gammaMatrix v = gammaMatrix (Lorentz.SL2C.toLorentzGroup A • v) * rep A := by
   apply (LinearMap.toMatrix chiralBasis chiralBasis).injective
   simp only [LinearMap.toMatrix_mul, rep_toMatrix, gammaMatrix_toMatrix, submatrix_mul_equiv,
-    fromBlocks_multiply, sum_minkowskiMatrix_smul_pauliMatrix, ← adjugate_sum_pauliSelfAdjoint',
-    ← Lorentz.SL2C.mul_sum_pauliSelfAdjoint'_mul_conjTranspose]
+    fromBlocks_multiply, sum_minkowskiMatrix_smul_pauliMatrix,
+    ← Lorentz.Vector.toHermitianMatrix_apply, ← Lorentz.Vector.adjugate_toHermitianMatrix,
+    ← Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose]
   have hA : A.1⁻¹ = adjugate A.1 := by
     rw [Lorentz.SL2C.inverse_coe, SpecialLinearGroup.coe_inv]
   have hAA : A.1⁻¹ * A.1 = 1 := Matrix.nonsing_inv_mul _ (by simp)

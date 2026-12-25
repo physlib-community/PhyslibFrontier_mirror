@@ -166,7 +166,7 @@ lemma uSpinor_apply_eq_mk (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2))
 
 /-- Let `q` be the rest momentum and `p` a four-momentum on the positive-energy mass shell. Write
 `s` for `√⟪p + q, p + q⟫ₘ`. The Dirac spinor `u(p)` with spin state `ξ` is `(X ξ / s, X̄ ξ / s)`.
-Here `X = ∑ μ, (p + q) μ • (pauliSelfAdjoint' μ).1` and `X̄ = ∑ μ, (p + q) μ • σ μ` are the
+Here `X = Lorentz.Vector.toHermitianMatrix (p + q)` and `X̄ = ∑ μ, (p + q) μ • σ μ` are the
 matrices `(p + q)⁰ ∓ (p⃗ + q⃗)·σ⃗` of `p + q`. The first matrix `X / s` is a Hermitian square
 root of `P / (m c)`, and the second `X̄ / s` one of `P̄ / (m c)`. Here `P` is `p⁰ - p⃗·σ⃗`, `P̄` is
 `p⁰ + p⃗·σ⃗`, `m` is the mass and `c` the speed of light. Peskin and Schroeder's
@@ -175,7 +175,7 @@ root of `P / (m c)`, and the second `X̄ / s` one of `P̄ / (m c)`. Here `P` is 
 lemma uSpinor_apply_of_mem_massShell (hp : p ∈ massShell c m) (ξ : EuclideanSpace ℂ (Fin 2)) :
     uSpinor c hm p ξ =
       ⟨⟨((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
-          ∑ μ, (p + restMomentum c m : Lorentz.Vector) μ • (pauliSelfAdjoint' μ).1) *ᵥ ξ.ofLp⟩,
+          Lorentz.Vector.toHermitianMatrix (p + restMomentum c m)) *ᵥ ξ.ofLp⟩,
         ⟨((((√⟪p + restMomentum c m, p + restMomentum c m⟫ₘ : ℝ) : ℂ)⁻¹) •
           ∑ μ, (p + restMomentum c m : Lorentz.Vector) μ • σ μ) *ᵥ ξ.ofLp⟩⟩ := by
   rw [uSpinor_apply_eq_mk, coe_standardBoost hm hp, coe_standardBoost_inv hm hp]
@@ -241,7 +241,7 @@ lemma star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor
       ((standardBoost c hm p)⁻¹).1 * ((standardBoost c hm p)⁻¹).1 =
       (2 * p.timeComponent / (m * c.val)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     rw [coe_standardBoost_mul_self hm hp, coe_standardBoost_inv_mul_self hm hp, ← _root_.smul_add,
-      sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix,
+      Lorentz.Vector.toHermitianMatrix_eq_smul_one_sub_vectorMatrix,
       sum_pauliMatrix_eq_smul_one_add_vectorMatrix, ← timeComponent_eq_apply_inl_zero]
     module
   rw [uSpinor_apply_eq_mk, star_mulVec, star_mulVec, ← dotProduct_mulVec, ← dotProduct_mulVec,
