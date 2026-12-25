@@ -46,6 +46,10 @@ the particles.
 
 ## iv. References
 
+* Wikipedia contributors, Four-vector, subsection Pure rotations about an arbitrary axis (a
+  rotation leaves the time component unchanged and rotates the spatial components).
+  <https://en.wikipedia.org/wiki/Four-vector#Pure_rotations_about_an_arbitrary_axis>.
+  [ref: wikipedia_four_vector]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, orbits and stability subgroups (the rotations are the Lorentz
   transformations that fix the four-momentum of a massive particle at rest).

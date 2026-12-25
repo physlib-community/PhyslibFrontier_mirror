@@ -45,7 +45,18 @@ To integrate over momentum orbits, we give Lorentz vectors their usual Borel mea
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Four-vector, subsection Four-vectors in a real-valued basis (a
+  four-vector has a timelike component and spacelike components).
+  <https://en.wikipedia.org/wiki/Four-vector#Four-vectors_in_a_real-valued_basis>.
+  [ref: wikipedia_four_vector]
+* Wikipedia contributors, Four-vector, subsection Linearity (four-vectors are added, subtracted
+  and multiplied by a number entrywise). <https://en.wikipedia.org/wiki/Four-vector#Linearity>.
+  [ref: wikipedia_four_vector]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.2, momentum orbits.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 2.3, eq. (2.40),
+  invariant momentum integration. [ref: peskin_schroeder_qft]
 
 -/
 
