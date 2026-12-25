@@ -173,7 +173,8 @@ lemma minkowskiProduct_restMomentum_self :
 the speed of light `c` times the time component of `v`. -/
 lemma minkowskiProduct_restMomentum_left (v : Vector d) :
     ⟪(restMomentum c m : Vector d), v⟫ₘ = m * c.val * v.timeComponent := by
-  rw [restMomentum_eq_smul_basis, minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left]
+  rw [restMomentum_eq_smul_basis, ContinuousLinearMap.map_smul₂, smul_eq_mul,
+    minkowskiProduct_basis_inl_left]
 
 /-- For a particle of nonzero mass `m` at rest, a four-vector `v` satisfies the Lorenz condition
 `⟪restMomentum c m, v⟫ₘ = 0` exactly when its time component vanishes. Here `c` is the speed of

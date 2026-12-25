@@ -14,9 +14,13 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 ## i. Overview
 
 The vector between two events is a difference of Lorentz vectors. In this module we expand the
-Minkowski product of sums, differences and multiples of vectors. We also compute the Minkowski
-product with a vector in the plane of the time direction and an axis of space. A vector that is not
-spacelike and has zero time component is zero.
+Minkowski product of such a difference with itself. We also compute the Minkowski product with the
+unit vector in the time direction, and with a vector in the plane of the time direction and an axis
+of space. A vector that is not spacelike and has zero time component is zero.
+
+The Minkowski product is linear in each of its two vectors. For the second vector this is `map_add`,
+`map_sub` and `map_smul`. For the first it is Mathlib's `ContinuousLinearMap.map_add₂`,
+`ContinuousLinearMap.map_sub₂` and `ContinuousLinearMap.map_smul₂`.
 
 We then look at linear maps which change all Minkowski products by the same positive factor. A
 Lorentz transformation preserves the Minkowski product of any two vectors. A dilation changes the
@@ -35,7 +39,7 @@ show that every linear map of this kind is a Lorentz transformation combined wit
 
 ## iii. Table of contents
 
-- A. Products with a fixed vector
+- A. Products with the unit vectors
 - B. Products of a vector with itself
 - C. Linear maps which rescale the Minkowski product
 
@@ -61,7 +65,7 @@ variable {d : ℕ}
 
 /-!
 
-## A. Products with a fixed vector
+## A. Products with the unit vectors
 
 -/
 
@@ -71,18 +75,6 @@ lemma timeComponent_smul_eq_minkowskiProduct_inv_smul_basis (Λ : LorentzGroup d
     (Λ • k).timeComponent = ⟪k, Λ⁻¹ • basis (.inl 0)⟫ₘ := by
   rw [← minkowskiProduct_invariant k _ Λ, smul_inv_smul, minkowskiProduct_basis_right,
     minkowskiMatrix.inl_0_inl_0, one_mul, timeComponent_eq_apply_inl_zero]
-
-/-- The Minkowski product of a sum of vectors with a fixed vector. -/
-lemma minkowskiProduct_add_left (u v w : Vector d) : ⟪u + v, w⟫ₘ = ⟪u, w⟫ₘ + ⟪v, w⟫ₘ := by
-  rw [map_add, _root_.add_apply]
-
-/-- The Minkowski product of a difference of vectors with a fixed vector. -/
-lemma minkowskiProduct_sub_left (u v w : Vector d) : ⟪u - v, w⟫ₘ = ⟪u, w⟫ₘ - ⟪v, w⟫ₘ := by
-  rw [map_sub, _root_.sub_apply]
-
-/-- The Minkowski product of a multiple of a vector with a fixed vector. -/
-lemma minkowskiProduct_smul_left (c : ℝ) (u w : Vector d) : ⟪c • u, w⟫ₘ = c * ⟪u, w⟫ₘ := by
-  rw [map_smul, _root_.smul_apply, smul_eq_mul]
 
 /-- The Minkowski product of the unit vector in the time direction with a vector is the time
 component of the vector. -/
@@ -120,7 +112,7 @@ lemma minkowskiProduct_sub_sub_self_comm (p q : Vector d) :
 /-- The Minkowski product of a difference of vectors with itself. -/
 lemma minkowskiProduct_sub_sub_self (u v : Vector d) :
     ⟪u - v, u - v⟫ₘ = ⟪u, u⟫ₘ - 2 * ⟪u, v⟫ₘ + ⟪v, v⟫ₘ := by
-  rw [minkowskiProduct_sub_left, map_sub, map_sub, minkowskiProduct_symm v u]
+  rw [ContinuousLinearMap.map_sub₂, map_sub, map_sub, minkowskiProduct_symm v u]
   ring
 
 /-- A vector that is not spacelike and has zero time component is zero: a four-momentum with no
@@ -143,8 +135,8 @@ lemma exists_forall_eq_smul_of_minkowskiProduct_eq_mul {f : Vector d →ₗ[ℝ]
     (hk : 0 < k) (hf : ∀ p q, ⟪f p, f q⟫ₘ = k * ⟪p, q⟫ₘ) :
     ∃ Λ : LorentzGroup d, ∀ p, f p = √k • Λ • p := by
   have hlorentz : IsLorentz ((√k)⁻¹ • f) := (isLorentz_iff _).mpr fun p q => by
-    rw [LinearMap.smul_apply, LinearMap.smul_apply, minkowskiProduct_smul_left, map_smul, hf,
-      smul_eq_mul, ← mul_assoc, ← mul_assoc, ← mul_inv, Real.mul_self_sqrt hk.le,
+    rw [LinearMap.smul_apply, LinearMap.smul_apply, ContinuousLinearMap.map_smul₂, map_smul, hf,
+      smul_eq_mul, smul_eq_mul, ← mul_assoc, ← mul_assoc, ← mul_inv, Real.mul_self_sqrt hk.le,
       inv_mul_cancel₀ hk.ne', one_mul]
   refine ⟨⟨_, (isLorentz_iff_toMatrix_mem_lorentzGroup _).mp hlorentz⟩, fun p => ?_⟩
   rw [smul_eq_mulVec, ← map_apply_eq_basis_mulVec, LinearMap.smul_apply,

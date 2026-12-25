@@ -103,6 +103,7 @@ transformation followed by a dilation. These are the steps of the theorem of Ale
 @[expose] public section
 
 open FirstOrder Language Language.causal Lorentz.Vector
+open ContinuousLinearMap (map_add₂ map_sub₂ map_smul₂)
 
 namespace SpaceTime
 
@@ -262,16 +263,15 @@ lemma minkowskiProduct_map_add_sub_map_eq_zero (h0 : g 0 = 0)
   have horigin (z : SpaceTime (d + 1)) : ⟪g z, g v⟫ₘ = 0 ↔ ⟪z, v⟫ₘ = 0 := by
     simpa [h0] using minkowskiProduct_map_sub_map_map_sub_map_eq_zero_iff g (x := z) hv hv0
   by_cases hyv : ⟪y, v⟫ₘ = 0
-  · rw [minkowskiProduct_sub_left, (horigin y).mpr hyv, sub_zero, horigin,
-      minkowskiProduct_add_left, hyv, hvv, add_zero]
+  · rw [map_sub₂, (horigin y).mpr hyv, sub_zero, horigin, map_add₂, hyv, hvv, add_zero]
   · by_contra hne
     obtain ⟨z, hz⟩ := g.surjective ((⟪g y, g (y + v) - g y⟫ₘ / ⟪g (y + v) - g y, g v⟫ₘ) • g v)
-    have hz1 := (horigin z).mp (by rw [hz, minkowskiProduct_smul_left, hgvv, mul_zero])
+    have hz1 := (horigin z).mp (by rw [hz, map_smul₂, hgvv, _root_.smul_zero])
     have hz2 := (minkowskiProduct_map_sub_map_map_sub_map_eq_zero_iff g
       (add_mem_futureLightConeBoundary hv y) (by simpa using hv0)).mp (by
-        rw [hz, minkowskiProduct_sub_left, minkowskiProduct_smul_left,
-          minkowskiProduct_symm (g v), div_mul_cancel₀ _ hne, sub_self])
-    rw [add_sub_cancel_left, minkowskiProduct_sub_left, hz1, zero_sub, neg_eq_zero] at hz2
+        rw [hz, map_sub₂, map_smul₂, smul_eq_mul, minkowskiProduct_symm (g v),
+          div_mul_cancel₀ _ hne, sub_self])
+    rw [add_sub_cancel_left, map_sub₂, hz1, zero_sub, neg_eq_zero] at hz2
     exact hyv hz2
 
 /-- An automorphism of the causal order which fixes the origin preserves whether the vector between
@@ -304,8 +304,8 @@ lemma exists_map_add_smul_sub_map_eq_smul (h0 : g 0 = 0) (hv : v ∈ futureLight
   · rw [← mem_futureLightConeBoundary_or_mem_iff, map_mem_futureLightConeBoundary_iff,
       map_mem_futureLightConeBoundary_iff, mem_futureLightConeBoundary_or_mem_iff,
       add_sub_cancel_left, minkowskiProduct_smul_self, hvv, mul_zero]
-  · rw [minkowskiProduct_map_sub_map_eq_zero_iff h0 hv hv0, add_sub_cancel_left,
-      minkowskiProduct_smul_left, hvv, mul_zero]
+  · rw [minkowskiProduct_map_sub_map_eq_zero_iff h0 hv hv0, add_sub_cancel_left, map_smul₂, hvv,
+      _root_.smul_zero]
 
 /-- Let `u` and `v` be two nonzero future-directed lightlike vectors which are not orthogonal, so
 they are not parallel. An automorphism of the causal order which fixes the origin maps the sum of a
@@ -322,11 +322,10 @@ lemma map_smul_add_smul (h0 : g 0 = 0) (hu : u ∈ futureLightConeBoundary 0) (h
   have hgvu : ⟪g v, g u⟫ₘ ≠ 0 := by simpa [h0, huv] using (horth v 0).not
   have hau : ⟪g (a • u), g u⟫ₘ = 0 := by simpa [h0, huu] using horth (a • u) 0
   have hsum : ⟪g (a • u + b • v) - g (b • v), g u⟫ₘ = 0 := by
-    rw [horth, add_sub_cancel_right, minkowskiProduct_smul_left, huu, mul_zero]
+    rw [horth, add_sub_cancel_right, map_smul₂, huu, _root_.smul_zero]
   rw [sub_eq_iff_eq_add] at hs
-  rw [hs, ht, minkowskiProduct_sub_left, minkowskiProduct_add_left, minkowskiProduct_smul_left,
-    minkowskiProduct_smul_left, hau, add_zero, ← sub_mul, mul_eq_zero, or_iff_left hgvu,
-    sub_eq_zero] at hsum
+  rw [hs, ht, map_sub₂, map_add₂, map_smul₂, map_smul₂, hau, add_zero, ← sub_smul, smul_eq_zero,
+    or_iff_left hgvu, sub_eq_zero] at hsum
   rw [hs, ht, hsum]
   exact add_comm _ _
 
@@ -343,8 +342,8 @@ light ray along `w` into a null hyperplane of a light ray along `g w`. -/
 lemma minkowskiProduct_map_eq_of_minkowskiProduct_eq (h0 : g 0 = 0)
     (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) (h : ⟪x, w⟫ₘ = ⟪y, w⟫ₘ) :
     ⟪g x, g w⟫ₘ = ⟪g y, g w⟫ₘ := by
-  rw [← sub_eq_zero, ← minkowskiProduct_sub_left,
-    minkowskiProduct_map_sub_map_eq_zero_iff h0 hw hw0, minkowskiProduct_sub_left, h, sub_self]
+  rw [← sub_eq_zero, ← map_sub₂, minkowskiProduct_map_sub_map_eq_zero_iff h0 hw hw0, map_sub₂, h,
+    sub_self]
 
 /-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
 future-directed lightlike vector. If an event has a positive Minkowski product with `w`, then its
@@ -357,7 +356,7 @@ lemma minkowskiProduct_map_pos_of_minkowskiProduct_pos (h0 : g 0 = 0)
   rw [zero_add] at hy
   rw [minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0
     (y := (⟪x, w⟫ₘ / w.timeComponent) • basis (Sum.inl 0)) (by
-      rw [minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left, div_mul_cancel₀ _ ht.ne'])]
+      rw [map_smul₂, smul_eq_mul, minkowskiProduct_basis_inl_left, div_mul_cancel₀ _ ht.ne'])]
   obtain ⟨hgw, hgw0⟩ := map_mem_futureLightConeBoundary_zero_and_map_ne_zero h0 hw hw0
   have h := minkowskiProduct_pos_of_mem_interiorFutureLightCone
     ((map_mem_interiorFutureLightCone_iff g).mpr hy) hgw hgw0
@@ -372,7 +371,7 @@ lemma eq_of_forall_minkowskiProduct_map_eq (h0 : g 0 = 0)
   rw [← sub_eq_zero]
   refine eq_zero_of_forall_minkowskiProduct_eq_zero fun w' hw' hw'0 => ?_
   obtain ⟨w, hw, hw0, rfl⟩ := exists_mem_futureLightConeBoundary_ne_zero_and_map_eq h0 hw' hw'0
-  rw [minkowskiProduct_sub_left, h w hw hw0, sub_self]
+  rw [map_sub₂, h w hw hw0, sub_self]
 
 end
 
@@ -396,15 +395,15 @@ lemma minkowskiProduct_map_add (h0 : g 0 = 0) (hw : w ∈ futureLightConeBoundar
   rw [minkowskiProduct_symm] at huw hvw
   have hvu : ⟪v, u⟫ₘ ≠ 0 := by rwa [minkowskiProduct_symm]
   have hx : ⟪x, w⟫ₘ = ⟪(⟪x, w⟫ₘ / ⟪u, w⟫ₘ) • u, w⟫ₘ := by
-    rw [minkowskiProduct_smul_left, div_mul_cancel₀ _ huw]
+    rw [map_smul₂, smul_eq_mul, div_mul_cancel₀ _ huw]
   have hy : ⟪y, w⟫ₘ = ⟪(⟪y, w⟫ₘ / ⟪v, w⟫ₘ) • v, w⟫ₘ := by
-    rw [minkowskiProduct_smul_left, div_mul_cancel₀ _ hvw]
+    rw [map_smul₂, smul_eq_mul, div_mul_cancel₀ _ hvw]
   have hxy : ⟪x + y, w⟫ₘ = ⟪(⟪x, w⟫ₘ / ⟪u, w⟫ₘ) • u + (⟪y, w⟫ₘ / ⟪v, w⟫ₘ) • v, w⟫ₘ := by
-    rw [minkowskiProduct_add_left, minkowskiProduct_add_left, ← hx, ← hy]
+    rw [map_add₂, map_add₂, ← hx, ← hy]
   rw [minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hx,
     minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hy,
     minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0 hxy,
-    map_smul_add_smul h0 hu hu0 hv hv0 hvu, minkowskiProduct_add_left]
+    map_smul_add_smul h0 hu hu0 hv hv0 hvu, map_add₂]
 
 /-- Let `g` be an automorphism of the causal order which fixes the origin, and `w` a nonzero
 future-directed lightlike vector. Then the Minkowski product of the image of any event with `g w`
@@ -419,15 +418,15 @@ lemma exists_pos_forall_minkowskiProduct_map_eq_mul (h0 : g 0 = 0)
   set e : SpaceTime (d + 2) := (w.timeComponent)⁻¹ • basis (Sum.inl 0) with he
   have hew : ⟪e, w⟫ₘ = 1 := by
     have ht := timeComponent_pos_of_mem_futureLightConeBoundary hw hw0
-    rw [he, minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left, inv_mul_cancel₀ ht.ne']
+    rw [he, map_smul₂, smul_eq_mul, minkowskiProduct_basis_inl_left, inv_mul_cancel₀ ht.ne']
   let φ : ℝ →+ ℝ := AddMonoidHom.mk' (fun s => ⟪g (s • e), g w⟫ₘ) fun s t => by
     simp only [add_smul, minkowskiProduct_map_add h0 hw hw0]
   have hφ (x : SpaceTime (d + 2)) : ⟪g x, g w⟫ₘ = φ ⟪x, w⟫ₘ :=
     minkowskiProduct_map_eq_of_minkowskiProduct_eq h0 hw hw0
-      (by rw [minkowskiProduct_smul_left, hew, mul_one])
+      (by rw [map_smul₂, hew, smul_eq_mul, mul_one])
   have hpos {s : ℝ} (hs : 0 < s) : 0 < φ s :=
     minkowskiProduct_map_pos_of_minkowskiProduct_pos h0 hw hw0
-      (by rwa [minkowskiProduct_smul_left, hew, mul_one])
+      (by rwa [map_smul₂, hew, smul_eq_mul, mul_one])
   refine ⟨φ 1, hpos one_pos, fun x => ?_⟩
   rw [hφ, mul_comm, φ.apply_eq_mul_apply_one_of_pos fun s => hpos]
 
@@ -454,7 +453,7 @@ lemma eq_of_forall_minkowskiProduct_map_eq_mul (h0 : g 0 = 0) {u : SpaceTime (d 
 sum of their images. This needs at least two dimensions of space. -/
 lemma map_add_of_map_zero (h0 : g 0 = 0) (x y : SpaceTime (d + 2)) : g (x + y) = g x + g y :=
   eq_of_forall_minkowskiProduct_map_eq h0 fun w hw hw0 => by
-    rw [minkowskiProduct_map_add h0 hw hw0, minkowskiProduct_add_left]
+    rw [minkowskiProduct_map_add h0 hw hw0, map_add₂]
 
 /-- An automorphism of the causal order which fixes the origin maps a multiple of a vector to the
 same multiple of its image. This needs at least two dimensions of space. -/
@@ -462,7 +461,7 @@ lemma map_smul_of_map_zero (h0 : g 0 = 0) (c : ℝ) (x : SpaceTime (d + 2)) :
     g (c • x) = c • g x :=
   eq_of_forall_minkowskiProduct_map_eq h0 fun w hw hw0 => by
     obtain ⟨k, -, hk⟩ := exists_pos_forall_minkowskiProduct_map_eq_mul h0 hw hw0
-    rw [hk, minkowskiProduct_smul_left, minkowskiProduct_smul_left, hk]
+    rw [hk, map_smul₂, map_smul₂, hk, smul_eq_mul, smul_eq_mul]
     ring
 
 /-- An automorphism of the causal order which fixes the origin multiplies all Minkowski products
