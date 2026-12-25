@@ -205,7 +205,7 @@ lemma mk_ne_zero_of_minkowskiProduct_self_ne_zero (hk : ⟪k, k⟫ₘ = 0) {ε :
     (hε : ⟪k, ε⟫ₘ = 0) (hεε : ⟪ε, ε⟫ₘ ≠ 0) : mk k ε hε ≠ 0 := by
   rw [Ne, mk_eq_zero_iff]
   rintro ⟨a, rfl⟩
-  exact hεε (by rw [map_smul, minkowskiProduct_smul_left, hk, mul_zero, _root_.smul_zero])
+  exact hεε (by rw [minkowskiProduct_smul_self, hk, mul_zero])
 
 /-- A gauge transformation does not change the class of a polarization. -/
 lemma mk_add_smul (a : ℝ) {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0)

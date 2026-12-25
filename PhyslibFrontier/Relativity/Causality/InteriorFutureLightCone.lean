@@ -168,7 +168,7 @@ lemma minkowskiProduct_eq_zero_iff_forall_notMem_interiorFutureLightCone {p q x 
   · intro hx r hrp hrq
     rw [← sub_sub_sub_cancel_right r q p, minkowskiProduct_sub_sub_self, hrp, hself] at hrq
     have hxr : ⟪x - r, q - p⟫ₘ = 0 := by
-      rw [← sub_sub_sub_cancel_right x r p, minkowskiProduct_sub_left]
+      rw [← sub_sub_sub_cancel_right x r p, ContinuousLinearMap.map_sub₂]
       linarith
     refine ⟨fun h => (hpos h).ne' hxr, fun h => (hpos h).ne' ?_⟩
     rw [← neg_sub x r, map_neg, _root_.neg_apply, hxr, neg_zero]
