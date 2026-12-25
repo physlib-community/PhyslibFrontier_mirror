@@ -8,6 +8,9 @@ import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.Basic
 import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LiouvilleIntegrable.LevelSet
 import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
+import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.IsReciprocalBasis
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin
@@ -47,6 +50,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Trace
