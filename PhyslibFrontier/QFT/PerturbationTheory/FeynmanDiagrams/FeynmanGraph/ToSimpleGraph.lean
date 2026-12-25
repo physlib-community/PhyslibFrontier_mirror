@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+/-!
+
+# The simple graph formed by internal edges of a Feynman graph
+
+## i. Overview
+
+Whether a Feynman graph is connected depends only on which pairs of distinct vertices are joined
+by an internal edge. It does not depend on how many internal edges join them.
+
+In this module we define the simple graph formed by a set of internal edges of a Feynman graph.
+Two distinct vertices are adjacent in it when an internal edge of the set joins them. Connected
+Feynman graphs, the loop number and spanning trees are defined through it.
+
+The simple graph does not record an internal edge which starts and ends at the same vertex, nor
+how many internal edges join two vertices. Such internal edges form closed loops of the Feynman
+graph which the simple graph does not see. The definition of a spanning tree therefore excludes
+them separately.
+
+## ii. Key results
+
+- `FeynmanGraph.toSimpleGraph` : the simple graph formed by a set of internal edges.
+- `FeynmanGraph.edgeSet_toSimpleGraph` : its edges are the pairs of distinct vertices joined by
+  an internal edge of the set.
+- `FeynmanGraph.toSimpleGraph_mono` : a larger set of internal edges forms a larger simple
+  graph.
+
+## iii. Table of contents
+
+- A. The simple graph formed by a set of internal edges
+- B. The edges of the simple graph
+
+## iv. References
+
+* Bogner and Weinzierl, Feynman graph polynomials, section 4, the sub-graphs of a graph.
+  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+
+-/
+
+@[expose] public section
+
+namespace FeynmanGraph
+
+variable {V E : Type*} (G : FeynmanGraph V E)
+
+/-!
+
+## A. The simple graph formed by a set of internal edges
+
+-/
+
+/-- The simple graph formed by a set of internal edges of a Feynman graph. Two distinct vertices
+are adjacent in it when an internal edge of the set joins them. -/
+def toSimpleGraph (T : Set E) : SimpleGraph V := SimpleGraph.fromEdgeSet (G.ends '' T)
+
+/-!
+
+## B. The edges of the simple graph
+
+-/
+
+/-- The edges of the simple graph formed by a set of internal edges are the pairs of distinct
+vertices joined by an internal edge of the set. -/
+lemma edgeSet_toSimpleGraph (T : Set E) :
+    (G.toSimpleGraph T).edgeSet = G.ends '' T \ Sym2.diagSet :=
+  SimpleGraph.edgeSet_fromEdgeSet _
+
+/-- A set of internal edges forms a given simple graph when the pairs of vertices joined by
+these internal edges are exactly the edges of the simple graph. -/
+lemma toSimpleGraph_eq_of_image_ends_eq {T : Set E} {H : SimpleGraph V}
+    (h : G.ends '' T = H.edgeSet) : G.toSimpleGraph T = H := by
+  rw [toSimpleGraph, h, SimpleGraph.fromEdgeSet_edgeSet]
+
+/-- A larger set of internal edges forms a larger simple graph. -/
+lemma toSimpleGraph_mono {S T : Set E} (h : S ⊆ T) : G.toSimpleGraph S ≤ G.toSimpleGraph T :=
+  SimpleGraph.fromEdgeSet_mono (Set.image_mono h)
+
+end FeynmanGraph

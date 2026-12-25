@@ -1,0 +1,73 @@
+# Symanzik polynomials and Feynman graphs: scratchpad
+
+Goal: the two graph polynomials `𝒰` and `ℱ` of Bogner and Weinzierl, "Feynman graph
+polynomials", arXiv:1002.3458 (`bogner_weinzierl_2010`), and their properties. Equation numbers
+below are those of the review.
+
+Reading taken: `𝒰` and `ℱ` are defined from the graph, as sums over spanning trees and spanning
+2-forests (eq. 27), not as determinants (eq. 9). The determinant forms are theorems to prove
+later.
+
+## Done
+
+All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, namespace
+`FeynmanGraph`.
+
+- `Basic.lean`: `structure FeynmanGraph (V E)` with one field `ends : E → Sym2 V`, so self-loops
+  and parallel edges are allowed. Nothing else: each further definition has its own file.
+- `ToSimpleGraph.lean`: `G.toSimpleGraph T`, the simple graph formed by a set `T` of internal
+  edges (`edgeSet_toSimpleGraph`, `toSimpleGraph_eq_of_image_ends_eq`, `toSimpleGraph_mono`).
+- `IsConnected.lean`: `G.IsConnected`, connectedness of `G.toSimpleGraph Set.univ`, and
+  `IsConnected.of_toSimpleGraph_connected`.
+- `LoopNumber.lean`: `G.loopNumber = card E + k - card V` with `k` the number of connected
+  components (eq. 70), and `IsConnected.loopNumber_add_card` (eq. 23, where `k = 1`).
+- `IsSpanningTree.lean`: `G.IsSpanningTree T` for `T : Set E` (no self-loop in `T`, `ends`
+  injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `card_add_one`
+  (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`, and `card_compl`
+  (`|Tᶜ|` is the loop number).
+- `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
+  spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
+  `degreeOf e ≤ 1` for each edge, positive at positive Feynman parameters for a connected graph,
+  and nonzero iff connected.
+
+## Next steps
+
+1. More on `𝒰`, in `FirstSymanzikPolynomial.lean` or new files beside it:
+   - it is `1` for a connected graph with no loops (the only spanning tree is then all of `E`,
+     by `card_compl`);
+   - every coefficient is `0` or `1` (section 2: "each monomial has coefficient +1");
+   - a self-loop `e` factors out, `𝒰_G = x_e 𝒰_{G - e}`;
+   - examples: the one-loop graph with `n` propagators has `𝒰 = ∑ x_i`; the two-loop two-point
+     graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
+2. Deletion and contraction of an internal edge (section 6): define `G.deleteEdge e` and
+   `G.contractEdge e` (new files, one definition each) and prove
+   `𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for an edge that is neither a self-loop nor a bridge.
+3. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). It needs the masses `E → ℝ` and the
+   external momentum flowing in at each vertex (`V → Lorentz.Vector d`, summing to zero). Decide
+   whether these become fields of `FeynmanGraph` or a structure extending it. Then spanning
+   2-forests (`IsSpanningTwoForest`), `ℱ₀` (eq. 31), `ℱ = ℱ₀ + 𝒰 ∑ x_i m_i²` (eq. 28),
+   homogeneous of degree the loop number plus one, and `ℱ₀` linear in each parameter.
+4. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
+   `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
+5. For any graph, `G.loopNumber + card V = card E + k`, so the subtraction in `loopNumber` never
+   truncates. Use `SimpleGraph.exists_isAcyclic_reachable_eq_le` and
+   `SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent`.
+
+## Notes
+
+- The files sit under Physlib's existing folder `QFT/PerturbationTheory/FeynmanDiagrams/`, which
+  is still empty of definitions in Physlib. `FeynmanGraph` is only the graph underlying a diagram.
+- Mathlib's multigraph `Graph α β` (`Mathlib/Combinatorics/Graph/`) has no connectivity, trees
+  or cycles yet, so it was not used. Spanning trees go through `SimpleGraph.IsTree` instead, which
+  gives `IsTree.ncard_edgeSet_add_one` and `Connected.exists_isTree_le` for free.
+- `G.toSimpleGraph T` forgets self-loops and parallel edges, so it sees connectedness but not
+  the closed loops they form. `IsSpanningTree` excludes them by its first two fields. State
+  positivity of `𝒰` only for a connected graph: `𝒰 = 0` for a disconnected one.
+- `∑ T : Finset E with G.IsSpanningTree T` fails to elaborate (it reads `T` as a `Set E`). Write
+  `∑ T ∈ {T : Finset E | G.IsSpanningTree T}`.
+- The definition of `firstSymanzikPolynomial` uses `open Classical in`. Start proofs about it
+  with `classical`.
+- The arXiv PDF is not readable by the web fetch tool. Use
+  `https://ar5iv.labs.arxiv.org/html/1002.3458`, whose section anchors are `#S2`, `#S4`, etc.
+  Give each cited section its own reference item with its own link (eq. 23 is in `#S4`, eq. 70
+  in `#S6`, positivity of `𝒰` in `#S3`).
