@@ -34,7 +34,8 @@ In a C*-algebra, for instance the bounded operators on a Hilbert space, a CCR sy
 when `Π = 0`: the commutator of two bounded operators is never a nonzero multiple of the identity
 (Hall, Chapter 12; not proved here). This is why the field operators are
 unbounded, and why the CCR are usually studied through the bounded Weyl operators
-`W(x) = e^{iA(x)}` instead, see `WeylSystem`.
+`W(x) = e^{iA(x)}` instead, see `WeylSystem`. Unbounded field operators on a common dense domain
+of a Hilbert space are described by `CCRRepresentation`.
 
 ## ii. Key results
 
