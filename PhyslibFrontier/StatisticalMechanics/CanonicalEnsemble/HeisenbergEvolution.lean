@@ -83,31 +83,18 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] (𝓒 : 
 /-! ## A. Heisenberg evolution -/
 
 /-- The Heisenberg-picture time evolution of observables at complex time `z`. It sends an
-observable `A` to `e^{izH/ℏ} A e^{-izH/ℏ}`, where `H` is the Hamiltonian, and it is an
-automorphism of the algebra of observables. -/
-noncomputable def heisenbergEvolution (z : ℂ) : Matrix ι ι ℂ ≃ₐ[ℂ] Matrix ι ι ℂ where
-  toFun A := NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
-    NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix)
-  invFun A := NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
-    NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix)
-  left_inv A := by
-    simp only [← mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul, one_mul]
-    simp only [mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul, mul_one]
-  right_inv A := by
-    simp only [← mul_assoc, exp_smul_hamiltonianMatrix_mul_exp_neg_smul, one_mul]
-    simp only [mul_assoc, exp_smul_hamiltonianMatrix_mul_exp_neg_smul, mul_one]
-  map_mul' A B := by
-    simp only [mul_assoc]
-    rw [← mul_assoc (NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix)),
-      exp_neg_smul_hamiltonianMatrix_mul_exp_smul, one_mul]
-  map_add' A B := by simp only [mul_add, add_mul]
-  map_smul' r A := by simp only [Matrix.mul_smul, Matrix.smul_mul]
+observable `A` to `e^{izH/ℏ} A e^{-izH/ℏ}`, where `H` is the Hamiltonian. This is conjugation by
+the invertible matrix `e^{izH/ℏ}`, so it is an automorphism of the algebra of observables. -/
+noncomputable def heisenbergEvolution (z : ℂ) : Matrix ι ι ℂ ≃ₐ[ℂ] Matrix ι ι ℂ :=
+  MulSemiringAction.toAlgEquiv ℂ _
+    (ConjAct.toConjAct (Matrix.isUnit_exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix)).unit)
 
 /-- The Heisenberg evolution at complex time `z` conjugates an observable `A` by exponentials
 of the Hamiltonian. -/
 lemma heisenbergEvolution_eq_exp_mul_mul_exp (z : ℂ) (A : Matrix ι ι ℂ) :
     𝓒.heisenbergEvolution z A = NormedSpace.exp ((I * z / ℏ) • 𝓒.hamiltonianMatrix) * A *
-      NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix) := rfl
+      NormedSpace.exp (-(I * z / ℏ) • 𝓒.hamiltonianMatrix) := by
+  simp [heisenbergEvolution, ConjAct.units_smul_def, Matrix.exp_neg]
 
 /-- At a real time `t`, the Heisenberg evolution conjugates the operator of an observable `A`
 by the time evolution operator of the quantum system of the ensemble. -/
@@ -243,8 +230,9 @@ lemma gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (A : Matrix ι ι ℂ) :
     field_simp [ℏ_ofReal_ne_zero]
     simp
   rw [gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix, heisenbergEvolution_eq_exp_mul_mul_exp,
-    hβ, Matrix.mul_smul, Matrix.smul_mul, mul_assoc, exp_neg_smul_hamiltonianMatrix_mul_exp_smul,
-    mul_one]
+    hβ, Matrix.mul_smul, Matrix.smul_mul, mul_assoc,
+    ← Matrix.exp_add_of_commute _ _ (((Commute.refl _).smul_left _).smul_right _), ← add_smul,
+    neg_add_cancel, zero_smul, NormedSpace.exp_zero, mul_one]
 
 /-- The Kubo–Martin–Schwinger (KMS) condition for the Gibbs state, due to Kubo (1957) and Martin and
 Schwinger (1959). In a thermal correlation of the observable `A` at complex time `z` with the

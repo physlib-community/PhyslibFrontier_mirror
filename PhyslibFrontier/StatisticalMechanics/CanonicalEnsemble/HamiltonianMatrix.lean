@@ -75,24 +75,4 @@ lemma exp_smul_hamiltonianMatrix (c : ℂ) :
   rw [hamiltonianMatrix, ← Matrix.diagonal_smul, Matrix.exp_diagonal, Pi.exp_def]
   simp [Complex.exp_eq_exp_ℂ]
 
-/-- Exponentials of multiples `c` and `d` of the Hamiltonian multiply by adding `c` and `d`. -/
-lemma exp_add_smul_hamiltonianMatrix (c d : ℂ) :
-    NormedSpace.exp ((c + d) • 𝓒.hamiltonianMatrix) =
-      NormedSpace.exp (c • 𝓒.hamiltonianMatrix) * NormedSpace.exp (d • 𝓒.hamiltonianMatrix) := by
-  simp [exp_smul_hamiltonianMatrix, add_mul, Complex.exp_add]
-
-/-- The exponentials of a multiple `c` of the Hamiltonian and of its negative are inverse to
-each other. -/
-lemma exp_smul_hamiltonianMatrix_mul_exp_neg_smul (c : ℂ) :
-    NormedSpace.exp (c • 𝓒.hamiltonianMatrix) * NormedSpace.exp (-c • 𝓒.hamiltonianMatrix) = 1 := by
-  rw [← exp_add_smul_hamiltonianMatrix]
-  simp
-
-/-- The exponentials of the negative of a multiple `c` of the Hamiltonian and of that multiple
-are inverse to each other. -/
-lemma exp_neg_smul_hamiltonianMatrix_mul_exp_smul (c : ℂ) :
-    NormedSpace.exp (-c • 𝓒.hamiltonianMatrix) * NormedSpace.exp (c • 𝓒.hamiltonianMatrix) = 1 := by
-  rw [← exp_add_smul_hamiltonianMatrix]
-  simp
-
 end CanonicalEnsemble
