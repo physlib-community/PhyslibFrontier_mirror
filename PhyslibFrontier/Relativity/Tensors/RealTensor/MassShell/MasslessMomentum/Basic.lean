@@ -102,6 +102,17 @@ the null rotations act nontrivially give the continuous-spin particles.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, p. 186. The representations are sorted by their four-momenta, which
+  are timelike, null, zero or spacelike. The timelike and the null ones are sorted again by the
+  sign of the energy.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 193. The little group of a null four-momentum is shown to be
+  isomorphic to the two-dimensional Euclidean group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
 
 -/
 

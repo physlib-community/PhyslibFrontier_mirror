@@ -54,6 +54,17 @@ trivially, and the continuous-spin representations, where they do not.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.3, helicity and infinite-spin representations.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 193. The little group of a null four-momentum is shown to be
+  isomorphic to the two-dimensional Euclidean group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198, the representations of the two-dimensional Euclidean
+  group. They fall into two cases, in which the translations of this group act trivially or do
+  not.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 
@@ -78,7 +89,8 @@ with `c` the speed of light, is the semidirect product of the complex numbers an
 The pair `(z, w)` is sent to the null rotation by `z` after the axial rotation of phase `w`. The
 inverse sends a little-group element `A` with helicity phase `w` to the pair
 `(A.1.1 1 0 * w, w)`, where `A.1.1 1 0` is the lower-left entry of its matrix. This is the
-double cover of the Euclidean group `ISO(2)` of the plane transverse to the motion. -/
+double cover of the Euclidean group `ISO(2)` of the plane transverse to the motion. Wigner, 1939,
+section 6, part D, identified the massless little group with this Euclidean group. -/
 noncomputable def masslessLittleGroupEquiv (c : SpeedOfLight) (hE : E ≠ 0) :
     Multiplicative ℂ ⋊[axialRotationAction] Circle ≃*
       (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap

@@ -49,6 +49,11 @@ induced to the Poincaré group.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, the little group of a spacelike momentum.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 192. The little group of a spacelike four-momentum is the
+  homogeneous Lorentz group of `2 + 1` dimensions.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/192>.
+  [ref: wigner_1939]
 
 -/
 
@@ -72,7 +77,8 @@ variable {d : ℕ} {m : ℝ}
 spatial axis `i` is isomorphic to the restricted Lorentz group of one spatial dimension less.
 Here `c` is the speed of light. A Lorentz transformation `Λ` of time and the other `d` spatial
 axes is sent to the transformation that acts as `Λ` on those axes and leaves the axis `i`
-unchanged. In `3 + 1` dimensions this identifies the tachyonic little group with `SO⁺(1, 2)`. -/
+unchanged. In `3 + 1` dimensions this identifies the tachyonic little group with `SO⁺(1, 2)`,
+as in Wigner, 1939, section 6, part D. -/
 noncomputable def tachyonicLittleGroupEquiv (c : SpeedOfLight) (hm : m ≠ 0) (i : Fin (d + 1)) :
     restricted d ≃* MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i) :=
   ((Subgroup.equivMapOfInjective _ _ (insertAxis_injective i)).trans

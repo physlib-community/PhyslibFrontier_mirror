@@ -119,6 +119,17 @@ and the square vanishes for every massless four-momentum.
   times the rotation generator about the same axis).
   <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
   [ref: wikipedia_representation_theory_of_the_lorentz_group]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part A, p. 197. For a positive mass the little group acts by an irreducible
+  representation of the rotation group, which fixes the spin.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198. When the translations of the Euclidean group act
+  trivially, the massless representations are labelled by an integer or a half integer. The
+  massless Dirac equation is given as an example.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 

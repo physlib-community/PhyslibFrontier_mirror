@@ -23,7 +23,8 @@ sheet of a hyperboloid in momentum space. For a massless particle the mass shell
 light cone without its tip.
 
 Physlib's Minkowski product is mostly minus, so the mass shell has `⟪p, p⟫ₘ = (m c)²`. The
-reference below uses the mostly plus metric, where the same condition reads `p² = -m²`.
+review of Bekaert and Boulanger below uses the mostly plus metric, where the same condition reads
+`p² = -m²`.
 
 The mass shells are the momentum orbits of Wigner's classification of the particles. They are the
 first step towards the unitary representations of the Poincaré group. In this module we define the
@@ -84,6 +85,12 @@ The sign of the energy selects one of the two branches of the massive shell.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, p. 186. The representations are sorted by their four-momenta, which
+  are timelike, null, zero or spacelike. The timelike and the null ones are sorted again by the
+  sign of the energy.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
 
 -/
 

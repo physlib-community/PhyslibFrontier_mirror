@@ -85,6 +85,17 @@ so they belong to this lifted little group.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, p. 186. The representations are sorted by their four-momenta, which
+  are timelike, null, zero or spacelike. The timelike and the null ones are sorted again by the
+  sign of the energy.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 192. The little group of a spacelike four-momentum is the
+  homogeneous Lorentz group of `2 + 1` dimensions.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/192>.
+  [ref: wigner_1939]
 
 -/
 
@@ -307,7 +318,7 @@ lemma stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin d) :
 /-- For a nonzero mass parameter, the little group of the zero-energy four-momentum along the
 spatial axis `i` consists of the restricted Lorentz transformations of time and the other `d`
 spatial axes, acting with the axis `i` unchanged. In `3 + 1` dimensions this is the restricted
-Lorentz group `SO⁺(1, 2)` of `2 + 1` dimensions. -/
+Lorentz group `SO⁺(1, 2)` of `2 + 1` dimensions, as in Wigner, 1939, section 6, part D. -/
 lemma map_subtype_stabilizer_tachyonicMomentum (hm : m ≠ 0) (c : SpeedOfLight)
     (i : Fin (d + 1)) :
     (MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i)).map

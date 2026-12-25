@@ -56,8 +56,21 @@ states are unchanged by a full turn, in the other they change sign.
   the representation of the little group alone.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS1>. [ref: bekaert2006_poincare]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
-  dimension, section 5.3.2, the continuous-spin representations, single-valued or double-valued.
-  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS2>. [ref: bekaert2006_poincare]
+  dimension, section 5, the list before section 5.1, the single- and double-valued infinite-spin
+  representations in four dimensions.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, pp. 184–193, the reduction of the unitary representations of the
+  inhomogeneous Lorentz group to representations of the little group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/184>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, p. 198. When the translations of the Euclidean group do not act
+  trivially, the massless representations of positive energy are labelled by a positive number.
+  It plays the role of the radius `μ` of this module. For each value there is one single-valued
+  and one double-valued representation.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/198>.
+  [ref: wigner_1939]
 
 -/
 
@@ -143,7 +156,8 @@ lemma inner_inducedUnitaryRepresentationContinuousSpinEquiv (k : ℤ)
 
 /-- For a nonzero finite rotation-invariant measure `ν` on the internal circle, the
 continuous-spin one-particle spaces with integer labels `n` and `m` are equivalent exactly when
-`m - n` is even. -/
+`m - n` is even. For a nonzero radius `μ` the two classes are the single-valued and the
+double-valued representation of Wigner, 1939, section 7, part B. -/
 lemma nonempty_inducedUnitaryRepresentationContinuousSpin_equiv_iff [NeZero ν] (m : ℤ) :
     Nonempty ((inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν).Equiv
       (inducedUnitaryRepresentationContinuousSpin ℏ c hE μ m ν)) ↔ Even (m - n) := by

@@ -111,6 +111,17 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
 * Wikipedia, Proca action, section Equation, the Lorenz condition of a massive vector field as a
   consequence of its field equations. <https://en.wikipedia.org/wiki/Proca_action#Equation>.
   [ref: wikipedia_proca_action]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, p. 186. The representations are sorted by their four-momenta, which
+  are timelike, null, zero or spacelike. The timelike and the null ones are sorted again by the
+  sign of the energy.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 192. The little group of a timelike momentum contains all
+  rotations of space.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/192>.
+  [ref: wigner_1939]
 
 -/
 

@@ -80,6 +80,17 @@ rotations act by phases fixed by a nonzero transverse vector. Since rotations ac
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 5.3.1, the gauge equivalence `ϕ ∼ ϕ + p ϵ` of massless vector fields.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 193. The little group of a null four-momentum is shown to be
+  isomorphic to the two-dimensional Euclidean group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198, the representations of the two-dimensional Euclidean
+  group. They fall into two cases, in which the translations of this group act trivially or do
+  not.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 

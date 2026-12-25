@@ -143,6 +143,11 @@ four-momentum it vanishes.
   times the rotation generator about the same axis).
   <https://en.wikipedia.org/wiki/Representation_theory_of_the_Lorentz_group#(m,_n)-representations_of_so(3;_1)>.
   [ref: wikipedia_representation_theory_of_the_lorentz_group]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part A, p. 197. For a positive mass the little group acts by an irreducible
+  representation of the rotation group, which fixes the spin.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 
@@ -382,7 +387,8 @@ lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero (n : ℕ)
 /-- For a particle of mass `m` at rest with spin states the polynomials of degree `n`, the square
 of the Pauli–Lubanski vector is `(m c)² j (j + 1)` times the identity, with `c` the speed of light
 and `j = n / 2`. So these states have spin `n / 2`, as in Wigner's classification of massive
-particles. For `n = 1` this is the value `(3 / 4) (m c)²` on left-handed Weyl spinors. -/
+particles (Wigner, 1939, section 7, part A). For `n = 1` this is the value `(3 / 4) (m c)²` on
+left-handed Weyl spinors. -/
 lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_restMomentum (n : ℕ) :
     pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (restMomentum c m) =
       ((n / 2 * (n / 2 + 1) : ℝ) * (m * c.val) ^ 2) • 1 := by

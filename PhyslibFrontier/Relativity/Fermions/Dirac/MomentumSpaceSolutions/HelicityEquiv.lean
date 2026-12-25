@@ -52,6 +52,12 @@ a massless Dirac particle is two such particles, of helicity `-1 / 2` and `1 / 2
 * Wikipedia, Weyl equation, subsection Helicity, for the left-handed massless spinor having
   helicity `-1 / 2` and the right-handed one `1 / 2`.
   <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198. When the translations of the Euclidean group act
+  trivially, the massless representations are labelled by an integer or a half integer. The
+  massless Dirac equation is given as an example.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 

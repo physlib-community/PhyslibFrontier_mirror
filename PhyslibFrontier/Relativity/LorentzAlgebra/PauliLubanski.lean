@@ -156,6 +156,17 @@ group.
   transforms as a vector and that its components close under the bracket).
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Definition>.
   [ref: wikipedia_pauli_lubanski]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part A, p. 197. For a positive mass the little group acts by an irreducible
+  representation of the rotation group, which fixes the spin.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198. When the translations of the Euclidean group act
+  trivially, the massless representations are labelled by an integer or a half integer. The
+  massless Dirac equation is given as an example.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 
 -/
 

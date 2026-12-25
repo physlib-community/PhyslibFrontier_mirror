@@ -98,9 +98,16 @@ continuous-spin particle.
   dimension, section 3.3, the circle of radius `μ` for infinite-spin representations.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
-  dimension, section 5.3.2, the single- and double-valued infinite-spin representations in four
-  dimensions.
-  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS2>. [ref: bekaert2006_poincare]
+  dimension, section 5, the list before section 5.1, the single- and double-valued infinite-spin
+  representations in four dimensions.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, p. 198. When the translations of the Euclidean group do not act
+  trivially, the massless representations of positive energy are labelled by a positive number.
+  It plays the role of the radius `μ` of this module. For each value there is one single-valued
+  and one double-valued representation.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/198>.
+  [ref: wigner_1939]
 
 -/
 
@@ -126,7 +133,8 @@ the direction `u` on the circle of radius `μ` in the transverse plane. Through
 `Lorentz.Vector.masslessLittleGroupEquiv`, an element `x` of the semidirect product is the null
 rotation by `x.left` after the axial rotation of phase `x.right`. It sends the state `f` to the
 state `u ↦ x.right ^ n * exp(i μ Re(u⁻¹ x.left)) * f (x.right⁻¹ ^ 2 * u)`. The integer `n` decides
-whether the lifted rotation by `2 π` acts by `1` or by `-1`. -/
+whether the lifted rotation by `2 π` acts by `1` or by `-1`. The circle of radius `μ` is that of
+Bekaert and Boulanger, section 3.3. -/
 noncomputable def continuousSpinRepresentation (c : SpeedOfLight) (hE : E ≠ 0) (μ : ℝ) (n : ℤ) :
     Representation ℂ ((MulAction.stabilizer (restricted 3)
       (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) (Circle → ℂ) :=
@@ -392,7 +400,8 @@ lemma neg_one_zpow_eq_of_continuousSpinRepresentation_equiv {hE : E ≠ 0} {μ :
 
 /-- At fixed radius the continuous-spin representations are equivalent exactly when their
 integer labels have the same parity. For label `n`, the lifted rotation by `2 π` acts by
-`(-1) ^ n`, distinguishing the two classes. -/
+`(-1) ^ n`, distinguishing the two classes. For a nonzero radius these are the single-valued and
+the double-valued representation of Wigner, 1939, section 7, part B. -/
 lemma nonempty_continuousSpinRepresentation_equiv_iff (hE : E ≠ 0) (μ : ℝ) (n m : ℤ) :
     Nonempty ((continuousSpinRepresentation c hE μ n).Equiv
       (continuousSpinRepresentation c hE μ m)) ↔ Even (m - n) := by

@@ -61,6 +61,11 @@ A few private lemmas about this reordering come first.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, the stabilizer of a spacelike momentum.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 192. The little group of a spacelike four-momentum is the
+  homogeneous Lorentz group of `2 + 1` dimensions.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/192>.
+  [ref: wigner_1939]
 
 -/
 
@@ -284,7 +289,8 @@ lemma mem_range_insertAxis_iff (i : Fin (d + 1)) (Λ : LorentzGroup (d + 1)) :
 
 /-- The restricted Lorentz transformations of `d + 1` spatial dimensions fixing the basis vector of
 the axis `i` are the restricted Lorentz transformations of time and the other `d` spatial axes.
-This is the little group of a spacelike four-momentum along the axis `i`. -/
+This is the little group of a spacelike four-momentum along the axis `i`. In `3 + 1` dimensions it
+is given in Wigner, 1939, section 6, part D. -/
 lemma map_insertAxis_restricted (i : Fin (d + 1)) :
     (restricted d).map (insertAxis i) =
       (MulAction.stabilizer (restricted (d + 1)) (basis (Sum.inr i))).map

@@ -73,6 +73,18 @@ boost along the z axis only moves the momenta.
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.3, after
   equation (123), the light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, pp. 184–193, the reduction of the unitary representations of the
+  inhomogeneous Lorentz group to representations of the little group.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/184>.
+  [ref: wigner_1939]
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, p. 198. When the translations of the Euclidean group do not act
+  trivially, the massless representations of positive energy are labelled by a positive number.
+  It plays the role of the radius `μ` of this module. For each value there is one single-valued
+  and one double-valued representation.
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/198>.
+  [ref: wigner_1939]
 
 -/
 
