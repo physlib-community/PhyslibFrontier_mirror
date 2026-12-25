@@ -7,6 +7,8 @@ module
 
 public import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 public import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.NormalX
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 /-!
 

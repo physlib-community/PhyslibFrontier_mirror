@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticFluxThrough
 public import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
-public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 /-!
 
 # The boundary condition at a plane mirror
