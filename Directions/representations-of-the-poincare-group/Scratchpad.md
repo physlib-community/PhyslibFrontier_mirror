@@ -109,7 +109,7 @@ The lemma documentation now states the equality of stabilizers explicitly.
 `MassShell/Tachyonic.lean`: defined the invariant shells and proved uniqueness of the
 positive mass parameter for spacelike momenta, with unit checks.
 
-`MassShell/TachyonicMomentum.lean`: `tachyonicMomentum c m i = (m c) • basis (inr i)` (zero
+`MassShell/TachyonicMomentum/Basic.lean` (was `TachyonicMomentum.lean`): `tachyonicMomentum c m i = (m c) • basis (inr i)` (zero
 energy), on the tachyonic shell, its boost along its axis (`boostAxis_smul_tachyonicMomentum`),
 and `tachyonicMassShell_eq_orbit_tachyonicMomentum` (`d = 3`, `0 < m`): one orbit, no energy
 split. Uses the new `LorentzGroup.exists_rotation_smul_eq` in `LorentzGroup/Rotations.lean`
@@ -149,7 +149,7 @@ Docstrings must not use `m`, `c` where the lemma has no such arguments; say it i
 where they are arguments, name them in words before using them (e.g. "the speed of light `c`"),
 rather than writing a bare `(m c)²`.
 
-`TachyonicMomentum.lean`: `stabilizer_tachyonicMomentum` reduces the nonzero case to fixing
+`TachyonicMomentum/Basic.lean`: `stabilizer_tachyonicMomentum` reduces the nonzero case to fixing
 `basis (Sum.inr i)`. `mem_stabilizer_tachyonicMomentum_iff` tests the corresponding matrix
 column. Unit invariance of the subgroup includes the zero case.
 
@@ -250,7 +250,7 @@ section C: `toLorentzGroup_nullRotation`, the full 4×4 Lorentz matrix as `Matri
 (keeps `p⁰ - p³`, shifts `(p¹, p²)` by `-(p⁰ - p³) (Re z, Im z)`); the trace proof pattern handles
 all 16 entries in one `rcases`/`fin_cases`/`simp`/`Complex.ext`/`ring` chain.
 
-`TachyonicMomentum.lean` section E (lifted tachyonic little group):
+`TachyonicMomentum/Basic.lean` section E (lifted tachyonic little group):
 `mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix` (any axis `i : Fin 3`, `m ≠ 0`:
 `A` is in it iff `A.1 * σ (Sum.inr i) * A.1ᴴ = σ (Sum.inr i)`; proof via `toSelfAdjointMap_basis`
 one way and `toLorentzGroup_eq_trace` + `trace_pauliSelfAdjoint'_mul` the other). For the
@@ -2115,23 +2115,38 @@ placed these there, not in `Restricted/Basic.lean`, since they hold for any `Lor
 it) and `LorentzGroup.val_apply_eq_of_smul_basis_eq` (fixing a basis vector fixes the row too, via
 `inv_eq_dual`, `dual_apply`). The private reordering lemmas are named after existing
 declarations (`sumAssoc_finSuccEquiv'_inr_self`): reviewers reject names of things that don't
-exist, such as a notation-only `axisEquiv`. `TachyonicMomentum.lean` section D:
+exist, such as a notation-only `axisEquiv`. `TachyonicMomentum/Basic.lean` section D:
 `map_subtype_stabilizer_tachyonicMomentum` (`m ≠ 0`, any `d`: the little group is
 `(restricted d).map (insertAxis i)`, i.e. `SO⁺(1, 2)` for `d = 2`; Bekaert–Boulanger §3.2 writes
 `SO(D-2, 1)↑`) with unit check. Tips: `rw` on `↑⟨M, h⟩` inside `Subtype.ext` fails (motive), do
 `dsimp only` first; `simp` turns `⇑(e.trans f)` into a composition, which breaks
 `submatrix_mul_equiv`, so use `rw` there; `if_neg` is deprecated, use `simp only [h, ↓reduceIte]`.
 
+`MassShell/TachyonicMomentum.lean` is now the directory `TachyonicMomentum/` (old file moved to
+`Basic.lean`; its section D gained `mem_stabilizer_tachyonicMomentum_iff_existsUnique`, each
+little-group element comes from exactly one `restricted d` element through `insertAxis i`;
+reviewers placed it there, not in the equivalence file, since it never mentions the
+equivalence). `TachyonicMomentum/LittleGroupEquiv.lean`:
+`tachyonicLittleGroupEquiv c hm i : restricted d ≃* MulAction.stabilizer (restricted (d + 1))
+(tachyonicMomentum c m i)` (`m ≠ 0`, `i : Fin (d + 1)`), built only from Mathlib's
+`Subgroup.equivMapOfInjective` (for `insertAxis i` and `(restricted (d + 1)).subtype`) and
+`MulEquiv.subgroupCongr` of `map_subtype_stabilizer_tachyonicMomentum`. Lemmas:
+`coe_tachyonicLittleGroupEquiv_apply` (`@[simp]`, `= insertAxis i Λ`; reuse it instead of
+unfolding), `insertAxis_tachyonicLittleGroupEquiv_symm_apply`, `tachyonicLittleGroupEquiv_val_map_map`,
+`tachyonicLittleGroupEquiv_symm_val_apply` (entries). Tip: give `equivMapOfInjective` the
+injectivity `(restricted (d + 1)).subtype_injective`; `Subtype.val_injective` does not unify.
+Docs: reviewers rejected overview sentences stacking "with …" and "where …" clauses, and
+docstrings that interrupt the main clause ("recovers, from `Λ`, the …"); split into short ones.
+
 ## Next steps
 
-1. Tachyonic little group: the Lorentz side is done (see Done). Next: a bundled
-   `restricted d ≃* MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i)` (from
-   `insertAxis`, `insertAxis_injective`, `MonoidHom.codRestrict`; one definition, so its own file,
-   e.g. `MassShell/TachyonicMomentum/LittleGroupEquiv.lean`, which would make
-   `TachyonicMomentum.lean` a directory, as done for `RestMomentum/`); the compatibility of the
-   lifted little group `SL(2, ℝ)` (y axis, `d = 2`) with `insertAxis 1`, i.e. the double cover
-   `SL(2, ℝ) → SO⁺(1, 2)` as `toLorentzGroup` of real matrices; then representations induced
-   from the tachyonic little group.
+1. Tachyonic little group: the Lorentz side and the bundled isomorphism
+   `tachyonicLittleGroupEquiv` are done (see Done). Next: the compatibility of the lifted little
+   group `SL(2, ℝ)` (y axis, `d = 2`) with `insertAxis 1`, i.e. the double cover
+   `SL(2, ℝ) →* restricted 2` as `(tachyonicLittleGroupEquiv c hm 1).symm` of
+   `toRestrictedLorentzGroup` of real matrices (a new definition, so its own file in
+   `MassShell/TachyonicMomentum/`; surjective, kernel `±1`); then representations induced from
+   the tachyonic little group.
 2. The invariant measures, the one-particle Hilbert space with its unitary induced
    representation, and its independence of the choice of standard transformations
    (`inducedUnitaryRepresentationEquiv`) are done (see Done). Next: (a) possibly the equivalence

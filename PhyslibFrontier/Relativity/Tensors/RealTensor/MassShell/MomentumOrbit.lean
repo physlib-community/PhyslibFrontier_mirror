@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.TachyonicMomentum.Basic
 /-!
 
 # The momentum orbits of the restricted Lorentz group

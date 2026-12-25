@@ -59,6 +59,8 @@ same orbit as the one along the z axis.
 - `Lorentz.Vector.map_subtype_stabilizer_tachyonicMomentum` : the little group for a nonzero mass
   parameter is the restricted Lorentz group of time and the other spatial axes, acting with the
   momentum axis unchanged.
+- `Lorentz.Vector.mem_stabilizer_tachyonicMomentum_iff_existsUnique` : each element of the little
+  group comes from exactly one restricted Lorentz transformation of time and the other axes.
 - `Lorentz.Vector.mem_comap_stabilizer_tachyonicMomentum_iff_mul_pauliMatrix` : an `SL(2, ℂ)`
   matrix fixes the four-momentum along an axis exactly when it fixes that axis's Pauli matrix.
 - `Lorentz.Vector.comap_stabilizer_tachyonicMomentum_one_eq_range` : the lifted little group of
@@ -322,6 +324,21 @@ lemma map_subtype_stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin (
   · simp [hm, tachyonicMomentum_eq_smul_basis]
   rw [map_subtype_stabilizer_tachyonicMomentum hm, map_subtype_stabilizer_tachyonicMomentum
     (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
+
+/-- For a nonzero mass parameter, a restricted Lorentz transformation `Λ` fixes the zero-energy
+four-momentum along the spatial axis `i` exactly when it comes from one, and only one,
+restricted Lorentz transformation of time and the other spatial axes. -/
+lemma mem_stabilizer_tachyonicMomentum_iff_existsUnique (hm : m ≠ 0) (c : SpeedOfLight)
+    (i : Fin (d + 1)) (Λ : restricted (d + 1)) :
+    Λ ∈ MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i) ↔
+      ∃! Λ' : restricted d, insertAxis i Λ' = Λ := by
+  rw [← Subgroup.mem_map_iff_mem (restricted (d + 1)).subtype_injective,
+    map_subtype_stabilizer_tachyonicMomentum hm, Subgroup.mem_map, Subgroup.subtype_apply]
+  constructor
+  · rintro ⟨Λ', hΛ', hΛ⟩
+    exact ⟨⟨Λ', hΛ'⟩, hΛ, fun Λ'' h => Subtype.ext (insertAxis_injective i (h.trans hΛ.symm))⟩
+  · rintro ⟨Λ', hΛ, -⟩
+    exact ⟨Λ', Λ'.2, hΛ⟩
 
 /-!
 
