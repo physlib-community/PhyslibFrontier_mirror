@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.SpaceAndTime.Space.Module
-public import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.SymplecticBasis
 /-!
 
 # The standard symplectic form on `ℝⁿ × ℝⁿ`

@@ -51,6 +51,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -58,11 +59,11 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
-import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.VelocityWithin
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
-import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
@@ -72,7 +73,6 @@ import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
-import PhyslibFrontier.Mathematics.ForMathlib.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.CompactSymplectic.LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic

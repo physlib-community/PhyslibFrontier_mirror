@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.OperatorNorm
 public import Mathlib.MeasureTheory.Group.Integral
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
-public import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit

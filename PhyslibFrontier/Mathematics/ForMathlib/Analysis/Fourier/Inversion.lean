@@ -9,17 +9,13 @@ public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 /-!
 
-# Injectivity of the Fourier transform on integrable functions
+# Uniqueness for the Fourier transform of integrable functions
 
 ## i. Overview
 
-The Fourier transform resolves a function of position into its wavevector components. These
-components should fix the function, and this file proves that they do for integrable functions. The
-result is used to show that the Schrödinger representation of quantum mechanics is irreducible.
-
-The Fourier inversion formula recovers an integrable function from its Fourier transform when that
-transform is itself integrable. Uniqueness needs no such condition: an integrable function whose
-Fourier transform vanishes everywhere is zero almost everywhere. We prove this on a
+Mathlib's Fourier inversion formula recovers an integrable function from its Fourier transform
+when that transform is itself integrable. Uniqueness needs no such condition: an integrable
+function whose Fourier transform vanishes everywhere is zero almost everywhere. We prove this on a
 finite-dimensional real inner product space.
 
 The proof moves the Fourier transform onto a Schwartz function, a smooth function that decays
@@ -29,8 +25,7 @@ integral of `f` against every smooth function of compact support vanishes.
 
 The real part of the Fourier transform of a complex function `f` is half the Fourier transform of
 the function `v ↦ f v + conj (f (-v))`. So if the real part vanishes everywhere, this function is
-zero almost everywhere. Real fields, such as the electromagnetic potential, are real parts of
-Fourier transforms, so their values only fix this function.
+zero almost everywhere.
 
 ## ii. Key results
 
