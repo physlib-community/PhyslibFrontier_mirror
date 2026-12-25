@@ -30,6 +30,8 @@ causal order.
 ## ii. Key results
 
 - `causallyFollows_iff_norm_spatialPart_le` : causal order in terms of distance and elapsed time.
+- `causallyFollows_zero_basis_inl` : the unit vector in the time direction is in the causal
+  future of the origin.
 - `causallyFollows_trans`, `causallyFollows_antisymm` : the causal order is a partial order.
 - `exists_mem_futureLightConeBoundary_of_causallyFollows` : causally related events are joined by
   two successive light signals.
@@ -88,6 +90,11 @@ lemma causallyFollows_of_mem_futureLightConeBoundary {p q : Vector d}
     (h : q ∈ futureLightConeBoundary p) : causallyFollows p q :=
   causallyFollows_iff_norm_spatialPart_le.mpr
     (mem_futureLightConeBoundary_iff_norm_spatialPart_eq.mp h).le
+
+/-- The unit vector in the time direction is in the causal future of the origin. -/
+lemma causallyFollows_zero_basis_inl : causallyFollows 0 (basis (Sum.inl 0) : Vector d) := by
+  rw [causallyFollows_zero_iff, minkowskiProduct_basis_inl_self, timeComponent_basis_sum_inl]
+  exact ⟨zero_le_one, zero_le_one⟩
 
 /-!
 

@@ -28,7 +28,9 @@ a four-momentum this is the sign of the energy. So it keeps the causal future of
 are the four-momenta that are not spacelike and have nonnegative energy. A spacelike four-momentum
 can be boosted to an energy of either sign, so there is no such invariant for it. For an orbit of
 positive energy, the invariant has a consequence. No four-momentum of the orbit is minus another
-one, or minus itself.
+one, or minus itself. Take an orbit in the causal future of the origin. The reverse
+Cauchy–Schwarz inequality bounds the component of each of its four-momenta along a causal future
+four-vector from below. This gives the lower bound on the spectrum of the four-momentum operator.
 
 These are the invariants of the momentum orbits in Wigner's classification of the particles. The
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
@@ -54,6 +56,8 @@ of the Lorentz matrix with the same column of the identity matrix.
   positive-energy four-momentum that is not spacelike has positive energy throughout.
 - `Lorentz.Vector.causallyFollows_zero_of_mem_orbit` : the orbit of a four-momentum in the causal
   future of the origin stays in it.
+- `Lorentz.Vector.sqrt_mul_sqrt_le_minkowskiProduct_of_mem_orbit` : on such an orbit, the
+  component of each four-momentum along a causal future four-vector `a` is bounded below.
 - `Lorentz.Vector.ne_neg_of_mem_orbit` : so no four-momentum of such an orbit is minus another
   one, or minus itself.
 - `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
@@ -173,6 +177,16 @@ lemma causallyFollows_zero_of_mem_orbit {p q : Vector d} (hp : causallyFollows 0
   obtain ⟨Λ, rfl⟩ := MulAction.mem_orbit_iff.mp h
   simpa [Subgroup.smul_def] using
     causallyFollows_lorentzGroup_smul (isOrthochronous_of_restricted Λ) hp
+
+/-- Take a four-momentum `p` and a four-vector `a`, both in the causal future of the origin. For
+every four-momentum `q` in the orbit of `p`, the component `⟪q, a⟫ₘ` is at least
+`√⟪p, p⟫ₘ * √⟪a, a⟫ₘ`. -/
+lemma sqrt_mul_sqrt_le_minkowskiProduct_of_mem_orbit {p q a : Vector d}
+    (hp : causallyFollows 0 p) (ha : causallyFollows 0 a)
+    (h : q ∈ MulAction.orbit (restricted d) p) : √⟪p, p⟫ₘ * √⟪a, a⟫ₘ ≤ ⟪q, a⟫ₘ := by
+  have hq := sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows
+    (causallyFollows_zero_of_mem_orbit hp h) ha
+  rwa [minkowskiProduct_self_eq_of_mem_orbit h] at hq
 
 /-- Take the orbit of a positive-energy four-momentum that is not spacelike. No four-momentum of
 the orbit is minus another one, or minus itself. Both have positive energy, so their sum has

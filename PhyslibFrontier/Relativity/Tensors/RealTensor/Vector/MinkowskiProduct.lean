@@ -29,6 +29,8 @@ show that every linear map of this kind is a Lorentz transformation combined wit
 
 ## ii. Key results
 
+- `Lorentz.Vector.minkowskiProduct_basis_inl_self` : the unit vector in the time direction has
+  Minkowski square one.
 - `Lorentz.Vector.minkowskiProduct_sub_sub_self` : the Minkowski product of a difference with
   itself.
 - `Lorentz.Vector.minkowskiProduct_basis_add_smul_basis` : the Minkowski product with a vector
@@ -74,6 +76,11 @@ component of the vector. -/
 lemma minkowskiProduct_basis_inl_left (w : Vector d) :
     ⟪basis (Sum.inl 0), w⟫ₘ = w.timeComponent := by
   rw [minkowskiProduct_basis_left, minkowskiMatrix.inl_0_inl_0, one_mul]
+
+/-- The unit vector in the time direction has Minkowski square one. -/
+lemma minkowskiProduct_basis_inl_self :
+    ⟪(basis (Sum.inl 0) : Vector d), basis (Sum.inl 0)⟫ₘ = 1 := by
+  rw [minkowskiProduct_basis_inl_left, timeComponent_basis_sum_inl]
 
 /-- The Minkowski product of a vector with the sum of the unit vector in the time direction and a
 multiple of the unit vector along an axis of space. -/
