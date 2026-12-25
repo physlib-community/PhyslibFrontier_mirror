@@ -58,6 +58,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
 import PhyslibFrontier.Mathematics.ForMathlib.FourierInjective
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.VelocityWithin
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
@@ -247,7 +248,9 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeCone
-import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve
 import PhyslibFrontier.Relativity.General.SpacetimeManifold
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basic

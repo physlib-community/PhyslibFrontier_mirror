@@ -128,6 +128,20 @@ variable (T : g.TimeOrientation) {x : M} {v w : TangentSpace I x}
 @[simp]
 lemma neg_apply (x : M) : (-T) x = -T x := rfl
 
+/-- Two time orientations with the same vector field are equal. -/
+@[ext]
+lemma ext {T T' : g.TimeOrientation} (h : ∀ x, T x = T' x) : T = T' := by
+  cases T
+  cases T'
+  congr
+  exact funext h
+
+/-- Reversing a time orientation twice gives back the original time orientation. -/
+noncomputable instance : InvolutiveNeg g.TimeOrientation where
+  neg_neg T := by
+    ext x
+    simp
+
 /-!
 
 ## B. Future-directed and past-directed vectors
