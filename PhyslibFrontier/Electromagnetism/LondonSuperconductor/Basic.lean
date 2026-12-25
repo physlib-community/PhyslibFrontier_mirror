@@ -28,9 +28,9 @@ theory such as BCS theory.
 The rest of the London theory is in the other modules of this folder:
 
 * `PenetrationDepth` : the distance over which a magnetic field decays into the superconductor.
-* `FirstLondonEquation` : the electric field accelerates the supercurrent without friction.
+* `FirstLondonEquation` : the electric field accelerates the supercurrent without friction, so a
+  steady supercurrent flows with no electric field.
 * `SecondLondonEquation` : the curl of the supercurrent is fixed by the magnetic field.
-* `ZeroResistance` : a steady supercurrent flows with no electric field.
 * `MeissnerEffect` : the superconductor expels a magnetic field from its bulk.
 
 ## ii. Key results
