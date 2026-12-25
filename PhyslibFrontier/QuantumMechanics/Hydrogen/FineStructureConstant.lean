@@ -20,7 +20,9 @@ coefficient `k` carries a factor of `Z`, and the quantity defined here is `Z α`
 The fine-structure constant is the ratio of the speed of the electron in the first Bohr orbit to
 the speed of light. It sets the size of the fine structure, which is the relativistic correction
 to the Bohr levels, and of the Lamb shift. This module defines it and writes the Rydberg energy
-and the Bohr levels in terms of it and the rest energy `m c ^ 2`.
+and the Bohr levels in terms of it and the rest energy `m c ^ 2`. It also shows that the
+fine-structure constant vanishes in the non-relativistic limit, in which the speed of light tends
+to infinity.
 
 ## ii. Key results
 
@@ -31,11 +33,14 @@ and the Bohr levels in terms of it and the rest energy `m c ^ 2`.
     `energyLevel n = -(m c ^ 2 α ^ 2) / (2 levelIndex d n ^ 2)`. Here `levelIndex d n` is the
     principal quantum number of the level `n` of the atom in `d` spatial dimensions, which is
     `n + 1` for `d = 3`.
+- `HydrogenAtom.tendsto_fineStructureConstant_nhds_zero` : the fine-structure constant tends to
+    zero as the speed of light tends to infinity.
 
 ## iii. Table of contents
 
 - A. The fine-structure constant
 - B. The Rydberg energy and the Bohr levels
+- C. The non-relativistic limit
 
 ## iv. References
 
@@ -50,7 +55,7 @@ and the Bohr levels in terms of it and the rest energy `m c ^ 2`.
 namespace QuantumMechanics
 namespace HydrogenAtom
 noncomputable section
-open Constants
+open Constants Filter Topology
 
 variable {d : ℕ} (H : HydrogenAtom d) (c : SpeedOfLight)
 
@@ -103,6 +108,27 @@ lemma energyLevel_eq_mul_fineStructureConstant_sq (n : ℕ) :
       -(H.m * (c : ℝ) ^ 2 * H.fineStructureConstant c ^ 2) / (2 * levelIndex d n ^ 2) := by
   rw [energyLevel_eq, H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
   ring
+
+/-!
+## C. The non-relativistic limit
+
+In the non-relativistic limit the speed of light tends to infinity, while the mass, the strength
+of the Coulomb potential and `ℏ` stay fixed. The fine-structure constant then tends to zero.
+-/
+
+/-- The fine-structure constant tends to zero as the speed of light tends to infinity. -/
+lemma tendsto_fineStructureConstant_nhds_zero :
+    Tendsto (fun c : SpeedOfLight => H.fineStructureConstant c)
+      (comap SpeedOfLight.val atTop) (𝓝 0) :=
+  (tendsto_comap.const_mul_atTop ℏ_pos).const_div_atTop H.k
+
+/-- The fine-structure constant `α` satisfies `|α| < 1` once the speed of light is large
+enough. -/
+lemma eventually_abs_fineStructureConstant_lt_one :
+    ∀ᶠ c : SpeedOfLight in comap SpeedOfLight.val atTop, |H.fineStructureConstant c| < 1 := by
+  have h := H.tendsto_fineStructureConstant_nhds_zero.abs
+  rw [abs_zero] at h
+  exact h.eventually_lt_const one_pos
 
 end
 end HydrogenAtom

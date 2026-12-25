@@ -22,7 +22,9 @@ The total angular momentum is `j = |κ| - 1 / 2`. The orbital angular momentum i
 The energy of such a state depends on the quantum numbers only through the effective principal
 quantum number `N = nᵣ + √(κ ^ 2 - α ^ 2)`, with `α` the fine-structure constant. For `α = 0` it
 is the principal quantum number, and relativity lowers it slightly. This module defines it and
-proves the properties that the Dirac levels of the module `DiracEnergyLevel` need.
+proves the properties that the Dirac levels of the module `DiracEnergyLevel` need. One of them is
+the non-relativistic limit, in which the speed of light tends to infinity and `N` tends to the
+principal quantum number.
 
 ## ii. Key results
 
@@ -33,12 +35,18 @@ proves the properties that the Dirac levels of the module `DiracEnergyLevel` nee
     square is `κ ^ 2 - α ^ 2`.
 - `HydrogenAtom.diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt` : at a fixed principal
     quantum number it increases with `|κ|`.
+- `HydrogenAtom.add_abs_sub_diracEffectivePrincipalQuantumNumber` : it lies below the principal
+    quantum number `nᵣ + |κ|` by `α ^ 2 / (|κ| + N₀)`, with `N₀` its value for the same `κ` and
+    `nᵣ = 0`.
+- `HydrogenAtom.tendsto_diracEffectivePrincipalQuantumNumber_nhds_add_abs` : it tends to the
+    principal quantum number `nᵣ + |κ|` as the speed of light tends to infinity.
 
 ## iii. Table of contents
 
 - A. The effective principal quantum number
 - B. States without radial excitation
 - C. Fixed principal quantum number
+- D. The non-relativistic limit
 
 ## iv. References
 
@@ -57,7 +65,7 @@ proves the properties that the Dirac levels of the module `DiracEnergyLevel` nee
 namespace QuantumMechanics
 namespace HydrogenAtom
 noncomputable section
-open Real
+open Real Filter Topology
 
 variable (H : HydrogenAtom 3) (c : SpeedOfLight)
 
@@ -162,6 +170,25 @@ lemma diracEffectivePrincipalQuantumNumber_sq_add_fineStructureConstant_sq_le_ad
   nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) nᵣ)
     (sub_nonneg.mpr (H.diracEffectivePrincipalQuantumNumber_zero_le_abs c κ))]
 
+/-- The effective principal quantum number `N` of the state with radial quantum number `nᵣ` and
+Dirac quantum number `κ` lies below the principal quantum number `nᵣ + |κ|` by
+`α ^ 2 / (|κ| + N₀)`. Here `N₀` is the effective principal quantum number of the state with the
+same `κ` and no radial excitation. This holds when the fine-structure constant `α` satisfies
+`|α| < 1` and `κ` is nonzero. -/
+lemma add_abs_sub_diracEffectivePrincipalQuantumNumber (hα : |H.fineStructureConstant c| < 1)
+    (nᵣ : ℕ) {κ : ℤ} (hκ : κ ≠ 0) :
+    nᵣ + |(κ : ℝ)| - H.diracEffectivePrincipalQuantumNumber c nᵣ κ =
+      H.fineStructureConstant c ^ 2 /
+        (|(κ : ℝ)| + H.diracEffectivePrincipalQuantumNumber c 0 κ) := by
+  have h := H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ
+  rw [← sq_abs (κ : ℝ)] at h
+  have hpos : 0 < |(κ : ℝ)| + H.diracEffectivePrincipalQuantumNumber c 0 κ :=
+    add_pos_of_pos_of_nonneg (abs_pos.mpr (by exact_mod_cast hκ))
+      (H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ)
+  rw [H.diracEffectivePrincipalQuantumNumber_eq_add_diracEffectivePrincipalQuantumNumber_zero c nᵣ,
+    eq_div_iff hpos.ne']
+  linear_combination -h
+
 /-- Take two states with radial quantum numbers `nᵣ`, `nᵣ'` and Dirac quantum numbers `κ`,
 `κ'`, and the same principal quantum number `nᵣ + κ.natAbs = nᵣ' + κ'.natAbs`. The state with
 the smaller `κ.natAbs` has the smaller effective principal quantum number. This holds when the
@@ -190,6 +217,44 @@ lemma diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt (hk : H.k ≠ 0)
   nlinarith [mul_pos (sub_pos.mpr h') (add_pos hpos (hpos.trans h')),
     H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ,
     H.diracEffectivePrincipalQuantumNumber_nonneg c 0 κ']
+
+/-!
+## D. The non-relativistic limit
+
+As the speed of light tends to infinity the fine-structure constant `α` tends to zero, and the
+effective principal quantum number becomes the principal quantum number. The difference between
+the two is of the order `α ^ 2`.
+-/
+
+/-- As the speed of light tends to infinity, the effective principal quantum number of the state
+with radial quantum number `nᵣ` and Dirac quantum number `κ` tends to the principal quantum
+number `nᵣ + |κ|`. -/
+lemma tendsto_diracEffectivePrincipalQuantumNumber_nhds_add_abs (nᵣ : ℕ) (κ : ℤ) :
+    Tendsto (fun c : SpeedOfLight => H.diracEffectivePrincipalQuantumNumber c nᵣ κ)
+      (comap SpeedOfLight.val atTop) (𝓝 (nᵣ + |(κ : ℝ)|)) := by
+  have h := ((H.tendsto_fineStructureConstant_nhds_zero.pow 2).const_sub ((κ : ℝ) ^ 2)).sqrt
+  rw [zero_pow two_ne_zero, sub_zero, Real.sqrt_sq_eq_abs] at h
+  exact h.const_add _
+
+/-- Take the effective principal quantum number `N` of the state with radial quantum number `nᵣ`
+and nonzero Dirac quantum number `κ`. As the speed of light tends to infinity,
+`(nᵣ + |κ| - N) / α ^ 2` tends to `1 / (2 |κ|)`. Here `nᵣ + |κ|` is the principal quantum number
+and `α` the fine-structure constant. This holds when the strength `k` of the Coulomb potential is
+nonzero. -/
+lemma tendsto_add_abs_sub_diracEffectivePrincipalQuantumNumber_div_fineStructureConstant_sq
+    (hk : H.k ≠ 0) (nᵣ : ℕ) {κ : ℤ} (hκ : κ ≠ 0) :
+    Tendsto (fun c : SpeedOfLight =>
+        (nᵣ + |(κ : ℝ)| - H.diracEffectivePrincipalQuantumNumber c nᵣ κ) /
+          H.fineStructureConstant c ^ 2)
+      (comap SpeedOfLight.val atTop) (𝓝 (1 / (2 * |(κ : ℝ)|))) := by
+  have hκ' : 0 < |(κ : ℝ)| := abs_pos.mpr (by exact_mod_cast hκ)
+  have h := (H.tendsto_diracEffectivePrincipalQuantumNumber_nhds_add_abs 0 κ).const_add |(κ : ℝ)|
+  rw [Nat.cast_zero, zero_add, ← two_mul] at h
+  rw [one_div]
+  refine (h.inv₀ (by positivity)).congr' ?_
+  filter_upwards [H.eventually_abs_fineStructureConstant_lt_one] with c hα
+  rw [H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ hκ,
+    div_div_cancel_left₀ (pow_ne_zero 2 (H.fineStructureConstant_ne_zero c hk))]
 
 end
 end HydrogenAtom
