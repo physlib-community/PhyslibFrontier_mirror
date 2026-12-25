@@ -1,0 +1,138 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
+public import Physlib.Electromagnetism.Vacuum.IsPlaneWave
+/-!
+
+# The plane wave reflected by a plane mirror
+
+## i. Overview
+
+Inside a perfect conductor the electric field vanishes. Faraday's law then forces the component
+of the electric field along the surface of the conductor to vanish on it. Here we take this
+boundary condition as given. Deriving it from Maxwell's equations is left for later work.
+
+In this module we define the wave with which a plane mirror reflects an incident plane wave, in
+`d` dimensions. The reflected wave travels in the mirror image of the incident direction. Its
+electric field is the mirror image of the incident field with its sign flipped. The reflected
+wave is transverse whenever the incident wave is.
+
+On the mirror the incident and reflected waves have the same phase. Their total electric field
+therefore has no component along the mirror, which is the boundary condition at a perfect
+conductor.
+
+The converse, that the boundary condition determines the reflected wave, is shown in
+`PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition`.
+
+## ii. Key results
+
+- `PlaneMirror.reflectedElectricFunction` : the electric field profile of the reflected wave.
+- `PlaneMirror.reflectedPlaneWave` : the electric field of the reflected wave.
+- `PlaneMirror.inner_planeWave_add_reflectedPlaneWave_eq_zero` : on the mirror the total
+  electric field has no component along the mirror.
+- `PlaneMirror.inner_electricField_add_reflectedPlaneWave_eq_zero` : the same for the plane
+  waves of `ElectromagneticPotential.IsPlaneWave`.
+
+## iii. Table of contents
+
+- A. The reflected wave
+- B. The boundary condition on the mirror
+  - B.1. Plane waves of an electromagnetic potential
+
+## iv. References
+
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 7.3 (reflection of a plane wave at
+  a plane surface) and section 8.1 (fields at the surface of a perfect conductor).
+  [ref: jackson1999classical]
+
+-/
+
+@[expose] public section
+
+open Space ClassicalMechanics
+open scoped InnerProductSpace
+
+namespace Electromagnetism.PlaneMirror
+
+variable {d : ℕ} (M : PlaneMirror d)
+
+/-!
+
+## A. The reflected wave
+
+-/
+
+/-- The electric field profile of the wave reflected by the mirror. It is the mirror image of
+the incident profile with its sign flipped, so the components along the mirror change sign
+and the component along the normal is kept. -/
+noncomputable def reflectedElectricFunction (E₀ : ℝ → EuclideanSpace ℝ (Fin d)) :
+    ℝ → EuclideanSpace ℝ (Fin d) :=
+  fun u => -M.reflectField (E₀ u)
+
+/-- At each phase, the reflected profile is minus the mirror image of the incident profile. -/
+lemma reflectedElectricFunction_apply (E₀ : ℝ → EuclideanSpace ℝ (Fin d)) (u : ℝ) :
+    M.reflectedElectricFunction E₀ u = -M.reflectField (E₀ u) := rfl
+
+/-- The electric field of the wave reflected by the mirror, when the incident plane wave has
+electric field profile `E₀`, speed `c` and direction `s`. -/
+noncomputable def reflectedPlaneWave (E₀ : ℝ → EuclideanSpace ℝ (Fin d)) (c : ℝ)
+    (s : Direction d) : Time → Space d → EuclideanSpace ℝ (Fin d) :=
+  planeWave (M.reflectedElectricFunction E₀) c (M.reflectDirection s)
+
+/-- The reflected wave is the plane wave with the reflected profile, travelling at the speed of
+the incident wave in the reflected direction. -/
+lemma reflectedPlaneWave_eq (E₀ : ℝ → EuclideanSpace ℝ (Fin d)) (c : ℝ) (s : Direction d) :
+    M.reflectedPlaneWave E₀ c s =
+      planeWave (M.reflectedElectricFunction E₀) c (M.reflectDirection s) := rfl
+
+/-- The component of the reflected field along the reflected direction is minus the component of
+the incident field along the incident direction. -/
+lemma inner_reflectedElectricFunction_reflectDirection (E₀ : ℝ → EuclideanSpace ℝ (Fin d))
+    (s : Direction d) (u : ℝ) :
+    ⟪M.reflectedElectricFunction E₀ u, basis.repr (M.reflectDirection s).unit⟫_ℝ =
+      -⟪E₀ u, basis.repr s.unit⟫_ℝ := by
+  rw [reflectedElectricFunction_apply, reflectField_apply, reflectDirection_unit,
+    inner_neg_left, LinearIsometryEquiv.inner_map_map, LinearIsometryEquiv.inner_map_map,
+    ← LinearIsometryEquiv.inner_map_map basis.repr, LinearIsometryEquiv.apply_symm_apply]
+
+/-!
+
+## B. The boundary condition on the mirror
+
+-/
+
+/-- On the mirror, the total electric field of an incident plane wave and its reflected wave
+has no component along the mirror, which is the boundary condition at the surface of a perfect
+conductor. -/
+lemma inner_planeWave_add_reflectedPlaneWave_eq_zero (E₀ : ℝ → EuclideanSpace ℝ (Fin d))
+    (c : ℝ) (s : Direction d) (t : Time) {x : Space d} (hx : x ∈ M.plane) {v : Space d}
+    (hv : v ∈ M.plane) :
+    ⟪planeWave E₀ c s t x + M.reflectedPlaneWave E₀ c s t x, basis.repr v⟫_ℝ = 0 := by
+  rw [reflectedPlaneWave_eq, M.planeWave_reflectDirection_of_mem_plane _ _ _ _ hx,
+    planeWave_eq, planeWave_eq, reflectedElectricFunction_apply, reflectField_apply,
+    ← sub_eq_add_neg, ← LinearIsometryEquiv.apply_symm_apply basis.repr (E₀ _),
+    LinearIsometryEquiv.symm_apply_apply, ← map_sub, LinearIsometryEquiv.inner_map_map,
+    real_inner_comm, inner_sub_right, M.inner_reflect_of_mem_plane hv, sub_self]
+
+/-!
+
+### B.1. Plane waves of an electromagnetic potential
+
+-/
+
+/-- For an electromagnetic plane wave travelling in vacuum, the total electric field of the
+wave and its reflection from the mirror has no component along the mirror, on the mirror. -/
+lemma inner_electricField_add_reflectedPlaneWave_eq_zero {𝓕 : FreeSpace}
+    {A : ElectromagneticPotential d} {s : Direction d} (P : A.IsPlaneWave 𝓕 s) (t : Time)
+    {x : Space d} (hx : x ∈ M.plane) {v : Space d} (hv : v ∈ M.plane) :
+    ⟪A.electricField 𝓕.c t x + M.reflectedPlaneWave P.electricFunction 𝓕.c s t x,
+      basis.repr v⟫_ℝ = 0 := by
+  rw [P.electricField_eq_electricFunction]
+  exact M.inner_planeWave_add_reflectedPlaneWave_eq_zero P.electricFunction 𝓕.c s t hx hv
+
+end Electromagnetism.PlaneMirror

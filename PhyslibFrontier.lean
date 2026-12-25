@@ -30,6 +30,10 @@ import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
 import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.NormalX
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
