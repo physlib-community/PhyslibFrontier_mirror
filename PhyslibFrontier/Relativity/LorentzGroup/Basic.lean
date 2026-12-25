@@ -14,15 +14,18 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 
 A Lorentz transformation preserves the Minkowski metric. Physlib states this as a matrix
 identity, `LorentzGroup.mul_minkowskiMatrix_mul_transpose`. Since the Minkowski matrix is
-diagonal, the identity has a short form in components: a sum over one index, with the diagonal
-entry of the Minkowski matrix as the weight. This is the form that appears when the chain rule
-is applied twice to a field composed with a Lorentz transformation, as for the d'Alembertian.
+diagonal, the identity has a short form in components. It is a sum over one index, with the
+diagonal entry of the Minkowski matrix as the weight. This is the form that appears when the chain
+rule is applied twice to a field composed with a Lorentz transformation, as for the d'Alembertian.
 
 The little group of a four-momentum along a basis vector consists of the Lorentz transformations
 fixing that basis vector. A Lorentz transformation fixes a basis vector exactly when the
 corresponding column of its matrix is that of the identity matrix. Its inverse then fixes the
 basis vector too. Since the inverse matrix is the transpose up to the signs of the Minkowski
 metric, the corresponding row of the matrix is also that of the identity matrix.
+
+The columns of the matrix of a Lorentz transformation are the images of the basis vectors. So a
+Lorentz transformation is determined by its action on Lorentz vectors, and the action is faithful.
 
 ## ii. Key results
 
@@ -32,11 +35,14 @@ metric, the corresponding row of the matrix is also that of the identity matrix.
   when the corresponding column of its matrix equals that of the identity matrix.
 - `LorentzGroup.val_apply_eq_of_smul_basis_eq` : the corresponding row of its matrix then equals
   that of the identity matrix too.
+- `LorentzGroup.instFaithfulSMulVector` : a Lorentz transformation is determined by its action on
+  Lorentz vectors.
 
 ## iii. Table of contents
 
 - A. The Minkowski metric in components
 - B. Lorentz transformations fixing a basis vector
+- C. Faithfulness of the action on Lorentz vectors
 
 ## iv. References
 
@@ -108,5 +114,17 @@ lemma val_apply_eq_of_smul_basis_eq (ν : Fin 1 ⊕ Fin d) (Λ : LorentzGroup d)
   · subst hνμ
     rw [mul_one, minkowskiMatrix.η_apply_mul_η_apply_diag]
   · simp
+
+/-!
+
+## C. Faithfulness of the action on Lorentz vectors
+
+-/
+
+/-- Two Lorentz transformations that act in the same way on every Lorentz vector are equal. -/
+instance instFaithfulSMulVector : FaithfulSMul (LorentzGroup d) (Lorentz.Vector d) where
+  eq_of_smul_eq_smul {Λ Λ'} h := Subtype.ext <| Matrix.ext fun μ ν => by
+    simpa [smul_eq_sum, basis_apply] using
+      congrArg (fun p : Lorentz.Vector d => p μ) (h (basis ν))
 
 end LorentzGroup
