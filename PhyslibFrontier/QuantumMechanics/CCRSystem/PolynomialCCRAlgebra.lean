@@ -43,6 +43,10 @@ see `WeylSystem`.
 
 - `PolynomialCCRAlgebra` : the polynomial CCR algebra, a complex unital *-algebra.
 - `PolynomialCCRAlgebra.ccrSystem` : its field operators `A(x)`, a `CCRSystem`.
+- `PolynomialCCRAlgebra.induction` : every element is built from complex numbers and the `A(x)` by
+  sums and products.
+- `PolynomialCCRAlgebra.liftLinearMap` : the algebra homomorphism `A(x) ↦ f(x)` for operators
+  `f(x)` that satisfy the commutation relations in an algebra without an adjoint.
 - `PolynomialCCRAlgebra.lift` : the *-homomorphism `A(x) ↦ A'(x)` to the algebra of any other
   CCR system `A'`.
 - `PolynomialCCRAlgebra.existsUnique_lift` : the universal property, `lift` is the only
@@ -194,6 +198,19 @@ noncomputable def ccrSystem : CCRSystem ω (PolynomialCCRAlgebra ω) where
 
 lemma ccrSystem_apply (x : V) : ccrSystem ω x = mk ω (ι ℂ x) := rfl
 
+/-- Every element of the polynomial CCR algebra is built from complex numbers and the field
+operators `A(x)` by sums and products, so a property that respects these holds for all of them. -/
+@[elab_as_elim]
+lemma induction {P : PolynomialCCRAlgebra ω → Prop} (algebraMap : ∀ c, P (algebraMap ℂ _ c))
+    (ccrSystem : ∀ x, P (ccrSystem ω x)) (mul : ∀ p q, P p → P q → P (p * q))
+    (add : ∀ p q, P p → P q → P (p + q)) (p : PolynomialCCRAlgebra ω) : P p := by
+  obtain ⟨a, rfl⟩ := mk_surjective p
+  induction a using FreeAlgebra.induction with
+  | grade0 c => simpa using algebraMap c
+  | grade1 x => exact ccrSystem x
+  | mul a b ha hb => simpa using mul _ _ ha hb
+  | add a b ha hb => simpa using add _ _ ha hb
+
 /-!
 
 ## D. The universal property
@@ -202,39 +219,67 @@ Every CCR system `A'` for the same form, in any *-algebra `ℬ`, is the image of
 operators under exactly one *-homomorphism `PolynomialCCRAlgebra ω → ℬ`, which sends a polynomial
 in the `A(x)` to the same polynomial in the `A'(x)`.
 
+Unbounded field operators on a common domain of a Hilbert space have no adjoint operation. For them
+we first construct the map using only the linearity and the commutation relations.
+
 -/
+
+section Algebra
+
+variable {ℬ : Type*} [Ring ℬ] [Algebra ℂ ℬ]
+
+/-- The algebra homomorphism sending each field operator `A(x)` to the operator `f(x)`, for
+operators `f(x)` that are real-linear in `x` and satisfy the commutation relations
+`[f(x), f(y)] = iω(x, y) 1`. No adjoint is needed on the algebra containing the `f(x)`. -/
+noncomputable def liftLinearMap (f : V →ₗ[ℝ] ℬ)
+    (hf : ∀ x y, f x * f y - f y * f x = (I * ω x y) • 1) : PolynomialCCRAlgebra ω →ₐ[ℂ] ℬ :=
+  RingQuot.liftAlgHom ℂ ⟨FreeAlgebra.lift ℂ f, fun _ _ h => by
+    cases h with
+    | add x y => simp
+    | smul r x =>
+      rw [map_smul, FreeAlgebra.lift_ι_apply, FreeAlgebra.lift_ι_apply, LinearMap.map_smul,
+        Complex.coe_smul]
+    | commutator x y => simp [hf, Algebra.algebraMap_eq_smul_one]
+    | commutator_adjoint x y =>
+      simp [← neg_sub (f x * _), hf, Algebra.algebraMap_eq_smul_one]⟩
+
+lemma liftLinearMap_mk (f : V →ₗ[ℝ] ℬ)
+    (hf : ∀ x y, f x * f y - f y * f x = (I * ω x y) • 1) (a : FreeAlgebra ℂ V) :
+    liftLinearMap f hf (mk ω a) = FreeAlgebra.lift ℂ f a :=
+  RingQuot.liftAlgHom_mkAlgHom_apply _ _ _ _
+
+@[simp]
+lemma liftLinearMap_ccrSystem (f : V →ₗ[ℝ] ℬ)
+    (hf : ∀ x y, f x * f y - f y * f x = (I * ω x y) • 1) (x : V) :
+    liftLinearMap f hf (ccrSystem ω x) = f x := by
+  simp [ccrSystem_apply, liftLinearMap_mk]
+
+/-- An algebra homomorphism out of the polynomial CCR algebra is fixed by its values on the field
+operators. -/
+lemma algHom_ext {π₁ π₂ : PolynomialCCRAlgebra ω →ₐ[ℂ] ℬ}
+    (h : ∀ x, π₁ (ccrSystem ω x) = π₂ (ccrSystem ω x)) : π₁ = π₂ :=
+  RingQuot.ringQuot_ext' ℂ _ _ (FreeAlgebra.hom_ext (funext h))
+
+end Algebra
 
 variable {ℬ : Type*} [Ring ℬ] [StarRing ℬ] [Algebra ℂ ℬ]
 
 /-- The algebra homomorphism sending each field operator `A(x)` to the operator `A'(x)` of
 another CCR system. It is well defined because the `A'(x)` satisfy the same relations. -/
 noncomputable def liftAlgHom (A' : CCRSystem ω ℬ) : PolynomialCCRAlgebra ω →ₐ[ℂ] ℬ :=
-  RingQuot.liftAlgHom ℂ ⟨FreeAlgebra.lift ℂ fun x => A' x, fun _ _ h => by
-    cases h with
-    | add x y => simp
-    | smul r x =>
-      rw [map_smul, FreeAlgebra.lift_ι_apply, FreeAlgebra.lift_ι_apply, LinearMap.map_smul,
-        Complex.coe_smul]
-    | commutator x y => simp [A'.commutation_relation, Algebra.algebraMap_eq_smul_one]
-    | commutator_adjoint x y =>
-      simp [← neg_sub (A'.toLinearMap x * _), A'.commutation_relation,
-        Algebra.algebraMap_eq_smul_one]⟩
+  liftLinearMap A'.toLinearMap A'.commutation_relation
 
 lemma liftAlgHom_mk (A' : CCRSystem ω ℬ) (a : FreeAlgebra ℂ V) :
     liftAlgHom A' (mk ω a) = FreeAlgebra.lift ℂ (fun x => A' x) a :=
-  RingQuot.liftAlgHom_mkAlgHom_apply _ _ _ _
+  liftLinearMap_mk _ _ a
 
 /-- A *-homomorphism out of the polynomial CCR algebra is fixed by its values on the field
 operators. -/
 lemma hom_ext {π₁ π₂ : PolynomialCCRAlgebra ω →⋆ₐ[ℂ] ℬ}
-    (h : ∀ x, π₁ (ccrSystem ω x) = π₂ (ccrSystem ω x)) : π₁ = π₂ := by
-  ext p
-  obtain ⟨a, rfl⟩ := mk_surjective p
-  induction a using FreeAlgebra.induction with
-  | grade0 c => simp only [AlgHomClass.commutes]
-  | grade1 x => exact h x
-  | mul a b ha hb => simp [ha, hb]
-  | add a b ha hb => simp [ha, hb]
+    (h : ∀ x, π₁ (ccrSystem ω x) = π₂ (ccrSystem ω x)) : π₁ = π₂ :=
+  StarAlgHom.ext fun p =>
+    congrArg (fun π : PolynomialCCRAlgebra ω →ₐ[ℂ] ℬ => π p)
+      (algHom_ext (π₁ := π₁.toAlgHom) (π₂ := π₂.toAlgHom) h)
 
 variable [StarModule ℂ ℬ]
 

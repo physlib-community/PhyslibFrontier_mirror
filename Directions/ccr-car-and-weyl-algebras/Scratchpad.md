@@ -11,11 +11,18 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `CCRSystem/PolynomialCCRAlgebra.lean` (the polynomial CCR algebra and its universal property).
    Hilbert space representation: `CCRRepresentation/Basic.lean`. `CCRRepresentation ω H` is a
    dense common domain `domain : Submodule ℂ H`, a real-linear `V →ₗ[ℝ] Module.End ℂ domain`,
-   symmetry and the CCR on the domain. It is a separate structure and not a `CCRSystem`, because
-   `Module.End ℂ domain` has no adjoint. Lemmas: `commutation_relation_apply`, `fieldOperator`
+   symmetry and the CCR on the domain. Equality is proved with `CCRRepresentation.ext`. It
+   is a separate structure and not a `CCRSystem`, because `Module.End ℂ domain` has no adjoint.
+   Lemmas: `commutation_relation_apply`, `fieldOperator`
    (`A(x)` as a `LinearPMap`, symmetric, densely defined, closable),
    `rawCommutatorExpectation_fieldOperator`, and `heisenberg_uncertainty`, which uses Physlib's
    `LinearPMap.state_uncertainty_of_raw_commutator`.
+   `CCRRepresentation/PolynomialRepresentation.lean`: the polynomial CCR algebra on the common
+   domain, `polynomialRepresentation : PolynomialCCRAlgebra ω →ₐ[ℂ] Module.End ℂ A.domain`, its
+   uniqueness, `⟨π(p) u, v⟩ = ⟨u, π(p*) v⟩`, `⟨u, π(p* p) u⟩ = ‖π(p) u‖²`, the converse
+   `ofPolynomialRepresentation` with both round trips, and `polynomialOperator` (`π(p)` as a
+   closable `LinearPMap`, symmetric for `p* = p`). It uses `PolynomialCCRAlgebra.liftLinearMap`,
+   which lifts a real-linear map with the CCR into any complex algebra, without an adjoint.
 2. CAR. `CARSystem/` (`CARSystem`, `PolynomialCARAlgebra`, `CARAlgebra` with its universal
    property). Hilbert space representation: `CARSystem/FockSpaceMajoranaRepresentation.lean`.
 3. Weyl. `WeylSystem/Basic.lean`, `IsCCRAlgebra.lean` (generated C*-algebra, uniqueness up to
@@ -31,21 +38,16 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
 
 ## Next steps
 
-1. Represent the polynomial CCR algebra on the common domain of a `CCRRepresentation A`: an
-   algebra homomorphism `PolynomialCCRAlgebra ω →ₐ[ℂ] Module.End ℂ A.domain` sending
-   `ccrSystem ω x` to `A x`, with `⟨π(p) u, v⟩ = ⟨u, π(p*) v⟩`. `PolynomialCCRAlgebra.liftAlgHom`
-   cannot be reused as it stands, since it takes a `CCRSystem`. Build it with
-   `RingQuot.liftAlgHom` and `FreeAlgebra.lift`, and prove the adjoint property by
-   `FreeAlgebra.induction`, as in `liftAlgHom_star`.
-2. From a regular Weyl system to a `CCRRepresentation`: its generators `Φ(x)` satisfy the CCR on a
+1. From a regular Weyl system to a `CCRRepresentation`: its generators `Φ(x)` satisfy the CCR on a
    common dense domain mapped into itself (smooth vectors, finite-dimensional phase space). A first
    lemma is covariance: `W(y)` maps the domain of `Φ(x)` into itself, with
    `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)` (check the sign against
    `WeylSystem.apply_mul_apply_mul_apply_neg`).
-3. Uniqueness of the CAR algebra, as `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv` gives for Weyl:
+2. Uniqueness of the CAR algebra, as `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv` gives for Weyl:
    `CARAlgebra.lift B` preserves norms when the target is nonzero. Not started.
-4. Small: the position–momentum form `σ(Q_j) σ(P_j) ≥ 1/2` of
-   `CCRRepresentation.heisenberg_uncertainty` in the Schrödinger representation.
+3. Concrete operators in the Schrödinger representation: the position–momentum form
+   `σ(Q_j) σ(P_j) ≥ 1/2` of `CCRRepresentation.heisenberg_uncertainty`, and the operator of an
+   explicit polynomial, for example `Q_j² + P_j²`, from `polynomialRepresentation`.
 
 ## Notes
 
@@ -54,5 +56,8 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
 - A real scalar `r` acts on `Module.End ℂ domain` through the real structure of the domain. To
   compare with `(r : ℂ) • _`, apply to a state and use `Complex.coe_smul` (see
   `CCRRepresentation.apply_smul_add_smul`).
+- To prove a property of every element of `PolynomialCCRAlgebra ω`, use
+  `induction p using PolynomialCCRAlgebra.induction`. Two algebra homomorphisms out of it are
+  compared with `PolynomialCCRAlgebra.algHom_ext`.
 - `Module.End ℂ 𝓢(Space n, ℂ)` is moved to the Schwartz submodule of `L²` with
   `(schwartzEquiv volume).conjAlgEquiv ℂ`, which keeps products, so commutators transfer directly.

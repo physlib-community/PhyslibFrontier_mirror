@@ -30,11 +30,15 @@ The Schrödinger representation on `L²(ℝⁿ)`, whose common domain is the Sch
 `CCRRepresentation.schrodingerRepresentation`.
 
 A `CCRSystem` is the same set of relations in an algebra with an adjoint. The representations here
-are not of that kind, because the operators on the common domain have no adjoint operation.
+are not of that kind, because the operators on the common domain have no adjoint operation. They are
+related to the *-algebra of polynomials in the field operators by
+`CCRRepresentation.polynomialRepresentation`.
 
 ## ii. Key results
 
 - `CCRRepresentation` : a Hilbert space representation of the CCR for a form `ω`.
+- `CCRRepresentation.ext` : representations with the same common domain and field operators are
+  equal.
 - `CCRRepresentation.commutation_relation_apply` : `A(x) A(y) u - A(y) A(x) u = iω(x, y) u`.
 - `CCRRepresentation.fieldOperator` : `A(x)` as an operator on the Hilbert space, defined on the
   common domain.
@@ -107,6 +111,18 @@ omit [CompleteSpace H]
 
 instance : CoeFun (CCRRepresentation ω H) (fun A => V → Module.End ℂ A.domain) :=
   ⟨fun A => A.toLinearMap⟩
+
+/-- Two representations are equal when they have the same common domain and their field operators
+act in the same way on it. -/
+@[ext]
+lemma ext {A B : CCRRepresentation ω H} (hdomain : A.domain = B.domain)
+    (happly : ∀ x (u : H) (hA : u ∈ A.domain) (hB : u ∈ B.domain),
+      (A x ⟨u, hA⟩ : H) = B x ⟨u, hB⟩) : A = B := by
+  cases A
+  cases B
+  subst hdomain
+  congr
+  exact LinearMap.ext fun x => LinearMap.ext fun u => Subtype.ext (happly x u u.2 u.2)
 
 variable (A : CCRRepresentation ω H)
 
