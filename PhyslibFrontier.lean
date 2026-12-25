@@ -221,6 +221,7 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.General.LorentzianMetric.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.CausalCone
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsCausal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
