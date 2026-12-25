@@ -344,20 +344,6 @@ lemma ne_neg_of_mem_orbit_masslessMomentum (hE : 0 < E) (i : Fin d) {p' : Vector
   ne_neg_of_mem_orbit (minkowskiProduct_masslessMomentum_self i).ge
     (by rw [timeComponent_masslessMomentum]; exact div_pos hE c.pos) hp hp'
 
-/-- That no two four-momenta of the positive-energy massless orbit are opposite holds in any
-units of energy, velocity and momentum. -/
-lemma ne_neg_of_mem_orbit_masslessMomentum_isDimensionallyCorrect (i : Fin d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p p' : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 < E.val → p.val ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E.val i) →
-        p'.val ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E.val i) →
-          p.val ≠ -p'.val) := by
-  intro u v
-  funext c E p p'
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE hp hp' => ne_neg_of_mem_orbit_masslessMomentum hE i hp hp',
-    fun _ hE hp hp' => ne_neg_of_mem_orbit_masslessMomentum hE i hp hp'⟩
-
 /-!
 
 ## E. The massless little group
@@ -432,20 +418,6 @@ lemma toLorentzGroup_smul_masslessMomentum (A : SL(2, ℂ)) :
     apply Complex.ext <;> simp [← Complex.ofReal_pow, Complex.sq_norm, Complex.normSq_apply] <;>
     ring
 
-/-- The transformation of the massless momentum by `SL(2, ℂ)` holds in any units of energy and
-velocity. -/
-lemma toLorentzGroup_smul_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = (E.val / c.val) •
-        ((‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2) • basis (Sum.inl 0) +
-          (-2 * (A.1 0 1 * star (A.1 1 1)).re) • basis (Sum.inr 0) +
-          (2 * (A.1 0 1 * star (A.1 1 1)).im) • basis (Sum.inr 1) +
-          (‖A.1 1 1‖ ^ 2 - ‖A.1 0 1‖ ^ 2) • basis (Sum.inr 2))) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, toLorentzGroup_smul_masslessMomentum]
-
 /-- Every four-momentum on the positive-energy massless shell is the image of the reference
 momentum under an `SL(2, ℂ)` matrix. The reference momentum is that of a massless particle of
 positive energy `E` moving along the z axis, with `c` the speed of light. The matrix acts through
@@ -458,19 +430,6 @@ lemma exists_toLorentzGroup_smul_masslessMomentum_eq (hE : 0 < E) {p : Vector 3}
   obtain ⟨Λ, rfl⟩ := hp
   obtain ⟨A, rfl⟩ := toRestrictedLorentzGroup_surjective Λ
   exact ⟨A, by rw [Subgroup.smul_def, coe_toRestrictedLorentzGroup]⟩
-
-/-- That every massless four-momentum is an `SL(2, ℂ)` image of the reference momentum holds in
-any units of energy, velocity and momentum. -/
-lemma exists_toLorentzGroup_smul_masslessMomentum_eq_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      0 < E.val → p.val ∈ massShell c 0 →
-        ∃ A : SL(2, ℂ), toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE hp => exists_toLorentzGroup_smul_masslessMomentum_eq hE hp,
-    fun _ hE hp => exists_toLorentzGroup_smul_masslessMomentum_eq hE hp⟩
 
 /-- The light-front form of `toLorentzGroup_smul_masslessMomentum`. Let `A` be an `SL(2, ℂ)`
 matrix and `p` a four-momentum. Take the reference momentum of energy `E` along the z axis, with
@@ -499,22 +458,6 @@ lemma toLorentzGroup_smul_masslessMomentum_eq_iff (A : SL(2, ℂ)) (p : Vector 3
       Complex.conj_im] at hre him
     ext μ
     rcases μ with μ | μ <;> fin_cases μ <;> simp [basis_apply] <;> linarith
-
-/-- The light-front form of the transformation of the massless momentum holds in any units of
-energy and velocity. -/
-lemma toLorentzGroup_smul_masslessMomentum_eq_iff_isDimensionallyCorrect (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      (toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val ↔
-        2 * (E.val / c.val) * ‖A.1 1 1‖ ^ 2 = p.val (Sum.inl 0) + p.val (Sum.inr 2) ∧
-        2 * (E.val / c.val) * ‖A.1 0 1‖ ^ 2 = p.val (Sum.inl 0) - p.val (Sum.inr 2) ∧
-        ((2 * (E.val / c.val) : ℝ) : ℂ) * (A.1 0 1 * star (A.1 1 1)) =
-          -p.val (Sum.inr 0) + p.val (Sum.inr 1) * Complex.I)) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (toLorentzGroup_smul_masslessMomentum_eq_iff A _)
-    (toLorentzGroup_smul_masslessMomentum_eq_iff A _))
 
 /-- The spinor of a massless four-momentum with positive light-front momentum. Let `p` be on the
 massless mass shell with `p⁰ + p_z > 0`, where `p⁰` is `p (Sum.inl 0)` and `p_x`, `p_y`, `p_z`
@@ -571,42 +514,6 @@ lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos (hE : 0 < E) {p : Ve
   simp only [norm_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs,
     Real.sq_sqrt (by positivity : 0 ≤ c.val * p (Sum.inl 0) / E), star_zero, mul_zero, hx, hy, hz]
   refine ⟨by ring, by field_simp; ring, by simp⟩
-
-/-- The spinor of a massless four-momentum with positive light-front momentum is the same in any
-units of energy, velocity and momentum. -/
-lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_pos_isDimensionallyCorrect
-    (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      0 < E.val → p.val ∈ massShell c 0 → 0 < p.val (Sum.inl 0) + p.val (Sum.inr 2) →
-      A.1 0 1 = (-p.val (Sum.inr 0) + p.val (Sum.inr 1) * Complex.I) * c.val / (2 * E.val) /
-        ((√(c.val * (p.val (Sum.inl 0) + p.val (Sum.inr 2)) / (2 * E.val)) : ℝ) : ℂ) →
-      A.1 1 1 = ((√(c.val * (p.val (Sum.inl 0) + p.val (Sum.inr 2)) / (2 * E.val)) : ℝ) : ℂ) →
-      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE hp hp' h01 h11 =>
-      toLorentzGroup_smul_masslessMomentum_eq_of_add_pos hE hp hp' A h01 h11,
-    fun _ hE hp hp' h01 h11 =>
-      toLorentzGroup_smul_masslessMomentum_eq_of_add_pos hE hp hp' A h01 h11⟩
-
-/-- The spinor of a massless particle moving along the negative z axis is the same in any units
-of energy, velocity and momentum. -/
-lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos_isDimensionallyCorrect
-    (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      0 < E.val → p.val ∈ massShell c 0 → p.val (Sum.inl 0) + p.val (Sum.inr 2) ≤ 0 →
-      A.1 0 1 = ((√(c.val * p.val (Sum.inl 0) / E.val) : ℝ) : ℂ) → A.1 1 1 = 0 →
-      toLorentzGroup A • masslessMomentum c E.val (2 : Fin 3) = p.val) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE hp hp' h01 h11 =>
-      toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos hE hp hp' A h01 h11,
-    fun _ hE hp hp' h01 h11 =>
-      toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos hE hp hp' A h01 h11⟩
 
 /-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed
 of light. An `SL(2, ℂ)` matrix `A` leaves its four-momentum unchanged exactly when it is lower
@@ -683,37 +590,6 @@ lemma mem_comap_stabilizer_masslessMomentum_isDimensionallyCorrect (A : SL(2, �
     (d := 3) 2 u v) c) E
   simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left] at h ⊢
   rw [h]
-
-/-- The explicit form of the lifted massless little group holds in any units of energy and
-velocity. -/
-lemma mem_comap_stabilizer_masslessMomentum_iff_exists_eq_isDimensionallyCorrect
-    (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      E.val ≠ 0 → (A ∈ (MulAction.stabilizer (restricted 3)
-        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup ↔
-        ∃ w z : ℂ, ‖w‖ = 1 ∧ A.1 = !![star w, 0; z, w])) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE => mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE A,
-    fun _ hE => mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE A⟩
-
-/-- For a matrix `B` in the lifted massless little group and any `SL(2, ℂ)` matrix `A`, the
-bottom-right entry of `A * B` is the product of the bottom-right entries `A.1 1 1` and
-`B.1 1 1`, in any units of energy and velocity. -/
-lemma mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum_isDimensionallyCorrect
-    (A B : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      E.val ≠ 0 → B ∈ (MulAction.stabilizer (restricted 3)
-        (masslessMomentum c E.val (2 : Fin 3))).comap toRestrictedLorentzGroup →
-        (A * B).1 1 1 = A.1 1 1 * B.1 1 1) := by
-  intro u v
-  funext c E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hE => mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum hE A,
-    fun _ hE => mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum hE A⟩
 
 end Vector
 

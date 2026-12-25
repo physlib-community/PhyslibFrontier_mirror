@@ -122,39 +122,6 @@ lemma measurableSet_orbit (p : Vector 3) : MeasurableSet (MulAction.orbit (restr
   · simp only [sign_pos h0, sign_eq_one_iff]
     exact measurableSet_lt measurable_const ht
 
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- The labelling of the momentum orbits by their invariants holds in every system of units. -/
-lemma mem_orbit_iff_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      q.val ∈ MulAction.orbit (restricted 3) p.val ↔ ⟪q.val, q.val⟫ₘ = ⟪p.val, p.val⟫ₘ ∧
-        (⟪p.val, p.val⟫ₘ < 0 ∨
-          SignType.sign q.val.timeComponent = SignType.sign p.val.timeComponent)) := by
-  intro u v
-  funext p q
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true mem_orbit_iff mem_orbit_iff)
-
-/-- That the invariants fix the orbit holds in every system of units. -/
-lemma orbit_eq_orbit_iff_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      MulAction.orbit (restricted 3) q.val = MulAction.orbit (restricted 3) p.val ↔
-        ⟪q.val, q.val⟫ₘ = ⟪p.val, p.val⟫ₘ ∧ (⟪p.val, p.val⟫ₘ < 0 ∨
-          SignType.sign q.val.timeComponent = SignType.sign p.val.timeComponent)) := by
-  intro u v
-  funext p q
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true orbit_eq_orbit_iff orbit_eq_orbit_iff)
-
-/-- That every momentum orbit is measurable holds in every system of units. -/
-lemma measurableSet_orbit_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      MeasurableSet (MulAction.orbit (restricted 3) p.val)) := by
-  intro u v
-  funext p
-  simp only [scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (measurableSet_orbit _) (measurableSet_orbit _))
-
 end Vector
 
 end Lorentz

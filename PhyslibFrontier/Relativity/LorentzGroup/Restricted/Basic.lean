@@ -8,7 +8,6 @@ module
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
-public import Physlib.Units.WithDim.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 /-!
@@ -115,17 +114,6 @@ lemma minkowskiProduct_self_eq_of_mem_orbit {p q : Vector d}
   obtain ⟨Λ, rfl⟩ := MulAction.mem_orbit_iff.mp h
   rw [Subgroup.smul_def, minkowskiProduct_invariant]
 
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- The invariance of the Minkowski square of a four-momentum holds in every system of units. -/
-lemma minkowskiProduct_self_eq_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      q.val ∈ MulAction.orbit (restricted d) p.val → ⟪q.val, q.val⟫ₘ = ⟪p.val, p.val⟫ₘ) := by
-  intro u v
-  funext p q
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true minkowskiProduct_self_eq_of_mem_orbit
-    minkowskiProduct_self_eq_of_mem_orbit)
-
 /-!
 
 ## B. The sign of the time component
@@ -158,19 +146,6 @@ lemma sign_timeComponent_eq_of_mem_orbit {p q : Vector d} (hp : 0 ≤ ⟪p, p⟫
     exact le_antisymm (hnp.mpr h.le) (hnn.mpr h.ge)
   · rw [sign_pos h, sign_pos (lt_of_not_ge fun h' => h.not_ge (hnp.mp h'))]
 
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- The invariance of the sign of the energy of a four-momentum that is not spacelike holds in
-every system of units. -/
-lemma sign_timeComponent_eq_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 ≤ ⟪p.val, p.val⟫ₘ → q.val ∈ MulAction.orbit (restricted d) p.val →
-        SignType.sign q.val.timeComponent = SignType.sign p.val.timeComponent) := by
-  intro u v
-  funext p q
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true sign_timeComponent_eq_of_mem_orbit
-    sign_timeComponent_eq_of_mem_orbit)
-
 /-- Every four-momentum in the orbit of a positive-energy four-momentum that is not spacelike
 has positive energy. -/
 lemma timeComponent_pos_of_mem_orbit {p q : Vector d} (hp : 0 ≤ ⟪p, p⟫ₘ)
@@ -178,18 +153,6 @@ lemma timeComponent_pos_of_mem_orbit {p q : Vector d} (hp : 0 ≤ ⟪p, p⟫ₘ)
     0 < q.timeComponent := by
   have hs := sign_timeComponent_eq_of_mem_orbit hp h
   rwa [sign_pos ht, sign_eq_one_iff] at hs
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- That the orbit of a positive-energy four-momentum that is not spacelike has positive energy
-holds in every system of units. -/
-lemma timeComponent_pos_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (p q : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 ≤ ⟪p.val, p.val⟫ₘ → 0 < p.val.timeComponent →
-        q.val ∈ MulAction.orbit (restricted d) p.val → 0 < q.val.timeComponent) := by
-  intro u v
-  funext p q
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true timeComponent_pos_of_mem_orbit timeComponent_pos_of_mem_orbit)
 
 /-- Take the orbit of a positive-energy four-momentum that is not spacelike. No four-momentum of
 the orbit is minus another one, or minus itself. Both have positive energy, so their sum has
@@ -201,19 +164,6 @@ lemma ne_neg_of_mem_orbit {p q q' : Vector d} (hp : 0 ≤ ⟪p, p⟫ₘ) (ht : 0
   have h₁ := timeComponent_pos_of_mem_orbit hp ht hq
   rw [h, timeComponent_neg] at h₁
   linarith [timeComponent_pos_of_mem_orbit hp ht hq']
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- Take the orbit of a positive-energy four-momentum that is not spacelike. That no four-momentum
-of the orbit is minus another one, or minus itself, holds in every system of units. -/
-lemma ne_neg_of_mem_orbit_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (p q q' : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 ≤ ⟪p.val, p.val⟫ₘ → 0 < p.val.timeComponent →
-        q.val ∈ MulAction.orbit (restricted d) p.val →
-          q'.val ∈ MulAction.orbit (restricted d) p.val → q.val ≠ -q'.val) := by
-  intro u v
-  funext p q q'
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true ne_neg_of_mem_orbit ne_neg_of_mem_orbit)
 
 /-!
 

@@ -169,29 +169,11 @@ lemma minkowskiProduct_restMomentum_self :
   rw [minkowskiProduct_self_eq_sq_sub, timeComponent_restMomentum, spatialPart_restMomentum,
     norm_zero, zero_pow two_ne_zero, sub_zero]
 
-/-- The Minkowski square of the four-momentum at rest is the square of the product of the mass and
-the speed of light in any units of mass and velocity. -/
-lemma minkowskiProduct_restMomentum_self_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      ⟪(restMomentum c m.val : Vector d), restMomentum c m.val⟫ₘ = (m.val * c.val) ^ 2) := by
-  intro u v
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, minkowskiProduct_restMomentum_self]
-
 /-- The Minkowski product of the four-momentum at rest with a four-vector `v` is the mass `m` times
 the speed of light `c` times the time component of `v`. -/
 lemma minkowskiProduct_restMomentum_left (v : Vector d) :
     ⟪(restMomentum c m : Vector d), v⟫ₘ = m * c.val * v.timeComponent := by
   rw [restMomentum_eq_smul_basis, minkowskiProduct_smul_left, minkowskiProduct_basis_inl_left]
-
-/-- The Minkowski product of the four-momentum at rest with a four-vector `v` is the mass times the
-speed of light times the time component of `v`, in any units of mass and velocity. -/
-lemma minkowskiProduct_restMomentum_left_isDimensionallyCorrect (d : ℕ) (v : Vector d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      ⟪(restMomentum c m.val : Vector d), v⟫ₘ = m.val * c.val * v.timeComponent) := by
-  intro u u'
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, minkowskiProduct_restMomentum_left]
 
 /-- For a particle of nonzero mass `m` at rest, a four-vector `v` satisfies the Lorenz condition
 `⟪restMomentum c m, v⟫ₘ = 0` exactly when its time component vanishes. Here `c` is the speed of
@@ -200,17 +182,6 @@ lemma minkowskiProduct_restMomentum_eq_zero_iff (hm : m ≠ 0) (v : Vector d) :
     ⟪(restMomentum c m : Vector d), v⟫ₘ = 0 ↔ v.timeComponent = 0 := by
   rw [minkowskiProduct_restMomentum_left, mul_eq_zero,
     or_iff_right (mul_ne_zero hm c.val_ne_zero)]
-
-/-- For a nonzero mass, a four-vector satisfies the Lorenz condition at rest exactly when its time
-component vanishes, in any units of mass and velocity. -/
-lemma minkowskiProduct_restMomentum_eq_zero_iff_isDimensionallyCorrect (d : ℕ) (v : Vector d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (m.val ≠ 0 → (⟪(restMomentum c m.val : Vector d), v⟫ₘ = 0 ↔ v.timeComponent = 0))) := by
-  intro u u'
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext ⟨fun _ hm => minkowskiProduct_restMomentum_eq_zero_iff hm v,
-    fun _ hm => minkowskiProduct_restMomentum_eq_zero_iff hm v⟩
 
 open PolarizationSpace in
 /-- For a particle of nonzero mass at rest, a real polarization is determined by its spatial part,

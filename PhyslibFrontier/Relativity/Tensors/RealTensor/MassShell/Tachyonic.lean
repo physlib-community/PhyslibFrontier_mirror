@@ -104,8 +104,7 @@ lemma smul_mem_tachyonicMassShell_iff {k m' : ℝ} {c' : SpeedOfLight} (hk : 0 <
   rw [mem_tachyonicMassShell_iff, mem_tachyonicMassShell_iff, minkowskiProduct_smul_self,
     h, mul_pow, ← mul_neg, mul_right_inj' (pow_ne_zero 2 hk.ne')]
 
-open Dimension UnitDependent LTMCTUnitChoices
-
+open Dimension UnitDependent LTMCTUnitChoices in
 /-- Membership in the tachyonic shell is independent of units. -/
 lemma mem_tachyonicMassShell_isDimensionallyCorrect (d : ℕ) :
     IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
@@ -117,37 +116,6 @@ lemma mem_tachyonicMassShell_isDimensionallyCorrect (d : ℕ) :
   apply propext
   apply smul_mem_tachyonicMassShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
   rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
-
-/-- That a mass parameter and its absolute value give the same tachyonic shell holds in every
-system of units. -/
-lemma tachyonicMassShell_abs_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (tachyonicMassShell c |m.val| : Set (Vector d)) = tachyonicMassShell c m.val) := by
-  intro u v
-  funext c m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (tachyonicMassShell_abs _ _) (tachyonicMassShell_abs _ _))
-
-/-- The classification of spacelike momenta is independent of units. -/
-lemma minkowskiProduct_self_neg_iff_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      ⟪p.val, p.val⟫ₘ < 0 ↔ ∃! m : ℝ, 0 < m ∧
-        p.val ∈ tachyonicMassShell c m) := by
-  intro u v
-  funext c p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left]
-  exact propext (iff_of_true (minkowskiProduct_self_neg_iff _) (minkowskiProduct_self_neg_iff _))
-
-/-- Lorentz invariance of the tachyonic shell holds in every system of units. -/
-lemma lorentzGroup_smul_mem_tachyonicMassShell_iff_isDimensionallyCorrect (Λ : LorentzGroup d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      Λ • p.val ∈ tachyonicMassShell c m.val ↔ p.val ∈ tachyonicMassShell c m.val) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left,
-    lorentzGroup_smul_mem_tachyonicMassShell_iff]
 
 end Vector
 
