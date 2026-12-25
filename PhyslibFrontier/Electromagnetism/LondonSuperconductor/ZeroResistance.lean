@@ -31,8 +31,19 @@ supercurrent change in time, so a steady supercurrent means `E = 0`.
 
 ## iv. References
 
+* F. London and H. London, The Electromagnetic Equations of the Supraconductor,
+  Proc. R. Soc. Lond. A 149 (1935), 71–88, the introduction, p. 71. Equation (1) is the first
+  London equation `Λ ∂J/∂t = E`, called there the acceleration equation.
+  In the publisher's PDF, p. 71 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=1>.
+  [ref: london_london_1935]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the London
   equations). [ref: jackson1999classical]
+* Wikipedia contributors, London equations, section Rationale, subsection Original arguments.
+  Ohm's law cannot describe a material with no resistance. The first London equation instead
+  lets the electric field accelerate the carriers freely.
+  <https://en.wikipedia.org/wiki/London_equations#Original_arguments>.
+  [ref: wikipedia_london_equations]
 
 -/
 

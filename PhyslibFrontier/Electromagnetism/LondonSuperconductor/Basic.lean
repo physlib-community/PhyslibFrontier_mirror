@@ -50,8 +50,20 @@ The rest of the London theory is in the other modules of this folder:
 
 ## iv. References
 
+* F. London and H. London, The Electromagnetic Equations of the Supraconductor,
+  Proc. R. Soc. Lond. A 149 (1935), 71–88, the original paper of the London model. The London
+  parameter `Λ` is defined with equation (1) in the introduction, p. 71. The two London
+  equations are equation (1) in the introduction, p. 71, and equation (6) in section 1, p. 73.
+  In the publisher's PDF, p. 71 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=1> and p. 73 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=3>.
+  [ref: london_london_1935]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604 (the London
   equations). [ref: jackson1999classical]
+* Wikipedia contributors, London equations, section Description. The two London equations are
+  written there with the constant `n q² / m`, the inverse of the London parameter.
+  <https://en.wikipedia.org/wiki/London_equations#Description>.
+  [ref: wikipedia_london_equations]
 
 -/
 
@@ -66,7 +78,7 @@ namespace Electromagnetism
 -/
 
 /-- A superconductor in the London model, given by the number density, charge and mass of
-its superconducting charge carriers. -/
+its superconducting charge carriers. The model is due to F. and H. London (1935). -/
 structure LondonSuperconductor where
   /-- The number density of the superconducting charge carriers. -/
   carrierDensity : ℝ

@@ -51,6 +51,23 @@ All are in the namespace `LondonSuperconductor`.
 
 ## iv. References
 
+* F. London and H. London, The Electromagnetic Equations of the Supraconductor,
+  Proc. R. Soc. Lond. A 149 (1935), 71–88, the original paper of the London equations. The
+  first London equation `Λ ∂J/∂t = E` is equation (1) in the introduction, p. 71, called there
+  the acceleration equation. Its curl is combined with Faraday's law in section 1, p. 72,
+  equation (2).
+  In the publisher's PDF, p. 71 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=1> and p. 72 is
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1935.0048#page=2>.
+  [ref: london_london_1935]
+* Wikipedia contributors, London equations, section Description. The first London equation.
+  <https://en.wikipedia.org/wiki/London_equations#Description>.
+  [ref: wikipedia_london_equations]
+* Wikipedia contributors, London equations, section Rationale, subsection Original arguments.
+  The curl of the first London equation is combined with Faraday's law, and a perfect conductor
+  is compared with a superconductor.
+  <https://en.wikipedia.org/wiki/London_equations#Original_arguments>.
+  [ref: wikipedia_london_equations]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, pp. 603–604. The London
   equations. [ref: jackson1999classical]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 12.9, p. 603. A superconductor is
@@ -60,7 +77,8 @@ All are in the namespace `LondonSuperconductor`.
   [ref: jackson1999classical]
 
 Section B combines the curl of the first London equation with Faraday's law. Jackson gives both
-ingredients, but does not write out this short step.
+ingredients, but does not write out this short step. The Wikipedia subsection Original arguments
+does.
 
 -/
 
@@ -82,7 +100,7 @@ variable (S : LondonSuperconductor)
 
 /-- The first London equation `Λ ∂J/∂t = E`: the electric field accelerates the supercurrent
 without friction. Here `J` is the supercurrent density, `E` is the electric field and `Λ` is the
-London parameter. -/
+London parameter. It is the first of the two equations of F. and H. London (1935). -/
 def FirstLondonEquation (c : SpeedOfLight) (V : ElectromagneticPotential 3)
     (J : LorentzCurrentDensity 3) : Prop :=
   ∀ t x, S.londonParameter • ∂ₜ (fun t => J.currentDensity c t x) t = V.electricField c t x
