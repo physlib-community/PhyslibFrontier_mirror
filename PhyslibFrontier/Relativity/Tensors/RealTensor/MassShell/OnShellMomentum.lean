@@ -194,7 +194,7 @@ basis vector first. The Lorentz transformation `Λ` sends this first column to t
 vector. The spatial block is the derivative of the transformed spatial momentum. -/
 lemma mul_fromBlocks_fderiv_onShellMomentum {p : P} (hp : 0 < ‖p‖ ^ 2 + ⟪q, q⟫ₘ) :
     let k := onShellMomentum q p
-    let u := Λ.val⁻¹ • (basis (Sum.inl 0) : Vector 3)
+    let u := toVector Λ.val⁻¹
     let b := EuclideanSpace.basisFun (Fin 3) ℝ
     let T := fderiv ℝ (onShellMomentum q) p
     let J := fderiv ℝ (fun x => (Λ • onShellMomentum q x).spatialPart) p
@@ -213,7 +213,9 @@ lemma mul_fromBlocks_fderiv_onShellMomentum {p : P} (hp : 0 < ‖p‖ ^ 2 + ⟪q
   ext i j
   rcases j with j | j
   · fin_cases j
-    have hu : Λ.val • u = basis (.inl 0) := smul_inv_smul _ _
+    have hu : Λ.val • u = basis (.inl 0) := by
+      rw [← toVector_mul, mul_inv_cancel, toVector_eq_basis_iff_timeComponent_eq_one,
+        lorentzGroupIsGroup_one_coe, Matrix.one_apply_eq]
     rw [smul_eq_mulVec] at hu
     refine (congrArg (fun v : Vector 3 => v i) hu).trans ?_
     rcases i with i | i <;> simp [basis_apply, Matrix.one_apply, eq_comm]
@@ -241,9 +243,10 @@ lemma det_fderiv_spatialPart_smul_onShellMomentum {p : P} (hp : 0 < ‖p‖ ^ 2 
   have hk : 0 < k.timeComponent := Real.sqrt_pos.mpr hp
   refine hd.symm.trans ?_
   rw [det_fromBlocks_one₂₂, det_fin_one]
-  rw [Subgroup.smul_def, timeComponent_smul_eq_minkowskiProduct_inv_smul_basis Λ.val k,
-    minkowskiProduct_eq_timeComponent_spatialPart, Matrix.sub_apply, Matrix.mul_apply, sub_div,
-    mul_div_cancel_left₀ _ hk.ne', PiLp.inner_apply, Finset.sum_div]
+  rw [Subgroup.smul_def, smul_timeComponent_eq_toVector_minkowskiProduct Λ.val k,
+    minkowskiProduct_symm, minkowskiProduct_eq_timeComponent_spatialPart,
+    Matrix.sub_apply, Matrix.mul_apply, sub_div, mul_div_cancel_left₀ _ hk.ne', PiLp.inner_apply,
+    Finset.sum_div]
   rw [show k.spatialPart = p from spatialPart_onShellMomentum q p]
   simp only [RCLike.inner_apply, conj_trivial, of_apply]
   congr 1
