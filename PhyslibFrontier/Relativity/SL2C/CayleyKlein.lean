@@ -61,7 +61,7 @@ open MatrixGroups Complex
 lemma coe_cayleyKlein (a b : ℂ) (h : normSq a + normSq b = 1) :
     (cayleyKlein a b h).1 = !![a, -(starRingEnd ℂ b); b, starRingEnd ℂ a] := rfl
 
-/-- A Cayley–Klein element is a spin rotation: its matrix lies in `SU(2)`. -/
+/-- The matrix of a Cayley–Klein element lies in `SU(2)`, so it is a spin rotation. -/
 lemma cayleyKlein_mem_specialUnitaryGroup (a b : ℂ) (h : normSq a + normSq b = 1) :
     (cayleyKlein a b h).1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ :=
   Matrix.mem_specialUnitaryGroup_iff.mpr
