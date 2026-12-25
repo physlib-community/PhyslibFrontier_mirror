@@ -206,6 +206,9 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.General.LorentzianMetric.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.IsCausal
+import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
+import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
 import PhyslibFrontier.Relativity.General.SpacetimeManifold
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
