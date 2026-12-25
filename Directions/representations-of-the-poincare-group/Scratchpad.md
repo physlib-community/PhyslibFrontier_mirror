@@ -2084,6 +2084,19 @@ section H of the photon file `ℏ` is an implicit variable; dot notation on a mu
 (…).` fails to parse, write `HasFiniteMoments.inducedRepresentation_ofTranslation (…) ℏ _ _`.
 Key-results entries for 94-character names: "- `name`:" then the description on the next line.
 
+Continuous-spin one-particle spaces by parity: new
+`Poincare/InducedUnitaryRepresentationContinuousSpinEquiv.lean`,
+`ISL2C.inducedUnitaryRepresentationContinuousSpinEquiv ℏ c hE μ n ν k` (labels `n` and
+`n + 2 * k`; `inducedUnitaryRepresentationCongr` of `continuousSpinL2RepresentationEquiv`),
+`coeFn_…`, the intertwining lemma, `norm_…`, `inner_…`, and
+`nonempty_inducedUnitaryRepresentationContinuousSpin_equiv_iff` (`↔ Even (m - n)`). Its converse
+half is `InducedUnitaryRepresentationContinuousSpin.lean` section B
+`neg_one_zpow_eq_of_inducedUnitaryRepresentationContinuousSpin_equiv` (reviewers placed it there,
+since it is about any equivalence, not the new one; `[NeZero ν]`; nonzero state
+`indicatorConstLp 2 ht _ (Lp.const 2 ν 1)` on a set of finite positive `μ₀`-measure from Mathlib's
+`Measure.exists_subset_measure_lt_top`, then the `2 π` rotation lemma). Reuse the
+nonzero-state argument for any other induced space on an infinite orbit measure.
+
 ## Next steps
 
 1. The Lorentz side of the tachyonic little group: the stabilizer of `basis (Sum.inr 1)` in
@@ -2175,8 +2188,10 @@ Key-results entries for 94-character names: "- `name`:" then the description on 
    directions), and the `μ ≠ 0` faithfulness of null rotations on `L²`. Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
-   along x), and comparing the labels `n`, `n + 2 k` on the induced spaces via
-   `inducedUnitaryRepresentationCongr` with `continuousSpinL2RepresentationEquiv`.
+   along x). The parity classification of the induced continuous-spin spaces is done (see
+   Done); still open there: inequivalence for different radii `μ` (needs the null-rotation
+   phases, so a Wigner element with a null rotation), and the same parity statement for the
+   induced helicity spaces (only parity is cheap; distinct helicities need more).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
    The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
