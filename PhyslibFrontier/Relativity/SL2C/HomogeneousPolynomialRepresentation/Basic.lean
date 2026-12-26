@@ -66,8 +66,8 @@ The orthonormal basis of spin states, in which rotations act by unitary matrices
 `HomogeneousPolynomialRepresentation.SpinStateBasis`. The infinitesimal version, the
 representation of the Lorentz algebra on the same polynomials by first-order differential
 operators, is `lorentzAlgebra.homogeneousPolynomialRepresentation` in
-`PhyslibFrontier/Relativity/LorentzAlgebra/HomogeneousPolynomialRepresentation.lean`. There the
-square of the Pauli–Lubanski vector gives spin `n / 2`.
+`PhyslibFrontier/Relativity/LorentzAlgebra/HomogeneousPolynomialRepresentation/Basic.lean`.
+There the square of the Pauli–Lubanski vector gives spin `n / 2`.
 
 ## ii. Key results
 
