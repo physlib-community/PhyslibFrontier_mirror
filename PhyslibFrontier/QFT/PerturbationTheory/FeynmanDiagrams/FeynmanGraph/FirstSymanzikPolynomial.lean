@@ -60,6 +60,11 @@ removal leaves a spanning tree.
 
 ## iv. References
 
+* K. Symanzik, Dispersion relations and vertex properties in perturbation theory, Prog. Theor.
+  Phys. 20 (1958), 690–702, section 2, parametric representation of Feynman integrals and the
+  first Symanzik polynomial. <https://doi.org/10.1143/PTP.20.690>. [ref: symanzik_1958]
+* N. Nakanishi, Graph Theory and Feynman Integrals, Gordon and Breach (1971), chapter 2,
+  section 7, spanning-tree formulation of the first Symanzik polynomial. [ref: nakanishi_1971]
 * Bogner and Weinzierl, Feynman graph polynomials, section 2, each monomial of the first Symanzik
   polynomial has coefficient `+1`.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S2>. [ref: bogner_weinzierl_2010]
@@ -89,8 +94,8 @@ variable {V E : Type*} [Fintype E] {G : FeynmanGraph V E}
 variable (G) in
 open Classical in
 /-- The first Symanzik polynomial of a Feynman graph, a polynomial in the Feynman parameters
-of the internal edges. It is the sum over the spanning trees of the product of the Feynman
-parameters of the internal edges outside the spanning tree. -/
+of the internal edges (Symanzik 1958; Nakanishi 1971). It is the sum over the spanning trees of
+the product of the Feynman parameters of the internal edges outside the spanning tree. -/
 noncomputable def firstSymanzikPolynomial : MvPolynomial E ℝ :=
   ∑ T ∈ {T : Finset E | G.IsSpanningTree T}, ∏ e ∈ Tᶜ, X e
 

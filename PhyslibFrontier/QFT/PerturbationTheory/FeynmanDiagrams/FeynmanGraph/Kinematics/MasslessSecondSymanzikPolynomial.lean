@@ -51,6 +51,12 @@ each Feynman parameter, and nonnegative in the Euclidean region.
 
 ## iv. References
 
+* K. Symanzik, Dispersion relations and vertex properties in perturbation theory, Prog. Theor.
+  Phys. 20 (1958), 690–702, section 2, parametric representation of Feynman integrals and the
+  Symanzik polynomials. <https://doi.org/10.1143/PTP.20.690>. [ref: symanzik_1958]
+* N. Nakanishi, Graph Theory and Feynman Integrals, Gordon and Breach (1971), chapter 2,
+  section 7-2, spanning 2-forest formulation of the second Symanzik polynomial.
+  [ref: nakanishi_1971]
 * Bogner and Weinzierl, Feynman graph polynomials, section 3, positivity of the second Symanzik
   polynomial in the Euclidean region.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
@@ -77,9 +83,9 @@ variable {V E : Type*} {d : ℕ} {K : Kinematics V E d}
 variable (K) in
 open Classical in
 /-- The massless second Symanzik polynomial of a Feynman graph, a polynomial in the Feynman
-parameters of the internal edges. It is the sum over spanning 2-forests of minus the cut momentum
-squared times the product of the Feynman parameters of the internal edges outside the spanning
-2-forest. We work in units where the mass scale is one. -/
+parameters of the internal edges (Symanzik 1958; Nakanishi 1971). It is the sum over spanning
+2-forests of minus the cut momentum squared times the product of the Feynman parameters of the
+internal edges outside the spanning 2-forest. We work in units where the mass scale is one. -/
 noncomputable def masslessSecondSymanzikPolynomial [Fintype V] [Fintype E] :
     MvPolynomial E ℝ :=
   ∑ F ∈ {F : Finset E | K.IsSpanningTwoForest F},

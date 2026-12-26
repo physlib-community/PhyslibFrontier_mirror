@@ -50,6 +50,12 @@ positivity in the Euclidean region.
 
 ## iv. References
 
+* K. Symanzik, Dispersion relations and vertex properties in perturbation theory, Prog. Theor.
+  Phys. 20 (1958), 690–702, section 2, parametric representation of Feynman integrals and the
+  Symanzik polynomials. <https://doi.org/10.1143/PTP.20.690>. [ref: symanzik_1958]
+* N. Nakanishi, Graph Theory and Feynman Integrals, Gordon and Breach (1971), chapter 2,
+  section 7-2, spanning 2-forest formulation of the second Symanzik polynomial.
+  [ref: nakanishi_1971]
 * Bogner and Weinzierl, Feynman graph polynomials, section 3, positivity of the second Symanzik
   polynomial in the Euclidean region.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
@@ -75,8 +81,9 @@ variable {V E : Type*} {d : ℕ} {K : Kinematics V E d}
 
 variable (K) in
 /-- The second Symanzik polynomial of a Feynman graph with external momenta and internal
-propagator masses. It is the massless second Symanzik polynomial plus the product of the first
-Symanzik polynomial and the mass term. We work in units where the mass scale is one. -/
+propagator masses (Symanzik 1958; Nakanishi 1971). It is the massless second Symanzik polynomial
+plus the product of the first Symanzik polynomial and the mass term. We work in units where the
+mass scale is one. -/
 noncomputable def secondSymanzikPolynomial [Fintype V] [Fintype E] : MvPolynomial E ℝ :=
   K.masslessSecondSymanzikPolynomial + K.firstSymanzikPolynomial * K.massTerm
 
