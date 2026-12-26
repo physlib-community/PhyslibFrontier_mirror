@@ -206,6 +206,10 @@ lemma natCard_closureOfLinearIndependent {κ : Type*} [Fintype κ] (g : κ → P
       exact ⟨s, Subtype.ext hs.symm⟩
   rw [← Nat.card_eq_of_bijective f hbij, Nat.card_eq_fintype_card, Fintype.card_finset]
 
+/-- The size of a stabilizer group is nonzero as a complex number. -/
+lemma natCast_natCard_ne_zero [DecidableEq ι] : (Nat.card S : ℂ) ≠ 0 :=
+  Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+
 /-!
 
 ## C. Squares, signs and phases

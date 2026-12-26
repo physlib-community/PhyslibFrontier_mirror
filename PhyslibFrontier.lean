@@ -287,6 +287,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.Basic
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.JordanWignerSign
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.MajoranaOperator
+import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FiniteTarget.Basic
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FiniteTarget.Operators
 import PhyslibFrontier.QuantumMechanics.Hydrogen.DiracEffectivePrincipalQuantumNumber
 import PhyslibFrontier.QuantumMechanics.Hydrogen.DiracEnergyLevel
@@ -303,7 +304,9 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
 import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
 import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterRepresentation
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Basic
-import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Basic
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Finrank
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Projector
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
 import PhyslibFrontier.QuantumMechanics.PauliGroup.ToMatrix
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight

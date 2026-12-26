@@ -114,6 +114,13 @@ lemma eq_add_xPart_iff (p : PauliGroup ι) (a b : ι → ZMod 2) :
 instance [Fintype ι] : DecidableEq (PauliGroup ι) :=
   fun _ _ => decidable_of_iff _ PauliGroup.ext_iff.symm
 
+instance [Fintype ι] [DecidableEq ι] : Fintype (PauliGroup ι) :=
+  Fintype.ofEquiv (ZMod 4 × (ι → ZMod 2) × (ι → ZMod 2))
+    { toFun := fun ⟨e, x, z⟩ => ⟨e, x, z⟩
+      invFun := fun p => ⟨p.phaseExponent, p.xPart, p.zPart⟩
+      left_inv := fun ⟨_, _, _⟩ => rfl
+      right_inv := fun ⟨_, _, _⟩ => rfl }
+
 /-- The identity operator, with no bit flips, no phase flips and phase `1`. -/
 instance : One (PauliGroup ι) := ⟨⟨0, 0, 0⟩⟩
 
