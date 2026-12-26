@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure
+public import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Orbit
 /-!
 
@@ -22,6 +23,13 @@ orthochronous Lorentz transformation `Λ`, a dilation by a positive factor `c`, 
 a vector `a`. An event `p` is mapped to `c • Λ • p + a`. The Lorentz transformation and the
 translation together are a Poincaré transformation, which relates two inertial observers. The
 dilation is a change of the units of length and time. Cause and effect cannot detect it.
+
+The automorphisms of the causal order form a group under composition. Composing two of the
+automorphisms above gives another one. Its dilation is the product of the two dilations, and its
+Lorentz transformation is the product of the two Lorentz transformations. The inverse of each is
+also of this form. So together they form a subgroup, the orthochronous Poincaré group with
+dilations. It is `SpaceTime.dilationLorentzTranslationSubgroup`, in
+`PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslationSubgroup`.
 
 We then ask which pairs of events these automorphisms relate. Two pairs of events have the same
 causal relation if signals can travel between them in the same directions, and if light signals
@@ -42,6 +50,10 @@ space the theorem fails.
 - `SpaceTime.dilationLorentzTranslation_inj` : two automorphisms of the form
   `dilationLorentzTranslation` are equal if and only if their dilations, their Lorentz
   transformations and their translations are equal.
+- `SpaceTime.dilationLorentzTranslation_mul_dilationLorentzTranslation` : the composition of two
+  automorphisms of the form `dilationLorentzTranslation` is again of this form.
+- `SpaceTime.inv_dilationLorentzTranslation` : the inverse of an automorphism of the form
+  `dilationLorentzTranslation` is again of this form.
 - `SpaceTime.exists_dilationLorentzTranslation_apply_eq_and_apply_eq` : if two pairs of events have
   the same causal relation, then a `dilationLorentzTranslation` maps one pair to the other.
 - `SpaceTime.alexandrov_zeeman_theorem` : the theorem of Alexandrov and Zeeman. With at least two
@@ -51,8 +63,9 @@ space the theorem fails.
 ## iii. Table of contents
 
 - A. The combined transformation
-- B. Pairs of events with the same causal relation
-- C. The theorem of Alexandrov and Zeeman
+- B. Composition and inverses
+- C. Pairs of events with the same causal relation
+- D. The theorem of Alexandrov and Zeeman
 
 ## iv. References
 
@@ -128,7 +141,40 @@ lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')
 
 /-!
 
-## B. Pairs of events with the same causal relation
+## B. Composition and inverses
+
+-/
+
+/-- The automorphism with dilation `1`, the identity Lorentz transformation and translation `0` is
+the identity. -/
+lemma dilationLorentzTranslation_one :
+    dilationLorentzTranslation one_pos (LorentzGroup.id_isOrthochronous (d := d)) 0 = 1 :=
+  FirstOrder.Language.Equiv.ext fun p => by simp
+
+/-- Applying `dilationLorentzTranslation hc' hΛ' a'` and then `dilationLorentzTranslation hc hΛ a`
+gives the automorphism with dilation `c * c'`, Lorentz transformation `Λ * Λ'` and translation
+`c • Λ • a' + a`. -/
+lemma dilationLorentzTranslation_mul_dilationLorentzTranslation (hc : 0 < c) (hc' : 0 < c')
+    (hΛ : LorentzGroup.IsOrthochronous Λ) (hΛ' : LorentzGroup.IsOrthochronous Λ') :
+    dilationLorentzTranslation hc hΛ a * dilationLorentzTranslation hc' hΛ' a' =
+      dilationLorentzTranslation (mul_pos hc hc') (LorentzGroup.isOrthochronous_mul hΛ hΛ')
+        (c • Λ • a' + a) :=
+  FirstOrder.Language.Equiv.ext fun p => by
+    simp [mul_smul, smul_add, add_assoc, smul_comm Λ c']
+
+/-- The inverse of `dilationLorentzTranslation hc hΛ a` is the automorphism with dilation `c⁻¹`,
+Lorentz transformation `Λ⁻¹` and translation `-(c⁻¹ • Λ⁻¹ • a)`. -/
+lemma inv_dilationLorentzTranslation (hc : 0 < c) (hΛ : LorentzGroup.IsOrthochronous Λ) :
+    (dilationLorentzTranslation hc hΛ a)⁻¹ =
+      dilationLorentzTranslation (inv_pos.mpr hc) (LorentzGroup.isOrthochronous_inv_iff.mpr hΛ)
+        (-(c⁻¹ • Λ⁻¹ • a)) := by
+  rw [eq_comm, eq_inv_iff_mul_eq_one, dilationLorentzTranslation_mul_dilationLorentzTranslation,
+    add_neg_cancel, ← dilationLorentzTranslation_one]
+  simp [inv_mul_cancel₀ hc.ne']
+
+/-!
+
+## C. Pairs of events with the same causal relation
 
 -/
 
@@ -204,7 +250,7 @@ lemma exists_dilationLorentzTranslation_apply_eq_and_apply_eq {p q p' q' : Space
 
 /-!
 
-## C. The theorem of Alexandrov and Zeeman
+## D. The theorem of Alexandrov and Zeeman
 
 -/
 

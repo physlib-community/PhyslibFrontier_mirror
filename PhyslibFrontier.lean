@@ -108,6 +108,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntis
 import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
+import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
@@ -314,6 +315,7 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalTheory
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.ChronologicalFuture
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslationSubgroup
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FutureLightCone
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.PrincipleOfRelativity
