@@ -72,18 +72,36 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   `ContDiff.exists_contDiff_smul_eq_sub` (ForMathlib) and needs no regularity.
 - `SpaceAndTime/Space/VacuumCovariance.lean`: `Space.vacuumCovariance n`, `q·q' + p·p'` on
   `Space n × Space n`, with its diagonal and symmetry.
+- `SpaceAndTime/Space/OccupationCovariance.lean`: `Space.occupationCovariance ρ`,
+  `∑ i, (1 + 2ρ_i) (q_i q'_i + p_i p'_i)` for mean occupation numbers `ρ : Fin n → ℝ≥0`.
+- `QuantumMechanics/WeylSystem/ArakiWoods.lean`: Araki–Woods representation of `n` oscillators
+  (Dereziński 9.3, Thm 9.4 (1), (2), (4)). No tensor product of Hilbert spaces is needed: it is
+  `WeylSystem.comp` of a Weyl system on the doubled phase space `Space (n + n) × Space (n + n)` with
+  `Space.arakiWoodsMap a b : (q, p) ↦ ((a q, b q), (a p, -b p))`
+  (`SpaceAndTime/Space/ArakiWoodsMap.lean`). Left: `a = √(1 + ρ)`, `b = √ρ`. Right:
+  exchanged, for the form `-ω`. They commute (`commute_leftArakiWoods_rightArakiWoods`), are
+  regular, and the doubled vacuum is quasi-free with `occupationCovariance ρ` in both. The mean
+  energy of oscillator `i` is `ρ_i + 1/2`. A realisation on `L²(ℝ²ⁿ)` exists for every `ρ`.
+  For `simp` with `Fin.append` on `Fin (n + n)`, switch off `Fin.natAdd_eq_addNat`.
+
+The section letters above are from before `IsQuasiFree.lean` was split. The results are now in the
+folder `WeylSystem/IsQuasiFree/`: `Basic.lean` (definition, overlaps, regularity, Bogoliubov
+transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRelation.lean`,
+`WickRule.lean` and `Vacuum.lean` (vacuum and squeezed vacua).
 
 ## Next steps
 
-1. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
+1. Free thermal states, on top of `ArakiWoods.lean`: the Bose–Einstein occupation numbers
+   `ρ_i = 1/(e^{βε_i} - 1)`, the covariance `1 + 2ρ_i = coth(βε_i/2)`, and the KMS condition for the
+   free evolution, which rotates each `(q_i, p_i)` (Thm 9.4 (11), (12)). `⟨Ω, W(x) W(τ_t y) Ω⟩` is
+   explicit by `IsQuasiFree.inner_apply_mul_apply`.
+2. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
+   Also Araki–Woods for infinitely many modes, on a general phase space.
+3. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
    needs `⟨Ψ, W(y)Ψ⟩` from the moments, for example from the convergent series of `‖Φ(y)ⁿΨ‖`.
-2. Field-operator form of the uncertainty relation: restate `robertson_schrodinger_uncertainty`
-   with `inner_generator_generator` (small).
-3. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
+4. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
    `PartialOrder`/`StarOrderedRing` on the algebra). Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
-4. Free thermal states: covariance `coth(β/2)·‖·‖²`; realise via the Araki–Woods representation
-   (Thm 9.4), then Araki–Wyss for CAR.
-5. Fermionic quasi-free states for `CARSystem` (Section 9.2 onward).
+5. Fermionic quasi-free states for `CARSystem` (the CAR part of Section 9), then Araki–Wyss.
 6. Example in the Schrödinger representation: the Gaussian ground state wavefunction.

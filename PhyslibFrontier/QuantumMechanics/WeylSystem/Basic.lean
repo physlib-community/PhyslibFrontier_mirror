@@ -54,6 +54,8 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.apply_mul_apply_of_eq_zero`, `WeylSystem.commute_apply_of_eq_zero` : for the zero
   form the Weyl operators commute and `W(x) W(y) = W(x + y)`. For the form `ℏω` of a theory with
   Planck's constant `ℏ`, this is the case `ℏ = 0`.
+- `WeylSystem.commute_apply_of_apply_eq_zero` : for an antisymmetric form, `W(x)` and `W(y)` commute
+  if `ω(x, y) = 0`.
 - `WeylSystem.prod_ofFn_apply` : a product of Weyl operators is a phase times a single Weyl
   operator.
 - `WeylSystem.mem_unitary` : for an antisymmetric form every Weyl operator is unitary.
@@ -155,6 +157,13 @@ constant `ℏ`, this is the case `ℏ = 0`. There the Weyl operators behave like
 observables. -/
 lemma commute_apply_of_eq_zero (hω : ω = 0) (x y : V) : Commute (W x) (W y) := by
   rw [commute_iff_eq, W.apply_mul_apply_of_eq_zero hω, W.apply_mul_apply_of_eq_zero hω, add_comm]
+
+/-- For an antisymmetric form `ω`, the Weyl operators of two phase-space vectors `x` and `y` with
+`ω(x, y) = 0` commute. The observables of `x` and `y` can then be measured together. -/
+lemma commute_apply_of_apply_eq_zero (hω : ω.IsAlt) {x y : V} (h : ω x y = 0) :
+    Commute (W x) (W y) := by
+  rw [commute_iff_eq, apply_mul_apply, apply_mul_apply, ← LinearMap.IsAlt.neg hω x y, h, neg_zero,
+    add_comm]
 
 /-- A product `W(x₁) ⋯ W(xₙ)` of Weyl operators is a single Weyl operator `W(x₁ + ⋯ + xₙ)` times
 the phase `e^{-i Σ_{i<j} ω(xᵢ, xⱼ)/2}`. Each pair of operators contributes one phase factor, from
