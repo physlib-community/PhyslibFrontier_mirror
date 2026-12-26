@@ -38,7 +38,6 @@ import PhyslibFrontier.Cosmology.FLRW.TimeOfRedshift
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.Basic
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.CircularOrbit
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.SimpleInterpolatingFunction
-import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
