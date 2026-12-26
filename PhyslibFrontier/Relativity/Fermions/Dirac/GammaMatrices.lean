@@ -30,10 +30,6 @@ We prove it in the chiral basis. There, `rep A` has the blocks `A` and `(A⁻¹)
 transforms as `M ↦ A M Aᴴ`, by the definition of `toLorentzGroup`. The second is its adjugate, so
 it transforms as `M ↦ (A⁻¹)ᴴ M A⁻¹`.
 
-We also give the action of `gamma (Sum.inl 0)`, the time gamma matrix. It exchanges the
-left-handed and dual right-handed components. For a fermion at rest, the Dirac equation therefore
-relates its left-handed and dual right-handed components.
-
 Finally, the anticommutation relations `{γ^μ, γ^ν} = 2 η^μν` turn a double contraction
 `γ^μ γ^ν v_μν` with coefficients symmetric in `μ` and `ν` into the single sum
 `η^μμ v_μμ`. With second derivatives as coefficients, this is the step `(γ^μ ∂_μ)² = ∂^μ ∂_μ`.
@@ -44,6 +40,9 @@ In the chiral basis each upper-index gamma matrix `γ^μ` has two off-diagonal b
 right block is the Pauli matrix `σ μ`, and the lower left block is `σ μ` times the diagonal entry
 `minkowskiMatrix μ μ` of the metric. So `γ⁰` has the identity in both blocks, and a spatial `γ^i`
 has `σ_i` and `-σ_i`. Products of gamma matrices then become products of Pauli matrices.
+
+So `gamma (Sum.inl 0)`, the time gamma matrix, exchanges the left-handed and dual right-handed
+components. For a fermion at rest, the Dirac equation therefore relates these two components.
 
 The slash of any four-vector exchanges the two Weyl components of a Dirac fermion, while the
 chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, keeps each of them. It is minus one on
@@ -62,7 +61,6 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 
 ## ii. Key results
 
-- `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
 - `Fermion.Dirac.rep_mul_gammaMatrix` : the Lorentz covariance of the gamma matrices.
 - `Fermion.Dirac.rep_mul_gammaMatrix_mul_rep_inv` : the covariance as a conjugation,
   `S(Λ) v̸ S(Λ)⁻¹ = (Λ v)̸`.
@@ -74,6 +72,7 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 - `Fermion.Dirac.sum_sum_gamma_mul_gamma_apply` : the contraction `γ^μ γ^ν v_μν` with symmetric
   coefficients is `η^μμ v_μμ`.
 - `Fermion.Dirac.gamma_toMatrix_eq_fromBlocks` : the upper-index gamma matrices in chiral blocks.
+- `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
 - `Fermion.Dirac.gammaMatrix_apply_mk` : the slash exchanges the two Weyl components.
 - `Fermion.Dirac.gamma5_apply_mk` : the chirality is minus one on the left-handed and plus one on
   the dual right-handed component.
@@ -89,13 +88,12 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 
 ## iii. Table of contents
 
-- A. The time gamma matrix
-- B. Lorentz covariance
-- C. Contraction with symmetric coefficients
-- D. The gamma matrices in chiral blocks
-- E. Action on the Weyl components
-- F. The two chiralities
-- G. The gamma matrices in chiral coordinates and on plane waves
+- A. Lorentz covariance
+- B. Contraction with symmetric coefficients
+- C. The gamma matrices in chiral blocks
+- D. Action on the Weyl components
+- E. The two chiralities
+- F. The gamma matrices in chiral coordinates and on plane waves
 
 ## iv. References
 
@@ -130,23 +128,7 @@ open Matrix MatrixGroups PauliMatrix
 
 /-!
 
-## A. The time gamma matrix
-
--/
-
-/-- The time gamma matrix `gamma (Sum.inl 0)` exchanges the components of the left-handed and the
-dual right-handed spinor of a Dirac fermion. -/
-lemma gamma_inl_zero_apply (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
-    gamma (Sum.inl 0) ⟨ψ, χ⟩ = ⟨⟨χ.val⟩, ⟨ψ.val⟩⟩ := by
-  apply chiralBasis.repr.injective
-  ext i
-  rw [← LinearMap.toMatrix_mulVec_repr chiralBasis chiralBasis, gamma_toMatrix,
-    chiralBasis_repr_mk, chiralBasis_repr_mk]
-  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_four]
-
-/-!
-
-## B. Lorentz covariance
+## A. Lorentz covariance
 
 -/
 
@@ -213,7 +195,7 @@ lemma rep_mul_gamma (A : SL(2, ℂ)) (ν : Fin 1 ⊕ Fin 3) :
 
 /-!
 
-## C. Contraction with symmetric coefficients
+## B. Contraction with symmetric coefficients
 
 -/
 
@@ -243,7 +225,7 @@ lemma sum_sum_gamma_mul_gamma_apply {v : Fin 1 ⊕ Fin 3 → Fin 1 ⊕ Fin 3 →
 
 /-!
 
-## D. The gamma matrices in chiral blocks
+## C. The gamma matrices in chiral blocks
 
 -/
 
@@ -269,9 +251,16 @@ lemma gamma_toMatrix_eq_fromBlocks (μ : Fin 1 ⊕ Fin 3) :
 
 /-!
 
-## E. Action on the Weyl components
+## D. Action on the Weyl components
 
 -/
+
+/-- The time gamma matrix `gamma (Sum.inl 0)` exchanges the components of the left-handed and the
+dual right-handed spinor of a Dirac fermion. -/
+lemma gamma_inl_zero_apply (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    gamma (Sum.inl 0) ⟨ψ, χ⟩ = ⟨⟨χ.val⟩, ⟨ψ.val⟩⟩ := by
+  rw [apply_mk_of_toMatrix_eq_fromBlocks (gamma_toMatrix_eq_fromBlocks _)]
+  simp [minkowskiMatrix.inl_0_inl_0, pauliMatrix_inl_zero_eq_one]
 
 /-- The slash `v̸` of a four-vector `v`, which is `gammaMatrix v`, exchanges the two Weyl
 components of a Dirac fermion. The new left-handed spinor is the matrix
@@ -282,15 +271,8 @@ component. -/
 lemma gammaMatrix_apply_mk (v : Lorentz.Vector) (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     gammaMatrix v ⟨ψ, χ⟩ =
       ⟨⟨(∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ) *ᵥ χ.val⟩, ⟨(∑ μ, v μ • σ μ) *ᵥ ψ.val⟩⟩ := by
-  apply chiralBasis.repr.injective
-  ext i
-  rw [← LinearMap.toMatrix_mulVec_repr chiralBasis chiralBasis, gammaMatrix_toMatrix,
-    chiralBasis_repr_mk, chiralBasis_repr_mk]
-  have h0 : (finSumFinEquiv (m := 2) (n := 2)).symm 0 = Sum.inl 0 := rfl
-  have h1 : (finSumFinEquiv (m := 2) (n := 2)).symm 1 = Sum.inl 1 := rfl
-  have h2 : (finSumFinEquiv (m := 2) (n := 2)).symm 2 = Sum.inr 0 := rfl
-  have h3 : (finSumFinEquiv (m := 2) (n := 2)).symm 3 = Sum.inr 1 := rfl
-  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two, h0, h1, h2, h3]
+  rw [apply_mk_of_toMatrix_eq_fromBlocks (gammaMatrix_toMatrix v), zero_mulVec, zero_mulVec,
+    zero_add, add_zero]
 
 /-- The chirality `γ⁵`, which is `gamma5`, is minus one on the left-handed component of a Dirac
 fermion and plus one on its dual right-handed component. -/
@@ -304,7 +286,7 @@ lemma gamma5_apply_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
 
 /-!
 
-## F. The two chiralities
+## E. The two chiralities
 
 -/
 
@@ -356,7 +338,7 @@ lemma rep_mul_gamma5_eq_gamma5_mul_rep (A : SL(2, ℂ)) : rep A * gamma5 = gamma
 
 /-!
 
-## G. The gamma matrices in chiral coordinates and on plane waves
+## F. The gamma matrices in chiral coordinates and on plane waves
 
 -/
 
