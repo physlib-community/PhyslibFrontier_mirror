@@ -1,0 +1,178 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.IsEuclidean
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+/-!
+
+# The massless second Symanzik polynomial
+
+## i. Overview
+
+For a Feynman graph whose internal propagators are all massless, the second Symanzik polynomial
+depends only on the external momenta flowing into the vertices. It is a sum over the spanning
+2-forests of the graph. Each spanning 2-forest contributes minus its cut momentum squared times
+the product of the Feynman parameters of the internal edges outside the spanning 2-forest.
+Following Bogner and Weinzierl, we work in units where the arbitrary mass scale is one.
+
+In this module we define `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial`. We prove that
+it vanishes for zero external momenta and for graphs with at most one vertex, and that it is
+invariant under simultaneous Lorentz transformations of the external momenta. We also show that
+it is homogeneous of degree the loop number plus one for a connected Feynman graph, linear in
+each Feynman parameter, and nonnegative in the Euclidean region.
+
+## ii. Key results
+
+- `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial` : the massless second Symanzik
+  polynomial of a Feynman graph.
+- `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial_lorentz_smul` : the massless second
+  Symanzik polynomial is invariant under simultaneous Lorentz transformations of all external
+  momenta.
+- `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial_isHomogeneous` : for a connected
+  Feynman graph, the massless second Symanzik polynomial is homogeneous of degree the loop number
+  plus one.
+- `FeynmanGraph.Kinematics.degreeOf_masslessSecondSymanzikPolynomial_le_one` : the massless second
+  Symanzik polynomial is linear in each Feynman parameter.
+- `FeynmanGraph.Kinematics.eval_masslessSecondSymanzikPolynomial_nonneg` : in the Euclidean
+  region, the massless second Symanzik polynomial is nonnegative for nonnegative Feynman
+  parameters.
+
+## iii. Table of contents
+
+- A. The massless second Symanzik polynomial
+- B. Degrees in the Feynman parameters
+- C. Nonnegativity in the Euclidean region
+
+## iv. References
+
+* Bogner and Weinzierl, Feynman graph polynomials, section 3, positivity of the second Symanzik
+  polynomial in the Euclidean region.
+  <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
+* Bogner and Weinzierl, Feynman graph polynomials, section 4, eq. (31), the massless second
+  Symanzik polynomial as a sum over spanning 2-forests and its degrees in the Feynman parameters.
+  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+
+-/
+
+@[expose] public section
+
+open MvPolynomial
+
+namespace FeynmanGraph.Kinematics
+
+variable {V E : Type*} {d : ℕ} {K : Kinematics V E d}
+
+/-!
+
+## A. The massless second Symanzik polynomial
+
+-/
+
+variable (K) in
+open Classical in
+/-- The massless second Symanzik polynomial of a Feynman graph, a polynomial in the Feynman
+parameters of the internal edges. It is the sum over spanning 2-forests of minus the cut momentum
+squared times the product of the Feynman parameters of the internal edges outside the spanning
+2-forest. We work in units where the mass scale is one. -/
+noncomputable def masslessSecondSymanzikPolynomial [Fintype V] [Fintype E] :
+    MvPolynomial E ℝ :=
+  ∑ F ∈ {F : Finset E | K.IsSpanningTwoForest F},
+    C (-K.twoForestMomentumSquared F) * ∏ e ∈ Fᶜ, X e
+
+/-- The massless second Symanzik polynomial written as a sum over the spanning 2-forests of the
+Feynman graph. -/
+lemma masslessSecondSymanzikPolynomial_eq_sum [Fintype V] [Fintype E] [DecidableEq E]
+    [DecidablePred fun F : Finset E => K.IsSpanningTwoForest (F : Set E)] :
+    K.masslessSecondSymanzikPolynomial =
+      ∑ F ∈ {F : Finset E | K.IsSpanningTwoForest (F : Set E)},
+        C (-K.twoForestMomentumSquared F) * ∏ e ∈ Fᶜ, X e := by
+  classical
+  rw [masslessSecondSymanzikPolynomial]
+  refine Finset.sum_congr (Finset.filter_congr_decidable _ _ _) fun F _ => ?_
+  congr 1
+  refine Finset.prod_congr ?_ fun _ _ => rfl
+  ext e
+  simp
+
+/-- When all external momenta vanish, the massless second Symanzik polynomial vanishes. -/
+lemma masslessSecondSymanzikPolynomial_eq_zero_of_externalMomentum_eq_zero [Fintype V] [Fintype E]
+    (hp : K.externalMomentum = 0) :
+    K.masslessSecondSymanzikPolynomial = 0 := by
+  classical
+  simp [masslessSecondSymanzikPolynomial,
+    K.twoForestMomentumSquared_eq_zero_of_externalMomentum_eq_zero _ hp]
+
+/-- For a Feynman graph with at most one vertex, the massless second Symanzik polynomial
+vanishes. -/
+lemma masslessSecondSymanzikPolynomial_eq_zero_of_subsingleton [Fintype V] [Subsingleton V]
+    [Fintype E] :
+    K.masslessSecondSymanzikPolynomial = 0 := by
+  classical
+  rw [masslessSecondSymanzikPolynomial]
+  refine Finset.sum_eq_zero fun F hF => ?_
+  exact absurd (Finset.mem_filter.mp hF).2.nontrivial (not_nontrivial _)
+
+/-- The massless second Symanzik polynomial is invariant under simultaneous Lorentz
+transformations of all external momenta. -/
+lemma masslessSecondSymanzikPolynomial_lorentz_smul [Fintype V] [Fintype E]
+    (Λ : LorentzGroup d) :
+    masslessSecondSymanzikPolynomial
+        { K with externalMomentum := fun v => Λ • K.externalMomentum v } =
+      K.masslessSecondSymanzikPolynomial := by
+  classical
+  simp only [masslessSecondSymanzikPolynomial, twoForestMomentumSquared_lorentz_smul]
+
+/-!
+
+## B. Degrees in the Feynman parameters
+
+-/
+
+/-- For a connected Feynman graph, the massless second Symanzik polynomial is homogeneous in the
+Feynman parameters, of degree the loop number plus one. -/
+lemma masslessSecondSymanzikPolynomial_isHomogeneous [Fintype V] [Fintype E]
+    (hK : K.IsConnected) :
+    K.masslessSecondSymanzikPolynomial.IsHomogeneous (K.loopNumber + 1) := by
+  classical
+  refine IsHomogeneous.sum _ _ _ fun F hF => ?_
+  simpa using (isHomogeneous_C E (-K.twoForestMomentumSquared F)).mul
+    (by
+      rw [← (Finset.mem_filter.mp hF).2.card_compl hK, Finset.card_eq_sum_ones]
+      exact IsHomogeneous.prod _ _ _ fun e _ => isHomogeneous_X ℝ e)
+
+/-- The massless second Symanzik polynomial is linear in each Feynman parameter. -/
+lemma degreeOf_masslessSecondSymanzikPolynomial_le_one [Fintype V] [Fintype E] (e : E) :
+    K.masslessSecondSymanzikPolynomial.degreeOf e ≤ 1 := by
+  classical
+  refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun F _ => ?_)
+  refine (degreeOf_mul_le e _ _).trans ?_
+  rw [degreeOf_C, zero_add]
+  refine (degreeOf_prod_le _ _ _).trans ?_
+  simp only [degreeOf_X, Finset.sum_ite_eq]
+  split_ifs <;> simp
+
+/-!
+
+## C. Nonnegativity in the Euclidean region
+
+-/
+
+/-- In the Euclidean region, the massless second Symanzik polynomial is nonnegative for nonnegative
+Feynman parameters. -/
+lemma eval_masslessSecondSymanzikPolynomial_nonneg [Fintype V] [Fintype E]
+    (hK : K.IsEuclidean) {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) :
+    0 ≤ eval x K.masslessSecondSymanzikPolynomial := by
+  classical
+  rw [masslessSecondSymanzikPolynomial, map_sum]
+  refine Finset.sum_nonneg fun F hF => ?_
+  rw [map_mul, eval_C, map_prod]
+  refine mul_nonneg (neg_nonneg.mpr (hK F (Finset.mem_filter.mp hF).2)) ?_
+  exact Finset.prod_nonneg fun e _ => by simpa using hx e
+
+end FeynmanGraph.Kinematics

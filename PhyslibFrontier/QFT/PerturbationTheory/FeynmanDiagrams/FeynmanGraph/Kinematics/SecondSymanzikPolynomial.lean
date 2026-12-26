@@ -1,0 +1,167 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.FirstSymanzikPolynomial
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.MassTerm
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.MasslessSecondSymanzikPolynomial
+/-!
+
+# The second Symanzik polynomial
+
+## i. Overview
+
+The second Symanzik polynomial of a Feynman graph encodes how a Feynman integral depends on the
+external momenta flowing into the vertices and on the masses of the internal propagators. It is
+the sum of the massless second Symanzik polynomial and the product of the first Symanzik
+polynomial with the mass term. Following Bogner and Weinzierl, we work in units where the
+arbitrary mass scale is one.
+
+In this module we define `FeynmanGraph.Kinematics.secondSymanzikPolynomial`. We prove Lorentz
+invariance and the special cases of massless propagators and vanishing external momenta. We also
+show that the second Symanzik polynomial is homogeneous of degree the loop number plus one for a
+connected Feynman graph, bound its degree in each Feynman parameter, and prove nonnegativity and
+positivity in the Euclidean region.
+
+## ii. Key results
+
+- `FeynmanGraph.Kinematics.secondSymanzikPolynomial` : the second Symanzik polynomial of a
+  Feynman graph.
+- `FeynmanGraph.Kinematics.secondSymanzikPolynomial_lorentz_smul` : the second Symanzik
+  polynomial is invariant under simultaneous Lorentz transformations of the external momenta.
+- `FeynmanGraph.Kinematics.secondSymanzikPolynomial_isHomogeneous` : for a connected Feynman
+  graph, the second Symanzik polynomial is homogeneous of degree the loop number plus one.
+- `FeynmanGraph.Kinematics.degreeOf_secondSymanzikPolynomial_le_two` : the second Symanzik
+  polynomial is at most quadratic in each Feynman parameter.
+- `FeynmanGraph.Kinematics.degreeOf_secondSymanzikPolynomial_le_one_of_mass_eq_zero` : the second
+  Symanzik polynomial is linear in the Feynman parameter of a massless internal line.
+- `FeynmanGraph.Kinematics.eval_secondSymanzikPolynomial_pos` : in the Euclidean region with
+  positive Feynman parameters, the second Symanzik polynomial is positive for a connected Feynman
+  graph with at least one massive internal line.
+
+## iii. Table of contents
+
+- A. The second Symanzik polynomial
+- B. Degrees in the Feynman parameters
+- C. Positivity in the Euclidean region
+
+## iv. References
+
+* Bogner and Weinzierl, Feynman graph polynomials, section 3, positivity of the second Symanzik
+  polynomial in the Euclidean region.
+  <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
+* Bogner and Weinzierl, Feynman graph polynomials, section 4, eqs. (27)–(28), the second Symanzik
+  polynomial as the sum of its massless and mass parts and its homogeneity degree.
+  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+
+-/
+
+@[expose] public section
+
+open MvPolynomial
+
+namespace FeynmanGraph.Kinematics
+
+variable {V E : Type*} {d : ℕ} {K : Kinematics V E d}
+
+/-!
+
+## A. The second Symanzik polynomial
+
+-/
+
+variable (K) in
+/-- The second Symanzik polynomial of a Feynman graph with external momenta and internal
+propagator masses. It is the massless second Symanzik polynomial plus the product of the first
+Symanzik polynomial and the mass term. We work in units where the mass scale is one. -/
+noncomputable def secondSymanzikPolynomial [Fintype V] [Fintype E] : MvPolynomial E ℝ :=
+  K.masslessSecondSymanzikPolynomial + K.firstSymanzikPolynomial * K.massTerm
+
+/-- When all internal propagators are massless, the second Symanzik polynomial reduces to the
+massless second Symanzik polynomial. -/
+lemma secondSymanzikPolynomial_eq_masslessSecondSymanzikPolynomial_of_mass_eq_zero
+    [Fintype V] [Fintype E] (hm : K.mass = 0) :
+    K.secondSymanzikPolynomial = K.masslessSecondSymanzikPolynomial := by
+  simp [secondSymanzikPolynomial, K.massTerm_eq_zero_of_mass_eq_zero hm]
+
+/-- When all external momenta vanish, the second Symanzik polynomial reduces to the product of the
+first Symanzik polynomial and the mass term. -/
+lemma secondSymanzikPolynomial_eq_firstSymanzikPolynomial_mul_massTerm_of_externalMomentum_eq_zero
+    [Fintype V] [Fintype E] (hp : K.externalMomentum = 0) :
+    K.secondSymanzikPolynomial = K.firstSymanzikPolynomial * K.massTerm := by
+  simp [secondSymanzikPolynomial,
+    K.masslessSecondSymanzikPolynomial_eq_zero_of_externalMomentum_eq_zero hp]
+
+/-- The second Symanzik polynomial is invariant under simultaneous Lorentz transformations of all
+external momenta. -/
+lemma secondSymanzikPolynomial_lorentz_smul [Fintype V] [Fintype E] (Λ : LorentzGroup d) :
+    ({ K with externalMomentum := fun v => Λ • K.externalMomentum v }).secondSymanzikPolynomial =
+      K.secondSymanzikPolynomial := by
+  simp only [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_lorentz_smul]
+  rfl
+
+/-!
+
+## B. Degrees in the Feynman parameters
+
+-/
+
+/-- For a connected Feynman graph, the second Symanzik polynomial is homogeneous in the Feynman
+parameters, of degree the loop number plus one. -/
+lemma secondSymanzikPolynomial_isHomogeneous [Fintype V] [Fintype E] (hK : K.IsConnected) :
+    K.secondSymanzikPolynomial.IsHomogeneous (K.loopNumber + 1) :=
+  (K.masslessSecondSymanzikPolynomial_isHomogeneous hK).add
+    (K.firstSymanzikPolynomial_isHomogeneous.mul K.massTerm_isHomogeneous)
+
+/-- The second Symanzik polynomial is at most quadratic in each Feynman parameter. -/
+lemma degreeOf_secondSymanzikPolynomial_le_two [Fintype V] [Fintype E] (e : E) :
+    K.secondSymanzikPolynomial.degreeOf e ≤ 2 := by
+  refine (degreeOf_add_le e _ _).trans (max_le ?_ ?_)
+  · exact (K.degreeOf_masslessSecondSymanzikPolynomial_le_one e).trans (by omega)
+  · refine (degreeOf_mul_le e _ _).trans ?_
+    have h1 := K.degreeOf_firstSymanzikPolynomial_le_one e
+    have h2 := K.degreeOf_massTerm_le_one e
+    omega
+
+/-- The second Symanzik polynomial is linear in the Feynman parameter of a massless internal
+line. -/
+lemma degreeOf_secondSymanzikPolynomial_le_one_of_mass_eq_zero [Fintype V] [Fintype E]
+    {e : E} (hm : K.mass e = 0) :
+    K.secondSymanzikPolynomial.degreeOf e ≤ 1 := by
+  refine (degreeOf_add_le e _ _).trans
+    (max_le (K.degreeOf_masslessSecondSymanzikPolynomial_le_one e) ?_)
+  refine (degreeOf_mul_le e _ _).trans ?_
+  have h1 := K.degreeOf_firstSymanzikPolynomial_le_one e
+  have h2 := K.degreeOf_massTerm_eq_zero_of_mass_eq_zero hm
+  omega
+
+/-!
+
+## C. Positivity in the Euclidean region
+
+-/
+
+/-- In the Euclidean region, the second Symanzik polynomial is nonnegative when all Feynman
+parameters are nonnegative. -/
+lemma eval_secondSymanzikPolynomial_nonneg [Fintype V] [Fintype E]
+    (hK : K.IsEuclidean) {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) :
+    0 ≤ eval x K.secondSymanzikPolynomial := by
+  rw [secondSymanzikPolynomial, map_add, map_mul]
+  exact add_nonneg (K.eval_masslessSecondSymanzikPolynomial_nonneg hK hx)
+    (mul_nonneg (K.eval_firstSymanzikPolynomial_nonneg hx) (K.eval_massTerm_nonneg hx))
+
+/-- In the Euclidean region, the second Symanzik polynomial of a connected Feynman graph with at
+least one massive internal line is strictly positive when all Feynman parameters are positive. -/
+lemma eval_secondSymanzikPolynomial_pos [Fintype V] [Fintype E]
+    (hconn : K.IsConnected) (hK : K.IsEuclidean) (hm : ∃ e, K.mass e ≠ 0)
+    {x : E → ℝ} (hx : ∀ e, 0 < x e) :
+    0 < eval x K.secondSymanzikPolynomial := by
+  rw [secondSymanzikPolynomial, map_add, map_mul]
+  exact add_pos_of_nonneg_of_pos
+    (K.eval_masslessSecondSymanzikPolynomial_nonneg hK fun e => (hx e).le)
+    (mul_pos (hconn.eval_firstSymanzikPolynomial_pos hx) (K.eval_massTerm_pos hm hx))
+
+end FeynmanGraph.Kinematics
