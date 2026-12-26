@@ -36,6 +36,13 @@ uncontracted field `i` contributes a factor `a i`, such as the value of a classi
 
 ## iv. References
 
+* G. C. Wick, The Evaluation of the Collision Matrix, Phys. Rev. 80 (1950), 268–272. Wick's rule
+  is named after this paper. Its abstract on p. 268 announces an algebraic theorem that simplifies
+  Dyson's reduction of the S-matrix to a sum over Feynman graphs.
+  <https://doi.org/10.1103/PhysRev.80.268>. [ref: wick_1950]
+* M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 4.3 (Wick's
+  theorem, which writes a time-ordered product of free fields as a normal-ordered sum over all
+  possible contractions of pairs of them). [ref: peskin_schroeder_qft]
 * Wikipedia contributors, Wick's theorem, section Statement of the theorem (contractions of a
   product of fields). <https://en.wikipedia.org/wiki/Wick%27s_theorem#Statement_of_the_theorem>.
   [ref: wikipedia_wicks_theorem]
