@@ -97,6 +97,10 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 
 ## iv. References
 
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  sections 2–3, eqs. (4) and (9), pp. 613–615, anticommuting Dirac matrices and relativistic
+  covariance of the Dirac equation.
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=4>. [ref: dirac_1928]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 1.1, for the action of `SL(2, ℂ)` on four-vectors written as Hermitian
   matrices.
