@@ -75,18 +75,12 @@ generator keeps the Minkowski square of the four-vector `v` fixed. -/
 lemma sum_sum_minkowskiMatrix_mul_smul_eq_zero {M : Type*} [AddCommGroup M] [Module ℝ M]
     (X : lorentzAlgebra) (S : Fin 1 ⊕ Fin 3 → Fin 1 ⊕ Fin 3 → M) (hS : ∀ μ ν, S μ ν = S ν μ) :
     ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν = 0 := by
-  have hneg : ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν =
+  have h : ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν =
       -∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν := by
-    conv_lhs => rw [Finset.sum_comm]
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun μ _ => ?_
-    rw [minkowskiMatrix_mul_apply_eq_neg X μ ν, neg_smul, hS]
-  have h2 : (2 : ℝ) • ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν = 0 := by
-    rw [two_smul]
-    nth_rewrite 1 [hneg]
-    exact neg_add_cancel _
-  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+    refine Finset.sum_comm.trans ?_
+    simp only [← Finset.sum_neg_distrib, ← neg_smul]
+    refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun μ _ => ?_
+    rw [minkowskiMatrix_mul_apply_eq_neg X μ ν, hS]
+  rwa [eq_neg_iff_add_eq_zero, ← two_smul ℝ, smul_eq_zero_iff_right two_ne_zero] at h
 
 end lorentzAlgebra

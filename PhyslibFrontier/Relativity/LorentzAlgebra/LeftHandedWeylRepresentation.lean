@@ -286,10 +286,10 @@ lemma leftHandedWeylRepresentation_boost_eq_smul_rotation (i : Fin 3) :
   rw [I_sq]
   ring
 
-/-- On left-handed Weyl spinors, the matrix of an element `X` of the Lorentz algebra is one quarter
-of the sum over the spacetime indices `μ` and `ν` of `minkowskiMatrix μ μ * X.1 μ ν` times
-`σ μ * (minkowskiMatrix ν ν • σ ν)`. Here `X.1 μ ν` is a component of `X`, `minkowskiMatrix` is
-the Minkowski metric and `σ μ` is a Pauli matrix. -/
+/-- On left-handed Weyl spinors, every element `X` of the Lorentz algebra acts by the contraction
+`(1 / 4) X_{μν} σ^μ σ̄^ν`, summed over `μ` and `ν`. Here `X_{μν}` is the lowered entry
+`minkowskiMatrix μ μ * X.1 μ ν`. The matrix `σ^μ` is the Pauli matrix `σ μ`, with `σ^0` the
+identity. The matrix `σ̄^ν` is `minkowskiMatrix ν ν • σ ν`, that is `(1, -σ⃗)`. -/
 lemma leftHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
     leftHandedWeylRepresentation X = (1 / 4 : ℝ) • ∑ μ, ∑ ν,
       (minkowskiMatrix μ μ * X.1 μ ν) • (σ μ * (minkowskiMatrix ν ν • σ ν)) := by
