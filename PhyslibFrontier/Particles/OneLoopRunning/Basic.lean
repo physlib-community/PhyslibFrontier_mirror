@@ -1,0 +1,85 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Analysis.Real.Pi.Bounds
+/-!
+
+# The one-loop running of a gauge coupling
+
+## i. Overview
+
+The strength of a gauge interaction depends on the energy scale `μ` at which it is measured. The
+renormalisation group equation describes this dependence. For the gauge coupling `g` it reads
+`μ dg/dμ = β(g)`, where `β` is the beta function. At one loop the beta function is
+`β(g) = -b₀ g³ / (16π²)`. The number `b₀` depends on the gauge group and on the matter fields.
+
+A measurement fixes the coupling at one scale. We call this scale the reference scale `μ₀`, and
+the coupling measured there the reference coupling `g₀`. The three numbers `b₀`, `μ₀` and `g₀`
+determine the coupling at the other scales. They are the data of `OneLoopRunning`.
+
+In Lean `b₀` is `R.oneLoopCoefficient`, `μ₀` is `R.referenceScale` and `g₀` is
+`R.referenceCoupling`. The scales are positive real numbers, in any fixed unit of energy.
+
+## ii. Key results
+
+- `OneLoopRunning` : the one-loop coefficient, the reference scale and the reference coupling.
+- `OneLoopRunning.betaFunction` : the one-loop beta function `-b₀ g³ / (16π²)`.
+
+## iii. Table of contents
+
+- A. The data of the running
+- B. The beta function
+
+## iv. References
+
+* Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
+  Section 16.5 (the one-loop beta function of a non-Abelian gauge theory).
+  [ref: peskin_schroeder_qft]
+
+-/
+
+@[expose] public section
+
+/-!
+
+## A. The data of the running
+
+-/
+
+/-- The data that determine the one-loop running of a gauge coupling. -/
+structure OneLoopRunning where
+  /-- The coefficient of the one-loop beta function, written `b₀` in the literature. -/
+  oneLoopCoefficient : ℝ
+  /-- The energy scale at which the coupling is measured, written `μ₀` in the literature. -/
+  referenceScale : ℝ
+  /-- The coupling measured at the reference scale, written `g₀` in the literature. -/
+  referenceCoupling : ℝ
+  /-- The reference scale is positive. -/
+  referenceScale_pos : 0 < referenceScale
+  /-- The reference coupling is positive. -/
+  referenceCoupling_pos : 0 < referenceCoupling
+
+noncomputable section
+
+namespace OneLoopRunning
+
+open Real
+
+/-!
+
+## B. The beta function
+
+-/
+
+/-- The one-loop beta function `-b₀ g³ / (16π²)` of a gauge coupling `g`. -/
+def betaFunction (R : OneLoopRunning) (g : ℝ) : ℝ := -R.oneLoopCoefficient * g ^ 3 / (16 * π ^ 2)
+
+/-- The beta function at the coupling `g` is `-b₀ g³ / (16π²)`. -/
+lemma betaFunction_apply (R : OneLoopRunning) (g : ℝ) :
+    R.betaFunction g = -R.oneLoopCoefficient * g ^ 3 / (16 * π ^ 2) := rfl
+
+end OneLoopRunning

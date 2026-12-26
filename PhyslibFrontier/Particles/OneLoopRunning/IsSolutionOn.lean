@@ -1,0 +1,169 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
+public import PhyslibFrontier.Particles.OneLoopRunning.RunningCoupling
+/-!
+
+# Solutions of the one-loop renormalisation group equation
+
+## i. Overview
+
+A coupling `g` that depends on the energy scale `μ` obeys the one-loop renormalisation group
+equation when `μ dg/dμ = -b₀ g³ / (16π²)`. This file solves the equation with the initial
+condition `g(μ₀) = g₀ > 0`, for any sign of `b₀`.
+
+`OneLoopRunning.IsSolutionOn g I` says that `g` solves the equation on an interval `I` of energy
+scales. The interval contains the reference scale `μ₀`.
+
+The running coupling is a solution on all scales where `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` is
+positive. It is also the only solution. Any solution on `I` satisfies
+`1/g(μ)² = 1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`, so no solution reaches a scale where the right-hand side
+is zero or negative. That `g` stays nonzero is proved, not assumed.
+
+## ii. Key results
+
+- `OneLoopRunning.IsSolutionOn` : a coupling solves the renormalisation group equation on an
+  interval of energy scales.
+- `OneLoopRunning.isSolutionOn_runningCoupling` : the running coupling is a solution.
+- `OneLoopRunning.IsSolutionOn.one_div_sq_eq_inverseSquaredCoupling` : the inverse square of any
+  solution is `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
+- `OneLoopRunning.IsSolutionOn.eq_runningCoupling` : any solution is the running coupling.
+
+## iii. Table of contents
+
+- A. Solutions of the renormalisation group equation
+- B. The running coupling is a solution
+- C. Every solution is the running coupling
+
+## iv. References
+
+* Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
+  Section 12.3 (the evolution of a coupling with the energy scale) and Section 17.2 (the one-loop
+  running of the strong coupling). [ref: peskin_schroeder_qft]
+
+-/
+
+@[expose] public section
+
+namespace OneLoopRunning
+
+open Real Set
+
+/-!
+
+## A. Solutions of the renormalisation group equation
+
+-/
+
+/-- The coupling `g`, a function of the energy scale, solves the one-loop renormalisation group
+  equation on the interval `I` of energy scales and equals the reference coupling at the reference
+  scale. -/
+structure IsSolutionOn (R : OneLoopRunning) (g : ℝ → ℝ) (I : Set ℝ) : Prop where
+  /-- The energy scales form an interval. -/
+  ordConnected : I.OrdConnected
+  /-- The energy scales are positive. -/
+  scale_pos : ∀ μ ∈ I, 0 < μ
+  /-- The reference scale is one of the energy scales. -/
+  referenceScale_mem : R.referenceScale ∈ I
+  /-- The coupling at the reference scale is the reference coupling. -/
+  apply_referenceScale : g R.referenceScale = R.referenceCoupling
+  /-- The coupling is a differentiable function of the energy scale. -/
+  differentiableAt : ∀ μ ∈ I, DifferentiableAt ℝ g μ
+  /-- The renormalisation group equation `μ dg/dμ = β(g)`. -/
+  mul_deriv_eq_betaFunction : ∀ μ ∈ I, μ * deriv g μ = R.betaFunction (g μ)
+
+/-!
+
+## B. The running coupling is a solution
+
+-/
+
+/-- The running coupling solves the renormalisation group equation on all energy scales at which
+  the inverse squared coupling is positive. -/
+lemma isSolutionOn_runningCoupling (R : OneLoopRunning) :
+    R.IsSolutionOn R.runningCoupling {μ | 0 < μ ∧ 0 < R.inverseSquaredCoupling μ} where
+  ordConnected := R.ordConnected_setOf_inverseSquaredCoupling_pos
+  scale_pos _ h := h.1
+  referenceScale_mem := ⟨R.referenceScale_pos, by
+    simpa using pow_pos R.referenceCoupling_pos 2⟩
+  apply_referenceScale := R.runningCoupling_referenceScale
+  differentiableAt _ h := (R.hasDerivAt_runningCoupling h.1 h.2).differentiableAt
+  mul_deriv_eq_betaFunction _ h := by
+    rw [(R.hasDerivAt_runningCoupling h.1 h.2).deriv, mul_div_cancel₀ _ h.1.ne']
+
+/-!
+
+## C. Every solution is the running coupling
+
+-/
+
+namespace IsSolutionOn
+
+variable {R : OneLoopRunning} {g : ℝ → ℝ} {I : Set ℝ} {μ : ℝ}
+
+/-- The product of the square `g(μ)²` of a solution and `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` changes with
+  the energy scale `μ` at a rate proportional to its difference from one. -/
+lemma hasDerivAt_sq_mul_inverseSquaredCoupling (h : R.IsSolutionOn g I) (hμ : μ ∈ I) :
+    HasDerivAt (fun x => g x ^ 2 * R.inverseSquaredCoupling x)
+      (R.oneLoopCoefficient / (8 * π ^ 2) * g μ ^ 2 / μ *
+        (1 - g μ ^ 2 * R.inverseSquaredCoupling μ)) μ := by
+  have hμ₀ : 0 < μ := h.scale_pos μ hμ
+  refine (((h.differentiableAt μ hμ).hasDerivAt.pow 2).mul
+    (R.hasDerivAt_inverseSquaredCoupling hμ₀)).congr_deriv ?_
+  rw [eq_div_of_mul_eq hμ₀.ne' ((mul_comm _ _).trans (h.mul_deriv_eq_betaFunction μ hμ))]
+  simp only [betaFunction_apply, Pi.pow_apply]
+  field_simp
+  ring
+
+/-- The square `g(μ)²` of a solution times `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` equals one at every
+  energy scale `μ` of the interval. -/
+lemma sq_mul_inverseSquaredCoupling_eq_one (h : R.IsSolutionOn g I) (hμ : μ ∈ I) :
+    g μ ^ 2 * R.inverseSquaredCoupling μ = 1 := by
+  have hsub : uIcc R.referenceScale μ ⊆ I := h.ordConnected.uIcc_subset h.referenceScale_mem hμ
+  have hinit : g R.referenceScale ^ 2 * R.inverseSquaredCoupling R.referenceScale = 1 := by
+    rw [h.apply_referenceScale, inverseSquaredCoupling_referenceScale,
+      mul_one_div_cancel (pow_pos R.referenceCoupling_pos 2).ne']
+  refine sub_eq_zero.1 (eq_zero_of_hasDerivAt_smul_self
+    (f := fun x => g x ^ 2 * R.inverseSquaredCoupling x - 1)
+    (w := fun x => -(R.oneLoopCoefficient / (8 * π ^ 2) * g x ^ 2 / x))
+    (fun x hx => ?_) (fun x hx => ?_) (sub_eq_zero.2 hinit))
+  · exact (((h.differentiableAt x (hsub hx)).continuousAt.pow 2).const_mul _ |>.div continuousAt_id
+      (h.scale_pos x (hsub hx)).ne').neg.continuousWithinAt
+  · refine ((h.hasDerivAt_sq_mul_inverseSquaredCoupling (hsub hx)).sub_const 1).congr_deriv ?_
+    rw [smul_eq_mul]
+    ring
+
+/-- The expression `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` is positive at every energy scale `μ` that a
+  solution reaches. -/
+lemma inverseSquaredCoupling_pos (h : R.IsSolutionOn g I) (hμ : μ ∈ I) :
+    0 < R.inverseSquaredCoupling μ :=
+  pos_of_mul_pos_right (h.sq_mul_inverseSquaredCoupling_eq_one hμ ▸ one_pos) (sq_nonneg _)
+
+/-- The inverse square of any solution `g` at the energy scale `μ` is
+  `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`. -/
+lemma one_div_sq_eq_inverseSquaredCoupling (h : R.IsSolutionOn g I) (hμ : μ ∈ I) :
+    1 / g μ ^ 2 = R.inverseSquaredCoupling μ :=
+  (eq_one_div_of_mul_eq_one_right (h.sq_mul_inverseSquaredCoupling_eq_one hμ)).symm
+
+/-- A solution stays positive at every energy scale `μ` of the interval. -/
+lemma apply_pos (h : R.IsSolutionOn g I) (hμ : μ ∈ I) : 0 < g μ := by
+  by_contra hneg
+  obtain ⟨x, hx, hx₀⟩ := h.ordConnected.isPreconnected.intermediate_value hμ h.referenceScale_mem
+    (fun x hx => (h.differentiableAt x hx).continuousAt.continuousWithinAt)
+    ⟨not_lt.1 hneg, (h.apply_referenceScale ▸ R.referenceCoupling_pos).le⟩
+  simpa [hx₀] using h.sq_mul_inverseSquaredCoupling_eq_one hx
+
+/-- Any solution of the renormalisation group equation is the running coupling at every energy
+  scale `μ` of the interval. -/
+lemma eq_runningCoupling (h : R.IsSolutionOn g I) (hμ : μ ∈ I) : g μ = R.runningCoupling μ :=
+  (R.runningCoupling_eq_of_one_div_sq_eq (h.apply_pos hμ)
+    (h.one_div_sq_eq_inverseSquaredCoupling hμ)).symm
+
+end IsSolutionOn
+
+end OneLoopRunning
