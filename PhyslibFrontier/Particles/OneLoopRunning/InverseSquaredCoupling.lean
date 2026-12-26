@@ -1,0 +1,92 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import PhyslibFrontier.Particles.OneLoopRunning.Basic
+/-!
+
+# The inverse squared coupling at one loop
+
+## i. Overview
+
+At one loop the inverse square of a gauge coupling is linear in the logarithm of the energy
+scale `μ`. It is `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`, where `b₀` is the one-loop coefficient and `g₀`
+is the coupling at the reference scale `μ₀`. There is a coupling only at the scales where this
+expression is positive.
+
+## ii. Key results
+
+- `OneLoopRunning.inverseSquaredCoupling` : the expression `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
+- `OneLoopRunning.ordConnected_setOf_inverseSquaredCoupling_pos` : the scales at which it is
+  positive form an interval.
+
+## iii. Table of contents
+
+- A. The inverse squared coupling
+
+## iv. References
+
+* Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
+  Section 17.2 (the one-loop running of the strong coupling). [ref: peskin_schroeder_qft]
+
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace OneLoopRunning
+
+open Real
+
+variable (R : OneLoopRunning) {μ : ℝ}
+
+/-!
+
+## A. The inverse squared coupling
+
+-/
+
+/-- The inverse squared coupling `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` at the energy scale `μ`. -/
+def inverseSquaredCoupling (μ : ℝ) : ℝ :=
+  1 / R.referenceCoupling ^ 2 +
+    R.oneLoopCoefficient / (8 * π ^ 2) * log (μ / R.referenceScale)
+
+/-- At the reference scale the inverse squared coupling is that of the reference coupling. -/
+@[simp]
+lemma inverseSquaredCoupling_referenceScale :
+    R.inverseSquaredCoupling R.referenceScale = 1 / R.referenceCoupling ^ 2 := by
+  simp [inverseSquaredCoupling, R.referenceScale_pos.ne']
+
+/-- The inverse squared coupling changes with the energy scale `μ` at the rate
+  `b₀ / (8π²) / μ`. -/
+lemma hasDerivAt_inverseSquaredCoupling (hμ : 0 < μ) :
+    HasDerivAt R.inverseSquaredCoupling (R.oneLoopCoefficient / (8 * π ^ 2) / μ) μ := by
+  have hμ₀ := R.referenceScale_pos
+  refine ((((hasDerivAt_id μ).div_const R.referenceScale).log (div_pos hμ hμ₀).ne').const_mul
+    (R.oneLoopCoefficient / (8 * π ^ 2)) |>.const_add
+      (1 / R.referenceCoupling ^ 2)).congr_deriv ?_
+  simp only [id]
+  field_simp
+
+/-- The energy scales at which the inverse squared coupling is positive form an interval. -/
+lemma ordConnected_setOf_inverseSquaredCoupling_pos :
+    {μ | 0 < μ ∧ 0 < R.inverseSquaredCoupling μ}.OrdConnected := by
+  have hμ₀ := R.referenceScale_pos
+  refine ⟨fun x hx y hy z hz => ?_⟩
+  have hz₀ : 0 < z := hx.1.trans_le hz.1
+  have hxz : log (x / R.referenceScale) ≤ log (z / R.referenceScale) :=
+    log_le_log (div_pos hx.1 hμ₀) (div_le_div_of_nonneg_right hz.1 hμ₀.le)
+  have hzy : log (z / R.referenceScale) ≤ log (y / R.referenceScale) :=
+    log_le_log (div_pos hz₀ hμ₀) (div_le_div_of_nonneg_right hz.2 hμ₀.le)
+  refine ⟨hz₀, ?_⟩
+  rcases le_total 0 R.oneLoopCoefficient with hb | hb
+  · exact hx.2.trans_le (add_le_add_right (mul_le_mul_of_nonneg_left hxz (by positivity)) _)
+  · exact hy.2.trans_le (add_le_add_right (mul_le_mul_of_nonpos_left hzy
+      (div_nonpos_of_nonpos_of_nonneg hb (by positivity))) _)
+
+end OneLoopRunning
