@@ -185,41 +185,6 @@ lemma boostAxis_smul_tachyonicMomentum (i : Fin 3) (t : ℝ) (ht : t ≠ 0) :
     · simp [LorentzGroup.boostAxis_apply, tachyonicMomentum_eq_smul_basis, basis_apply, hj,
         Ne.symm hj]
 
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- The boosted zero-energy four-momentum still scales as mass times velocity under a change of
-units. -/
-lemma boostAxis_smul_tachyonicMomentum_isDimensionallyCorrect (i : Fin 3) (t : ℝ) (ht : t ≠ 0) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (⟨LorentzGroup.boostAxis i t ht • tachyonicMomentum c m.val i⟩ :
-        WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3))) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext m
-  apply WithDim.ext
-  simp only [scaleUnit_apply_fun, WithDim.scaleUnit_val, tachyonicMomentum_eq_smul_basis]
-  rw [← actionCLM_apply, ← actionCLM_apply, map_smul, map_smul, actionCLM_apply]
-  simp only [SpeedOfLight.scaleUnit_val, NNReal.smul_def, smul_eq_mul, smul_smul]
-  rw [mul_mul_mul_comm, ← NNReal.coe_mul, ← map_mul, ← mul_assoc, ← NNReal.coe_mul,
-    dimScale_mul_symm, NNReal.coe_one, one_mul]
-
-open Dimension UnitDependent LTMCTUnitChoices in
-/-- The explicit time component and momentum of the boosted zero-energy four-momentum scale as
-mass times velocity under a change of units. -/
-lemma boostAxis_smul_tachyonicMomentum_eq_isDimensionallyCorrect (i : Fin 3) (t : ℝ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (⟨(-(m.val * c.val * (t ^ 2 - t⁻¹ ^ 2) / 2)) • basis (Sum.inl 0) +
-        (m.val * c.val * (t ^ 2 + t⁻¹ ^ 2) / 2) • basis (Sum.inr i)⟩ :
-        WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3))) := by
-  by_cases ht : t = 0
-  · subst ht
-    rw [isDimensionallyCorrect_fun_iff]
-    intro u v c
-    funext m
-    apply WithDim.ext
-    simp [WithDim.scaleUnit_val]
-  · simpa only [boostAxis_smul_tachyonicMomentum] using
-      boostAxis_smul_tachyonicMomentum_isDimensionallyCorrect i t ht
-
 /-!
 
 ## C. The tachyonic momentum orbit
@@ -256,26 +221,6 @@ lemma tachyonicMassShell_eq_orbit_tachyonicMomentum (hm : 0 < m) :
     exact (lorentzGroup_smul_mem_tachyonicMassShell_iff Λ.1).mpr
       (tachyonicMomentum_mem_tachyonicMassShell 2)
 
-/-- Membership in the tachyonic momentum orbit, for a positive mass parameter, is independent of
-units. -/
-lemma mem_orbit_tachyonicMomentum_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      0 < m.val ∧ p.val ∈ MulAction.orbit (LorentzGroup.restricted 3)
-        (tachyonicMomentum c m.val 2)) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
-    NNReal.smul_def, smul_eq_mul]
-  have h := NNReal.coe_pos.mpr (dimScale_pos v u M𝓭)
-  apply propext
-  rw [mul_pos_iff_of_pos_left h]
-  refine and_congr_right fun hm => ?_
-  rw [← tachyonicMassShell_eq_orbit_tachyonicMomentum (mul_pos h hm),
-    ← tachyonicMassShell_eq_orbit_tachyonicMomentum hm]
-  apply smul_mem_tachyonicMassShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
-  rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
-
 /-!
 
 ## D. The tachyonic little group
@@ -301,20 +246,6 @@ lemma mem_stabilizer_tachyonicMomentum_iff (hm : m ≠ 0) (i : Fin d) (Λ : rest
       ∀ μ, Λ.1.1 μ (Sum.inr i) = if Sum.inr i = μ then 1 else 0 := by
   rw [stabilizer_tachyonicMomentum hm, mem_stabilizer_basis_iff]
 
-/-- Changing mass and velocity units leaves the tachyonic little group unchanged, even in
-the degenerate case where the momentum vanishes and the entire group fixes it. -/
-lemma stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      MulAction.stabilizer (restricted d) (tachyonicMomentum c m.val i)) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext m
-  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
-  by_cases hm : m.val = 0
-  · simp [hm, tachyonicMomentum_eq_smul_basis]
-  rw [stabilizer_tachyonicMomentum hm, stabilizer_tachyonicMomentum
-    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
-
 /-- For a nonzero mass parameter, the little group of the zero-energy four-momentum along the
 spatial axis `i` consists of the restricted Lorentz transformations of time and the other `d`
 spatial axes, acting with the axis `i` unchanged. In `3 + 1` dimensions this is the restricted
@@ -324,21 +255,6 @@ lemma map_subtype_stabilizer_tachyonicMomentum (hm : m ≠ 0) (c : SpeedOfLight)
     (MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m i)).map
       (restricted (d + 1)).subtype = (restricted d).map (insertAxis i) := by
   rw [stabilizer_tachyonicMomentum hm, map_insertAxis_restricted]
-
-/-- Changing mass and velocity units leaves the tachyonic little group, as a group of Lorentz
-transformations, unchanged. -/
-lemma map_subtype_stabilizer_tachyonicMomentum_isDimensionallyCorrect (i : Fin (d + 1)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      (MulAction.stabilizer (restricted (d + 1)) (tachyonicMomentum c m.val i)).map
-        (restricted (d + 1)).subtype) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext m
-  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
-  by_cases hm : m.val = 0
-  · simp [hm, tachyonicMomentum_eq_smul_basis]
-  rw [map_subtype_stabilizer_tachyonicMomentum hm, map_subtype_stabilizer_tachyonicMomentum
-    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
 
 /-- For a nonzero mass parameter, a restricted Lorentz transformation `Λ` fixes the zero-energy
 four-momentum along the spatial axis `i` exactly when it comes from one, and only one,

@@ -323,27 +323,6 @@ lemma orbit_neg_masslessMomentum (hE : 0 < E) :
   orbit_neg_eq_of_massShell_eq_orbit
     (massShell_zero_eq_orbit_masslessMomentum (c := c) hE)
 
-open Dimension UnitDependent LTMCTUnitChoices
-
-/-- Membership in the negative-energy massless orbit is independent of units. -/
-lemma mem_orbit_neg_masslessMomentum_isDimensionallyCorrect :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector 3)) =>
-      0 < E.val ∧ p.val ∈ MulAction.orbit (LorentzGroup.restricted 3)
-        (-masslessMomentum c E.val 2)) := by
-  intro u v
-  funext c E p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
-    NNReal.smul_def, smul_eq_mul]
-  have h := NNReal.coe_pos.mpr (dimScale_pos v u (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)))
-  apply propext
-  rw [mul_pos_iff_of_pos_left h]
-  refine and_congr_right fun hp => ?_
-  rw [orbit_neg_masslessMomentum (mul_pos h hp), orbit_neg_masslessMomentum hp]
-  apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
-  simp
-
 /-- Take a positive energy `E` and the speed of light `c`. No four-momentum of the orbit of
 `masslessMomentum c E i` is minus another one, or minus itself. Here `i` is the axis of motion.
 All these four-momenta have positive energy, so none is minus another (`ne_neg_of_mem_orbit`).
@@ -379,22 +358,6 @@ lemma stabilizer_masslessMomentum (hE : E ≠ 0) (c : SpeedOfLight) (i : Fin d) 
   rw [MulAction.mem_stabilizer_iff, MulAction.mem_stabilizer_iff, masslessMomentum_eq_smul,
     Subgroup.smul_def, ← actionCLM_apply, map_smul, actionCLM_apply,
     (smul_right_injective (Vector d) (div_ne_zero hE c.pos.ne')).eq_iff, Subgroup.smul_def]
-
-/-- Changing the units of energy and velocity leaves the massless little group unchanged.
-At zero energy the entire restricted Lorentz group fixes the momentum. -/
-lemma stabilizer_masslessMomentum_isDimensionallyCorrect (i : Fin d) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      MulAction.stabilizer (restricted d) (masslessMomentum c E.val i)) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext E
-  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
-  by_cases hE : E.val = 0
-  · simp [hE]
-  have h := dimScale_pos v u (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹))
-  rw [stabilizer_masslessMomentum hE, stabilizer_masslessMomentum
-    (mul_ne_zero (NNReal.coe_ne_zero.mpr h.ne') hE)]
 
 open MatrixGroups SL2C
 
@@ -593,20 +556,6 @@ lemma mul_apply_one_one_of_mem_comap_stabilizer_masslessMomentum (hE : E ≠ 0)
     (A * B).1 1 1 = A.1 1 1 * B.1 1 1 := by
   rw [mem_comap_stabilizer_masslessMomentum_iff hE] at hB
   simp [Matrix.mul_apply, Fin.sum_univ_two, hB.1]
-
-/-- Whether an `SL(2, ℂ)` matrix fixes the massless momentum along the z axis does not depend on
-the units of energy and velocity. -/
-lemma mem_comap_stabilizer_masslessMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (E : WithDim
-      (M𝓭 * (L𝓭 * T𝓭⁻¹) * (L𝓭 * T𝓭⁻¹)) ℝ) =>
-      A ∈ (MulAction.stabilizer (restricted 3) (masslessMomentum c E.val (2 : Fin 3))).comap
-        toRestrictedLorentzGroup) := by
-  intro u v
-  funext c E
-  have h := congrFun (congrFun (stabilizer_masslessMomentum_isDimensionallyCorrect
-    (d := 3) 2 u v) c) E
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left] at h ⊢
-  rw [h]
 
 end Vector
 
