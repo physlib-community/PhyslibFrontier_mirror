@@ -44,6 +44,14 @@ The energy stored in the field is described by the energy density
 
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 6.7 (Poynting's theorem and the
   Poynting vector). [ref: jackson1999classical]
+* J. H. Poynting, On the Transfer of Energy in the Electromagnetic Field, Phil. Trans. R. Soc.
+  Lond. 175 (1884), 343–361. The original paper, where the energy flow is first derived from
+  Maxwell's equations. <https://doi.org/10.1098/rstl.1884.0016>. [ref: poynting_1884]
+* Wikipedia contributors, Poynting vector, introduction (the vector is named after Poynting, who
+  derived it in 1884) and section Formulation in terms of microscopic fields (the vacuum form
+  `1 / 𝓕.μ₀ * (E × B)`, see `poyntingVector_eq_crossProduct`).
+  <https://en.wikipedia.org/wiki/Poynting_vector#Formulation_in_terms_of_microscopic_fields>.
+  [ref: wikipedia_poynting_vector]
 
 -/
 
@@ -64,7 +72,8 @@ variable {d : ℕ}
 /-- The Poynting vector of the electromagnetic field, which describes the flow of energy in the
 field. Its component `i` is the energy crossing a unit area normal to the `i`-th direction, per
 unit time. In three dimensions it is the cross product of the electric and magnetic fields divided
-by the permeability `𝓕.μ₀` of free space, see `poyntingVector_eq_crossProduct`. -/
+by the permeability `𝓕.μ₀` of free space, see `poyntingVector_eq_crossProduct`. It is named after
+J. H. Poynting, who first derived it in 1884. -/
 noncomputable def poyntingVector (𝓕 : FreeSpace) (A : ElectromagneticPotential d) (t : Time)
     (x : Space d) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i =>

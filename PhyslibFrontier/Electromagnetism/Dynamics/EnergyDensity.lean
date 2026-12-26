@@ -43,6 +43,11 @@ density depends only on the electric and magnetic fields, so it is gauge invaria
 
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 6.7 (Poynting's theorem and the
   energy density of the electromagnetic field). [ref: jackson1999classical]
+* Wikipedia contributors, Poynting vector, section Formulation in terms of microscopic fields
+  (the energy density `1 / 2 * (𝓕.ε₀ * ‖E‖ ^ 2 + 1 / 𝓕.μ₀ * ‖B‖ ^ 2)` in vacuum, see
+  `energyDensity_eq_electricField_magneticField`).
+  <https://en.wikipedia.org/wiki/Poynting_vector#Formulation_in_terms_of_microscopic_fields>.
+  [ref: wikipedia_poynting_vector]
 
 -/
 
