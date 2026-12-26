@@ -36,6 +36,14 @@ expression is positive.
 
 ## iv. References
 
+* D. J. Gross and F. Wilczek, Ultraviolet Behavior of Non-Abelian Gauge Theories, Phys. Rev.
+  Lett. 30 (1973), 1343–1346, pp. 1343–1344 (logarithmic running of the squared effective
+  coupling at one loop in non-Abelian gauge theories).
+  <https://doi.org/10.1103/PhysRevLett.30.1343>. [ref: gross_wilczek_1973]
+* H. D. Politzer, Reliable Perturbative Results for Strong Interactions?, Phys. Rev. Lett. 30
+  (1973), 1346–1349, pp. 1346–1347 (logarithmic behaviour of the effective coupling at one loop
+  in Yang–Mills theories).
+  <https://doi.org/10.1103/PhysRevLett.30.1346>. [ref: politzer_1973]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 17.2 (the one-loop running of the strong coupling). [ref: peskin_schroeder_qft]
 * A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.2,
