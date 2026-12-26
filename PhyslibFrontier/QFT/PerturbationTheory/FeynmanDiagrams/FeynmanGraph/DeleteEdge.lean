@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.FirstSymanzikPolynomial
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsSpanningTwoForest
 /-!
 
 # Deleting an internal edge of a Feynman graph
@@ -17,10 +18,10 @@ one fewer internal edge. Together with edge contraction, edge deletion gives the
 deletion-contraction recurrence for the first Symanzik polynomial.
 
 In this module we define the Feynman graph obtained by deleting an internal edge. We relate its
-simple graph and spanning trees to those of the original Feynman graph. A self-loop starts and
-ends at the same vertex. Deleting a self-loop preserves connectedness and reduces the loop number
-by one. It also factors the Feynman parameter of the self-loop out of the first Symanzik
-polynomial.
+simple graph, spanning trees, and spanning 2-forests to those of the original Feynman graph. A
+self-loop starts and ends at the same vertex. Deleting a self-loop preserves connectedness and
+reduces the loop number by one. It also factors the Feynman parameter of the self-loop out of the
+first Symanzik polynomial.
 
 ## ii. Key results
 
@@ -28,6 +29,9 @@ polynomial.
 - `FeynmanGraph.isSpanningTree_deleteEdge_iff` : a set of remaining internal edges is a spanning
   tree of the graph with that edge deleted exactly when it is a spanning tree of the original
   graph.
+- `FeynmanGraph.isSpanningTwoForest_deleteEdge_iff` : a set of remaining internal edges is a
+  spanning 2-forest of the graph with that edge deleted exactly when it is a spanning 2-forest of
+  the original graph.
 - `FeynmanGraph.isConnected_deleteEdge_iff_of_isDiag` : deleting a self-loop preserves
   connectedness.
 - `FeynmanGraph.loopNumber_deleteEdge_add_one_of_isDiag` : deleting a self-loop reduces the loop
@@ -39,7 +43,7 @@ polynomial.
 ## iii. Table of contents
 
 - A. Deleting an internal edge
-- B. Simple graph and spanning trees
+- B. Simple graph, spanning trees and spanning 2-forests
 - C. Deleting a self-loop
 
 ## iv. References
@@ -78,7 +82,7 @@ lemma deleteEdge_ends (e : E) (e' : {e' : E // e' ≠ e}) :
 
 /-!
 
-## B. Simple graph and spanning trees
+## B. Simple graph, spanning trees and spanning 2-forests
 
 -/
 
@@ -111,6 +115,32 @@ lemma isSpanningTree_deleteEdge_iff (e : E) (T : Set {e' : E // e' ≠ e}) :
       exact Subtype.ext (hT.injOn_ends ⟨e₁, h₁, rfl⟩ ⟨e₂, h₂, rfl⟩ heq)
     · rw [toSimpleGraph_deleteEdge]
       exact hT.isTree
+
+/-- A set of remaining internal edges is a spanning 2-forest after deleting an internal edge
+exactly when those edges form a spanning 2-forest of the original Feynman graph. -/
+lemma isSpanningTwoForest_deleteEdge_iff (e : E) (F : Set {e' : E // e' ≠ e}) :
+    (G.deleteEdge e).IsSpanningTwoForest F ↔ G.IsSpanningTwoForest (Subtype.val '' F) := by
+  constructor
+  · intro hF
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · rintro _ ⟨e', he', rfl⟩
+      exact hF.not_isDiag_ends e' he'
+    · rintro _ ⟨e₁, h₁, rfl⟩ _ ⟨e₂, h₂, rfl⟩ heq
+      exact congrArg Subtype.val (hF.injOn_ends h₁ h₂ heq)
+    · rw [← toSimpleGraph_deleteEdge]
+      exact hF.isAcyclic
+    · rw [← toSimpleGraph_deleteEdge]
+      exact hF.card_connectedComponent
+  · intro hF
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro e' he'
+      exact hF.not_isDiag_ends e'.1 ⟨e', he', rfl⟩
+    · intro e₁ h₁ e₂ h₂ heq
+      exact Subtype.ext (hF.injOn_ends ⟨e₁, h₁, rfl⟩ ⟨e₂, h₂, rfl⟩ heq)
+    · rw [toSimpleGraph_deleteEdge]
+      exact hF.isAcyclic
+    · rw [toSimpleGraph_deleteEdge]
+      exact hF.card_connectedComponent
 
 /-!
 
@@ -166,6 +196,22 @@ lemma IsSpanningTree.exists_deleteEdge_of_notMem {e : E} {T : Finset E}
   have hset : Subtype.val '' (T' : Set {e' : E // e' ≠ e}) = (T : Set E) := by
     simpa [Finset.coe_map] using congrArg (fun s : Finset E => (s : Set E)) hmap
   exact hset.symm ▸ hT
+
+/-- Every spanning 2-forest of a Feynman graph not containing a given internal edge comes from a
+spanning 2-forest of the graph with that edge deleted. -/
+lemma IsSpanningTwoForest.exists_deleteEdge_of_notMem {e : E} {F : Finset E}
+    (hF : G.IsSpanningTwoForest (F : Set E)) (hnot : e ∉ F) :
+    ∃ F' : Finset {e' : E // e' ≠ e},
+      (G.deleteEdge e).IsSpanningTwoForest (F' : Set {e' : E // e' ≠ e}) ∧
+      F'.map ⟨Subtype.val, Subtype.val_injective⟩ = F := by
+  classical
+  have hmap : (F.subtype fun e' => e' ≠ e).map ⟨Subtype.val, Subtype.val_injective⟩ = F :=
+    Finset.subtype_map_of_mem fun x hx h => hnot (h ▸ hx)
+  refine ⟨F.subtype fun e' => e' ≠ e, (isSpanningTwoForest_deleteEdge_iff e _).mpr ?_, hmap⟩
+  have hset : Subtype.val '' ((F.subtype fun e' => e' ≠ e) : Set {e' : E // e' ≠ e}) =
+      (F : Set E) := by
+    simpa [Finset.coe_map] using congrArg (fun s : Finset E => (s : Set E)) hmap
+  exact hset.symm ▸ hF
 
 /-- Every spanning tree of a Feynman graph with a self-loop comes from a spanning tree of the
 graph with that self-loop deleted. -/
