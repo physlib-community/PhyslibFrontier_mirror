@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Basic
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.EntireAnalytic
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergEvolution
 
 /-!
@@ -22,19 +22,30 @@ in time. So it makes the matrix algebra a C⋆-dynamical system, the Heisenberg 
 ensemble. This puts the finite ensemble in the general setting of C⋆-dynamical systems, where
 thermal equilibrium is given by the KMS condition.
 
+The Heisenberg evolution is defined at every complex time, and an observable evolved for the
+complex time `z` is an analytic function of `z`. So every observable of a finite ensemble is
+entire analytic for the Heisenberg dynamics.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.heisenbergDynamics` is the Heisenberg evolution at real times as a
   C⋆-dynamical system.
+* `CanonicalEnsemble.isEntireAnalytic_heisenbergDynamics` says that every observable is entire
+  analytic for the Heisenberg dynamics.
 
 ## iii. Table of contents
 
 - A. The Heisenberg dynamics
+- B. Evolution in complex time
 
 ## iv. References
 
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
   [Chapter 2, Definition 2.7.1](https://doi.org/10.1007/978-3-662-02520-8_2).
+  [ref: bratteli_robinson_1]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.5.3, Definition 2.5.20](https://doi.org/10.1007/978-3-662-02520-8_2)
+  (entire analytic elements).
   [ref: bratteli_robinson_1]
 -/
 
@@ -64,5 +75,13 @@ noncomputable def heisenbergDynamics : CStarDynamicalSystem (Matrix ι ι ℂ) w
 evolution. -/
 @[simp] lemma heisenbergDynamics_apply (t : ℝ) (A : Matrix ι ι ℂ) :
     𝓒.heisenbergDynamics t A = 𝓒.heisenbergEvolution t A := rfl
+
+/-! ## B. Evolution in complex time -/
+
+/-- Every observable is entire analytic for the Heisenberg dynamics. Its evolution extends to
+complex times by the Heisenberg evolution. -/
+lemma isEntireAnalytic_heisenbergDynamics (A : Matrix ι ι ℂ) :
+    𝓒.heisenbergDynamics.IsEntireAnalytic A :=
+  ⟨fun z => 𝓒.heisenbergEvolution z A, 𝓒.differentiable_heisenbergEvolution A, fun _ => rfl⟩
 
 end CanonicalEnsemble

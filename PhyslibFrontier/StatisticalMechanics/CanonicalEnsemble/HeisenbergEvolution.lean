@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Trace
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.ToFiniteTarget
@@ -37,6 +38,8 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * `toEuclideanCLM_heisenbergEvolution` relates it to the time evolution operator.
 * `heisenbergEvolution_add` is the group law of the evolution.
 * `norm_heisenbergEvolution_apply_le` bounds the matrix elements at complex time.
+* `differentiable_heisenbergEvolution` says that an evolved observable is analytic in the complex
+  time.
 * `differentiable_apply_heisenbergEvolution` and `isBounded_apply_heisenbergEvolution` say that
   expectation values of an evolved observable are analytic in the complex time, and bounded on
   each strip of complex times.
@@ -130,6 +133,20 @@ lemma differentiable_heisenbergEvolution_apply (A : Matrix ι ι ℂ) (i j : ι)
     Differentiable ℂ fun z => 𝓒.heisenbergEvolution z A i j := by
   simp only [heisenbergEvolution_apply]
   fun_prop
+
+open scoped Matrix.Norms.L2Operator in
+/-- An observable evolved for the complex time `z` is an analytic function of `z`, for the
+operator norm on matrices. -/
+lemma differentiable_heisenbergEvolution (A : Matrix ι ι ℂ) :
+    Differentiable ℂ fun z => 𝓒.heisenbergEvolution z A := by
+  have h : (fun z => 𝓒.heisenbergEvolution z A) =
+      fun z => ∑ i, ∑ j, 𝓒.heisenbergEvolution z A i j • Matrix.single i j (1 : ℂ) := by
+    funext z
+    conv_lhs => rw [Matrix.matrix_eq_sum_single (𝓒.heisenbergEvolution z A)]
+    simp [Matrix.smul_single]
+  rw [h]
+  exact Differentiable.fun_sum fun i _ => Differentiable.fun_sum fun j _ =>
+    (𝓒.differentiable_heisenbergEvolution_apply A i j).smul_const _
 
 /-- Evolution for the complex time `z` multiplies the matrix element between the energy
 eigenstates of the microstates `i` and `j` by at most `e^{|Im z| |E_i - E_j| / ℏ}` in absolute

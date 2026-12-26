@@ -18,11 +18,11 @@ A Kubo–Martin–Schwinger (KMS) state is a thermal equilibrium state, characte
 the time evolution and the expectation values. This file shows that the Heisenberg dynamics of an
 ensemble with finitely many microstates has at most one KMS state at each inverse temperature `β`.
 
-For any state `ω`, the thermal correlation `z ↦ ω(A (heisenbergEvolution z B))` is analytic at
-every complex time `z`. It is bounded on the strip of complex times whose imaginary part lies
-between `0` and `ℏβ`. In a KMS state the analytic continuation in the KMS condition is unique, so
-the two agree on the strip. At the time `iℏβ` this gives
-`ω(B A) = ω(A (heisenbergEvolution (iℏβ) B))`.
+Every observable `B` is entire analytic for the Heisenberg dynamics. Its evolution extends to
+every complex time `z` as `heisenbergEvolution z B`. So in a KMS state the general KMS identity on
+entire analytic operators gives `ω(B A) = ω(A (heisenbergEvolution (iℏβ) B))`. Conversely, a state
+with this identity for all observables is a KMS state. This is the KMS identity (2.4) of Birke and
+Fröhlich, which characterizes the equilibrium states of a finite system.
 
 Apply this to the transition operators `|i⟩⟨j|` between energy eigenstates. The off-diagonal ones
 have expectation value zero. The occupations of two energy eigenstates have the ratio
@@ -33,6 +33,8 @@ are fixed, and with them the state.
 
 * `CanonicalEnsemble.extend_mul_eq_extend_mul_heisenbergEvolution` says that in a KMS state,
   moving an observable from the left to the right of another evolves it for the time `iℏβ`.
+* `CanonicalEnsemble.isKMSState_iff_extend_mul_eq_extend_mul_heisenbergEvolution` says that this
+  identity characterizes the KMS states.
 * `CanonicalEnsemble.extend_single_self_eq_of_isKMSState` says that in a KMS state the
   occupations of the energy eigenstates have the ratios of their Boltzmann factors.
 * `CanonicalEnsemble.eq_of_isKMSState` says that there is at most one KMS state at each inverse
@@ -69,11 +71,22 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] (𝓒 : 
 from the left to the right of the observable `A` evolves `B` for the imaginary time `iℏβ`. -/
 lemma extend_mul_eq_extend_mul_heisenbergEvolution (h : 𝓒.heisenbergDynamics.IsKMSState β ω)
     (A B : Matrix ι ι ℂ) :
-    ω.extend (B * A) = ω.extend (A * 𝓒.heisenbergEvolution (I * ℏ * β) B) := by
-  let φ := ω.extend.toLinearMap.comp (LinearMap.mulLeft ℂ A)
-  have hd := 𝓒.differentiable_apply_heisenbergEvolution φ B
-  simpa [φ] using (h.apply_add_eq_extend_evolution_mul hd.differentiableOn
-    hd.continuous.continuousOn (𝓒.isBounded_apply_heisenbergEvolution φ B _) (fun t => rfl) 0).symm
+    ω.extend (B * A) = ω.extend (A * 𝓒.heisenbergEvolution (I * ℏ * β) B) :=
+  (h.extend_mul_apply A (𝓒.differentiable_heisenbergEvolution B) fun _ => rfl).symm
+
+/-- A state `ω` is a KMS state at inverse temperature `β` of the Heisenberg dynamics exactly when
+moving any observable `B` from the left to the right of any observable `A` evolves `B` for the
+imaginary time `iℏβ`. -/
+lemma isKMSState_iff_extend_mul_eq_extend_mul_heisenbergEvolution :
+    𝓒.heisenbergDynamics.IsKMSState β ω ↔
+      ∀ A B, ω.extend (B * A) = ω.extend (A * 𝓒.heisenbergEvolution (I * ℏ * β) B) := by
+  rw [CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic
+    𝓒.isEntireAnalytic_heisenbergDynamics]
+  refine ⟨fun h A B => (h A B _ (𝓒.differentiable_heisenbergEvolution B) fun _ => rfl).symm,
+    fun h A B f hf hfB => ?_⟩
+  rw [CStarDynamicalSystem.eq_of_differentiable hf hfB (𝓒.differentiable_heisenbergEvolution B)
+    fun _ => rfl]
+  exact (h A B).symm
 
 /-! ## B. Uniqueness of the KMS state -/
 

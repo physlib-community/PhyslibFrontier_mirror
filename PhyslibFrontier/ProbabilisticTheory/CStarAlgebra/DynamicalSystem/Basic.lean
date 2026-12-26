@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.CStarAlgebra.Spectrum
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Algebra.Star.StarAlgHom
 
 /-!
@@ -89,6 +91,16 @@ lemma apply_add (s t : ℝ) (A : 𝒜) : τ (s + t) A = τ s (τ t A) := τ.evol
 /-- Each operator moves continuously in time. -/
 @[fun_prop] lemma continuous_apply (A : 𝒜) : Continuous fun t => τ t A :=
   τ.continuous_evolution' A
+
+/-- Evolution for a real time does not change the norm of an operator. -/
+@[simp] lemma norm_apply (t : ℝ) (A : 𝒜) : ‖τ t A‖ = ‖A‖ := StarAlgEquiv.norm_map _ _
+
+/-- Evolving an analytic family `f` of operators of complex time for a fixed real time `t` keeps it
+analytic. -/
+lemma differentiable_apply_comp {f : ℂ → 𝒜} (hf : Differentiable ℂ f) (t : ℝ) :
+    Differentiable ℂ fun z => τ t (f z) :=
+  (ContinuousLinearMap.mk (τ t).toAlgEquiv.toLinearMap
+    (StarAlgEquiv.isometry (τ t)).continuous).differentiable.comp hf
 
 /-- Evolution for zero time is the identity automorphism. -/
 lemma evolution_zero : τ 0 = StarAlgEquiv.refl ℂ 𝒜 := by
