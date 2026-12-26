@@ -46,7 +46,7 @@ Newtonian acceleration `a_N > 0` it has one positive solution,
 
 @[expose] public section
 
-namespace ModifiedNewtonianDynamics
+namespace Cosmology.ModifiedNewtonianDynamics
 
 /-!
 
@@ -56,6 +56,9 @@ namespace ModifiedNewtonianDynamics
 
 /-- The simple interpolating function `μ(x) = x / (1 + x)`, equation (3) of Famaey and Binney. -/
 noncomputable def simpleInterpolatingFunction (x : ℝ) : ℝ := x / (1 + x)
+
+/-- The simple interpolating function is `μ(x) = x / (1 + x)`. -/
+lemma simpleInterpolatingFunction_eq (x : ℝ) : simpleInterpolatingFunction x = x / (1 + x) := rfl
 
 /-!
 
@@ -73,7 +76,7 @@ lemma milgromLaw_simpleInterpolatingFunction_iff_sq
   have h₀ := T.accelerationConstant_pos
   have h : simpleInterpolatingFunction (a / T.accelerationConstant) * a =
       a ^ 2 / (a + T.accelerationConstant) := by
-    rw [simpleInterpolatingFunction]
+    rw [simpleInterpolatingFunction_eq]
     field_simp
     ring
   rw [T.milgromLaw_iff_of_pos ha, hμ, h, div_eq_iff (by positivity)]
@@ -102,4 +105,4 @@ lemma pos_and_milgromLaw_simpleInterpolatingFunction_iff
     refine ⟨ha, (milgromLaw_simpleInterpolatingFunction_iff_sq hμ ha a_N).mpr ?_⟩
     linear_combination hs / 4
 
-end ModifiedNewtonianDynamics
+end Cosmology.ModifiedNewtonianDynamics
