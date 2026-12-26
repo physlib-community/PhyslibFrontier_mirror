@@ -72,6 +72,11 @@ rotation changes. For `n = 2` it is equivalent to the rotation of polarization v
 
 ## iv. References
 
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part A, pp. 193–197 (the irreducible unitary representations of the massive
+  little group of rotations, labelled by spin).
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations and their little group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
