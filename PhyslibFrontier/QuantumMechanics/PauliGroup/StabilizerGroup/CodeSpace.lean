@@ -42,6 +42,14 @@ orthogonal to all codewords. Measuring that element then detects the error.
 
 ## iv. References
 
+* D. Gottesman, Class of quantum error-correcting codes saturating the quantum Hamming bound,
+  Phys. Rev. A 54 (1996), 1862–1868, Section II, equation (8) (an error that anticommutes with an
+  element of the stabilizer maps codewords to states orthogonal to all codewords),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9604038#S2>. [ref: gottesman_1996]
+* D. Gottesman, Stabilizer Codes and Quantum Error Correction, Ph.D. thesis, California Institute of
+  Technology (1997), Section 3.2 (the code space as the states fixed by the stabilizer, and the
+  errors that map it to itself), <https://ar5iv.labs.arxiv.org/html/quant-ph/9705052#Ch3.S2>.
+  [ref: gottesman_1997]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the Pauli group and
   stabilizer codes), <https://arxiv.org/pdf/1302.3428#page=8>. [ref: terhal2015]
 * M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 10.5.1
@@ -68,7 +76,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (S : StabilizerGroup ι) {p 
 -/
 
 /-- The code space of a stabilizer code, the states of the register that every element of its
-stabilizer group leaves unchanged. -/
+stabilizer group leaves unchanged (Gottesman 1997, Section 3.2). -/
 noncomputable def codeSpace : Submodule ℂ 𝓗[ι → ZMod 2] where
   carrier := {ψ | ∀ p ∈ S, (registerRepresentation p : 𝓑(𝓗[ι → ZMod 2])) ψ = ψ}
   add_mem' hψ hφ p hp := by rw [map_add, hψ p hp, hφ p hp]
@@ -114,7 +122,7 @@ lemma mem_codeSpace_closure_iff {s : Set (PauliGroup ι)} (hs : s.Pairwise Commu
 -/
 
 /-- An error that commutes with every element of the stabilizer group maps codewords to
-codewords. -/
+codewords (Gottesman 1997, Section 3.2). -/
 lemma registerRepresentation_apply_mem_codeSpace {e : PauliGroup ι} (he : ∀ p ∈ S, Commute e p)
     {ψ : 𝓗[ι → ZMod 2]} (hψ : ψ ∈ S.codeSpace) :
     (registerRepresentation e : 𝓑(𝓗[ι → ZMod 2])) ψ ∈ S.codeSpace := fun p hp => by
@@ -122,7 +130,7 @@ lemma registerRepresentation_apply_mem_codeSpace {e : PauliGroup ι} (he : ∀ p
     hψ p hp]
 
 /-- An error that anticommutes with an element of the stabilizer group maps every codeword to a
-state orthogonal to all codewords. -/
+state orthogonal to all codewords (Gottesman 1996, Section II, equation (8)). -/
 lemma inner_registerRepresentation_eq_zero {e : PauliGroup ι} (hp : p ∈ S)
     (he : e * p = -(p * e)) {φ ψ : 𝓗[ι → ZMod 2]} (hφ : φ ∈ S.codeSpace)
     (hψ : ψ ∈ S.codeSpace) :

@@ -41,6 +41,14 @@ smallest weight of a logical operator is the distance of the code.
 
 ## iv. References
 
+* D. Gottesman, Stabilizer Codes and Quantum Error Correction, Ph.D. thesis, California Institute of
+  Technology (1997), Section 2.3 (the weight of an operator, and the distance `2 * t + 1` needed to
+  correct `t` errors), <https://ar5iv.labs.arxiv.org/html/quant-ph/9705052#Ch2.S3>.
+  [ref: gottesman_1997]
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2 (the weight in terms of the
+  bit strings of the bit flips and the phase flips),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2>. [ref: calderbank_rains_shor_sloane_1998]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the weight of a
   Pauli operator and the distance of a stabilizer code), <https://arxiv.org/pdf/1302.3428#page=8>.
   [ref: terhal2015]
@@ -64,7 +72,7 @@ variable {ι : Type*} [Fintype ι]
 -/
 
 /-- The weight of an element of the Pauli group, the number of qubits on which it acts
-non-trivially. -/
+non-trivially (Gottesman 1997, Section 2.3). -/
 def weight (p : PauliGroup ι) : ℕ := p.support.card
 
 /-- The weight of an element of the Pauli group is the number of qubits in its support. -/

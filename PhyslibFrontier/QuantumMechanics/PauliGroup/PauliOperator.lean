@@ -45,6 +45,11 @@ overall phase.
 
 ## iv. References
 
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2, equation (2) (every error is
+  a power of the imaginary unit, times bit flips, times phase flips),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2.E2>.
+  [ref: calderbank_rains_shor_sloane_1998]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the Pauli group and
   stabilizer codes), <https://arxiv.org/pdf/1302.3428#page=8>. [ref: terhal2015]
 * M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 10.5.1
@@ -207,7 +212,8 @@ lemma commute_pauliY_pauliZ {i j : ι} (h : i ≠ j) : Commute (pauliY i) (pauli
 -/
 
 /-- Every element of the Pauli group factors into a power of `imaginaryUnit`, a product of
-single-qubit bit flips and a product of single-qubit phase flips. -/
+single-qubit bit flips and a product of single-qubit phase flips (Calderbank, Rains, Shor and Sloane
+1998, Section 2, equation (2)). -/
 lemma eq_imaginaryUnit_pow_mul_noncommProd_pauliX_mul_noncommProd_pauliZ (p : PauliGroup ι) :
     p = imaginaryUnit ^ p.phaseExponent.val *
       (Finset.univ.filter fun i => p.xPart i = 1).noncommProd pauliX

@@ -40,6 +40,10 @@ supports act on different qubits, so they commute. The Pauli operators `pauliX i
 
 ## iv. References
 
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2 (the weight counts the qubits
+  with a bit flip, a phase flip or both),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2>. [ref: calderbank_rains_shor_sloane_1998]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the qubits on which
   a Pauli operator acts nontrivially), <https://arxiv.org/pdf/1302.3428#page=8>.
   [ref: terhal2015]
