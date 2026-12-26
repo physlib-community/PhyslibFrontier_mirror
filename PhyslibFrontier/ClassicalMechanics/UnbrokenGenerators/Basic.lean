@@ -34,6 +34,10 @@ involved. The other generators are broken by `φ₀`.
 
 * M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1
   (the generators that leave the minimum of the potential unchanged). [ref: peskin_schroeder_qft]
+* C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
+  Physics, Section 1.5.2, items 6 and 7 (the unbroken generators, which annihilate the ground
+  state, and the broken ones, which do not).
+  <https://ar5iv.labs.arxiv.org/html/hep-th/9808176#Ch1.S5.SS2>. [ref: burgess_goldstone_2000]
 
 -/
 

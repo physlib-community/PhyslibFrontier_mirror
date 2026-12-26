@@ -34,9 +34,19 @@ massless (see `GoldstoneModes/Massless.lean`).
 
 ## iv. References
 
+* J. Goldstone, Field Theories with Superconductor Solutions, Nuovo Cimento 19 (1961), 154–164,
+  abstract (solutions with less symmetry than the Lagrangian, which contain massless bosons).
+  <https://doi.org/10.1007/BF02812722>. [ref: goldstone_1961]
+* J. Goldstone, A. Salam and S. Weinberg, Broken Symmetries, Phys. Rev. 127 (1962), 965–970,
+  abstract (proofs of Goldstone's conjecture in quantum field theory).
+  <https://doi.org/10.1103/PhysRev.127.965>. [ref: goldstone_salam_weinberg_1962]
 * M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1
   (every generator that does not leave the minimum unchanged gives a Goldstone mode).
   [ref: peskin_schroeder_qft]
+* C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
+  Physics, Section 1.5.3 (the Goldstone modes as the directions in which the broken generators
+  move the ground state, one for each broken generator).
+  <https://ar5iv.labs.arxiv.org/html/hep-th/9808176#Ch1.S5.SS3>. [ref: burgess_goldstone_2000]
 
 -/
 

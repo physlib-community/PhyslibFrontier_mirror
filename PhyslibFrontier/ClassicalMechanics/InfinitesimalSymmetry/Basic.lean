@@ -21,7 +21,8 @@ it to first order in `ε` when its derivative along `T φ` vanishes at every con
 
 Differentiating `∂V(φ)(T φ) = 0` once more, in a direction `ψ`, relates the second derivatives of
 the potential to its first derivatives, `∂²V(φ₀)(ψ, T φ₀) + ∂V(φ₀)(T ψ) = 0`. At an equilibrium
-the first derivatives vanish, and this identity becomes Goldstone's theorem.
+the first derivatives vanish, and this identity becomes Goldstone's theorem (see
+`InfinitesimalSymmetry/GoldstoneTheorem.lean`, which gives its sources).
 
 ## ii. Key results
 
@@ -40,6 +41,10 @@ the first derivatives vanish, and this identity becomes Goldstone's theorem.
 * M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1
   (a symmetry of the potential written as `φ ↦ φ + α Δ(φ)` with `Δ` linear, and its second
   derivative at the minimum). [ref: peskin_schroeder_qft]
+* C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
+  Physics, Section 1.5.1 (a potential invariant under a group of linear symmetries,
+  `V(g φ) = V(φ)`). <https://ar5iv.labs.arxiv.org/html/hep-th/9808176#Ch1.S5.SS1>.
+  [ref: burgess_goldstone_2000]
 
 -/
 
