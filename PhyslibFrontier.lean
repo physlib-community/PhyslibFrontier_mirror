@@ -87,6 +87,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCond
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
@@ -122,10 +123,12 @@ import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneou
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.CompactSymplectic.LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
+import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.BlockDiagonal
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Exponential
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.GellMann.PauliBasis
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
+import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.OffDiagonal
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Exponential
 import PhyslibFrontier.Mathematics.Modules.SphericalBasisMatrix

@@ -41,6 +41,8 @@ identity they give all `n × n` matrices.
   of a generator of `su(3)` sum to zero.
 - `SULieAlgebra.submodule_eq_top_of_one_mem_of_val_mem` : a complex space of `n × n` matrices that
   contains the identity and the generators of `su(n)` contains every matrix.
+- `SULieAlgebra.ext_castAdd_natAdd` : a generator of `su(m + n)` is determined by its two diagonal
+  blocks and its upper right block.
 
 ## iii. Table of contents
 
@@ -48,6 +50,7 @@ identity they give all `n × n` matrices.
 - B. Nontriviality
 - C. The diagonal entries of a generator
 - D. Complex combinations of the generators
+- E. The blocks of a generator
 
 ## iv. References
 
@@ -127,5 +130,38 @@ lemma submodule_eq_top_of_one_mem_of_val_mem [NeZero n]
     simp [Matrix.trace_sub, Matrix.trace_smul, NeZero.ne]
   rw [← sub_add_cancel M ((M.trace / n) • 1), ← toMatrixℂ_ofTracelessℂ _ hM]
   exact W.add_mem (hA _) (W.smul_mem _ hone)
+
+/-!
+
+## E. The blocks of a generator
+
+The indices of `su(m + n)` split into the first `m` and the last `n`, which splits the matrix of a
+generator into four blocks.
+
+-/
+
+variable {m : ℕ}
+
+/-- The lower left block of a generator is the conjugate transpose of its upper right block. -/
+lemma val_natAdd_castAdd (X : SULieAlgebra (m + n) ℂ) (k : Fin n) (c : Fin m) :
+    X.1 (Fin.natAdd m k) (Fin.castAdd n c) = star (X.1 (Fin.castAdd n c) (Fin.natAdd m k)) :=
+  (congrFun₂ X.star_val_eq _ _).symm
+
+/-- Two generators of `su(m + n)` are equal when their two diagonal blocks and their upper right
+  blocks agree. -/
+lemma ext_castAdd_natAdd {X Y : SULieAlgebra (m + n) ℂ}
+    (hm : ∀ c d : Fin m, X.1 (Fin.castAdd n c) (Fin.castAdd n d) =
+      Y.1 (Fin.castAdd n c) (Fin.castAdd n d))
+    (hn : ∀ k l : Fin n, X.1 (Fin.natAdd m k) (Fin.natAdd m l) =
+      Y.1 (Fin.natAdd m k) (Fin.natAdd m l))
+    (hmn : ∀ (c : Fin m) (k : Fin n), X.1 (Fin.castAdd n c) (Fin.natAdd m k) =
+      Y.1 (Fin.castAdd n c) (Fin.natAdd m k)) : X = Y := by
+  refine Subtype.ext (Matrix.ext fun i j => ?_)
+  refine Fin.addCases (fun c => ?_) (fun k => ?_) i <;>
+  refine Fin.addCases (fun d => ?_) (fun l => ?_) j
+  · exact hm c d
+  · exact hmn c l
+  · rw [val_natAdd_castAdd, val_natAdd_castAdd, hmn]
+  · exact hn k l
 
 end SULieAlgebra
