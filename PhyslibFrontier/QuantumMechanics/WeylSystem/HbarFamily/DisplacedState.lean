@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Basic
 /-!
 
 # Displaced states and their classical limit

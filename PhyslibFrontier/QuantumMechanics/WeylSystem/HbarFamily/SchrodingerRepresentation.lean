@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Vacuum
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
 /-!
 
