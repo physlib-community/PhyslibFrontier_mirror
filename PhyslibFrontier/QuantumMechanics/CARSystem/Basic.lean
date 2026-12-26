@@ -104,8 +104,9 @@ open Complex
 in the *-algebra `A`: a real-linear map `B : V → A` with `B(x)* = B(x)` and
 `B(x) B(y) + B(y) B(x) = 2 g(x, y) 1`. For physical applications `g` is a real inner product.
 With values in the bounded operators on a Hilbert space, this is a representation of the CAR in
-the sense of Dereziński, Section 4.1. The anticommutation relations of fermions go back to Jordan
-(1927), and to Jordan and Wigner (1928). -/
+the sense of Dereziński, Section 4.1. Such self-adjoint fields are called Majorana fields, after
+Majorana (1937). The anticommutation relations of fermions go back to Jordan (1927), and to Jordan
+and Wigner (1928). -/
 structure CARSystem {V : Type*} [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.BilinForm ℝ V) (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
   /-- The field operator `B(x)` of the vector `x`, real-linear in `x`. -/

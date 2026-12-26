@@ -39,6 +39,10 @@ fields depend continuously on their labels and extend from finite superpositions
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.1 (representations of the CAR over a Euclidean space),
   https://arxiv.org/pdf/math-ph/0511030#page=14. [ref: derezinski2006]
+* A. Yu. Kitaev, Unpaired Majorana fermions in quantum wires, Phys.-Usp. 44 (2001), 131–136,
+  equation (2) (self-adjoint Majorana operators, one for each index `i`, with
+  `{γ_i, γ_j} = 2 δ_ij`). <https://ar5iv.labs.arxiv.org/html/cond-mat/0010440#Sx1.E2>.
+  [ref: kitaev_2001]
 
 -/
 
