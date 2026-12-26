@@ -43,6 +43,11 @@ so the rotation curve is flat.
 
 ## iv. References
 
+* M. Milgrom, A modification of the Newtonian dynamics as a possible alternative to the hidden
+  mass hypothesis, Astrophys. J. 270 (1983), 365–370, abstract and Section II, pp. 366–368
+  (original formulation of modified Newtonian dynamics and the asymptotic flat rotation curve
+  `v⁴ = G M a₀`), <https://adsabs.harvard.edu/full/1983ApJ...270..365M/0000366.000.html>.
+  [ref: milgrom_1983]
 * B. Famaey and S. McGaugh, Modified Newtonian Dynamics (MOND): Observational Phenomenology and
   Relativistic Extensions, Section 5.1, equations (4) to (6) (circular orbits at accelerations far
   below `a₀`, with `v⁴ = G M a₀` and a speed independent of the radius).
@@ -144,8 +149,8 @@ lemma norm_deriv_sq_of_isNewtonianRegime (h : T.IsCircularOrbit r x) {t : Time}
   rw [← h.interpolatingFunction_mul_norm_deriv_sq t, T.isNewtonianRegime_iff.mp hμ, one_mul]
 
 /-- In the deep-MOND regime the fourth power of the speed of a circular orbit is fixed by the
-  central mass and the acceleration constant alone. This is equation (6) of Famaey and
-  McGaugh. -/
+  central mass and the acceleration constant alone (Milgrom 1983; Famaey and McGaugh, equation
+  (6)). -/
 lemma norm_deriv_pow_four_of_isDeepMONDRegime (h : T.IsCircularOrbit r x) {t : Time}
     (hμ : T.IsDeepMONDRegime (∂ₜ (∂ₜ x) t)) :
     ‖∂ₜ x t‖ ^ 4 =
@@ -158,7 +163,7 @@ lemma norm_deriv_pow_four_of_isDeepMONDRegime (h : T.IsCircularOrbit r x) {t : T
   linarith
 
 /-- In the deep-MOND regime the rotation curve is flat, that is, test bodies on circular orbits
-  of radii `r` and `r'` have the same speed. -/
+  of radii `r` and `r'` have the same speed (Milgrom 1983). -/
 lemma norm_deriv_eq_of_isDeepMONDRegime {r' : ℝ} {x' : Time → E} (h : T.IsCircularOrbit r x)
     (h' : T.IsCircularOrbit r' x') {t t' : Time}
     (hμ : T.IsDeepMONDRegime (∂ₜ (∂ₜ x) t))
