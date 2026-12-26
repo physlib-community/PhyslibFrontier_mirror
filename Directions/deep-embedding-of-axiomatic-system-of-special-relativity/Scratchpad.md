@@ -31,11 +31,19 @@ namespace `FirstOrder.Language`, following Mathlib's `Language.order` and `parti
   and (if `g 0 = 0`) parallel light rays.
 - `DilationLorentzTranslation.lean`: `dilationLorentzTranslation`, the automorphism
   `p ↦ c • Λ • p + a`, which determines `c`, `Λ` and `a`. Section B:
+  composition and inverses (`dilationLorentzTranslation_mul_dilationLorentzTranslation`,
+  `inv_dilationLorentzTranslation`, `dilationLorentzTranslation_one`). Section C:
   `exists_dilationLorentzTranslation_apply_eq_and_apply_eq`, if two pairs of events have the same
   causal relation, then such an automorphism maps one pair to the other, in every dimension.
-  Section C: the Alexandrov-Zeeman theorem
+  Section D: the Alexandrov-Zeeman theorem
   (Giulini, Theorem 4), `alexandrov_zeeman_theorem`: for `SpaceTime (d + 2)` every
   automorphism is a `dilationLorentzTranslation`. No continuity is assumed.
+- `Mathematics/ForMathlib/ModelTheory/Automorphism.lean`: the `Group` instance on `M ≃[L] M` for
+  any first-order language (product is `comp`, inverse `symm`), with `mul_apply` etc.
+- `DilationLorentzTranslationSubgroup.lean`: `dilationLorentzTranslationSubgroup d`, the
+  orthochronous Poincaré group with dilations inside the automorphism group, with
+  `mem_..._iff`, and `dilationLorentzTranslationSubgroup_eq_top` (Alexandrov-Zeeman for groups,
+  `SpaceTime (d + 2)`). Physlib has no Poincaré group; PhyslibAlpha's may not be imported.
 - `PrincipleOfRelativity.lean`: what a formula can say about one or two events. A formula about one
   event is true for every event or for none (`realize_const_iff`). A formula about two events
   depends only on their causal relation (`realize_pair_iff_of_causallyFollows_iff`). Two pairs of
@@ -85,10 +93,14 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 
 ## Next
 
-- A `Group` instance on `SpaceTime d ≃[Language.causal] SpaceTime d` (Mathlib has `refl`, `symm` and
-  `comp` only). With the Alexandrov-Zeeman theorem and `dilationLorentzTranslation_inj`, it is the
-  orthochronous Poincaré group with dilations (use `alexandrov_zeeman_theorem`).
-  Physlib itself has no Poincaré group; the one in PhyslibAlpha may not be imported.
+- Connect to this project's `Lorentz.ISL2C` (`Relativity/Poincare/ISL2C.lean`, acts on
+  `SpaceTime 3`): a group hom `ISL2C →* (SpaceTime 3 ≃[Language.causal] SpaceTime 3)` from
+  `causallyFollows_smul_iff`, kernel `{⟨0, 1⟩, ⟨0, -1⟩}` (`forall_smul_eq_self_iff`), and its
+  range is the elements of `dilationLorentzTranslationSubgroup 3` with no dilation and a restricted
+  Lorentz transformation (`exists_smul_eq_lorentzGroup_smul_add`).
+- The dilation factor as a group hom from `dilationLorentzTranslationSubgroup d` to the positive
+  reals (well defined by `dilationLorentzTranslation_inj`); its kernel is the orthochronous
+  Poincaré group, the automorphisms which preserve the Minkowski interval.
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
@@ -97,7 +109,8 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 ## Not done yet
 
 - The counterexample to Alexandrov-Zeeman for `SpaceTime 1` (Giulini, section 5.2): stretch the two
-  light cone coordinates with an increasing bijection of the real numbers.
+  light cone coordinates with an increasing bijection of the real numbers. State it as
+  `dilationLorentzTranslationSubgroup 1 ≠ ⊤`.
 - The version for double cones, without time orientation (Giulini, Theorem 5).
 - Section 3 of Giulini as an axiom system of its own: homogeneity, isotropy and boosts give the
   Lorentz or the Galilei group. It needs sentences about velocities and real numbers, so a language
