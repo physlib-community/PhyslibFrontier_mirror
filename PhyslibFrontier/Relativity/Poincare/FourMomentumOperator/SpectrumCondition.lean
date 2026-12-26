@@ -69,6 +69,13 @@ massive particle is at least its rest energy. No energy below the rest energy is
   dimension, section 3.2, orthochronous Lorentz transformations keep the sign of the time
   component of vectors that are not spacelike, so they keep each orbit of a given energy sign.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* B. O'Neill, Semi-Riemannian Geometry with Applications to Relativity, Chapter 5,
+  Proposition 30 (the reverse Cauchy–Schwarz inequality, stated there for timelike vectors).
+  <https://doi.org/10.1016/S0079-8169(08)60040-9>. [ref: oneill1983semi]
+* Wikipedia contributors, Minkowski space, section Properties of time-like vectors, subsection
+  Norm and reversed Cauchy inequality (the inequality for two timelike vectors in the same light
+  cone). <https://en.wikipedia.org/wiki/Minkowski_space#Norm_and_reversed_Cauchy_inequality>.
+  [ref: wikipedia_minkowski_space]
 
 -/
 
@@ -90,7 +97,9 @@ variable {q : Vector 3} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-- Take a reference momentum `q` and a four-vector `a`, both in the causal future of the origin.
 The expectation value of the four-momentum operator along `a`, in a state `f` of its domain, is
-at least `√⟪q, q⟫ₘ * √⟪a, a⟫ₘ` times the squared norm of `f`. -/
+at least `√⟪q, q⟫ₘ * √⟪a, a⟫ₘ` times the squared norm of `f`. The bound comes from the reverse
+Cauchy–Schwarz inequality for causal vectors, which O'Neill, Chapter 5, Proposition 30 states for
+timelike vectors. -/
 lemma sqrt_mul_sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator
     (hq : Vector.causallyFollows 0 q) {a : SpaceTime 3} (ha : Vector.causallyFollows 0 a)
     (f : (fourMomentumOperator (E := E) μ a).domain) :

@@ -27,7 +27,13 @@ The amplitudes of the state are multiplied by the matrix.
 
 ## iv. References
 
-* None.
+* M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, 10th anniversary
+  ed., Chapter 2, Section 2.1.2 (linear operators and their matrix representations).
+  <https://doi.org/10.1017/CBO9780511976667.006>. [ref: nielsen_chuang_qci]
+* Wikipedia contributors, Matrix (mathematics), section Linear transformations (a matrix `A`
+  acts on a vector `x` as the matrix product `A x`).
+  <https://en.wikipedia.org/wiki/Matrix_(mathematics)#Linear_transformations>.
+  [ref: wikipedia_matrix_mathematics]
 
 -/
 
