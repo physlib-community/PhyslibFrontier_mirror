@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 /-!
 
 # Time and space components of Lorentz vectors
@@ -25,8 +24,6 @@ We also compute the parts of Physlib's `ofTemporalComponent t` and `ofSpatialCom
 sum is the Lorentz vector with time component `t` and spatial part `x`. A Lorentz vector is
 zero exactly when all its components are.
 
-To integrate over momentum orbits, we give Lorentz vectors their usual Borel measurable sets.
-
 ## ii. Key results
 
 - `Lorentz.Vector.timeComponent_add`, `Lorentz.Vector.spatialPart_add` : the parts of a sum.
@@ -39,7 +36,7 @@ To integrate over momentum orbits, we give Lorentz vectors their usual Borel mea
 
 ## iii. Table of contents
 
-- A. Borel structure and the time component
+- A. The time component
 - B. The spatial part
 - C. The vector with given components
 
@@ -52,11 +49,6 @@ To integrate over momentum orbits, we give Lorentz vectors their usual Borel mea
 * Wikipedia contributors, Four-vector, subsection Linearity (four-vectors are added, subtracted
   and multiplied by a number entrywise). <https://en.wikipedia.org/wiki/Four-vector#Linearity>.
   [ref: wikipedia_four_vector]
-* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
-  dimension, section 3.2, momentum orbits.
-  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
-* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 2.3, eq. (2.40),
-  invariant momentum integration. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -70,20 +62,12 @@ variable {d : ℕ}
 
 /-!
 
-## A. Borel structure and the time component
+## A. The time component
 
 -/
 
-/-- The Borel sets of Lorentz vectors give momentum orbits their measurable structure. -/
-noncomputable instance : MeasurableSpace (Vector d) := borel _
-
-instance : BorelSpace (Vector d) := ⟨rfl⟩
-
 lemma timeComponent_eq_apply_inl_zero (v : Vector d) :
     v.timeComponent = v (.inl 0) := rfl
-
-lemma mk_apply (f : Fin 1 ⊕ Fin d → ℝ) (i : Fin 1 ⊕ Fin d) :
-    (Vector.mk f) i = f i := rfl
 
 /-- The time component of a sum of Lorentz vectors. -/
 lemma timeComponent_add (v w : Vector d) :
@@ -106,9 +90,6 @@ lemma timeComponent_smul (c : ℝ) (v : Vector d) :
 ## B. The spatial part
 
 -/
-
-lemma spatialPart_mk_sum_elim (t : Fin 1 → ℝ) (p : EuclideanSpace ℝ (Fin d)) :
-    (Vector.mk (Sum.elim t p)).spatialPart = p := rfl
 
 /-- The spatial part of a sum of Lorentz vectors. -/
 lemma spatialPart_add (v w : Vector d) :
@@ -192,11 +173,8 @@ lemma spatialPart_ofTemporalComponent_add_ofSpatialComponent (t : ℝ)
   simp [spatialPart_add]
 
 /-- The components of a Lorentz vector all vanish exactly when the vector is zero. -/
-lemma val_eq_zero_iff (v : Vector d) : v.val = 0 ↔ v = 0 := by
-  refine ⟨fun h => ?_, fun h => funext fun i => ?_⟩
-  · ext i
-    exact (congrFun h i).trans (zero_apply i).symm
-  · exact (congrArg (fun w : Vector d => w i) h).trans (zero_apply i)
+lemma val_eq_zero_iff (v : Vector d) : v.val = 0 ↔ v = 0 :=
+  (valLinearEquiv d).map_eq_zero_iff
 
 end Vector
 

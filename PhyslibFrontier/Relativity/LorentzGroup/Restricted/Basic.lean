@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
+public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
@@ -106,19 +107,11 @@ variable {d : ℕ}
 
 -/
 
-/-- Each restricted Lorentz transformation acts measurably on the orbit of any momentum.
-This lets us change variables by a Lorentz transformation when integrating over the orbit. -/
-lemma measurable_smul_orbit (q : Vector d) (Λ : restricted d) :
-    Measurable (fun k : MulAction.orbit (restricted d) q => Λ • k) := by
-  apply Continuous.measurable
-  apply Continuous.subtype_mk
-  exact (actionCLM Λ.val).continuous.comp continuous_subtypeVal
-
-/-- The restricted Lorentz group acts measurably on the orbit of any momentum. With a
-Lorentz-invariant measure on the orbit, each transformation then preserves the measure. -/
+/-- Each restricted Lorentz transformation acts measurably on the orbit of any momentum. This lets
+us change variables by a Lorentz transformation when integrating over the orbit. -/
 instance (q : Vector d) :
     MeasurableConstSMul (restricted d) (MulAction.orbit (restricted d) q) :=
-  ⟨measurable_smul_orbit q⟩
+  ⟨fun Λ => (((actionCLM Λ.val).continuous.comp continuous_subtypeVal).subtype_mk _).measurable⟩
 
 /-- The Euclidean norm `‖k‖` of the four-momentum `k` is an almost everywhere strongly measurable
 function on the orbit, for every measure `ν` on it. Fall-off conditions on wave functions at large
