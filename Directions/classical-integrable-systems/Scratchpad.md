@@ -13,6 +13,10 @@ Liouville integrable systems (§2.1, eq. (2.3)):
 - `ClassicalMechanics/AnisotropicHarmonicOscillator/Basic.lean`: the structure `AnisotropicHarmonicOscillator ι` (a mass `m` and a spring constant `k i` for each axis), eq. (2.17) with a general mass. The energy of one axis `axisEnergy i`, the Hamiltonian as their sum (`hamiltonian_eq_sum_axisEnergy`), their gradients, and the vanishing Poisson brackets.
 - `ClassicalMechanics/AnisotropicHarmonicOscillator/LiouvilleIntegrable.lean`: it is Liouville integrable with the axis energies as conserved quantities (`liouvilleIntegrable`), on the open dense `positiveEnergyDomain` where every axis has a positive energy. A state is on `levelSet c` exactly when each axis has energy `c i` and `0 < c i` (`mem_liouvilleIntegrable_levelSet_iff`).
 
+Poisson brackets:
+
+- `ClassicalMechanics/HamiltonianMechanics/PoissonBracket.lean` (beside Physlib's file of that name): the Jacobi identity for Physlib's `poissonBracket` (`poissonBracket_jacobi`, the TODO in Physlib), for observables `ContDiffAt ℝ 2` at the state, on any real Hilbert space `X`. On the way: `{f, g}` is the derivative of `f` along the velocity `(-∂g/∂q, ∂g/∂p)` (`poissonBracket_eq_fderiv_apply`), and the derivative of a bracket in terms of second derivatives (`fderiv_poissonBracket_apply`, `differentiableAt_poissonBracket`). Poisson's theorem on an open region `U` (`poisson_theorem`), and the bracket of two conserved quantities is constant along trajectories in `U` (`poissonBracket_eq_along_trajectory`).
+
 Notes:
 
 - The Hamiltonian is not required to be one of the conserved quantities, only to Poisson-commute with them. This is what the anisotropic oscillator needs, where `H = ∑ F_μ`.
@@ -25,8 +29,7 @@ Notes:
 
 1. The level sets of the anisotropic oscillator are tori, the first example of the Arnold–Liouville theorem. For `0 < c i`, put `a i = √(2 c i / k i)` and `b i = √(2 m c i)`, the position and momentum amplitudes. Then `axisEnergy i p q = c i` is the ellipse `(q i / a i)² + (p i / b i)² = 1`, and `(p, q) ↦ (q i / a i, p i / b i)` is a homeomorphism from `levelSet c` to `ι → Circle`. Its inverse is `z ↦ (b i * im (z i), a i * re (z i))`. It follows that the level sets are compact and connected, since Mathlib has both for `Circle` (`Mathlib.Analysis.SpecialFunctions.Complex.Circle`). A draft of this built, and was left out only for size (about 150 lines).
 2. Action–angle variables of the harmonic oscillator (§2.2, eqs. (2.23)–(2.32)): the action `I = H/ω`, the angle as the polar angle of phase space, `{θ, I} = 1`, `H = ω I`, and `θ` linear in time.
-3. Jacobi identity for `poissonBracket` (a TODO in Physlib), then Poisson's theorem: the bracket of two conserved quantities is conserved.
-4. Level sets are closed in the domain, and the Hamiltonian is locally a function of the conserved quantities, eq. (2.4). The second needs that the phase-space gradient of `H` lies in the span of the gradients of the `F_μ`.
-5. The Arnold–Liouville theorem itself (compact connected level sets are tori, action–angle coordinates). Needs level sets as manifolds; far off.
-6. Lax pairs (§3.1): `dL/dt = [M, L]`, eq. (3.1), and conservation of `tr Lⁿ`, eq. (3.2).
-7. KdV (§5): the equation `∂ₜφ + ∂ₓ³φ − 6φ∂ₓφ = 0`, eq. (5.1), its one-soliton solution, eq. (5.2), its Lax pair, eq. (5.3), then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
+3. Level sets are closed in the domain, and the Hamiltonian is locally a function of the conserved quantities, eq. (2.4). The second needs that the phase-space gradient of `H` lies in the span of the gradients of the `F_μ`.
+4. The Arnold–Liouville theorem itself (compact connected level sets are tori, action–angle coordinates). Needs level sets as manifolds; far off.
+5. Lax pairs (§3.1): `dL/dt = [M, L]`, eq. (3.1), and conservation of `tr Lⁿ`, eq. (3.2).
+6. KdV (§5): the equation `∂ₜφ + ∂ₓ³φ − 6φ∂ₓφ = 0`, eq. (5.1), its one-soliton solution, eq. (5.2), its Lax pair, eq. (5.3), then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
