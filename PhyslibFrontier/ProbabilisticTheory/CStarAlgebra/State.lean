@@ -14,14 +14,12 @@ public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 
 A mixture of two states prepares the first state with probability `t` and the second with
 probability `1 - t`. Its expectation value of an observable is the same mixture of the two
-expectation values. Every operator is a combination of two observables, its real and imaginary
-parts. So the expectation value of every operator in the mixture is again the mixture of the two
-expectation values.
+expectation values, which is Physlib's `Channel.mix_apply`. Every operator is a combination of two
+observables, its real and imaginary parts. So the expectation value of every operator in the
+mixture is again the mixture of the two expectation values.
 
 ## ii. Key results
 
-* `ProbabilisticTheory.State.mix_apply` gives the expectation value of an observable in a mixture
-  of two states.
 * `ProbabilisticTheory.State.extend_mix` gives the expectation value of an operator in a mixture
   of two states.
 
@@ -44,14 +42,6 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
 
 /-! ## A. Mixtures of states -/
 
-/-- The expectation value of an observable `A` in the mixture of the states `ω₁` and `ω₂`, with
-probability `t` for `ω₁`, is the mixture `t ω₁(A) + (1 - t) ω₂(A)` of the two expectation
-values. -/
-lemma mix_apply {P : ProbabilisticTheory} (ω₁ ω₂ : P.State) (t : unitInterval)
-    (A : P.Observables) :
-    Channel.mix ω₁ ω₂ t A = (t : ℝ) * ω₁ A + (1 - (t : ℝ)) * ω₂ A :=
-  Channel.mix_apply ω₁ ω₂ t A
-
 /-- The expectation value of an operator `A` in the mixture of the states `ω₁` and `ω₂`, with
 probability `t` for `ω₁`, is the mixture `t ω₁(A) + (1 - t) ω₂(A)` of the two expectation
 values. -/
@@ -59,8 +49,8 @@ lemma extend_mix (ω₁ ω₂ : (ofCStarAlgebra 𝒜).State) (t : unitInterval) 
     extend (Channel.mix ω₁ ω₂ t) A = (t : ℂ) * ω₁.extend A + (1 - (t : ℂ)) * ω₂.extend A := by
   rw [← realPart_add_I_smul_imaginaryPart A]
   simp only [map_add, map_smul, extend_apply, smul_eq_mul]
-  rw [mix_apply, mix_apply]
-  push_cast
+  rw [Channel.mix_apply, Channel.mix_apply]
+  push_cast [smul_eq_mul]
   ring
 
 end ProbabilisticTheory.State
