@@ -9,6 +9,7 @@ public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.PlanckConstant
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ReversibleAction
 
@@ -33,6 +34,12 @@ operators in the opposite order. So the correlations in the two orders are the b
 one analytic function. For a finite system in its Gibbs state this is the KMS identity of
 Birke and Fröhlich, with `F` defined at every complex time.
 
+The function `F` is determined by its values on the real axis. Two such functions differ by a
+bounded analytic function on the strip that vanishes on the real axis, and Hadamard's three-lines
+theorem shows that it vanishes on the whole strip. So any bounded continuous analytic continuation
+of the thermal correlation `ω(A (τ t B))` to the strip gives the correlation in the opposite
+order on the edge of the strip.
+
 We keep Planck's constant, as for the Gibbs state of a canonical ensemble, so the height of the
 strip is `ℏβ`. Birke and Fröhlich, and Bratteli and Robinson, use units with `ℏ = 1`.
 
@@ -50,6 +57,9 @@ tracial. It no longer refers to the time evolution, and it does not make the sta
 ## ii. Key results
 
 * `CStarDynamicalSystem.IsKMSState` is the KMS condition for a state at inverse temperature `β`.
+* `CStarDynamicalSystem.IsKMSState.apply_add_eq_extend_evolution_mul` says that every bounded
+  continuous analytic continuation of a thermal correlation to the strip satisfies the KMS
+  boundary condition.
 * `CStarDynamicalSystem.isKMSState_timeReversal_iff` says that the KMS states of the time-reversed
   system at inverse temperature `-β` are those of the original system at `β`.
 * `CStarDynamicalSystem.IsKMSState.isInvariant` says that a KMS state at `β ≠ 0` is stationary.
@@ -99,6 +109,9 @@ tracial. It no longer refers to the time evolution, and it does not make the sta
 * L. Birke and J. Fröhlich, KMS, etc., Section 1 (the KMS condition as a characterisation of
   thermal equilibrium, credited to Kubo and to Martin and Schwinger).
   <https://ar5iv.labs.arxiv.org/html/math-ph/0204023#S1>. [ref: birke_frohlich_kms]
+* Wikipedia contributors, Hadamard three-lines theorem, statement (used for the uniqueness of the
+  analytic continuation). <https://en.wikipedia.org/wiki/Hadamard_three-lines_theorem>.
+  [ref: wikipedia_hadamard_three_lines]
 -/
 
 @[expose] public section
@@ -131,6 +144,21 @@ def IsKMSState (β : ℝ) (ω : (ofCStarAlgebra 𝒜).State) : Prop :=
     Bornology.IsBounded (F '' (im ⁻¹' Set.uIcc 0 (ℏ * β))) ∧
     (∀ t : ℝ, F t = ω.extend (A * τ t B)) ∧
     ∀ t : ℝ, F (t + I * ℏ * β) = ω.extend (τ t B * A)
+
+variable {τ} in
+/-- In a KMS state the analytic continuation of a thermal correlation to the strip is unique. So
+any bounded continuous continuation `G` of `ω(A (τ t B))`, analytic inside the strip, gives the
+correlation in the opposite order on the edge of the strip at height `ℏβ`. -/
+lemma IsKMSState.apply_add_eq_extend_evolution_mul {β : ℝ} {ω : (ofCStarAlgebra 𝒜).State}
+    (h : τ.IsKMSState β ω) {A B : 𝒜} {G : ℂ → ℂ}
+    (hd : DifferentiableOn ℂ G (im ⁻¹' Set.uIoo 0 (ℏ * β)))
+    (hc : ContinuousOn G (im ⁻¹' Set.uIcc 0 (ℏ * β)))
+    (hb : Bornology.IsBounded (G '' (im ⁻¹' Set.uIcc 0 (ℏ * β))))
+    (hG : ∀ t : ℝ, G t = ω.extend (A * τ t B)) (t : ℝ) :
+    G (t + I * ℏ * β) = ω.extend (τ t B * A) := by
+  obtain ⟨F, hFd, hFc, hFb, hF₀, hF₁⟩ := h A B
+  rw [← hF₁, eqOn_of_isBounded_strip hd hc hb hFd hFc hFb (fun s => (hG s).trans (hF₀ s).symm)]
+  simp [mul_assoc, Set.right_mem_uIcc]
 
 /-! ## B. Time reversal -/
 
