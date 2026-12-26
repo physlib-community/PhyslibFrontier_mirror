@@ -15,7 +15,8 @@ public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergD
 ## i. Overview
 
 The Gibbs density matrix `ρ` of a canonical ensemble with finitely many microstates gives a
-state on the algebra of observables. Its expectation value of an operator `A` is `Tr(ρ A)`.
+state on the algebra of observables. Its expectation value of an operator `A` is `Tr(ρ A)`. This
+state is stationary, because the Hamiltonian commutes with `ρ`.
 
 The Gibbs state is a Kubo–Martin–Schwinger (KMS) state at the inverse temperature `β` of the
 ensemble, for the Heisenberg dynamics of the ensemble. Take two operators `A` and `B`. Let
@@ -30,6 +31,7 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 
 * `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
 * `CanonicalEnsemble.gibbsState_extend` gives its expectation values `Tr(ρ A)`.
+* `CanonicalEnsemble.isInvariant_gibbsState` says that the Gibbs state is stationary.
 * `CanonicalEnsemble.isKMSState_gibbsState` says that the Gibbs state is a KMS state.
 
 ## iii. Table of contents
@@ -95,6 +97,12 @@ density matrix. -/
 @[simp] lemma gibbsState_extend (A : Matrix ι ι ℂ) :
     (𝓒.gibbsState kB T).extend A = (𝓒.gibbsDensityMatrix kB T * A).trace :=
   congrArg (fun f => f.1 A) ((State.complexEquiv (Matrix ι ι ℂ)).apply_symm_apply _)
+
+/-- The Gibbs state is stationary under the Heisenberg dynamics of the ensemble. -/
+lemma isInvariant_gibbsState :
+    (𝓒.gibbsState kB T).IsInvariant 𝓒.heisenbergDynamics.reversibleAction :=
+  𝓒.heisenbergDynamics.isInvariant_reversibleAction_iff.mpr fun t A => by
+    simp [trace_gibbsDensityMatrix_mul_heisenbergEvolution]
 
 /-! ## B. The KMS condition -/
 

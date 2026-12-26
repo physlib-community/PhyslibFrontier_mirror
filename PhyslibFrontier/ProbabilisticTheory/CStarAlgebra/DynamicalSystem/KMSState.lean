@@ -5,10 +5,12 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.PlanckConstant
-public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Basic
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ReversibleAction
 
 /-!
 # KMS states
@@ -37,16 +39,29 @@ strip is `ℏβ`. Birke and Fröhlich, and Bratteli and Robinson, use units with
 For negative `β` the strip lies below the real axis. Running the dynamics backwards turns a KMS
 state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 
+Thermal equilibrium does not change in time. If `A` is the identity, then `F` takes the same
+values on the two edges of the strip. A bounded analytic function on the strip with this property
+is constant. So for `β ≠ 0` every KMS state is stationary.
+
+At `β = 0`, the limit of infinite temperature, the strip shrinks to the real axis. The condition
+then only says that the order of two operators does not matter, `ω(A B) = ω(B A)`, so the state is
+tracial. It no longer refers to the time evolution, and it does not make the state stationary.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem.IsKMSState` is the KMS condition for a state at inverse temperature `β`.
 * `CStarDynamicalSystem.isKMSState_timeReversal_iff` says that the KMS states of the time-reversed
   system at inverse temperature `-β` are those of the original system at `β`.
+* `CStarDynamicalSystem.IsKMSState.isInvariant` says that a KMS state at `β ≠ 0` is stationary.
+* `CStarDynamicalSystem.isKMSState_zero_iff` says that the KMS states at `β = 0` are the tracial
+  states.
 
 ## iii. Table of contents
 
 - A. The KMS condition
 - B. Time reversal
+- C. Stationarity
+- D. Infinite temperature
 
 ## iv. References
 
@@ -68,11 +83,14 @@ state at inverse temperature `β` into a KMS state at inverse temperature `-β`.
 * L. Birke and J. Fröhlich, KMS, etc., the KMS condition for a C⋆-dynamical system,
   [§2.2, equation (2.8)](https://arxiv.org/html/math-ph/0204023v1#S2.E8).
   [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., stationarity of KMS states,
+  [§2.2, equation (2.9)](https://arxiv.org/html/math-ph/0204023v1#S2.E9).
+  [ref: birke_frohlich_kms]
 * L. Birke and J. Fröhlich, KMS, etc., the analytic continuation of thermal correlations to the
   strip, [§2.5, equations (2.33)–(2.35)](https://arxiv.org/html/math-ph/0204023v1#S2.E33).
   [ref: birke_frohlich_kms]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
-  [§5.3 KMS-States, Def. 5.3.1, Prop. 5.3.7](https://doi.org/10.1007/978-3-662-03444-6_3).
+  [§5.3 KMS-States, Def. 5.3.1, Prop. 5.3.3, Prop. 5.3.7](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
 * R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
   mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
@@ -147,5 +165,53 @@ lemma isKMSState_timeReversal_iff {β : ℝ} {ω : (ofCStarAlgebra 𝒜).State} 
     τ.timeReversal.IsKMSState (-β) ω ↔ τ.IsKMSState β ω := by
   refine ⟨fun h => ?_, IsKMSState.timeReversal τ⟩
   simpa using h.timeReversal
+
+/-! ## C. Stationarity -/
+
+variable {τ} {β : ℝ} {ω : (ofCStarAlgebra 𝒜).State}
+
+/-- In a KMS state at a nonzero inverse temperature, the expectation value of every operator is
+constant in time. -/
+lemma IsKMSState.extend_evolution (h : τ.IsKMSState β ω) (hβ : β ≠ 0) (t : ℝ) (A : 𝒜) :
+    ω.extend (τ t A) = ω.extend A := by
+  wlog hpos : 0 < β generalizing τ β t
+  · simpa using this h.timeReversal (neg_ne_zero.mpr hβ) (-t)
+      (neg_pos.mpr (lt_of_le_of_ne (not_lt.mp hpos) hβ))
+  obtain ⟨F, hd, hc, hb, h₀, h₁⟩ := h 1 A
+  have hℏβ : 0 < ℏ * β := mul_pos ℏ_pos hpos
+  rw [Set.uIoo_of_lt hℏβ] at hd
+  rw [Set.uIcc_of_le hℏβ.le] at hc hb
+  have hF := apply_ofReal_eq_of_isBounded_strip hℏβ hd hc hb (fun s => by
+    rw [h₀, one_mul, ← mul_one (τ s A), ← h₁]
+    push_cast
+    ring_nf) t 0
+  rw [h₀, h₀] at hF
+  simpa using hF
+
+/-- A KMS state at a nonzero inverse temperature is stationary. -/
+lemma IsKMSState.isInvariant (h : τ.IsKMSState β ω) (hβ : β ≠ 0) :
+    ω.IsInvariant τ.reversibleAction :=
+  τ.isInvariant_reversibleAction_iff.mpr (h.extend_evolution hβ)
+
+/-! ## D. Infinite temperature -/
+
+variable (τ) in
+open scoped ComplexOrder in
+/-- The KMS states at inverse temperature zero, the limit of infinite temperature, are exactly the
+tracial states, whatever the time evolution. -/
+lemma isKMSState_zero_iff : τ.IsKMSState 0 ω ↔ ω.IsTracial := by
+  rw [State.isTracial_iff_extend_map_mul_comm]
+  refine ⟨fun h A B => ?_, fun h A B => ?_⟩
+  · obtain ⟨F, -, -, -, h₀, h₁⟩ := h A B
+    simpa using (h₀ 0).symm.trans ((congrArg F (by simp)).trans (h₁ 0))
+  · obtain ⟨C, hC⟩ := PositiveLinearMap.exists_norm_apply_le ω.extend
+    refine ⟨fun z => ω.extend (A * τ z.re B), by simp [differentiableOn_empty],
+      Continuous.continuousOn ?_, isBounded_iff_forall_norm_le.mpr ⟨C * (‖A‖ * ‖B‖), ?_⟩,
+      fun t => by simp, fun t => by simp [h A]⟩
+    · exact (map_continuous ω.extend).comp
+        (continuous_const.mul ((τ.continuous_apply B).comp continuous_re))
+    · rintro _ ⟨z, -, rfl⟩
+      refine (hC _).trans (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans_eq ?_) C.2)
+      rw [StarAlgEquiv.norm_map]
 
 end CStarDynamicalSystem

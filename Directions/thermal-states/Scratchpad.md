@@ -18,12 +18,22 @@ Done (general KMS step, Birke–Fröhlich §2.2, equation (2.8); Bratteli–Robi
 - New file CanonicalEnsemble/HeisenbergDynamics: `heisenbergDynamics : CStarDynamicalSystem (Matrix ι ι ℂ)` (needs `open scoped Matrix.Norms.L2Operator`), with heisenbergDynamics_apply.
 - New file CanonicalEnsemble/GibbsState: `gibbsState` (Physlib state, built with `State.complexEquiv.symm`, needs `open scoped Matrix.Norms.L2Operator MatrixOrder`), `gibbsState_extend` (`ω.extend A = Tr(ρ A)`), and `isKMSState_gibbsState`.
 
+Done (stationarity step, Birke–Fröhlich (2.9); Bratteli–Robinson 2, Prop. 5.3.3):
+
+- New file Mathematics/ForMathlib/Analysis/Complex/PeriodicStrip: `Complex.apply_ofReal_eq_of_isBounded_strip`, a bounded function on `0 ≤ im z ≤ a`, continuous there, analytic inside and with equal values on the two edges, is constant on the real axis. The proof uses Fourier coefficients along vertical segments, so no gluing or Morera argument is needed.
+- New file DynamicalSystem/ReversibleAction: `reversibleAction : Multiplicative ℝ →* Reversible _ _`, so that stationarity is Physlib's `State.IsInvariant`. `isInvariant_reversibleAction_iff` turns it into `ω.extend (τ t A) = ω.extend A`, and `extend_evolution_mul_evolution` says correlations depend only on time differences.
+- KMSState: `IsKMSState.extend_evolution` and `IsKMSState.isInvariant` for `β ≠ 0`, and `isKMSState_zero_iff` (KMS at `β = 0` iff `State.IsTracial`).
+- GibbsState: `isInvariant_gibbsState`, at every temperature.
+
+Careful: a KMS state at `β = 0` need not be stationary. The condition is then only traciality, and on a commutative algebra every state is tracial. So `β ≠ 0` is needed in the stationarity lemmas.
+
 Notes: `ℏ` is kept (Physlib's `Constants.ℏ`), so the KMS shift is `I * ℏ * β`, not `I * β` as in Birke–Fröhlich. Times are plain `ℂ`, real times are cast from `ℝ`. Proofs go through heisenbergEvolution_apply (entries) or gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (`ρ A = α_{iℏβ}(A) ρ`); both are short to reuse. To move `NormedSpace.exp` through `Matrix.toEuclideanCLM`, use `NormedSpace.map_exp` under `open scoped Matrix.Norms.Operator`, with continuity from `LinearMap.continuous_of_finiteDimensional` (see toFiniteTarget_timeEvolution). Positive functionals have no `mk₀` apply lemma: rewrite with `LinearMap.comp_apply` etc. on the goal, or close by a term up to defeq (see gibbsState). The L2-operator topology on matrices is the entrywise one, so continuity goes through `continuous_pi`.
 
 References: Birke–Fröhlich (2.8) in §2.2 is the identity form `ω(α_t(a) b) = ω(b α_{t+iβ}(a))` for smeared `a`; the strip/tube form appears only in §2.5 ((2.33)–(2.35)). The C⋆-dynamical system is their (2.5). The PDF text could not be read with the fetch tool, so §2.2 / §2.5 are linked through the arXiv HTML anchors (`https://arxiv.org/html/math-ph/0204023v1#S2.E5`, `#S2.E8`, `#S2.SS5`), checked there. Bratteli–Robinson items carry their Springer DOI links.
 
 Next, not started:
 
-1. Consequences of the KMS condition in general: stationarity `ω ∘ τ_t = ω` (Birke–Fröhlich (2.9), Bratteli–Robinson Prop. 5.3.3; needs a Liouville / three-lines type argument on the strip, or analytic elements), and β = 0 gives a τ-invariant tracial state (Physlib has `State.IsTracial`).
-2. Uniqueness for finite systems: every KMS state of `heisenbergDynamics` at `β` is `gibbsState` (Bratteli–Robinson Example 5.3.31 / Prop. 5.2.23 style argument via `ρ A = α_{iℏβ}(A) ρ`).
-3. Equivalent formulation on entire analytic elements, `ω(A τ_{iℏβ}(B)) = ω(BA)` (Bratteli–Robinson Def. 5.3.1), once analytic elements of a C⋆-dynamical system are defined.
+1. Uniqueness for finite systems: every KMS state of `heisenbergDynamics` at `β` is `gibbsState` (Bratteli–Robinson Example 5.3.31 / Prop. 5.2.23 style argument via `ρ A = α_{iℏβ}(A) ρ`).
+2. Equivalent formulation on entire analytic elements, `ω(A τ_{iℏβ}(B)) = ω(BA)` (Bratteli–Robinson Def. 5.3.1), once analytic elements of a C⋆-dynamical system are defined.
+3. The analytic continuation `F` in `IsKMSState` is unique (for `β ≠ 0`): two choices agree on the real edge, so Mathlib's three-lines lemmas in `Mathlib/Analysis/Complex/Hadamard.lean` should apply to their difference. This also helps with step 1, where the entire function `z ↦ ω(A α_z(B))` has to be identified with `F`.
+4. The KMS states at a fixed `β` form a convex set (mixtures of KMS states are KMS states).
