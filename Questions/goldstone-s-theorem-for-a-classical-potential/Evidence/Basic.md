@@ -2,7 +2,7 @@
 
 There is no `Challenge.lean` yet. The library proves Goldstone's theorem for a Lie group that acts
 linearly and leaves the potential invariant, with the unbroken directions of the Lie algebra given
-by their generators. Files are under `PhyslibFrontier/ClassicalMechanics/`.
+by their generators. It also finds the masses of the O(N) example. Files are under `PhyslibFrontier/ClassicalMechanics/`.
 
 ## Setting
 
@@ -60,8 +60,35 @@ which holds at a minimum (`IsLocalMin.fderiv_eq_zero`).
 - `finrank_goldstoneModes_le_finrank_ker_massMatrix` (same file): for finite-dimensional `E`,
   `dim (goldstoneModes) ≤ dim ker M`.
 
-All names are in the namespace `ClassicalMechanics`. Since `M` is symmetric, `dim ker M` is the
+Since `M` is symmetric, `dim ker M` is the
 number of zero eigenvalues of `M` counted with multiplicity; this is not proved in Lean yet.
+
+## What is proved for the O(N) example
+
+`LinearSigmaModel N` (`LinearSigmaModel/Basic.lean`) holds the parameters `λ > 0` and `v > 0` of the
+question's potential, as `coupling` and `vacuumExpectationValue`. The field `φ` takes values in `ℝᴺ`
+with its Euclidean inner product. `potential` is `V(φ) = λ(‖φ‖² − v²)²`, exactly as in the question.
+
+- `potential_linearIsometryEquiv_apply`: `V(U φ) = V(φ)` for every linear isometry `U` of `ℝᴺ`,
+  that is for every element of O(N).
+- `isMinOn_potential_iff`: for `N ≥ 1`, the minima of `V` are exactly the `φ₀` with `‖φ₀‖ = v`.
+- `massMatrix_potential_apply` (`LinearSigmaModel/MassMatrix.lean`): at any `φ`,
+  `M ψ = 8λ⟪φ, ψ⟫ φ + 4λ(‖φ‖² − v²) ψ`.
+
+The remaining results are in the same file and assume `‖φ₀‖ = v`, so `φ₀` is a minimum. Then
+`M ψ = 8λ⟪φ₀, ψ⟫ φ₀` (`massMatrix_potential_apply_of_norm_eq`).
+
+- `eigenspace_massMatrix_potential_zero` and `finrank_eigenspace_massMatrix_potential_zero`: the
+  massless modes, `M ψ = 0`, are the `ψ` orthogonal to `φ₀`. They form a space of dimension `N − 1`.
+- `eigenspace_massMatrix_potential_massive` and `finrank_eigenspace_massMatrix_potential_massive`:
+  the modes with `M ψ = 8λv² ψ` are the multiples of `φ₀`. They form a space of dimension 1.
+
+The eigenvalues of `M` are the squared masses for the kinetic term `½‖∂φ‖²`. This is the
+normalisation in which the question's mass squared is `8λv²`. The two dimensions add up to `N`, so
+these are all the modes. This is the third claim of the question.
+
+All names are in the namespace `ClassicalMechanics`, and those of the example in
+`ClassicalMechanics.LinearSigmaModel`.
 
 ## What is not shown yet
 
@@ -69,13 +96,15 @@ number of zero eigenvalues of `M` counted with multiplicity; this is not proved 
   the Lie algebra of `H`. That it is the tangent space of `H = {g | ρ(g) φ₀ = φ₀}`, and so
   `dim 𝔥 = dim H`, is not proved in Lean.
 - The count of zero eigenvalues of `M`, rather than `dim ker M`.
-- The O(N) example `V = λ(|φ|² − v²)²`.
+- For the O(N) example, the link to the general theorem. The masses are computed directly, and the
+  generators of O(N) are not identified in Lean.
 - A Lean statement of the question (`Challenge.lean`) and its proof.
 
 ## References
 
 - J. Goldstone, A. Salam and S. Weinberg, Broken Symmetries, Phys. Rev. 127, 965 (1962),
   https://doi.org/10.1103/PhysRev.127.965.
-- M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1.
+- M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1 (including the
+  O(N) linear sigma model).
 - C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
   Physics, Sections 1.5.2 and 1.5.3, https://arxiv.org/abs/hep-th/9808176.

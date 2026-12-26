@@ -68,13 +68,19 @@ gradient `∇V` at `φ₀`, so displacing the configuration from `φ₀` by a sm
 noncomputable def massMatrix (V : E → ℝ) (φ₀ : E) : E →L[ℝ] E :=
   fderiv ℝ (gradient V) φ₀
 
+variable {V : E → ℝ} {φ₀ : E}
+
+/-- The mass matrix is the linear map `M` that gives the first-order change of the gradient of the
+potential near `φ₀`. -/
+lemma massMatrix_eq_of_hasFDerivAt {M : E →L[ℝ] E} (h : HasFDerivAt (gradient V) M φ₀) :
+    massMatrix V φ₀ = M :=
+  h.fderiv
+
 /-!
 
 ## B. Matrix elements and symmetry
 
 -/
-
-variable {V : E → ℝ} {φ₀ : E}
 
 /-- The matrix elements of the mass matrix are the second derivatives of the potential,
 `⟪massMatrix V φ₀ ψ, χ⟫ = ∂²V(φ₀)(ψ, χ)`. -/
@@ -89,7 +95,7 @@ lemma inner_massMatrix_apply (hV : ContDiffAt ℝ 2 V φ₀) (ψ χ : E) :
       cont := (toDual ℝ E).symm.continuous }
   have h : HasFDerivAt (gradient V) (L.comp (fderiv ℝ (fderiv ℝ V) φ₀)) φ₀ :=
     L.hasFDerivAt.comp φ₀ hd.hasFDerivAt
-  rw [massMatrix, h.fderiv]
+  rw [massMatrix_eq_of_hasFDerivAt h]
   simp [L, toDual_symm_apply]
 
 /-- The mass matrix of a potential that is twice continuously differentiable is symmetric,
