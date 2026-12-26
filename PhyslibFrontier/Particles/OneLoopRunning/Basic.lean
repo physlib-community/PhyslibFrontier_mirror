@@ -28,6 +28,7 @@ In Lean `b₀` is `R.oneLoopCoefficient`, `μ₀` is `R.referenceScale` and `g�
 
 - `OneLoopRunning` : the one-loop coefficient, the reference scale and the reference coupling.
 - `OneLoopRunning.betaFunction` : the one-loop beta function `-b₀ g³ / (16π²)`.
+- `OneLoopRunning.betaFunction_neg_iff` : the beta function is negative exactly when `b₀ > 0`.
 
 ## iii. Table of contents
 
@@ -81,5 +82,12 @@ def betaFunction (R : OneLoopRunning) (g : ℝ) : ℝ := -R.oneLoopCoefficient *
 /-- The beta function at the coupling `g` is `-b₀ g³ / (16π²)`. -/
 lemma betaFunction_apply (R : OneLoopRunning) (g : ℝ) :
     R.betaFunction g = -R.oneLoopCoefficient * g ^ 3 / (16 * π ^ 2) := rfl
+
+/-- At a positive coupling `g` the beta function is negative exactly when the one-loop coefficient
+  is positive. -/
+lemma betaFunction_neg_iff (R : OneLoopRunning) {g : ℝ} (hg : 0 < g) :
+    R.betaFunction g < 0 ↔ 0 < R.oneLoopCoefficient := by
+  rw [betaFunction_apply, div_lt_iff₀ (by positivity), zero_mul, neg_mul, neg_lt_zero,
+    mul_pos_iff_of_pos_right (pow_pos hg 3)]
 
 end OneLoopRunning

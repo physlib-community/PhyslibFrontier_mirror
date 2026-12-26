@@ -23,6 +23,10 @@ expression is positive.
 - `OneLoopRunning.inverseSquaredCoupling` : the expression `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
 - `OneLoopRunning.ordConnected_setOf_inverseSquaredCoupling_pos` : the scales at which it is
   positive form an interval.
+- `OneLoopRunning.le_inverseSquaredCoupling_of_oneLoopCoefficient_nonneg` : for `b₀ ≥ 0` it is
+  at least `1/g₀²` at scales above `μ₀`.
+- `OneLoopRunning.inverseSquaredCoupling_le_of_oneLoopCoefficient_nonpos` : for `b₀ ≤ 0` it
+  does not grow above `1/g₀²` at scales above `μ₀`.
 - `OneLoopRunning.tendsto_inverseSquaredCoupling_atTop` : for `b₀ > 0` it grows without bound at
   high energies.
 
@@ -90,6 +94,23 @@ lemma ordConnected_setOf_inverseSquaredCoupling_pos :
   · exact hx.2.trans_le (add_le_add_right (mul_le_mul_of_nonneg_left hxz (by positivity)) _)
   · exact hy.2.trans_le (add_le_add_right (mul_le_mul_of_nonpos_left hzy
       (div_nonpos_of_nonpos_of_nonneg hb (by positivity))) _)
+
+/-- For a one-loop coefficient that is zero or negative the inverse squared coupling at an energy
+  scale `μ` above the reference scale is at most that of the reference coupling. -/
+lemma inverseSquaredCoupling_le_of_oneLoopCoefficient_nonpos (hb : R.oneLoopCoefficient ≤ 0)
+    (hμ : R.referenceScale ≤ μ) : R.inverseSquaredCoupling μ ≤ 1 / R.referenceCoupling ^ 2 := by
+  have hlog : 0 ≤ log (μ / R.referenceScale) :=
+    log_nonneg ((one_le_div R.referenceScale_pos).2 hμ)
+  exact add_le_of_nonpos_right (mul_nonpos_of_nonpos_of_nonneg
+    (div_nonpos_of_nonpos_of_nonneg hb (by positivity)) hlog)
+
+/-- For a one-loop coefficient that is zero or positive the inverse squared coupling at an energy
+  scale `μ` above the reference scale is at least that of the reference coupling. -/
+lemma le_inverseSquaredCoupling_of_oneLoopCoefficient_nonneg (hb : 0 ≤ R.oneLoopCoefficient)
+    (hμ : R.referenceScale ≤ μ) : 1 / R.referenceCoupling ^ 2 ≤ R.inverseSquaredCoupling μ := by
+  have hlog : 0 ≤ log (μ / R.referenceScale) :=
+    log_nonneg ((one_le_div R.referenceScale_pos).2 hμ)
+  exact le_add_of_nonneg_right (mul_nonneg (by positivity) hlog)
 
 /-- For a positive one-loop coefficient the inverse squared coupling grows without bound at high
   energies. -/

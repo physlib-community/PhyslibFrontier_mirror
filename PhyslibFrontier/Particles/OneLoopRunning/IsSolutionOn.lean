@@ -30,10 +30,14 @@ is zero or negative. That `g` stays nonzero is proved, not assumed.
 - `OneLoopRunning.IsSolutionOn` : a coupling solves the renormalisation group equation on an
   interval of energy scales.
 - `OneLoopRunning.isSolutionOn_runningCoupling` : the running coupling is a solution.
+- `OneLoopRunning.isSolutionOn_runningCoupling_Ici` : for `b₀ > 0` the running coupling is a
+  solution at all scales at and above the reference scale.
 - `OneLoopRunning.IsSolutionOn.one_div_sq_eq_inverseSquaredCoupling` : the inverse square of any
   solution is `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
 - `OneLoopRunning.IsSolutionOn.eq_runningCoupling` : any solution is the running coupling.
 - `OneLoopRunning.IsSolutionOn.tendsto_atTop_zero` : for `b₀ > 0` any solution that reaches all
+  high energies tends to zero there.
+- `OneLoopRunning.IsSolutionOn.not_tendsto_atTop_zero` : for `b₀ ≤ 0` no solution that reaches all
   high energies tends to zero there.
 
 ## iii. Table of contents
@@ -80,6 +84,17 @@ structure IsSolutionOn (R : OneLoopRunning) (g : ℝ → ℝ) (I : Set ℝ) : Pr
   /-- The renormalisation group equation `μ dg/dμ = β(g)`. -/
   mul_deriv_eq_betaFunction : ∀ μ ∈ I, μ * deriv g μ = R.betaFunction (g μ)
 
+/-- A solution on an interval of energy scales is also a solution on any smaller interval that
+  contains the reference scale. -/
+lemma IsSolutionOn.mono {R : OneLoopRunning} {g : ℝ → ℝ} {I J : Set ℝ} (h : R.IsSolutionOn g I)
+    (hJI : J ⊆ I) (hJ : J.OrdConnected) (hμ₀ : R.referenceScale ∈ J) : R.IsSolutionOn g J where
+  ordConnected := hJ
+  scale_pos μ hμ := h.scale_pos μ (hJI hμ)
+  referenceScale_mem := hμ₀
+  apply_referenceScale := h.apply_referenceScale
+  differentiableAt μ hμ := h.differentiableAt μ (hJI hμ)
+  mul_deriv_eq_betaFunction μ hμ := h.mul_deriv_eq_betaFunction μ (hJI hμ)
+
 /-!
 
 ## B. The running coupling is a solution
@@ -98,6 +113,15 @@ lemma isSolutionOn_runningCoupling (R : OneLoopRunning) :
   differentiableAt _ h := (R.hasDerivAt_runningCoupling h.1 h.2).differentiableAt
   mul_deriv_eq_betaFunction _ h := by
     rw [(R.hasDerivAt_runningCoupling h.1 h.2).deriv, mul_div_cancel₀ _ h.1.ne']
+
+/-- For a positive one-loop coefficient the running coupling solves the renormalisation group
+  equation at every energy scale at and above the reference scale. -/
+lemma isSolutionOn_runningCoupling_Ici (R : OneLoopRunning) (hb : 0 < R.oneLoopCoefficient) :
+    R.IsSolutionOn R.runningCoupling (Ici R.referenceScale) :=
+  R.isSolutionOn_runningCoupling.mono (fun _ hμ => ⟨R.referenceScale_pos.trans_le hμ,
+    (one_div_pos.2 (pow_pos R.referenceCoupling_pos 2)).trans_le
+      (R.le_inverseSquaredCoupling_of_oneLoopCoefficient_nonneg hb.le hμ)⟩)
+    ordConnected_Ici self_mem_Ici
 
 /-!
 
@@ -179,6 +203,24 @@ lemma tendsto_atTop_zero (h : R.IsSolutionOn g I) (hb : 0 < R.oneLoopCoefficient
     (hI : I ∈ atTop) : Tendsto g atTop (𝓝 0) :=
   (R.tendsto_runningCoupling_atTop_zero hb).congr'
     (eventually_of_mem hI fun _ hμ => (h.eq_runningCoupling hμ).symm)
+
+/-- For a one-loop coefficient that is zero or negative a solution at an energy scale `μ` above the
+  reference scale is at least the reference coupling. -/
+lemma referenceCoupling_le_apply (h : R.IsSolutionOn g I) (hb : R.oneLoopCoefficient ≤ 0)
+    (hμ : μ ∈ I) (hμ₀ : R.referenceScale ≤ μ) : R.referenceCoupling ≤ g μ := by
+  have hle := R.inverseSquaredCoupling_le_of_oneLoopCoefficient_nonpos hb hμ₀
+  rw [← h.one_div_sq_eq_inverseSquaredCoupling hμ,
+    one_div_le_one_div (pow_pos (h.apply_pos hμ) 2) (pow_pos R.referenceCoupling_pos 2)] at hle
+  exact (pow_le_pow_iff_left₀ R.referenceCoupling_pos.le (h.apply_pos hμ).le two_ne_zero).1 hle
+
+/-- For a one-loop coefficient that is zero or negative no solution that reaches all sufficiently
+  high energy scales tends to zero at high energies. -/
+lemma not_tendsto_atTop_zero (h : R.IsSolutionOn g I) (hb : R.oneLoopCoefficient ≤ 0)
+    (hI : I ∈ atTop) : ¬ Tendsto g atTop (𝓝 0) := fun ht =>
+  (ht.eventually (gt_mem_nhds R.referenceCoupling_pos)).and
+    ((eventually_of_mem hI fun _ hμ => hμ).and (eventually_ge_atTop R.referenceScale))
+    |>.exists.elim fun _ ⟨hlt, hμ, hμ₀⟩ =>
+      (h.referenceCoupling_le_apply hb hμ hμ₀).not_gt hlt
 
 end IsSolutionOn
 
