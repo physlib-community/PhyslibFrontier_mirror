@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import PhyslibFrontier.Cosmology.SingleFieldInflation.IsEndOfInflation
 public import PhyslibFrontier.Cosmology.SingleFieldInflation.NumberOfEFolds
-public import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEta
+public import PhyslibFrontier.Cosmology.SingleFieldInflation.SpectralIndex
 /-!
 
 # Quadratic inflation
@@ -20,7 +20,8 @@ Its two slow-roll parameters are equal, `ε = η = 2M²/φ²`, with `M` the redu
 Inflation takes place at field values `|φ| > √2 M` and ends at `φ = ±√2 M`.
 
 The number of e-folds from the end of inflation to the field value `φ` is `N = φ²/(4M²) - 1/2`. The
-mass `m` drops out of all these results.
+spectral index `n_s = 1 - 4/(2N + 1)` and the tensor-to-scalar ratio `r = 16/(2N + 1)` depend only
+on this number. The mass `m` drops out of all these results.
 
 ## ii. Key results
 
@@ -32,6 +33,10 @@ mass `m` drops out of all these results.
   `φ = ±√2 M`.
 - `Cosmology.SingleFieldInflation.IsEndOfInflation.numberOfEFolds_quadratic` :
   `N = φ²/(4M²) - 1/2`.
+- `Cosmology.SingleFieldInflation.IsEndOfInflation.spectralIndex_quadratic` :
+  `n_s = 1 - 4/(2N + 1)`.
+- `Cosmology.SingleFieldInflation.IsEndOfInflation.tensorToScalarRatio_quadratic` :
+  `r = 16/(2N + 1)`.
 
 ## iii. Table of contents
 
@@ -39,12 +44,16 @@ mass `m` drops out of all these results.
 - B. The slow-roll parameters
 - C. The end of inflation
 - D. The number of e-folds
+- E. The spectral index and the tensor-to-scalar ratio
 
 ## iv. References
 
 * D. Baumann, TASI Lectures on Inflation, Section 6.3, equations (86) to (89) (the quadratic
   potential, its slow-roll parameters, the end of inflation and the number of e-folds).
   <https://ar5iv.labs.arxiv.org/html/0907.5424#S6.SS3>. [ref: baumann_2009_tasi]
+* D. Baumann, TASI Lectures on Inflation, Section 13, equations (225), (232) and (234) (the
+  general formulas for `r` and `n_s` used in part E).
+  <https://ar5iv.labs.arxiv.org/html/0907.5424#S13>. [ref: baumann_2009_tasi]
 * A. Linde, Inflationary Cosmology, Lect. Notes Phys. 738 (2008), 1–54, Section 2.1 (chaotic
   inflation with the quadratic potential). <https://ar5iv.labs.arxiv.org/html/0705.0164#S2.SS1>.
   [ref: linde_2008]
@@ -187,6 +196,49 @@ lemma IsEndOfInflation.numberOfEFolds_quadratic (hm : m ≠ 0)
   rw [Cosmology.SingleFieldInflation.numberOfEFolds_quadratic hM hm,
     (isEndOfInflation_quadratic_iff_sq hM hm φEnd).mp hEnd]
   field_simp
+  ring
+
+/-- The slow-roll parameter `ε` of quadratic inflation is `ε = 1/(2N + 1)`, with `N` the number of
+  e-folds from the end of inflation, at the field value `φEnd`, to the field value `φ`. -/
+lemma IsEndOfInflation.slowRollEpsilon_quadratic_eq_numberOfEFolds (hm : m ≠ 0)
+    (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
+    (quadratic m M hM).slowRollEpsilon φ =
+      1 / (2 * (quadratic m M hM).numberOfEFolds φEnd φ + 1) := by
+  rw [slowRollEpsilon_quadratic hM hm, hEnd.numberOfEFolds_quadratic hM hm, ← one_div_div (φ ^ 2)]
+  congr 1
+  ring
+
+/-!
+
+## E. The spectral index and the tensor-to-scalar ratio
+
+-/
+
+/-- The spectral index of quadratic inflation is `n_s = 1 - 4/(2N + 1)`, with `N` the number of
+  e-folds from the end of inflation, at the field value `φEnd`, to the field value `φ`. -/
+lemma IsEndOfInflation.spectralIndex_quadratic (hm : m ≠ 0)
+    (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
+    (quadratic m M hM).spectralIndex φ =
+      1 - 4 / (2 * (quadratic m M hM).numberOfEFolds φEnd φ + 1) := by
+  rw [spectralIndex_eq, slowRollEta_quadratic hM hm, ← slowRollEpsilon_quadratic hM hm,
+    hEnd.slowRollEpsilon_quadratic_eq_numberOfEFolds hM hm]
+  ring
+
+/-- The tensor-to-scalar ratio of quadratic inflation is `r = 16/(2N + 1)`, with `N` the number of
+  e-folds from the end of inflation, at the field value `φEnd`, to the field value `φ`. -/
+lemma IsEndOfInflation.tensorToScalarRatio_quadratic (hm : m ≠ 0)
+    (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
+    (quadratic m M hM).tensorToScalarRatio φ =
+      16 / (2 * (quadratic m M hM).numberOfEFolds φEnd φ + 1) := by
+  rw [tensorToScalarRatio_eq, hEnd.slowRollEpsilon_quadratic_eq_numberOfEFolds hM hm]
+  ring
+
+/-- In quadratic inflation the spectral index and the tensor-to-scalar ratio satisfy
+  `n_s = 1 - r/4`. -/
+lemma spectralIndex_quadratic_eq_tensorToScalarRatio (hm : m ≠ 0) (φ : ℝ) :
+    (quadratic m M hM).spectralIndex φ = 1 - (quadratic m M hM).tensorToScalarRatio φ / 4 := by
+  rw [spectralIndex_eq, tensorToScalarRatio_eq, slowRollEta_quadratic hM hm,
+    ← slowRollEpsilon_quadratic hM hm]
   ring
 
 end Cosmology.SingleFieldInflation
