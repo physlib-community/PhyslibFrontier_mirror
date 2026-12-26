@@ -107,9 +107,11 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 
 * M. Reed, B. Simon, Methods of Modern Mathematical Physics I: Functional Analysis,
   Section VIII.4 (Stone's theorem and Theorem VIII.10). [ref: Reed1972]
-* B. C. Hall, Quantum Theory for Mathematicians, Chapter 10. [ref: hall2013quantum]
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 10.15 (Stone's theorem).
+  [ref: hall2013quantum]
 * M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
-  Proc. Natl. Acad. Sci. 16 (1930), 172–175, https://doi.org/10.1073/pnas.16.2.172
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, theorem on p. 173 (announcement of Stone's theorem).
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1930-02-15_16_2/page/173>.
   [ref: stone_1930]
 
 -/
