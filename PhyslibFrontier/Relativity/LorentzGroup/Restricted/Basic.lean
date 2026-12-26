@@ -80,6 +80,13 @@ of the Lorentz matrix with the same column of the identity matrix.
   sign of the energy.
   <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
   [ref: wigner_1939]
+* B. O'Neill, Semi-Riemannian Geometry with Applications to Relativity, Chapter 5,
+  Proposition 30 (the reverse Cauchy–Schwarz inequality, stated there for timelike vectors).
+  <https://doi.org/10.1016/S0079-8169(08)60040-9>. [ref: oneill1983semi]
+* Wikipedia contributors, Minkowski space, section Properties of time-like vectors, subsection
+  Norm and reversed Cauchy inequality (the inequality for two timelike vectors in the same light
+  cone). <https://en.wikipedia.org/wiki/Minkowski_space#Norm_and_reversed_Cauchy_inequality>.
+  [ref: wikipedia_minkowski_space]
 
 -/
 
@@ -186,7 +193,9 @@ lemma causallyFollows_zero_of_mem_orbit {p q : Vector d} (hp : causallyFollows 0
 
 /-- Take a four-momentum `p` and a four-vector `a`, both in the causal future of the origin. For
 every four-momentum `q` in the orbit of `p`, the component `⟪q, a⟫ₘ` is at least
-`√⟪p, p⟫ₘ * √⟪a, a⟫ₘ`. -/
+`√⟪p, p⟫ₘ * √⟪a, a⟫ₘ`. This is the reverse Cauchy–Schwarz inequality.
+O'Neill, Chapter 5, Proposition 30 states it for timelike vectors. Physlib extends it to causal
+vectors in `sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows`. -/
 lemma sqrt_mul_sqrt_le_minkowskiProduct_of_mem_orbit {p q a : Vector d}
     (hp : causallyFollows 0 p) (ha : causallyFollows 0 a)
     (h : q ∈ MulAction.orbit (restricted d) p) : √⟪p, p⟫ₘ * √⟪a, a⟫ₘ ≤ ⟪q, a⟫ₘ := by

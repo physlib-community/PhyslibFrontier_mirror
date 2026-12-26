@@ -62,6 +62,10 @@ These facts give the boost from rest to a four-momentum as an explicit `SL(2, �
 * Steane, An introduction to spinors, section III, equation (38), a four-vector written as a
   Hermitian matrix, whose determinant is its Minkowski square.
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S3.E38>. [ref: steane2013_spinors]
+* Wikipedia contributors, Cayley–Hamilton theorem, section Examples, subsection 2 × 2 matrices
+  (a `2 × 2` matrix `A` obeys `A² - tr(A) A + det(A) I = 0`, written there with the entries of
+  `A`). <https://en.wikipedia.org/wiki/Cayley%E2%80%93Hamilton_theorem#2_%C3%97_2_matrices>.
+  [ref: wikipedia_cayley_hamilton_theorem]
 
 -/
 
@@ -138,7 +142,8 @@ lemma toHermitianMatrix_injective : Function.Injective toHermitianMatrix := by
 -/
 
 /-- The matrix `V = toHermitianMatrix v` of a four-vector `v` obeys the Cayley–Hamilton identity
-`V * V = 2 v⁰ V - ⟪v, v⟫ₘ • 1`, where `v⁰` is the time component of `v`. -/
+`V * V = 2 v⁰ V - ⟪v, v⟫ₘ • 1`, where `v⁰` is the time component of `v`. This is the
+Cayley–Hamilton theorem for `2 × 2` matrices, with trace `2 v⁰` and determinant `⟪v, v⟫ₘ`. -/
 lemma toHermitianMatrix_mul_self (v : Vector 3) :
     toHermitianMatrix v * toHermitianMatrix v =
       (2 * v.timeComponent) • toHermitianMatrix v - ⟪v, v⟫ₘ • 1 := by

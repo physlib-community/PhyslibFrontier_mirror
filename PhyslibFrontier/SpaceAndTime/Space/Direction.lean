@@ -25,7 +25,9 @@ vector. In this module we show that the unit vector determines the direction.
 
 ## iv. References
 
-* None.
+* Wikipedia contributors, Unit vector, introduction (a unit vector has length one, and the
+  normalized vector of a nonzero vector is the unit vector in its direction).
+  <https://en.wikipedia.org/wiki/Unit_vector>. [ref: wikipedia_unit_vector]
 
 -/
 
