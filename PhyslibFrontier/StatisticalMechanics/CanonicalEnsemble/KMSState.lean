@@ -15,7 +15,9 @@ public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergD
 ## i. Overview
 
 A Kubo–Martin–Schwinger (KMS) state is a thermal equilibrium state, characterized only through
-the time evolution and the expectation values. This file shows that the Heisenberg dynamics of an
+the time evolution and the expectation values. Kubo (1957) and Martin and Schwinger (1959) found
+the condition. Haag, Hugenholtz and Winnink (1967) proposed it as the definition of thermal
+equilibrium. This file shows that the Heisenberg dynamics of an
 ensemble with finitely many microstates has at most one KMS state at each inverse temperature `β`.
 
 Every observable `B` is entire analytic for the Heisenberg dynamics. Its evolution extends to
@@ -47,6 +49,18 @@ are fixed, and with them the state.
 
 ## iv. References
 
+* R. Kubo, Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
+  Applications to Magnetic and Conduction Problems, J. Phys. Soc. Jpn. 12 (1957), pp. 570–586,
+  abstract (the quantum-mechanical correlation functions of a system and the relations between
+  them). <https://doi.org/10.1143/JPSJ.12.570>. [ref: kubo_1957]
+* P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
+  pp. 1342–1373, third section (time-dependent Green's functions) and fifth section (their boundary
+  conditions), as numbered in the abstract. <https://doi.org/10.1103/PhysRev.115.1342>.
+  [ref: martin_schwinger_1959]
+* R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
+  mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
+  boundary condition for thermal equilibrium).
+  <https://projecteuclid.org/euclid.cmp/1103840050>. [ref: haag_hugenholtz_winnink_1967]
 * L. Birke and J. Fröhlich, KMS, etc., §2.1,
   [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the KMS identity, there
   called the condition characterizing equilibrium states). [ref: birke_frohlich_kms]
