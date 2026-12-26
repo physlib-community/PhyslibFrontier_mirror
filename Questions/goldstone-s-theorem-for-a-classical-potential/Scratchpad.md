@@ -48,22 +48,33 @@ is `massMatrix V φ₀ = fderiv ℝ (gradient V) φ₀`, so `⟪M ψ, χ⟫ = �
      `CompleteSpace F`, `BoundarylessManifold I G`, and `ρ` differentiable everywhere). Along it
      `d/dt ρ(γ t) φ₀ = ρ(γ t) (symmetryGenerator I ρ X φ₀) = 0`.
    This could then give `dim 𝔥 = dim H` when `H` has a compatible Lie group structure.
-4. **To do**: the number of zero eigenvalues of the symmetric `M`, counted with multiplicity
-   (`LinearMap.IsSymmetric.eigenvalues`), equals `finrank (ker M)`.
-5. **To do**: O(N) example, `E = EuclideanSpace ℝ (Fin N)`, `V φ = λ (‖φ‖² − v²)²` with `λ > 0`:
-   minima are `‖φ₀‖ = v`; `∂²V(φ₀)(ψ, χ) = 8λ⟪φ₀, ψ⟫⟪φ₀, χ⟫`, so `M = 8λ φ₀ φ₀ᵀ`:
-   eigenvalue `8λv²` on `φ₀`, `0` on `φ₀⊥` (`N − 1` modes). The O(N) generators are the
-   antisymmetric matrices.
-   Neither Mathlib nor Physlib gives `Matrix.orthogonalGroup` a `LieGroup` instance; the spectrum
-   the question asks for doesn't need one.
+4. **To do** (short): the number of zero eigenvalues of the symmetric `M`, counted with multiplicity
+   (`LinearMap.IsSymmetric.eigenvalues`), equals `finrank (ker M)`. Mathlib already has
+   `LinearMap.IsSymmetric.card_filter_eigenvalues_eq` (count of an eigenvalue = `finrank` of its
+   eigenspace) and `Module.End.eigenspace_zero`; combine them with `massMatrix_isSymmetric`. Too
+   small for a change of its own: do it together with step 3 or step 6.
+5. **Done** (third change): the O(N) example, in `ClassicalMechanics/LinearSigmaModel/`.
+   - `Basic.lean`: the structure `LinearSigmaModel N` (`coupling` `λ > 0`,
+     `vacuumExpectationValue` `v > 0`), `potential` on `EuclideanSpace ℝ (Fin N)`, its smoothness
+     (`contDiff_potential`), O(N) invariance under `≃ₗᵢ[ℝ]`, minima (`isMinOn_potential_iff`, needs
+     `NeZero N`) and gradient.
+   - `MassMatrix.lean`: `massMatrix_potential_apply` at any `φ`; at a minimum the eigenspaces for `0`
+     and `8λv²` are `(ℝ ∙ φ₀)ᗮ` and `ℝ ∙ φ₀`, of dimension `N - 1` and `1`.
+   Optional extra: the antisymmetric `T` are infinitesimal symmetries of `potential`, and their
+   Goldstone modes at a minimum are all of `(ℝ ∙ φ₀)ᗮ`, so Goldstone's bound is an equality here.
+   Neither Mathlib nor Physlib gives `Matrix.orthogonalGroup` a `LieGroup` instance; the masses
+   didn't need one.
 6. **To do**: `Evidence/Challenge.lean`: Goldstone's theorem for a Lie group plus the O(N)
    example, then `Evidence/Solution.lean`, then mark finished. Decide there how to state `dim H`
    (step 3; Mathlib has no closed-subgroup theorem) and explain it in `Basic.md`.
 
-Next step: step 3 or step 5 (independent of each other).
+Next step: step 3 with step 4, then step 6.
 
 ## Notes
 
+- The gradient of a product such as `c φ • φ`: use `HasFDerivAt.fun_smul` with `hasFDerivAt_id`, then
+  `simp only [id_eq] at h`. Compute a mass matrix with `massMatrix_eq_of_hasFDerivAt` rather than by
+  unfolding `massMatrix` (review asks for this).
 - In this Mathlib, `HasDerivAt`/`HasFDerivAt` unfold to `HasFDerivAtFilter`, so dot notation
   such as `h.clm_apply` or `h.comp_hasDerivAt` fails: write `HasFDerivAt.clm_apply h …`.
 - `InnerProductSpace.toDual ℝ E` is conjugate-linear in type even over `ℝ`; `massMatrix/Basic`
