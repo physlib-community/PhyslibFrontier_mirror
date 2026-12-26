@@ -52,6 +52,10 @@ is zero or negative. That `g` stays nonzero is proved, not assumed.
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 12.3 (the evolution of a coupling with the energy scale) and Section 17.2 (the one-loop
   running of the strong coupling). [ref: peskin_schroeder_qft]
+* A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.2,
+  equations (3.13) and (3.15) (the one-loop renormalisation group equation and its solution, in
+  terms of `α_s = g² / (4π)`). <https://ar5iv.labs.arxiv.org/html/1604.08082#Ch3.S2>.
+  [ref: deur_brodsky_deteramond_2016]
 
 -/
 

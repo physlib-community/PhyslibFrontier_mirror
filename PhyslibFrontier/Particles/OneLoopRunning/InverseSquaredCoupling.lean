@@ -38,6 +38,10 @@ expression is positive.
 
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 17.2 (the one-loop running of the strong coupling). [ref: peskin_schroeder_qft]
+* A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.2,
+  equation (3.15) (the inverse of `α_s = g² / (4π)` is linear in the logarithm of the energy
+  scale). <https://ar5iv.labs.arxiv.org/html/1604.08082#Ch3.S2>.
+  [ref: deur_brodsky_deteramond_2016]
 
 -/
 

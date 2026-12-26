@@ -40,6 +40,10 @@ In Lean `b₀` is `R.oneLoopCoefficient`, `μ₀` is `R.referenceScale` and `g�
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 16.5 (the one-loop beta function of a non-Abelian gauge theory).
   [ref: peskin_schroeder_qft]
+* A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.2,
+  equations (3.6) and (3.13) (the beta function of the strong coupling and its one-loop form, in
+  terms of `α_s = g² / (4π)`). <https://ar5iv.labs.arxiv.org/html/1604.08082#Ch3.S2>.
+  [ref: deur_brodsky_deteramond_2016]
 
 -/
 

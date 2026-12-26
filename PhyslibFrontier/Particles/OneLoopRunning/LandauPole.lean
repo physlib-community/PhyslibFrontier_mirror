@@ -15,7 +15,8 @@ public import PhyslibFrontier.Particles.OneLoopRunning.IsSolutionOn
 At one loop the inverse squared coupling `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)` vanishes at one energy
 scale. This scale is `μ₀ exp(-8π² / (b₀ g₀²))`. It is called the Landau pole, because the coupling
 diverges there. Measured from the pole the inverse squared coupling is `(b₀ / (8π²)) ln(μ/Λ)`, where
-`Λ` is the Landau pole.
+`Λ` is the Landau pole. The name comes from quantum electrodynamics, where Landau and his
+colleagues pointed out in 1954 that the coupling could diverge at a finite scale.
 
 This file treats a positive one-loop coefficient `b₀`, the case of quantum chromodynamics. The pole
 then lies below the reference scale `μ₀`. The coupling exists at every scale above the pole. It
@@ -44,6 +45,15 @@ one-loop approximation is no longer reliable there.
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 17.2 (the scale at which the one-loop strong coupling diverges).
   [ref: peskin_schroeder_qft]
+* A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.2,
+  equation (3.16) (the scale `Λ` at one loop, in terms of `α_s = g² / (4π)`).
+  <https://ar5iv.labs.arxiv.org/html/1604.08082#Ch3.S2>. [ref: deur_brodsky_deteramond_2016]
+* A. Deur, S. J. Brodsky and G. F. de Téramond, The QCD Running Coupling, Section 3.6 (the
+  Landau pole as the point where the perturbative strong coupling diverges, first identified in
+  quantum electrodynamics). <https://ar5iv.labs.arxiv.org/html/1604.08082#Ch3.S6>.
+  [ref: deur_brodsky_deteramond_2016]
+* Wikipedia contributors, Landau pole, introduction, which credits the pole to Landau and his
+  colleagues (1954). <https://en.wikipedia.org/wiki/Landau_pole>. [ref: wikipedia_landau_pole]
 
 -/
 

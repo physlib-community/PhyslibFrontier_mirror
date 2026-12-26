@@ -14,7 +14,8 @@ public import PhyslibFrontier.Particles.OneLoopRunning.IsSolutionOn
 
 A gauge coupling is asymptotically free when it becomes weak at high energies. Here this means
 that the renormalisation group equation has a solution at every scale at and above the reference
-scale `μ₀`, and that this solution tends to zero as the scale grows.
+scale `μ₀`, and that this solution tends to zero as the scale grows. Gross and Wilczek (1973) and,
+independently, Politzer (1973) discovered the asymptotic freedom of the strong interaction.
 
 At one loop this happens exactly when the one-loop coefficient `b₀` is positive. Then the beta
 function `-b₀ g³ / (16π²)` is negative, and the coupling decreases as the scale grows. For
@@ -40,6 +41,19 @@ zero in Lean, which has no physical meaning.
 
 ## iv. References
 
+* D. J. Gross and F. Wilczek, Ultraviolet Behavior of Non-Abelian Gauge Theories, Phys. Rev.
+  Lett. 30 (1973), 1343–1346, abstract on p. 1343 (many non-Abelian gauge theories approach
+  free-field theory at high energies, up to logarithmic corrections).
+  <https://doi.org/10.1103/PhysRevLett.30.1343>. [ref: gross_wilczek_1973]
+* H. D. Politzer, Reliable Perturbative Results for Strong Interactions?, Phys. Rev. Lett. 30
+  (1973), 1346–1349, abstract on p. 1346 (perturbation theory becomes arbitrarily good for
+  Yang–Mills theories deep in the Euclidean region).
+  <https://doi.org/10.1103/PhysRevLett.30.1346>. [ref: politzer_1973]
+* Wikipedia contributors, Asymptotic freedom, section Discovery, which credits the discovery to
+  Gross and Wilczek and, independently, to Politzer. It also lists earlier observations of the
+  same effect by Vanyashin and Terent'ev, by Khriplovich and by 't Hooft.
+  <https://en.wikipedia.org/wiki/Asymptotic_freedom#Discovery>.
+  [ref: wikipedia_asymptotic_freedom]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 12.3 (the behaviour of a coupling at high energies for each sign of the beta function)
   and Section 16.7 (asymptotic freedom of quantum chromodynamics). [ref: peskin_schroeder_qft]
