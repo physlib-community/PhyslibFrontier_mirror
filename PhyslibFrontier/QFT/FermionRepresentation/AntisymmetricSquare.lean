@@ -134,6 +134,20 @@ lemma representationMatrix_antisymmetricSquare (R : FermionRepresentation L n) (
         (kroneckerSum (R.representationMatrix a) (R.representationMatrix a))) :=
   rfl
 
+/-- Let `T` be the matrix of a generator in a representation on Weyl fermions. Between the fermions
+  of its antisymmetric square labelled by the pairs `s = (i, j)` and `t = (k, l)`, the generator
+  acts by `T_ik 1_jl + 1_ik T_jl - (T_il 1_jk + 1_il T_jk)`, where `1` is the identity matrix. -/
+lemma representationMatrix_antisymmetricSquare_apply (R : FermionRepresentation L n) (a : L)
+    (s t : {p : Fin n × Fin n // p.1 < p.2}) :
+    R.antisymmetricSquare.representationMatrix a (antisymmetricSquareLabelEquiv n s)
+        (antisymmetricSquareLabelEquiv n t) =
+      R.representationMatrix a s.1.1 t.1.1 * (1 : Matrix (Fin n) (Fin n) ℂ) s.1.2 t.1.2 +
+        (1 : Matrix (Fin n) (Fin n) ℂ) s.1.1 t.1.1 * R.representationMatrix a s.1.2 t.1.2 -
+      (R.representationMatrix a s.1.1 t.1.2 * (1 : Matrix (Fin n) (Fin n) ℂ) s.1.2 t.1.1 +
+        (1 : Matrix (Fin n) (Fin n) ℂ) s.1.1 t.1.2 * R.representationMatrix a s.1.2 t.1.1) := by
+  simp [representationMatrix_antisymmetricSquare, restrictAntisymmetric_apply, kroneckerSum_apply,
+    Prod.swap]
+
 /-!
 
 ## B. The cubic anomaly of the antisymmetric square
