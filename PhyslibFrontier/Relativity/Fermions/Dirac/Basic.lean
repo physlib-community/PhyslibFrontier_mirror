@@ -42,6 +42,10 @@ of its Weyl components, and a complex multiple of a Dirac fermion multiplies eac
 
 ## iv. References
 
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  sections 2–3, eq. (9), p. 615, four-component relativistic electron wave function and its
+  Lorentz transformation.
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6>. [ref: dirac_1928]
 * Wikipedia, Bispinor, section Choosing Dirac matrices, for the block-diagonal Lorentz action on
   Dirac spinors in the chiral basis.
   <https://en.wikipedia.org/wiki/Bispinor#Choosing_Dirac_matrices>. [ref: wikipedia_bispinor]
