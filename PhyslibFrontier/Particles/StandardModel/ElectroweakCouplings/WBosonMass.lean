@@ -51,6 +51,15 @@ The Higgs potential fixes `v`. With squared mass parameter `μ² ≥ 0` and quar
 * A. Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
   Model, Section 1.1.2 (the mass `M_W = v g_2 / 2`, with the coupling written `g_2`),
   <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
+  leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.E (the mass `g v /
+  2` of the `W` boson, credited to Weinberg and Salam),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS5>. [ref: quigg_2015]
 
 -/
 
@@ -69,7 +78,8 @@ namespace ElectroweakCouplings
 -/
 
 /-- The mass of the `W` boson, half the weak isospin coupling times the vacuum expectation
-  value `v` of the Higgs field. -/
+  value `v` of the Higgs field. This is the mass in the electroweak theory of Weinberg and
+  Salam. -/
 def wBosonMass (c : ElectroweakCouplings) (v : ℝ) : ℝ := c.weakIsospinCoupling * v / 2
 
 variable (c : ElectroweakCouplings) (v : ℝ)

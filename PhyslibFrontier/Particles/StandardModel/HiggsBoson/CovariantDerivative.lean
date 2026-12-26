@@ -30,6 +30,8 @@ A constant Higgs field has `∂_μ Φ = 0`. Its covariant derivative is `-i T_{A
 is a constant Higgs field. So the covariant derivative of the vacuum comes only from the gauge
 field. It is nonzero for the gauge fields that do not leave the vacuum unchanged, and zero for
 the others, such as the gluon and photon fields. This is the source of the gauge boson masses.
+It is the Higgs mechanism, found in 1964 by Englert and Brout, by Higgs, and by Guralnik, Hagen
+and Kibble.
 
 The gauge field built from the electroweak gauge bosons and the couplings `g` and `g'` is
 `ElectroweakGaugeBosons.toGaugeField`. For it the covariant derivative is proved to be the
@@ -69,6 +71,18 @@ photon alone. So the vacuum gives the photon no mass term.
   Model, Section 1.1.2 (the covariant derivative of the Higgs doublet, with hypercharge
   normalized as `Q = T₃ + Y / 2`),
   <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
+* F. Englert and R. Brout, Broken Symmetry and the Mass of Gauge Vector Mesons, Phys. Rev. Lett. 13
+  (1964), 321–323. The whole letter is on the Higgs mechanism.
+  <https://doi.org/10.1103/PhysRevLett.13.321>. [ref: englert_brout_1964]
+* P. W. Higgs, Broken Symmetries and the Masses of Gauge Bosons, Phys. Rev. Lett. 13 (1964),
+  508–509. The whole letter is on the Higgs mechanism. <https://doi.org/10.1103/PhysRevLett.13.508>.
+  [ref: higgs_1964]
+* G. S. Guralnik, C. R. Hagen and T. W. B. Kibble, Global Conservation Laws and Massless Particles,
+  Phys. Rev. Lett. 13 (1964), 585–587. The whole letter is on the Higgs mechanism.
+  <https://doi.org/10.1103/PhysRevLett.13.585>. [ref: guralnik_hagen_kibble_1964]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.D (the Higgs
+  mechanism, credited to these three letters),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS4>. [ref: quigg_2015]
 
 -/
 

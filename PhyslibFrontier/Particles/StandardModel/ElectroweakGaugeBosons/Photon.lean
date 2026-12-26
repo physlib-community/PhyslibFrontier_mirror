@@ -50,6 +50,15 @@ and `c.hyperchargeCoupling`. The fields `A` and `Z` are `G.photon c` and `G.zBos
   Chapter 20, Section 20.2 (the field `A_μ = (g' A^3_μ + g B_μ) / √(g² + g'²)`, orthogonal to
   `Z^0_μ`, and the rotation by the weak mixing angle, with the weak isospin bosons written
   `A^a_μ`). [ref: peskin_schroeder_qft]
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
+  leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.E (the neutral
+  gauge bosons mix into a massive `Z` boson and a massless photon, credited to Weinberg and Salam),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS5>. [ref: quigg_2015]
 
 -/
 
@@ -69,7 +78,8 @@ namespace ElectroweakGaugeBosons
 
 /-- The photon. It is the third weak isospin boson times the hypercharge coupling, plus the
   hypercharge boson times the weak isospin coupling, divided by the square root of the sum of
-  the squares of the two couplings. -/
+  the squares of the two couplings. This is the massless boson of the electroweak theory of
+  Weinberg and Salam. -/
 def photon (G : ElectroweakGaugeBosons) (c : ElectroweakCouplings) :
     SpaceTime → Fin 1 ⊕ Fin 3 → ℝ := fun x μ =>
   (c.hyperchargeCoupling * G.weakIsospinBoson 2 x μ +

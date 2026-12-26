@@ -46,6 +46,8 @@ boson `Z_μ`. These are `ElectroweakGaugeBosons.chargedWBoson` and
 `ElectroweakGaugeBosons.zBoson`. The mass term is `m_W² W^+_μ W^{- μ} + m_Z² / 2 * Z_μ Z^μ`,
 with the masses `m_W = g v / 2` and `m_Z = √(g² + g'²) v / 2`. So the vacuum expectation value
 and the gauge couplings fix the masses of the `W` and `Z` bosons. The photon has no mass term.
+This is the Higgs mechanism. It was found in 1964 by Englert and Brout, by Higgs, and by Guralnik,
+Hagen and Kibble. Weinberg and Salam used it in the electroweak theory.
 
 ## ii. Key results
 
@@ -78,6 +80,26 @@ and the gauge couplings fix the masses of the `W` and `Z` bosons. The photon has
   fields, written there `M_W² W^+_μ W^{- μ} + M_Z² / 2 * Z_μ Z^μ`, and the masses `M_W` and
   `M_Z`), <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>.
   [ref: djouadi2008_anatomy]
+* F. Englert and R. Brout, Broken Symmetry and the Mass of Gauge Vector Mesons, Phys. Rev. Lett. 13
+  (1964), 321–323. The whole letter is on the Higgs mechanism.
+  <https://doi.org/10.1103/PhysRevLett.13.321>. [ref: englert_brout_1964]
+* P. W. Higgs, Broken Symmetries and the Masses of Gauge Bosons, Phys. Rev. Lett. 13 (1964),
+  508–509. The whole letter is on the Higgs mechanism. <https://doi.org/10.1103/PhysRevLett.13.508>.
+  [ref: higgs_1964]
+* G. S. Guralnik, C. R. Hagen and T. W. B. Kibble, Global Conservation Laws and Massless Particles,
+  Phys. Rev. Lett. 13 (1964), 585–587. The whole letter is on the Higgs mechanism.
+  <https://doi.org/10.1103/PhysRevLett.13.585>. [ref: guralnik_hagen_kibble_1964]
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
+  leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.D (the Higgs
+  mechanism, credited to the three 1964 letters),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS4>, and Section III.E (the masses of the `W`
+  and `Z` bosons, credited to Weinberg and Salam),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS5>. [ref: quigg_2015]
 
 -/
 

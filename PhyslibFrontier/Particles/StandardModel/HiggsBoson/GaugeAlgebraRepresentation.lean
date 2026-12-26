@@ -71,6 +71,15 @@ These are the generators of the gluons and the photon. The gluons and the photon
   Chapter 20, Section 20.1 (the gauge boson mass matrix from the generators acting on the
   vacuum) and Section 20.2 (the covariant derivative of the Higgs doublet and the `W` and `Z`
   mass terms). [ref: peskin_schroeder_qft]
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
+  leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.E (the scalar
+  doublet, whose vacuum leaves the photon massless, credited to Weinberg and Salam),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS5>. [ref: quigg_2015]
 
 -/
 

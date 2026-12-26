@@ -47,6 +47,15 @@ Lean labels the weak isospin bosons from `0`. The fields `W^1` and `W^2` are
 * A. Djouadi, The anatomy of electro-weak symmetry breaking. I: The Higgs boson in the Standard
   Model, Section 1.1.2 (the fields `W^± = (W^1_μ ∓ i W^2_μ) / √2`),
   <https://ar5iv.labs.arxiv.org/html/hep-ph/0503172#S1.SS1.SSS2>. [ref: djouadi2008_anatomy]
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
+  leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
+* C. Quigg, Electroweak Symmetry Breaking in Historical Perspective, Section III.E (the massive
+  charged `W` bosons, credited to Weinberg and Salam),
+  <https://ar5iv.labs.arxiv.org/html/1503.01756#S3.SS5>. [ref: quigg_2015]
 
 -/
 
@@ -66,7 +75,8 @@ namespace ElectroweakGaugeBosons
 
 /-- The charged `W` boson of positive electric charge. It is the first weak isospin boson minus
   the imaginary unit times the second, divided by `√2`. Its complex conjugate is the charged `W`
-  boson of negative electric charge. -/
+  boson of negative electric charge. These are the charged bosons of the electroweak theory of
+  Weinberg and Salam. -/
 def chargedWBoson (G : ElectroweakGaugeBosons) : SpaceTime → Fin 1 ⊕ Fin 3 → ℂ := fun x μ =>
   (G.weakIsospinBoson 0 x μ - G.weakIsospinBoson 1 x μ * Complex.I) / (√2 : ℝ)
 
