@@ -61,6 +61,8 @@ import PhyslibFrontier.Cosmology.SingleFieldInflation.NumberOfEFolds
 import PhyslibFrontier.Cosmology.SingleFieldInflation.Quadratic
 import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEpsilon
 import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEta
+import PhyslibFrontier.Cosmology.SingleFieldInflation.SpectralIndex
+import PhyslibFrontier.Cosmology.SingleFieldInflation.TensorToScalarRatio
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
