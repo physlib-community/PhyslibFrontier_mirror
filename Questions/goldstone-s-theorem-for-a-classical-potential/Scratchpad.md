@@ -69,20 +69,19 @@ is `massMatrix V φ₀ = fderiv ℝ (gradient V) φ₀`, so `⟪M ψ, χ⟫ = �
    Goldstone modes at a minimum are all of `(ℝ ∙ φ₀)ᗮ`, so Goldstone's bound is an equality here.
    Neither Mathlib nor Physlib gives `Matrix.orthogonalGroup` a `LieGroup` instance; the masses
    didn't need one.
-6. **To do**: `Evidence/Challenge.lean`: Goldstone's theorem for a Lie group plus the O(N)
-   example, then `Evidence/Solution.lean`, then mark finished. All the results it needs are in the
-   library. A suggested form:
-   - `G` a finite-dimensional smooth Lie group modelled on `𝓘(ℝ, F)` (so without boundary), `ρ`
-     smooth, `V` smooth and invariant, `φ₀` a minimum (`IsLocalMin.fderiv_eq_zero` gives
-     `∂V(φ₀) = 0`). `LieGroup.of_le` gives the `C³` structure the library asks for.
-   - The kernel statement for every generator, from `symmetryGenerator_goldstone_theorem` with
-     `massMatrix_apply_eq_zero_iff` for the Hessian itself.
-   - The count, with `dim H` from an `IsSmoothEmbedding` hypothesis on `unbrokenSubgroup ρ φ₀`. This
-     is the closed subgroup theorem, which Mathlib lacks; `Basic.md` must say so. To avoid the
-     hypothesis one can also state the count with `dim 𝔥`, or prove the theorem for stabilisers.
-   - The O(N) masses, from `LinearSigmaModel/`.
+6. **Done** (fifth change): the question stated and proved, and marked finished.
+   - `InfinitesimalSymmetry/GoldstoneTheorem.lean` and `SymmetryGenerator/GoldstoneTheorem.lean`: the
+     kernel of the Hessian on a normed space, with no inner product
+     (`IsInfinitesimalSymmetry.fderiv_fderiv_apply_eq_zero` and
+     `fderiv_fderiv_symmetryGenerator_apply_eq_zero`). `goldstone_theorem` now follows from the first.
+   - `Evidence/Challenge.lean` and `Evidence/Solution.lean`: seven lemmas. They are the kernel of the
+     Hessian, `𝔥` as the Lie algebra of `H`, the count with `dim 𝔥` (no assumption on `H`), the count
+     with `dim H` for an embedded `H`, and the O(N) invariance and masses.
 
-Next step: step 6.
+Nothing the question asks is left to do. Optional extras, beyond the question:
+- the closed subgroup theorem for stabilisers, which would remove the `IsSmoothEmbedding` hypothesis
+  of the fourth lemma;
+- the Goldstone modes of O(N) described in step 5.
 
 ## Notes
 
@@ -107,3 +106,6 @@ Next step: step 6.
 - To lift a curve in `G` that lies in `H` to a curve in the manifold `H`, use
   `IsSmoothEmbedding.exists_contMDiffAt_comp_eventuallyEq`. It needs the curve to be `C¹`, not only
   differentiable.
+- In the question's files, put `[LieGroup …]` and `[FiniteDimensional ℝ F]` in each lemma rather than
+  in a `variable`, or `Solution.lean` warns about unused section variables.
+- Mathlib has no `IsSmoothEmbedding.of_le`, so the challenge asks for a `C¹` embedding directly.

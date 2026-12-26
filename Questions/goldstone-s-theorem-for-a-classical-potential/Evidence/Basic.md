@@ -1,11 +1,52 @@
 # Evidence: Goldstone's theorem for a classical potential
 
-There is no `Challenge.lean` yet. The library proves Goldstone's theorem for a Lie group that acts
-linearly and leaves the potential invariant. It bounds the number of zero eigenvalues of the mass
-matrix below by `dim G − dim H`, where the stabiliser `H` is a smoothly embedded submanifold of `G`.
-It also finds the masses of the O(N) example. Files are under `PhyslibFrontier/ClassicalMechanics/`.
+The question is stated in Lean in `Evidence/Challenge.lean`, as seven lemmas, and each is proved in
+`Evidence/Solution.lean` from the library. The library files are under
+`PhyslibFrontier/ClassicalMechanics/`.
 
-## Setting
+## The question in Lean
+
+The lemmas are in the namespace `GoldstoneTheorem`. The first four are about a smooth
+finite-dimensional real Lie group `G` that acts on a finite-dimensional real vector space `E` by a
+smooth representation `ρ`. In the first, third and fourth, `V` is a smooth potential on `E` with
+`V(ρ(g) φ) = V(φ)` for all `g` and `φ`, and `φ₀` is a local minimum of `V`. A global minimum is a
+local one. The third and fourth also use an inner product on `E`, which the mass matrix `M` needs.
+
+- `fderiv_fderiv_symmetryGenerator_apply_eq_zero`: `∂²V(φ₀)(T φ₀, χ) = 0` for every generator `T` of
+  the Lie algebra and every `χ`. So `T φ₀` lies in the kernel of the Hessian, the first claim of the
+  question. It uses no inner product on `E`.
+- `mem_unbrokenGenerators_iff_exists_curve`: `T φ₀ = 0` for the generator `T` of `X` exactly when
+  `X = γ'(0)` for a curve `γ` with `γ(0) = 1` that is `C¹` at `0` and stays in the stabiliser `H` for
+  `t` near `0`. So `𝔥 = {X | T φ₀ = 0}` is the Lie algebra of `H`.
+- `finrank_sub_finrank_unbrokenGenerators_le_card_eigenvalues_eq_zero`: at least `dim G − dim 𝔥` of
+  the eigenvalues of `M`, counted with multiplicity, are zero.
+- `finrank_sub_finrank_le_card_eigenvalues_eq_zero`: at least `dim G − dim H` of them are zero, where
+  `H` is an embedded submanifold of `G` and `dim H` is its dimension as a manifold.
+
+The last three lemmas are the example `V(φ) = λ(‖φ‖² − v²)²` on `ℝᴺ`, with `λ > 0` and `v > 0`. The
+last two assume `N ≥ 1` and that `φ₀` is a global minimum of `V`.
+
+- `potential_linearIsometryEquiv_apply`: `V(U φ) = V(φ)` for every `U` in O(N).
+- `finrank_eigenspace_massMatrix_potential_zero`: the modes with `M ψ = 0` form a space of dimension
+  `N − 1`.
+- `finrank_eigenspace_massMatrix_potential_massive`: the modes with `M ψ = 8λv² ψ` form a space of
+  dimension 1.
+
+## Why this is the question
+
+- The question's `dim H` is the dimension of the stabiliser. The dimension of a Lie group is the
+  dimension of its Lie algebra. The second lemma identifies the Lie algebra of `H` as `𝔥`, so the
+  third lemma is the question's count, with no assumption on `H`.
+- The fourth lemma is the same count with `dim H` read as the dimension of a manifold. It assumes
+  that `H` has a manifold structure for which the inclusion `H → G` is a `C¹` embedding. By the
+  closed subgroup theorem the stabiliser always has one, since it is closed. That theorem is not in
+  Mathlib, and it is not proved here.
+- The eigenvalues of `M` depend on the inner product, which is that of the kinetic term `½‖∂φ‖²`. The
+  number of zero eigenvalues doesn't, since it is the dimension of the kernel of the Hessian.
+- The signs of `λ` and `v` make the vacuum of the example a sphere of radius `v`, as the question's
+  masses need. For `λ < 0` the potential has no minimum, and for `v = 0` every mode is massless.
+
+## The library definitions
 
 - The field space `E` is a complete real inner product space (a real Hilbert space), as
   `massMatrix` and `goldstone_theorem` assume. It is finite-dimensional where dimensions are
@@ -31,7 +72,7 @@ It also finds the masses of the O(N) example. Files are under `PhyslibFrontier/C
   `𝔤`, `dim (goldstoneModes) + dim 𝔥 = dim 𝔤`
   (`finrank_goldstoneModes_add_finrank_unbrokenGenerators`).
 
-## What is proved for a Lie group
+## What the library proves for a Lie group
 
 Assume that `ρ` is differentiable at the identity (true for a smooth representation), that `V` is
 `C²`, that `V(ρ(g) φ) = V(φ)` for all `g` and `φ`, and that `∂V(φ₀) = 0`, which holds at a minimum
@@ -39,13 +80,16 @@ Assume that `ρ` is differentiable at the identity (true for a smooth representa
 
 - `isInfinitesimalSymmetry_symmetryGenerator` (`SymmetryGenerator/Basic.lean`): every generator
   `T = dρ₁(X)` satisfies `∂V(φ)(T φ) = 0` for all `φ`. It needs only that `V` is differentiable.
-- `symmetryGenerator_goldstone_theorem` (`SymmetryGenerator/GoldstoneTheorem.lean`): for complete
-  `E`, `M (T φ₀) = 0` for every generator `T`. This is the first claim of the question.
+- `ClassicalMechanics.fderiv_fderiv_symmetryGenerator_apply_eq_zero`
+  (`SymmetryGenerator/GoldstoneTheorem.lean`): `∂²V(φ₀)(T φ₀, χ) = 0` for every generator `T` and
+  every `χ`. This is the first claim of the question.
+- `symmetryGenerator_goldstone_theorem` (same file): for a complete inner product space `E`,
+  `M (T φ₀) = 0` for every generator `T`.
 - `finrank_sub_finrank_unbrokenGenerators_symmetryGenerator_le_finrank_ker_massMatrix` (same file):
   for finite-dimensional `E` and `G`, `dim G − dim 𝔥 ≤ dim ker M`, where
   `𝔥 = {X | dρ₁(X) φ₀ = 0}`.
 
-## What is proved for the stabiliser
+## What the library proves for the stabiliser
 
 `unbrokenSubgroup ρ φ₀` (`UnbrokenSubgroup/Basic.lean`) is the stabiliser
 `H = {g | ρ(g) φ₀ = φ₀}`, a subgroup of `G`. It is closed when `ρ` is continuous
@@ -73,16 +117,18 @@ hypothesis. `dim H` is the dimension of the space on which this manifold is mode
   `dim G − dim H` of the eigenvalues of `M`, counted with multiplicity, are zero. This is the
   second claim of the question.
 
-## What is proved for given generators
+## What the library proves for given generators
 
 The results above rest on these, which need no group. Assume `V` is `C²` at `φ₀` and `∂V(φ₀) = 0`,
 which holds at a minimum (`IsLocalMin.fderiv_eq_zero`).
 
-- `IsInfinitesimalSymmetry.goldstone_theorem` (`InfinitesimalSymmetry/GoldstoneTheorem.lean`, with
-  `goldstone_theorem_of_isLocalMin` for a local minimum): for an infinitesimal symmetry `T`,
-  `M (T φ₀) = 0`, so `T φ₀` lies in the kernel of the Hessian. The proof differentiates `∂V(φ)(Tφ) = 0`,
-  giving `∂²V(φ₀)(ψ, Tφ₀) + ∂V(φ₀)(Tψ) = 0`
+- `IsInfinitesimalSymmetry.fderiv_fderiv_apply_eq_zero`
+  (`InfinitesimalSymmetry/GoldstoneTheorem.lean`): for an infinitesimal symmetry `T`,
+  `∂²V(φ₀)(T φ₀, χ) = 0` for every `χ`. The proof differentiates `∂V(φ)(Tφ) = 0`, giving
+  `∂²V(φ₀)(ψ, Tφ₀) + ∂V(φ₀)(Tψ) = 0`
   (`IsInfinitesimalSymmetry.fderiv_fderiv_apply_add_fderiv_apply_eq_zero`).
+- `IsInfinitesimalSymmetry.goldstone_theorem` (same file, with `goldstone_theorem_of_isLocalMin` for a
+  local minimum): `M (T φ₀) = 0`.
 - `goldstoneModes_le_ker_massMatrix` (`GoldstoneModes/Massless.lean`): if every `ρ X` is an
   infinitesimal symmetry, every `ρ X φ₀` lies in `ker M`.
 - `finrank_goldstoneModes_le_finrank_ker_massMatrix` (same file): for finite-dimensional `E`,
@@ -91,7 +137,7 @@ which holds at a minimum (`IsLocalMin.fderiv_eq_zero`).
 Since `M` is symmetric, `dim ker M` is the number of zero eigenvalues of `M` counted with
 multiplicity (`card_eigenvalues_massMatrix_eq_zero_eq_finrank_ker` in `MassMatrix/Basic.lean`).
 
-## What is proved for the O(N) example
+## What the library proves for the O(N) example
 
 `LinearSigmaModel N` (`LinearSigmaModel/Basic.lean`) holds the parameters `λ > 0` and `v > 0` of the
 question's potential, as `coupling` and `vacuumExpectationValue`. The field `φ` takes values in `ℝᴺ`
@@ -115,16 +161,15 @@ The eigenvalues of `M` are the squared masses for the kinetic term `½‖∂φ�
 normalisation in which the question's mass squared is `8λv²`. The two dimensions add up to `N`, so
 these are all the modes. This is the third claim of the question.
 
-All names are in the namespace `ClassicalMechanics`, and those of the example in
+All library names are in the namespace `ClassicalMechanics`, and those of the example in
 `ClassicalMechanics.LinearSigmaModel`.
 
-## What is not shown yet
+## What is not shown
 
-- That the stabiliser `H` is an embedded submanifold of `G`. This is the closed subgroup theorem,
-  and it is a hypothesis of the results on `dim H`.
+- That the stabiliser `H` is an embedded submanifold of `G`. This is the closed subgroup theorem. It
+  is a hypothesis of the fourth lemma only.
 - For the O(N) example, the link to the general theorem. The masses are computed directly, and the
-  generators of O(N) are not identified in Lean.
-- A Lean statement of the question (`Challenge.lean`) and its proof.
+  generators of O(N) are not identified in Lean. The question asks only for the masses.
 
 ## References
 
