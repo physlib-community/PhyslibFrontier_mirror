@@ -24,7 +24,7 @@ project. Here `m` is the nonzero mass and `c` the speed of light.
 - The vectors of the Hilbert space `ℂ²`, `EuclideanSpace ℂ (Fin 2)`. The lifted little group acts
   on them by matrix multiplication, `Lorentz.Vector.spinOneHalfRepresentation`. Induced with an
   invariant measure, this gives the one-particle Hilbert space
-  `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`.
+  `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 1`.
 
 At rest the Dirac equation says that the left-handed and the dual right-handed components of a
 Dirac spinor have the same coordinates. So a solution at rest is `(ξ, ξ)` for a unique two-component

@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.Topology.Algebra.Group.Matrix
 public import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 /-!
@@ -56,8 +58,7 @@ rotation changes. For `n = 2` it is equivalent to the rotation of polarization v
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_pi` : a rotation by `2 π` acts by
   `(-1) ^ n`.
 - `Lorentz.Vector.isIrreducible_spinRepresentation` : it is irreducible.
-- `Lorentz.Vector.spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply` : for
-  `n = 1` it is the spin one-half representation.
+- `Lorentz.Vector.spinRepresentation_one` : for `n = 1` it is the spin one-half representation.
 - `Lorentz.Vector.spinRepresentation_zero_apply` : for `n = 0` it is trivial.
 
 ## iii. Table of contents
@@ -262,11 +263,8 @@ lemma isIrreducible_spinRepresentation (hm : m ≠ 0) :
 
 /-- For `n = 1` the spin `n / 2` representation is the spin one-half representation on `ℂ²`. A
 little-group matrix acts on a spin state by matrix multiplication. -/
-lemma spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply
-    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
-      toRestrictedLorentzGroup) (v : EuclideanSpace ℂ (Fin 2)) :
-    spinRepresentation c m 1 A v = spinOneHalfRepresentation c m A v := by
-  ext j
+lemma spinRepresentation_one : spinRepresentation c m 1 = spinOneHalfRepresentation c m := by
+  ext A v j
   rw [ofLp_spinRepresentation_apply, toMatrix_homogeneousPolynomialRepresentation_one_eq_coe,
     ofLp_spinOneHalfRepresentation_apply]
 

@@ -5,9 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 /-!
 
@@ -31,8 +31,8 @@ turns the spin of a moving particle exactly as it turns the spin of the particle
 rotation by `2 π` multiplies every state by `(-1) ^ n`. States of integer spin (bosons) come back
 to themselves after a full turn, and states of half-integer spin (fermions) change sign.
 
-For `n = 1` this is the spin one-half action
-`Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`. For `n = 0` it is the scalar action
+For `n = 1` the spin states are the vectors of `ℂ²`, and the `SL(2, ℂ)` matrix of the Wigner
+element itself multiplies them. For `n = 0` the action is the scalar action
 `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZero`. There the wave functions take values in `ℂ¹`
 rather than `ℂ`. The unitary equivalence `Lorentz.Vector.spinZeroEquiv` of the two spin spaces
 carries one action to the other.
@@ -49,8 +49,8 @@ carries one action to the other.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi` : a rotation by
   `2 π` acts by `(-1) ^ n`.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpin` : invariance of transition amplitudes.
-- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOneHalf` :
-  for `n = 1` it is the spin one-half action.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin_one_eq_smul` : for `n = 1` the matrix of
+  the Wigner element itself acts on the spin state.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin_zero_eq_smul` : for `n = 0` a Poincaré
   transformation only relabels momenta and multiplies by the translation phase.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr` : for
@@ -215,15 +215,18 @@ lemma inner_inducedUnitaryRepresentationSpin (g : ISL2C)
 
 -/
 
-/-- For `n = 1` the action on massive states of spin `n / 2` is the spin one-half action on
-wave functions with values in `ℂ²`. -/
-lemma inducedUnitaryRepresentationSpin_one_eq_inducedUnitaryRepresentationSpinOneHalf :
-    inducedUnitaryRepresentationSpin ℏ c hm 1 = inducedUnitaryRepresentationSpinOneHalf ℏ c hm := by
-  refine MonoidHom.ext fun g => LinearMap.ext fun f => Lp.ext ?_
-  filter_upwards [coeFn_inducedUnitaryRepresentationSpin ℏ c hm 1 g f,
-    coeFn_inducedUnitaryRepresentationSpinOneHalf ℏ c hm g f] with k hk hk'
-  rw [hk, hk', inducedRepresentation_apply, inducedRepresentation_apply,
-    spinRepresentation_one_apply_eq_spinOneHalfRepresentation_apply]
+/-- For a massive particle of spin one-half, the new spin state in `ℂ²` at the momentum `k` comes
+from the old one at the inverse-transformed momentum. The `SL(2, ℂ)` matrix of the Wigner element
+acts on it by matrix multiplication, and the translation phase multiplies it. -/
+lemma coeFn_inducedUnitaryRepresentationSpin_one_eq_smul (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm 1 g f =ᵐ[μₘ] fun k =>
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
+          (wignerElement (standardBoost c hm) g (toRestrictedLorentzGroup g⁻¹.lorentz • k)).1
+          (f (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpin_eq_smul ℏ c hm 1 g f] with k hk
+  rw [hk, toMatrix_homogeneousPolynomialRepresentation_one_eq_coe]
 
 /-!
 
