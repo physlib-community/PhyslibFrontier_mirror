@@ -5,10 +5,12 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.FDeriv.Mul
+public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 
 /-!
-# Mixtures of states of a C⋆-algebra
+# Mixtures and correlations of states of a C⋆-algebra
 
 ## i. Overview
 
@@ -18,14 +20,21 @@ expectation values, which is Physlib's `Channel.mix_apply`. Every operator is a 
 observables, its real and imaginary parts. So the expectation value of every operator in the
 mixture is again the mixture of the two expectation values.
 
+The expectation value of a state is a continuous linear function of the operator. So the
+correlation `z ↦ ω(A f(z))` of an operator `A` with an analytic family `f` of operators of complex
+time is again analytic.
+
 ## ii. Key results
 
 * `ProbabilisticTheory.State.extend_mix` gives the expectation value of an operator in a mixture
   of two states.
+* `ProbabilisticTheory.State.differentiable_extend_mul` says that correlations with an analytic
+  family of operators are analytic.
 
 ## iii. Table of contents
 
 - A. Mixtures of states
+- B. Correlations with analytic families of operators
 
 ## iv. References
 
@@ -52,5 +61,14 @@ lemma extend_mix (ω₁ ω₂ : (ofCStarAlgebra 𝒜).State) (t : unitInterval) 
   rw [Channel.mix_apply, Channel.mix_apply]
   push_cast [smul_eq_mul]
   ring
+
+/-! ## B. Correlations with analytic families of operators -/
+
+/-- Let `f` be an analytic family of operators of complex time. Then for any operator `A` the
+correlation `z ↦ ω(A f(z))` in the state `ω` is analytic at every complex time. -/
+lemma differentiable_extend_mul (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) {f : ℂ → 𝒜}
+    (hf : Differentiable ℂ f) : Differentiable ℂ fun z => ω.extend (A * f z) :=
+  (ContinuousLinearMap.mk ω.extend.toLinearMap (map_continuous ω.extend)).differentiable.comp
+    ((differentiable_const A).mul hf)
 
 end ProbabilisticTheory.State

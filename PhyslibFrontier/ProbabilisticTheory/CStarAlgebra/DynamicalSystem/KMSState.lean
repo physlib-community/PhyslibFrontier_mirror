@@ -12,6 +12,7 @@ public import Physlib.QuantumMechanics.PlanckConstant
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ReversibleAction
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.EntireAnalytic
 
 /-!
 # KMS states
@@ -63,6 +64,12 @@ states at the same inverse temperature. More generally, a ⋆-homomorphism that 
 the time evolutions of two systems carries KMS states of the second system back to KMS states of
 the first.
 
+An operator is entire analytic if its evolution in real time extends to an analytic function of
+complex time. For such an operator `B` the analytic continuation of `ω(A (τ t B))` is explicit,
+and the KMS condition becomes an identity. Moving `B` from the left to the right of `A` evolves `B`
+for the imaginary time `iℏβ`. When every operator is entire analytic, as for a system with finitely
+many energy levels, this identity is equivalent to the KMS condition.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem.IsKMSState` is the KMS condition for a state at inverse temperature `β`.
@@ -80,6 +87,10 @@ the first.
   evolutions carries KMS states back to KMS states.
 * `CStarDynamicalSystem.isKMSState_comap_iff_of_commute` says that a symmetry of the dynamics maps
   the KMS states at `β` to themselves.
+* `CStarDynamicalSystem.IsKMSState.extend_mul_apply` says that in a KMS state, moving an entire
+  analytic operator from the left to the right of another evolves it for the time `iℏβ`.
+* `CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic` says that this identity
+  characterizes the KMS states when every operator is entire analytic.
 
 ## iii. Table of contents
 
@@ -89,6 +100,7 @@ the first.
 - D. Infinite temperature
 - E. Mixtures of KMS states
 - F. Symmetries of the dynamics
+- G. The KMS condition on entire analytic operators
 
 ## iv. References
 
@@ -122,6 +134,10 @@ the first.
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   convexity of the set of KMS states,
   [§5.3 KMS-States, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3).
+  [ref: bratteli_robinson_2]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  the KMS condition on entire analytic operators,
+  [§5.3 KMS-States, Def. 5.3.1](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
 * R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
   mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
@@ -329,5 +345,42 @@ evolution `τ`, maps the KMS states at each inverse temperature `β` to KMS stat
 lemma isKMSState_comap_iff_of_commute {E : 𝒜 ≃⋆ₐ[ℂ] 𝒜} (hE : ∀ t A, E (τ t A) = τ t (E A)) :
     τ.IsKMSState β (ω.comap (Channel.ofStarAlgHom E.toStarAlgHom)) ↔ τ.IsKMSState β ω :=
   isKMSState_comap_iff E hE
+
+/-! ## G. The KMS condition on entire analytic operators -/
+
+variable {f : ℂ → 𝒜}
+
+/-- In a KMS state at inverse temperature `β`, moving an entire analytic operator `B` from the
+left to the right of an operator `A` evolves `B` for the imaginary time `iℏβ`. Here `f` extends the
+evolution of `B` to complex times, so `f(iℏβ)` is `B` evolved for the time `iℏβ`. -/
+lemma IsKMSState.extend_mul_apply (h : τ.IsKMSState β ω) (A : 𝒜) {B : 𝒜}
+    (hf : Differentiable ℂ f) (hfB : ∀ t : ℝ, f t = τ t B) :
+    ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) := by
+  have hd := ω.differentiable_extend_mul A hf
+  simpa using h.apply_add_eq_extend_evolution_mul hd.differentiableOn hd.continuous.continuousOn
+    (isBounded_extend_mul_of_differentiable ω A hf hfB _) (fun t => by simp only [hfB]) 0
+
+/-- Let every operator be entire analytic, as in a system with finitely many energy levels. Then
+a state `ω` is a KMS state at inverse temperature `β` if moving any operator `B` from the left to
+the right of any operator `A` evolves `B` for the imaginary time `iℏβ`. -/
+lemma isKMSState_of_forall_isEntireAnalytic (hτ : ∀ B : 𝒜, τ.IsEntireAnalytic B)
+    (h : ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
+      ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A)) :
+    τ.IsKMSState β ω := by
+  intro A B
+  obtain ⟨f, hf, hfB⟩ := hτ B
+  have hd := ω.differentiable_extend_mul A hf
+  refine ⟨fun z => ω.extend (A * f z), hd.differentiableOn, hd.continuous.continuousOn,
+    isBounded_extend_mul_of_differentiable ω A hf hfB _, fun t => by simp only [hfB], fun t => ?_⟩
+  rw [← h A (τ t B) (fun z => f (z + t)) (hf.comp (differentiable_id.add_const _))
+    (fun s => by rw [← ofReal_add, hfB, apply_add]), add_comm]
+
+/-- Let every operator be entire analytic, as in a system with finitely many energy levels. Then
+the KMS states at inverse temperature `β` are the states in which moving any operator `B` from the
+left to the right of any operator `A` evolves `B` for the imaginary time `iℏβ`. -/
+lemma isKMSState_iff_of_forall_isEntireAnalytic (hτ : ∀ B : 𝒜, τ.IsEntireAnalytic B) :
+    τ.IsKMSState β ω ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
+      ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) :=
+  ⟨fun h A _ _ hf hfB => h.extend_mul_apply A hf hfB, isKMSState_of_forall_isEntireAnalytic hτ⟩
 
 end CStarDynamicalSystem
