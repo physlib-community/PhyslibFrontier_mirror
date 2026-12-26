@@ -42,6 +42,14 @@ one-loop approximation is no longer reliable there.
 
 ## iv. References
 
+* L. D. Landau, A. A. Abrikosov and I. M. Khalatnikov, On the removal of infinities in quantum
+  electrodynamics, Dokl. Akad. Nauk SSSR 95 (1954), 497–500 (ultraviolet behaviour of the
+  effective coupling in quantum electrodynamics).
+  [ref: landau_abrikosov_khalatnikov_1954_infinities]
+* L. D. Landau, A. A. Abrikosov and I. M. Khalatnikov, An asymptotic expression for the photon
+  Green function in quantum electrodynamics, Dokl. Akad. Nauk SSSR 95 (1954), 1177–1180 (the
+  finite-scale pole in the running coupling of quantum electrodynamics).
+  [ref: landau_abrikosov_khalatnikov_1954_photon]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 17.2 (the scale at which the one-loop strong coupling diverges).
   [ref: peskin_schroeder_qft]
@@ -74,7 +82,8 @@ variable (R : OneLoopRunning) {μ : ℝ}
 -/
 
 /-- The Landau pole `μ₀ exp(-8π² / (b₀ g₀²))`, the energy scale at which the one-loop coupling
-  diverges. It has this meaning only for a nonzero one-loop coefficient `b₀`. -/
+  diverges (Landau, Abrikosov and Khalatnikov 1954). It has this meaning only for a nonzero
+  one-loop coefficient `b₀`. -/
 def landauPole : ℝ :=
   R.referenceScale * exp (-(8 * π ^ 2) / (R.oneLoopCoefficient * R.referenceCoupling ^ 2))
 
