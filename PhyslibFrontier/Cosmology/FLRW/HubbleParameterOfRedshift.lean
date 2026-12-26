@@ -34,8 +34,13 @@ observed today with redshift `z` was emitted. Its value at `z = 0` is the Hubble
 
 ## iv. References
 
-* D. W. Hogg, Distance measures in cosmology, section 4, equation (14),
+* D. W. Hogg, Distance measures in cosmology, section 4, equation (14) and the text after it
+  (the Hubble parameter `H(z)` measured by an astronomer at redshift `z`),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S4.E14. [ref: Hogg1999]
+* S. M. Carroll, Lecture Notes on General Relativity, chapter 8, Cosmology, equation (8.37) and the
+  text after it (the Hubble parameter, and the Hubble constant as its present value).
+  <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll8.html#:~:text=The%20rate%20of%20expansion%20is%20characterized%20by>.
+  [ref: Carroll1997]
 
 -/
 

@@ -30,8 +30,13 @@ A closed universe observed before it starts to contract satisfies the condition.
 
 ## iv. References
 
-* D. W. Hogg, Distance measures in cosmology, section 2, equation (1),
-  https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S2.E1. [ref: Hogg1999]
+* D. W. Hogg, Distance measures in cosmology, section 2, equation (1) (the Hubble constant
+  of an expanding universe), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S2.E1.
+  [ref: Hogg1999]
+* S. M. Carroll, Lecture Notes on General Relativity, chapter 8, Cosmology, equation (8.37) (the
+  Hubble parameter as the rate of expansion).
+  <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll8.html#:~:text=The%20rate%20of%20expansion%20is%20characterized%20by>.
+  [ref: Carroll1997]
 
 -/
 

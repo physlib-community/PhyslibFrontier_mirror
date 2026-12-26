@@ -22,8 +22,10 @@ the light, a distance in comoving coordinates. Here `a` is the scale factor. The
 `d_C = a(t₀) χ`, with `t₀` the present time. They are equal for the common normalisation
 `a(t₀) = 1`.
 
-For small redshifts the comoving distance is `c z / H₀`, with `H₀` the Hubble constant. This is the
-Hubble-Lemaître law.
+For small redshifts the comoving distance is `c z / H₀` at leading order, with `H₀` the Hubble
+constant. This is a modern form of the Hubble-Lemaître law. The historical law relates the recession
+velocities of nearby sources to their distances. Lemaître (1927) derived it and estimated the ratio
+of velocity to distance. Hubble (1929) presented observational evidence for it.
 
 ## ii. Key results
 
@@ -40,8 +42,28 @@ Hubble-Lemaître law.
 
 ## iv. References
 
-* D. W. Hogg, Distance measures in cosmology, section 4, equation (15),
-  https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S4.E15. [ref: Hogg1999]
+* D. W. Hogg, Distance measures in cosmology, section 4, equation (15) (the line-of-sight
+  comoving distance), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S4.E15. [ref: Hogg1999]
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (11) (at small redshifts the
+  distance is approximately `c z / H₀`), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E11.
+  [ref: Hogg1999]
+* G. Lemaître, Un univers homogène de masse constante et de rayon croissant rendant compte de la
+  vitesse radiale des nébuleuses extra-galactiques, Ann. Soc. Sci. Bruxelles A 47 (1927), 49–59,
+  section 4. English translation in the appendix of J.-P. Luminet's editorial note. Equation (23),
+  page 22 (the recession speed of nearby sources is proportional to their distance),
+  <https://arxiv.org/pdf/1305.6470#page=22>. Equation (24), page 23 (the measured ratio of
+  recession speed to distance), <https://arxiv.org/pdf/1305.6470#page=23>. [ref: lemaitre_1927]
+* E. Hubble, A relation between distance and radial velocity among extra-galactic nebulae,
+  Proc. Natl. Acad. Sci. 15 (1929), 168–173. Table 1, page 169 (the measured distances and
+  velocities),
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1929-03-15_15_3/page/169>.
+  Figure 1, page 172 (the linear relation between velocity and distance),
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1929-03-15_15_3/page/172>.
+  [ref: hubble_1929]
+* Wikipedia contributors, Comoving and proper distances, section Definitions (the comoving distance
+  `χ` as an integral over the travel time of the light, and the proper distance `a(t) χ`).
+  <https://en.wikipedia.org/wiki/Comoving_and_proper_distances#Definitions>.
+  [ref: wikipedia_comoving_and_proper_distances]
 
 -/
 
@@ -137,8 +159,8 @@ lemma hasDerivWithinAt_comovingDistanceOfRedshift (hexp : U.IsExpandingUntil t�
     (c : ℝ)
   rwa [mul_one_div] at h
 
-/-- The comoving distance to a source of small redshift `z` is `c z / H₀` at leading order, where
-  `c` is the speed of light and `H₀` is the Hubble constant. -/
+/-- The Hubble-Lemaître law, that the comoving distance to a source of small redshift `z` is
+  `c z / H₀` at leading order, where `c` is the speed of light and `H₀` is the Hubble constant. -/
 lemma comovingDistanceOfRedshift_sub_isLittleO (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     (fun z => U.comovingDistanceOfRedshift c t₀ z - c * z / presentHubbleParameter U t₀)

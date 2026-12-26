@@ -28,7 +28,8 @@ redshift `z`, the inverse of Physlib's `FLRW.redshift`.
 
 ## iv. References
 
-* D. W. Hogg, Distance measures in cosmology, section 3, equation (12),
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (12) (the relation
+  `1 + z = a(t₀) / a(t)` between the redshift and the time of emission, inverted here),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E12. [ref: Hogg1999]
 
 -/
