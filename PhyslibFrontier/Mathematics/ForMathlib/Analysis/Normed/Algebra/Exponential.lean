@@ -8,14 +8,17 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 /-!
 
-# Exponentials of elements whose cube is plus or minus themselves
+# Exponentials of elements with a polynomial relation
 
 ## i. Overview
 
-Let `A` be an element of a real topological algebra. If `A³ = A`, every odd power of `A` is `A`
+If a power of an element `A` of a topological algebra vanishes, `Aᵏ = 0`, then the exponential
+series of `A` stops after `k` terms. The scalars can be any field of characteristic zero.
+
+If instead `A³ = A` in a real topological algebra, every odd power of `A` is `A`
 and every even power past the zeroth is `A²`. The exponential series of `t A` then collects into
 the series of the hyperbolic sine and cosine:
-`exp(t A) = 1 + sinh t A + (cosh t - 1) A²`. If instead `A³ = -A`, the signs alternate and the
+`exp(t A) = 1 + sinh t A + (cosh t - 1) A²`. If `A³ = -A`, the signs alternate and the
 series collects into the sine and cosine: `exp(t A) = 1 + sin t A + (1 - cos t) A²`.
 
 For example, any `A` with `A² = 1`, such as the matrix `!![0, 1; 1, 0]`, has `A³ = A`.
@@ -24,12 +27,14 @@ For it the second formula is Rodrigues' rotation formula.
 
 ## ii. Key results
 
+- `NormedSpace.exp_eq_sum_of_pow_eq_zero` : the exponential when `Aᵏ = 0`.
 - `NormedSpace.exp_smul_of_pow_three_eq_self` : the exponential when `A³ = A`.
 - `NormedSpace.exp_smul_of_pow_three_eq_neg` : the exponential when `A³ = -A`.
 
 ## iii. Table of contents
 
-- A. Exponentials when the cube is plus or minus the element
+- A. Exponentials of nilpotent elements
+- B. Exponentials when the cube is plus or minus the element
 
 ## iv. References
 
@@ -44,14 +49,30 @@ For it the second formula is Rodrigues' rotation formula.
 
 namespace NormedSpace
 
-variable {𝔸 : Type*} [Ring 𝔸] [Algebra ℝ 𝔸] [TopologicalSpace 𝔸] [IsTopologicalRing 𝔸]
-  [ContinuousSMul ℝ 𝔸] [T2Space 𝔸]
+variable {𝔸 : Type*} [Ring 𝔸] [TopologicalSpace 𝔸] [IsTopologicalRing 𝔸]
 
 /-!
 
-## A. Exponentials when the cube is plus or minus the element
+## A. Exponentials of nilpotent elements
 
 -/
+
+/-- If the `k`-th power of an element `A` of a topological algebra over a field `𝕂` of
+characteristic zero vanishes, the exponential of `A` is the sum of the first `k` terms of the
+exponential series. -/
+lemma exp_eq_sum_of_pow_eq_zero (𝕂 : Type*) [Field 𝕂] [CharZero 𝕂] [Algebra 𝕂 𝔸] {A : 𝔸} {k : ℕ}
+    (hA : A ^ k = 0) : exp A = ∑ n ∈ Finset.range k, (n.factorial⁻¹ : 𝕂) • A ^ n := by
+  rw [congrFun (exp_eq_tsum 𝕂) A]
+  refine tsum_eq_sum fun n hn => ?_
+  rw [pow_eq_zero_of_le (by simpa using hn) hA, smul_zero]
+
+/-!
+
+## B. Exponentials when the cube is plus or minus the element
+
+-/
+
+variable [Algebra ℝ 𝔸] [ContinuousSMul ℝ 𝔸] [T2Space 𝔸]
 
 /-- If an element `A` of a real topological algebra satisfies `A³ = A`, then for every real `t`,
 `exp(t A) = 1 + sinh t A + (cosh t - 1) A²`. The odd powers of `A` are `A`

@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.Covariance
 /-!
 
 # Spin states of definite helicity
