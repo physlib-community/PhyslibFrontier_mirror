@@ -26,6 +26,10 @@ direct sum of one copy of it for each generation.
 The smaller extension is contained in the larger one, by a morphism that needs no change of
 fermion basis. So it is anomaly free when the larger one is.
 
+A third extension can be contained in `G` through `H`. That is, its embedding in `G` is a map `k`
+into `H` followed by `j`. Then it is contained in `H`, by a morphism with the embedding `k` and the
+same change of fermion basis.
+
 ## ii. Key results
 
 - `SemisimpleExtension.restrict` : a semisimple gauge algebra between the Standard Model gauge
@@ -33,11 +37,16 @@ fermion basis. So it is anomaly free when the larger one is.
 - `SemisimpleExtension.Hom.ofRestrict` : the morphism from the smaller extension to the larger.
 - `SemisimpleExtension.isAnomalyFree_restrict` : the smaller extension is anomaly free when the
   larger one is.
+- `SemisimpleExtension.Hom.codRestrict` : a morphism to the larger extension whose embedding goes
+  through the smaller gauge algebra, as a morphism to the smaller extension.
+- `SemisimpleExtension.Hom.ofRestrict_comp_codRestrict` : followed by the morphism to the larger
+  extension, it gives back the original morphism.
 
 ## iii. Table of contents
 
 - A. The smaller extension
 - B. The morphism to the larger extension
+- C. Morphisms to the smaller extension
 
 ## iv. References
 
@@ -56,6 +65,7 @@ namespace SemisimpleExtension
 
 variable {n : ℕ} {γ : FermionRepresentation GaugeAlgebra n}
   {G : Type*} [LieRing G] [LieAlgebra ℝ G] [LieAlgebra.IsSemisimple ℝ G]
+  {G' : Type*} [LieRing G'] [LieAlgebra ℝ G'] [LieAlgebra.IsSemisimple ℝ G']
   {H : Type*} [LieRing H] [LieAlgebra ℝ H] [LieAlgebra.IsSemisimple ℝ H]
 
 /-!
@@ -132,5 +142,49 @@ lemma Hom.ofRestrict_unitary : (Hom.ofRestrict E j hj α hα).unitary = 1 := rfl
   algebra is onto. -/
 lemma Hom.isEquivalence_ofRestrict_iff :
     (Hom.ofRestrict E j hj α hα).IsEquivalence ↔ Function.Surjective j := Iff.rfl
+
+/-!
+
+## C. Morphisms to the smaller extension
+
+-/
+
+variable {E} {E' : SemisimpleExtension γ G'} (f : Hom E' E) (k : G' →ₗ⁅ℝ⁆ H)
+  (hk : j.comp k = f.toLieHom)
+
+/-- A morphism `f` to the larger extension `E`, as a morphism to the smaller extension
+  `E.restrict j hj α hα`. The embedding of `f` must be a map `k` into the smaller gauge algebra
+  followed by `j`. The new morphism has the embedding `k` and the unitary matrix of `f`. -/
+noncomputable def Hom.codRestrict : Hom E' (E.restrict j hj α hα) where
+  toLieHom := k
+  injective := by
+    have h := f.injective
+    rw [← hk, LieHom.coe_comp] at h
+    exact h.of_comp
+  comp_embedding := LieHom.ext fun a => hj <| by
+    rw [LieHom.comp_apply, ← LieHom.comp_apply j k, hk, f.toLieHom_embedding, restrict_embedding,
+      ← hα, LieHom.comp_apply]
+  unitary := f.unitary
+  fermionRepresentation_apply x := by
+    rw [← f.fermionRepresentation_apply, ← hk]
+    rfl
+
+/-- The embedding of the morphism to the smaller extension is the given map `k`. -/
+@[simp]
+lemma Hom.codRestrict_toLieHom : (f.codRestrict j hj α hα k hk).toLieHom = k := rfl
+
+/-- The morphism to the smaller extension has the same change of fermion basis as the morphism to
+  the larger extension. -/
+@[simp]
+lemma Hom.codRestrict_unitary : (f.codRestrict j hj α hα k hk).unitary = f.unitary := rfl
+
+/-- The morphism to the smaller extension, followed by the morphism from the smaller extension to
+  the larger, is the original morphism to the larger extension. -/
+@[simp]
+lemma Hom.ofRestrict_comp_codRestrict :
+    (Hom.ofRestrict E j hj α hα).comp (f.codRestrict j hj α hα k hk) = f := by
+  ext1
+  · exact hk
+  · rw [comp_unitary, ofRestrict_unitary, codRestrict_unitary, one_mul]
 
 end SemisimpleExtension

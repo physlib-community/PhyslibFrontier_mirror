@@ -158,14 +158,8 @@ lemma not_isMaximal_twoPatiSalam : ¬ twoPatiSalam.IsMaximal :=
   `su(4)^⊕2 ⊕ su(2)^⊕4`. It sends a Pati–Salam generator to the same generator in each of the two
   Pati–Salam gauge algebras, and needs no change of fermion basis. -/
 noncomputable def Hom.patiSalamThreeGenerationsToTwoPatiSalam :
-    Hom patiSalamThreeGenerations twoPatiSalam where
-  toLieHom := LieHom.id.prod LieHom.id
-  injective := fun _ _ h => congrArg Prod.fst h
-  comp_embedding := rfl
-  unitary := 1
-  fermionRepresentation_apply x := by
-    rw [map_one]
-    rfl
+    Hom patiSalamThreeGenerations twoPatiSalam :=
+  Hom.patiSalamThreeGenerationsToThreePatiSalam.codRestrict _ _ _ _ (LieHom.id.prod LieHom.id) rfl
 
 /-- A Pati–Salam generator of three generations is sent to the same generator in each of the two
   Pati–Salam gauge algebras. -/
@@ -178,16 +172,6 @@ lemma Hom.patiSalamThreeGenerationsToTwoPatiSalam_toLieHom :
 @[simp]
 lemma Hom.patiSalamThreeGenerationsToTwoPatiSalam_unitary :
     Hom.patiSalamThreeGenerationsToTwoPatiSalam.unitary = 1 := rfl
-
-/-- The Pati–Salam extension for three generations sits in the three Pati–Salam gauge algebras
-  through the two Pati–Salam gauge algebras of `su(4)^⊕2 ⊕ su(2)^⊕4`. -/
-@[simp]
-lemma Hom.twoPatiSalamToThreePatiSalam_comp_patiSalamThreeGenerationsToTwoPatiSalam :
-    Hom.twoPatiSalamToThreePatiSalam.comp Hom.patiSalamThreeGenerationsToTwoPatiSalam =
-      Hom.patiSalamThreeGenerationsToThreePatiSalam := by
-  ext1
-  · rfl
-  · exact mul_one 1
 
 /-- The two Pati–Salam gauge algebras have generators that act on the third generation only, so
   together they are strictly larger than the Pati–Salam gauge algebra acting alike on the three

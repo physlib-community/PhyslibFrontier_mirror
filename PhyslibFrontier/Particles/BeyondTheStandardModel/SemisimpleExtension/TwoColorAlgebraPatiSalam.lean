@@ -88,9 +88,8 @@ noncomputable def twoColorAlgebraPatiSalam :
       simp only [Prod.ext_iff, LieHom.prod_apply, LieHom.coe_fst, LieHom.coe_snd,
         LieHom.coe_comp, Function.comp_apply] at h
       exact Prod.ext (Prod.ext h.1.1 h.2.1) (Prod.ext h.1.2.1 h.1.2.2))
-    ((((LieHom.fst ℝ _ _).comp PatiSalam.GaugeAlgebra.inclStandardModel).prod
-        ((LieHom.fst ℝ _ _).comp PatiSalam.GaugeAlgebra.inclStandardModel)).prod
-      ((LieHom.snd ℝ _ _).comp PatiSalam.GaugeAlgebra.inclStandardModel))
+    ((((LieHom.fst ℝ _ _).prod (LieHom.fst ℝ _ _)).prod (LieHom.snd ℝ _ _)).comp
+      PatiSalam.GaugeAlgebra.inclStandardModel)
     rfl
 
 /-- A Standard Model generator is sent to the `su(4)` component of its Pati–Salam image in each of
@@ -163,33 +162,15 @@ lemma not_isMaximal_twoColorAlgebraPatiSalam : ¬ twoColorAlgebraPatiSalam.IsMax
   component in each of the two color algebras, and keeps its isospin components. It needs no
   change of fermion basis. -/
 noncomputable def Hom.patiSalamThreeGenerationsToTwoColorAlgebraPatiSalam :
-    Hom patiSalamThreeGenerations twoColorAlgebraPatiSalam where
-  toLieHom := ((LieHom.fst ℝ _ _).prod (LieHom.fst ℝ _ _)).prod (LieHom.snd ℝ _ _)
-  injective := fun _ _ h => by
-    have h₁ := congrArg (fun z => z.1.1) h
-    have h₂ := congrArg Prod.snd h
-    exact Prod.ext h₁ h₂
-  comp_embedding := rfl
-  unitary := 1
-  fermionRepresentation_apply x := by
-    rw [map_one]
-    rfl
+    Hom patiSalamThreeGenerations twoColorAlgebraPatiSalam :=
+  Hom.patiSalamThreeGenerationsToTwoPatiSalam.codRestrict _ _ _ _
+    (((LieHom.fst ℝ _ _).prod (LieHom.fst ℝ _ _)).prod (LieHom.snd ℝ _ _)) rfl
 
 /-- The Pati–Salam generator with `su(4)` component `X` and isospin components `I` is sent to the
   generator with `su(4)` component `X` in both color algebras and isospin components `I`. -/
 lemma Hom.patiSalamThreeGenerationsToTwoColorAlgebraPatiSalam_toLieHom_apply
     (X : SULieAlgebra 4 ℂ) (I : SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ) :
     Hom.patiSalamThreeGenerationsToTwoColorAlgebraPatiSalam.toLieHom (X, I) = ((X, X), I) := rfl
-
-/-- The Pati–Salam extension for three generations sits in the two Pati–Salam gauge algebras
-  through the extension `su(4)^⊕2 ⊕ su(2)^⊕2`. -/
-lemma Hom.patiSalamThreeGenerationsToTwoPatiSalam_eq_comp_twoColorAlgebraPatiSalam :
-    Hom.patiSalamThreeGenerationsToTwoPatiSalam =
-      Hom.twoColorAlgebraPatiSalamToTwoPatiSalam.comp
-        Hom.patiSalamThreeGenerationsToTwoColorAlgebraPatiSalam := by
-  ext1
-  · rfl
-  · exact (mul_one 1).symm
 
 /-- The morphism from the Pati–Salam extension for three generations is not an equivalence, since
   an `su(4)` generator acting on the third generation only is not in its image. -/
