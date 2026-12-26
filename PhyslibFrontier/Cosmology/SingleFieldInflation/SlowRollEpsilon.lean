@@ -19,8 +19,9 @@ pure number, and it is small while the field rolls slowly.
 
 ## ii. Key results
 
-- `SingleFieldInflation.slowRollEpsilon` : the slow-roll parameter `ε = (M²/2) (V'/V)²`.
-- `SingleFieldInflation.slowRollEpsilon_nonneg` : it is never negative.
+- `Cosmology.SingleFieldInflation.slowRollEpsilon` : the slow-roll parameter
+  `ε = (M²/2) (V'/V)²`.
+- `Cosmology.SingleFieldInflation.slowRollEpsilon_nonneg` : it is never negative.
 
 ## iii. Table of contents
 
@@ -28,7 +29,8 @@ pure number, and it is small while the field rolls slowly.
 
 ## iv. References
 
-* None.
+* D. Baumann, TASI Lectures on Inflation, section 6.2, equation (74).
+  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E74. [ref: baumann_2009_tasi]
 
 -/
 
@@ -36,7 +38,7 @@ pure number, and it is small while the field rolls slowly.
 
 noncomputable section
 
-namespace SingleFieldInflation
+namespace Cosmology.SingleFieldInflation
 
 variable (I : SingleFieldInflation)
 
@@ -62,4 +64,4 @@ lemma slowRollEpsilon_nonneg (φ : ℝ) : 0 ≤ I.slowRollEpsilon φ := by
   rw [slowRollEpsilon_eq]
   positivity
 
-end SingleFieldInflation
+end Cosmology.SingleFieldInflation

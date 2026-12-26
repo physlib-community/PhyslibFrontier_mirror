@@ -22,9 +22,10 @@ potential and `M` is the reduced Planck mass.
 
 ## ii. Key results
 
-- `SingleFieldInflation.numberOfEFolds` : the number of e-folds `N = ∫ V / (M² V') dφ`.
-- `SingleFieldInflation.numberOfEFolds_nonneg` : it is not negative when the inflaton rolls down a
-  nonnegative potential.
+- `Cosmology.SingleFieldInflation.numberOfEFolds` : the number of e-folds
+  `N = ∫ V / (M² V') dφ`.
+- `Cosmology.SingleFieldInflation.numberOfEFolds_nonneg` : it is not negative when the inflaton
+  rolls down a nonnegative potential.
 
 ## iii. Table of contents
 
@@ -32,7 +33,8 @@ potential and `M` is the reduced Planck mass.
 
 ## iv. References
 
-* None.
+* D. Baumann, TASI Lectures on Inflation, section 6.2, equations (82) and (83).
+  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E82. [ref: baumann_2009_tasi]
 
 -/
 
@@ -40,7 +42,7 @@ potential and `M` is the reduced Planck mass.
 
 noncomputable section
 
-namespace SingleFieldInflation
+namespace Cosmology.SingleFieldInflation
 
 open Set
 
@@ -79,4 +81,4 @@ lemma numberOfEFolds_nonneg {φEnd φ : ℝ} (h : φEnd ≤ φ)
   exact intervalIntegral.integral_nonneg h fun x hx =>
     div_nonneg (hV x hx) (mul_nonneg (sq_nonneg _) (hV' x hx))
 
-end SingleFieldInflation
+end Cosmology.SingleFieldInflation

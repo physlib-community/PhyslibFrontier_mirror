@@ -24,11 +24,14 @@ mass `m` drops out of all these results.
 
 ## ii. Key results
 
-- `SingleFieldInflation.quadratic` : inflation with the potential `V(φ) = ½m²φ²`.
-- `SingleFieldInflation.slowRollEpsilon_quadratic`, `SingleFieldInflation.slowRollEta_quadratic` :
-  the slow-roll parameters are `ε = η = 2M²/φ²`.
-- `SingleFieldInflation.isEndOfInflation_quadratic_iff` : inflation ends at `φ = ±√2 M`.
-- `SingleFieldInflation.IsEndOfInflation.numberOfEFolds_quadratic` : `N = φ²/(4M²) - 1/2`.
+- `Cosmology.SingleFieldInflation.quadratic` : inflation with the potential `V(φ) = ½m²φ²`.
+- `Cosmology.SingleFieldInflation.slowRollEpsilon_quadratic`,
+  `Cosmology.SingleFieldInflation.slowRollEta_quadratic` : the slow-roll parameters are
+  `ε = η = 2M²/φ²`.
+- `Cosmology.SingleFieldInflation.isEndOfInflation_quadratic_iff` : inflation ends at
+  `φ = ±√2 M`.
+- `Cosmology.SingleFieldInflation.IsEndOfInflation.numberOfEFolds_quadratic` :
+  `N = φ²/(4M²) - 1/2`.
 
 ## iii. Table of contents
 
@@ -39,7 +42,8 @@ mass `m` drops out of all these results.
 
 ## iv. References
 
-* None.
+* D. Baumann, TASI Lectures on Inflation, section 6.3, equations (86) to (89).
+  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.SS3. [ref: baumann_2009_tasi]
 
 -/
 
@@ -47,7 +51,7 @@ mass `m` drops out of all these results.
 
 noncomputable section
 
-namespace SingleFieldInflation
+namespace Cosmology.SingleFieldInflation
 
 /-!
 
@@ -82,6 +86,13 @@ lemma deriv_potential_quadratic :
   norm_num
   ring
 
+/-- The curvature of the potential of quadratic inflation is `V''(φ) = m²`, with `m` the mass of
+  the inflaton. -/
+lemma deriv_deriv_potential_quadratic :
+    deriv (deriv (quadratic m M hM).potential) = fun _ => m ^ 2 := by
+  funext φ
+  simp [deriv_potential_quadratic]
+
 /-!
 
 ## B. The slow-roll parameters
@@ -102,9 +113,8 @@ lemma slowRollEpsilon_quadratic (hm : m ≠ 0) (φ : ℝ) :
   the reduced Planck mass. -/
 lemma slowRollEta_quadratic (hm : m ≠ 0) (φ : ℝ) :
     (quadratic m M hM).slowRollEta φ = 2 * M ^ 2 / φ ^ 2 := by
-  have h : deriv (fun x : ℝ => m ^ 2 * x) φ = m ^ 2 := by simp
-  rw [slowRollEta_eq, deriv_potential_quadratic, potential_quadratic, reducedPlanckMass_quadratic,
-    h]
+  rw [slowRollEta_eq, deriv_deriv_potential_quadratic, potential_quadratic,
+    reducedPlanckMass_quadratic]
   rcases eq_or_ne φ 0 with rfl | hφ
   · simp
   · field_simp
@@ -115,15 +125,21 @@ lemma slowRollEta_quadratic (hm : m ≠ 0) (φ : ℝ) :
 
 -/
 
+/-- Quadratic inflation ends where the field value `φ` satisfies `φ² = 2M²`, with `M` the reduced
+  Planck mass. -/
+lemma isEndOfInflation_quadratic_iff_sq (hm : m ≠ 0) (φ : ℝ) :
+    (quadratic m M hM).IsEndOfInflation φ ↔ φ ^ 2 = 2 * M ^ 2 := by
+  rw [isEndOfInflation_iff, slowRollEpsilon_quadratic hM hm]
+  rcases eq_or_ne φ 0 with rfl | hφ
+  · simp [hM.ne']
+  · rw [div_eq_one_iff_eq (by positivity), eq_comm]
+
 /-- Quadratic inflation ends at the field values `φ = √2 M` and `φ = -√2 M`, with `M` the
   reduced Planck mass. -/
 lemma isEndOfInflation_quadratic_iff (hm : m ≠ 0) (φ : ℝ) :
     (quadratic m M hM).IsEndOfInflation φ ↔ φ = √2 * M ∨ φ = -(√2 * M) := by
-  rw [← sq_eq_sq_iff_eq_or_eq_neg, mul_pow, Real.sq_sqrt zero_le_two, isEndOfInflation_iff,
-    slowRollEpsilon_quadratic hM hm]
-  rcases eq_or_ne φ 0 with rfl | hφ
-  · simp [hM.ne']
-  · rw [div_eq_one_iff_eq (by positivity), eq_comm]
+  rw [isEndOfInflation_quadratic_iff_sq hM hm, ← sq_eq_sq_iff_eq_or_eq_neg, mul_pow,
+    Real.sq_sqrt zero_le_two]
 
 /-- At a nonzero field value `φ`, the slow-roll parameter `ε` of quadratic inflation is below one
   exactly when `|φ| > √2 M`, with `M` the reduced Planck mass. -/
@@ -161,11 +177,9 @@ variable {φEnd : ℝ}
 lemma IsEndOfInflation.numberOfEFolds_quadratic (hm : m ≠ 0)
     (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
     (quadratic m M hM).numberOfEFolds φEnd φ = φ ^ 2 / (4 * M ^ 2) - 1 / 2 := by
-  have h : φEnd ^ 2 = 2 * M ^ 2 := by
-    rcases (isEndOfInflation_quadratic_iff hM hm φEnd).mp hEnd with rfl | rfl <;>
-      simp [mul_pow]
-  rw [SingleFieldInflation.numberOfEFolds_quadratic hM hm, h]
+  rw [Cosmology.SingleFieldInflation.numberOfEFolds_quadratic hM hm,
+    (isEndOfInflation_quadratic_iff_sq hM hm φEnd).mp hEnd]
   field_simp
   ring
 
-end SingleFieldInflation
+end Cosmology.SingleFieldInflation

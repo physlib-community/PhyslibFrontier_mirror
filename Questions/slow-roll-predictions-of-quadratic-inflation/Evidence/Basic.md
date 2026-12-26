@@ -10,7 +10,7 @@ question asks for.
 Here `M` is the reduced Planck mass, `M_pl` in the question.
 
 The declarations are in the folder `PhyslibFrontier/Cosmology/SingleFieldInflation/`, in the
-namespace `SingleFieldInflation`.
+namespace `Cosmology.SingleFieldInflation`.
 
 ## Definitions
 
