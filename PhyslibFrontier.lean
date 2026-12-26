@@ -309,6 +309,7 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
 import PhyslibFrontier.QuantumMechanics.PauliGroup.ToMatrix
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight
+import PhyslibFrontier.QuantumMechanics.WeylSystem.ArakiWoods
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
@@ -479,11 +480,13 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Co
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
+import PhyslibFrontier.SpaceAndTime.Space.ArakiWoodsMap
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Div
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
+import PhyslibFrontier.SpaceAndTime.Space.OccupationCovariance
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
