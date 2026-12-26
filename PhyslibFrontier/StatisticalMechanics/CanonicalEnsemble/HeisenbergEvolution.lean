@@ -52,6 +52,10 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * Wikipedia contributors, KMS state, introduction, which credits the condition to Kubo (1957) and
   Martin and Schwinger (1959).
   <https://en.wikipedia.org/wiki/KMS_state>. [ref: wikipedia_kms_state]
+* R. Kubo, Statistical-Mechanical Theory of Irreversible Processes. I. General Theory and Simple
+  Applications to Magnetic and Conduction Problems, J. Phys. Soc. Jpn. 12 (1957), pp. 570–586,
+  abstract (the quantum-mechanical correlation functions of a system and the relations between
+  them). <https://doi.org/10.1143/JPSJ.12.570>. [ref: kubo_1957]
 * P. C. Martin and J. Schwinger, Theory of Many-Particle Systems. I, Phys. Rev. 115 (1959),
   pp. 1342–1373, third section (time-dependent Green's functions) and fifth section (their boundary
   conditions), as numbered in the abstract. <https://doi.org/10.1103/PhysRev.115.1342>.

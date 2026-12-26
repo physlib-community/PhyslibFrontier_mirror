@@ -63,8 +63,12 @@ when such a symmetry is applied to the region and the spins together.
 
 ## iv. References
 
+* E. Ising, Beitrag zur Theorie des Ferromagnetismus, Z. Phys. 31 (1925), pp. 253–258, second
+  section (the linear chain of spins with an interaction between neighbours) and third section
+  (the lattice in three dimensions). <https://doi.org/10.1007/BF02980577>. [ref: ising_1925]
 * H. Duminil-Copin, Lectures on the Ising and Potts models on the hypercubic lattice,
-  Section 1.1.1 (the Hamiltonian of a ferromagnetic nearest-neighbour spin model),
+  Section 1.1.1 (the Hamiltonian of a ferromagnetic nearest-neighbour spin model, and the origin
+  of the Ising model, credited to Lenz and to Ising),
   <https://arxiv.org/pdf/1707.00520#page=3>. [ref: duminil_copin_ising_potts_2017]
 * H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
   Section 2.5 (the Hamiltonian of a finite region, summed over the neighbour pairs with at least
@@ -80,7 +84,8 @@ namespace Physlib.CondensedMatter
 /-! ## A. The model -/
 
 /-- The Ising model with zero external field on a lattice with sites `V`. The spins of
-neighbouring sites interact with the coupling constant `coupling`. -/
+neighbouring sites interact with the coupling constant `coupling`. Lenz introduced the model in
+1920, and Ising (1925) solved it for a linear chain. -/
 structure IsingModel (V : Type*) where
   /-- The graph of the lattice, whose edges join the nearest neighbours. -/
   graph : SimpleGraph V
