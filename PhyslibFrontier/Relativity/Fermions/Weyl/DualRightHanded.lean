@@ -69,6 +69,9 @@ field therefore describes a particle of the single helicity `1 / 2`.
 
 ## iv. References
 
+* H. Weyl, Elektron und Gravitation. I, Z. Phys. 56 (1929), 330–352, section I, § 1,
+  two-component relativistic wave equation for massless spin-1/2 fermions.
+  <https://doi.org/10.1007/BF01339504>. [ref: weyl_1929]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.3, helicity representations of the massless little group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
