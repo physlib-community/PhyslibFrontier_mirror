@@ -86,7 +86,7 @@ lemma linearizedScalarCurvature_add {h k : MetricPerturbation d} (hh : ContDiff 
 -/
 
 /-- The linearized scalar curvature is `∂^μ ∂^ν h_μν - □h.trace` for a twice continuously
-differentiable metric perturbation `h`. -/
+differentiable metric perturbation `h`. This is equation (6.7) of Carroll. -/
 lemma linearizedScalarCurvature_eq {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
     (x : SpaceTime d) :
     h.linearizedScalarCurvature x =

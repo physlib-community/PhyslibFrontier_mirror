@@ -37,6 +37,20 @@ holds in every gauge if it holds in one.
 * Carroll, Lecture Notes on General Relativity, chapter 6, Weak Fields and Gravitational
   Radiation, equation (6.8).
   <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll6.html>. [ref: Carroll1997]
+* É. É. Flanagan and S. A. Hughes, The basics of gravitational wave theory, New J. Phys. 7 (2005)
+  204, Section 2, equation (2.6) (the linearized Einstein tensor).
+  <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S2>. [ref: flanagan_hughes_2005]
+* Wikipedia, Linearized gravity, section Gauge invariance (the gauge symmetry of the linearized
+  field equations). <https://en.wikipedia.org/wiki/Linearized_gravity#Gauge_invariance>.
+  [ref: wikipedia_linearized_gravity]
+* A. Einstein, Über Gravitationswellen, Sitzungsber. Preuss. Akad. Wiss. (1918), pp. 154–167, cited
+  as a whole (the energy carried by gravitational waves, found from a linearized version of the
+  field equations, according to Kennefick below).
+  <https://archive.org/details/mobot31753002089727/page/154>. [ref: einstein_1918]
+* D. Kennefick, Controversies in the History of the Radiation Reaction problem in General
+  Relativity, Section 3 (Einstein's papers of 1916 and 1918, and his use of a linearized version of
+  his field equations). <https://ar5iv.labs.arxiv.org/html/gr-qc/9704002#S3>.
+  [ref: kennefick_1997]
 
 -/
 
@@ -58,7 +72,8 @@ variable {d : ℕ}
 
 -/
 
-/-- The linearized Einstein tensor `G_μν = R_μν - ½ η_μν R` of a metric perturbation at an event. -/
+/-- The linearized Einstein tensor `G_μν = R_μν - ½ η_μν R` of a metric perturbation at an event.
+This is equation (6.8) of Carroll. -/
 noncomputable def linearizedEinsteinTensor (h : MetricPerturbation d) (x : SpaceTime d)
     (μ ν : Fin 1 ⊕ Fin d) : ℝ :=
   h.linearizedRicciTensor x μ ν - 1 / 2 * η μ ν * h.linearizedScalarCurvature x
