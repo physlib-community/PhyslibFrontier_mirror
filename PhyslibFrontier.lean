@@ -156,6 +156,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoP
 import PhyslibFrontier.Particles.OneLoopRunning.Basic
 import PhyslibFrontier.Particles.OneLoopRunning.InverseSquaredCoupling
 import PhyslibFrontier.Particles.OneLoopRunning.IsSolutionOn
+import PhyslibFrontier.Particles.OneLoopRunning.LandauPole
 import PhyslibFrontier.Particles.OneLoopRunning.RunningCoupling
 import PhyslibFrontier.Particles.StandardModel.ColorWeakRepresentation
 import PhyslibFrontier.Particles.StandardModel.ElectroweakCouplings.Basic

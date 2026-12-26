@@ -22,6 +22,8 @@ the value of `runningCoupling` has no physical meaning.
 - `OneLoopRunning.runningCoupling` : the running coupling.
 - `OneLoopRunning.hasDerivAt_runningCoupling` : the derivative of the running coupling is the
   beta function divided by the scale.
+- `OneLoopRunning.tendsto_runningCoupling_atTop_zero` : for `b₀ > 0` the running coupling tends to
+  zero at high energies.
 
 ## iii. Table of contents
 
@@ -41,7 +43,7 @@ noncomputable section
 
 namespace OneLoopRunning
 
-open Real
+open Filter Real Topology
 
 variable (R : OneLoopRunning) {μ : ℝ}
 
@@ -80,5 +82,10 @@ lemma hasDerivAt_runningCoupling (hμ : 0 < μ) (h : 0 < R.inverseSquaredCouplin
   simp only [betaFunction_apply, Pi.inv_apply]
   field_simp
   ring
+
+/-- For a positive one-loop coefficient the running coupling tends to zero at high energies. -/
+lemma tendsto_runningCoupling_atTop_zero (hb : 0 < R.oneLoopCoefficient) :
+    Tendsto R.runningCoupling atTop (𝓝 0) :=
+  (tendsto_sqrt_atTop.comp (R.tendsto_inverseSquaredCoupling_atTop hb)).const_div_atTop 1
 
 end OneLoopRunning

@@ -23,6 +23,8 @@ expression is positive.
 - `OneLoopRunning.inverseSquaredCoupling` : the expression `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
 - `OneLoopRunning.ordConnected_setOf_inverseSquaredCoupling_pos` : the scales at which it is
   positive form an interval.
+- `OneLoopRunning.tendsto_inverseSquaredCoupling_atTop` : for `b₀ > 0` it grows without bound at
+  high energies.
 
 ## iii. Table of contents
 
@@ -41,7 +43,7 @@ noncomputable section
 
 namespace OneLoopRunning
 
-open Real
+open Filter Real
 
 variable (R : OneLoopRunning) {μ : ℝ}
 
@@ -88,5 +90,13 @@ lemma ordConnected_setOf_inverseSquaredCoupling_pos :
   · exact hx.2.trans_le (add_le_add_right (mul_le_mul_of_nonneg_left hxz (by positivity)) _)
   · exact hy.2.trans_le (add_le_add_right (mul_le_mul_of_nonpos_left hzy
       (div_nonpos_of_nonpos_of_nonneg hb (by positivity))) _)
+
+/-- For a positive one-loop coefficient the inverse squared coupling grows without bound at high
+  energies. -/
+lemma tendsto_inverseSquaredCoupling_atTop (hb : 0 < R.oneLoopCoefficient) :
+    Tendsto R.inverseSquaredCoupling atTop atTop :=
+  tendsto_atTop_add_const_left _ _ <|
+    (tendsto_log_atTop.comp (tendsto_id.atTop_div_const R.referenceScale_pos)).const_mul_atTop
+      (by positivity)
 
 end OneLoopRunning
