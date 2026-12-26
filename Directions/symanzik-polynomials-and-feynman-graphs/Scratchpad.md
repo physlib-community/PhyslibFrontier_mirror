@@ -25,7 +25,8 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   components (eq. 70), `loopNumber_add_card` (showing the subtraction never truncates for any
   graph), and `IsConnected.loopNumber_add_card` (eq. 23, where `k = 1`).
 - `DeleteEdge.lean`: `G.deleteEdge e`, deleting an internal edge (`deleteEdge_ends`,
-  `toSimpleGraph_deleteEdge`, `isSpanningTree_deleteEdge_iff`). For a self-loop `e`:
+  `toSimpleGraph_deleteEdge`, `isSpanningTree_deleteEdge_iff`, `isSpanningTwoForest_deleteEdge_iff`,
+  `IsSpanningTwoForest.exists_deleteEdge_of_notMem`). For a self-loop `e`:
   `toSimpleGraph_deleteEdge_univ_of_isDiag`, `isConnected_deleteEdge_iff_of_isDiag`,
   `loopNumber_deleteEdge_add_one_of_isDiag`, `IsSpanningTree.exists_deleteEdge_of_isDiag`, and
   `firstSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag` (`𝒰_G = x_e 𝒰_{G - e}`).
@@ -82,6 +83,14 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `degreeOf_secondSymanzikPolynomial_le_two`,
   `degreeOf_secondSymanzikPolynomial_le_one_of_mass_eq_zero`,
   `eval_secondSymanzikPolynomial_nonneg`, and `eval_secondSymanzikPolynomial_pos`.
+- `Kinematics/DeleteEdge.lean`: `K.deleteEdge e` (`deleteEdge_toFeynmanGraph`,
+  `deleteEdge_externalMomentum`, `deleteEdge_mass`, `twoForestMomentumSquared_deleteEdge`,
+  `massTerm_eq_C_mass_sq_mul_X_add_rename_deleteEdge`,
+  `sum_filter_notMem_isSpanningTwoForest_eq_X_mul_rename_deleteEdge`). For a self-loop `e`:
+  `masslessSecondSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag` (`ℱ₀_G = x_e ℱ₀_{G-e}`),
+  `secondSymanzikPolynomial_eq_X_mul_rename_deleteEdge_add_of_isDiag`
+  (`ℱ_G = x_e (ℱ_{G-e} + m_e² x_e 𝒰_{G-e})`), and
+  `secondSymanzikPolynomial_eq_X_mul_rename_deleteEdge_of_isDiag_of_mass_eq_zero`.
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
   `degreeOf e ≤ 1` for each edge, nonnegative at nonnegative Feynman parameters
@@ -103,8 +112,8 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
 2. More on `ℱ`:
-   - deletion-contraction recurrence for `ℱ₀` and `ℱ` (with external momenta summed at the merged
-     vertex on contraction), and self-loop factorisation `ℱ_G = x_e (ℱ_{G-e} + m_e² 𝒰_{G-e})`;
+   - edge contraction on `FeynmanGraph.Kinematics` (summing external momenta at the merged vertex)
+     and the deletion-contraction recurrence for `ℱ₀` and `ℱ`;
    - examples: compute `ℱ` on the two-loop two-point graph of Fig. 4 (eq. 32).
 3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
