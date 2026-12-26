@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Cosmology.FLRW.Basic
 public import PhyslibFrontier.Cosmology.FLRW.HubbleParameterOfRedshift
+public import PhyslibFrontier.Cosmology.FLRW.PresentHubbleParameter
 /-!
 
 # The comoving distance as a function of redshift
@@ -159,19 +160,25 @@ lemma hasDerivWithinAt_comovingDistanceOfRedshift (hexp : U.IsExpandingUntil t�
     (c : ℝ)
   rwa [mul_one_div] at h
 
+/-- At zero redshift the comoving distance increases with the redshift at the rate `c / H₀`, where
+  `c` is the speed of light and `H₀` is the Hubble constant. -/
+lemma hasDerivWithinAt_comovingDistanceOfRedshift_zero (hexp : U.IsExpandingUntil t₀)
+    (c : SpeedOfLight) :
+    HasDerivWithinAt (U.comovingDistanceOfRedshift c t₀) (c / presentHubbleParameter U t₀)
+      (Ici 0) 0 := by
+  obtain ⟨t, htI, htt₀⟩ := U.exists_lt_mem_I t₀.mem
+  have hpos := redshift_pos hexp htI htt₀
+  have h := hasDerivWithinAt_comovingDistanceOfRedshift hexp c htI htt₀.le ⟨le_rfl, hpos.le⟩
+  rw [hubbleParameterOfRedshift_zero hexp] at h
+  exact h.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE hpos)
+
 /-- The Hubble-Lemaître law, that the comoving distance to a source of small redshift `z` is
   `c z / H₀` at leading order, where `c` is the speed of light and `H₀` is the Hubble constant. -/
 lemma comovingDistanceOfRedshift_sub_isLittleO (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     (fun z => U.comovingDistanceOfRedshift c t₀ z - c * z / presentHubbleParameter U t₀)
-      =o[𝓝[≥] 0] fun z => z := by
-  obtain ⟨t, htI, htt₀⟩ := U.exists_lt_mem_I t₀.mem
-  have hpos := redshift_pos hexp htI htt₀
-  have h := hasDerivWithinAt_comovingDistanceOfRedshift hexp c htI htt₀.le ⟨le_rfl, hpos.le⟩
-  rw [hubbleParameterOfRedshift_zero hexp, hasDerivWithinAt_iff_isLittleO,
-    nhdsWithin_Icc_eq_nhdsGE hpos] at h
-  refine (h.congr_left fun z => ?_).congr_right fun z => sub_zero z
-  rw [comovingDistanceOfRedshift_zero, sub_zero, sub_zero, smul_eq_mul]
-  ring
+      =o[𝓝[≥] 0] fun z => z :=
+  sub_isLittleO_of_hasDerivWithinAt_zero (comovingDistanceOfRedshift_zero c t₀)
+    (hasDerivWithinAt_comovingDistanceOfRedshift_zero hexp c)
 
 end Cosmology.FLRW
