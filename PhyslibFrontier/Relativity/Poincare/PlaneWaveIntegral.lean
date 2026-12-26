@@ -632,13 +632,29 @@ open Lorentz.Vector (masslessOrbitMeasure masslessOrbitEquiv)
 
 variable {ℏ} (hm : ⟪q, q⟫ₘ = 0) (ht : 0 < q.timeComponent)
 
-/-- The plane-wave integral at time zero determines the wave function on the positive-energy
-massless shell, for example of a massless scalar particle. Here `ψ` is an integrable spin-zero
-wave function on the orbit of the null reference momentum `q`. The measure is the invariant
-measure `d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`. If the field vanishes at every
-event of time component zero, then `ψ` vanishes almost everywhere. At time zero the field is the
-spatial Fourier transform of `ψ / (2 ‖p‖)` in the nonzero spatial momentum `p`. It needs a
-nonzero reduced Planck constant `ℏ`. -/
+open scoped FourierTransform
+
+/-- At each spatial wave vector `w`, the spatial Fourier transform of the wave function `ψ`
+divided by `2 ‖p‖`, for spatial momentum `p`, equals the field at a time-zero event that depends
+only on `w` and the reduced Planck constant `ℏ`. -/
+lemma exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_masslessOrbitMeasure
+    (hℏ : ℏ ≠ 0) (w : EuclideanSpace ℝ (Fin 3)) :
+    ∃ x : SpaceTime 3, x.timeComponent = 0 ∧ ∀ ψ : MulAction.orbit (restricted 3) q → ℂ,
+      𝓕 (fun p : EuclideanSpace ℝ (Fin 3) => if hp : p = 0 then 0 else
+        (1 / (2 * ‖p‖)) • ψ (masslessOrbitEquiv hm ht ⟨p, hp⟩)) w =
+        planeWaveIntegral ℏ (masslessOrbitMeasure hm ht) ψ x := by
+  obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
+  refine ⟨x, hx0, fun ψ => ?_⟩
+  rw [Real.fourier_eq', planeWaveIntegral_def, Lorentz.Vector.integral_masslessOrbitMeasure]
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  by_cases hp : p = 0
+  · simp [hp]
+  · simp only [hp, ↓reduceDIte, hx, Lorentz.Vector.spatialPart_masslessOrbitEquiv,
+      Complex.real_smul, smul_eq_mul]
+    ring
+
+/-- If the field vanishes at time zero, its integrable wave function on the positive-energy
+massless shell vanishes almost everywhere for nonzero reduced Planck constant. -/
 lemma ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : ℏ ≠ 0)
     {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ (masslessOrbitMeasure hm ht))
     (h : ∀ x : SpaceTime 3, x.timeComponent = 0 →
@@ -648,25 +664,16 @@ lemma ae_eq_zero_of_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : ℏ �
     (1 / (2 * ‖p‖)) • ψ (masslessOrbitEquiv hm ht ⟨p, hp⟩) with hF
   have hFi : Integrable F := (Lorentz.Vector.integrable_masslessOrbitMeasure_iff hm ht).1 hψ
   have hF0 : F =ᵐ[volume] 0 := hFi.ae_eq_zero_of_fourier_eq_zero fun w => by
-    obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
-    rw [Real.fourier_eq', ← h x hx0, planeWaveIntegral_def,
-      Lorentz.Vector.integral_masslessOrbitMeasure]
-    refine integral_congr_ae (ae_of_all _ fun p => ?_)
-    by_cases hp : p = 0
-    · simp [hF, hp]
-    · simp only [hF, hp, ↓reduceDIte, hx, Lorentz.Vector.spatialPart_masslessOrbitEquiv,
-        Complex.real_smul, smul_eq_mul]
-      ring
+    obtain ⟨x, hx0, hx⟩ :=
+      exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_masslessOrbitMeasure hm ht hℏ w
+    exact (hx ψ).trans (h x hx0)
   rw [Filter.EventuallyEq, Lorentz.Vector.ae_masslessOrbitMeasure_iff hm ht]
   filter_upwards [hF0] with p hp hp0
   simp only [hF, hp0, ↓reduceDIte, Pi.zero_apply, smul_eq_zero] at hp
   exact hp.resolve_left (one_div_ne_zero (mul_ne_zero two_ne_zero (norm_ne_zero_iff.2 hp0)))
 
-/-- A spin-zero wave function on the positive-energy massless shell is determined by its field.
-Two integrable wave functions give the same plane-wave integral if and only if they agree almost
-everywhere. The measure is the invariant measure `d³p / (2 ‖p‖)` of
-`Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. It needs a nonzero reduced
-Planck constant `ℏ`. -/
+/-- For nonzero reduced Planck constant, two integrable wave functions on the positive-energy
+massless shell give the same field exactly when they agree almost everywhere. -/
 lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
     {ψ φ : MulAction.orbit (restricted 3) q → ℂ}
     (hψ : Integrable ψ (masslessOrbitMeasure hm ht))
@@ -685,19 +692,16 @@ lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
 
 A real field, such as the electromagnetic potential, is the real part of a plane-wave integral.
 The complex conjugate of a positive-frequency plane wave is a negative-frequency one. At time
-zero, the real part mixes the amplitude at the spatial momentum `p` with the conjugate amplitude
-at `-p`. The time derivative separates them again, since the two plane waves oscillate with
+zero, the real part mixes the wave function at the spatial momentum `p` with the conjugate wave
+function at `-p`. The time derivative separates them again, since the two plane waves oscillate with
 opposite frequencies.
 
 -/
 
-/-- On the positive-energy massless shell, a real field that vanishes at time zero relates the
-wave function at opposite spatial momenta. Here `ψ` is an integrable spin-zero wave function on
-the orbit of the null reference momentum `q`. The measure is the invariant measure
-`d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`, with `p` the spatial momentum. Suppose
-the real part of the plane-wave integral vanishes at every event of time component zero. Then for
-almost every nonzero `p`, the wave function at `p` plus the complex conjugate of the wave function
-at `-p` vanishes. It needs a nonzero reduced Planck constant `ℏ`. -/
+/-- Let `ψ` be an integrable wave function on the positive-energy massless shell, and let the
+reduced Planck constant be nonzero. If the real part of its field vanishes at time zero, then for
+almost every nonzero spatial momentum `p` the wave function at `p` is minus the complex conjugate
+of the wave function at `-p`. -/
 lemma ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero
     (hℏ : ℏ ≠ 0) {ψ : MulAction.orbit (restricted 3) q → ℂ}
     (hψ : Integrable ψ (masslessOrbitMeasure hm ht))
@@ -710,26 +714,15 @@ lemma ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_ze
     (1 / (2 * ‖p‖)) • ψ (masslessOrbitEquiv hm ht ⟨p, hp⟩) with hF
   have hFi : Integrable F := (Lorentz.Vector.integrable_masslessOrbitMeasure_iff hm ht).1 hψ
   have h0 := hFi.ae_add_conj_comp_neg_eq_zero_of_re_fourier_eq_zero fun w => by
-    obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
-    rw [← h x hx0, Real.fourier_eq', planeWaveIntegral_def,
-      Lorentz.Vector.integral_masslessOrbitMeasure]
-    congr 1
-    refine integral_congr_ae (ae_of_all _ fun p => ?_)
-    by_cases hp : p = 0
-    · simp [hF, hp]
-    · simp only [hF, hp, ↓reduceDIte, hx, Lorentz.Vector.spatialPart_masslessOrbitEquiv,
-        Complex.real_smul, smul_eq_mul]
-      ring
+    obtain ⟨x, hx0, hx⟩ :=
+      exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_masslessOrbitMeasure hm ht hℏ w
+    exact (congrArg Complex.re (hx ψ)).trans (h x hx0)
   filter_upwards [h0] with p hp hp0
   simp only [hF, hp0, neg_eq_zero, ↓reduceDIte, norm_neg, Complex.real_smul, map_mul,
     Complex.conj_ofReal] at hp
-  have hr : ((1 / (2 * ‖p‖) : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast one_div_ne_zero (mul_ne_zero two_ne_zero (norm_ne_zero_iff.2 hp0))
-  have hp' : ((1 / (2 * ‖p‖) : ℝ) : ℂ) * (ψ (masslessOrbitEquiv hm ht ⟨p, hp0⟩) +
-      starRingEnd ℂ (ψ (masslessOrbitEquiv hm ht ⟨-p, neg_ne_zero.2 hp0⟩))) = 0 := by
-    rw [← hp]
-    ring
-  exact (mul_eq_zero.1 hp').resolve_left hr
+  rw [← mul_add] at hp
+  exact (mul_eq_zero.mp hp).resolve_left (by
+    exact_mod_cast one_div_ne_zero (mul_ne_zero two_ne_zero (norm_ne_zero_iff.2 hp0)))
 
 /-- A real field built from plane waves on the positive-energy massless shell vanishes everywhere
 only if its wave function vanishes almost everywhere. Here `ψ` is a spin-zero wave function on the
