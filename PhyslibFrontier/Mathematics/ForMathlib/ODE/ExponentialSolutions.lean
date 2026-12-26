@@ -40,7 +40,11 @@ along a solution, and together they give `f`.
 
 ## iv. References
 
-There are no references for this file.
+* Wikipedia contributors, Linear differential equation, section Homogeneous equation with constant
+  coefficients, subsection Second-order case (the exponential solutions given by the roots of the
+  characteristic polynomial, and the solution fixed by the initial values `f 0` and `f' 0`).
+  <https://en.wikipedia.org/wiki/Linear_differential_equation#Second-order_case>.
+  [ref: wikipedia_linear_differential_equation]
 
 -/
 

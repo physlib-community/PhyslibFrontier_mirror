@@ -28,7 +28,18 @@ following the solution along the segment that starts there.
 
 ## iv. References
 
-There are no references for this file.
+* T. H. Gronwall, Note on the derivatives with respect to a parameter of the solutions of a system
+  of differential equations, Ann. of Math. 20 (1919), 292–296, the lemma at the start of section 2,
+  p. 293, inequalities (6) and (7). This is where the inequality first appears, in integral form.
+  <https://www.jstor.org/stable/1967124?seq=2>. [ref: gronwall_1919]
+* J. H. Hubbard and B. H. West, Differential Equations: A Dynamical Systems Approach, Ordinary
+  Differential Equations, Chapter 4, Section 4.5. There the form of Grönwall's inequality that
+  Mathlib proves, and that is used here, is called the Fundamental Inequality.
+  <https://doi.org/10.1007/978-1-4612-0937-9_5>. [ref: hubbard_west_ode]
+* Wikipedia contributors, Grönwall's inequality, section Differential form (a function whose rate
+  of growth is bounded by a multiple of itself grows at most exponentially).
+  <https://en.wikipedia.org/wiki/Gr%C3%B6nwall%27s_inequality#Differential_form>.
+  [ref: wikipedia_gronwalls_inequality]
 
 -/
 
