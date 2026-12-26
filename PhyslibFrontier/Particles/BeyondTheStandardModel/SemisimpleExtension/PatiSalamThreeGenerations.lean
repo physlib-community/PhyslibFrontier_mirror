@@ -140,13 +140,9 @@ lemma Hom.patiSalamThreeGenerationsToThreePatiSalam_toLieHom :
   generations. -/
 lemma Hom.not_isEquivalence_patiSalamThreeGenerationsToThreePatiSalam :
     ¬ Hom.patiSalamThreeGenerationsToThreePatiSalam.IsEquivalence := by
-  intro h
-  have := patiSalam.nontrivial
-  obtain ⟨a, ha⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h ((a, 0), 0)
-  have h₁ : x = a := congrArg (fun y => y.1.1) hx
-  have h₂ : x = 0 := congrArg Prod.snd hx
-  exact ha (h₁.symm.trans h₂)
+  obtain ⟨W, hW⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1) (fun y => y.2) (fun _ => rfl)
+    (y := ((W, 0), 0)) hW
 
 /-- The Pati–Salam extension for three generations is not maximal. It is contained in the larger
   anomaly-free extension `su(4)^⊕3 ⊕ su(2)^⊕6`. -/

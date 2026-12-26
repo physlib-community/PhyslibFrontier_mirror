@@ -123,24 +123,14 @@ lemma Hom.twoPatiSalamToThreePatiSalam_toLieHom :
     Hom.twoPatiSalamToThreePatiSalam.toLieHom =
       (LieHom.id.prod LieHom.id).prodMap LieHom.id := rfl
 
-/-- The morphism from the extension `su(4)^⊕2 ⊕ su(2)^⊕4` to the extension
-  `su(4)^⊕3 ⊕ su(2)^⊕6` needs no change of fermion basis. -/
-@[simp]
-lemma Hom.twoPatiSalamToThreePatiSalam_unitary :
-    Hom.twoPatiSalamToThreePatiSalam.unitary = 1 := rfl
-
 /-- The three Pati–Salam gauge algebras have generators that act on the first generation only, so
   together they are strictly larger than the two Pati–Salam gauge algebras of
   `su(4)^⊕2 ⊕ su(2)^⊕4`. -/
 lemma Hom.not_isEquivalence_twoPatiSalamToThreePatiSalam :
     ¬ Hom.twoPatiSalamToThreePatiSalam.IsEquivalence := by
-  intro h
-  have := patiSalam.nontrivial
-  obtain ⟨a, ha⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h ((a, 0), 0)
-  have h₁ : x.1 = a := congrArg (fun y => y.1.1) hx
-  have h₂ : x.1 = 0 := congrArg (fun y => y.1.2) hx
-  exact ha (h₁.symm.trans h₂)
+  obtain ⟨W, hW⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1) (fun y => y.1.2) (fun _ => rfl)
+    (y := ((W, 0), 0)) hW
 
 /-- The extension `su(4)^⊕2 ⊕ su(2)^⊕4` of three generations is not maximal. It is contained in
   the larger anomaly-free extension `su(4)^⊕3 ⊕ su(2)^⊕6`. -/
@@ -167,24 +157,14 @@ noncomputable def Hom.patiSalamThreeGenerationsToTwoPatiSalam :
 lemma Hom.patiSalamThreeGenerationsToTwoPatiSalam_toLieHom :
     Hom.patiSalamThreeGenerationsToTwoPatiSalam.toLieHom = LieHom.id.prod LieHom.id := rfl
 
-/-- The morphism from the Pati–Salam extension for three generations to the extension
-  `su(4)^⊕2 ⊕ su(2)^⊕4` needs no change of fermion basis. -/
-@[simp]
-lemma Hom.patiSalamThreeGenerationsToTwoPatiSalam_unitary :
-    Hom.patiSalamThreeGenerationsToTwoPatiSalam.unitary = 1 := rfl
-
 /-- The two Pati–Salam gauge algebras have generators that act on the third generation only, so
   together they are strictly larger than the Pati–Salam gauge algebra acting alike on the three
   generations. -/
 lemma Hom.not_isEquivalence_patiSalamThreeGenerationsToTwoPatiSalam :
     ¬ Hom.patiSalamThreeGenerationsToTwoPatiSalam.IsEquivalence := by
-  intro h
-  have := patiSalam.nontrivial
-  obtain ⟨a, ha⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h (0, a)
-  have h₁ : x = 0 := congrArg Prod.fst hx
-  have h₂ : x = a := congrArg Prod.snd hx
-  exact ha (h₂.symm.trans h₁)
+  obtain ⟨W, hW⟩ := exists_ne (0 : PatiSalam.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1) (fun y => y.2) (fun _ => rfl)
+    (y := (0, W)) hW.symm
 
 /-- The extension `su(4)^⊕2 ⊕ su(2)^⊕4` of three generations is not minimal. It contains the
   smaller Pati–Salam extension for three generations. -/

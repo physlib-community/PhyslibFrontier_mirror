@@ -135,12 +135,9 @@ lemma Hom.georgiGlashowThreeGenerationsToThreeGeorgiGlashow_toLieHom :
   together they are strictly larger than the `su(5)` acting alike on the three generations. -/
 lemma Hom.not_isEquivalence_georgiGlashowThreeGenerationsToThreeGeorgiGlashow :
     ¬ Hom.georgiGlashowThreeGenerationsToThreeGeorgiGlashow.IsEquivalence := by
-  intro h
-  obtain ⟨a, ha⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h ((a, 0), 0)
-  have h₁ : x = a := congrArg (fun y => y.1.1) hx
-  have h₂ : x = 0 := congrArg Prod.snd hx
-  exact ha (h₁.symm.trans h₂)
+  obtain ⟨W, hW⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1) (fun y => y.2) (fun _ => rfl)
+    (y := ((W, 0), 0)) hW
 
 /-- The Georgi–Glashow extension for three generations is not maximal. It is contained in the
   larger anomaly-free extension `su(5)^⊕3`. -/

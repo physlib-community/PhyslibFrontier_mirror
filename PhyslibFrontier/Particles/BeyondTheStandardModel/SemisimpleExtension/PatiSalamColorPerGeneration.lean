@@ -145,13 +145,9 @@ lemma Hom.patiSalamColorPerGenerationToThreePatiSalam_toLieHom_apply
   acting on one generation only is not in its image. -/
 lemma Hom.not_isEquivalence_patiSalamColorPerGenerationToThreePatiSalam :
     ¬ Hom.patiSalamColorPerGenerationToThreePatiSalam.IsEquivalence := by
-  intro h
   obtain ⟨W, hW⟩ := exists_ne (0 : SULieAlgebra 2 ℂ)
-  obtain ⟨⟨⟨⟨X₁, X₂⟩, X₃⟩, I⟩, hX⟩ := h (((0, 0), (0, 0)), (0, (W, 0)))
-  rw [Hom.patiSalamColorPerGenerationToThreePatiSalam_toLieHom_apply] at hX
-  have h₁ : I.1 = 0 := congrArg (fun y => y.1.1.2.1) hX
-  have h₂ : I.1 = W := congrArg (fun y => y.2.2.1) hX
-  exact hW (h₂.symm.trans h₁)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1.2.1) (fun y => y.2.2.1) (fun _ => rfl)
+    (y := ((0, 0), (0, (W, 0)))) hW.symm
 
 /-- The extension `su(4)^⊕3 ⊕ su(2)^⊕2` of three generations is not maximal. It is contained in the
   larger anomaly-free extension `su(4)^⊕3 ⊕ su(2)^⊕6`. -/
@@ -186,13 +182,9 @@ lemma Hom.patiSalamThreeGenerationsToPatiSalamColorPerGeneration_toLieHom_apply
   an `su(4)` generator acting on one generation only is not in its image. -/
 lemma Hom.not_isEquivalence_patiSalamThreeGenerationsToPatiSalamColorPerGeneration :
     ¬ Hom.patiSalamThreeGenerationsToPatiSalamColorPerGeneration.IsEquivalence := by
-  intro h
   obtain ⟨W, hW⟩ := exists_ne (0 : SULieAlgebra 4 ℂ)
-  obtain ⟨⟨X, I⟩, hX⟩ := h (((0, 0), W), (0, 0))
-  rw [Hom.patiSalamThreeGenerationsToPatiSalamColorPerGeneration_toLieHom_apply] at hX
-  have h₁ : X = 0 := congrArg (fun y => y.1.1.1) hX
-  have h₂ : X = W := congrArg (fun y => y.1.2) hX
-  exact hW (h₂.symm.trans h₁)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1.1) (fun y => y.1.2) (fun _ => rfl)
+    (y := ((0, W), 0)) hW.symm
 
 /-- The extension `su(4)^⊕3 ⊕ su(2)^⊕2` of three generations is not minimal. It contains the
   smaller Pati–Salam extension for three generations. -/
