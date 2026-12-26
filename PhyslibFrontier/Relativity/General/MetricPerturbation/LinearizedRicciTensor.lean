@@ -101,7 +101,7 @@ lemma linearizedRicciTensor_symm {h : MetricPerturbation d} (hh : ContDiff ℝ 2
 
 /-- The linearized Ricci tensor is
 `½ (∂_ν ∂^μ h_μσ + ∂_σ ∂^μ h_μν - ∂_ν ∂_σ h.trace - □h_νσ)` for a twice continuously differentiable
-metric perturbation `h`. -/
+metric perturbation `h`. This is equation (6.6) of Carroll. -/
 lemma linearizedRicciTensor_eq {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
     (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
     h.linearizedRicciTensor x ν σ =

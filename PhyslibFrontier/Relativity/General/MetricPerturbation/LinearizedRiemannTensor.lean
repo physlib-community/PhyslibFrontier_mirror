@@ -44,6 +44,19 @@ field, as the field strength is in electromagnetism.
   Radiation, equation (6.5) for the linearized Riemann tensor and equation (6.14) for its gauge
   invariance. <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll6.html>.
   [ref: Carroll1997]
+* Carroll, Lecture Notes on General Relativity, chapter 3, Curvature, equations (3.64), (3.78) and
+  (3.79) for the symmetries of the full Riemann tensor in its indices, and equation (3.80) for its
+  first Bianchi identity. <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll3.html>.
+  [ref: Carroll1997]
+* Wikipedia, Riemann curvature tensor, section Symmetries and identities (for the name "first
+  Bianchi identity").
+  <https://en.wikipedia.org/wiki/Riemann_curvature_tensor#Symmetries_and_identities>.
+  [ref: wikipedia_riemann_curvature_tensor]
+* É. É. Flanagan and S. A. Hughes, The basics of gravitational wave theory, New J. Phys. 7 (2005)
+  204, Section 2, equation (2.3) (the linearized Riemann tensor),
+  <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S2>, and Section 2.1, near equation (2.21) (its
+  gauge invariance), <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S2.SS1>.
+  [ref: flanagan_hughes_2005]
 
 -/
 
@@ -65,7 +78,8 @@ variable {d : ℕ}
 
 /-- The linearized Riemann tensor
 `R_μνρσ = ½ (∂_ν ∂_ρ h_μσ + ∂_μ ∂_σ h_νρ - ∂_μ ∂_ρ h_νσ - ∂_ν ∂_σ h_μρ)` of a metric perturbation
-`h` at an event `x`. It is the curvature of spacetime to first order in the perturbation. -/
+`h` at an event `x`. It is the curvature of spacetime to first order in the perturbation. This is
+equation (6.5) of Carroll. -/
 noncomputable def linearizedRiemannTensor (h : MetricPerturbation d) (x : SpaceTime d)
     (μ ν ρ σ : Fin 1 ⊕ Fin d) : ℝ :=
   1 / 2 * (∂_ ν (∂_ ρ (fun y => h y μ σ)) x + ∂_ μ (∂_ σ (fun y => h y ν ρ)) x
@@ -92,14 +106,16 @@ lemma linearizedRiemannTensor_add {h k : MetricPerturbation d} (hh : ContDiff �
 
 -/
 
-/-- The linearized Riemann tensor is antisymmetric in its first two indices. -/
+/-- The linearized Riemann tensor is antisymmetric in its first two indices, as the full Riemann
+tensor is by equation (3.78) of Carroll. -/
 lemma linearizedRiemannTensor_antisymm_left (h : MetricPerturbation d) (x : SpaceTime d)
     (μ ν ρ σ : Fin 1 ⊕ Fin d) :
     h.linearizedRiemannTensor x μ ν ρ σ = -h.linearizedRiemannTensor x ν μ ρ σ := by
   simp only [linearizedRiemannTensor]
   ring
 
-/-- The linearized Riemann tensor is antisymmetric in its last two indices. -/
+/-- The linearized Riemann tensor is antisymmetric in its last two indices, as the full Riemann
+tensor is by equation (3.64) of Carroll. -/
 lemma linearizedRiemannTensor_antisymm_right (h : MetricPerturbation d) (x : SpaceTime d)
     (μ ν ρ σ : Fin 1 ⊕ Fin d) :
     h.linearizedRiemannTensor x μ ν ρ σ = -h.linearizedRiemannTensor x μ ν σ ρ := by
@@ -107,7 +123,8 @@ lemma linearizedRiemannTensor_antisymm_right (h : MetricPerturbation d) (x : Spa
   ring
 
 /-- The linearized Riemann tensor of a twice continuously differentiable metric perturbation does
-not change when its first and last pairs of indices are exchanged. -/
+not change when its first and last pairs of indices are exchanged. Equation (3.79) of Carroll is
+this symmetry of the full Riemann tensor. -/
 lemma linearizedRiemannTensor_pair_symm {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
     (x : SpaceTime d) (μ ν ρ σ : Fin 1 ⊕ Fin d) :
     h.linearizedRiemannTensor x μ ν ρ σ = h.linearizedRiemannTensor x ρ σ μ ν := by
@@ -118,7 +135,8 @@ lemma linearizedRiemannTensor_pair_symm {h : MetricPerturbation d} (hh : ContDif
   ring
 
 /-- The first Bianchi identity `R_μνρσ + R_μρσν + R_μσνρ = 0` of the linearized Riemann tensor of a
-twice continuously differentiable metric perturbation. -/
+twice continuously differentiable metric perturbation. Equation (3.80) of Carroll is this identity
+for the full Riemann tensor. -/
 lemma linearizedRiemannTensor_bianchi {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
     (x : SpaceTime d) (μ ν ρ σ : Fin 1 ⊕ Fin d) :
     h.linearizedRiemannTensor x μ ν ρ σ + h.linearizedRiemannTensor x μ ρ σ ν
@@ -136,7 +154,8 @@ lemma linearizedRiemannTensor_bianchi {h : MetricPerturbation d} (hh : ContDiff 
 -/
 
 /-- The linearized Riemann tensor is invariant under the gauge transformation
-`h_μν ↦ h_μν + ∂_μ ξ_ν + ∂_ν ξ_μ` of the metric perturbation. -/
+`h_μν ↦ h_μν + ∂_μ ξ_ν + ∂_ν ξ_μ` of the metric perturbation. This is equation (6.14) of
+Carroll. -/
 lemma linearizedRiemannTensor_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
     {h : MetricPerturbation d} (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ))
     (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d) (μ ν ρ σ : Fin 1 ⊕ Fin d) :

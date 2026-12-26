@@ -43,6 +43,10 @@ called pure gauge. It describes Minkowski space in slightly changed coordinates.
 * Wikipedia, Linearized gravity, section Gauge invariance.
   <https://en.wikipedia.org/wiki/Linearized_gravity#Gauge_invariance>.
   [ref: wikipedia_linearized_gravity]
+* É. É. Flanagan and S. A. Hughes, The basics of gravitational wave theory, New J. Phys. 7 (2005)
+  204, Section 2, equation (2.8) (the gauge transformation as a change of coordinates, with the
+  opposite sign of `ξ`). <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S2>.
+  [ref: flanagan_hughes_2005]
 
 -/
 
@@ -64,7 +68,7 @@ variable {d : ℕ}
 
 /-- The gauge transformation `h_μν ↦ h_μν + ∂_μ ξ_ν + ∂_ν ξ_μ` of a metric perturbation, with gauge
 parameter the covector field `ξ`. It is the effect on the perturbation, to first order, of a small
-change of the coordinates along `ξ`. -/
+change of the coordinates along `ξ`. This is equation (6.13) of Carroll. -/
 noncomputable def gaugeTransform (ξ : SpaceTime d → Lorentz.CoVector d)
     (h : MetricPerturbation d) : MetricPerturbation d where
   val x μ ν := h x μ ν + ∂_ μ (fun y => ξ y ν) x + ∂_ ν (fun y => ξ y μ) x

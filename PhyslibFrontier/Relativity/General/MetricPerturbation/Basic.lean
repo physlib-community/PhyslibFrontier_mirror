@@ -46,6 +46,23 @@ the opposite signature. Changing the signature changes the sign of `g_μν`, and
 * Wikipedia, Linearized gravity, section Weak-field approximation.
   <https://en.wikipedia.org/wiki/Linearized_gravity#Weak-field_approximation>.
   [ref: wikipedia_linearized_gravity]
+* A. Einstein, Näherungsweise Integration der Feldgleichungen der Gravitation, Sitzungsber. Preuss.
+  Akad. Wiss. (1916), pp. 688–696, cited as a whole (the first calculation of gravitational
+  radiation in general relativity, according to Flanagan and Hughes below).
+  <https://archive.org/details/sitzungsberichte1916deutsch/page/688>. [ref: einstein_1916]
+* A. Einstein, Über Gravitationswellen, Sitzungsber. Preuss. Akad. Wiss. (1918), pp. 154–167, cited
+  as a whole (the energy carried by gravitational waves, found from a linearized version of the
+  field equations, according to Kennefick below).
+  <https://archive.org/details/mobot31753002089727/page/154>. [ref: einstein_1918]
+* D. Kennefick, Controversies in the History of the Radiation Reaction problem in General
+  Relativity, Section 3 (Einstein's papers of 1916 and 1918, and his use of a linearized version of
+  his field equations). <https://ar5iv.labs.arxiv.org/html/gr-qc/9704002#S3>.
+  [ref: kennefick_1997]
+* É. É. Flanagan and S. A. Hughes, The basics of gravitational wave theory, New J. Phys. 7 (2005)
+  204, Section 1 (the credit to Einstein for the first calculation of gravitational radiation),
+  <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S1>, and Section 2, equation (2.1) (the perturbed
+  metric `g_μν = η_μν + h_μν`), <https://ar5iv.labs.arxiv.org/html/gr-qc/0501041#S2>.
+  [ref: flanagan_hughes_2005]
 
 -/
 
@@ -64,7 +81,8 @@ namespace GeneralRelativity
 -/
 
 /-- A perturbation `h_μν` of the Minkowski metric in `1 + d` spacetime dimensions. It is a symmetric
-tensor field on spacetime, given by its components with lower indices in inertial coordinates. -/
+tensor field on spacetime, given by its components with lower indices in inertial coordinates.
+The perturbed metric `g_μν = η_μν + h_μν` is equation (6.1) of Carroll. -/
 structure MetricPerturbation (d : ℕ := 3) where
   /-- The components `h_μν` of the perturbation at each event. -/
   val : SpaceTime d → Fin 1 ⊕ Fin d → Fin 1 ⊕ Fin d → ℝ
