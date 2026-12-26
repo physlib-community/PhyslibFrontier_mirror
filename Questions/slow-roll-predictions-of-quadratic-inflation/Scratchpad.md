@@ -34,12 +34,13 @@ One small change. It was left out to keep the first change within about 500 line
 
 - The results for the quadratic potential need `m ≠ 0`, but not `φ ≠ 0`. At `φ = 0` both sides are
   zero, because Lean gives a quotient by zero the value zero.
-- `docs/references.bib` has no entry for the question's reference (Baumann, arXiv:0907.5424), and
-  this task cannot edit that file. So the Lean files list no references, and only
-  `Evidence/Basic.md` cites it. A task that may edit the file should add the entry and cite its key:
-  Section 6.2, equation 74 in `SlowRollEpsilon.lean`, 75 in `SlowRollEta.lean`, 81 in
-  `IsEndOfInflation.lean`, 82 and 83 in `NumberOfEFolds.lean`; Section 6.3, equations 86 to 89 in
-  `Quadratic.lean`.
+- The declarations are in the namespace `Cosmology.SingleFieldInflation`, as Physlib's cosmology
+  is in `Cosmology`. New files should use it too.
+- Baumann's lectures are `baumann_2009_tasi` in `docs/references.bib`, and every file cites the
+  sections and equations it uses. New files should cite it the same way: section 13 has `r`
+  (equation 225), `n_s` (equation 232) and the potential slow-roll parameters (equation 234).
+- `Quadratic.lean` has `deriv_deriv_potential_quadratic` (`V'' = m²`) and
+  `isEndOfInflation_quadratic_iff_sq` (`φ_end² = 2M²`) for the proofs of the next step.
 - The lectures use the Hubble slow-roll parameters in their formula for `n_s` (equation 232,
   `n_s - 1 = 2η - 4ε`). The question uses the potential slow-roll parameters, for which
   `n_s - 1 = 2η - 6ε`.

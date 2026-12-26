@@ -18,8 +18,10 @@ slow-roll approximation it ends at the field value where `ε = 1`.
 
 ## ii. Key results
 
-- `SingleFieldInflation.IsEndOfInflation` : the condition `ε = 1` for the end of inflation.
-- `SingleFieldInflation.isEndOfInflation_iff_sq` : the same condition as `M² V'² = 2V²`.
+- `Cosmology.SingleFieldInflation.IsEndOfInflation` : the condition `ε = 1` for the end of
+  inflation.
+- `Cosmology.SingleFieldInflation.isEndOfInflation_iff_sq` : the same condition as
+  `M² V'² = 2V²`.
 
 ## iii. Table of contents
 
@@ -27,13 +29,14 @@ slow-roll approximation it ends at the field value where `ε = 1`.
 
 ## iv. References
 
-* None.
+* D. Baumann, TASI Lectures on Inflation, section 6.2, equation (81).
+  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E81. [ref: baumann_2009_tasi]
 
 -/
 
 @[expose] public section
 
-namespace SingleFieldInflation
+namespace Cosmology.SingleFieldInflation
 
 variable (I : SingleFieldInflation)
 
@@ -58,4 +61,4 @@ lemma isEndOfInflation_iff_sq {φ : ℝ} (hV : I.potential φ ≠ 0) :
   rw [isEndOfInflation_iff, slowRollEpsilon_eq]
   field_simp
 
-end SingleFieldInflation
+end Cosmology.SingleFieldInflation

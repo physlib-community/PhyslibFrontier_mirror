@@ -19,7 +19,7 @@ inflaton to last.
 
 ## ii. Key results
 
-- `SingleFieldInflation.slowRollEta` : the slow-roll parameter `η = M² V''/V`.
+- `Cosmology.SingleFieldInflation.slowRollEta` : the slow-roll parameter `η = M² V''/V`.
 
 ## iii. Table of contents
 
@@ -27,7 +27,8 @@ inflaton to last.
 
 ## iv. References
 
-* None.
+* D. Baumann, TASI Lectures on Inflation, section 6.2, equation (75).
+  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E75. [ref: baumann_2009_tasi]
 
 -/
 
@@ -35,7 +36,7 @@ inflaton to last.
 
 noncomputable section
 
-namespace SingleFieldInflation
+namespace Cosmology.SingleFieldInflation
 
 variable (I : SingleFieldInflation)
 
@@ -62,4 +63,4 @@ lemma slowRollEta_eq_zero_iff {φ : ℝ} (hV : I.potential φ ≠ 0) :
     I.slowRollEta φ = 0 ↔ deriv (deriv I.potential) φ = 0 := by
   simp [slowRollEta_eq, I.reducedPlanckMass_ne_zero, hV]
 
-end SingleFieldInflation
+end Cosmology.SingleFieldInflation
