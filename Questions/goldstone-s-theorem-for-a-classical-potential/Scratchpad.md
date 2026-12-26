@@ -36,23 +36,28 @@ is `massMatrix V φ₀ = fderiv ℝ (gradient V) φ₀`, so `⟪M ψ, χ⟫ = �
      (`finrank_sub_finrank_unbrokenGenerators_symmetryGenerator_le_finrank_ker_massMatrix`).
    Only `MDifferentiableAt … ρ 1` is assumed, not `LieGroup`. `finrank (GroupLieAlgebra I G)` is
    `finrank` of the model space `F` by `rfl`.
-3. **To do**: the stabiliser. Show `X ∈ unbrokenGenerators (symmetryGenerator I ρ) φ₀` iff `X` is
-   tangent at `1` to `H = {g | ρ g φ₀ = φ₀}`: there is `γ : ℝ → G` with `γ 0 = 1`,
-   `HasMFDerivAt 𝓘(ℝ, ℝ) I γ 0 (toSpanSingleton ℝ X)`, and `ρ (γ t) φ₀ = φ₀` for `t` near `0`.
-   - `←`: `hasDerivAt_symmetryGenerator`, `HasDerivAt.clm_apply`, uniqueness against a constant
-     (tried, short).
-   - `→` (not tried to the end): no group exponential is needed. Take a local integral curve of
-     `mulInvariantVectorField X` through `1`
-     (`exists_isMIntegralCurveAt_of_contMDiffAt_boundaryless` with
-     `contMDiff_mulInvariantVectorField`; needs `LieGroup I (minSmoothness ℝ 3) G`,
-     `CompleteSpace F`, `BoundarylessManifold I G`, and `ρ` differentiable everywhere). Along it
-     `d/dt ρ(γ t) φ₀ = ρ(γ t) (symmetryGenerator I ρ X φ₀) = 0`.
-   This could then give `dim 𝔥 = dim H` when `H` has a compatible Lie group structure.
-4. **To do** (short): the number of zero eigenvalues of the symmetric `M`, counted with multiplicity
-   (`LinearMap.IsSymmetric.eigenvalues`), equals `finrank (ker M)`. Mathlib already has
-   `LinearMap.IsSymmetric.card_filter_eigenvalues_eq` (count of an eigenvalue = `finrank` of its
-   eigenspace) and `Module.End.eigenspace_zero`; combine them with `massMatrix_isSymmetric`. Too
-   small for a change of its own: do it together with step 3 or step 6.
+3. **Done** (fourth change): the stabiliser, called the unbroken subgroup.
+   - `Mathematics/ForMathlib/Geometry/Manifold/IntegralCurve.lean`: integral curves of a `C¹` vector
+     field are `C¹` (`IsMIntegralCurveAt.contMDiffAt`; Mathlib only gives differentiability).
+     Beside it, `GroupLieAlgebra.lean`: `mulInvariantVectorField_apply_one`; and
+     `SmoothEmbedding.lean`: a `C^n` map with values in the range of a smooth embedding lifts
+     (`exists_contMDiffAt_comp_eventuallyEq`), and the velocity of a curve in the range lies in the
+     range of the derivative (`exists_mfderiv_eq_of_hasMFDerivAt`).
+   - `SymmetryGenerator/Basic.lean`: `hasDerivAt_mul_symmetryGenerator`,
+     `d/dt ρ(γ t) = ρ(γ t) T` along an integral curve of the left-invariant field of `X`.
+   - `UnbrokenSubgroup/Basic.lean`: `unbrokenSubgroup ρ φ₀ : Subgroup G`, defined as Mathlib's
+     `MulAction.stabilizer` for the action through `ρ`, and that it is closed.
+   - `UnbrokenSubgroup/LieAlgebra.lean`: `X` is unbroken iff it is the velocity of a `C¹` curve in
+     `H` (the integral curve of its left-invariant field,
+     `eventually_mem_unbrokenSubgroup_of_isMIntegralCurveAt`); and, when `H` has a
+     `ChartedSpace` structure with
+     `IsSmoothEmbedding J I 1 (Subtype.val : unbrokenSubgroup ρ φ₀ → G)`, `T₁H = 𝔥` and
+     `dim 𝔥 = dim H` (`finrank_unbrokenGenerators_symmetryGenerator`).
+   - `UnbrokenSubgroup/GoldstoneTheorem.lean`: `dim G − dim H ≤` number of zero eigenvalues
+     (`finrank_sub_finrank_le_card_eigenvalues_massMatrix_eq_zero`).
+4. **Done** (fourth change): `card_eigenvalues_massMatrix_eq_zero_eq_finrank_ker` in
+   `MassMatrix/Basic.lean`, the number of zero eigenvalues of `M` with multiplicity is
+   `finrank (ker M)`.
 5. **Done** (third change): the O(N) example, in `ClassicalMechanics/LinearSigmaModel/`.
    - `Basic.lean`: the structure `LinearSigmaModel N` (`coupling` `λ > 0`,
      `vacuumExpectationValue` `v > 0`), `potential` on `EuclideanSpace ℝ (Fin N)`, its smoothness
@@ -65,10 +70,19 @@ is `massMatrix V φ₀ = fderiv ℝ (gradient V) φ₀`, so `⟪M ψ, χ⟫ = �
    Neither Mathlib nor Physlib gives `Matrix.orthogonalGroup` a `LieGroup` instance; the masses
    didn't need one.
 6. **To do**: `Evidence/Challenge.lean`: Goldstone's theorem for a Lie group plus the O(N)
-   example, then `Evidence/Solution.lean`, then mark finished. Decide there how to state `dim H`
-   (step 3; Mathlib has no closed-subgroup theorem) and explain it in `Basic.md`.
+   example, then `Evidence/Solution.lean`, then mark finished. All the results it needs are in the
+   library. A suggested form:
+   - `G` a finite-dimensional smooth Lie group modelled on `𝓘(ℝ, F)` (so without boundary), `ρ`
+     smooth, `V` smooth and invariant, `φ₀` a minimum (`IsLocalMin.fderiv_eq_zero` gives
+     `∂V(φ₀) = 0`). `LieGroup.of_le` gives the `C³` structure the library asks for.
+   - The kernel statement for every generator, from `symmetryGenerator_goldstone_theorem` with
+     `massMatrix_apply_eq_zero_iff` for the Hessian itself.
+   - The count, with `dim H` from an `IsSmoothEmbedding` hypothesis on `unbrokenSubgroup ρ φ₀`. This
+     is the closed subgroup theorem, which Mathlib lacks; `Basic.md` must say so. To avoid the
+     hypothesis one can also state the count with `dim 𝔥`, or prove the theorem for stabilisers.
+   - The O(N) masses, from `LinearSigmaModel/`.
 
-Next step: step 3 with step 4, then step 6.
+Next step: step 6.
 
 ## Notes
 
@@ -87,3 +101,9 @@ Next step: step 3 with step 4, then step 6.
 - `simp` doesn't see through the tangent spaces of `E →L[ℝ] E` (it looks for `ContinuousSMul` and
   fails). Give the composed derivative as a term and close the goal with `exact`, as in
   `hasDerivAt_symmetryGenerator`.
+- `HasMFDerivAt.congr_of_eventuallyEq` puts a `tangentSpaceCast` in the derivative. It unfolds, so
+  `exact` closes the goal once the base points agree (as in `exists_mfderiv_eq_of_hasMFDerivAt`,
+  where `obtain ⟨δ, rfl, …⟩` makes them agree).
+- To lift a curve in `G` that lies in `H` to a curve in the manifold `H`, use
+  `IsSmoothEmbedding.exists_contMDiffAt_comp_eventuallyEq`. It needs the curve to be `C¹`, not only
+  differentiable.
