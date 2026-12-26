@@ -120,7 +120,7 @@ variable {d : ℕ}
 
 -/
 
-/-- The causal language interpreted in Minkowski spacetime: an event `q` is in the causal future
+/-- The causal language interpreted in Minkowski spacetime. An event `q` is in the causal future
 of an event `p` if the vector from `p` to `q` is timelike or lightlike, and does not point to the
 past. -/
 instance causalStructure : Language.causal.Structure (SpaceTime d) where
@@ -185,15 +185,16 @@ instance model_causalTheory : SpaceTime (d + 1) ⊨ causalTheory := by
 
 -/
 
-/-- Homogeneity of spacetime: a causal statement about any events stays true, or stays false, when
-all the events are translated by the same vector `a`. -/
+/-- A causal statement about any events stays true, or stays false, when all the events are
+translated by the same vector `a`. This is the homogeneity of spacetime. -/
 lemma realize_add_right_iff {α : Type*} (φ : Language.causal.Formula α) (a : SpaceTime d)
     (v : α → SpaceTime d) : φ.Realize (fun i => v i + a) ↔ φ.Realize v :=
   StrongHomClass.realize_formula (equivOfCausalFuture (Equiv.addRight a) fun _ _ => by
     simp only [Equiv.coe_addRight, mem_causalFuture_iff, causallyFollows_add_right_iff]) φ
 
-/-- The principle of relativity for the causal order: a causal statement about any events stays
-true, or stays false, when an orthochronous Lorentz transformation acts on all the events. -/
+/-- A causal statement about any events stays true, or stays false, when an orthochronous Lorentz
+transformation acts on all the events. This is the principle of relativity for the causal
+order. -/
 lemma realize_lorentzGroup_smul_iff {α : Type*} (φ : Language.causal.Formula α)
     {Λ : LorentzGroup d} (hΛ : LorentzGroup.IsOrthochronous Λ) (v : α → SpaceTime d) :
     φ.Realize (fun i => Λ • v i) ↔ φ.Realize v :=
@@ -417,9 +418,9 @@ lemma minkowskiProduct_map_add (h0 : g 0 = 0) (hw : w ∈ futureLightConeBoundar
 future-directed lightlike vector. Then the Minkowski product of the image of any event with `g w`
 is a positive constant times the Minkowski product of the event with `w`. So the null hyperplanes of
 the light rays along `w` are mapped to those along `g w`, with their spacing rescaled by the same
-factor. This needs at least two dimensions of space. No continuity of `g` is assumed: positivity,
-which comes from the causal order, already forces the rescaling to be multiplication by a constant.
--/
+factor. This needs at least two dimensions of space. No continuity of `g` is assumed. Positivity,
+which comes from the causal order, already forces the rescaling to be multiplication by a
+constant. -/
 lemma exists_pos_forall_minkowskiProduct_map_eq_mul (h0 : g 0 = 0)
     (hw : w ∈ futureLightConeBoundary 0) (hw0 : w ≠ 0) :
     ∃ k : ℝ, 0 < k ∧ ∀ x, ⟪g x, g w⟫ₘ = k * ⟪x, w⟫ₘ := by

@@ -15,7 +15,7 @@ public import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 
 The chronological future of an event `p` contains the events which an observer with mass can reach
 from `p`. It is the interior of the future light cone, and Physlib calls it
-`interiorFutureLightCone`. In this module we describe it in two ways: by the Minkowski product, and
+`interiorFutureLightCone`. In this module we describe it in two ways, by the Minkowski product and
 by distance and elapsed time. An event is in the chronological future of `p` when its distance from
 `p` is less than the elapsed time, in units where the speed of light is `1`.
 

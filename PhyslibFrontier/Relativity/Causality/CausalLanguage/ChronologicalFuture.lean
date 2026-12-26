@@ -54,8 +54,8 @@ variable {M N : Type*} [Language.causal.Structure M] [Language.causal.Structure 
 
 -/
 
-/-- The chronological future of an event `p`: the events which a signal slower than light can
-reach from `p`. It is the causal future without the light cone. -/
+/-- The chronological future of an event `p`, the set of events which a signal slower than light
+can reach from `p`. It is the causal future without the light cone. -/
 def chronologicalFuture (p : M) : Set M := causalFuture p \ futureLightCone p
 
 /-- The event `q` is in the chronological future of `p` if and only if it is in the causal future

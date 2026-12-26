@@ -114,8 +114,8 @@ lemma causallyFollows_trans {p q r : Vector d} (hpq : causallyFollows p q)
   rw [causallyFollows_iff_norm_spatialPart_le] at *
   linarith [norm_sub_le_norm_sub_add_norm_sub r.spatialPart q.spatialPart p.spatialPart]
 
-/-- There are no causal loops: two events which are each in the causal future of the other are the
-same event. -/
+/-- Two events which are each in the causal future of the other are the same event. So there are
+no causal loops. -/
 lemma causallyFollows_antisymm {p q : Vector d} (hpq : causallyFollows p q)
     (hqp : causallyFollows q p) : p = q := by
   rw [causallyFollows_iff_norm_spatialPart_le] at *

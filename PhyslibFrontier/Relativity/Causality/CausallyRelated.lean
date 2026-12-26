@@ -137,9 +137,9 @@ lemma exists_not_causallyRelated_of_mem_interiorFutureLightCone {p q : Vector (d
 
 -/
 
-/-- The light cone in terms of the causal order alone: `q` is on the future light cone of `p` if
-and only if `q` is in the causal future of `p`, and any two events causally between `p` and `q` are
-causally related. This needs at least one dimension of space. -/
+/-- The future light cone is determined by the causal order alone. The event `q` is on the future
+light cone of `p` if and only if `q` is in the causal future of `p`, and any two events causally
+between `p` and `q` are causally related. This needs at least one dimension of space. -/
 lemma mem_futureLightConeBoundary_iff_forall_causallyFollows {p q : Vector (d + 1)} :
     q ∈ futureLightConeBoundary p ↔ causallyFollows p q ∧
       ∀ r s, causallyFollows p r ∧ causallyFollows r q → causallyFollows p s ∧ causallyFollows s q →

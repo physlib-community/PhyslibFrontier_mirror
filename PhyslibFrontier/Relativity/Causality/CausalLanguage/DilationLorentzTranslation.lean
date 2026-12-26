@@ -75,8 +75,9 @@ variable {d : ℕ}
 /-- The automorphism of the causal order which applies the orthochronous Lorentz transformation `Λ`,
 then rescales by the positive factor `c`, and then translates by the vector `a`.
 
-These are the symmetries of cause and effect which are known from physics: a Poincaré transformation
-between two inertial observers, combined with a change of the units of length and time. We need them
+These are the symmetries of cause and effect which are known from physics. Each is a Poincaré
+transformation between two inertial observers, combined with a change of the units of length and
+time. We need them
 to state the theorem of Alexandrov and Zeeman, `alexandrov_zeeman_theorem`. It says that with at
 least two dimensions of space every automorphism of the causal order has this form. The
 combined transformation has no single standard name, so the name lists its three parts. -/

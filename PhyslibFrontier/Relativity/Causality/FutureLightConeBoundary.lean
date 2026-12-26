@@ -15,8 +15,8 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProd
 ## i. Overview
 
 The future light cone of an event `p` contains the events which a light signal from `p` can reach.
-Physlib calls it `futureLightConeBoundary`. In this module we describe it in two ways: by the
-Minkowski product, and by distance and elapsed time. Light travels at speed `1` in our units, so an
+Physlib calls it `futureLightConeBoundary`. In this module we describe it in two ways, by the
+Minkowski product and by distance and elapsed time. Light travels at speed `1` in our units, so an
 event is on the light cone of `p` when its distance from `p` equals the elapsed time.
 
 We then study future-directed lightlike vectors. These are the nonzero vectors on the future light

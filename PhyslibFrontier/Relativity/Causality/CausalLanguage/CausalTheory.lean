@@ -39,7 +39,7 @@ theorem itself, are in
 
 Minkowski spacetime satisfies the axioms when it has at least one dimension of space. This is
 proved in `PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure`. The axioms do not
-single out Minkowski spacetime: they say nothing about its dimension, for example.
+single out Minkowski spacetime. For example, they say nothing about its dimension.
 
 ## ii. Key results
 
@@ -163,8 +163,8 @@ variable [hM : M ⊨ causalTheory] {p q r : M}
 /-- Every event is in its own causal future. -/
 lemma mem_causalFuture_self (p : M) : p ∈ causalFuture p := (model_iff.mp hM).1 p
 
-/-- There are no causal loops: two events which are each in the causal future of the other are the
-same event. -/
+/-- Two events which are each in the causal future of the other are the same event. So there are
+no causal loops. -/
 lemma eq_of_mem_causalFuture (hpq : q ∈ causalFuture p) (hqp : p ∈ causalFuture q) : p = q :=
   (model_iff.mp hM).2.1 p q hpq hqp
 
@@ -242,15 +242,15 @@ lemma mem_chronologicalFuture_trans (hpq : q ∈ chronologicalFuture p)
 
 -/
 
-/-- Light signals determine the causal order: `q` is in the causal future of `p` if and only if a
-light signal from `p` can be reflected so that it arrives at `q`. -/
+/-- The event `q` is in the causal future of `p` if and only if a light signal from `p` can be
+reflected so that it arrives at `q`. So light signals determine the causal order. -/
 lemma mem_causalFuture_iff_exists_mem_futureLightCone :
     q ∈ causalFuture p ↔ ∃ r ∈ futureLightCone p, q ∈ futureLightCone r :=
   ⟨exists_mem_futureLightCone_of_mem_causalFuture, fun ⟨_, hpr, hrq⟩ =>
     mem_causalFuture_trans (mem_futureLightCone_iff.mp hpr).1 (mem_futureLightCone_iff.mp hrq).1⟩
 
-/-- The chronological order determines the causal order: `q` is in the causal future of `p` if and
-only if the chronological future of `q` is contained in that of `p`. -/
+/-- The event `q` is in the causal future of `p` if and only if the chronological future of `q` is
+contained in that of `p`. So the chronological order determines the causal order. -/
 lemma mem_causalFuture_iff_chronologicalFuture_subset :
     q ∈ causalFuture p ↔ chronologicalFuture q ⊆ chronologicalFuture p :=
   ⟨fun hpq _ hqr => mem_chronologicalFuture_of_mem_causalFuture_left hpq hqr,

@@ -15,9 +15,9 @@ import Mathlib.Tactic.FinCases
 
 In special relativity one can ask which statements about events need only the notion of cause and
 effect. To make this question precise we need to treat statements as mathematical objects. In this
-module we define the language in which they are written, the causal language. It has a single
-primitive statement: the event `q` is in the causal future of the event `p`. All other statements
-are built from it with "and", "or", "not", "for all events" and "there is an event".
+module we define the language in which they are written, the causal language. Its single
+primitive statement says that the event `q` is in the causal future of the event `p`. All other
+statements are built from it with "and", "or", "not", "for all events" and "there is an event".
 
 We use the first-order languages of Mathlib. A statement is then a piece of data (a formula), and
 it is separate from its meaning in a given spacetime. A spacetime is any set of events `M` with a
@@ -65,13 +65,13 @@ open FirstOrder Structure
 
 -/
 
-/-- The primitive statements of the causal language. There is only one, about two events: the
-second event is in the causal future of the first. -/
+/-- The primitive statements of the causal language. There is only one. It says that the second of
+two events is in the causal future of the first. -/
 inductive causalRel : ℕ → Type
   | causalFuture : causalRel 2
 
-/-- The causal language: the first-order language in which the only primitive statement is that one
-event is in the causal future of another.
+/-- The causal language, the first-order language whose only primitive statement is that one event
+is in the causal future of another.
 
 It turns statements about cause and effect into mathematical objects. Axioms can then be written
 down as data. One can also ask which other notions the causal order determines. The light cones are
@@ -94,7 +94,7 @@ variable {M N : Type*} [Language.causal.Structure M] [Language.causal.Structure 
 
 -/
 
-/-- The causal future of an event `p`: the events which a signal from `p` can reach. -/
+/-- The causal future of an event `p`, the set of events which a signal from `p` can reach. -/
 def causalFuture (p : M) : Set M :=
   {q | RelMap causalFutureSymbol ![p, q]}
 
@@ -103,7 +103,7 @@ lemma mem_causalFuture_iff_relMap {p q : M} :
     q ∈ causalFuture p ↔ RelMap causalFutureSymbol ![p, q] := Iff.rfl
 
 /-- The formula stating that the event `j` is in the causal future of the event `i`. Here `i` and
-`j` are variables: either free ones, or ones introduced by "for all events" or "there is an
+`j` are variables. Each is either free, or introduced by "for all events" or "there is an
 event". -/
 def causalFutureFormula {α : Type*} {n : ℕ} (i j : α ⊕ Fin n) :
     Language.causal.BoundedFormula α n :=
