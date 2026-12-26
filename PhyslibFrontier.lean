@@ -17,6 +17,8 @@ import PhyslibFrontier.ClassicalMechanics.HarmonicOscillator.LiouvilleIntegrable
 import PhyslibFrontier.ClassicalMechanics.InfinitesimalSymmetry.Basic
 import PhyslibFrontier.ClassicalMechanics.InfinitesimalSymmetry.GoldstoneTheorem
 import PhyslibFrontier.ClassicalMechanics.MassMatrix.Basic
+import PhyslibFrontier.ClassicalMechanics.SymmetryGenerator.Basic
+import PhyslibFrontier.ClassicalMechanics.SymmetryGenerator.GoldstoneTheorem
 import PhyslibFrontier.ClassicalMechanics.UnbrokenGenerators.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph

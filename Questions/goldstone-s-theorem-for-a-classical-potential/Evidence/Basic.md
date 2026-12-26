@@ -1,8 +1,8 @@
 # Evidence: Goldstone's theorem for a classical potential
 
-There is no `Challenge.lean` yet. The library proves the infinitesimal form of Goldstone's
-theorem, for a symmetry given by its generators. Files are under
-`PhyslibFrontier/ClassicalMechanics/`.
+There is no `Challenge.lean` yet. The library proves Goldstone's theorem for a Lie group that acts
+linearly and leaves the potential invariant, with the unbroken directions of the Lie algebra given
+by their generators. Files are under `PhyslibFrontier/ClassicalMechanics/`.
 
 ## Setting
 
@@ -15,42 +15,59 @@ theorem, for a symmetry given by its generators. Files are under
   basis `M_ij = ∂²V/∂φᵢ∂φⱼ (φ₀)`, the mass matrix of the question. It is symmetric
   (`massMatrix_isSymmetric`).
 - `IsInfinitesimalSymmetry V T` (`InfinitesimalSymmetry/Basic.lean`) says that the linear map `T`
-  leaves `V` invariant to first order, `∂V(φ)(T φ) = 0` for every `φ`. This is what invariance
-  under `exp(tT)` gives for a generator `T` of the Lie algebra (not yet proved in Lean).
-- The generators are a linear map `ρ : 𝔤 → End(E)`, `X ↦ ρ X`, from a real vector space `𝔤`.
+  leaves `V` invariant to first order, `∂V(φ)(T φ) = 0` for every `φ`. For differentiable `V` on
+  a complete `E`, this holds exactly when `V(exp(tT) φ) = V(φ)` for all real `t` and all `φ`
+  (`isInfinitesimalSymmetry_iff_forall_exp`).
+- A Lie group `G` acts by a representation `ρ : G → End(E)`, a homomorphism `g ↦ ρ g` into the
+  continuous linear maps. Its Lie algebra is `T₁G` (Mathlib's `GroupLieAlgebra`), so
+  `dim T₁G = dim G`. `symmetryGenerator I ρ X` (`SymmetryGenerator/Basic.lean`) is the derivative
+  `dρ₁(X)` of `ρ` at the identity, which is the question's generator `T`. Along a curve `γ` with
+  `γ(0) = 1` and `γ'(0) = X`, it is `d/dt ρ(γ(t))` at `t = 0` (`hasDerivAt_symmetryGenerator`).
+- The counting definitions take any linear map `ρ : 𝔤 → End(E)`, `X ↦ ρ X`, from a real vector
+  space `𝔤`. For a Lie group this map is `symmetryGenerator I ρ`.
   `unbrokenGenerators ρ φ₀ = {X | ρ X φ₀ = 0}` (`UnbrokenGenerators/Basic.lean`) and
   `goldstoneModes ρ φ₀ = {ρ X φ₀ | X ∈ 𝔤}` (`GoldstoneModes/Basic.lean`). For finite-dimensional
   `𝔤`, `dim (goldstoneModes) + dim 𝔥 = dim 𝔤`
   (`finrank_goldstoneModes_add_finrank_unbrokenGenerators`).
 
-## What is proved
+## What is proved for a Lie group
 
-Assume `V` is `C²` at `φ₀` and `∂V(φ₀) = 0`, which holds at a minimum
-(`IsLocalMin.fderiv_eq_zero`).
+Assume that `ρ` is differentiable at the identity (true for a smooth representation), that `V` is
+`C²`, that `V(ρ(g) φ) = V(φ)` for all `g` and `φ`, and that `∂V(φ₀) = 0`, which holds at a minimum
+(`IsLocalMin.fderiv_eq_zero`). A smooth potential, as in the question, is `C²`.
 
-- `IsInfinitesimalSymmetry.goldstone_theorem` (`InfinitesimalSymmetry/GoldstoneTheorem.lean`,
-  with `goldstone_theorem_of_isLocalMin` for a local minimum): for an infinitesimal symmetry `T`,
-  `M (T φ₀) = 0`, so `T φ₀` lies in the kernel of the Hessian. This is the first claim of the
-  question in infinitesimal form. It holds for any linear `T` with `∂V(φ)(Tφ) = 0` for all `φ`.
-  That a generator of a Lie group `G` leaving `V` invariant gives such a `T` is not yet proved
-  in Lean. The proof differentiates `∂V(φ)(Tφ) = 0`, giving `∂²V(φ₀)(ψ, Tφ₀) + ∂V(φ₀)(Tψ) = 0`
+- `isInfinitesimalSymmetry_symmetryGenerator` (`SymmetryGenerator/Basic.lean`): every generator
+  `T = dρ₁(X)` satisfies `∂V(φ)(T φ) = 0` for all `φ`. It needs only that `V` is differentiable.
+- `symmetryGenerator_goldstone_theorem` (`SymmetryGenerator/GoldstoneTheorem.lean`): for complete
+  `E`, `M (T φ₀) = 0` for every generator `T`. This is the first claim of the question.
+- `finrank_sub_finrank_unbrokenGenerators_symmetryGenerator_le_finrank_ker_massMatrix` (same file):
+  for finite-dimensional `E` and `G`, `dim G − dim 𝔥 ≤ dim ker M`, where
+  `𝔥 = {X | dρ₁(X) φ₀ = 0}`. This is the second claim, with `dim 𝔥` in place of `dim H` and
+  `dim ker M` in place of the number of zero eigenvalues.
+
+## What is proved for given generators
+
+The results above rest on these, which need no group. Assume `V` is `C²` at `φ₀` and `∂V(φ₀) = 0`,
+which holds at a minimum (`IsLocalMin.fderiv_eq_zero`).
+
+- `IsInfinitesimalSymmetry.goldstone_theorem` (`InfinitesimalSymmetry/GoldstoneTheorem.lean`, with
+  `goldstone_theorem_of_isLocalMin` for a local minimum): for an infinitesimal symmetry `T`,
+  `M (T φ₀) = 0`, so `T φ₀` lies in the kernel of the Hessian. The proof differentiates `∂V(φ)(Tφ) = 0`,
+  giving `∂²V(φ₀)(ψ, Tφ₀) + ∂V(φ₀)(Tψ) = 0`
   (`IsInfinitesimalSymmetry.fderiv_fderiv_apply_add_fderiv_apply_eq_zero`).
 - `goldstoneModes_le_ker_massMatrix` (`GoldstoneModes/Massless.lean`): if every `ρ X` is an
   infinitesimal symmetry, every `ρ X φ₀` lies in `ker M`.
 - `finrank_goldstoneModes_le_finrank_ker_massMatrix` (same file): for finite-dimensional `E`,
-  `dim (goldstoneModes) ≤ dim ker M`. Together with
-  `finrank_goldstoneModes_add_finrank_unbrokenGenerators`, for finite-dimensional `𝔤` this gives
-  `dim 𝔤 − dim 𝔥 ≤ dim ker M`, with `𝔥` the unbroken generators. This combined inequality follows
-  from the two lemmas in one line, but is not itself stated as a single Lean lemma.
+  `dim (goldstoneModes) ≤ dim ker M`.
 
 All names are in the namespace `ClassicalMechanics`. Since `M` is symmetric, `dim ker M` is the
 number of zero eigenvalues of `M` counted with multiplicity; this is not proved in Lean yet.
 
 ## What is not shown yet
 
-- Lie groups. A Lie group `G` acting linearly on `E` with `V` invariant, or a one-parameter group
-  `exp(tT)`, is not yet connected to the generators. `𝔥` is defined as `{X | ρ X φ₀ = 0}`, the
-  usual description of the Lie algebra of the stabiliser `H`, not via `H` itself.
+- The stabiliser `H` itself. `𝔥` is defined as `{X | dρ₁(X) φ₀ = 0}`, the usual description of
+  the Lie algebra of `H`. That it is the tangent space of `H = {g | ρ(g) φ₀ = φ₀}`, and so
+  `dim 𝔥 = dim H`, is not proved in Lean.
 - The count of zero eigenvalues of `M`, rather than `dim ker M`.
 - The O(N) example `V = λ(|φ|² − v²)²`.
 - A Lean statement of the question (`Challenge.lean`) and its proof.
@@ -60,3 +77,5 @@ number of zero eigenvalues of `M` counted with multiplicity; this is not proved 
 - J. Goldstone, A. Salam and S. Weinberg, Broken Symmetries, Phys. Rev. 127, 965 (1962),
   https://doi.org/10.1103/PhysRev.127.965.
 - M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1.
+- C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
+  Physics, Sections 1.5.2 and 1.5.3, https://arxiv.org/abs/hep-th/9808176.

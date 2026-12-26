@@ -5,8 +5,11 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 public import Mathlib.Analysis.Calculus.FDeriv.Const
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 /-!
 
 # Infinitesimal symmetries of a potential
@@ -19,6 +22,9 @@ and the linear map `T` is the generator of the transformation. The potential is 
 it to first order in `ε` when its derivative along `T φ` vanishes at every configuration,
 `∂V(φ)(T φ) = 0`. Then `T` is an infinitesimal symmetry of `V`.
 
+Repeating the small transformation gives the finite transformations `φ ↦ exp(t T) φ`, for real
+`t`. A generator `T` is an infinitesimal symmetry exactly when `V` is invariant under all of them.
+
 Differentiating `∂V(φ)(T φ) = 0` once more, in a direction `ψ`, relates the second derivatives of
 the potential to its first derivatives, `∂²V(φ₀)(ψ, T φ₀) + ∂V(φ₀)(T ψ) = 0`. At an equilibrium
 the first derivatives vanish, and this identity becomes Goldstone's theorem (see
@@ -28,13 +34,16 @@ the first derivatives vanish, and this identity becomes Goldstone's theorem (see
 
 - `ClassicalMechanics.IsInfinitesimalSymmetry` : the generator `T` is an infinitesimal symmetry
   of the potential.
+- `ClassicalMechanics.isInfinitesimalSymmetry_iff_forall_exp` : `T` is an infinitesimal symmetry
+  exactly when `V (exp(t T) φ) = V φ` for every `t` and `φ`.
 - `ClassicalMechanics.IsInfinitesimalSymmetry.fderiv_fderiv_apply_add_fderiv_apply_eq_zero` :
   the identity `∂²V(φ₀)(ψ, T φ₀) + ∂V(φ₀)(T ψ) = 0`.
 
 ## iii. Table of contents
 
 - A. Infinitesimal symmetries
-- B. The second derivatives of the potential
+- B. Finite symmetry transformations
+- C. The second derivatives of the potential
 
 ## iv. References
 
@@ -66,13 +75,35 @@ configuration `φ`. -/
 def IsInfinitesimalSymmetry (V : E → ℝ) (T : E →L[ℝ] E) : Prop :=
   ∀ φ, fderiv ℝ V φ (T φ) = 0
 
-namespace IsInfinitesimalSymmetry
-
 variable {V : E → ℝ} {T : E →L[ℝ] E}
 
 /-!
 
-## B. The second derivatives of the potential
+## B. Finite symmetry transformations
+
+-/
+
+/-- The generator `T` is an infinitesimal symmetry of a differentiable potential `V` exactly when
+`V` is invariant under the finite transformations `φ ↦ exp(t T) φ` for every real `t`. -/
+lemma isInfinitesimalSymmetry_iff_forall_exp [CompleteSpace E] (hV : Differentiable ℝ V) :
+    IsInfinitesimalSymmetry V T ↔ ∀ (t : ℝ) φ, V (NormedSpace.exp (t • T) φ) = V φ := by
+  have hd (t : ℝ) (φ : E) : HasDerivAt (fun s : ℝ => V (NormedSpace.exp (s • T) φ))
+      (fderiv ℝ V (NormedSpace.exp (t • T) φ) (T (NormedSpace.exp (t • T) φ))) t := by
+    have h := HasDerivAt.clm_apply (hasDerivAt_exp_smul_const' (𝕂 := ℝ) T t)
+      (hasDerivAt_const t φ)
+    simpa [Function.comp_def] using HasFDerivAt.comp_hasDerivAt t (hV _).hasFDerivAt h
+  refine ⟨fun hT t φ => ?_, fun h φ => ?_⟩
+  · simpa using is_const_of_deriv_eq_zero (fun s => (hd s φ).differentiableAt)
+      (fun s => (hd s φ).deriv.trans (hT _)) t 0
+  · have h₀ := hd 0 φ
+    simp only [h] at h₀
+    simpa using h₀.unique (hasDerivAt_const 0 (V φ))
+
+namespace IsInfinitesimalSymmetry
+
+/-!
+
+## C. The second derivatives of the potential
 
 -/
 
