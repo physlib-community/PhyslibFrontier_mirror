@@ -30,8 +30,7 @@ the orbit:
 
 On the positive-energy mass shell with the measure `d³p / (2 p⁰)` of
 `Lorentz.Vector.massiveOrbitMeasure`, this is the usual expansion of a positive-energy Dirac
-field with the spinors `u(p)`. It is the integral version of `Fermion.Dirac.planeWaveExpansion`,
-and the spin-1/2 analogue of `Lorentz.ISL2C.planeWaveIntegral`.
+field with the spinors `u(p)`. It is the spin-1/2 analogue of `Lorentz.ISL2C.planeWaveIntegral`.
 
 Physlib's Dirac spinors carry no topology. So the integral is taken in the chiral components
 `Fermion.Dirac.chiralBasis`, as the derivatives in the Dirac operator are. Each chiral component

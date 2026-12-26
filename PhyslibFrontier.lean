@@ -73,7 +73,6 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
-import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveExpansion
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
@@ -323,7 +322,6 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Helicity
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
-import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveExpansion
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.USpinor
@@ -396,7 +394,6 @@ import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
-import PhyslibFrontier.Relativity.Poincare.PlaneWaveExpansion
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation

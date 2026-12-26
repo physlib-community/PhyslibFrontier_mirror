@@ -22,12 +22,11 @@ and `E` the energy. The momentum-space potential `Lorentz.ISL2C.momentumSpacePot
 is the wave function times the complex polarization at the momentum `k`. Here `s = ± 1` is the
 helicity sign, and `L k` the standard Lorentz transformation to `k`.
 
-The finite superpositions `ElectromagneticPotential.planeWaveExpansion` cover only wave functions
-that are nonzero at finitely many momenta. A general state needs an integral over the orbit, with
-a measure `ρ` such as `d³p / (2 ‖p‖)` of `Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the
-spatial momentum, and `‖p‖` is its length. The plane-wave integral
-`ElectromagneticPotential.planeWaveIntegral ℏ L ρ s ψ` is a real potential. For each spacetime
-index `μ`, its component `μ` at the event `x` is the real part of
+The potential of the photon in spacetime superposes the plane waves of all the momenta on the
+orbit. The superposition is an integral with a measure `ρ` on the orbit, such as `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`. Here `p` is the spatial momentum, and `‖p‖` is its length.
+The plane-wave integral `ElectromagneticPotential.planeWaveIntegral ℏ L ρ s ψ` is a real potential.
+For each spacetime index `μ`, its component `μ` at the event `x` is the real part of
 
   `∫ momentumSpacePotential L s ψ k μ * exp(-I ⟪k, x⟫ₘ / ℏ) dρ(k)`.
 
@@ -57,7 +56,7 @@ potential as a four-vector, up to a multiple of the momentum. Such a multiple is
 `Lorentz.ISL2C.exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul`. The gauge
 mode drops out of the field strength. A Lorentz-invariant measure on the orbit then turns this into
 the covariance of the field strength. So the field strength of the plane-wave integral transforms
-as a tensor field under the Poincaré group, as for the finite superpositions. Here we need finite
+as a tensor field under the Poincaré group. Here we need finite
 moments for both the old and the new wave function. The standard Lorentz transformations may be
 unbounded on the orbit, so the gauge mode can spoil the moments.
 
