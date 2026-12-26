@@ -223,6 +223,8 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
 import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
 import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterRepresentation
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Basic
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
 import PhyslibFrontier.QuantumMechanics.PauliGroup.ToMatrix
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight

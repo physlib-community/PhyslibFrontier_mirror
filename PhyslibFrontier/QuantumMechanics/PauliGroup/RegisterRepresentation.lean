@@ -103,6 +103,21 @@ lemma registerRepresentation_apply_val_eq_mulVec (p : PauliGroup ι) (ψ : 𝓗[
     ((registerRepresentation p : 𝓑(𝓗[ι → ZMod 2])) ψ).val.ofLp = toMatrix p *ᵥ ψ.val.ofLp := by
   rw [coe_registerRepresentation, toOperator_apply_val_eq_mulVec]
 
+/-- A product of errors acts on a state of the register as the second error followed by the
+first. -/
+lemma registerRepresentation_mul_apply (p q : PauliGroup ι) (ψ : 𝓗[ι → ZMod 2]) :
+    (registerRepresentation (p * q) : 𝓑(𝓗[ι → ZMod 2])) ψ =
+      (registerRepresentation p : 𝓑(𝓗[ι → ZMod 2]))
+        ((registerRepresentation q : 𝓑(𝓗[ι → ZMod 2])) ψ) := by
+  rw [map_mul]
+  rfl
+
+/-- The identity element of the Pauli group leaves every state of the register unchanged. -/
+lemma registerRepresentation_one_apply (ψ : 𝓗[ι → ZMod 2]) :
+    (registerRepresentation (1 : PauliGroup ι) : 𝓑(𝓗[ι → ZMod 2])) ψ = ψ := by
+  rw [map_one]
+  rfl
+
 /-- An element `p` of the Pauli group moves the amplitude of the bit string `a + p.xPart` to `a`,
 times its overall phase and the signs of its phase flips. -/
 lemma registerRepresentation_apply_val (p : PauliGroup ι) (ψ : 𝓗[ι → ZMod 2]) (a : ι → ZMod 2) :

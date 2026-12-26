@@ -48,17 +48,32 @@ label to the `Fin 2` of `Qubit`.
 - `QuantumMechanics/PauliGroup/RegisterRepresentation.lean`: the unitary representation
   `registerRepresentation : PauliGroup ι →* unitary 𝓑(𝓗[ι → ZMod 2])`, its action on amplitudes
   and basis states, signs and phases, `registerRepresentation_injective`,
-  `isSelfAdjoint_registerRepresentation_iff` (self-adjoint exactly when `p * p = 1`), and the
+  `isSelfAdjoint_registerRepresentation_iff` (self-adjoint exactly when `p * p = 1`),
+  `registerRepresentation_mul_apply` and `registerRepresentation_one_apply` (on states), and the
   agreement of `pauliX i`, `pauliY i`, `pauliZ i` with Physlib's `Qubit.pauli` on the qubit `i`,
   from a general lemma for elements that act on one qubit only.
+- `QuantumMechanics/PauliGroup/StabilizerGroup/Basic.lean`: the structure `StabilizerGroup ι`
+  (extends `Subgroup (PauliGroup ι)`, with `commute'` and `neg_one_notMem'`), its `SetLike` and
+  `SubgroupClass` instances, `StabilizerGroup.closure s hs h` from commuting generators (needs a
+  proof of `-1 ∉ Subgroup.closure s`), `mul_self_eq_one`, `inv_eq_self`, `neg_notMem`,
+  `eq_one_of_xPart_eq_zero_of_zPart_eq_zero`, `imaginaryUnit_notMem`,
+  `eq_of_xPart_eq_of_zPart_eq`, `registerRepresentation_mul_self`,
+  `isSelfAdjoint_registerRepresentation`.
+- `QuantumMechanics/PauliGroup/StabilizerGroup/CodeSpace.lean`: `codeSpace : Submodule ℂ
+  𝓗[ι → ZMod 2]` (states left unchanged by every element), `mem_codeSpace_iff`,
+  `mem_codeSpace_closure_iff` (enough to check the generators),
+  `registerRepresentation_apply_mem_codeSpace` (errors commuting with the group keep codewords
+  codewords) and `inner_registerRepresentation_eq_zero` (an error anticommuting with an element
+  maps codewords to states orthogonal to all codewords, so it is detected).
 - `QuantumMechanics/HilbertSpaces/FiniteTarget/Operators.lean`: `toOperator_apply_val_eq_mulVec`,
   the action of Physlib's `FiniteHilbertSpace.toOperator` on the amplitudes of a state.
 
 ## Next steps
 
-1. Stabilizer groups: a structure for a commuting subgroup of `PauliGroup ι` that does not contain
-   `-1`, with its basic lemmas (every element squares to `1`, so it acts as an observable). Its code
-   space is the joint `+1` eigenspace of `registerRepresentation`.
+1. A practical test for `-1 ∉ Subgroup.closure s`, needed to build concrete codes with
+   `StabilizerGroup.closure`: commuting generators that square to `1` and whose bit strings
+   `(xPart, zPart)` are linearly independent over `ZMod 2`. An element of the closure is then a
+   product over a subset of the generators, and only the empty product has no bit or phase flips.
 2. The dimension of the code space, `2 ^ (n - r)` for `r` independent generators. This needs the
    trace of `toMatrix p`, which is `0` unless `p` is a power of `imaginaryUnit`. The projection on
    the code space is the average of the operators of the stabilizer group.
@@ -87,5 +102,10 @@ label to the `Fin 2` of `Qubit`.
   need `[DecidableEq ι]`; the weight lemmas avoid it with `classical` in the proof.
 - The operators are built from matrices with Physlib's `FiniteHilbertSpace.toOperator`, a star
   algebra equivalence, so identities between them can be proved for `toMatrix` and transferred.
+- On states, rewrite with `registerRepresentation_mul_apply` and `registerRepresentation_one_apply`
+  instead of unfolding the coercion from `unitary 𝓑(_)`. For `(-f) x` the lemma is
+  `IsNegApply.neg_apply`; `ContinuousLinearMap.mul_apply` does not exist in this Mathlib.
+- `StabilizerGroup` follows Mathlib's subobject pattern (`SetLike`, `SubgroupClass`), so `mul_mem`,
+  `inv_mem` and `one_mem` work for `p ∈ S` directly.
 - Support and weight are in separate files because the reviewers ask for one key definition per
   file (Organization handbook, section 3).
