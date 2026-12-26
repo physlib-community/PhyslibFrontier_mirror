@@ -89,6 +89,19 @@ lemma representationMatrix_fermionLabelEquiv_inl_inr_inl_inr
   simp [fermionLabelEquiv, representationMatrix_oneGenerationWithRightHandedNeutrino,
     representationMatrix_oneGeneration]
 
+/-- In the `10`, a generator `a` acts between the pairs `(i, j)` and `(k, l)` of indices of the `5`
+  by `a_ik 1_jl + 1_ik a_jl - (a_il 1_jk + 1_il a_jk)`, where `1` is the identity matrix. -/
+lemma representationMatrix_fermionLabelEquiv_inl_inr_mk_inl_inr_mk
+    (a : GaugeAlgebra) {i j k l : Fin 5} (h : i < j) (h' : k < l) :
+    oneGenerationWithRightHandedNeutrino.representationMatrix a
+        (fermionLabelEquiv (.inl (.inr ⟨(i, j), h⟩)))
+        (fermionLabelEquiv (.inl (.inr ⟨(k, l), h'⟩))) =
+      a.1 i k * (1 : Matrix (Fin 5) (Fin 5) ℂ) j l + (1 : Matrix (Fin 5) (Fin 5) ℂ) i k * a.1 j l -
+        (a.1 i l * (1 : Matrix (Fin 5) (Fin 5) ℂ) j k +
+          (1 : Matrix (Fin 5) (Fin 5) ℂ) i l * a.1 j k) := by
+  rw [representationMatrix_fermionLabelEquiv_inl_inr_inl_inr,
+    representationMatrix_antisymmetricSquare_apply, defining_representationMatrix]
+
 /-- No generator takes a fermion of the `10` to one of the `5̄`. -/
 @[simp]
 lemma representationMatrix_fermionLabelEquiv_inl_inl_inl_inr
@@ -126,5 +139,24 @@ lemma representationMatrix_fermionLabelEquiv_inr_right
   rcases p with p | p <;>
   simp [fermionLabelEquiv, representationMatrix_oneGenerationWithRightHandedNeutrino,
     Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₂]
+
+/-- A diagonal generator of `su(5)`, with charges `t` on the indices of the `5`, multiplies the
+  fermion of the `5̄` with index `i` by `-t i`, the fermion of the `10` with pair `(i, j)` by
+  `t i + t j`, and the singlet by zero. -/
+lemma representationMatrix_fermionLabelEquiv_of_eq_diagonal (a : GaugeAlgebra)
+    {t : Fin 5 → ℂ} (ha : a.1 = Matrix.diagonal t)
+    (p q : (Fin 5 ⊕ {p : Fin 5 × Fin 5 // p.1 < p.2}) ⊕ Fin 1) :
+    oneGenerationWithRightHandedNeutrino.representationMatrix a (fermionLabelEquiv p)
+      (fermionLabelEquiv q) = if p = q then
+        Sum.elim (Sum.elim (fun i => -t i) (fun s => t s.1.1 + t s.1.2)) 0 p else 0 := by
+  rcases p with (i | ⟨⟨i, j⟩, h⟩) | p <;> rcases q with (k | ⟨⟨k, l⟩, h'⟩) | q
+  case inl.inr.inl.inr =>
+    have hne : ¬ (i = l ∧ j = k) := fun e => lt_asymm h (e.1 ▸ e.2 ▸ h')
+    rw [representationMatrix_fermionLabelEquiv_inl_inr_mk_inl_inr_mk, ha]
+    simp only [Matrix.diagonal_apply, Matrix.one_apply, Sum.inl.injEq, Sum.inr.injEq,
+      Subtype.mk.injEq, Prod.mk.injEq, Sum.elim_inl, Sum.elim_inr]
+    split_ifs <;> simp_all
+  case inl.inl.inl.inl => obtain rfl | hik := eq_or_ne i k <;> simp [*, Ne.symm]
+  all_goals simp
 
 end GeorgiGlashow

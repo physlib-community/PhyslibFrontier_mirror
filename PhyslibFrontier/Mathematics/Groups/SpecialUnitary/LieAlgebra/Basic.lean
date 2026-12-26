@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Physlib.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 /-!
 
-# The dimension of the Lie algebra `su(n)`
+# Basic properties of the Lie algebra `su(n)`
 
 ## i. Overview
 
@@ -24,16 +24,24 @@ direct sums of several `su(n)`, such as `su(4) ⊕ su(2) ⊕ su(2)`.
 For `n ≥ 2` the dimension `n² - 1` is positive, so `su(n)` has a nonzero generator. An instance
 records this for every numeral `n ≥ 2`, such as `su(2)` and `su(4)`.
 
+A generator is traceless, so its diagonal entries sum to zero. We write this out for `su(2)` and
+`su(3)`.
+
 ## ii. Key results
 
 - `SULieAlgebra.instModuleFree` : `su(n)` has a basis.
 - `SULieAlgebra.instModuleFinite` : `su(n)` is finite-dimensional.
 - `SULieAlgebra.instNontrivial` : for `n ≥ 2`, `su(n)` has a nonzero generator.
+- `SULieAlgebra.val_zero_zero_add_val_one_one_eq_zero` : the two diagonal entries of a generator of
+  `su(2)` sum to zero.
+- `SULieAlgebra.val_zero_zero_add_val_one_one_add_val_two_two_eq_zero` : the three diagonal entries
+  of a generator of `su(3)` sum to zero.
 
 ## iii. Table of contents
 
 - A. Finite dimensionality
 - B. Nontriviality
+- C. The diagonal entries of a generator
 
 ## iv. References
 
@@ -75,5 +83,22 @@ instance instNontrivial [n.AtLeastTwo] : Nontrivial (SULieAlgebra n ℂ) :=
     have := Nat.AtLeastTwo.one_lt (n := n)
     have : 1 < n ^ 2 := Nat.one_lt_pow two_ne_zero this
     omega)
+
+/-!
+
+## C. The diagonal entries of a generator
+
+-/
+
+variable {R : Type*} [CommRing R] [StarRing R] [Algebra ℝ R] [StarModule ℝ R]
+
+/-- The two diagonal entries of a generator of `su(2)` sum to zero. -/
+lemma val_zero_zero_add_val_one_one_eq_zero (x : SULieAlgebra 2 R) : x.1 0 0 + x.1 1 1 = 0 :=
+  (Matrix.trace_fin_two x.1).symm.trans x.trace_val_eq_zero
+
+/-- The three diagonal entries of a generator of `su(3)` sum to zero. -/
+lemma val_zero_zero_add_val_one_one_add_val_two_two_eq_zero (x : SULieAlgebra 3 R) :
+    x.1 0 0 + x.1 1 1 + x.1 2 2 = 0 :=
+  (Matrix.trace_fin_three x.1).symm.trans x.trace_val_eq_zero
 
 end SULieAlgebra

@@ -18,10 +18,14 @@ and two models of the same fermions often number them differently. For example, 
 Model lists one generation multiplet by multiplet, while the Pati–Salam model lists the quark and
 lepton doublets, the `(4, 2, 1)`, first.
 
-Renumbering the fermions by a permutation `σ` moves the fermion `i` to the place `σ i`. The entry
+Renumbering the fermions by a bijection `σ` moves the fermion `i` to the place `σ i`. The entry
 `(σ i, σ j)` of each new representation matrix is the entry `(i, j)` of the old one. This is a
 change of basis of the fermion fields, so it changes neither the cubic anomaly nor whether the
 action is faithful.
+
+The numbers `n` and `m` of fermions before and after are equal, but they can be written in
+different ways. For example, the `5̄ ⊕ 10 ⊕ 1` of `su(5)` has `5 + 10 + 1` fermions, and one
+generation of the Standard Model with a right-handed neutrino has `16`.
 
 ## ii. Key results
 
@@ -51,21 +55,21 @@ namespace FermionRepresentation
 
 open Matrix
 
-variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n : ℕ}
+variable {L : Type*} [LieRing L] [LieAlgebra ℝ L] {n m : ℕ}
 
 /-!
 
 ## A. Renumbering the fermions
 
 The rows and columns of each representation matrix are relabelled with the matrix algebra
-isomorphism `Matrix.reindexAlgEquiv` along the permutation.
+isomorphism `Matrix.reindexAlgEquiv` along the bijection.
 
 -/
 
 /-- The representation `R` of a gauge algebra on `n` Weyl fermions, with the fermions renumbered
-  by the permutation `σ`. The fermion `i` becomes the fermion `σ i`. -/
-noncomputable def reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin n)) :
-    FermionRepresentation L n where
+  by the bijection `σ`. The fermion `i` becomes the fermion `σ i`. -/
+noncomputable def reindex (R : FermionRepresentation L n) (σ : Fin n ≃ Fin m) :
+    FermionRepresentation L m where
   toLieHom :=
     { toFun a := SULieAlgebra.ofMatrix (reindexAlgEquiv ℂ ℂ σ (R.representationMatrix a))
         (by
@@ -85,7 +89,7 @@ noncomputable def reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin 
 
 /-- After the fermions are renumbered by `σ`, a generator `a` acts by its representation matrix
   `T_a` with rows and columns relabelled by `σ`. -/
-lemma representationMatrix_reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin n))
+lemma representationMatrix_reindex (R : FermionRepresentation L n) (σ : Fin n ≃ Fin m)
     (a : L) :
     (R.reindex σ).representationMatrix a = reindexAlgEquiv ℂ ℂ σ (R.representationMatrix a) :=
   rfl
@@ -94,7 +98,7 @@ lemma representationMatrix_reindex (R : FermionRepresentation L n) (σ : Equiv.P
   fermions `i` and `j` is its old entry between the fermions that were moved to `i` and `j`. -/
 @[simp]
 lemma representationMatrix_reindex_apply (R : FermionRepresentation L n)
-    (σ : Equiv.Perm (Fin n)) (a : L) (i j : Fin n) :
+    (σ : Fin n ≃ Fin m) (a : L) (i j : Fin m) :
     (R.reindex σ).representationMatrix a i j = R.representationMatrix a (σ.symm i) (σ.symm j) :=
   rfl
 
@@ -106,19 +110,19 @@ lemma representationMatrix_reindex_apply (R : FermionRepresentation L n)
 
 /-- Renumbering the fermions does not change the cubic anomaly. -/
 @[simp]
-lemma cubicAnomaly_reindex (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin n))
+lemma cubicAnomaly_reindex (R : FermionRepresentation L n) (σ : Fin n ≃ Fin m)
     (a b c : L) : (R.reindex σ).cubicAnomaly a b c = R.cubicAnomaly a b c := by
   simp only [cubicAnomaly, representationMatrix_reindex, ← map_mul, ← map_add, trace_map]
 
 /-- The renumbered fermions are anomaly free exactly when the original ones are. -/
 @[simp]
-lemma isAnomalyFree_reindex_iff (R : FermionRepresentation L n) (σ : Equiv.Perm (Fin n)) :
+lemma isAnomalyFree_reindex_iff (R : FermionRepresentation L n) (σ : Fin n ≃ Fin m) :
     (R.reindex σ).IsAnomalyFree ↔ R.IsAnomalyFree := by
   simp [IsAnomalyFree]
 
 /-- If the gauge algebra acts faithfully on the fermions, it still acts faithfully after they are
   renumbered. -/
-lemma injective_toLieHom_reindex {R : FermionRepresentation L n} (σ : Equiv.Perm (Fin n))
+lemma injective_toLieHom_reindex {R : FermionRepresentation L n} (σ : Fin n ≃ Fin m)
     (hR : Function.Injective R.toLieHom) : Function.Injective (R.reindex σ).toLieHom :=
   fun a b h => hR <| Subtype.ext <| (reindexAlgEquiv ℂ ℂ σ).injective <| by
     simpa [val_toLieHom, representationMatrix_reindex] using congrArg Subtype.val h

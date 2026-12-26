@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.FermionLabelEquiv
+public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.MultipletIndex
 /-!
 
 # The Georgi–Glashow labels of the Standard Model fermions
@@ -31,6 +32,8 @@ fermions of the Georgi–Glashow model.
 - `GeorgiGlashow.standardModelFermionLabel` : the label of each fermion in the Standard Model
   order.
 - `GeorgiGlashow.bijective_standardModelFermionLabel` : each label is that of exactly one fermion.
+- `GeorgiGlashow.standardModelFermionLabel_quarkDoubletIndex` : the labels of the quark doublet. A
+  similar lemma gives the labels of each of the other multiplets.
 
 ## iii. Table of contents
 
@@ -68,5 +71,44 @@ def standardModelFermionLabel : Fin 16 → (Fin 5 ⊕ {p : Fin 5 × Fin 5 // p.1
 /-- Each Georgi–Glashow label is that of exactly one Standard Model fermion. -/
 lemma bijective_standardModelFermionLabel : Function.Bijective standardModelFermionLabel := by
   decide
+
+/-- The fermion of `Q` with color `c` and weak index `k` is the pair `(c, 3 + k)` of the `10`. -/
+lemma standardModelFermionLabel_quarkDoubletIndex (c : Fin 3) (k : Fin 2) :
+    standardModelFermionLabel (StandardModel.quarkDoubletIndex c k) =
+      .inl (.inr ⟨(Fin.castAdd 2 c, Fin.natAdd 3 k), by simp [Fin.lt_def]; omega⟩) := by
+  revert c k
+  decide
+
+/-- The fermion of `u^c` with color `c` is the pair of the two other colors in the `10`. -/
+lemma standardModelFermionLabel_upAntiquarkIndex (c : Fin 3) :
+    standardModelFermionLabel (StandardModel.upAntiquarkIndex c) =
+      .inl (.inr (![⟨(Fin.castAdd 2 1, Fin.castAdd 2 2), by decide⟩,
+        ⟨(Fin.castAdd 2 0, Fin.castAdd 2 2), by decide⟩,
+        ⟨(Fin.castAdd 2 0, Fin.castAdd 2 1), by decide⟩] c)) := by
+  revert c
+  decide
+
+/-- The fermion of `d^c` with color `c` is the index `c` of the `5̄`. -/
+lemma standardModelFermionLabel_downAntiquarkIndex (c : Fin 3) :
+    standardModelFermionLabel (StandardModel.downAntiquarkIndex c) =
+      .inl (.inl (Fin.castAdd 2 c)) := by
+  revert c
+  decide
+
+/-- The fermion of `L` with weak index `k` is the index `3 + (1 - k)` of the `5̄`. -/
+lemma standardModelFermionLabel_leptonDoubletIndex (k : Fin 2) :
+    standardModelFermionLabel (StandardModel.leptonDoubletIndex k) =
+      .inl (.inl (Fin.natAdd 3 (1 - k))) := by
+  revert k
+  decide
+
+/-- The positron `e^c` is the pair of the two weak indices in the `10`. -/
+lemma standardModelFermionLabel_positronIndex :
+    standardModelFermionLabel StandardModel.positronIndex =
+      .inl (.inr ⟨(Fin.natAdd 3 (0 : Fin 2), Fin.natAdd 3 (1 : Fin 2)), by decide⟩) := rfl
+
+/-- The right-handed neutrino `ν^c` is the singlet. -/
+lemma standardModelFermionLabel_rightHandedNeutrinoIndex :
+    standardModelFermionLabel StandardModel.rightHandedNeutrinoIndex = .inr 0 := rfl
 
 end GeorgiGlashow

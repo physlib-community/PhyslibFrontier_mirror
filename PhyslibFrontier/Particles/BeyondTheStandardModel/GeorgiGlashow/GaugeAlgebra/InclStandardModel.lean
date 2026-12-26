@@ -112,6 +112,15 @@ lemma GaugeAlgebra.val_inclStandardModel_natAdd_castAdd (a : StandardModel.Gauge
   have h : Fin.natAdd 3 k ≠ Fin.castAdd 2 c := finSumFinEquiv.injective.ne Sum.inr_ne_inl
   simp [GaugeAlgebra.inclStandardModel, val_toLieHom, representationMatrix_ofCharges, h]
 
+/-- The hypercharge generator is diagonal in `su(5)`, with charge `-1/3` on the color indices and
+  `1/2` on the weak indices. -/
+lemma GaugeAlgebra.val_inclStandardModel_hypercharge (y : U1LieAlgebra) :
+    (GaugeAlgebra.inclStandardModel (0, 0, y)).1 = U1LieAlgebra.toReal y • Matrix.diagonal fun i =>
+      ((Fin.append (fun _ : Fin 3 => -1 / 3) (fun _ : Fin 2 => 1 / 2) i : ℝ) : ℂ) := by
+  rw [GaugeAlgebra.inclStandardModel, val_toLieHom, representationMatrix_addOfCommute,
+    representationMatrix_directSum]
+  simp [representationMatrix_ofCharges]
+
 /-- Different Standard Model generators have different images in `su(5)`, so the Standard Model
   gauge algebra is a subalgebra of it. -/
 lemma GaugeAlgebra.injective_inclStandardModel :
@@ -122,8 +131,7 @@ lemma GaugeAlgebra.injective_inclStandardModel :
   have hXc (c d : Fin 3) := GaugeAlgebra.val_inclStandardModel_castAdd_castAdd (X, W, y) c d
   simp only [ha, ZeroMemClass.coe_zero, Matrix.zero_apply] at hWk hXc
   have hy : y = 0 := by
-    have hW := W.trace_val_eq_zero
-    rw [Matrix.trace_fin_two] at hW
+    have hW := W.val_zero_zero_add_val_one_one_eq_zero
     have h : ((U1LieAlgebra.toReal y : ℝ) : ℂ) = 0 := by
       have h0 := hWk 0 0
       have h1 := hWk 1 1

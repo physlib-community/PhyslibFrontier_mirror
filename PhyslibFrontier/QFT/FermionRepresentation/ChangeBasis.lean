@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.FermionRepresentation.Basic
+public import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 /-!
 
 # Unitary changes of fermion basis
@@ -19,15 +19,22 @@ the conjugation `SULieAlgebra.conj U` of `su(n)` by the unitary matrix `U`.
 Changing the phases of some of the fields is the case where `U` is diagonal. For example, the `10`
 of `su(5)` contains the up antiquarks in the `3̄` of colour only up to the sign of one of them.
 
+A change of basis does not change the physics. In particular it changes neither the cubic anomaly
+nor whether the action is faithful.
+
 ## ii. Key results
 
 - `FermionRepresentation.changeBasis` : a representation in a new fermion basis.
 - `FermionRepresentation.representationMatrix_changeBasis_apply_of_eq_diagonal` : the entries
   when the phases of the fermions change.
+- `FermionRepresentation.isAnomalyFree_changeBasis_iff` : the fermions are anomaly free in the new
+  basis exactly when they are in the old one.
+- `FermionRepresentation.injective_toLieHom_changeBasis` : a faithful action stays faithful.
 
 ## iii. Table of contents
 
 - A. The change of basis
+- B. The cubic anomaly and faithfulness
 
 ## iv. References
 
@@ -84,5 +91,31 @@ lemma representationMatrix_changeBasis_apply_of_eq_diagonal (R : FermionRepresen
   rw [representationMatrix_changeBasis, hU, star_eq_conjTranspose, diagonal_conjTranspose,
     mul_diagonal, diagonal_mul]
   rfl
+
+/-!
+
+## B. The cubic anomaly and faithfulness
+
+-/
+
+/-- A unitary change of fermion basis does not change the cubic anomaly. -/
+@[simp]
+lemma cubicAnomaly_changeBasis (R : FermionRepresentation L n) (U : unitaryGroup (Fin n) ℂ)
+    (a b c : L) : (R.changeBasis U).cubicAnomaly a b c = R.cubicAnomaly a b c :=
+  cubicAnomaly_eq_of_representationMatrix_eq_conj _ R U (representationMatrix_changeBasis R U a)
+    (representationMatrix_changeBasis R U b) (representationMatrix_changeBasis R U c)
+
+/-- The fermions are anomaly free in the new basis exactly when they are in the old one. -/
+@[simp]
+lemma isAnomalyFree_changeBasis_iff (R : FermionRepresentation L n)
+    (U : unitaryGroup (Fin n) ℂ) : (R.changeBasis U).IsAnomalyFree ↔ R.IsAnomalyFree := by
+  simp [IsAnomalyFree]
+
+/-- If the gauge algebra acts faithfully on the fermions, it still acts faithfully after a unitary
+  change of fermion basis. -/
+lemma injective_toLieHom_changeBasis {R : FermionRepresentation L n}
+    (U : unitaryGroup (Fin n) ℂ) (hR : Function.Injective R.toLieHom) :
+    Function.Injective (R.changeBasis U).toLieHom := fun a b h => hR <| by
+  simpa using congrArg (SULieAlgebra.conj U⁻¹) h
 
 end FermionRepresentation

@@ -26,6 +26,8 @@ Multiplying fermions by signs is a unitary change of fermion basis, by a diagona
 - `GeorgiGlashow.standardModelFermionSign` : the sign of each fermion in the Standard Model basis.
 - `GeorgiGlashow.diagonal_standardModelFermionSign_mem_unitaryGroup` : multiplying the fermions by
   their signs is a unitary change of basis.
+- `GeorgiGlashow.standardModelFermionSign_quarkDoubletIndex` : the quark doublet has sign `1`.
+  Similar lemmas give the signs of `u^c`, `d^c`, `L` and `e^c`.
 - `GeorgiGlashow.standardModelFermionLabel_standardModelFermionSign_cases` : the label and the
   sign of each fermion, multiplet by multiplet.
 
@@ -63,6 +65,34 @@ lemma diagonal_standardModelFermionSign_mem_unitaryGroup :
   rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
     Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
   exact congrArg _ (funext fun i => by fin_cases i <;> simp [standardModelFermionSign])
+
+/-- The fermions of the quark doublet have sign `1`. -/
+lemma standardModelFermionSign_quarkDoubletIndex (c : Fin 3) (k : Fin 2) :
+    standardModelFermionSign (StandardModel.quarkDoubletIndex c k) = 1 := by
+  revert c k
+  decide
+
+/-- The second color of `u^c` has sign `-1`, and the other two have sign `1`. -/
+lemma standardModelFermionSign_upAntiquarkIndex (c : Fin 3) :
+    standardModelFermionSign (StandardModel.upAntiquarkIndex c) = ![1, -1, 1] c := by
+  revert c
+  decide
+
+/-- The fermions of `d^c` have sign `1`. -/
+lemma standardModelFermionSign_downAntiquarkIndex (c : Fin 3) :
+    standardModelFermionSign (StandardModel.downAntiquarkIndex c) = 1 := by
+  revert c
+  decide
+
+/-- The first state of `L` has sign `1` and the second has sign `-1`. -/
+lemma standardModelFermionSign_leptonDoubletIndex (k : Fin 2) :
+    standardModelFermionSign (StandardModel.leptonDoubletIndex k) = ![1, -1] k := by
+  revert k
+  decide
+
+/-- The positron `e^c` has sign `1`. -/
+lemma standardModelFermionSign_positronIndex :
+    standardModelFermionSign StandardModel.positronIndex = 1 := rfl
 
 /-!
 
