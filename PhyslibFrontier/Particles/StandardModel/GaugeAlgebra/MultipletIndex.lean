@@ -24,13 +24,16 @@ multiplets all have different hypercharges, so the hypercharge of a fermion tell
 
 - `StandardModel.quarkDoubletIndex` : the index of a fermion of the quark doublet `Q`, given its
   color and its weak index. The indices of the other multiplets are defined in the same way.
+- `StandardModel.exists_eq_index` : every fermion of one generation is in one of the six multiplets.
+- `StandardModel.append_hypercharge_quarkDoubletIndex` : the hypercharge of the quark doublet.
+  Similar lemmas give the hypercharges of the other multiplets.
 - `StandardModel.eq_index_pair_or_hypercharge_ne` : two fermions of one generation are in the
   same multiplet or have different hypercharges.
 
 ## iii. Table of contents
 
 - A. The index of each fermion
-- B. The multiplets have different hypercharges
+- B. The hypercharge of each multiplet
 
 ## iv. References
 
@@ -77,11 +80,50 @@ abbrev positronIndex : Fin 16 :=
 /-- The index of the right-handed neutrino `ν^c`, the last fermion. -/
 abbrev rightHandedNeutrinoIndex : Fin 16 := Fin.natAdd 15 (0 : Fin 1)
 
+/-- Every fermion of one generation with a right-handed neutrino is in one of the six
+  multiplets. -/
+lemma exists_eq_index (i : Fin 16) :
+    (∃ c k, i = quarkDoubletIndex c k) ∨ (∃ c, i = upAntiquarkIndex c) ∨
+      (∃ c, i = downAntiquarkIndex c) ∨ (∃ k, i = leptonDoubletIndex k) ∨ i = positronIndex ∨
+      i = rightHandedNeutrinoIndex := by
+  revert i
+  decide
+
 /-!
 
-## B. The multiplets have different hypercharges
+## B. The hypercharge of each multiplet
 
 -/
+
+/-- The fermions of the quark doublet `Q` have hypercharge `1/6`. -/
+lemma append_hypercharge_quarkDoubletIndex (c : Fin 3) (k : Fin 2) :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) (quarkDoubletIndex c k) = 1 / 6 := by
+  simp only [hypercharge_eq_append, Fin.append_left]
+
+/-- The up antiquarks `u^c` have hypercharge `-2/3`. -/
+lemma append_hypercharge_upAntiquarkIndex (c : Fin 3) :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) (upAntiquarkIndex c) = -2 / 3 := by
+  simp only [hypercharge_eq_append, Fin.append_left, Fin.append_right]
+
+/-- The down antiquarks `d^c` have hypercharge `1/3`. -/
+lemma append_hypercharge_downAntiquarkIndex (c : Fin 3) :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) (downAntiquarkIndex c) = 1 / 3 := by
+  simp only [hypercharge_eq_append, Fin.append_left, Fin.append_right]
+
+/-- The fermions of the lepton doublet `L` have hypercharge `-1/2`. -/
+lemma append_hypercharge_leptonDoubletIndex (k : Fin 2) :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) (leptonDoubletIndex k) = -1 / 2 := by
+  simp only [hypercharge_eq_append, Fin.append_left, Fin.append_right]
+
+/-- The positron `e^c` has hypercharge `1`. -/
+lemma append_hypercharge_positronIndex :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) positronIndex = 1 := by
+  simp only [hypercharge_eq_append, Fin.append_left, Fin.append_right]
+
+/-- The right-handed neutrino `ν^c` has hypercharge `0`. -/
+lemma append_hypercharge_rightHandedNeutrinoIndex :
+    Fin.append hypercharge (fun _ : Fin 1 => 0) rightHandedNeutrinoIndex = 0 := by
+  simp only [Fin.append_right]
 
 /-- Two fermions of one generation with a right-handed neutrino are in the same multiplet or have
   different hypercharges. -/
@@ -94,14 +136,13 @@ lemma eq_index_pair_or_hypercharge_ne (i j : Fin 16) :
     (i = rightHandedNeutrinoIndex ∧ j = rightHandedNeutrinoIndex) ∨
     Fin.append hypercharge (fun _ : Fin 1 => 0) i ≠
       Fin.append hypercharge (fun _ : Fin 1 => 0) j := by
-  have h : ∀ i : Fin 16, (∃ c k, i = quarkDoubletIndex c k) ∨ (∃ c, i = upAntiquarkIndex c) ∨
-      (∃ c, i = downAntiquarkIndex c) ∨ (∃ k, i = leptonDoubletIndex k) ∨ i = positronIndex ∨
-      i = rightHandedNeutrinoIndex := by decide
-  rcases h i with ⟨c, k, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨k, rfl⟩ | rfl | rfl <;>
-  rcases h j with ⟨d, l, rfl⟩ | ⟨d, rfl⟩ | ⟨d, rfl⟩ | ⟨l, rfl⟩ | rfl | rfl <;>
+  rcases exists_eq_index i with ⟨c, k, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨k, rfl⟩ | rfl | rfl <;>
+  rcases exists_eq_index j with ⟨d, l, rfl⟩ | ⟨d, rfl⟩ | ⟨d, rfl⟩ | ⟨l, rfl⟩ | rfl | rfl <;>
   first
   | refine .inr (.inr (.inr (.inr (.inr (.inr ?_)))))
-    simp only [Fin.append_left, Fin.append_right, hypercharge_eq_append]
+    simp only [append_hypercharge_quarkDoubletIndex, append_hypercharge_upAntiquarkIndex,
+      append_hypercharge_downAntiquarkIndex, append_hypercharge_leptonDoubletIndex,
+      append_hypercharge_positronIndex, append_hypercharge_rightHandedNeutrinoIndex]
     norm_num; done
   | exact .inl ⟨_, _, _, _, rfl, rfl⟩
   | exact .inr (.inl ⟨_, _, rfl, rfl⟩)

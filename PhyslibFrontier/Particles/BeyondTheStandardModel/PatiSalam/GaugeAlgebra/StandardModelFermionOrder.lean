@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.InclStandardModel
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
+public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.MultipletIndex
 public import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 /-!
 
@@ -35,6 +36,8 @@ in the two models. This is shown in two steps.
 
 - `PatiSalam.standardModelFermionOrder` : the Standard Model numbering of the fermions of the
   Pati–Salam model.
+- `PatiSalam.standardModelFermionOrder_symm_quarkDoubletIndex` : the place of the quark doublet in
+  the Pati–Salam numbering. A similar lemma gives the place of each of the other multiplets.
 - `PatiSalam.hypercharge_standardModelFermionOrder_symm` : each fermion has the same hypercharge
   in the two models.
 - `PatiSalam.reindex_oneGeneration_comp_inclStandardModel` : restricted to the Standard Model
@@ -62,6 +65,8 @@ in the two models. This is shown in two steps.
 namespace PatiSalam
 
 open FermionRepresentation
+open StandardModel (quarkDoubletIndex upAntiquarkIndex downAntiquarkIndex leptonDoubletIndex
+  positronIndex rightHandedNeutrinoIndex exists_eq_index)
 
 /-!
 
@@ -82,38 +87,49 @@ def standardModelFermionOrder : Equiv.Perm (Fin 16) where
   left_inv := by decide
   right_inv := by decide
 
-/-- Each of the `16` fermions of a generation with a right-handed neutrino is in one of the six
-  multiplets `Q`, `u^c`, `d^c`, `L`, `e^c`, `ν^c`, and this gives its place in the Pati–Salam
-  numbering. -/
-lemma standardModelFermionOrder_symm_cases
-    (i : Fin (3 * 2 + (3 * 1 + (3 * 1 + (1 * 2 + 1))) + 1)) :
-    (∃ c : Fin 3, ∃ k : Fin 2,
-      i = Fin.castAdd 1 (Fin.castAdd (3 * 1 + (3 * 1 + (1 * 2 + 1))) (finProdFinEquiv (c, k))) ∧
-      standardModelFermionOrder.symm i =
-        Fin.castAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, k))) ∨
-    (∃ c : Fin 3,
-      i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.castAdd (3 * 1 + (1 * 2 + 1))
-        (finProdFinEquiv (c, (0 : Fin 1))))) ∧
-      standardModelFermionOrder.symm i =
-        Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, (0 : Fin 2)))) ∨
-    (∃ c : Fin 3,
-      i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1)
-        (Fin.castAdd (1 * 2 + 1) (finProdFinEquiv (c, (0 : Fin 1)))))) ∧
-      standardModelFermionOrder.symm i =
-        Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, (1 : Fin 2)))) ∨
-    (∃ k : Fin 2,
-      i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
-        (Fin.castAdd 1 (finProdFinEquiv ((0 : Fin 1), k)))))) ∧
-      standardModelFermionOrder.symm i =
-        Fin.castAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), k))) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
-        (Fin.natAdd (1 * 2) (0 : Fin 1))))) ∧
-      standardModelFermionOrder.symm i =
-        Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), (1 : Fin 2)))) ∨
-    (i = Fin.natAdd (3 * 2 + (3 * 1 + (3 * 1 + (1 * 2 + 1)))) (0 : Fin 1) ∧
-      standardModelFermionOrder.symm i =
-        Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), (0 : Fin 2)))) := by
-  revert i
+/-- The fermion of the quark doublet `Q` with color `c` and weak index `k` is the state `k` of the
+  left-handed doublet of that color. -/
+lemma standardModelFermionOrder_symm_quarkDoubletIndex (c : Fin 3) (k : Fin 2) :
+    standardModelFermionOrder.symm (quarkDoubletIndex c k) =
+      Fin.castAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, k)) := by
+  revert c k
+  decide
+
+/-- The up antiquark `u^c` with color `c` is the first state of the right-handed doublet of that
+  color. -/
+lemma standardModelFermionOrder_symm_upAntiquarkIndex (c : Fin 3) :
+    standardModelFermionOrder.symm (upAntiquarkIndex c) =
+      Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, (0 : Fin 2))) := by
+  revert c
+  decide
+
+/-- The down antiquark `d^c` with color `c` is the second state of the right-handed doublet of that
+  color. -/
+lemma standardModelFermionOrder_symm_downAntiquarkIndex (c : Fin 3) :
+    standardModelFermionOrder.symm (downAntiquarkIndex c) =
+      Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.castAdd 1 c, (1 : Fin 2))) := by
+  revert c
+  decide
+
+/-- The fermion of the lepton doublet `L` with weak index `k` is the state `k` of the left-handed
+  doublet of the fourth color. -/
+lemma standardModelFermionOrder_symm_leptonDoubletIndex (k : Fin 2) :
+    standardModelFermionOrder.symm (leptonDoubletIndex k) =
+      Fin.castAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), k)) := by
+  revert k
+  decide
+
+/-- The positron `e^c` is the second state of the right-handed doublet of the fourth color. -/
+lemma standardModelFermionOrder_symm_positronIndex :
+    standardModelFermionOrder.symm positronIndex =
+      Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), (1 : Fin 2))) := by
+  decide
+
+/-- The right-handed neutrino `ν^c` is the first state of the right-handed doublet of the fourth
+  color. -/
+lemma standardModelFermionOrder_symm_rightHandedNeutrinoIndex :
+    standardModelFermionOrder.symm rightHandedNeutrinoIndex =
+      Fin.natAdd (4 * 2) (finProdFinEquiv (Fin.natAdd 3 (0 : Fin 1), (0 : Fin 2))) := by
   decide
 
 /-!
@@ -132,12 +148,22 @@ Standard Model.
 lemma hypercharge_standardModelFermionOrder_symm (i : Fin 16) :
     hypercharge (standardModelFermionOrder.symm i) =
       Fin.append StandardModel.hypercharge (fun _ : Fin 1 => 0) i := by
-  obtain ⟨c, k, rfl, hi⟩ | ⟨c, rfl, hi⟩ | ⟨c, rfl, hi⟩ | ⟨k, rfl, hi⟩ | ⟨rfl, hi⟩ | ⟨rfl, hi⟩ :=
-    standardModelFermionOrder_symm_cases i
+  rcases exists_eq_index i with ⟨c, k, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨k, rfl⟩ | rfl | rfl
   all_goals
-    simp only [hi, hypercharge_castAdd, hypercharge_natAdd, halfBaryonMinusLepton_castAdd,
-      halfBaryonMinusLepton_natAdd, thirdRightIsospin_zero, thirdRightIsospin_one,
-      StandardModel.hypercharge_eq_append, Fin.append_left, Fin.append_right]
+    simp only [standardModelFermionOrder_symm_quarkDoubletIndex,
+      standardModelFermionOrder_symm_upAntiquarkIndex,
+      standardModelFermionOrder_symm_downAntiquarkIndex,
+      standardModelFermionOrder_symm_leptonDoubletIndex,
+      standardModelFermionOrder_symm_positronIndex,
+      standardModelFermionOrder_symm_rightHandedNeutrinoIndex, hypercharge_castAdd,
+      hypercharge_natAdd, halfBaryonMinusLepton_castAdd, halfBaryonMinusLepton_natAdd,
+      thirdRightIsospin_zero, thirdRightIsospin_one,
+      StandardModel.append_hypercharge_quarkDoubletIndex,
+      StandardModel.append_hypercharge_upAntiquarkIndex,
+      StandardModel.append_hypercharge_downAntiquarkIndex,
+      StandardModel.append_hypercharge_leptonDoubletIndex,
+      StandardModel.append_hypercharge_positronIndex,
+      StandardModel.append_hypercharge_rightHandedNeutrinoIndex]
   all_goals norm_num
 
 /-!
@@ -174,11 +200,15 @@ lemma representationMatrix_reindex_oneGeneration_inclStandardModel_mk_mk_zero
       (StandardModel.generationsWithRightHandedNeutrinos 1).representationMatrix (X, W, 0) := by
   rw [StandardModel.representationMatrix_generationsWithRightHandedNeutrinos_one]
   refine Matrix.ext fun i j => ?_
-  obtain ⟨c, k, rfl, hi⟩ | ⟨c, rfl, hi⟩ | ⟨c, rfl, hi⟩ | ⟨k, rfl, hi⟩ | ⟨rfl, hi⟩ | ⟨rfl, hi⟩ :=
-    standardModelFermionOrder_symm_cases i <;>
-  obtain ⟨c', k', rfl, hj⟩ | ⟨c', rfl, hj⟩ | ⟨c', rfl, hj⟩ | ⟨k', rfl, hj⟩ | ⟨rfl, hj⟩ |
-    ⟨rfl, hj⟩ := standardModelFermionOrder_symm_cases j <;>
-  simp only [representationMatrix_reindex_apply, hi, hj,
+  rcases exists_eq_index i with ⟨c, k, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨k, rfl⟩ | rfl | rfl <;>
+  rcases exists_eq_index j with ⟨d, l, rfl⟩ | ⟨d, rfl⟩ | ⟨d, rfl⟩ | ⟨l, rfl⟩ | rfl | rfl <;>
+  simp only [representationMatrix_reindex_apply,
+    standardModelFermionOrder_symm_quarkDoubletIndex,
+    standardModelFermionOrder_symm_upAntiquarkIndex,
+    standardModelFermionOrder_symm_downAntiquarkIndex,
+    standardModelFermionOrder_symm_leptonDoubletIndex,
+    standardModelFermionOrder_symm_positronIndex,
+    standardModelFermionOrder_symm_rightHandedNeutrinoIndex,
     representationMatrix_oneGeneration_inclStandardModel_castAdd_castAdd,
     representationMatrix_oneGeneration_inclStandardModel_natAdd_natAdd,
     representationMatrix_oneGeneration_castAdd_natAdd,

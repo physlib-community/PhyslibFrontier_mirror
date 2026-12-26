@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.StandardModelFermionLabel
+public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.MultipletIndex
 /-!
 
 # The signs of the Georgi–Glashow fermions in the Standard Model basis
@@ -28,13 +28,10 @@ Multiplying fermions by signs is a unitary change of fermion basis, by a diagona
   their signs is a unitary change of basis.
 - `GeorgiGlashow.standardModelFermionSign_quarkDoubletIndex` : the quark doublet has sign `1`.
   Similar lemmas give the signs of `u^c`, `d^c`, `L` and `e^c`.
-- `GeorgiGlashow.standardModelFermionLabel_standardModelFermionSign_cases` : the label and the
-  sign of each fermion, multiplet by multiplet.
 
 ## iii. Table of contents
 
 - A. The signs of the fermions
-- B. The label and the sign of each multiplet
 
 ## iv. References
 
@@ -93,55 +90,5 @@ lemma standardModelFermionSign_leptonDoubletIndex (k : Fin 2) :
 /-- The positron `e^c` has sign `1`. -/
 lemma standardModelFermionSign_positronIndex :
     standardModelFermionSign StandardModel.positronIndex = 1 := rfl
-
-/-!
-
-## B. The label and the sign of each multiplet
-
--/
-
-set_option synthInstance.maxSize 256 in
-/-- Each of the `16` Standard Model fermions falls in one of the multiplets `Q`, `u^c`, `d^c`, `L`,
-  `e^c` and `ν^c`, with the Georgi–Glashow label and the sign given for that multiplet. -/
-lemma standardModelFermionLabel_standardModelFermionSign_cases
-    (i : Fin (3 * 2 + (3 * 1 + (3 * 1 + (1 * 2 + 1))) + 1)) :
-    (∃ c : Fin 3, ∃ k : Fin 2,
-      i = Fin.castAdd 1 (Fin.castAdd (3 * 1 + (3 * 1 + (1 * 2 + 1))) (finProdFinEquiv (c, k))) ∧
-      standardModelFermionLabel i = .inl (.inr ⟨(Fin.castAdd 2 c, Fin.natAdd 3 k),
-        by simp [Fin.lt_def]; omega⟩) ∧ standardModelFermionSign i = 1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.castAdd (3 * 1 + (1 * 2 + 1))
-        (finProdFinEquiv ((0 : Fin 3), (0 : Fin 1))))) ∧
-      standardModelFermionLabel i = .inl (.inr ⟨(Fin.castAdd 2 1, Fin.castAdd 2 2), by decide⟩) ∧
-      standardModelFermionSign i = 1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.castAdd (3 * 1 + (1 * 2 + 1))
-        (finProdFinEquiv ((1 : Fin 3), (0 : Fin 1))))) ∧
-      standardModelFermionLabel i = .inl (.inr ⟨(Fin.castAdd 2 0, Fin.castAdd 2 2), by decide⟩) ∧
-      standardModelFermionSign i = -1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.castAdd (3 * 1 + (1 * 2 + 1))
-        (finProdFinEquiv ((2 : Fin 3), (0 : Fin 1))))) ∧
-      standardModelFermionLabel i = .inl (.inr ⟨(Fin.castAdd 2 0, Fin.castAdd 2 1), by decide⟩) ∧
-      standardModelFermionSign i = 1) ∨
-    (∃ c : Fin 3,
-      i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1)
-        (Fin.castAdd (1 * 2 + 1) (finProdFinEquiv (c, (0 : Fin 1)))))) ∧
-      standardModelFermionLabel i = .inl (.inl (Fin.castAdd 2 c)) ∧
-      standardModelFermionSign i = 1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
-        (Fin.castAdd 1 (finProdFinEquiv ((0 : Fin 1), (0 : Fin 2))))))) ∧
-      standardModelFermionLabel i = .inl (.inl (Fin.natAdd 3 (1 : Fin 2))) ∧
-      standardModelFermionSign i = 1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
-        (Fin.castAdd 1 (finProdFinEquiv ((0 : Fin 1), (1 : Fin 2))))))) ∧
-      standardModelFermionLabel i = .inl (.inl (Fin.natAdd 3 (0 : Fin 2))) ∧
-      standardModelFermionSign i = -1) ∨
-    (i = Fin.castAdd 1 (Fin.natAdd (3 * 2) (Fin.natAdd (3 * 1) (Fin.natAdd (3 * 1)
-        (Fin.natAdd (1 * 2) (0 : Fin 1))))) ∧
-      standardModelFermionLabel i =
-        .inl (.inr ⟨(Fin.natAdd 3 (0 : Fin 2), Fin.natAdd 3 (1 : Fin 2)), by decide⟩) ∧
-      standardModelFermionSign i = 1) ∨
-    (i = Fin.natAdd (3 * 2 + (3 * 1 + (3 * 1 + (1 * 2 + 1)))) (0 : Fin 1) ∧
-      standardModelFermionLabel i = .inr 0 ∧ standardModelFermionSign i = 1) := by
-  revert i
-  decide
 
 end GeorgiGlashow
