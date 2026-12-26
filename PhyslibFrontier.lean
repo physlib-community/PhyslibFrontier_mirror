@@ -276,6 +276,9 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeCone
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve
+import PhyslibFrontier.Relativity.General.MetricPerturbation.Basic
+import PhyslibFrontier.Relativity.General.MetricPerturbation.GaugeTransformation
+import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedRiemannTensor
 import PhyslibFrontier.Relativity.General.SpacetimeManifold
 import PhyslibFrontier.Relativity.LorentzAlgebra.AdjointAction
 import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
