@@ -36,6 +36,9 @@ indices, and the weak `su(2)` on the last two. The hypercharge generator is
 
 ## iv. References
 
+* H. Georgi and S. L. Glashow, Unity of All Elementary-Particle Forces, Phys. Rev. Lett. 32 (1974),
+  438–441, abstract on p. 438 (the strong, weak and electromagnetic forces from the single gauge
+  group `SU(5)`), https://doi.org/10.1103/PhysRevLett.32.438 [ref: georgi_glashow_1974]
 * J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.1 (the Standard Model
   gauge group as block-diagonal matrices in `SU(5)`),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS1. [ref: baez_guts_notes]
