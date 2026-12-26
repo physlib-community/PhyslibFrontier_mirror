@@ -55,12 +55,12 @@ With the representation we show the following.
   for spin one-half, as on left-handed spinors.
 - `lorentzAlgebra.exp_dualRightHandedWeylRepresentation` : the exponentials of the matrices are
   the matrices `(A⁻¹)ᴴ` for the left-handed exponentials `A`.
-- A massless dual right-handed spinor has the single helicity `1 / 2`, by the lemma below.
-`forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff`
+- `lorentzAlgebra.hasHelicity_dualRightHandedWeylRepresentation_masslessMomentum_iff` : a massless
+  dual right-handed spinor has the single helicity `1 / 2`.
 - `lorentzAlgebra.dualRightHandedWeylRepresentation_adjointAction` : the representation is Lorentz
   covariant.
-- Helicity is Lorentz invariant, by the lemma below.
-`forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff`
+- `lorentzAlgebra.hasHelicity_dualRightHandedWeylRepresentation_toLorentzGroup_smul_iff` : helicity
+  is Lorentz invariant.
 
 ## iii. Table of contents
 
@@ -309,11 +309,6 @@ lemma exp_dualRightHandedWeylRepresentation_smul_boost (i : Fin 3) (η : ℝ) :
 
 ## E. The helicity of massless spinors
 
-A spinor has helicity `h` at a four-momentum when the imaginary unit times the matrix of each
-component of the Pauli–Lubanski vector acts on it as `h` times that component of the
-four-momentum. The factor of the imaginary unit makes the matrices of the rotation generators
-Hermitian.
-
 -/
 
 variable {E : ℝ}
@@ -370,82 +365,58 @@ lemma dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one :
   ext a b
   fin_cases a <;> fin_cases b <;> simp
 
-/-- The spin-up dual right-handed Weyl spinor `basis 0` has helicity `1 / 2`. For a massless
-particle of energy `E` moving along the z axis, the imaginary unit times the matrix of the component
-`μ` of the Pauli–Lubanski vector acts on it as `1 / 2` times the component `μ` of the
-four-momentum. -/
-lemma I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero
-    (μ : Fin 1 ⊕ Fin 3) :
-    (I • dualRightHandedWeylRepresentation
-      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) *ᵥ
-      (Fermion.DualRightHandedWeyl.basis 0).val =
-      ((1 / 2) * Lorentz.Vector.masslessMomentum c E 2 μ) •
-        (Fermion.DualRightHandedWeyl.basis 0).val := by
-  rw [Fermion.DualRightHandedWeyl.basis_val]
+/-- The spin-up dual right-handed Weyl spinor `basis 0` of a massless particle of energy `E` moving
+along the z axis has helicity `1 / 2`. -/
+lemma hasHelicity_dualRightHandedWeylRepresentation_masslessMomentum_basis_zero :
+    HasHelicity dualRightHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2)
+      (Fermion.DualRightHandedWeyl.basis 0).val (1 / 2) := by
+  refine hasHelicity_iff.mpr fun μ => ?_
+  rw [Fermion.DualRightHandedWeyl.basis_val, smul_eq_mulVec]
   ext a
   match μ with
   | Sum.inl μ =>
     rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl,
       Lorentz.Vector.masslessMomentum_apply_inl]
     fin_cases a
-    all_goals simp [mulVec, dotProduct]
+    all_goals simp
     linear_combination (-(E / c.val / 2) : ℂ) * I_sq
   | Sum.inr 0 =>
     rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero,
       Lorentz.Vector.masslessMomentum_apply_inr]
-    fin_cases a <;> simp [mulVec, dotProduct]
+    fin_cases a <;> simp
   | Sum.inr 1 =>
     rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_one,
       Lorentz.Vector.masslessMomentum_apply_inr]
-    fin_cases a <;> simp [mulVec, dotProduct]
+    fin_cases a <;> simp
   | Sum.inr 2 =>
     rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_two,
       Lorentz.Vector.masslessMomentum_apply_inr]
     fin_cases a
-    all_goals simp [mulVec, dotProduct]
+    all_goals simp
     linear_combination (-(E / c.val / 2) : ℂ) * I_sq
 
 /-- A massless dual right-handed Weyl spinor has the single helicity `1 / 2`. For a massless
 particle of nonzero energy `E` moving along the z axis, a nonzero spinor `ψ` has helicity `h`
-exactly when `h = 1 / 2` and `ψ` is a multiple of the spin-up spinor `basis 0`. Here `ψ` has
-helicity `h` when the imaginary unit times the matrix of each component of the Pauli–Lubanski
-vector acts on `ψ` as `h` times that component of the four-momentum. -/
-lemma
-  forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_eq_smul_iff
-    (hE : E ≠ 0) {ψ : Fermion.DualRightHandedWeyl} (hψ : ψ ≠ 0) (h : ℝ) :
-    (∀ μ, (I • dualRightHandedWeylRepresentation
-      (pauliLubanski (Lorentz.Vector.masslessMomentum c E 2) μ)) *ᵥ ψ.val =
-      (h * Lorentz.Vector.masslessMomentum c E 2 μ) • ψ.val) ↔
-      h = 1 / 2 ∧ ψ ∈ Submodule.span ℂ {Fermion.DualRightHandedWeyl.basis 0} := by
-  have hEc : (E / c.val : ℂ) ≠ 0 :=
-    div_ne_zero (ofReal_ne_zero.mpr hE) (ofReal_ne_zero.mpr c.val_pos.ne')
-  constructor
-  · intro H
-    have h1 : ψ.val 1 = 0 := by
-      have h' := congrFun (H (Sum.inr 0)) 0
-      rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero,
-        Lorentz.Vector.masslessMomentum_apply_inr] at h'
-      simp [mulVec, dotProduct] at h'
-      tauto
-    have h0 : ψ.val 0 ≠ 0 := fun h0 =>
-      hψ (Fermion.DualRightHandedWeyl.eq_zero_of_val_zero_eq_zero_of_val_one_eq_zero h0 h1)
-    have h' := congrFun (H (Sum.inl 0)) 0
-    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inl,
-      Lorentz.Vector.masslessMomentum_apply_inl] at h'
-    simp [mulVec, dotProduct] at h'
-    refine ⟨?_, Fermion.DualRightHandedWeyl.mem_span_basis_zero_iff.mpr h1⟩
-    have h3 : ((h : ℂ) - 1 / 2) * (E / c.val) * ψ.val 0 = 0 := by
-      linear_combination -h' - (E / c.val / 2 * ψ.val 0 : ℂ) * I_sq
-    have h4 : (h : ℂ) = ((1 / 2 : ℝ) : ℂ) := by
-      push_cast
-      linear_combination
-        (mul_eq_zero.mp ((mul_eq_zero.mp h3).resolve_right h0)).resolve_right hEc
-    exact_mod_cast h4
-  · rintro ⟨rfl, hmem⟩ μ
+exactly when `h = 1 / 2` and `ψ` is a multiple of the spin-up spinor `basis 0`. -/
+lemma hasHelicity_dualRightHandedWeylRepresentation_masslessMomentum_iff (hE : E ≠ 0)
+    {ψ : Fermion.DualRightHandedWeyl} (hψ : ψ ≠ 0) (h : ℝ) :
+    HasHelicity dualRightHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2)
+      ψ.val h ↔ h = 1 / 2 ∧ ψ ∈ Submodule.span ℂ {Fermion.DualRightHandedWeyl.basis 0} := by
+  have hspan (hmem : ψ ∈ Submodule.span ℂ {Fermion.DualRightHandedWeyl.basis 0}) :
+      HasHelicity dualRightHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2) ψ.val
+        (1 / 2) := by
     obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hmem
-    rw [Fermion.DualRightHandedWeyl.val_smul, mulVec_smul,
-      I_smul_dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_mulVec_basis_zero,
-      smul_comm]
+    rw [Fermion.DualRightHandedWeyl.val_smul]
+    exact hasHelicity_dualRightHandedWeylRepresentation_masslessMomentum_basis_zero.smul a
+  refine ⟨fun H => ?_, fun ⟨hh, hmem⟩ => hh ▸ hspan hmem⟩
+  have hmem : ψ ∈ Submodule.span ℂ {Fermion.DualRightHandedWeyl.basis 0} := by
+    have h' := congrFun (hasHelicity_iff.mp H (Sum.inr 0)) 0
+    rw [dualRightHandedWeylRepresentation_pauliLubanski_masslessMomentum_inr_zero,
+      Lorentz.Vector.masslessMomentum_apply_inr] at h'
+    simpa [mulVec, dotProduct, hE, c.val_ne_zero,
+      Fermion.DualRightHandedWeyl.mem_span_basis_zero_iff] using h'
+  exact ⟨H.unique (hspan hmem) (Lorentz.Vector.masslessMomentum_ne_zero hE 2)
+    fun h0 => hψ (congrArg Fermion.DualRightHandedWeyl.mk h0), hmem⟩
 
 /-!
 
@@ -477,39 +448,17 @@ lemma dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul (A : S
 
 /-- Helicity is Lorentz invariant on dual right-handed Weyl spinors. A spinor `ψ` has helicity `h`
 at a four-momentum `p` exactly when its transform by an `SL(2, ℂ)` matrix `A` has helicity `h` at
-the transformed four-momentum. Here `ψ` has helicity `h` at `p` when the imaginary unit times the
-matrix of each component of the Pauli–Lubanski vector at `p` acts on `ψ` as `h` times that
-component of `p`. -/
-lemma
-  forall_I_smul_dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul_mulVec_eq_iff
-    (A : SL(2, ℂ)) (p : Lorentz.Vector 3) (ψ : Fermion.DualRightHandedWeyl) (h : ℝ) :
-    (∀ μ, (I • dualRightHandedWeylRepresentation
-      (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ)) *ᵥ
-      (Fermion.DualRightHandedWeyl.rep A ψ).val =
-      (h * (Lorentz.SL2C.toLorentzGroup A • p) μ) • (Fermion.DualRightHandedWeyl.rep A ψ).val) ↔
-      ∀ μ, (I • dualRightHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val =
-        (h * p μ) • ψ.val := by
-  suffices H : ∀ (A : SL(2, ℂ)) (p : Lorentz.Vector 3) (ψ : Fermion.DualRightHandedWeyl),
-      (∀ μ, (I • dualRightHandedWeylRepresentation (pauliLubanski p μ)) *ᵥ ψ.val =
-        (h * p μ) • ψ.val) →
-      ∀ μ, (I • dualRightHandedWeylRepresentation
-        (pauliLubanski (Lorentz.SL2C.toLorentzGroup A • p) μ)) *ᵥ
-        (Fermion.DualRightHandedWeyl.rep A ψ).val =
-        (h * (Lorentz.SL2C.toLorentzGroup A • p) μ) • (Fermion.DualRightHandedWeyl.rep A ψ).val by
-    refine ⟨fun H' => ?_, H A p ψ⟩
-    have h' := H A⁻¹ _ _ H'
-    rwa [map_inv, inv_smul_smul, Representation.inv_self_apply] at h'
-  intro A p ψ H μ
-  have hA : A.1ᴴ * (A⁻¹).1ᴴ = 1 := by
-    rw [← conjTranspose_mul, ← SpecialLinearGroup.coe_mul, inv_mul_cancel,
+the transformed four-momentum. -/
+lemma hasHelicity_dualRightHandedWeylRepresentation_toLorentzGroup_smul_iff (A : SL(2, ℂ))
+    (p : Lorentz.Vector 3) (ψ : Fermion.DualRightHandedWeyl) (h : ℝ) :
+    HasHelicity dualRightHandedWeylRepresentation (Lorentz.SL2C.toLorentzGroup A • p)
+      (Fermion.DualRightHandedWeyl.rep A ψ).val h ↔
+      HasHelicity dualRightHandedWeylRepresentation p ψ.val h := by
+  have hA : (A⁻¹).1ᴴ * A.1ᴴ = 1 := by
+    rw [← conjTranspose_mul, ← SpecialLinearGroup.coe_mul, mul_inv_cancel,
       SpecialLinearGroup.coe_one, conjTranspose_one]
   simp only [Fermion.DualRightHandedWeyl.rep_apply, Lorentz.SL2C.inverse_coe]
-  rw [dualRightHandedWeylRepresentation_pauliLubanski_toLorentzGroup_smul, Finset.smul_sum,
-    sum_mulVec, Lorentz.Vector.smul_eq_sum, Finset.mul_sum, Finset.sum_smul]
-  refine Finset.sum_congr rfl fun ν _ => ?_
-  rw [smul_comm I, smul_mulVec, smul_mulVec, ← mulVec_mulVec, mulVec_mulVec ψ.val, hA,
-    one_mulVec, ← mulVec_mulVec, ← mulVec_smul, ← smul_mulVec I, H, mulVec_smul, smul_smul]
-  congr 1
-  ring
+  exact hasHelicity_lorentzGroup_smul_iff (Lorentz.SL2C.toLorentzGroup_det_one A)
+    ⟨(A⁻¹).1ᴴ, A.1ᴴ, hA, mul_eq_one_comm.mp hA⟩ (dualRightHandedWeylRepresentation_adjointAction A)
 
 end lorentzAlgebra
