@@ -13,26 +13,32 @@ public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.Hamiltonian
 /-!
 # Gibbs density matrix
 
-The finite canonical ensemble gives a quantum state in an energy eigenbasis.
-
 ## i. Overview
 
-We label orthonormal energy eigenvectors by microstates, counting each vector separately
-when energies coincide. With no chemical potentials, the normalized Boltzmann weights
-are the diagonal entries of the density matrix. Taking the trace against an operator
-then averages its diagonal entries, even if the operator mixes energy levels.
+At temperature `T`, a canonical ensemble with finitely many microstates is in the quantum state
+given by the Gibbs density matrix `ρ = e^{-βH} / Z`. Here `H` is the Hamiltonian, `β` the inverse
+temperature and `Z` the partition function. In the energy eigenbasis, labelled by the
+microstates, `ρ` is diagonal. Its diagonal entries are the Boltzmann probabilities of the
+microstates.
+
+The thermal expectation value of an observable `A` is `Tr(ρ A)`. Only the diagonal matrix
+elements of `A` contribute, each weighted by the probability of its microstate. For the
+Hamiltonian this gives the mean energy of the ensemble.
 
 ## ii. Key results
 
-* `gibbsDensityMatrix_posSemidef` and `trace_gibbsDensityMatrix` verify the state conditions.
-* `gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix` writes the state as the normalized
-  Boltzmann factor of the Hamiltonian.
-* `trace_gibbsDensityMatrix_mul_hamiltonianMatrix` recovers the canonical mean energy.
+* `gibbsDensityMatrix` is the Gibbs density matrix in the energy eigenbasis.
+* `gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix` writes it as `e^{-βH} / Z`.
+* `gibbsDensityMatrix_posSemidef` and `trace_gibbsDensityMatrix` show that it is a density
+  matrix.
+* `trace_gibbsDensityMatrix_mul_hamiltonianMatrix` shows that the thermal expectation value of
+  the Hamiltonian is the mean energy.
 
 ## iii. Table of contents
 
-- A. Gibbs density matrix
-- B. Thermal expectations
+- A. The Gibbs density matrix
+- B. The Gibbs density matrix is a quantum state
+- C. Thermal expectation values
 
 ## iv. References
 
@@ -49,31 +55,19 @@ namespace CanonicalEnsemble
 
 open scoped ComplexOrder
 
-variable {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι] [MeasurableSpace ι]
-  [MeasurableSingletonClass ι] (𝓒 : CanonicalEnsemble ι) [IsFinite 𝓒]
+variable {ι : Type} [Fintype ι] [DecidableEq ι] [MeasurableSpace ι] (𝓒 : CanonicalEnsemble ι)
   (kB : BoltzmannConstant) (T : Temperature)
 
-/-! ## A. Gibbs density matrix -/
+/-! ## A. The Gibbs density matrix -/
 
-/-- The equilibrium density matrix in the energy eigenbasis at temperature `T`,
-using Boltzmann constant `kB`. -/
+/-- The Gibbs density matrix of the ensemble at temperature `T`, in the energy eigenbasis. Its
+diagonal entries are the Boltzmann probabilities of the microstates. -/
 noncomputable def gibbsDensityMatrix : Matrix ι ι ℂ :=
   Matrix.diagonal fun i => (𝓒.probability kB T i : ℂ)
 
-/-- Nonnegative populations make the Gibbs density matrix positive semidefinite. -/
-lemma gibbsDensityMatrix_posSemidef : (𝓒.gibbsDensityMatrix kB T).PosSemidef := by
-  apply Matrix.PosSemidef.diagonal
-  intro i
-  exact ⟨𝓒.probability_nonneg_finite kB T i, rfl⟩
-
-/-- The Gibbs density matrix has unit trace. -/
-@[simp] lemma trace_gibbsDensityMatrix : (𝓒.gibbsDensityMatrix kB T).trace = 1 := by
-  simp [gibbsDensityMatrix, Matrix.trace, ← Complex.ofReal_sum, 𝓒.sum_probability_eq_one kB T]
-
-omit [Nonempty ι] [MeasurableSingletonClass ι] in
 /-- The Gibbs density matrix is the Boltzmann factor `e^{-βH}` divided by the partition
 function, where `H` is the Hamiltonian and `β` the inverse temperature. -/
-lemma gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix :
+lemma gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix [IsFinite 𝓒] :
     𝓒.gibbsDensityMatrix kB T = ((𝓒.partitionFunction kB T : ℂ))⁻¹ •
       NormedSpace.exp ((-(T.β kB : ℝ) : ℂ) • 𝓒.hamiltonianMatrix) := by
   rw [exp_smul_hamiltonianMatrix, ← Matrix.diagonal_smul, gibbsDensityMatrix,
@@ -82,19 +76,31 @@ lemma gibbsDensityMatrix_eq_smul_exp_hamiltonianMatrix :
   funext i
   simp [probability, div_eq_inv_mul]
 
-/-! ## B. Thermal expectations -/
+/-! ## B. The Gibbs density matrix is a quantum state -/
 
-omit [Nonempty ι] [MeasurableSingletonClass ι] [IsFinite 𝓒] in
-/-- Only diagonal matrix elements contribute to a thermal expectation in the energy basis. -/
+/-- The Gibbs density matrix is positive semidefinite, because the probabilities of the
+microstates are not negative. -/
+lemma gibbsDensityMatrix_posSemidef [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι] :
+    (𝓒.gibbsDensityMatrix kB T).PosSemidef :=
+  Matrix.PosSemidef.diagonal fun i => ⟨𝓒.probability_nonneg_finite kB T i, rfl⟩
+
+/-- The Gibbs density matrix has trace one, because the probabilities of the microstates add up
+to one. -/
+@[simp] lemma trace_gibbsDensityMatrix [MeasurableSingletonClass ι] [IsFinite 𝓒] [Nonempty ι] :
+    (𝓒.gibbsDensityMatrix kB T).trace = 1 := by
+  simp [gibbsDensityMatrix, Matrix.trace, ← Complex.ofReal_sum, 𝓒.sum_probability_eq_one kB T]
+
+/-! ## C. Thermal expectation values -/
+
+/-- The thermal expectation value of an observable is the average of its diagonal matrix elements
+in the energy eigenbasis, weighted by the probabilities of the microstates. -/
 lemma trace_gibbsDensityMatrix_mul (A : Matrix ι ι ℂ) :
     (𝓒.gibbsDensityMatrix kB T * A).trace = ∑ i, (𝓒.probability kB T i : ℂ) * A i i := by
   simp [gibbsDensityMatrix, Matrix.trace, Matrix.diagonal_mul]
 
-omit [Nonempty ι] in
-/-- The thermal expectation of the Hamiltonian agrees with the canonical mean energy. -/
-lemma trace_gibbsDensityMatrix_mul_hamiltonianMatrix :
-    (𝓒.gibbsDensityMatrix kB T * 𝓒.hamiltonianMatrix).trace =
-      (𝓒.meanEnergy kB T : ℂ) := by
+/-- The thermal expectation value of the Hamiltonian is the mean energy of the ensemble. -/
+lemma trace_gibbsDensityMatrix_mul_hamiltonianMatrix [MeasurableSingletonClass ι] [IsFinite 𝓒] :
+    (𝓒.gibbsDensityMatrix kB T * 𝓒.hamiltonianMatrix).trace = (𝓒.meanEnergy kB T : ℂ) := by
   rw [trace_gibbsDensityMatrix_mul, meanEnergy_of_fintype]
   simp [mul_comm]
 
