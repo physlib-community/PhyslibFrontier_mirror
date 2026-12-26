@@ -99,7 +99,6 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.IntegralCurve

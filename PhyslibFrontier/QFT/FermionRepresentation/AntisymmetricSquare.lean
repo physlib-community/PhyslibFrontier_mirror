@@ -179,10 +179,9 @@ lemma two_mul_trace_antisymmetricSquare (R : FermionRepresentation L n) (a b c :
   simp only [representationMatrix_antisymmetricSquare, ← map_mul]
   rw [← restrictAntisymmetric_mul _ (submatrix_swap_kroneckerSum_self _),
     ← restrictAntisymmetric_mul _ (submatrix_swap_kroneckerSum_self _), trace_map,
-    two_mul_trace_restrictAntisymmetric (submatrix_swap_mul_of_submatrix_swap
-      (submatrix_swap_mul_of_submatrix_swap (submatrix_swap_kroneckerSum_self _)
-        (submatrix_swap_kroneckerSum_self _))
-      (submatrix_swap_kroneckerSum_self _)),
+    two_mul_trace_restrictAntisymmetric (by
+      simp only [← Equiv.coe_prodComm, ← submatrix_mul_equiv _ _ _ (Equiv.prodComm _ _)]
+      simp only [Equiv.coe_prodComm, submatrix_swap_kroneckerSum_self]),
     trace_kroneckerSum_mul_mul (trace_representationMatrix _ _) (trace_representationMatrix _ _)
       (trace_representationMatrix _ _) (trace_representationMatrix _ _)
       (trace_representationMatrix _ _) (trace_representationMatrix _ _),
