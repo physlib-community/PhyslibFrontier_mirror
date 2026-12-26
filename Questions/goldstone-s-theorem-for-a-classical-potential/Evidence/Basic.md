@@ -1,8 +1,9 @@
 # Evidence: Goldstone's theorem for a classical potential
 
 There is no `Challenge.lean` yet. The library proves Goldstone's theorem for a Lie group that acts
-linearly and leaves the potential invariant, with the unbroken directions of the Lie algebra given
-by their generators. It also finds the masses of the O(N) example. Files are under `PhyslibFrontier/ClassicalMechanics/`.
+linearly and leaves the potential invariant. It bounds the number of zero eigenvalues of the mass
+matrix below by `dim G − dim H`, where the stabiliser `H` is a smoothly embedded submanifold of `G`.
+It also finds the masses of the O(N) example. Files are under `PhyslibFrontier/ClassicalMechanics/`.
 
 ## Setting
 
@@ -42,8 +43,35 @@ Assume that `ρ` is differentiable at the identity (true for a smooth representa
   `E`, `M (T φ₀) = 0` for every generator `T`. This is the first claim of the question.
 - `finrank_sub_finrank_unbrokenGenerators_symmetryGenerator_le_finrank_ker_massMatrix` (same file):
   for finite-dimensional `E` and `G`, `dim G − dim 𝔥 ≤ dim ker M`, where
-  `𝔥 = {X | dρ₁(X) φ₀ = 0}`. This is the second claim, with `dim 𝔥` in place of `dim H` and
-  `dim ker M` in place of the number of zero eigenvalues.
+  `𝔥 = {X | dρ₁(X) φ₀ = 0}`.
+
+## What is proved for the stabiliser
+
+`unbrokenSubgroup ρ φ₀` (`UnbrokenSubgroup/Basic.lean`) is the stabiliser
+`H = {g | ρ(g) φ₀ = φ₀}`, a subgroup of `G`. It is closed when `ρ` is continuous
+(`isClosed_unbrokenSubgroup`).
+
+Assume that `G` is a Lie group of class `C³` without boundary, modelled on a complete space, and
+that `ρ` is differentiable on all of `G`. A finite-dimensional smooth Lie group with a smooth
+representation satisfies this. The first result needs nothing more.
+
+- `mem_unbrokenGenerators_symmetryGenerator_iff_exists_curve` (`UnbrokenSubgroup/LieAlgebra.lean`):
+  `dρ₁(X) φ₀ = 0` exactly when `X = γ'(0)` for a curve `γ` with `γ(0) = 1` that is `C¹` at `0` and
+  has `γ(t) ∈ H` for all `t` near `0`. So `𝔥` is the Lie algebra of `H`.
+
+For the next results, assume also that `H` has a manifold structure for which the inclusion `H → G`
+is a `C¹` embedding (`IsSmoothEmbedding`). By the closed subgroup theorem, the stabiliser in a
+finite-dimensional Lie group always has one. That theorem is not in Mathlib, so the structure is a
+hypothesis. `dim H` is the dimension of the space on which this manifold is modelled.
+
+- `range_mfderiv_unbrokenSubgroup_val_eq_unbrokenGenerators` and
+  `finrank_unbrokenGenerators_symmetryGenerator` (same file): the tangent space `T₁H`, as a subspace
+  of `T₁G`, is `𝔥`, and `dim 𝔥 = dim H`.
+- `finrank_sub_finrank_le_card_eigenvalues_massMatrix_eq_zero`
+  (`UnbrokenSubgroup/GoldstoneTheorem.lean`): let `E` and `G` be finite-dimensional, `V` of class
+  `C²` with `V(ρ(g) φ) = V(φ)` for all `g` and `φ`, and `∂V(φ₀) = 0`. Then at least
+  `dim G − dim H` of the eigenvalues of `M`, counted with multiplicity, are zero. This is the
+  second claim of the question.
 
 ## What is proved for given generators
 
@@ -60,8 +88,8 @@ which holds at a minimum (`IsLocalMin.fderiv_eq_zero`).
 - `finrank_goldstoneModes_le_finrank_ker_massMatrix` (same file): for finite-dimensional `E`,
   `dim (goldstoneModes) ≤ dim ker M`.
 
-Since `M` is symmetric, `dim ker M` is the
-number of zero eigenvalues of `M` counted with multiplicity; this is not proved in Lean yet.
+Since `M` is symmetric, `dim ker M` is the number of zero eigenvalues of `M` counted with
+multiplicity (`card_eigenvalues_massMatrix_eq_zero_eq_finrank_ker` in `MassMatrix/Basic.lean`).
 
 ## What is proved for the O(N) example
 
@@ -92,10 +120,8 @@ All names are in the namespace `ClassicalMechanics`, and those of the example in
 
 ## What is not shown yet
 
-- The stabiliser `H` itself. `𝔥` is defined as `{X | dρ₁(X) φ₀ = 0}`, the usual description of
-  the Lie algebra of `H`. That it is the tangent space of `H = {g | ρ(g) φ₀ = φ₀}`, and so
-  `dim 𝔥 = dim H`, is not proved in Lean.
-- The count of zero eigenvalues of `M`, rather than `dim ker M`.
+- That the stabiliser `H` is an embedded submanifold of `G`. This is the closed subgroup theorem,
+  and it is a hypothesis of the results on `dim H`.
 - For the O(N) example, the link to the general theorem. The masses are computed directly, and the
   generators of O(N) are not identified in Lean.
 - A Lean statement of the question (`Challenge.lean`) and its proof.

@@ -22,6 +22,9 @@ import PhyslibFrontier.ClassicalMechanics.MassMatrix.Basic
 import PhyslibFrontier.ClassicalMechanics.SymmetryGenerator.Basic
 import PhyslibFrontier.ClassicalMechanics.SymmetryGenerator.GoldstoneTheorem
 import PhyslibFrontier.ClassicalMechanics.UnbrokenGenerators.Basic
+import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.Basic
+import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.GoldstoneTheorem
+import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.LieAlgebra
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
@@ -85,6 +88,9 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
+import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.IntegralCurve
+import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.SmoothEmbedding
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.VelocityWithin
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.Gradient.Basic
-public import Mathlib.Analysis.InnerProductSpace.Symmetric
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
 /-!
 
 # The mass matrix of a potential
@@ -35,6 +35,8 @@ so its eigenvalues are real.
 - `ClassicalMechanics.massMatrix_isSymmetric` : the mass matrix is symmetric.
 - `ClassicalMechanics.massMatrix_apply_eq_zero_iff` : `M ψ = 0` exactly when every second
   derivative `∂²V(φ₀)(ψ, χ)` vanishes.
+- `ClassicalMechanics.card_eigenvalues_massMatrix_eq_zero_eq_finrank_ker` : the number of zero
+  eigenvalues of the mass matrix is the number of independent massless modes.
 
 ## iii. Table of contents
 
@@ -112,5 +114,14 @@ lemma massMatrix_apply_eq_zero_iff (hV : ContDiffAt ℝ 2 V φ₀) (ψ : E) :
     massMatrix V φ₀ ψ = 0 ↔ ∀ χ, fderiv ℝ (fderiv ℝ V) φ₀ ψ χ = 0 := by
   simp_rw [← inner_massMatrix_apply hV]
   exact ⟨fun h χ => by simp [h], fun h => inner_self_eq_zero.mp (h _)⟩
+
+/-- The number of zero eigenvalues of the mass matrix, counted with multiplicity, is the number of
+independent massless modes. -/
+lemma card_eigenvalues_massMatrix_eq_zero_eq_finrank_ker [FiniteDimensional ℝ E]
+    (hV : ContDiffAt ℝ 2 V φ₀) {n : ℕ} (hn : Module.finrank ℝ E = n) :
+    Finset.card {i | (massMatrix_isSymmetric hV).eigenvalues hn i = 0} =
+      Module.finrank ℝ (LinearMap.ker (massMatrix V φ₀ : E →ₗ[ℝ] E)) := by
+  rw [← Module.End.eigenspace_zero]
+  exact (massMatrix_isSymmetric hV).card_filter_eigenvalues_eq hn 0
 
 end ClassicalMechanics

@@ -25,13 +25,16 @@ If the group leaves a potential `V` invariant, `V (ρ g φ) = V φ`, then every 
 infinitesimal symmetry of `V`.
 
 The map `I` in the Lean code is the model with corners of `G`, which fixes the coordinates used
-on `G`. The results only need `ρ` to be differentiable at the identity.
+on `G`. Most results only need `ρ` to be differentiable at the identity. Those about motion away
+from the identity need `ρ` to be differentiable everywhere.
 
 ## ii. Key results
 
 - `ClassicalMechanics.symmetryGenerator` : the generator of each element of the Lie algebra.
 - `ClassicalMechanics.hasDerivAt_symmetryGenerator` : the generator is the rate of change of the
   group action along a curve through the identity.
+- `ClassicalMechanics.hasDerivAt_mul_symmetryGenerator` : the rate of change of the group action
+  along an integral curve of a left-invariant vector field.
 - `ClassicalMechanics.isInfinitesimalSymmetry_symmetryGenerator` : the generators of a group that
   leaves the potential invariant are infinitesimal symmetries.
 
@@ -94,6 +97,35 @@ lemma hasDerivAt_symmetryGenerator (hρ : MDifferentiableAt I 𝓘(ℝ, E →L[�
     ContinuousLinearMap.ext fun t => ((mfderiv I 𝓘(ℝ, E →L[ℝ] E) ρ 1).map_smul t X).symm
   rw [hasDerivAt_iff_hasFDerivAt, hX]
   exact (hρ'.comp (0 : ℝ) hγ).hasFDerivAt
+
+/-- When the group element moves away from `g` along the left-invariant vector field of `X`, the
+group action changes at the rate `ρ g * T`, with `T` the generator of `X`. -/
+lemma mfderiv_mulInvariantVectorField_eq_mul_symmetryGenerator [ContMDiffMul I 1 G]
+    (hρ : MDifferentiable I 𝓘(ℝ, E →L[ℝ] E) ρ) (g : G) (X : GroupLieAlgebra I G) :
+    mfderiv I 𝓘(ℝ, E →L[ℝ] E) ρ g (mulInvariantVectorField X g) =
+      ρ g * symmetryGenerator I ρ X := by
+  have hm : MDifferentiableAt I I (g * ·) (1 : G) :=
+    (contMDiff_mul_left (I := I) (n := 1)).mdifferentiable one_ne_zero _
+  have h₁ := (hρ (g * 1)).hasMFDerivAt.comp (1 : G) hm.hasMFDerivAt
+  have h₂ := (ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (ρ g)).hasFDerivAt.hasMFDerivAt.comp (1 : G)
+    (hρ 1).hasMFDerivAt
+  have h : ρ ∘ (g * ·) = ContinuousLinearMap.mul ℝ (E →L[ℝ] E) (ρ g) ∘ ρ :=
+    funext fun k => map_mul ρ g k
+  rw [h] at h₁
+  have h₃ := congrArg (· X) (hasMFDerivAt_unique h₁ h₂)
+  rw [mul_one] at h₃
+  exact h₃
+
+/-- Along an integral curve `γ` of the left-invariant vector field of `X`, the group action changes
+at the rate `ρ (γ t) * T`, with `T` the generator of `X`. -/
+lemma hasDerivAt_mul_symmetryGenerator [ContMDiffMul I 1 G]
+    (hρ : MDifferentiable I 𝓘(ℝ, E →L[ℝ] E) ρ) {γ : ℝ → G} {X : GroupLieAlgebra I G} {t : ℝ}
+    (hγ : HasMFDerivAt 𝓘(ℝ, ℝ) I γ t
+      ((1 : ℝ →L[ℝ] ℝ).smulRight (mulInvariantVectorField X (γ t)))) :
+    HasDerivAt (fun s => ρ (γ s)) (ρ (γ t) * symmetryGenerator I ρ X) t := by
+  rw [hasDerivAt_iff_hasFDerivAt, ← mfderiv_mulInvariantVectorField_eq_mul_symmetryGenerator hρ]
+  refine ((hρ (γ t)).hasMFDerivAt.comp t hγ).hasFDerivAt.congr_fderiv ?_
+  exact ContinuousLinearMap.ext fun s => (mfderiv I 𝓘(ℝ, E →L[ℝ] E) ρ (γ t)).map_smul s _
 
 /-!
 
