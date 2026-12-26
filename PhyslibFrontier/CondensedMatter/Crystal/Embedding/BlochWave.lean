@@ -44,6 +44,9 @@ vector have the same Bloch waves.
 
 ## iv. References
 
+* F. Bloch, Über die Quantenmechanik der Elektronen in Kristallgittern, Z. Phys. 52 (1929),
+  555–600, §§ 1–2 (Bloch waves in a periodic potential and tight-binding combinations of atomic
+  orbitals), <https://doi.org/10.1007/BF01339455>. [ref: bloch_1929]
 * F. Göhmann, Introduction to Solid State Physics, lecture L5, Section 5.1 (lattice momentum and
   Bloch's theorem), <https://arxiv.org/html/2101.01780#S5.SS1>. [ref: goehmann_solid_state_2021]
 * N. W. Ashcroft and N. D. Mermin, Solid State Physics, Chapter 8 (Bloch's theorem) and Chapter 10
@@ -63,10 +66,10 @@ variable {G : Type*} [AddCommGroup G] [AddGroup.FG G] {C : Crystal G}
 
 /-! ## A. The Bloch waves -/
 
-/-- The Bloch wave with wave vector `k` and given amplitudes in the reference cell. Its amplitude
-at a site is the amplitude at the same site of the reference cell times the Bloch phase of the
-translation to the cell of the site. It depends linearly on the amplitudes in the reference
-cell. -/
+/-- The Bloch wave with wave vector `k` and given amplitudes in the reference cell (Bloch 1929).
+Its amplitude at a site is the amplitude at the same site of the reference cell times the Bloch
+phase of the translation to the cell of the site. It depends linearly on the amplitudes in the
+reference cell. -/
 noncomputable def blochWave (k : E) : (C.UnitCell → ℂ) →ₗ[ℂ] (C.Site → ℂ) where
   toFun u x := R.blochPhase k x.cell * u x.label
   map_add' u u' := by ext x; simp [mul_add]

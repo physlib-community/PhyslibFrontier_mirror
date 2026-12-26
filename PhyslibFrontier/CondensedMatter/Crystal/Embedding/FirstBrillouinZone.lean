@@ -51,6 +51,10 @@ the interval.
 
 ## iv. References
 
+* L. Brillouin, Les électrons libres dans les métaux et le rôle des réflexions de Bragg,
+  J. Phys. Radium 1 (1930), 377–400, pp. 386–395 (zones in momentum space bounded by
+  Bragg-reflection planes), <https://doi.org/10.1051/jphysrad:01930001011037700>.
+  [ref: brillouin_1930]
 * F. Göhmann, Introduction to Solid State Physics, lecture L3, Section 3.3, item (ii) (the first
   Brillouin zone as the Wigner-Seitz cell of the reciprocal lattice),
   <https://arxiv.org/html/2101.01780#S3.SS3>. [ref: goehmann_solid_state_2021]
@@ -73,8 +77,8 @@ variable {G : Type*} [AddCommGroup G] [AddGroup.FG G] {C : Crystal G}
 
 /-! ## A. The first Brillouin zone -/
 
-/-- The first Brillouin zone of a crystal in space. It consists of the wave vectors that are at
-least as close to zero as to every other point of the reciprocal lattice. -/
+/-- The first Brillouin zone of a crystal in space (Brillouin 1930). It consists of the wave
+vectors that are at least as close to zero as to every other point of the reciprocal lattice. -/
 def firstBrillouinZone : Set E := {k | ∀ g ∈ R.reciprocalLattice, ‖k‖ ≤ ‖k - g‖}
 
 variable {R} {k k' : E}
