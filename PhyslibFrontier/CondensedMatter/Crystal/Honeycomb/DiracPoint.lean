@@ -51,6 +51,10 @@ the hexagonal zone. The same holds for `K'`, with `b₂` and `b₁ + b₂`.
 
 ## iv. References
 
+* P. R. Wallace, The band theory of graphite, Phys. Rev. 71 (1947), 622–634, Section II,
+  Eqs. (2.4)–(2.7) (tight-binding electronic band structure of a single hexagonal layer and band
+  touching at the corners of the hexagonal Brillouin zone),
+  <https://doi.org/10.1103/PhysRev.71.622>. [ref: wallace_1947]
 * A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, The electronic
   properties of graphene, Section II.A, Eq. (3) (the Dirac points at the corners of the Brillouin
   zone of graphene), <https://ar5iv.labs.arxiv.org/html/0709.1163#S2.SS1>.
@@ -77,7 +81,7 @@ inductive HoneycombValley
 namespace Embedding
 
 /-- The Dirac points `K = (2π/3a, 2π/(3√3a))` and `K' = (2π/3a, -2π/(3√3a))` of graphene with the
-carbon-carbon distance `a`. They are those of Eq. (3) of Castro Neto et al. -/
+carbon-carbon distance `a` (Wallace 1947; Castro Neto et al., Section II.A, Eq. (3)). -/
 noncomputable def honeycombDiracPoint (a : ℝ) : HoneycombValley → EuclideanSpace ℝ (Fin 2)
   | .K => !₂[2 * π / (3 * a), 2 * π / (3 * √3 * a)]
   | .K' => !₂[2 * π / (3 * a), -(2 * π / (3 * √3 * a))]

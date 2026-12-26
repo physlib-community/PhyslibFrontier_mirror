@@ -47,6 +47,9 @@ therefore repeat with the periodicity of the reciprocal lattice.
 
 ## iv. References
 
+* F. Bloch, Über die Quantenmechanik der Elektronen in Kristallgittern, Z. Phys. 52 (1929),
+  555–600, § 1 (eigenfunctions in a triply periodic potential as a plane wave times a
+  lattice-periodic function), <https://doi.org/10.1007/BF01339455>. [ref: bloch_1929]
 * F. Göhmann, Introduction to Solid State Physics, lecture L5, Section 5.1, Eqs. (5.5) to (5.8)
   (the phases of the lattice translations and Bloch's theorem),
   <https://arxiv.org/html/2101.01780#S5.SS1>. [ref: goehmann_solid_state_2021]
@@ -71,9 +74,10 @@ variable {G : Type*} [AddCommGroup G] [AddGroup.FG G] {C : Crystal G}
 
 /-- The Bloch phases of a wave vector in a crystal. They assign to each translation of the crystal
 the phase by which it multiplies the plane wave with this wave vector. They are named after
-Felix Bloch. By Bloch's theorem (Göhmann, Section 5.1), the energy eigenstates of an electron in
-the crystal can be chosen so that each has a definite wave vector. A translation of the crystal then
-multiplies such an eigenstate by the Bloch phase of its wave vector. -/
+Felix Bloch (Bloch 1929). By Bloch's theorem (Bloch 1929; Göhmann, Section 5.1), the energy
+eigenstates of an electron in the crystal can be chosen so that each has a definite wave vector.
+A translation of the crystal then multiplies such an eigenstate by the Bloch phase of its wave
+vector. -/
 noncomputable def blochPhase (k : E) : AddChar G Circle where
   toFun a := Circle.exp ⟪k, R.vector a⟫
   map_zero_eq_one' := by simp
