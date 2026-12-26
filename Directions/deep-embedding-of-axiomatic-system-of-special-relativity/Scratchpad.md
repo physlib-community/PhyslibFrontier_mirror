@@ -30,9 +30,18 @@ namespace `FirstOrder.Language`, following Mathlib's `Language.order` and `parti
   SpaceTime (d + 1)` preserves: light cones, chronological futures, orthogonality to light signals,
   and (if `g 0 = 0`) parallel light rays.
 - `DilationLorentzTranslation.lean`: `dilationLorentzTranslation`, the automorphism
-  `p ↦ c • Λ • p + a`, which determines `c`, `Λ` and `a`. Section B: the Alexandrov-Zeeman theorem
+  `p ↦ c • Λ • p + a`, which determines `c`, `Λ` and `a`. Section B:
+  `exists_dilationLorentzTranslation_apply_eq_and_apply_eq`, if two pairs of events have the same
+  causal relation, then such an automorphism maps one pair to the other, in every dimension.
+  Section C: the Alexandrov-Zeeman theorem
   (Giulini, Theorem 4), `alexandrov_zeeman_theorem`: for `SpaceTime (d + 2)` every
   automorphism is a `dilationLorentzTranslation`. No continuity is assumed.
+- `PrincipleOfRelativity.lean`: what a formula can say about one or two events. A formula about one
+  event is true for every event or for none (`realize_const_iff`). A formula about two events
+  depends only on their causal relation (`realize_pair_iff_of_causallyFollows_iff`). Two pairs of
+  events satisfy the same formulas if and only if a `dilationLorentzTranslation` maps one to the
+  other (needs `d + 1`). So no formula expresses a given positive proper time, or absolute
+  simultaneity. This does not use the Alexandrov-Zeeman theorem.
 - `CausalStructure.lean`, sections G and H: the steps of that proof, for an automorphism `g` with
   `g 0 = 0`. For lightlike `w`, `⟪g x, g w⟫ₘ = k_w * ⟪x, w⟫ₘ`
   (`exists_pos_forall_minkowskiProduct_map_eq_mul`; additivity from `map_smul_add_smul`, positivity
@@ -66,6 +75,7 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   with the same Minkowski square, in every dimension:
   `exists_isOrthochronous_smul_eq_of_minkowskiProduct_self_neg` (spacelike) and
   `exists_isOrthochronous_smul_eq_of_timeComponent_pos` (future-directed, not spacelike).
+  Section C: the same for different Minkowski squares of the same sign, with a dilation.
 - `Tensors/RealTensor/Vector/Basic.lean`: `timeComponent` and `spatialPart` of sums, `ofTimeSpace`.
 - `Tensors/RealTensor/Vector/MinkowskiProduct.lean`: the Minkowski product of differences and
   multiples. `rw [map_sub]` picks the second argument first, so use these lemmas instead. Also: a
@@ -75,24 +85,11 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 
 ## Next
 
-- The principle of relativity, in a new file `CausalLanguage/PrincipleOfRelativity.lean`. All the
-  supporting results are in place. The file as first written (about 260 lines) is in patch set 2 of
-  change 609 on Gerrit. It was taken out so that the reflections and orbits come first, in a change of
-  their own. It has not been built again since, and it uses the old name
-  `minkowskiProduct_sub_sub_self_neg_iff` of the lemma in `CausallyRelated.lean`. The steps:
-  1. A formula about one event is true for every event or for none (`realize_add_right_iff`).
-  2. If two pairs of events have the same causal relation, then a `dilationLorentzTranslation` maps
-     one pair to the other. Rescale with `exists_pos_minkowskiProduct_smul_self_eq`, then use the two
-     lemmas of `Orthochronous/Orbit.lean`. This does not need the Alexandrov-Zeeman theorem, so it
-     holds in every dimension.
-  3. So the truth of a formula about two events depends only on which of them is in the chronological
-     future, or on the light cone, of the other.
-  4. So proper time cannot be expressed, nor simultaneity (this one needs `d + 1`).
 - A `Group` instance on `SpaceTime d ≃[Language.causal] SpaceTime d` (Mathlib has `refl`, `symm` and
   `comp` only). With the Alexandrov-Zeeman theorem and `dilationLorentzTranslation_inj`, it is the
   orthochronous Poincaré group with dilations (use `alexandrov_zeeman_theorem`).
   Physlib itself has no Poincaré group; the one in PhyslibAlpha may not be imported.
-- After the principle of relativity, statements about three or more events: which triples of events do
+- Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
   unlike absolute simultaneity.
@@ -109,7 +106,9 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 - `causalTheory` does not single out Minkowski spacetime. Axioms for the dimension, and for inertial
   observers and clocks, are missing.
 - Existing results not yet derived from axioms: `SpaceTime.properTime`, the twin paradox, time
-  dilation and length contraction.
+  dilation and length contraction. The causal language has no unit of time
+  (`not_exists_formula_realize_iff_properTimeBetween_eq`), so they need a richer language with
+  clocks, or statements about ratios of proper times.
 
 ## Review notes
 

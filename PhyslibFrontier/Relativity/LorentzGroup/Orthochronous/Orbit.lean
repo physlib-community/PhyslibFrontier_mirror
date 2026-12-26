@@ -24,6 +24,10 @@ one four-velocity to another, and `LorentzGroup.exists_generalizedBoost_smul_eq`
 timelike vectors with any Minkowski square. This module adds the spacelike and the lightlike
 vectors, for which the transformations are products of reflections.
 
+Two timelike vectors can have different Minkowski squares, and so can two spacelike vectors. Then a
+dilation, a change of the units of length and time, must be combined with the Lorentz
+transformation. We show this at the end of the module.
+
 The results hold in every dimension of space. For proper orthochronous transformations in `3 + 1`
 dimensions, see `PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit`.
 
@@ -34,11 +38,17 @@ dimensions, see `PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit`.
 - `LorentzGroup.exists_isOrthochronous_smul_eq_of_timeComponent_pos` : an orthochronous Lorentz
   transformation relates any two future-directed vectors with the same Minkowski square, if they
   are timelike or lightlike.
+- `LorentzGroup.exists_pos_isOrthochronous_smul_smul_eq_of_minkowskiProduct_self_neg` : an
+  orthochronous Lorentz transformation followed by a dilation relates any two spacelike vectors.
+- `LorentzGroup.exists_pos_isOrthochronous_smul_smul_eq_of_timeComponent_pos` : an orthochronous
+  Lorentz transformation followed by a dilation relates any two future-directed vectors which are
+  both timelike or both lightlike.
 
 ## iii. Table of contents
 
 - A. Spacelike vectors
 - B. Future-directed vectors
+- C. Vectors with different Minkowski squares
 
 ## iv. References
 
@@ -133,5 +143,35 @@ lemma exists_isOrthochronous_smul_eq_of_timeComponent_pos
     (hnn.trans huv) (hnn ▸ hu)
     (by rw [minkowskiProduct_symm, hn, minkowskiProduct_symm]; nlinarith [mul_pos hut hvt])
   exact ⟨Λ' * Λ, isOrthochronous_mul hΛ' hΛ, by rw [SemigroupAction.mul_smul, hΛu, hΛn]⟩
+
+/-!
+
+## C. Vectors with different Minkowski squares
+
+-/
+
+/-- An orthochronous Lorentz transformation followed by a dilation relates any two spacelike
+vectors. -/
+lemma exists_pos_isOrthochronous_smul_smul_eq_of_minkowskiProduct_self_neg
+    (hu : ⟪u, u⟫ₘ < 0) (hv : ⟪v, v⟫ₘ < 0) :
+    ∃ c : ℝ, 0 < c ∧ ∃ Λ : LorentzGroup d, IsOrthochronous Λ ∧ c • Λ • u = v := by
+  obtain ⟨c, hc, hcu⟩ := exists_pos_minkowskiProduct_smul_self_eq (div_pos_of_neg_of_neg hv hu)
+  obtain ⟨Λ, hΛ, h⟩ := exists_isOrthochronous_smul_eq_of_minkowskiProduct_self_neg hcu (hcu ▸ hv)
+  exact ⟨c, hc, Λ, hΛ, by rw [← h, smul_comm]⟩
+
+/-- An orthochronous Lorentz transformation followed by a dilation relates any two future-directed
+vectors which are both timelike or both lightlike. -/
+lemma exists_pos_isOrthochronous_smul_smul_eq_of_timeComponent_pos
+    (hu : 0 ≤ ⟪u, u⟫ₘ) (hv : 0 ≤ ⟪v, v⟫ₘ) (huv : ⟪u, u⟫ₘ = 0 ↔ ⟪v, v⟫ₘ = 0)
+    (hut : 0 < u.timeComponent) (hvt : 0 < v.timeComponent) :
+    ∃ c : ℝ, 0 < c ∧ ∃ Λ : LorentzGroup d, IsOrthochronous Λ ∧ c • Λ • u = v := by
+  obtain ⟨c, hc, hcu⟩ : ∃ c : ℝ, 0 < c ∧ ⟪c • u, c • u⟫ₘ = ⟪v, v⟫ₘ := by
+    by_cases h0 : ⟪u, u⟫ₘ = 0
+    · exact ⟨1, one_pos, by rw [one_smul, h0, huv.mp h0]⟩
+    · exact exists_pos_minkowskiProduct_smul_self_eq
+        (div_pos (hv.lt_of_ne' (huv.not.mp h0)) (hu.lt_of_ne' h0))
+  obtain ⟨Λ, hΛ, h⟩ := exists_isOrthochronous_smul_eq_of_timeComponent_pos hcu (hcu ▸ hv)
+    (by rw [timeComponent_smul]; exact mul_pos hc hut) hvt
+  exact ⟨c, hc, Λ, hΛ, by rw [← h, smul_comm]⟩
 
 end LorentzGroup

@@ -297,6 +297,7 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.ChronologicalFuture
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FutureLightCone
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.PrincipleOfRelativity
 import PhyslibFrontier.Relativity.Causality.CausallyFollows
 import PhyslibFrontier.Relativity.Causality.CausallyRelated
 import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary

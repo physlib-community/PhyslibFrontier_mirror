@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure
+import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Orbit
 /-!
 
 # Dilations, Lorentz transformations and translations
@@ -22,6 +23,11 @@ a vector `a`. An event `p` is mapped to `c • Λ • p + a`. The Lorentz transf
 translation together are a Poincaré transformation, which relates two inertial observers. The
 dilation is a change of the units of length and time. Cause and effect cannot detect it.
 
+We then ask which pairs of events these automorphisms relate. Two pairs of events have the same
+causal relation if signals can travel between them in the same directions, and if light signals
+connect both pairs or neither. We show that some `dilationLorentzTranslation` then maps one pair to
+the other. This holds in every dimension of space.
+
 With at least two dimensions of space there are no other automorphisms. This is the theorem of
 Alexandrov and Zeeman, which we prove at the end of this module. So cause and effect alone determine
 the Lorentz transformations, up to translations and a change of units. The steps of the proof, for
@@ -36,6 +42,8 @@ space the theorem fails.
 - `SpaceTime.dilationLorentzTranslation_inj` : two automorphisms of the form
   `dilationLorentzTranslation` are equal if and only if their dilations, their Lorentz
   transformations and their translations are equal.
+- `SpaceTime.exists_dilationLorentzTranslation_apply_eq_and_apply_eq` : if two pairs of events have
+  the same causal relation, then a `dilationLorentzTranslation` maps one pair to the other.
 - `SpaceTime.alexandrov_zeeman_theorem` : the theorem of Alexandrov and Zeeman. With at least two
   dimensions of space, every automorphism of the causal order is of the form
   `dilationLorentzTranslation`.
@@ -43,7 +51,8 @@ space the theorem fails.
 ## iii. Table of contents
 
 - A. The combined transformation
-- B. The theorem of Alexandrov and Zeeman
+- B. Pairs of events with the same causal relation
+- C. The theorem of Alexandrov and Zeeman
 
 ## iv. References
 
@@ -119,7 +128,83 @@ lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')
 
 /-!
 
-## B. The theorem of Alexandrov and Zeeman
+## B. Pairs of events with the same causal relation
+
+-/
+
+/-- If an orthochronous Lorentz transformation and a dilation map the vector from `p` to `q` to the
+vector from `p'` to `q'`, then together with a translation they map `p` to `p'` and `q` to `q'`. -/
+lemma dilationLorentzTranslation_apply_eq_and_apply_eq_of_smul_smul_sub_eq
+    {p q p' q' : SpaceTime d} (hc : 0 < c) (hΛ : LorentzGroup.IsOrthochronous Λ)
+    (h : c • Λ • (q - p) = q' - p') :
+    dilationLorentzTranslation hc hΛ (p' - c • Λ • p) p = p' ∧
+      dilationLorentzTranslation hc hΛ (p' - c • Λ • p) q = q' := by
+  rw [Lorentz.Vector.smul_sub, _root_.smul_sub, sub_eq_sub_iff_add_eq_add] at h
+  refine ⟨add_sub_cancel _ _, ?_⟩
+  rw [dilationLorentzTranslation_apply, add_sub, h, add_sub_cancel_right]
+
+/-- Suppose that a signal can travel from an event `p` to a different event `q`, and from `p'` to a
+different event `q'`. If both signals must travel at the speed of light, or neither, then a
+`dilationLorentzTranslation` maps `p` to `p'` and `q` to `q'`. -/
+lemma exists_dilationLorentzTranslation_apply_eq_and_apply_eq_of_causallyFollows
+    {p q p' q' : SpaceTime d} (hpq : causallyFollows p q) (hne : p ≠ q)
+    (hpq' : causallyFollows p' q') (hne' : p' ≠ q')
+    (hlight : ⟪q - p, q - p⟫ₘ = 0 ↔ ⟪q' - p', q' - p'⟫ₘ = 0) :
+    ∃ (c : ℝ) (hc : 0 < c) (Λ : LorentzGroup d) (hΛ : LorentzGroup.IsOrthochronous Λ)
+      (a : SpaceTime d), dilationLorentzTranslation hc hΛ a p = p' ∧
+        dilationLorentzTranslation hc hΛ a q = q' := by
+  have hfuture {x y : SpaceTime d} (h : causallyFollows x y) (hxy : x ≠ y) :
+      0 ≤ ⟪y - x, y - x⟫ₘ ∧ 0 < (y - x).timeComponent := by
+    obtain ⟨h1, h2⟩ := causallyFollows_zero_iff.mp (causallyFollows_zero_sub h)
+    exact ⟨h1, h2.lt_of_ne' fun h0 => hxy (sub_eq_zero.mp
+      (eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero h1 h0)).symm⟩
+  obtain ⟨h1, h2⟩ := hfuture hpq hne
+  obtain ⟨h1', h2'⟩ := hfuture hpq' hne'
+  obtain ⟨c, hc, Λ, hΛ, h⟩ :=
+    LorentzGroup.exists_pos_isOrthochronous_smul_smul_eq_of_timeComponent_pos h1 h1' hlight h2 h2'
+  exact ⟨c, hc, Λ, hΛ, _,
+    dilationLorentzTranslation_apply_eq_and_apply_eq_of_smul_smul_sub_eq hc hΛ h⟩
+
+/-- Two pairs of events have the same causal relation if signals can travel between them in the same
+directions, and if light signals connect both pairs or neither. Then a `dilationLorentzTranslation`
+maps the first pair to the second. This holds in every dimension of space. -/
+lemma exists_dilationLorentzTranslation_apply_eq_and_apply_eq {p q p' q' : SpaceTime d}
+    (hpq : causallyFollows p q ↔ causallyFollows p' q')
+    (hqp : causallyFollows q p ↔ causallyFollows q' p')
+    (hlight : ⟪q - p, q - p⟫ₘ = 0 ↔ ⟪q' - p', q' - p'⟫ₘ = 0) :
+    ∃ (c : ℝ) (hc : 0 < c) (Λ : LorentzGroup d) (hΛ : LorentzGroup.IsOrthochronous Λ)
+      (a : SpaceTime d), dilationLorentzTranslation hc hΛ a p = p' ∧
+        dilationLorentzTranslation hc hΛ a q = q' := by
+  have heq {x y : SpaceTime d} : x = y ↔ causallyFollows x y ∧ causallyFollows y x :=
+    ⟨by rintro rfl; exact ⟨causallyFollows_refl x, causallyFollows_refl x⟩,
+      fun h => causallyFollows_antisymm h.1 h.2⟩
+  have hne : p = q ↔ p' = q' := by rw [heq, heq, hpq, hqp]
+  by_cases h0 : p = q
+  · obtain rfl := h0
+    obtain rfl := hne.mp rfl
+    exact ⟨1, one_pos, 1, LorentzGroup.id_isOrthochronous, _,
+      dilationLorentzTranslation_apply_eq_and_apply_eq_of_smul_smul_sub_eq _ _ (by simp)⟩
+  by_cases h1 : causallyFollows p q
+  · exact exists_dilationLorentzTranslation_apply_eq_and_apply_eq_of_causallyFollows h1 h0
+      (hpq.mp h1) (hne.not.mp h0) hlight
+  by_cases h2 : causallyFollows q p
+  · obtain ⟨c, hc, Λ, hΛ, a, hq, hp⟩ :=
+      exists_dilationLorentzTranslation_apply_eq_and_apply_eq_of_causallyFollows h2 (Ne.symm h0)
+        (hqp.mp h2) (Ne.symm (hne.not.mp h0)) (by
+          rwa [minkowskiProduct_sub_sub_self_comm p, minkowskiProduct_sub_sub_self_comm p'])
+    exact ⟨c, hc, Λ, hΛ, a, hp, hq⟩
+  obtain ⟨c, hc, Λ, hΛ, h⟩ :=
+    LorentzGroup.exists_pos_isOrthochronous_smul_smul_eq_of_minkowskiProduct_self_neg
+      (minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated.mpr
+        (causallyRelated_iff.not.mpr (not_or.mpr ⟨h1, h2⟩)))
+      (minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated.mpr
+        (causallyRelated_iff.not.mpr (not_or.mpr ⟨hpq.not.mp h1, hqp.not.mp h2⟩)))
+  exact ⟨c, hc, Λ, hΛ, _,
+    dilationLorentzTranslation_apply_eq_and_apply_eq_of_smul_smul_sub_eq hc hΛ h⟩
+
+/-!
+
+## C. The theorem of Alexandrov and Zeeman
 
 -/
 
