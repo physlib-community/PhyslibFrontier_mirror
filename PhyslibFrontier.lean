@@ -47,6 +47,7 @@ import PhyslibFrontier.Cosmology.FLRW.ComovingDistanceOfRedshift
 import PhyslibFrontier.Cosmology.FLRW.HubbleParameterOfRedshift
 import PhyslibFrontier.Cosmology.FLRW.IsExpandingUntil
 import PhyslibFrontier.Cosmology.FLRW.Redshift
+import PhyslibFrontier.Cosmology.FLRW.SpecificCases.EinsteinDeSitter
 import PhyslibFrontier.Cosmology.FLRW.TimeOfRedshift
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.Basic
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.CircularOrbit
