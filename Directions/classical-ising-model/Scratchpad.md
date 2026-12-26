@@ -28,12 +28,13 @@
   `τ : V → IsingSpin`. The configuration of the whole lattice made from `σ : Λ → IsingSpin` and
   `τ` is `IsingSpin.withBoundaryCondition σ τ` (in `IsingSpin/WithBoundaryCondition.lean`, since it
   uses only `IsingSpin` and not `IsingModel`; defined as `Function.extend Subtype.val σ τ`).
-  `IsingModel/CanonicalEnsemble.lean` opens `IsingSpin` to use it. Use its lemmas (`_apply_coe`, `_apply_of_mem`,
+  `IsingModel/CanonicalEnsemble/Basic.lean` opens `IsingSpin` to use it. Use its lemmas (`_apply_coe`, `_apply_of_mem`,
   `_apply_of_notMem`, `_neg`, `_const`, `_of_subset`, `_restrict`, `_restrict_of_subset`) rather
-  than unfolding it. For nested regions `Λ ⊆ Λ'`, the configuration of `Λ'` with spins `ρ` in `Λ`
+  than unfolding it. For the order of configurations use `_mono`, `_down_le`, `_inf` and `_sup`, and
+  for an injective map of the sites `_comp`. For nested regions `Λ ⊆ Λ'`, the configuration of `Λ'` with spins `ρ` in `Λ`
   and `σ` elsewhere is `fun x : Λ' => withBoundaryCondition ρ (withBoundaryCondition σ τ) x`, and
   the restriction of `σ` to `Λ` is `fun x : Λ => σ ⟨x, h x.2⟩`.
-- Physlib's `CanonicalEnsemble ι` needs `ι : Type`, so `IsingModel/CanonicalEnsemble.lean` takes
+- Physlib's `CanonicalEnsemble ι` needs `ι : Type`, so `IsingModel/CanonicalEnsemble/Basic.lean` takes
   `V : Type`, not `V : Type*`. The ensemble has an `IsFinite` instance, so Physlib's lemmas for
   finite ensembles apply (`partitionFunction_of_fintype`, `probability_pos`,
   `sum_probability_eq_one`, `meanEnergy_of_fintype`). `μProd kB T` is the Gibbs distribution as
@@ -41,10 +42,29 @@
 - Statements about a flipped boundary condition come from `canonicalEnsemble_neg`, which writes
   the flipped ensemble as `CanonicalEnsemble.congr` along `MeasurableEquiv.neg`. Physlib's
   `*_congr` lemmas then give each thermodynamic quantity.
+- Observables are functions `f : (V → IsingSpin) → ℝ` of the configuration of the whole lattice.
+  `I.expectationValue Λ τ kB T` is a linear map on them, so `map_add`, `map_neg`, `map_smul` and
+  `map_sum` apply. The magnetisation at `x` is the expectation value of `fun σ => (σ x).toReal`.
+  It has no definition of its own yet.
+- `IsingSpin` has a `LinearOrder` with `down ≤ up`, and configurations have the pointwise order.
+  An increasing observable is a `Monotone f`. The plus and minus boundary conditions are written
+  `fun _ => up` and `fun _ => down`.
+- The FKG and Holley inequalities come from Mathlib's `fkg` and `holley`
+  (`Mathlib/Combinatorics/SetFamily/FourFunctions.lean`). They need non-negative functions, so the
+  proofs first subtract the value with every spin of the region down. The lemmas
+  `apply_withBoundaryCondition_sub_down_nonneg` and `_monotone` give what both need.
+- Folders follow the definitions. `canonicalEnsemble` is in `IsingModel/CanonicalEnsemble/Basic.lean`
+  (formerly `IsingModel/CanonicalEnsemble.lean`), and what is built from it goes in that folder.
+  Results about `expectationValue` go in `IsingModel/CanonicalEnsemble/ExpectationValue/`, one file
+  for each property.
+- The HTML version <https://arxiv.org/html/math/9905031> of Georgii–Häggström–Maes can be read by
+  the fetch tool. Section 4.3 has the next steps: Proposition 4.14 (existence of the plus state),
+  equation (15) (every Gibbs measure lies between the minus and plus states) and Theorem 4.15
+  (uniqueness exactly when the two magnetisations agree).
 - References: Friedli–Velenik, Statistical Mechanics of Lattice Systems, Chapter 3 would be the
   natural textbook to cite, but its site could not be read to check page numbers, so it is not
   cited yet. The PDFs on arXiv could not be read by the fetch tool either, so no new PDF page
-  numbers could be checked. `CanonicalEnsemble.lean` therefore cites the Wikipedia article
+  numbers could be checked. `CanonicalEnsemble/Basic.lean` therefore cites the Wikipedia article
   "Gibbs measure", section "Formal definition on lattices", whose content was checked. In the
   literature the Gibbs distribution of a region with a boundary condition is equation (4) in
   Section 2.6 of Georgii–Häggström–Maes, and equation (1.1) with the paragraph after it in
@@ -61,7 +81,7 @@
   (`mem_bonds`, `mk_mem_bonds`, `bonds_mono`), `energy`, spin-flip symmetry (`energy_neg`),
   locality (`energy_congr`), the bound `abs_energy_le`, and the aligned ground state for a
   non-negative coupling (`energy_const`, `energy_const_le`).
-- `CondensedMatter/LatticeModels/IsingModel/CanonicalEnsemble.lean`: the finite-volume Gibbs
+- `CondensedMatter/LatticeModels/IsingModel/CanonicalEnsemble/Basic.lean`: the finite-volume Gibbs
   distribution with a boundary condition, `canonicalEnsemble`, with its `IsFinite` instance and
   its partition function as a sum (`canonicalEnsemble_partitionFunction`). It depends on the
   boundary condition only through the neighbours of the region (`canonicalEnsemble_congr`).
@@ -72,7 +92,7 @@
   `canonicalEnsemble_probability_le_const`).
 - Symmetries of the lattice: `bonds_image` and `energy_image` in `IsingModel/Basic.lean`, and
   `configurationEquiv`, `canonicalEnsemble_image` (with `_partitionFunction`, `_probability`) in
-  `IsingModel/CanonicalEnsemble.lean`.
+  `IsingModel/CanonicalEnsemble/Basic.lean`.
 - `CondensedMatter/Crystal/Bravais/HypercubicGraph.lean`: `Crystal.hypercubicGraph`, its adjacency
   as a step along an axis and as coordinates differing by one in total, its degree `2 * d`, its
   connectedness, and the proof that neighbours are the sites at the smallest distance for
@@ -84,16 +104,29 @@
   four neighbours per site, the bound of the energy by the number of sites, and the translation
   invariance of the energy and the partition function.
 - `CondensedMatter/LatticeModels/IsingSpin/WithBoundaryCondition.lean`: `withBoundaryCondition`
-  and its lemmas; `CanonicalEnsemble.lean` now uses it everywhere instead of `Function.extend`.
+  and its lemmas; `CanonicalEnsemble/Basic.lean` now uses it everywhere instead of `Function.extend`.
 - Nested regions `Λ ⊆ Λ'`: in `IsingModel/Basic.lean`, `notMem_of_mem_bonds_sdiff` (with the other
   facts about `bonds` in section C), `energy_eq_energy_add_sum_sdiff` (the energy of `Λ'` is that
   of `Λ` plus the bonds of `Λ'` not touching `Λ`) and `energy_sub_energy_of_subset` (changing spins only inside `Λ`
-  changes the energy of `Λ'` as much as that of `Λ`). In `IsingModel/CanonicalEnsemble.lean`,
+  changes the energy of `Λ'` as much as that of `Λ`). In `IsingModel/CanonicalEnsemble/Basic.lean`,
   `canonicalEnsemble_energy_sub_of_subset` and the finite-volume DLR consistency
   `canonicalEnsemble_probability_of_subset`: the probability of `σ` in `Λ'` is the marginal
   probability of the spins of `σ` in `Λ' \ Λ` (a sum over the configurations `ρ` of `Λ`) times the
   probability of `σ` restricted to `Λ` in the ensemble of `Λ` with boundary condition
   `withBoundaryCondition σ τ`.
+- `CondensedMatter/LatticeModels/IsingModel/CanonicalEnsemble/ExpectationValue/Basic.lean`: `expectationValue`, as a sum
+  (`_eq_sum`), of a constant (`_const`), monotone in the observable (`_mono`), bounded
+  (`abs_expectationValue_le`), averaging in two steps for nested regions
+  (`expectationValue_expectationValue_of_subset`), the spin flip (`_neg`, `_neg_toReal`) and
+  symmetries of the lattice (`_image`). The nested regions use the exchange of spins
+  `IsingSpin.exchangeOfSubset` (with `exchangeOfSubset_involutive`, in
+  `IsingSpin/WithBoundaryCondition.lean`) and `canonicalEnsemble_withBoundaryCondition`.
+- `CondensedMatter/LatticeModels/IsingModel/CanonicalEnsemble/ExpectationValue/FortuinKasteleynGinibreInequality.lean`:
+  for a ferromagnet, the FKG inequality (`fortuin_kasteleyn_ginibre_inequality`) and the
+  non-negative covariance of two spins. The proof uses the order of spins in
+  `IsingSpin/Basic.lean`, `withBoundaryCondition_mono`, `_inf`, `_sup`,
+  `energy_inf_add_energy_sup_le` and `canonicalEnsemble_probability_mul_le_inf_mul_sup` (in
+  `CanonicalEnsemble/Basic.lean`, for ordered boundary conditions `τ ≤ τ'`).
 
 ## Next steps
 
@@ -101,14 +134,47 @@
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
-3. Expectation values of observables in `canonicalEnsemble` (the magnetisation of a site, spin
-   correlations) as integrals against `μProd`. With `canonicalEnsemble_neg_μProd` the
-   magnetisation changes sign when the boundary condition is flipped.
-4. Correlation inequalities for the ferromagnet (GKS, FKG), monotonicity in the boundary
-   condition, and the plus and minus states as limits over increasing regions.
-5. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
+3. Monotonicity in the boundary condition, in a new file
+   `IsingModel/CanonicalEnsemble/ExpectationValue/BoundaryConditionMonotonicity.lean`. It was left out of the change
+   with the FKG inequality to keep that change small. For a ferromagnet and `hf : Monotone f`:
+   - `expectationValue_mono_boundaryCondition`: `τ ≤ τ'` gives
+     `I.expectationValue Λ τ kB T f ≤ I.expectationValue Λ τ' kB T f`. This proof compiled, with
+     the imports and `open` line of `FortuinKasteleynGinibreInequality.lean`:
+
+     ```lean
+     have key := holley _ _ _ (apply_withBoundaryCondition_sub_down_nonneg hf τ')
+       (probability_nonneg_finite kB (I.canonicalEnsemble Λ τ) T)
+       (probability_nonneg_finite kB (I.canonicalEnsemble Λ τ') T)
+       (apply_withBoundaryCondition_sub_down_monotone hf τ')
+       (by rw [sum_probability_eq_one, sum_probability_eq_one])
+       (canonicalEnsemble_probability_mul_le_inf_mul_sup Λ kB T hJ hτ)
+     simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_probability_eq_one,
+       sub_le_sub_iff_right] at key
+     rw [expectationValue_eq_sum, expectationValue_eq_sum]
+     refine (Finset.sum_le_sum fun σ _ => mul_le_mul_of_nonneg_left
+       (hf (withBoundaryCondition_mono le_rfl hτ)) (probability_nonneg_finite kB _ T σ)).trans ?_
+     simpa only [mul_comm] using key
+     ```
+   - The bounds by the all-down and all-up boundary conditions follow with `down_le` and `le_up`.
+     With `expectationValue_neg_toReal` they give a non-negative magnetisation with plus boundary
+     spins.
+   - Growing regions: with plus boundary spins the expectation value of `f` does not increase when
+     the region grows, and with minus boundary spins it does not decrease. Rewrite with
+     `expectationValue_expectationValue_of_subset`, then use `expectationValue_mono`,
+     `expectationValue_const` and the bounds.
+   - Reference: Georgii–Häggström–Maes, Lemma 4.13 (`#S4.Thmthm13` of the HTML version) and
+     equations (13) and (14) (`#S4.E13`, `#S4.E14`).
+4. The plus and minus states as limits of `expectationValue Λ (fun _ => up)` and
+   `expectationValue Λ (fun _ => down)` over increasing regions (`Filter.atTop` on `Finset V`).
+   For increasing observables the limits exist by the monotonicity in the region of step 3
+   and `abs_expectationValue_le`. Every observable of finitely many spins is a linear combination of
+   increasing ones (products of the indicators of spin up), which gives the limit for all of them.
+   Translation invariance then follows from `expectationValue_image`.
+5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
+   boundary spins in the inverse temperature.
+6. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
    `LocalNet.CompatibleStates` can describe them as states on quasilocal observables, with the
    regions `Finset V` ordered by inclusion.
-6. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
+7. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
    states at low temperature (Peierls), then the critical point
    `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and sharpness of the transition).

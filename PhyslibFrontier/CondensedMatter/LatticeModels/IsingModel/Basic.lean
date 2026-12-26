@@ -29,6 +29,10 @@ inside.
 Flipping every spin does not change the energy. This symmetry is broken spontaneously in the
 ordered phase of the ferromagnet at low temperature.
 
+In a ferromagnet, let two configurations exchange spins, so that one gets the smaller and the
+other the larger of the two spins at each site. Their total energy does not increase. This is the
+source of the correlation inequalities of the ferromagnet.
+
 For nested regions `Λ ⊆ Λ'`, the bonds of `Λ'` that are not bonds of `Λ` have both ends outside
 `Λ`. Changing only the spins inside `Λ` therefore changes the energy of `Λ'` as much as the energy
 of `Λ`.
@@ -51,6 +55,8 @@ when such a symmetry is applied to the region and the spins together.
   together, does not change the energy.
 - `IsingModel.energy_const_le` : in a ferromagnet, a configuration with all spins aligned has the
   lowest energy.
+- `IsingModel.energy_inf_add_energy_sup_le` : in a ferromagnet, sorting the spins of two
+  configurations at each site does not increase their total energy.
 
 ## iii. Table of contents
 
@@ -142,6 +148,21 @@ lemma neg_coupling_le_bondEnergy (hJ : 0 ≤ I.coupling) (σ : V → IsingSpin) 
   rw [bondEnergy_mk, neg_mul]
   exact neg_le_neg (mul_le_of_le_one_right hJ (IsingSpin.toReal_mul_toReal_le_one _ _))
 
+variable {I} in
+/-- For a non-negative coupling constant, as in a ferromagnet, sorting the spins of two
+configurations does not increase the total energy of a bond in them. At each site, one configuration
+gets the smaller spin and the other gets the larger spin. -/
+lemma bondEnergy_inf_add_bondEnergy_sup_le (hJ : 0 ≤ I.coupling) (σ σ' : V → IsingSpin)
+    (e : Sym2 V) :
+    I.bondEnergy (σ ⊓ σ') e + I.bondEnergy (σ ⊔ σ') e ≤ I.bondEnergy σ e + I.bondEnergy σ' e := by
+  induction e using Sym2.ind with
+  | _ x y =>
+    have h (s t s' t' : IsingSpin) : s.toReal * t.toReal + s'.toReal * t'.toReal ≤
+        (s ⊓ s').toReal * (t ⊓ t').toReal + (s ⊔ s').toReal * (t ⊔ t').toReal := by
+      cases s <;> cases s' <;> cases t <;> cases t' <;> norm_num
+    simp only [bondEnergy_mk, ← mul_add, Pi.inf_apply, Pi.sup_apply]
+    exact mul_le_mul_of_nonpos_left (h _ _ _ _) (neg_nonpos.2 hJ)
+
 /-! ## C. The bonds of a region -/
 
 section Region
@@ -192,6 +213,9 @@ variable (I Λ) (σ σ' : V → IsingSpin)
 the bonds of `Λ`. The spins outside `Λ` act as a boundary condition. -/
 noncomputable def energy : ℝ := ∑ e ∈ I.bonds Λ, I.bondEnergy σ e
 
+/-- The energy of a region is the sum of the energies of its bonds. -/
+lemma energy_eq_sum : I.energy Λ σ = ∑ e ∈ I.bonds Λ, I.bondEnergy σ e := rfl
+
 /-- The empty region has zero energy. -/
 @[simp] lemma energy_empty : I.energy ∅ σ = 0 := by
   simp [energy]
@@ -232,6 +256,15 @@ lemma energy_const_le (hJ : 0 ≤ I.coupling) (s : IsingSpin) :
   Finset.sum_le_sum fun e _ => by
     rw [bondEnergy_const]
     exact neg_coupling_le_bondEnergy hJ σ e
+
+variable {I} in
+/-- For a non-negative coupling constant, as in a ferromagnet, sorting the spins of two
+configurations does not increase their total energy in a region. At each site, one configuration
+gets the smaller spin and the other gets the larger spin. -/
+lemma energy_inf_add_energy_sup_le (hJ : 0 ≤ I.coupling) :
+    I.energy Λ (σ ⊓ σ') + I.energy Λ (σ ⊔ σ') ≤ I.energy Λ σ + I.energy Λ σ' := by
+  simp only [energy_eq_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun e _ => bondEnergy_inf_add_bondEnergy_sup_le hJ σ σ' e
 
 /-! ## E. Nested regions -/
 

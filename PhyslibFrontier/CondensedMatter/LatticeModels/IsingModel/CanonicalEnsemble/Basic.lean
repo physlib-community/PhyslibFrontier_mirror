@@ -33,7 +33,9 @@ Gibbs measures of the infinite lattice.
 
 Flipping the boundary condition and every spin of `Λ` together changes nothing. In a ferromagnet
 whose boundary spins all point the same way, the configuration in which every spin of `Λ` points
-that way too is the most probable.
+that way too is the most probable. Now take two ordered boundary conditions and a configuration of
+`Λ` for each. Sorting the spins of the two configurations at each site does not lower the product
+of their probabilities. The Fortuin–Kasteleyn–Ginibre (FKG) inequality follows from this.
 
 A symmetry of the lattice maps a region to another region of the same shape. The two regions have
 the same thermodynamics when the boundary condition is carried along by the symmetry.
@@ -54,6 +56,8 @@ the same thermodynamics when the boundary condition is carried along by the symm
   to the ensemble of the image of the region.
 - `IsingModel.canonicalEnsemble_probability_le_const` : in a ferromagnet whose boundary spins all
   point the same way, the configuration with every spin pointing that way is the most probable.
+- `IsingModel.canonicalEnsemble_probability_mul_le_inf_mul_sup` : in a ferromagnet, sorting the
+  spins of two configurations at each site does not lower the product of their probabilities.
 
 ## iii. Table of contents
 
@@ -61,7 +65,7 @@ the same thermodynamics when the boundary condition is carried along by the symm
 - B. Dependence on the boundary condition
 - C. Nested regions
 - D. The spin flip
-- E. Aligned boundary spins
+- E. Ferromagnets
 - F. Symmetries of the lattice
 
 ## iv. References
@@ -122,6 +126,13 @@ lemma canonicalEnsemble_partitionFunction :
       ∑ σ : Λ → IsingSpin, Real.exp (-T.β kB * I.energy Λ (withBoundaryCondition σ τ)) :=
   partitionFunction_of_fintype kB _ T
 
+/-- The probability of a spin configuration `σ` of a region is its Boltzmann factor divided by the
+partition function. -/
+lemma canonicalEnsemble_probability (σ : Λ → IsingSpin) :
+    (I.canonicalEnsemble Λ τ).probability kB T σ =
+      Real.exp (-T.β kB * I.energy Λ (withBoundaryCondition σ τ)) /
+        (I.canonicalEnsemble Λ τ).mathematicalPartitionFunction kB T := rfl
+
 /-! ## B. Dependence on the boundary condition -/
 
 variable {I Λ τ τ'} in
@@ -137,6 +148,12 @@ lemma canonicalEnsemble_congr (h : ∀ x ∈ Λ, ∀ y ∉ Λ, I.graph.Adj x y �
   · exact hin y hy
   · rw [withBoundaryCondition_apply_of_notMem σ τ hy, withBoundaryCondition_apply_of_notMem σ τ' hy,
       h x hx y hy hxy]
+
+/-- Replacing the spins of the boundary condition inside the region by `ρ` does not change the
+canonical ensemble of the region. -/
+@[simp] lemma canonicalEnsemble_withBoundaryCondition (ρ : Λ → IsingSpin) :
+    I.canonicalEnsemble Λ (withBoundaryCondition ρ τ) = I.canonicalEnsemble Λ τ :=
+  canonicalEnsemble_congr fun _ _ _ hy _ => withBoundaryCondition_apply_of_notMem ρ τ hy
 
 /-! ## C. Nested regions -/
 
@@ -221,7 +238,7 @@ lemma canonicalEnsemble_neg_μProd :
       ((I.canonicalEnsemble Λ τ).μProd kB T).map Neg.neg := by
   rw [canonicalEnsemble_neg, μProd_congr, MeasurableEquiv.symm_neg, MeasurableEquiv.neg_apply]
 
-/-! ## E. Aligned boundary spins -/
+/-! ## E. Ferromagnets -/
 
 /-- When every boundary spin and every spin of a region is equal to `s`, the energy is minus the
 coupling constant times the number of bonds of the region. -/
@@ -250,6 +267,25 @@ lemma canonicalEnsemble_probability_le_const (hJ : 0 ≤ I.coupling) (s : IsingS
     (canonicalEnsemble_energy_const_le Λ hJ s σ) (neg_nonpos.2 (T.β kB).coe_nonneg)))
     (mathematicalPartitionFunction_nonneg kB _ T)
 
+variable {I τ τ'} in
+/-- Take a ferromagnet with boundary conditions `τ ≤ τ'` and a configuration of the region for each.
+Moving the lower spin at each site to the configuration for `τ`, and the higher spin to the one for
+`τ'`, does not lower the product of their probabilities. -/
+lemma canonicalEnsemble_probability_mul_le_inf_mul_sup (hJ : 0 ≤ I.coupling) (hτ : τ ≤ τ')
+    (σ σ' : Λ → IsingSpin) :
+    (I.canonicalEnsemble Λ τ).probability kB T σ *
+        (I.canonicalEnsemble Λ τ').probability kB T σ' ≤
+      (I.canonicalEnsemble Λ τ).probability kB T (σ ⊓ σ') *
+        (I.canonicalEnsemble Λ τ').probability kB T (σ ⊔ σ') := by
+  simp only [canonicalEnsemble_probability, div_mul_div_comm, ← Real.exp_add, ← mul_add]
+  refine div_le_div_of_nonneg_right (Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left ?_
+    (neg_nonpos.2 (T.β kB).coe_nonneg))) (mul_nonneg (mathematicalPartitionFunction_nonneg kB _ T)
+      (mathematicalPartitionFunction_nonneg kB _ T))
+  have h := energy_inf_add_energy_sup_le Λ (withBoundaryCondition σ τ)
+    (withBoundaryCondition σ' τ') hJ
+  rwa [← withBoundaryCondition_inf, ← withBoundaryCondition_sup, inf_eq_left.2 hτ,
+    sup_eq_right.2 hτ] at h
+
 /-! ## F. Symmetries of the lattice -/
 
 variable {I} (φ : I.graph ≃g I.graph)
@@ -273,14 +309,7 @@ lemma canonicalEnsemble_image : I.canonicalEnsemble (Λ.image φ) τ =
     inferInstance
   refine CanonicalEnsemble.ext (funext fun σ => ?_) rfl rfl hfinite.μ_eq_count.symm
   rw [energy_congr_apply, canonicalEnsemble_energy, canonicalEnsemble_energy, energy_image]
-  congr 1
-  funext x
-  by_cases hx : x ∈ Λ
-  · rw [Function.comp_apply, withBoundaryCondition_apply_of_mem σ τ (Finset.mem_image_of_mem φ hx),
-      withBoundaryCondition_apply_of_mem _ _ hx, configurationEquiv_apply]
-  · rw [Function.comp_apply,
-      withBoundaryCondition_apply_of_notMem σ τ (φ.injective.mem_finset_image.not.2 hx),
-      withBoundaryCondition_apply_of_notMem _ _ hx, Function.comp_apply]
+  exact congrArg _ (withBoundaryCondition_comp φ.injective Λ σ τ)
 
 /-- The partition function of a region does not change when a symmetry `φ` of the lattice is
 applied to the region and the boundary condition together. -/

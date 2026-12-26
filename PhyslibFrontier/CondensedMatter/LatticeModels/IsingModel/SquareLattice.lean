@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
-public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.Basic
 /-!
 
 # The Ising model on the square lattice
