@@ -38,6 +38,11 @@ turns integrals of plane waves at time zero into spatial Fourier transforms.
 
 ## iv. References
 
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part A, pp. 186–187 (the positive-energy massive momentum orbits and their
+  Lorentz-invariant integration).
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/186>.
+  [ref: wigner_1939]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, momentum orbits.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
