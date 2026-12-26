@@ -29,8 +29,14 @@ slow-roll approximation it ends at the field value where `ε = 1`.
 
 ## iv. References
 
-* D. Baumann, TASI Lectures on Inflation, section 6.2, equation (81).
-  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E81. [ref: baumann_2009_tasi]
+* D. Baumann, TASI Lectures on Inflation, Section 6.2, equation (81) (inflation ends when the
+  slow-roll parameter of the potential is approximately one).
+  <https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E81>. [ref: baumann_2009_tasi]
+* A. R. Liddle, P. Parsons and J. D. Barrow, Formalising the slow-roll approximation in inflation,
+  Phys. Rev. D 50 (1994), 7222–7232, Section 2.2, equation (2.13). Inflation lasts
+  exactly while a slow-roll parameter defined from the Hubble parameter is below one. The condition
+  `ε = 1` on the potential is an approximation to this.
+  <https://ar5iv.labs.arxiv.org/html/astro-ph/9408015#S2.E13>. [ref: liddle_parsons_barrow_1994]
 
 -/
 
@@ -46,7 +52,8 @@ variable (I : SingleFieldInflation)
 
 -/
 
-/-- Inflation ends at the field value `φ` when the slow-roll parameter `ε` equals one there. -/
+/-- Inflation ends at the field value `φ` when the slow-roll parameter `ε` equals one there. This is
+  the approximate condition in equation (81) of Baumann, taken as exact. -/
 def IsEndOfInflation (φ : ℝ) : Prop := I.slowRollEpsilon φ = 1
 
 /-- Inflation ends at the field value `φ` exactly when the slow-roll parameter `ε` equals one

@@ -33,8 +33,13 @@ potential and `M` is the reduced Planck mass.
 
 ## iv. References
 
-* D. Baumann, TASI Lectures on Inflation, section 6.2, equations (82) and (83).
-  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E82. [ref: baumann_2009_tasi]
+* D. Baumann, TASI Lectures on Inflation, Section 6.2, equations (82) and (83) (the number of
+  e-folds before the end of inflation, in units where `M = 1`).
+  <https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E82>. [ref: baumann_2009_tasi]
+* A. R. Liddle and D. H. Lyth, COBE, gravitational waves, inflation and extended inflation,
+  Phys. Lett. B 291 (1992), 391–398, Section 3, equation (15) (the number of Hubble times
+  before the end of inflation as an integral of `V / V'`, where `M² = m_P²/(8π)`).
+  <https://ar5iv.labs.arxiv.org/html/astro-ph/9208007#S0.E15>. [ref: liddle_lyth_1992]
 
 -/
 
@@ -56,7 +61,7 @@ variable (I : SingleFieldInflation)
 
 /-- The number of e-folds `N = ∫ V / (M² V') dφ` of slow-roll inflation, from the field value `φEnd`
   at the end of inflation to the field value `φ`. Here `V` is the inflaton potential and `M` is the
-  reduced Planck mass. -/
+  reduced Planck mass. This is the slow-roll form of equation (82) of Baumann. -/
 def numberOfEFolds (φEnd φ : ℝ) : ℝ :=
   ∫ x in φEnd..φ, I.potential x / (I.reducedPlanckMass ^ 2 * deriv I.potential x)
 

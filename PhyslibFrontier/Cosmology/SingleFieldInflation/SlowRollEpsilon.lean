@@ -29,8 +29,17 @@ pure number, and it is small while the field rolls slowly.
 
 ## iv. References
 
-* D. Baumann, TASI Lectures on Inflation, section 6.2, equation (74).
-  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E74. [ref: baumann_2009_tasi]
+* D. Baumann, TASI Lectures on Inflation, Section 6.2, equation (74) (the slow-roll parameter
+  `ε` of the potential). <https://ar5iv.labs.arxiv.org/html/0907.5424#S6.E74>.
+  [ref: baumann_2009_tasi]
+* A. R. Liddle and D. H. Lyth, COBE, gravitational waves, inflation and extended inflation,
+  Phys. Lett. B 291 (1992), 391–398, Section 3, equations (11) and (13) (the slow-roll
+  condition `ε ≪ 1` and the definition of `ε`, where `M² = m_P²/(8π)`).
+  <https://ar5iv.labs.arxiv.org/html/astro-ph/9208007#S0.E13>. [ref: liddle_lyth_1992]
+* A. R. Liddle, P. Parsons and J. D. Barrow, Formalising the slow-roll approximation in inflation,
+  Phys. Rev. D 50 (1994), 7222–7232, Section 2.1, equation (2.6) (the same parameter,
+  credited to Liddle and Lyth). <https://ar5iv.labs.arxiv.org/html/astro-ph/9408015#S2.E6>.
+  [ref: liddle_parsons_barrow_1994]
 
 -/
 
@@ -49,7 +58,8 @@ variable (I : SingleFieldInflation)
 -/
 
 /-- The slow-roll parameter `ε = (M²/2) (V'/V)²` at the field value `φ`, with `V` the inflaton
-  potential and `M` the reduced Planck mass. It measures the slope of the potential. -/
+  potential and `M` the reduced Planck mass. It measures the slope of the potential. This is
+  equation (74) of Baumann. -/
 def slowRollEpsilon (φ : ℝ) : ℝ :=
   I.reducedPlanckMass ^ 2 / 2 * (deriv I.potential φ / I.potential φ) ^ 2
 
