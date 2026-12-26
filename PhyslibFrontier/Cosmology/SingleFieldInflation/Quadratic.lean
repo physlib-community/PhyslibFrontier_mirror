@@ -42,8 +42,14 @@ mass `m` drops out of all these results.
 
 ## iv. References
 
-* D. Baumann, TASI Lectures on Inflation, section 6.3, equations (86) to (89).
-  https://ar5iv.labs.arxiv.org/html/0907.5424#S6.SS3. [ref: baumann_2009_tasi]
+* D. Baumann, TASI Lectures on Inflation, Section 6.3, equations (86) to (89) (the quadratic
+  potential, its slow-roll parameters, the end of inflation and the number of e-folds).
+  <https://ar5iv.labs.arxiv.org/html/0907.5424#S6.SS3>. [ref: baumann_2009_tasi]
+* A. Linde, Inflationary Cosmology, Lect. Notes Phys. 738 (2008), 1–54, Section 2.1 (chaotic
+  inflation with the quadratic potential). <https://ar5iv.labs.arxiv.org/html/0705.0164#S2.SS1>.
+  [ref: linde_2008]
+* A. D. Linde, Chaotic inflation, Phys. Lett. B 129 (1983), 177–181 (the proposal of chaotic
+  inflation). <https://doi.org/10.1016/0370-2693(83)90837-7>. [ref: linde_1983]
 
 -/
 
@@ -60,7 +66,7 @@ namespace Cosmology.SingleFieldInflation
 -/
 
 /-- Quadratic inflation, with the potential `V(φ) = ½m²φ²` of a free inflaton of mass `m` and the
-  reduced Planck mass `M`. -/
+  reduced Planck mass `M`. This is the potential in equation (86) of Baumann. -/
 def quadratic (m M : ℝ) (hM : 0 < M) : SingleFieldInflation where
   potential φ := 1 / 2 * m ^ 2 * φ ^ 2
   reducedPlanckMass := M
@@ -100,7 +106,7 @@ lemma deriv_deriv_potential_quadratic :
 -/
 
 /-- The slow-roll parameter `ε` of quadratic inflation is `2M²/φ²` at the field value `φ`, with `M`
-  the reduced Planck mass. -/
+  the reduced Planck mass. This is part of equation (87) of Baumann. -/
 lemma slowRollEpsilon_quadratic (hm : m ≠ 0) (φ : ℝ) :
     (quadratic m M hM).slowRollEpsilon φ = 2 * M ^ 2 / φ ^ 2 := by
   rw [slowRollEpsilon_eq, deriv_potential_quadratic, potential_quadratic,
@@ -110,7 +116,7 @@ lemma slowRollEpsilon_quadratic (hm : m ≠ 0) (φ : ℝ) :
   · field_simp
 
 /-- The slow-roll parameter `η` of quadratic inflation is `2M²/φ²` at the field value `φ`, with `M`
-  the reduced Planck mass. -/
+  the reduced Planck mass. This is part of equation (87) of Baumann. -/
 lemma slowRollEta_quadratic (hm : m ≠ 0) (φ : ℝ) :
     (quadratic m M hM).slowRollEta φ = 2 * M ^ 2 / φ ^ 2 := by
   rw [slowRollEta_eq, deriv_deriv_potential_quadratic, potential_quadratic,
@@ -135,7 +141,7 @@ lemma isEndOfInflation_quadratic_iff_sq (hm : m ≠ 0) (φ : ℝ) :
   · rw [div_eq_one_iff_eq (by positivity), eq_comm]
 
 /-- Quadratic inflation ends at the field values `φ = √2 M` and `φ = -√2 M`, with `M` the
-  reduced Planck mass. -/
+  reduced Planck mass. The positive value is in equation (88) of Baumann. -/
 lemma isEndOfInflation_quadratic_iff (hm : m ≠ 0) (φ : ℝ) :
     (quadratic m M hM).IsEndOfInflation φ ↔ φ = √2 * M ∨ φ = -(√2 * M) := by
   rw [isEndOfInflation_quadratic_iff_sq hM hm, ← sq_eq_sq_iff_eq_or_eq_neg, mul_pow,
@@ -173,7 +179,8 @@ lemma numberOfEFolds_quadratic (hm : m ≠ 0) (φ₀ φ : ℝ) :
 variable {φEnd : ℝ}
 
 /-- The number of e-folds of quadratic inflation from its end, at the field value `φEnd`, to the
-  field value `φ` is `N = φ²/(4M²) - 1/2`, with `M` the reduced Planck mass. -/
+  field value `φ` is `N = φ²/(4M²) - 1/2`, with `M` the reduced Planck mass. This is equation (89)
+  of Baumann. -/
 lemma IsEndOfInflation.numberOfEFolds_quadratic (hm : m ≠ 0)
     (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
     (quadratic m M hM).numberOfEFolds φEnd φ = φ ^ 2 / (4 * M ^ 2) - 1 / 2 := by
