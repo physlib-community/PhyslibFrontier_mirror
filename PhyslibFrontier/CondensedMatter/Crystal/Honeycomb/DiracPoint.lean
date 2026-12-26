@@ -98,7 +98,6 @@ variable {a : ℝ}
 lemma blochPhase_honeycombDiracPoint_K_ne_K' (ha : a ≠ 0) :
     (honeycomb a).blochPhase (honeycombDiracPoint a .K) ≠
       (honeycomb a).blochPhase (honeycombDiracPoint a .K') := by
-  have h3 : √3 ≠ 0 := by positivity
   rw [Ne, blochPhase_eq_blochPhase_iff,
     mem_reciprocalLattice_iff_of_basis _ (Pi.basisFun ℤ (Fin 2))]
   intro h
@@ -119,7 +118,6 @@ lemma blochPhase_neg_honeycombDiracPoint_K (ha : a ≠ 0) :
   intro j
   refine ⟨-1, ?_⟩
   rw [vector_honeycomb_basisFun]
-  have h3 : √3 ≠ 0 := by positivity
   fin_cases j <;> simp [PiLp.inner_apply, Fin.sum_univ_two] <;> field_simp <;> ring
 
 /-! ## C. The Dirac points in the first Brillouin zone -/

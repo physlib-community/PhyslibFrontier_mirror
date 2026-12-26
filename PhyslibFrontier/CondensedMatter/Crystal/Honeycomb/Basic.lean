@@ -160,22 +160,16 @@ variable {a}
 /-- The primitive vectors `a₁` and `a₂` of the honeycomb lattice are not parallel. -/
 lemma linearIndependent_vector_honeycomb_comp_basisFun (ha : a ≠ 0) :
     LinearIndependent ℝ ((honeycomb a).vector ∘ Pi.basisFun ℤ (Fin 2)) := by
-  have h3 : √3 ≠ 0 := by positivity
-  have hv : (honeycomb a).vector ∘ Pi.basisFun ℤ (Fin 2) =
-      ![!₂[3 * a / 2, √3 * a / 2], !₂[3 * a / 2, -(√3 * a / 2)]] :=
-    funext (vector_honeycomb_basisFun a)
-  rw [hv, LinearIndependent.pair_iff]
+  rw [show (honeycomb a).vector ∘ Pi.basisFun ℤ (Fin 2) = _ from
+    funext (vector_honeycomb_basisFun a), LinearIndependent.pair_iff]
   intro s t hst
-  have h₀ := congrArg (fun x : EuclideanSpace ℝ (Fin 2) => x 0) hst
-  have h₁ := congrArg (fun x : EuclideanSpace ℝ (Fin 2) => x 1) hst
-  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply] at h₀ h₁
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h₀ h₁
-  have hst' : s + t = 0 := by
-    have : 3 * a / 2 * (s + t) = 0 := by linear_combination h₀
-    simpa [ha] using this
-  have hst'' : s - t = 0 := by
-    have : √3 * a / 2 * (s - t) = 0 := by linear_combination h₁
-    simpa [ha, h3] using this
+  have h₀ := congrArg (· 0) hst
+  have h₁ := congrArg (· 1) hst
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at h₀ h₁
+  have hsum : (s + t) * a = 0 := by linear_combination 2 / 3 * h₀
+  have hdiff : (s - t) * (√3 * a) = 0 := by linear_combination 2 * h₁
+  simp [ha] at hsum hdiff
   constructor <;> linarith
 
 /-- The honeycomb lattice of graphene fills the plane. -/
