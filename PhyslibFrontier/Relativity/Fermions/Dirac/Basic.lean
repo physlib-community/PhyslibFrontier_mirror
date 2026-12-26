@@ -18,17 +18,20 @@ the left-handed spinor, then the two of the dual right-handed one. In this modul
 coordinates of a Dirac fermion in this basis, and the matrix of the action of `SL(2, ℂ)`. The
 left-handed spinor transforms with the matrix `A` itself, and the dual right-handed one with
 `(A⁻¹)ᴴ`. These two formulas turn statements about Dirac fermions into statements about `4 × 4`
-matrices, as Physlib already does for the gamma matrices. The matrix `-1` of `SL(2, ℂ)`, the lift
-of the rotation by `2 π`, acts as minus the identity. Physlib's Dirac fermions carry no topology,
-so derivatives and integrals of spinor fields are taken in the chiral coordinates. The action of
-`SL(2, ℂ)` on these coordinates is the continuous linear equivalence
-`Fermion.Dirac.repCoordCLE A`. We also note that a Dirac fermion is
-zero exactly when both of its Weyl components are. The negative of a Dirac fermion negates both
-of its Weyl components, and a complex multiple of a Dirac fermion multiplies each component.
+matrices, as Physlib already does for the gamma matrices. Conversely, the four `2 × 2` blocks of
+such a matrix give the action of a linear map on the two Weyl spinors. The matrix `-1` of
+`SL(2, ℂ)`, the lift of the rotation by `2 π`, acts as minus the identity. Physlib's Dirac
+fermions carry no topology, so derivatives and integrals of spinor fields are taken in the chiral
+coordinates. The action of `SL(2, ℂ)` on these coordinates is the continuous linear equivalence
+`Fermion.Dirac.repCoordCLE A`. We also note that a Dirac fermion is zero exactly when both of its
+Weyl components are. The negative of a Dirac fermion negates both of its Weyl components, and a
+complex multiple of a Dirac fermion multiplies each component.
 
 ## ii. Key results
 
 - `Fermion.Dirac.chiralBasis_repr_mk` : the chiral coordinates of a Dirac fermion.
+- `Fermion.Dirac.apply_mk_of_toMatrix_eq_fromBlocks` : the chiral blocks of a linear map give its
+  action on the two Weyl spinors.
 - `Fermion.Dirac.rep_toMatrix` : the action of `SL(2, ℂ)` is block diagonal in the chiral basis.
 - `Fermion.Dirac.rep_neg_one` : the matrix `-1` acts as minus the identity.
 - `Fermion.Dirac.repCoordCLE` : the action of `SL(2, ℂ)` on the chiral coordinates.
@@ -79,6 +82,25 @@ lemma chiralBasis_repr_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     simp [Fin.sum_univ_two]
   rw [h, chiralBasis.repr_sum_self]
 
+/-- Let the matrix of the linear map `f` on Dirac fermions in the chiral basis have the `2 × 2`
+blocks `A`, `B`, `C` and `D`. Then `f` sends the fermion with left-handed spinor `ψ` and dual
+right-handed spinor `χ` to the one with spinors `A ψ + B χ` and `C ψ + D χ`. -/
+lemma apply_mk_of_toMatrix_eq_fromBlocks {f : Module.End ℂ Dirac}
+    {A B C D : Matrix (Fin 2) (Fin 2) ℂ}
+    (hf : LinearMap.toMatrix chiralBasis chiralBasis f = (fromBlocks A B C D).submatrix
+      (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv (m := 2) (n := 2)).symm)
+    (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+    f ⟨ψ, χ⟩ = ⟨⟨A *ᵥ ψ.val + B *ᵥ χ.val⟩, ⟨C *ᵥ ψ.val + D *ᵥ χ.val⟩⟩ := by
+  have h (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
+      ⇑(chiralBasis.repr ⟨ψ, χ⟩) = Sum.elim ψ.val χ.val ∘ finSumFinEquiv.symm := by
+    rw [chiralBasis_repr_mk]
+    ext i
+    fin_cases i <;> rfl
+  refine chiralBasis.repr.injective (DFunLike.coe_injective ?_)
+  rw [← LinearMap.toMatrix_mulVec_repr chiralBasis chiralBasis, hf, h, h, submatrix_mulVec_equiv,
+    Equiv.symm_symm, Function.comp_assoc, Equiv.symm_comp_self, Function.comp_id,
+    fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr]
+
 /-!
 
 ## B. The matrix of the Lorentz action
@@ -92,22 +114,12 @@ lemma rep_toMatrix (A : SL(2, ℂ)) :
     LinearMap.toMatrix chiralBasis chiralBasis (rep A) =
       (fromBlocks A.1 0 0 (A.1⁻¹)ᴴ).submatrix
         (finSumFinEquiv (m := 2) (n := 2)).symm (finSumFinEquiv (m := 2) (n := 2)).symm := by
-  have hL : (0 : LeftHandedWeyl).val = 0 := LeftHandedWeyl.toFin2ℂEquiv.map_zero
-  have hR : (0 : DualRightHandedWeyl).val = 0 := DualRightHandedWeyl.toFin2ℂEquiv.map_zero
-  ext i j
-  obtain ⟨i, rfl⟩ := (finSumFinEquiv (m := 2) (n := 2)).surjective i
-  obtain ⟨j, rfl⟩ := (finSumFinEquiv (m := 2) (n := 2)).surjective j
-  rw [LinearMap.toMatrix_apply]
-  simp only [submatrix_apply, Equiv.symm_apply_apply]
-  rcases j with j | j
-  · rw [finSumFinEquiv_apply_left, chiralBasis_cast_add, rep_apply_mk, chiralBasis_repr_mk,
-      LeftHandedWeyl.rep_apply, LeftHandedWeyl.basis_val, map_zero, hR]
-    rcases i with i | i <;> simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right] <;>
-      fin_cases i <;> fin_cases j <;> simp
-  · rw [finSumFinEquiv_apply_right, chiralBasis_nat_add, rep_apply_mk, chiralBasis_repr_mk,
-      DualRightHandedWeyl.rep_apply, DualRightHandedWeyl.basis_val, map_zero, hL]
-    rcases i with i | i <;> simp only [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right] <;>
-      fin_cases i <;> fin_cases j <;> simp
+  rw [← LinearMap.toMatrix_toLin chiralBasis chiralBasis (submatrix _ _ _)]
+  congr 1
+  refine LinearMap.ext fun ⟨ψ, χ⟩ => ?_
+  rw [rep_apply_mk, apply_mk_of_toMatrix_eq_fromBlocks (LinearMap.toMatrix_toLin _ _ _),
+    LeftHandedWeyl.rep_apply, DualRightHandedWeyl.rep_apply, zero_mulVec, zero_mulVec, add_zero,
+    zero_add]
 
 /-- The `SL(2, ℂ)` matrix `-1` acts on Dirac fermions as minus the identity. It is a lift of the
 identity Lorentz transformation, and it is the lift of the rotation by `2 π`. So a Dirac fermion

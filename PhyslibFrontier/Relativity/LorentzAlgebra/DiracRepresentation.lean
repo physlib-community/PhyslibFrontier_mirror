@@ -209,15 +209,8 @@ lemma diracRepresentation_apply_mk (X : lorentzAlgebra) (ψ : LeftHandedWeyl)
     diracRepresentation X ⟨ψ, χ⟩ =
       ⟨⟨leftHandedWeylRepresentation X *ᵥ ψ.val⟩,
         ⟨dualRightHandedWeylRepresentation X *ᵥ χ.val⟩⟩ := by
-  apply chiralBasis.repr.injective
-  ext i
-  rw [← LinearMap.toMatrix_mulVec_repr chiralBasis chiralBasis, diracRepresentation_toMatrix,
-    chiralBasis_repr_mk, chiralBasis_repr_mk]
-  have h0 : (finSumFinEquiv (m := 2) (n := 2)).symm 0 = Sum.inl 0 := rfl
-  have h1 : (finSumFinEquiv (m := 2) (n := 2)).symm 1 = Sum.inl 1 := rfl
-  have h2 : (finSumFinEquiv (m := 2) (n := 2)).symm 2 = Sum.inr 0 := rfl
-  have h3 : (finSumFinEquiv (m := 2) (n := 2)).symm 3 = Sum.inr 1 := rfl
-  fin_cases i <;> simp [mulVec, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two, h0, h1, h2, h3]
+  rw [apply_mk_of_toMatrix_eq_fromBlocks (diracRepresentation_toMatrix X), zero_mulVec,
+    zero_mulVec, add_zero, zero_add]
 
 /-!
 
@@ -361,18 +354,10 @@ lemma diracRepresentation_mul_gamma_sub_gamma_mul (X : lorentzAlgebra) (ν : Fin
 right-handed. -/
 lemma diracRepresentation_mul_gamma5_eq_gamma5_mul (X : lorentzAlgebra) :
     diracRepresentation X * gamma5 = gamma5 * diracRepresentation X := by
-  refine (LinearMap.toMatrix chiralBasis chiralBasis).injective ?_
-  rw [LinearMap.toMatrix_mul, LinearMap.toMatrix_mul, gamma5_toMatrix,
-    diracRepresentation_toMatrix]
-  have hl (a : Fin 2) :
-      ![(-1 : ℂ), -1, 1, 1] (finSumFinEquiv (m := 2) (n := 2) (Sum.inl a)) = -1 := by
-    fin_cases a <;> rfl
-  have hr (a : Fin 2) :
-      ![(-1 : ℂ), -1, 1, 1] (finSumFinEquiv (m := 2) (n := 2) (Sum.inr a)) = 1 := by
-    fin_cases a <;> rfl
-  refine (reindex (finSumFinEquiv (m := 2) (n := 2)).symm
-    (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
-  rintro (a | a) (b | b) <;> simp [hl, hr]
+  refine LinearMap.ext fun ⟨ψ, χ⟩ => ?_
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, gamma5_apply_mk, diracRepresentation_apply_mk,
+    diracRepresentation_apply_mk, gamma5_apply_mk, LeftHandedWeyl.val_neg, mulVec_neg]
+  rfl
 
 /-!
 
