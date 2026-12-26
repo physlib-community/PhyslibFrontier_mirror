@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.InclStandardModel
+public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.StandardModelFermionLabel
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.StandardModelFermionSign
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.HyperchargeConservation
@@ -220,21 +221,29 @@ lemma representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_h
       U1LieAlgebra.toReal y • Matrix.diagonal fun i =>
         ((Fin.append StandardModel.hypercharge (fun _ : Fin 1 => 0) i : ℝ) : ℂ) := by
   refine Matrix.ext fun i j => ?_
-  rw [representationMatrix_oneGenerationInStandardModelBasis_apply,
-    representationMatrix_fermionLabelEquiv_of_eq_diagonal _
-      ((GaugeAlgebra.val_inclStandardModel_hypercharge y).trans (Matrix.diagonal_smul _ _).symm),
-    Matrix.smul_apply]
   obtain rfl | hij := eq_or_ne i j
-  · rw [Matrix.diagonal_apply_eq, ite_eq_left rfl]
-    rcases standardModelFermionLabel_standardModelFermionSign_cases i with
-      ⟨c, k, h, hl, hs⟩ | ⟨h, hl, hs⟩ | ⟨h, hl, hs⟩ | ⟨h, hl, hs⟩ | ⟨c, h, hl, hs⟩ | ⟨h, hl, hs⟩ |
-      ⟨h, hl, hs⟩ | ⟨h, hl, hs⟩ | ⟨h, hl, hs⟩ <;>
-    rw [hl, hs, h] <;>
-    simp only [Sum.elim_inl, Sum.elim_inr, Fin.append_left, Fin.append_right, Pi.zero_apply,
-      Pi.smul_apply, StandardModel.hypercharge_eq_append, Complex.real_smul] <;> push_cast <;> ring1
-  · rw [Matrix.diagonal_apply_ne _ hij,
-      ite_eq_right (bijective_standardModelFermionLabel.injective.ne hij), smul_zero, mul_zero,
-      zero_mul]
+  · rw [Matrix.smul_apply, Matrix.diagonal_apply_eq]
+    rcases StandardModel.exists_eq_index i with ⟨c, k, rfl⟩ | ⟨c, rfl⟩ | ⟨c, rfl⟩ | ⟨k, rfl⟩ | rfl |
+      rfl <;>
+    simp only [
+      representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_quarkDoubletIndex,
+      representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_upAntiquarkIndex,
+      representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_downAntiquarkIndex,
+      representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_leptonDoubletIndex,
+      representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_positronIndex,
+      representationMatrix_oneGenerationInStandardModelBasis_rightHandedNeutrinoIndex,
+      StandardModel.append_hypercharge_quarkDoubletIndex,
+      StandardModel.append_hypercharge_upAntiquarkIndex,
+      StandardModel.append_hypercharge_downAntiquarkIndex,
+      StandardModel.append_hypercharge_leptonDoubletIndex,
+      StandardModel.append_hypercharge_positronIndex,
+      StandardModel.append_hypercharge_rightHandedNeutrinoIndex] <;>
+    simp
+  · rw [representationMatrix_oneGenerationInStandardModelBasis_apply,
+      representationMatrix_fermionLabelEquiv_of_eq_diagonal _
+        ((GaugeAlgebra.val_inclStandardModel_hypercharge y).trans (Matrix.diagonal_smul _ _).symm),
+      ite_eq_right (bijective_standardModelFermionLabel.injective.ne hij), mul_zero, zero_mul,
+      Matrix.smul_apply, Matrix.diagonal_apply_ne _ hij, smul_zero]
 
 /-!
 
