@@ -36,6 +36,10 @@ speed of light, gives the comoving distance `d_C = (2 c / H₀) (1 - 1 / √(1 +
 
 ## iv. References
 
+* A. Einstein and W. de Sitter, On the relation between the expansion and the mean density of the
+  universe, Proc. Natl. Acad. Sci. U.S.A. 18 (1932), 213–214, eqs. (1)–(2), the flat
+  matter-dominated Einstein–de Sitter cosmological model.
+  <https://doi.org/10.1073/pnas.18.3.213>. [ref: einstein_de_sitter_1932]
 * D. W. Hogg, Distance measures in cosmology, section 5, equation (17),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S5.E17. Equation (17) gives the transverse
   comoving distance without a cosmological constant. In a flat universe this equals the comoving
