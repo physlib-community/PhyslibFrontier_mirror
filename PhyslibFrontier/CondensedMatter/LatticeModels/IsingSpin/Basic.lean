@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Defs
+public import Mathlib.Order.Lattice
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.DeriveFintype -- shake: keep (deriving handlers not tracked yet)
 /-!
@@ -22,6 +23,9 @@ of the value.
 The interaction of two Ising spins depends only on the product of their values. This product is
 `1` when the spins are aligned and `-1` when they are opposite.
 
+Spins are ordered by their value, with spin down below spin up. Two configurations can then be
+compared site by site.
+
 In statistical mechanics a spin is a random variable. Every set of spin values is an event, so
 it can be given a probability.
 
@@ -32,13 +36,15 @@ it can be given a probability.
 - `IsingSpin.toReal_neg` : the spin flip reverses the sign of the value.
 - `IsingSpin.toReal_mul_toReal_eq_one_iff` : the product of the values of two spins is `1` exactly
   when the spins are aligned.
+- `IsingSpin.toReal_monotone` : a larger spin has a larger value.
 
 ## iii. Table of contents
 
 - A. The value of a spin
 - B. The spin flip
 - C. Pairs of spins
-- D. Events
+- D. The order of spins
+- E. Events
 
 ## iv. References
 
@@ -138,7 +144,30 @@ lemma abs_toReal_mul_toReal (s t : IsingSpin) : |s.toReal * t.toReal| = 1 := by
 lemma toReal_mul_toReal_le_one (s t : IsingSpin) : s.toReal * t.toReal ≤ 1 :=
   (le_abs_self _).trans (abs_toReal_mul_toReal s t).le
 
-/-! ## D. Events -/
+/-! ## D. The order of spins -/
+
+/-- Spins are ordered by their value, with spin down below spin up. -/
+instance : LinearOrder IsingSpin where
+  le s t := s = down ∨ t = up
+  le_refl s := by cases s <;> simp
+  le_trans s t u := by cases s <;> cases t <;> cases u <;> simp
+  le_antisymm s t := by cases s <;> cases t <;> simp
+  le_total s t := by cases s <;> cases t <;> simp
+  toDecidableLE s t := inferInstanceAs (Decidable (s = down ∨ t = up))
+  toDecidableEq := inferInstance
+
+/-- Every spin is at most spin up. -/
+@[simp] lemma le_up (s : IsingSpin) : s ≤ up := Or.inr rfl
+
+/-- Every spin is at least spin down. -/
+@[simp] lemma down_le (s : IsingSpin) : down ≤ s := Or.inl rfl
+
+/-- A larger spin has a larger value. -/
+lemma toReal_monotone : Monotone toReal := by
+  intro s t h
+  cases s <;> cases t <;> first | exact absurd h (by decide) | norm_num
+
+/-! ## E. Events -/
 
 /-- A spin takes only two values. Every set of spin values is an event, so it can be given a
 probability. -/
