@@ -48,24 +48,21 @@ lemma mem_closure_range_iff_exists_noncommProd {κ G : Type*} [Group G] (g : κ 
     p ∈ Subgroup.closure (Set.range g) ↔
       ∃ s : Finset κ, p = s.noncommProd g (by intro a _ b _ _; exact hcomm a b) := by
   classical
-  constructor
-  · intro hp
-    let H : Subgroup G :=
-      { carrier := {q | ∃ s : Finset κ, q = s.noncommProd g (by intro a _ b _ _; exact hcomm a b)}
-        one_mem' := ⟨∅, (Finset.noncommProd_empty g _).symm⟩
-        mul_mem' := by
-          rintro _ _ ⟨s, rfl⟩ ⟨t, rfl⟩
-          exact ⟨symmDiff s t,
-            Finset.noncommProd_mul_noncommProd_eq_noncommProd_symmDiff s t g hcomm hsq⟩
-        inv_mem' := by
-          rintro _ ⟨s, rfl⟩
-          exact ⟨s, inv_eq_of_mul_eq_one_right
-            (Finset.noncommProd_mul_self_eq_one s g hcomm hsq)⟩ }
-    have hle : Subgroup.closure (Set.range g) ≤ H := by
-      rw [Subgroup.closure_le]
-      rintro _ ⟨k, rfl⟩
-      exact ⟨{k}, by simp⟩
-    exact hle hp
+  refine ⟨fun hp => ?_, ?_⟩
+  · induction hp using Subgroup.closure_induction with
+    | mem _ h =>
+      obtain ⟨k, rfl⟩ := h
+      exact ⟨{k}, (Finset.noncommProd_singleton k g).symm⟩
+    | one => exact ⟨∅, (Finset.noncommProd_empty g _).symm⟩
+    | mul _ _ _ _ hp hq =>
+      obtain ⟨s, rfl⟩ := hp
+      obtain ⟨t, rfl⟩ := hq
+      exact ⟨symmDiff s t,
+        Finset.noncommProd_mul_noncommProd_eq_noncommProd_symmDiff s t g hcomm hsq⟩
+    | inv _ _ hp =>
+      obtain ⟨s, rfl⟩ := hp
+      exact ⟨s, inv_eq_of_mul_eq_one_right
+        (s.noncommProd_mul_self_eq_one g _ fun k _ => hsq k)⟩
   · rintro ⟨s, rfl⟩
     exact Subgroup.noncommProd_mem _ _ fun k _ => Subgroup.subset_closure ⟨k, rfl⟩
 

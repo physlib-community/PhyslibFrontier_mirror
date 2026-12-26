@@ -197,8 +197,8 @@ lemma natCard_closureOfLinearIndependent {κ : Type*} [Fintype κ] (g : κ → P
     · have hval : s.noncommProd g (by intro a _ b _ _; exact hcomm a b) =
           t.noncommProd g (by intro a _ b _ _; exact hcomm a b) := congrArg Subtype.val hst
       have hmul : (symmDiff s t).noncommProd g (by intro a _ b _ _; exact hcomm a b) = 1 := by
-        rw [← Finset.noncommProd_mul_noncommProd_eq_noncommProd_symmDiff s t g hcomm hsq, hval,
-          Finset.noncommProd_mul_self_eq_one t g hcomm hsq]
+        rw [← Finset.noncommProd_mul_noncommProd_eq_noncommProd_symmDiff s t g hcomm hsq, hval]
+        exact t.noncommProd_mul_self_eq_one g _ fun k _ => hsq k
       have hempty := eq_empty_of_noncommProd_xPart_eq_zero_of_zPart_eq_zero g hcomm hind
         (by rw [hmul, one_xPart]) (by rw [hmul, one_zPart])
       exact symmDiff_eq_bot.mp hempty
