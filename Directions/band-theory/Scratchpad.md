@@ -66,6 +66,52 @@
 - `Mathematics/ForMathlib/LinearAlgebra/Basis/Basic.lean`:
   `Module.Basis.addSubgroupClosure_range_eq_top`, a `ℤ`-basis generates the additive group. Use it
   with Physlib's `isSpaceFilling_iff` and with `mem_reciprocalLattice_iff_of_closure`.
+- `CondensedMatter/Crystal/Honeycomb/Basic.lean`: the sublattices `Crystal.HoneycombSublattice`
+  (`A`, `B`), the crystal `Crystal.honeycomb : Crystal (Fin 2 → ℤ)`, and graphene in the plane
+  `Crystal.Embedding.honeycomb a : Embedding honeycomb (EuclideanSpace ℝ (Fin 2))`, with the
+  carbon-carbon distance `a`. Its translations are those of `ofVectors` with the vectors of Eq. (1)
+  (`vector_honeycomb_eq_vector_ofVectors`, so
+  `reciprocalLattice_honeycomb_eq_reciprocalLattice_ofVectors` is `rfl`). The A site
+  of cell `n` is at `vector n`, the B site at `vector n + δ₃` with `δ₃ = !₂[-a, 0]`; the B sites
+  of cells `(1, 0)`, `(0, 1)`, `0` are at `δ₁`, `δ₂`, `δ₃` from the A site of cell `0`
+  (`position_honeycomb_B_sub_position_honeycomb_A`). Space filling (`isSpaceFilling_honeycomb`).
+- `CondensedMatter/Crystal/Honeycomb/ReciprocalVector.lean`: the reciprocal primitive vectors
+  `Crystal.Embedding.honeycombReciprocalVector a : Fin 2 → EuclideanSpace ℝ (Fin 2)` of Eq. (2)
+  (simp lemmas `honeycombReciprocalVector_zero`, `_one`), `isReciprocalBasis_honeycomb`, and
+  `mem_reciprocalLattice_honeycomb_iff` (integer combinations `∑ i, m i • b i`;
+  `sum_zsmul_honeycombReciprocalVector` gives them in coordinates). Every lemma in a file must
+  mention that file's definition: a lemma about only `Embedding.honeycomb` and the reciprocal
+  lattice belongs in `Honeycomb/Basic.lean`.
+- `CondensedMatter/Crystal/Honeycomb/DiracPoint.lean`: the valleys `Crystal.HoneycombValley`
+  (`K`, `K'`) and `Crystal.Embedding.honeycombDiracPoint a` of Eq. (3); different Bloch phases at
+  `K` and `K'`; `-K` has the Bloch phases of `K'` (time reversal exchanges the valleys); both lie
+  in the first Brillouin zone, at distance `4π/(3√3a)`, and are corners of it (equidistant from
+  `0`, `b₁` (resp. `b₂`) and `b₁ + b₂`:
+  `norm_honeycombDiracPoint_sub_sum_honeycombReciprocalVector_eq_norm`,
+  `norm_honeycombDiracPoint_K_sub_honeycombReciprocalVector_zero_eq_norm`,
+  `norm_honeycombDiracPoint_K'_sub_honeycombReciprocalVector_one_eq_norm`).
+- Review lessons: keep integer or other bare-math inequalities out of physics files as standalone
+  lemmas; inline them in the one proof that needs them (as in
+  `honeycombDiracPoint_mem_firstBrillouinZone`). The same holds for inner-product facts such as
+  `‖k - g‖ = ‖k‖ ↔ ⟪k, g⟫ = ‖g‖ ^ 2 / 2`. Mathlib has that one as
+  `AffineSubspace.mem_perpBisector_iff_dist_eq` with `mem_perpBisector_iff_inner_eq`. The corner
+  lemmas don't need it: they compute both squared lengths. Lemma names must match the statement
+  exactly.
+  Docstrings, module overviews included, are read strictly for compound sentences: one claim per
+  sentence, and a lemma docstring is one short sentence (give coordinates in a second one).
+  Every docstring with a formula in `a` says "with the carbon-carbon distance `a`". Name lemmas
+  after defined vectors (`honeycombReciprocalVector a 0`), not after unnamed coordinates.
+  Formulas in docstrings use the Lean indices: write integer coordinates as `n 0`, `n 1` (not
+  `n₀`, `n₁` next to the paper's `a₁`, `a₂`), and the zero cell as `0`, as the statement does.
+  Don't mix Lean indices with the paper's names in one formula (no `n 0 a₁ + n 1 a₂`): give the
+  coordinates of the statement, or say in words that index `0` is `a₁` ("the first ... `a₁`").
+  Physics claims in overviews must be exact: graphene's bands touch at all six corners of the
+  zone, and `K`, `K'` are the two of them up to reciprocal lattice vectors. Don't describe `b i`
+  by plane-wave phases (`2π` is no phase); state the scalar products `⟪b i, a j⟫ = 2π δᵢⱼ`.
+- Tips for explicit plane vectors: write them `!₂[x, y]`; compute inner products with
+  `simp [PiLp.inner_apply, Fin.sum_univ_two]`, then `field_simp`, `ring_nf`, then `simp` (it
+  rewrites `√3 ^ 2 = 3`) and `ring`. Norms: `← sq_eq_sq₀`, `← real_inner_self_eq_norm_sq`. If
+  `√3 ^ 4` appears, rewrite it as `(√3 ^ 2) ^ 2` and use `Real.sq_sqrt`.
 
 ## Next steps
 
@@ -78,11 +124,12 @@
    independence, and that the reciprocal of the reciprocal lattice is the lattice of translation
    vectors. With reciprocal primitive vectors that span `E`, the first Brillouin zone is bounded,
    so it is compact.
-3. The honeycomb crystal: translation group `Fin 2 → ℤ`, two sites per cell (sublattices A and
-   B), its embedding in the plane with the vectors of Eq. (1), the three nearest-neighbour bonds
-   of Eq. (4) as a `Crystal.PeriodicGraph`, the reciprocal vectors of Eq. (2) as an
-   `IsReciprocalBasis`, and the Dirac points `K`, `K'` of Eq. (3), which have different Bloch phases
-   and are corners of the first Brillouin zone.
+3. The nearest-neighbour graph of the honeycomb crystal, a new file
+   `CondensedMatter/Crystal/Honeycomb/NearestNeighbourGraph.lean` (like `Bravais/HypercubicGraph`):
+   the three bonds from A of cell `0` to B of cells `0`, `(1, 0)`, `(0, 1)` as
+   `PeriodicGraph.ofBonds` (the instances `DecidableEq`/`Fintype honeycomb.UnitCell` are in
+   `Honeycomb/Basic.lean`), every site has three neighbours, the graph is bipartite between the
+   sublattices, and neighbours are exactly the sites at distance `a` in `Embedding.honeycomb a`.
 4. Tight-binding models on a crystal: translation-invariant hopping amplitudes on finitely many
    bonds, the Bloch Hamiltonian `H(k)` as a Hermitian matrix on the unit cell, periodic in `k`
    under the reciprocal lattice, and the bands as its eigenvalues.
