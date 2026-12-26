@@ -12,12 +12,12 @@ public import Physlib.Relativity.PauliMatrices.Basic
 
 ## i. Overview
 
-The three spatial Pauli matrices `σ (Sum.inr i)` are the spin matrices of a spin one-half particle
-along the `x`, `y` and `z` axes, up to a factor of `ħ / 2`. In this module we write them out. We
-show that each is traceless, and that the product of the matrices of two axes, taken in cyclic
-order, is the imaginary unit times the matrix of the third axis. Each Pauli matrix squares to the
-identity, so its cube is the matrix itself. This is what sums the exponential series of a
-rotation or a boost of a spinor.
+The three spatial Pauli matrices `σ (Sum.inr i)`, introduced by Pauli (1927), are the spin
+matrices of a spin one-half particle along the `x`, `y` and `z` axes, up to a factor of `ħ / 2`.
+In this module we write them out. We show that each is traceless, and that the product of the
+matrices of two axes, taken in cyclic order, is the imaginary unit times the matrix of the third
+axis. Each Pauli matrix squares to the identity, so its cube is the matrix itself. This is what
+sums the exponential series of a rotation or a boost of a spinor.
 
 The Pauli vector `a⃗·σ⃗` of a real three-vector `a⃗` is the sum of the spatial Pauli matrices
 weighted by the components of `a⃗`. It is `PauliMatrix.vectorMatrix`. We show that it is linear in
@@ -54,6 +54,9 @@ components. Physicists write this matrix `v⁰ + v⃗·σ⃗`.
 
 ## iv. References
 
+* W. Pauli, Zur Quantenmechanik des magnetischen Elektrons, Z. Phys. 43 (1927), 601–623,
+  sections 2–3, pp. 604–608, the two-by-two spin matrices and their square and cyclic product
+  relations. <https://doi.org/10.1007/BF01397326>. [ref: pauli_1927]
 * Wikipedia, Pauli matrices, section Algebraic properties, for the products of two Pauli
   matrices. <https://en.wikipedia.org/wiki/Pauli_matrices#Algebraic_properties>.
   [ref: wikipedia_pauli_matrices]
