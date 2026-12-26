@@ -42,6 +42,9 @@ Each mode has a second Majorana operator, `i (a_i† - a_i)`, which is not treat
   Introduction, equations (1) and (2) (the two Majorana operators `a† + a` and
   `(a - a†) / i = i (a† - a)` of each mode, and their anticommutation relations),
   https://ar5iv.labs.arxiv.org/html/cond-mat/0010440#Sx1.E1. [ref: kitaev_2001]
+* E. Majorana, Teoria simmetrica dell'elettrone e del positrone, Nuovo Cimento 14 (1937), 171–184,
+  abstract (the theory of neutral fermions without separate antiparticles, after which the
+  operators are named). https://doi.org/10.1007/BF02961314 [ref: majorana_1937]
 * Wikipedia contributors, Majorana fermion, section Identities (the Majorana operators `f† + f` and
   `i (f† - f)` of a fermion mode, and the relations `{γ_i, γ_j} = 2 δ_ij`).
   <https://en.wikipedia.org/wiki/Majorana_fermion#Identities>. [ref: wikipedia_majorana_fermion]
