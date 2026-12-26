@@ -84,6 +84,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
+import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -95,6 +96,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponentia
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
+import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
