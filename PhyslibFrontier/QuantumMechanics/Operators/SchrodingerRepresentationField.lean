@@ -40,9 +40,13 @@ fact for Physlib's `𝐱 j` and `𝐩 j`. The representation is
   `(A_S(q, p) ψ)(r) = Σ_j (q_j r_j ψ(r) - i p_j ∂_j ψ(r))`.
 - `schrodingerRepresentationFieldCLM_apply_eq_fderiv` :
   `(A_S(q, p) ψ)(r) = (q·r) ψ(r) - i (p·∇)ψ(r)`.
+- `schrodingerRepresentationFieldCLM_basis_zero`, `schrodingerRepresentationFieldCLM_zero_basis` :
+  the field operators of the unit phase-space vectors are `Q_j` and `P_j`.
 - `schrodingerRepresentationFieldCLM_smul_add_smul` : `A_S(r x + s y) = r A_S(x) + s A_S(y)`.
 - `schrodingerRepresentationFieldOperator` : `A_S(q, p)` as an operator on `L²(ℝⁿ)` with the
   Schwartz functions as its domain.
+- `schrodingerRepresentationFieldOperator_zero_hbar_basis` : Physlib's momentum operator `𝓟 j` is a
+  field operator.
 - `schrodingerRepresentationFieldOperator_hasDenseDomain` : this domain is dense.
 - `schrodingerRepresentationFieldOperator_isSymmetric` : `⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩`.
 - `schrodingerRepresentationFieldCLM_commutation` : `[A_S(x), A_S(y)] = iΠ(x, y)`.
@@ -131,6 +135,21 @@ lemma schrodingerRepresentationFieldCLM_smul_add_smul (r s : ℝ) (x y : Space n
   push_cast
   ring
 
+/-- The field operator of the unit phase-space vector `(basis j, 0)` is the position operator `𝐱 j`
+along the `j`-th axis. -/
+lemma schrodingerRepresentationFieldCLM_basis_zero (j : Fin n) :
+    schrodingerRepresentationFieldCLM (basis j, 0) = 𝐱 j := by
+  ext ψ r
+  simp [schrodingerRepresentationFieldCLM_apply_eq_fderiv]
+
+/-- The field operator of the unit phase-space vector `(0, basis j)` is the momentum operator
+`-i∂_j` along the `j`-th axis, which is Physlib's momentum operator `𝐩 j` divided by `ℏ`. -/
+lemma schrodingerRepresentationFieldCLM_zero_basis (j : Fin n) :
+    schrodingerRepresentationFieldCLM (0, basis j) = (ℏ : ℂ)⁻¹ • 𝐩 j := by
+  ext ψ r
+  simp [schrodingerRepresentationFieldCLM_apply_eq_fderiv, Space.deriv_eq]
+  field_simp
+
 /-- The field operator is symmetric on Schwartz functions, with the `L²` inner product:
 `⟨A_S(x) f, g⟩ = ⟨f, A_S(x) g⟩`. It is a real combination of the symmetric operators
 `Q_j` and `P_j`. -/
@@ -166,6 +185,18 @@ lemma schrodingerRepresentationFieldOperator_apply (x : Space n × Space n)
     schrodingerRepresentationFieldOperator x ψ =
       schwartzEquiv volume
         (schrodingerRepresentationFieldCLM x ((schwartzEquiv volume).symm ψ)) := rfl
+
+/-- The field operator of the phase-space vector `(0, ℏ • basis j)` is Physlib's momentum operator
+`𝓟 j` along the `j`-th axis, which carries the factor `ℏ`. -/
+lemma schrodingerRepresentationFieldOperator_zero_hbar_basis (j : Fin n) :
+    schrodingerRepresentationFieldOperator (0, (ℏ : ℝ) • basis j) = 𝓟 j := by
+  have h : schrodingerRepresentationFieldCLM (0, (ℏ : ℝ) • basis j) = 𝐩 j := by
+    ext ψ r
+    simp [schrodingerRepresentationFieldCLM_apply_eq_fderiv, Space.deriv_eq, mul_assoc]
+  refine LinearPMap.ext (schrodingerRepresentationFieldOperator_domain _) fun ψ hψ _ => ?_
+  refine (schrodingerRepresentationFieldOperator_apply _ ⟨ψ, hψ⟩).trans ?_
+  rw [h]
+  exact (momentumOperator_apply j ⟨ψ, hψ⟩).symm
 
 /-- The Schwartz functions, on which the field operator is defined, are dense in `L²(ℝⁿ)`. -/
 lemma schrodingerRepresentationFieldOperator_hasDenseDomain (x : Space n × Space n) :

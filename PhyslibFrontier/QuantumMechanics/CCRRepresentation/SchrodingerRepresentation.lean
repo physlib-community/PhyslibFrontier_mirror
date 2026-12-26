@@ -7,6 +7,8 @@ module
 
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.OfWeylSystem
+public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.PolynomialRepresentation
+public import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
 /-!
 
@@ -34,6 +36,12 @@ relations.
 The Weyl operators `W_S` also give field operators on their smooth vectors, by
 `CCRRepresentation.ofWeylSystem`. On the Schwartz functions these are again `A_S(x)`.
 
+The polynomial canonical commutation relations (CCR) algebra has position operators
+`(ccrSystem ω).position j` and momentum operators `(ccrSystem ω).momentum j`, for
+`ω = Space.symplecticForm n`. In the Schrödinger representation the position operator acts as
+Physlib's `𝓧 volume j` on the Schwartz functions. The momentum operator acts as `ℏ⁻¹ • 𝓟 j`, because
+Physlib's momentum operator `𝓟 j` is `-iℏ∂_j`.
+
 ## ii. Key results
 
 - `CCRRepresentation.schrodingerRepresentation` : the field operators `A_S(q, p) = q·Q + p·P` on
@@ -48,12 +56,16 @@ The Weyl operators `W_S` also give field operators on their smooth vectors, by
   operators recovered from the Weyl operators `W_S` have the same closures as `A_S(x)`.
 - `CCRRepresentation.fieldOperator_schrodingerRepresentation_le_fieldOperator_ofWeylSystem` : on
   the Schwartz functions the field operators recovered from `W_S` are `A_S(x)`.
+- `CCRRepresentation.polynomialOperator_schrodingerRepresentation_position_le`,
+  `CCRRepresentation.polynomialOperator_schrodingerRepresentation_momentum` : the position and
+  momentum operators of the polynomial CCR algebra act as Physlib's `𝓧 volume j` and `ℏ⁻¹ • 𝓟 j`.
 
 ## iii. Table of contents
 
 - A. The Schrödinger representation
 - B. The field operators generate the Weyl operators
 - C. The field operators recovered from the Weyl operators
+- D. Position and momentum
 
 ## iv. References
 
@@ -191,6 +203,65 @@ lemma closure_fieldOperator_ofWeylSystem_schrodingerRepresentation (x : Space n 
       (WeylSystem.schrodingerRepresentation_isRegular n)).fieldOperator x).closure =
       ((schrodingerRepresentation n).fieldOperator x).closure := by
   rw [closure_fieldOperator_ofWeylSystem, closure_fieldOperator_schrodingerRepresentation]
+
+/-!
+
+## D. Position and momentum
+
+-/
+
+open PolynomialCCRAlgebra Constants
+
+/-- The position operator of the polynomial CCR algebra along the `j`-th axis acts on Schwartz
+functions as Physlib's `𝐱 j`, multiplication by the `j`-th coordinate. -/
+lemma polynomialRepresentation_schrodingerRepresentation_position (j : Fin n) (f : 𝓢(Space n, ℂ)) :
+    (schrodingerRepresentation n).polynomialRepresentation
+      ((ccrSystem (Space.symplecticForm n)).position j) (schwartzEquiv volume f) =
+      schwartzEquiv volume (𝐱 j f) := by
+  rw [CCRSystem.position_eq, polynomialRepresentation_ccrSystem,
+    schrodingerRepresentation_apply_schwartzEquiv, schrodingerRepresentationFieldCLM_basis_zero]
+
+/-- The momentum operator of the polynomial CCR algebra along the `j`-th axis acts on Schwartz
+functions as Physlib's momentum operator `𝐩 j` divided by `ℏ`. -/
+lemma polynomialRepresentation_schrodingerRepresentation_momentum (j : Fin n) (f : 𝓢(Space n, ℂ)) :
+    (schrodingerRepresentation n).polynomialRepresentation
+      ((ccrSystem (Space.symplecticForm n)).momentum j) (schwartzEquiv volume f) =
+      schwartzEquiv volume ((ℏ : ℂ)⁻¹ • 𝐩 j f) := by
+  rw [CCRSystem.momentum_eq, polynomialRepresentation_ccrSystem,
+    schrodingerRepresentation_apply_schwartzEquiv, schrodingerRepresentationFieldCLM_zero_basis]
+  rfl
+
+/-- The position operator of the polynomial CCR algebra along the `j`-th axis acts on `L²(ℝⁿ)` as
+the restriction of Physlib's self-adjoint position operator `𝓧 volume j` to the Schwartz
+functions. -/
+lemma polynomialOperator_schrodingerRepresentation_position_le (j : Fin n) :
+    (schrodingerRepresentation n).polynomialOperator
+      ((ccrSystem (Space.symplecticForm n)).position j) ≤ 𝓧 volume j := by
+  have hdomain := mulOperator_domain_ge_of_hasTemperateGrowth
+    (Complex.ofRealCLM ∘L Space.coordCLM j).hasTemperateGrowth volume
+  refine ⟨hdomain, fun u v huv => ?_⟩
+  obtain ⟨f, rfl⟩ := (schwartzEquiv volume).surjective u
+  refine (congrArg Subtype.val
+    (polynomialRepresentation_schrodingerRepresentation_position j f)).trans (Lp.ext ?_)
+  filter_upwards [schwartzEquiv_coe_ae (μ := volume) (𝐱 j f), mulOperator_apply_ae v,
+    schwartzEquiv_coe_ae (μ := volume) f] with r h₁ h₂ h₃
+  refine h₁.trans (.trans ?_ h₂.symm)
+  rw [Pi.smul_apply', ← huv, h₃]
+  simp [Space.coordCLM_apply, Space.coord_apply]
+
+/-- The momentum operator of the polynomial CCR algebra along the `j`-th axis acts on `L²(ℝⁿ)` as
+Physlib's momentum operator `𝓟 j` divided by `ℏ`. -/
+lemma polynomialOperator_schrodingerRepresentation_momentum (j : Fin n) :
+    (schrodingerRepresentation n).polynomialOperator
+      ((ccrSystem (Space.symplecticForm n)).momentum j) = (ℏ : ℂ)⁻¹ • 𝓟 j := by
+  refine LinearPMap.ext rfl fun u hu hu' => ?_
+  obtain ⟨f, hf⟩ := (schwartzEquiv volume).surjective ⟨u, hu⟩
+  obtain rfl : (schwartzEquiv volume f : SpaceDHilbertSpace n) = u := congrArg Subtype.val hf
+  refine (congrArg Subtype.val
+    (polynomialRepresentation_schrodingerRepresentation_momentum j f)).trans ?_
+  rw [LinearPMap.smul_apply, _root_.map_smul]
+  refine congrArg (fun g => (ℏ : ℂ)⁻¹ • (schwartzEquiv volume (𝐩 j g) : SpaceDHilbertSpace n)) ?_
+  exact ((schwartzEquiv volume).symm_apply_apply f).symm
 
 end
 

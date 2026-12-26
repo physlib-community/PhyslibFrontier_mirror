@@ -23,6 +23,10 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `ofPolynomialRepresentation` with both round trips, and `polynomialOperator` (`π(p)` as a
    closable `LinearPMap`, symmetric for `p* = p`). It uses `PolynomialCCRAlgebra.liftLinearMap`,
    which lifts a real-linear map with the CCR into any complex algebra, without an adjoint.
+   `CCRSystem/PositionMomentum.lean`: `CCRSystem.position j = A(e_j, 0)` and
+   `CCRSystem.momentum j = A(0, e_j)` for `Space.symplecticForm n`, with `[Q_i, P_j] = i δ_ij`,
+   `A(q, p) = q·Q + p·P`, the converse `CCRSystem.ofPositionMomentum`, and
+   `CCRSystem.adjoin_position_momentum_ccrSystem` (they generate the polynomial CCR algebra).
 2. CAR. `CARSystem/` (`CARSystem`, `PolynomialCARAlgebra`, `CARAlgebra` with its universal
    property). Hilbert space representation: `CARSystem/FockSpaceMajoranaRepresentation.lean`.
 3. Weyl. `WeylSystem/Basic.lean`, `IsCCRAlgebra.lean` (generated C*-algebra, uniqueness up to
@@ -34,7 +38,10 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    system, regular, irreducible, generator is the closure of `A_S(x)`, `stone_von_neumann`).
    `CCRRepresentation/SchrodingerRepresentation.lean`: `A_S` on the Schwartz functions as a
    `CCRRepresentation`, the closure of its field operators generates `W_S(t x)`, and they are
-   essentially self-adjoint.
+   essentially self-adjoint. In the same file, `Q_j` and `P_j` of the polynomial CCR algebra act as
+   Physlib's `𝓧 volume j` (on the Schwartz functions) and `ℏ⁻¹ • 𝓟 j`.
+   `Operators/SpaceD/PositionMomentumUncertainty.lean`: `heisenberg_uncertainty_position_momentum`,
+   which is `σ(𝓧 volume j) σ(𝓟 j) ≥ ℏ/2` for normalised Schwartz states.
    From Weyl to CCR: `WeylSystem/SmoothVectors.lean` (`smoothVectors`, the states `ψ` with
    `x ↦ W(x) ψ` smooth; mapped into themselves by Weyl and field operators; dense for a regular
    Weyl system on a finite-dimensional phase space) and `CCRRepresentation/OfWeylSystem.lean`
@@ -63,9 +70,12 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `CARAlgebra.lift B` preserves norms when the target is nonzero. Not started. This needs `V` of
    even or infinite dimension. It fails in odd dimensions: for `V = ℝ`, `B(x) = x` and `B(x) = -x`
    are both CAR systems in `ℂ`, while the CAR algebra is `ℂ ⊕ ℂ`.
-3. Concrete operators in the Schrödinger representation: the position–momentum form
-   `σ(Q_j) σ(P_j) ≥ 1/2` of `CCRRepresentation.heisenberg_uncertainty`, and the operator of an
-   explicit polynomial, for example `Q_j² + P_j²`, from `polynomialRepresentation`.
+3. The operator of an explicit polynomial in `Q_j` and `P_j` in the Schrödinger representation. For
+   example the energy of Physlib's `HarmonicOscillator`, as an element of
+   `PolynomialCCRAlgebra (Space.symplecticForm d)` whose `polynomialOperator` is the restriction of
+   `HarmonicOscillator.hamiltonian` to the Schwartz functions
+   (`HarmonicOscillator.hamiltonian_apply_schwartz`, `sum_number_apply`). Its commutators with `Q_j`
+   and `P_j` can be computed in the algebra, so they hold in every representation.
 
 ## Notes
 
@@ -76,6 +86,13 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
   Use a local notation for `∞`, as in `WeylSystem/SmoothVectors.lean`.
 - `W(t x) = e^{itΦ(x)}` is expressed as "`Φ(x)` is the generator of `t ↦ W(t x)`". The exponential
   of an unbounded self-adjoint operator is not available in Mathlib or Physlib.
+- For operators `S ≤ T`, `LinearPMap.standardDeviation_eq_of_le` moves an uncertainty relation from
+  the operators on a common domain to operators with larger domains.
+- `CCRSystem.momentum` has `ℏ = 1`. Physlib's `𝐩 j` and `𝓟 j` are `ℏ` times it, the field operator
+  of `(0, ℏ e_j)`.
+- For an identity in a noncommutative *-algebra that is linear in the commutators, expand with
+  `simp only [add_mul, mul_add, smul_mul_smul_comm]` and use
+  `linear_combination (norm := module)`. The default `ring1` needs a commutative ring.
 - A real scalar `r` acts on `Module.End ℂ domain` through the real structure of the domain. To
   compare with `(r : ℂ) • _`, apply to a state and use `Complex.coe_smul` (see
   `CCRRepresentation.apply_smul_add_smul`).
