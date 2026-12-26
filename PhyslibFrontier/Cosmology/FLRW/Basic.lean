@@ -26,7 +26,12 @@ therefore always receive light from the past.
 
 ## iv. References
 
-* None.
+* B. O'Neill, Semi-Riemannian Geometry with Applications to Relativity, Chapter 12, the section on
+  Robertson–Walker spacetimes (cosmic time runs over an open interval `I`, and the Big Bang is the
+  initial endpoint of `I`, not a time of the model). [ref: oneill1983semi]
+* D. W. Hogg, Distance measures in cosmology, section 10 (the lookback time, the difference between
+  the age of the universe at observation and its age when the light was emitted),
+  https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S10. [ref: Hogg1999]
 
 -/
 
