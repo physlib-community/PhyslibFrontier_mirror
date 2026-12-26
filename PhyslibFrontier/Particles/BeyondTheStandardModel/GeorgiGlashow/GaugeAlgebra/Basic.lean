@@ -19,10 +19,14 @@ presentation of `SULieAlgebra`, where a generator `T` gives the group elements `
 The gauge algebra is semisimple. This is unlike the Standard Model gauge algebra, with its abelian
 hypercharge factor `u(1)`.
 
+The first three of the five indices are the colors, and the last two are the weak indices.
+
 ## ii. Key results
 
 - `GeorgiGlashow.GaugeAlgebra` : the gauge algebra `su(5)`.
 - `GeorgiGlashow.GaugeAlgebra.isSemisimple` : the gauge algebra is semisimple.
+- `GeorgiGlashow.GaugeAlgebra.ext_castAdd_natAdd` : two generators are equal when they agree on the
+  color indices, on the weak indices, and between the two.
 
 ## iii. Table of contents
 
@@ -57,5 +61,22 @@ abbrev GaugeAlgebra : Type := SULieAlgebra 5 ℂ
 
 /-- The Georgi–Glashow gauge algebra `su(5)` is semisimple. -/
 lemma GaugeAlgebra.isSemisimple : LieAlgebra.IsSemisimple ℝ GaugeAlgebra := inferInstance
+
+/-- Two generators of `su(5)` are equal when they agree between color indices, between weak
+  indices, and from weak to color indices. The remaining entries agree since both are hermitian. -/
+lemma GaugeAlgebra.ext_castAdd_natAdd {X Y : GaugeAlgebra}
+    (hcolor : ∀ c d : Fin 3, X.1 (Fin.castAdd 2 c) (Fin.castAdd 2 d) =
+      Y.1 (Fin.castAdd 2 c) (Fin.castAdd 2 d))
+    (hweak : ∀ k l : Fin 2, X.1 (Fin.natAdd 3 k) (Fin.natAdd 3 l) =
+      Y.1 (Fin.natAdd 3 k) (Fin.natAdd 3 l))
+    (hmixed : ∀ (c : Fin 3) (k : Fin 2), X.1 (Fin.castAdd 2 c) (Fin.natAdd 3 k) =
+      Y.1 (Fin.castAdd 2 c) (Fin.natAdd 3 k)) : X = Y := by
+  refine Subtype.ext (Matrix.ext fun i j => ?_)
+  refine Fin.addCases (m := 3) (n := 2) (fun c => ?_) (fun k => ?_) i <;>
+  refine Fin.addCases (m := 3) (n := 2) (fun d => ?_) (fun l => ?_) j
+  · exact hcolor c d
+  · exact hmixed c l
+  · rw [← X.star_val_eq, ← Y.star_val_eq, Matrix.star_apply, Matrix.star_apply, hmixed]
+  · exact hweak k l
 
 end GeorgiGlashow

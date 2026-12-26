@@ -27,6 +27,9 @@ records this for every numeral `n ≥ 2`, such as `su(2)` and `su(4)`.
 A generator is traceless, so its diagonal entries sum to zero. We write this out for `su(2)` and
 `su(3)`.
 
+With complex coefficients, the generators of `su(n)` give all traceless matrices. Together with the
+identity they give all `n × n` matrices.
+
 ## ii. Key results
 
 - `SULieAlgebra.instModuleFree` : `su(n)` has a basis.
@@ -36,12 +39,15 @@ A generator is traceless, so its diagonal entries sum to zero. We write this out
   `su(2)` sum to zero.
 - `SULieAlgebra.val_zero_zero_add_val_one_one_add_val_two_two_eq_zero` : the three diagonal entries
   of a generator of `su(3)` sum to zero.
+- `SULieAlgebra.submodule_eq_top_of_one_mem_of_val_mem` : a complex space of `n × n` matrices that
+  contains the identity and the generators of `su(n)` contains every matrix.
 
 ## iii. Table of contents
 
 - A. Finite dimensionality
 - B. Nontriviality
 - C. The diagonal entries of a generator
+- D. Complex combinations of the generators
 
 ## iv. References
 
@@ -100,5 +106,26 @@ lemma val_zero_zero_add_val_one_one_eq_zero (x : SULieAlgebra 2 R) : x.1 0 0 + x
 lemma val_zero_zero_add_val_one_one_add_val_two_two_eq_zero (x : SULieAlgebra 3 R) :
     x.1 0 0 + x.1 1 1 + x.1 2 2 = 0 :=
   (Matrix.trace_fin_three x.1).symm.trans x.trace_val_eq_zero
+
+/-!
+
+## D. Complex combinations of the generators
+
+-/
+
+/-- A complex vector space of `n × n` matrices that contains the identity and every generator of
+  `su(n)` contains all `n × n` matrices. -/
+lemma submodule_eq_top_of_one_mem_of_val_mem [NeZero n]
+    {W : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ)} (hone : 1 ∈ W)
+    (hval : ∀ x : SULieAlgebra n ℂ, x.1 ∈ W) : W = ⊤ := by
+  have hA (A : Complexification n) : toMatrixℂ A ∈ W := by
+    induction A using TensorProduct.inductionOn with
+    | tmul z x => exact W.smul_mem z (hval x)
+    | add A B hA hB => rw [map_add]; exact W.add_mem hA hB
+  refine (Submodule.eq_top_iff' (p := W)).mpr fun M => ?_
+  have hM : (M - (M.trace / n) • (1 : Matrix (Fin n) (Fin n) ℂ)).trace = 0 := by
+    simp [Matrix.trace_sub, Matrix.trace_smul, NeZero.ne]
+  rw [← sub_add_cancel M ((M.trace / n) • 1), ← toMatrixℂ_ofTracelessℂ _ hM]
+  exact W.add_mem (hA _) (W.smul_mem _ hone)
 
 end SULieAlgebra
