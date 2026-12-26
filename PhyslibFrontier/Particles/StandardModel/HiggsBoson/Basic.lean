@@ -28,6 +28,12 @@ results on the vacuum do not depend on how `HiggsVec.ofReal` is defined.
 
 ## iv. References
 
+* S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
+  the electroweak theory of leptons, with a scalar doublet whose vacuum expectation value lies in
+  its neutral component. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
+* A. Salam, Weak and Electromagnetic Interactions, in N. Svartholm (ed.), Elementary Particle
+  Theory, Nobel Symposium 8 (1968), 367–377 (the independent proposal of the same theory).
+  [ref: salam_1968]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Chapter 20, Section 20.2 (the vacuum expectation value of the Higgs doublet).
   [ref: peskin_schroeder_qft]
