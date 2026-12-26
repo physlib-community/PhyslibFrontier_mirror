@@ -213,7 +213,9 @@ import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
+import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
+import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange

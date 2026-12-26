@@ -24,18 +24,26 @@ they are Minkowski squares of four-momenta.
   (`mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three`), equivariance under
   relabelling (`perm_smul_mandelstam`, `swap_smul_mandelstam`: exchanging `1` and `2` exchanges
   `s` and `t`), Lorentz invariance, and the textbook forms `t = (p₁ - p₃)²`, `u = (p₁ - p₄)²`.
+- `PhyslibFrontier/QFT/TwoToTwoKinematics/IsOnShell.lean`: `K.IsOnShell c m` for masses
+  `m : Fin 4 → ℝ`, `⟪kᵢ, kᵢ⟫ₘ = (m i * c)²` with either sign of the energy. Proved: behaviour under
+  relabelling (`σ • K` for `m` is `K` for `m ∘ σ`), Lorentz invariance,
+  `s + t + u = ∑ i, (m i * c)²` (`IsOnShell.sum_mandelstam`), and the products `⟪kᵢ, kⱼ⟫ₘ` in terms
+  of the Mandelstam invariants (`IsOnShell.two_mul_minkowskiProduct_momentum`).
+- `PhyslibFrontier/QFT/TwoToTwoKinematics/PhysicalRegion.lean`: `physicalRegion c m i j`, the
+  kinematics with `i`, `j` on `massShell` and the other two on `-massShell`. The `s`-, `t`- and
+  `u`-channels are the pairs `0 1`, `0 2`, `0 3`. Proved: relabelling maps the regions onto each
+  other (`perm_smul_mem_physicalRegion_iff`, `swap_smul_mem_physicalRegion_iff`), orthochronous
+  Lorentz invariance, the thresholds for the incoming and outgoing pairs, the bound
+  `((m i - m k) c)²` on a momentum transfer, and that the regions are disjoint, for positive masses
+  even in the values of the Mandelstam variables.
+- `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/Basic.lean`, section I: the bounds on
+  `⟪p + q, p + q⟫ₘ` and `⟪p - q, p - q⟫ₘ` for two particles on their mass shells.
 
 ## Next steps
 
-1. Mass shell and physical regions (new files in `QFT/TwoToTwoKinematics/`, one definition
-   each). An on-shell condition for masses `m : Fin 4 → ℝ`, with
-   `s + t + u = ∑ i, (m i * c)²`. The physical region of a channel: two particles on
-   `Lorentz.Vector.massShell c (m i)`, the other two on `-(massShell c (m i))` (both in
-   `Relativity/Tensors/RealTensor/MassShell/Basic.lean`). Show that relabelling maps the
-   `s`-channel region onto the `t`- and `u`-channel regions, that the three regions are disjoint
-   (the reason crossing needs analytic continuation), and the threshold `s ≥ ((m₀ + m₁) c)²`
-   (needs the reversed Cauchy–Schwarz inequality; see
-   `sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows` in `Relativity/Causality/`).
+1. Optional: show that the physical region is not empty above the threshold, in at least one
+   dimension of space (for equal masses in and out, forward scattering
+   `ofIncomingOutgoing p₁ p₂ p₁ p₂ rfl` is an example).
 2. Complex kinematics: complex four-momenta summing to zero, the complex mass shell
    `kᵢ² = (mᵢ c)²`, complex Mandelstam invariants, and the real kinematics as its real points.
    Check Physlib's complex Lorentz vectors (`Relativity/Tensors/ComplexTensor/`) first.

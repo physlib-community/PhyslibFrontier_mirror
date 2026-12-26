@@ -46,6 +46,10 @@ Together, this orbit and the two massless energy branches form the whole light c
 For a timelike four-momentum, the positive Minkowski square determines a unique positive mass.
 The sign of the energy selects one of the two branches of the massive shell.
 
+Two particles have the least total energy in their centre-of-mass frame when both are at rest there.
+So the Minkowski square of their total four-momentum is at least `((m + m') c)²` for particles of
+masses `m` and `m'`. This is the threshold for producing the pair in a collision.
+
 ## ii. Key results
 
 - `Lorentz.Vector.massShell` : the four-momenta of a free particle of mass `m` with positive energy.
@@ -68,6 +72,10 @@ The sign of the energy selects one of the two branches of the massive shell.
   the light cone consists of the two massless shells and the zero orbit.
 - `Lorentz.Vector.minkowskiProduct_self_pos_iff` : each timelike momentum determines a unique
   positive mass, regardless of the sign of its energy.
+- `Lorentz.Vector.sq_add_mul_le_minkowskiProduct_add_self_of_mem_massShell` : the threshold for
+  the total four-momentum of two particles.
+- `Lorentz.Vector.minkowskiProduct_sub_self_le_sq_sub_mul_of_mem_massShell` : the bound on the
+  four-momentum transferred between two particles.
 
 ## iii. Table of contents
 
@@ -79,6 +87,7 @@ The sign of the energy selects one of the two branches of the massive shell.
 - F. Negative energy
 - G. The zero orbit and the light cone
 - H. Timelike momenta
+- I. Two particles
 
 ## iv. References
 
@@ -383,6 +392,38 @@ lemma minkowskiProduct_self_pos_iff (c : SpeedOfLight) :
   · rintro ⟨m, ⟨hm, heq, _⟩, _⟩
     rw [heq]
     exact pow_pos (mul_pos hm c.pos) _
+
+/-!
+
+## I. Two particles
+
+-/
+
+/-- The Minkowski product of the four-momenta of two particles of masses `m` and `m'` is at least
+`m m' c²`, where `c` is the speed of light. -/
+lemma mul_mul_sq_le_minkowskiProduct_of_mem_massShell {m' : ℝ} (hp : p ∈ massShell c m)
+    (hq : q ∈ massShell c m') : m * m' * c.val ^ 2 ≤ ⟪p, q⟫ₘ := by
+  have h := sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows
+    (causallyFollows_zero_of_mem_massShell hp) (causallyFollows_zero_of_mem_massShell hq)
+  rw [minkowskiProduct_self_eq_of_mem_massShell hp, minkowskiProduct_self_eq_of_mem_massShell hq,
+    Real.sqrt_sq_eq_abs, Real.sqrt_sq_eq_abs, ← abs_mul] at h
+  linarith [le_abs_self (m * c.val * (m' * c.val))]
+
+/-- The Minkowski square of the total four-momentum of two particles of masses `m` and `m'` is at
+least `((m + m') c)²`, where `c` is the speed of light. -/
+lemma sq_add_mul_le_minkowskiProduct_add_self_of_mem_massShell {m' : ℝ} (hp : p ∈ massShell c m)
+    (hq : q ∈ massShell c m') : ((m + m') * c.val) ^ 2 ≤ ⟪p + q, p + q⟫ₘ := by
+  rw [minkowskiProduct_add_self, minkowskiProduct_self_eq_of_mem_massShell hp,
+    minkowskiProduct_self_eq_of_mem_massShell hq]
+  linarith [mul_mul_sq_le_minkowskiProduct_of_mem_massShell hp hq]
+
+/-- The Minkowski square of the difference of the four-momenta of two particles of masses `m` and
+`m'` is at most `((m - m') c)²`, where `c` is the speed of light. -/
+lemma minkowskiProduct_sub_self_le_sq_sub_mul_of_mem_massShell {m' : ℝ} (hp : p ∈ massShell c m)
+    (hq : q ∈ massShell c m') : ⟪p - q, p - q⟫ₘ ≤ ((m - m') * c.val) ^ 2 := by
+  rw [minkowskiProduct_sub_sub_self, minkowskiProduct_self_eq_of_mem_massShell hp,
+    minkowskiProduct_self_eq_of_mem_massShell hq]
+  linarith [mul_mul_sq_le_minkowskiProduct_of_mem_massShell hp hq]
 
 end Vector
 
