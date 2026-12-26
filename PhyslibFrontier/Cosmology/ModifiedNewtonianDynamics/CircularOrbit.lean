@@ -52,7 +52,7 @@ so the rotation curve is flat.
 
 @[expose] public section
 
-namespace ModifiedNewtonianDynamics
+namespace Cosmology.ModifiedNewtonianDynamics
 
 open Time
 
@@ -68,9 +68,13 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   orbit of radius `r`. The body stays at the distance `r` from the point mass, and its
   acceleration obeys Milgrom's law with the Newtonian acceleration of the point mass. -/
 structure IsCircularOrbit (T : ModifiedNewtonianDynamics) (r : ℝ) (x : Time → E) : Prop where
+  /-- The radius of the orbit is positive. -/
   radius_pos : 0 < r
+  /-- The trajectory is twice continuously differentiable. -/
   contDiff : ContDiff ℝ 2 x
+  /-- The body stays at the distance `r` from the point mass. -/
   norm_eq_radius : ∀ t, ‖x t‖ = r
+  /-- The acceleration of the body obeys Milgrom's law with the Newtonian acceleration. -/
   milgromLaw : ∀ t, T.MilgromLaw (∂ₜ (∂ₜ x) t) (T.newtonianAcceleration (x t))
 
 namespace IsCircularOrbit
@@ -105,7 +109,7 @@ lemma inner_deriv_deriv (h : T.IsCircularOrbit r x) (t : Time) :
 lemma interpolatingFunction_mul_norm_deriv_sq (h : T.IsCircularOrbit r x) (t : Time) :
     T.interpolatingFunction (‖∂ₜ (∂ₜ x) t‖ / T.accelerationConstant) * ‖∂ₜ x t‖ ^ 2 =
       T.gravitationalConstant * T.centralMass / r := by
-  have hi := congrArg (inner ℝ (x t)) (h.milgromLaw t)
+  have hi := congrArg (inner ℝ (x t)) (T.milgromLaw_iff.mp (h.milgromLaw t))
   rw [inner_smul_right, h.inner_deriv_deriv, inner_newtonianAcceleration,
     h.norm_eq_radius] at hi
   linarith
@@ -117,7 +121,7 @@ lemma norm_deriv_deriv (h : T.IsCircularOrbit r x) (t : Time) :
   have hr := h.radius_pos
   have hGM := mul_pos T.gravitationalConstant_pos T.centralMass_pos
   have hs := h.interpolatingFunction_mul_norm_deriv_sq t
-  have hn := congrArg norm (h.milgromLaw t)
+  have hn := congrArg norm (T.milgromLaw_iff.mp (h.milgromLaw t))
   rw [norm_smul, norm_newtonianAcceleration, h.norm_eq_radius, Real.norm_eq_abs] at hn
   have hμ : 0 < T.interpolatingFunction (‖∂ₜ (∂ₜ x) t‖ / T.accelerationConstant) :=
     pos_of_mul_pos_left (hs ▸ div_pos hGM hr) (sq_nonneg _)
@@ -137,8 +141,7 @@ lemma norm_deriv_deriv (h : T.IsCircularOrbit r x) (t : Time) :
 lemma norm_deriv_sq_of_isNewtonianRegime (h : T.IsCircularOrbit r x) {t : Time}
     (hμ : T.IsNewtonianRegime (∂ₜ (∂ₜ x) t)) :
     ‖∂ₜ x t‖ ^ 2 = T.gravitationalConstant * T.centralMass / r := by
-  rw [IsNewtonianRegime] at hμ
-  rw [← h.interpolatingFunction_mul_norm_deriv_sq t, hμ, one_mul]
+  rw [← h.interpolatingFunction_mul_norm_deriv_sq t, T.isNewtonianRegime_iff.mp hμ, one_mul]
 
 /-- In the deep-MOND regime the fourth power of the speed of a circular orbit is fixed by the
   central mass and the acceleration constant alone. This is equation (6) of Famaey and
@@ -150,8 +153,7 @@ lemma norm_deriv_pow_four_of_isDeepMONDRegime (h : T.IsCircularOrbit r x) {t : T
   have hr := h.radius_pos
   have ha := T.accelerationConstant_pos
   have hs := h.interpolatingFunction_mul_norm_deriv_sq t
-  rw [IsDeepMONDRegime] at hμ
-  rw [hμ, h.norm_deriv_deriv] at hs
+  rw [T.isDeepMONDRegime_iff.mp hμ, h.norm_deriv_deriv] at hs
   field_simp at hs
   linarith
 
@@ -167,4 +169,4 @@ lemma norm_deriv_eq_of_isDeepMONDRegime {r' : ℝ} {x' : Time → E} (h : T.IsCi
 
 end IsCircularOrbit
 
-end ModifiedNewtonianDynamics
+end Cosmology.ModifiedNewtonianDynamics

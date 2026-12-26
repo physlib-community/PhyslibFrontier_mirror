@@ -21,11 +21,11 @@ There is no `Challenge.lean` or `Solution.lean`. They would only repeat the libr
   lemma names say `deriv`, not `velocity`.
 - Write `Time.deriv_const` in full in files that open `Time`. The short name clashes with
   Mathlib's.
-- This task cannot edit `docs/references.bib`, which has no entry for Famaey and McGaugh
-  (arXiv:1112.3960). So the three Lean files list no references, and only `Evidence/Basic.md`
-  cites the paper. A task that may edit the file should add the entry, then cite its key in the
-  Lean files: Section 5.1, equations 7 and 8 in `Basic.lean`; Section 5.1, equations 4 to 6 in
-  `CircularOrbit.lean`; Section 6.2, equations 42 and 43 in `SimpleInterpolatingFunction.lean`.
+- The declarations are in the namespace `Cosmology.ModifiedNewtonianDynamics`, like the rest of
+  Physlib's cosmology. Each definition has a lemma giving its formula (`milgromLaw_iff`,
+  `isNewtonianRegime_iff`, `isDeepMONDRegime_iff`, `newtonianAcceleration_eq`,
+  `simpleInterpolatingFunction_eq`). Rewrite with these in proofs instead of unfolding.
+- The Lean files cite Famaey and McGaugh as `famaey_mcgaugh_2012` in `docs/references.bib`.
 
 ## Optional ideas, not asked by the question
 

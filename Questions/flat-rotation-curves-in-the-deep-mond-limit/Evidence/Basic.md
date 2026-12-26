@@ -10,7 +10,7 @@ around a point mass `M`.
    positive solution, `a = (a_N + √(a_N² + 4 a_N a₀)) / 2`.
 
 The declarations are in the folder `PhyslibFrontier/Cosmology/ModifiedNewtonianDynamics/`, in the
-namespace `ModifiedNewtonianDynamics`.
+namespace `Cosmology.ModifiedNewtonianDynamics`.
 
 ## Setup
 

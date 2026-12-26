@@ -23,7 +23,8 @@ relative to the point mass is a vector `x`, and `a_N = -(G M / ‖x‖³) x`.
 
 ## ii. Key results
 
-- `ModifiedNewtonianDynamics` : the constants `G`, `M`, `a₀` and the interpolating function `μ`.
+- `Cosmology.ModifiedNewtonianDynamics` : the constants `G`, `M`, `a₀` and the interpolating
+  function `μ`.
 - `ModifiedNewtonianDynamics.MilgromLaw` : Milgrom's law `μ(‖a‖ / a₀) a = a_N`.
 - `ModifiedNewtonianDynamics.IsNewtonianRegime` : the regime `μ(‖a‖ / a₀) = 1`.
 - `ModifiedNewtonianDynamics.IsDeepMONDRegime` : the regime `μ(‖a‖ / a₀) = ‖a‖ / a₀`.
@@ -50,6 +51,8 @@ relative to the point mass is a vector `x`, and `a_N = -(G M / ‖x‖³) x`.
 -/
 
 @[expose] public section
+
+namespace Cosmology
 
 /-!
 
@@ -90,21 +93,38 @@ motion of the test body. For real numbers it relates the magnitudes of the accel
 def MilgromLaw [NormedSpace ℝ E] (a a_N : E) : Prop :=
   T.interpolatingFunction (‖a‖ / T.accelerationConstant) • a = a_N
 
+/-- Milgrom's law is `μ(‖a‖ / a₀) a = a_N`, for the acceleration `a` of a test body and the
+  Newtonian acceleration `a_N`. -/
+lemma milgromLaw_iff [NormedSpace ℝ E] {a a_N : E} :
+    T.MilgromLaw a a_N ↔ T.interpolatingFunction (‖a‖ / T.accelerationConstant) • a = a_N :=
+  Iff.rfl
+
 /-- For a positive acceleration `a` along a line, Milgrom's law is `μ(a / a₀) a = a_N`. -/
 lemma milgromLaw_iff_of_pos {a : ℝ} (ha : 0 < a) (a_N : ℝ) :
     T.MilgromLaw a a_N ↔ T.interpolatingFunction (a / T.accelerationConstant) * a = a_N := by
-  rw [MilgromLaw, Real.norm_of_nonneg ha.le, smul_eq_mul]
+  rw [milgromLaw_iff, Real.norm_of_nonneg ha.le, smul_eq_mul]
 
 /-- The acceleration `a` is in the Newtonian regime, where the interpolating function is `1`. In
   equation (8) of Famaey and McGaugh this is the limit of accelerations far above `a₀`. -/
 def IsNewtonianRegime (a : E) : Prop :=
   T.interpolatingFunction (‖a‖ / T.accelerationConstant) = 1
 
+/-- The acceleration `a` is in the Newtonian regime exactly when `μ(‖a‖ / a₀) = 1`. -/
+lemma isNewtonianRegime_iff {a : E} :
+    T.IsNewtonianRegime a ↔ T.interpolatingFunction (‖a‖ / T.accelerationConstant) = 1 :=
+  Iff.rfl
+
 /-- The acceleration `a` is in the deep-MOND regime, where the interpolating function `μ` takes
   the value `μ(‖a‖ / a₀) = ‖a‖ / a₀`. In equation (8) of Famaey and McGaugh this is the limit of
   accelerations far below `a₀`. -/
 def IsDeepMONDRegime (a : E) : Prop :=
   T.interpolatingFunction (‖a‖ / T.accelerationConstant) = ‖a‖ / T.accelerationConstant
+
+/-- The acceleration `a` is in the deep-MOND regime exactly when `μ(‖a‖ / a₀) = ‖a‖ / a₀`. -/
+lemma isDeepMONDRegime_iff {a : E} :
+    T.IsDeepMONDRegime a ↔
+      T.interpolatingFunction (‖a‖ / T.accelerationConstant) = ‖a‖ / T.accelerationConstant :=
+  Iff.rfl
 
 /-!
 
@@ -117,25 +137,33 @@ def IsDeepMONDRegime (a : E) : Prop :=
 noncomputable def newtonianAcceleration [NormedSpace ℝ E] (x : E) : E :=
   -(T.gravitationalConstant * T.centralMass / ‖x‖ ^ 3) • x
 
+/-- The Newtonian acceleration at the position `x` relative to the point mass is
+  `-(G M / ‖x‖³) x`. -/
+lemma newtonianAcceleration_eq [NormedSpace ℝ E] (x : E) :
+    T.newtonianAcceleration x = -(T.gravitationalConstant * T.centralMass / ‖x‖ ^ 3) • x :=
+  rfl
+
 /-- The magnitude of the Newtonian acceleration follows the inverse-square law in the distance
   `‖x‖` from the point mass. -/
 lemma norm_newtonianAcceleration [NormedSpace ℝ E] (x : E) :
     ‖T.newtonianAcceleration x‖ = T.gravitationalConstant * T.centralMass / ‖x‖ ^ 2 := by
   have hG := T.gravitationalConstant_pos
   have hM := T.centralMass_pos
-  rw [newtonianAcceleration, norm_smul, norm_neg, Real.norm_of_nonneg (by positivity)]
+  rw [newtonianAcceleration_eq, norm_smul, norm_neg, Real.norm_of_nonneg (by positivity)]
   rcases eq_or_ne ‖x‖ 0 with h | h
   · simp [h]
   · field_simp
 
-/-- The component of the Newtonian acceleration along the position `x` points towards the point
-  mass. -/
+/-- The Newtonian acceleration points towards the point mass. Its inner product with the position
+  `x` is `-G M / ‖x‖`. -/
 lemma inner_newtonianAcceleration [InnerProductSpace ℝ E] (x : E) :
     inner ℝ x (T.newtonianAcceleration x) =
       -(T.gravitationalConstant * T.centralMass / ‖x‖) := by
-  rw [newtonianAcceleration, inner_smul_right, real_inner_self_eq_norm_sq]
+  rw [newtonianAcceleration_eq, inner_smul_right, real_inner_self_eq_norm_sq]
   rcases eq_or_ne ‖x‖ 0 with h | h
   · simp [h]
   · field_simp
 
 end ModifiedNewtonianDynamics
+
+end Cosmology
