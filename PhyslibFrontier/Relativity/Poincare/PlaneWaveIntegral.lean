@@ -31,8 +31,7 @@ Here `ℏ` is the reduced Planck constant and `exp(-i ⟪k, x⟫ₘ / ℏ)` is `
 On the positive-energy mass shell, with the measure `d³p / (2 p⁰)` of
 `Lorentz.Vector.massiveOrbitMeasure`, this is the usual positive-frequency solution of the
 Klein–Gordon equation. With the counting measure on the orbit, the integral of a wave function
-that is nonzero at only finitely many momenta is the finite superposition
-`Lorentz.ISL2C.planeWaveExpansion`.
+that is nonzero at only finitely many momenta is a finite sum of plane waves.
 
 In this module we define the plane-wave integral and prove:
 
@@ -77,6 +76,8 @@ under the integral sign.
 ## ii. Key results
 
 - `Lorentz.ISL2C.planeWaveIntegral` : the plane-wave integral of a spin-zero wave function.
+- `Lorentz.ISL2C.planeWaveIntegral_count_eq_sum` : with the counting measure, finitely many momenta
+  give a finite sum of plane waves.
 - `Lorentz.ISL2C.planeWaveIntegral_congr_ae` : wave functions that agree almost everywhere give
   the same field.
 - `Lorentz.ISL2C.planeWaveIntegral_inducedRepresentation_trivial` : it transforms as a scalar
@@ -164,6 +165,21 @@ variable (ℏ : ℝ) (ν : Measure (MulAction.orbit (restricted 3) q))
 /-- The plane-wave integral is the integral of the wave function times the plane waves. -/
 lemma planeWaveIntegral_def (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
     planeWaveIntegral ℏ ν ψ x = ∫ k, ψ k * SpaceTime.planeWave ℏ k x ∂ν := rfl
+
+/-- With the counting measure on the orbit, the field of a wave function `ψ` that vanishes outside a
+finite set `s` of momenta is the sum of the plane waves of these momenta, weighted by `ψ`. -/
+lemma planeWaveIntegral_count_eq_sum {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    {s : Finset (MulAction.orbit (restricted 3) q)} (hs : Function.support ψ ⊆ s)
+    (x : SpaceTime 3) :
+    planeWaveIntegral ℏ Measure.count ψ x = ∑ k ∈ s, ψ k * SpaceTime.planeWave ℏ k x := by
+  have hint : IntegrableOn (fun k => ψ k * SpaceTime.planeWave ℏ k x) s Measure.count := by
+    rw [← Set.biUnion_of_singleton (s : Set (MulAction.orbit (restricted 3) q))]
+    exact integrableOn_finset_iUnion.mpr fun _ _ =>
+      integrableOn_singleton (hx := by simp)
+  rw [planeWaveIntegral_def, ← setIntegral_eq_integral_of_forall_compl_eq_zero (s := s)
+    fun k hk => by rw [Function.notMem_support.mp fun h => hk (hs h), zero_mul],
+    setIntegral_finset s hint]
+  simp
 
 /-- An integrable wave function times the plane waves is integrable at each event `x`. Plane waves
 are pure phases, so they do not change the modulus of the wave function. -/

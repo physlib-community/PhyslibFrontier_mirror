@@ -18,9 +18,9 @@ project. Here `m` is the nonzero mass and `c` the speed of light.
 
 - The solutions of the Dirac equation at the rest momentum,
   `Fermion.Dirac.momentumSpaceSolutions c m (restMomentum c m)`. The lifted little group acts on
-  them by `Fermion.Dirac.littleGroupRep`. The plane-wave expansion
-  `Fermion.Dirac.planeWaveExpansion` turns wave functions with these values into solutions of the
-  Dirac equation.
+  them by `Fermion.Dirac.littleGroupRep`. The plane-wave integral
+  `Fermion.Dirac.planeWaveIntegral` turns wave functions with these values into solutions of the
+  Dirac equation, if they fall off fast enough at large momenta.
 - The vectors of the Hilbert space `ℂ²`, `EuclideanSpace ℂ (Fin 2)`. The lifted little group acts
   on them by matrix multiplication, `Lorentz.Vector.spinOneHalfRepresentation`. Induced with an
   invariant measure, this gives the one-particle Hilbert space

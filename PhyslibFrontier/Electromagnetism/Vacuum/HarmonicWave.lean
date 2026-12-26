@@ -15,7 +15,6 @@ public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
-public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 /-!
 
 # Harmonic waves of the electromagnetic potential
@@ -63,8 +62,6 @@ its helicity. A rotation about the direction of motion only changes its phase.
 - `ElectromagneticPotential.boostAxis_smul_harmonicWaveX` : the relativistic Doppler shift.
 - `ElectromagneticPotential.toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul` :
   a little-group element changes the phase of a circularly polarized wave.
-- `toFieldStrength_harmonicWave_add_harmonicWave_inducedRepresentation_ofSL2C` : a Lorentz
-  transformation of a photon wave function transforms the field strength of each of its waves.
 
 ## iii. Table of contents
 
@@ -76,7 +73,7 @@ its helicity. A rotation about the direction of motion only changes its phase.
 - F. Maxwell's equations in vacuum
 - G. Superpositions of harmonic waves
 - H. Physlib's harmonic wave along the x axis
-- I. Lorentz transformations of a circularly polarized wave
+- I. Little-group transformations of a circularly polarized wave
 
 ## iv. References
 
@@ -181,14 +178,6 @@ lemma lorentzGroup_smul_harmonicWave (Λ : LorentzGroup d) (k : Lorentz.Vector d
   rw [harmonicWave_apply, harmonicWave_apply, ← planeWave_lorentzGroup_smul ℏ Λ k (Λ⁻¹ • x),
     smul_inv_smul, smul_comm]
 
-/-- A Lorentz transformation `Λ` of two superposed harmonic waves with the same four-momentum, such
-as a circularly polarized wave, transforms their four-momentum and polarizations. -/
-lemma lorentzGroup_smul_harmonicWave_add_harmonicWave (Λ : LorentzGroup d) (k : Lorentz.Vector d)
-    (a b : ℂ) (ε₁ ε₂ : Lorentz.Vector d) :
-    Λ • (harmonicWave ℏ k a ε₁ + harmonicWave ℏ k b ε₂) =
-      harmonicWave ℏ (Λ • k) a (Λ • ε₁) + harmonicWave ℏ (Λ • k) b (Λ • ε₂) := by
-  rw [_root_.smul_add, lorentzGroup_smul_harmonicWave, lorentzGroup_smul_harmonicWave]
-
 /-!
 
 ## C. Smoothness and derivatives
@@ -209,13 +198,6 @@ lemma contDiff_harmonicWave (n : WithTop ℕ∞) (k : Lorentz.Vector d) (a : ℂ
 lemma differentiable_harmonicWave (k : Lorentz.Vector d) (a : ℂ) (ε : Lorentz.Vector d) :
     Differentiable ℝ (harmonicWave ℏ k a ε) :=
   (contDiff_harmonicWave ℏ 1 k a ε).differentiable one_ne_zero
-
-/-- The superposition of two harmonic waves with the same four-momentum, such as a circularly
-polarized wave, is a differentiable potential. -/
-lemma differentiable_harmonicWave_add_harmonicWave (k : Lorentz.Vector d) (a b : ℂ)
-    (ε₁ ε₂ : Lorentz.Vector d) :
-    Differentiable ℝ (harmonicWave ℏ k a ε₁ + harmonicWave ℏ k b ε₂) :=
-  (differentiable_harmonicWave ℏ k a ε₁).add (differentiable_harmonicWave ℏ k b ε₂)
 
 /-- Differentiating the harmonic wave along the coordinate `μ` multiplies its amplitude by `-i/ℏ`
 times the covariant component `minkowskiMatrix μ μ * k μ` of its four-momentum, with `ℏ` the reduced
@@ -516,7 +498,7 @@ lemma boostAxis_smul_harmonicWaveX (𝓕 : FreeSpace) (κ : ℝ) (E₀ φ : Fin 
 
 /-!
 
-## I. Lorentz transformations of a circularly polarized wave
+## I. Little-group transformations of a circularly polarized wave
 
 -/
 
@@ -572,41 +554,5 @@ lemma toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul {c : Spe
     toFieldStrength_add _ _ x (differentiable_harmonicWave ℏ _ _ _)
       (differentiable_harmonicWave ℏ _ _ _),
     toFieldStrength_harmonicWave_add_smul, toFieldStrength_harmonicWave_add_smul]
-
-open LorentzGroup Lorentz.SL2C MatrixGroups in
-/-- The Lorentz transformation of the `SL(2, ℂ)` matrix `A` carries the circularly polarized wave of
-the momentum `k` to the wave of the transformed momentum, up to a gauge mode with no field strength.
-The photon wave function `ψ` transforms with the helicity representation of label `-2 s`, where
-`s = ± 1` is the helicity sign. -/
-lemma toFieldStrength_harmonicWave_add_harmonicWave_inducedRepresentation_ofSL2C
-    {c : SpeedOfLight} {E : ℝ} (hE : E ≠ 0)
-    (L : ISL2C.StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) (s : ℤˣ)
-    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ) (A : SL(2, ℂ))
-    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
-    let ψ' := ISL2C.inducedRepresentation ℏ L (helicityRepresentation c hE (-2 * (s : ℤ)))
-      (ISL2C.ofSL2C A) ψ
-    let k' := toRestrictedLorentzGroup A • k
-    (harmonicWave ℏ (k' : Lorentz.Vector 3) (ψ' k')
-          (toLorentzGroup (L k') • Lorentz.Vector.basis (Sum.inr 0)) +
-        harmonicWave ℏ (k' : Lorentz.Vector 3) ((s : ℤ) * Complex.I * ψ' k')
-          (toLorentzGroup (L k') • Lorentz.Vector.basis (Sum.inr 1))).toFieldStrength =
-      (toLorentzGroup A • (harmonicWave ℏ (k : Lorentz.Vector 3) (ψ k)
-          (toLorentzGroup (L k) • Lorentz.Vector.basis (Sum.inr 0)) +
-        harmonicWave ℏ (k : Lorentz.Vector 3) ((s : ℤ) * Complex.I * ψ k)
-          (toLorentzGroup (L k) • Lorentz.Vector.basis (Sum.inr 1)))).toFieldStrength := by
-  intro ψ' k'
-  have hk' : (k' : Lorentz.Vector 3) = toLorentzGroup A • (k : Lorentz.Vector 3) := by
-    rw [MulAction.orbit.coe_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
-  have hk : toRestrictedLorentzGroup A⁻¹ • k' = k := by rw [map_inv, inv_smul_smul]
-  have hkv : toRestrictedLorentzGroup A⁻¹ • (k' : Lorentz.Vector 3) = k := congrArg Subtype.val hk
-  have hL (v : Lorentz.Vector 3) := ISL2C.toLorentzGroup_lorentz_smul_toLorentzGroup_smul L
-    (ISL2C.ofSL2C A) k v
-  rw [ISL2C.momentumAction_smul, ISL2C.lorentz_ofSL2C, Subgroup.smul_def,
-    coe_toRestrictedLorentzGroup, ← hk'] at hL
-  rw [lorentzGroup_smul_harmonicWave_add_harmonicWave, hL, hL, ← hk',
-    toFieldStrength_harmonicWave_add_harmonicWave_toLorentzGroup_smul ℏ hE _
-      ⟨_, L.wignerElement_mem_comap_stabilizer (ISL2C.ofSL2C A) k.2⟩
-      (L.toLorentzGroup_smul_eq k'.2)]
-  simp only [ψ', ISL2C.inducedRepresentation_ofSL2C_apply, hk, hkv, helicityRepresentation_apply]
 
 end Electromagnetism.ElectromagneticPotential

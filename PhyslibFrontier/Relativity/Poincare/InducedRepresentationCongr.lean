@@ -37,8 +37,6 @@ compatible with composing spin equivalences and with changing the standard trans
 - `Lorentz.ISL2C.inducedRepresentationCongr_trans` : the induced equivalences compose.
 - `Lorentz.ISL2C.inducedRepresentationEquiv_trans_inducedRepresentationCongr` : they commute with
   changing the standard transformations.
-- `Lorentz.ISL2C.support_inducedRepresentationCongr` : the momenta at which the wave function is
-  nonzero do not change.
 
 ## iii. Table of contents
 
@@ -127,15 +125,6 @@ lemma inducedRepresentationCongr_inducedRepresentation (e : D.Equiv D') (g : ISL
       inducedRepresentation ℏ L D' g (inducedRepresentationCongr ℏ L e ψ) :=
   Representation.IntertwiningMap.isIntertwining _ _
     (inducedRepresentationCongr ℏ L e).toIntertwiningMap g ψ
-
-/-- Mapping the spin states does not change the momenta at which the wave function is nonzero,
-since a spin equivalence is a bijection. -/
-lemma support_inducedRepresentationCongr (e : D.Equiv D')
-    (ψ : MulAction.orbit (restricted 3) q → V) :
-    Function.support (inducedRepresentationCongr ℏ L e ψ) = Function.support ψ := by
-  ext k
-  rw [Function.mem_support, Function.mem_support, inducedRepresentationCongr_apply, Ne,
-    map_eq_zero_iff e e.toLinearEquiv.injective]
 
 /-!
 

@@ -64,8 +64,6 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 
 - `Lorentz.ISL2C.inducedRepresentation` : Wigner's induced representation of `ISL(2, ℂ)` on wave
   functions over a momentum orbit.
-- `Lorentz.ISL2C.finite_support_inducedRepresentation` : a wave function nonzero at only
-  finitely many momenta stays so.
 - `Lorentz.ISL2C.inducedRepresentation_ofTranslation_apply` : a translation multiplies the wave
   function by the phase of each momentum.
 - `Lorentz.ISL2C.inducedRepresentation_ofSL2C_apply_of_mem_comap_stabilizer` : at the reference
@@ -209,23 +207,6 @@ lemma inducedRepresentation_apply_eq_zero_iff (g : ISL2C)
   rw [inducedRepresentation_apply, smul_eq_zero_iff_right (Circle.coe_ne_zero _),
     map_eq_zero_iff _ (D.apply_bijective _).injective]
 
-/-- A Poincaré transformation `g` moves the momenta at which the wave function is nonzero. The
-transformed wave function is nonzero at the momentum `k` exactly when the old one is nonzero at the
-momentum `toRestrictedLorentzGroup g⁻¹.lorentz • k`, which `g` moves to `k`. -/
-lemma support_inducedRepresentation (g : ISL2C) (ψ : MulAction.orbit (restricted 3) q → V) :
-    Function.support (inducedRepresentation ℏ L D g ψ) =
-      (fun k => toRestrictedLorentzGroup g⁻¹.lorentz • k) ⁻¹' Function.support ψ := by
-  ext k
-  exact (inducedRepresentation_apply_eq_zero_iff ℏ L D g ψ k).not
-
-/-- A wave function that is nonzero at only finitely many momenta stays so under every Poincaré
-transformation. -/
-lemma finite_support_inducedRepresentation (g : ISL2C)
-    {ψ : MulAction.orbit (restricted 3) q → V} (hψ : (Function.support ψ).Finite) :
-    (Function.support (inducedRepresentation ℏ L D g ψ)).Finite := by
-  rw [support_inducedRepresentation]
-  exact hψ.preimage (MulAction.injective (toRestrictedLorentzGroup g⁻¹.lorentz)).injOn
-
 /-!
 
 ## B. Translations and Lorentz transformations
@@ -242,15 +223,6 @@ lemma inducedRepresentation_ofTranslation_apply (a : SpaceTime 3)
   simp only [inducedRepresentation_apply, lorentz_inv, lorentz_ofTranslation, inv_one, map_one,
     one_smul, translationPhase_ofTranslation, wignerElement_ofTranslation]
   exact congrArg _ (LinearMap.congr_fun (map_one D) (ψ k))
-
-/-- A translation does not change the momenta at which the wave function is nonzero. It only
-multiplies the wave function at each momentum by a phase. -/
-lemma support_inducedRepresentation_ofTranslation (a : SpaceTime 3)
-    (ψ : MulAction.orbit (restricted 3) q → V) :
-    Function.support (inducedRepresentation ℏ L D (ofTranslation a) ψ) = Function.support ψ := by
-  ext k
-  rw [Function.mem_support, Function.mem_support, inducedRepresentation_ofTranslation_apply, Ne,
-    smul_eq_zero_iff_right (Circle.coe_ne_zero _)]
 
 /-- A pure Lorentz transformation, given by the `SL(2, ℂ)` matrix `A`, has no translation phase.
 It only moves the momentum and turns the spin by the Wigner element. -/
@@ -433,15 +405,6 @@ lemma norm_inducedRepresentationEquiv_apply {E : Type*} [NormedAddCommGroup E] [
     (ψ : MulAction.orbit (restricted 3) q → E) (k : MulAction.orbit (restricted 3) q) :
     ‖inducedRepresentationEquiv ℏ L D L' ψ k‖ = ‖ψ k‖ := by
   rw [inducedRepresentationEquiv_apply, hD]
-
-/-- Changing the standard Lorentz transformations does not change the momenta at which the wave
-function is nonzero. The spin is only turned by an invertible map. -/
-lemma support_inducedRepresentationEquiv (L' : StandardLorentzTransformation q)
-    (ψ : MulAction.orbit (restricted 3) q → V) :
-    Function.support (inducedRepresentationEquiv ℏ L D L' ψ) = Function.support ψ := by
-  ext k
-  rw [Function.mem_support, Function.mem_support, inducedRepresentationEquiv_apply, Ne,
-    map_eq_zero_iff _ (D.apply_bijective _).injective]
 
 /-!
 
