@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
@@ -64,6 +65,8 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - `Lorentz.ISL2C.wignerElement_lightFrontBoost_eq_axialRotation` : the Wigner element of an
   upper triangular transformation is an axial rotation wherever the light-front momentum is
   positive.
+- `Lorentz.ISL2C.ae_wignerElement_lightFrontBoost_inv_smul_eq_axialRotation` : the same at
+  almost every momentum of the massless orbit.
 - `Lorentz.ISL2C.wignerElement_lightFrontBoost` : the Wigner element of a light-front boost is
   the identity wherever the light-front momentum is positive.
 - `Lorentz.ISL2C.wignerElement_lightFrontBoost_ofSL2C_boostAxis_two` : boosts along the z axis
@@ -338,6 +341,25 @@ lemma wignerElement_lightFrontBoost_eq_axialRotation {g : ISL2C} (h10 : g.lorent
       momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
   rw [wignerElement_eq_iff, hgp,
     lightFrontBoost_toLorentzGroup_smul_masslessMomentum hE hM10 (mul_pos hr hs) hM11]
+
+/-- Let `g` be a Poincaré transformation whose Lorentz part is upper triangular in `SL(2, ℂ)`,
+with bottom-right entry a positive real number `r` times a phase `w`. Then at almost every
+momentum `k` of the massless orbit, the Wigner element of `g` at the momentum that `g` moves to
+`k` is the axial rotation of `w`. -/
+lemma ae_wignerElement_lightFrontBoost_inv_smul_eq_axialRotation {g : ISL2C}
+    (h10 : g.lorentz.1 1 0 = 0) {r : ℝ} (hr : 0 < r) (w : Circle) (h11 : g.lorentz.1 1 1 = r * w) :
+    ∀ᵐ k : MulAction.orbit (restricted 3) (Vector.masslessMomentum c E 2 : Vector 3)
+      ∂Vector.masslessOrbitMeasure
+        (Vector.minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
+        (Vector.timeComponent_pos_of_mem_massShell (Vector.masslessMomentum_mem_massShell hE 2)),
+      wignerElement (lightFrontBoost c hE) g ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
+        MulAction.orbit (restricted 3) (Vector.masslessMomentum c E 2 : Vector 3)) : Vector 3) =
+        (Vector.axialRotation c hE.ne' w).1 := by
+  filter_upwards [(MeasureTheory.measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz)
+    _).quasiMeasurePreserving.ae (Vector.ae_masslessOrbitMeasure_add_pos _ _ 2)] with k hk
+  refine wignerElement_lightFrontBoost_eq_axialRotation hE h10 hr w h11 ?_ hk
+  rw [Vector.massShell_zero_eq_orbit_masslessMomentum hE]
+  exact (toRestrictedLorentzGroup g⁻¹.lorentz • k).2
 
 /-- Let `g` be a Poincaré transformation whose Lorentz part is a light-front boost: an upper
 triangular `SL(2, ℂ)` matrix whose bottom-right entry is a positive real number `r`. Take the

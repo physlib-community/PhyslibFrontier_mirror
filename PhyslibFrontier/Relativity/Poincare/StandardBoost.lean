@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 public import Mathlib.Analysis.Matrix.MeasurableSpace
@@ -67,6 +67,8 @@ orbit.
   the rotated momentum.
 - `Lorentz.ISL2C.wignerElement_standardBoost` : the Wigner element of a rotation is the rotation
   itself.
+- `Lorentz.ISL2C.inducedRepresentation_standardBoost_ofSL2C_apply_of_mem` : in the induced
+  representation, a rotation turns the spin of a moving particle as that of the particle at rest.
 - `Lorentz.ISL2C.continuousOn_coe_standardBoost` : it is continuous on the positive-energy mass
   shell.
 - `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
@@ -265,6 +267,28 @@ lemma wignerElement_standardBoost {g : ISL2C}
     _ = g.lorentz := by
       rw [← h]
       group
+
+/-- Under a rotation `R`, a massive particle's spin state at the momentum
+`toRestrictedLorentzGroup R⁻¹ • k` moves to the momentum `k` and is turned by the spin
+representation `D` of `R` itself, as at rest. -/
+lemma inducedRepresentation_standardBoost_ofSL2C_apply_of_mem {V : Type*} [AddCommGroup V]
+    [Module ℂ V] (ℏ : ℝ)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (Vector.restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup) V) {R : SL(2, ℂ)}
+    (hR : R ∈ (MulAction.stabilizer (restricted 3) (Vector.restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup)
+    (ψ : MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3) → V)
+    (k : MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3)) :
+    inducedRepresentation ℏ (standardBoost c hm) D (ofSL2C R) ψ k =
+      D ⟨R, hR⟩ (ψ (toRestrictedLorentzGroup R⁻¹ • k)) := by
+  have hp : ((toRestrictedLorentzGroup R⁻¹ • k : MulAction.orbit (restricted 3)
+      (Vector.restMomentum c m : Vector 3)) : Vector 3) ∈ Vector.massShell c m := by
+    rw [Vector.massShell_eq_orbit_restMomentum hm]
+    exact (toRestrictedLorentzGroup R⁻¹ • k).2
+  have hW := wignerElement_standardBoost hm (g := ofSL2C R) (by rwa [lorentz_ofSL2C]) hp
+  rw [lorentz_ofSL2C] at hW
+  rw [inducedRepresentation_ofSL2C_apply]
+  exact congrArg (fun A => D A (ψ (toRestrictedLorentzGroup R⁻¹ • k))) (Subtype.ext hW)
 
 /-!
 

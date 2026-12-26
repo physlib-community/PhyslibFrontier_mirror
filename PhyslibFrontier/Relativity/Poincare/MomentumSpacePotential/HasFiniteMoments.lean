@@ -344,14 +344,9 @@ lemma HasFiniteMoments.inducedUnitaryRepresentationHelicity {f : Lp ℂ 2 μ₀}
   rw [← ofTranslation_mul_ofSL2C g, map_mul, mul_apply_eq_comp]
   refine HasFiniteMoments.inducedRepresentation_ofTranslation
     (HasFiniteMoments.inducedRepresentation_ofSL2C hf hE.ne' ℏ g.lorentz ?_) ℏ _ _
-  filter_upwards [(measurePreserving_smul (toRestrictedLorentzGroup g.lorentz⁻¹)
-    μ₀).quasiMeasurePreserving.ae (ae_masslessOrbitMeasure_add_pos _ _ 2)] with k hk
-  have hp : ((toRestrictedLorentzGroup g.lorentz⁻¹ • k : MulAction.orbit (restricted 3)
-      (masslessMomentum c E (2 : Fin 3))) : Vector 3) ∈ massShell c 0 := by
-    rw [massShell_zero_eq_orbit_masslessMomentum hE]
-    exact (toRestrictedLorentzGroup g.lorentz⁻¹ • k).2
-  exact ⟨w, wignerElement_lightFrontBoost_eq_axialRotation hE (by rwa [lorentz_ofSL2C]) hr w
-    (by rwa [lorentz_ofSL2C]) hp hk⟩
+  filter_upwards [ae_wignerElement_lightFrontBoost_inv_smul_eq_axialRotation (c := c) hE
+    (g := ofSL2C g.lorentz) (by rwa [lorentz_ofSL2C]) hr w (by rwa [lorentz_ofSL2C])] with k hk
+  exact ⟨w, by simpa only [lorentz_inv, lorentz_ofSL2C] using hk⟩
 
 end MasslessOrbit
 
