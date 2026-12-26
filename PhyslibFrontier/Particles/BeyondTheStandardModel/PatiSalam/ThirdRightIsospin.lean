@@ -32,6 +32,9 @@ the two charges that make up the hypercharge, `Y = T_3R + (B - L) / 2`.
 
 ## iv. References
 
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the original paper of the model),
+  https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
 * J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the
   hypercharge `U(1)` acting on the right-handed `SU(2)` as `diag(α³, α⁻³)`),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]

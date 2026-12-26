@@ -43,6 +43,9 @@ generator acts trivially on the fermions. So it embeds the Pati–Salam gauge al
 
 ## iv. References
 
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the three quark colors and the lepton combined into 16-component chiral
+  multiplets), https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
 * J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the
   representation of `SU(4) × SU(2) × SU(2)` on the fermions of one generation),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
@@ -76,7 +79,7 @@ Each set is acted on through the projection of the gauge algebra onto two of its
 /-- The Pati–Salam gauge algebra `su(4) ⊕ su(2) ⊕ su(2)` acting on one generation of fermions with
   a right-handed neutrino, in the `(4, 2, 1) ⊕ (4̄, 1, 2)`. The left-handed quark and lepton
   doublets form the `(4, 2, 1)`. The charge conjugates of the right-handed fermions form the
-  `(4̄, 1, 2)`. -/
+  `(4̄, 1, 2)`. Pati and Salam (1974) put these quarks and leptons in 16-component multiplets. -/
 noncomputable def oneGeneration : FermionRepresentation GaugeAlgebra 16 :=
   (((defining 4).tensorProduct (defining 2)).comp
       ((LieHom.fst ℝ (SULieAlgebra 4 ℂ) (SULieAlgebra 2 ℂ × SULieAlgebra 2 ℂ)).prod

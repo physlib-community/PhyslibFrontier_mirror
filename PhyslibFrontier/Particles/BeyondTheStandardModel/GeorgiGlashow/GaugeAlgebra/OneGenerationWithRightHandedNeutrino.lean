@@ -33,6 +33,9 @@ is a subalgebra of `su(16)`.
 
 ## iv. References
 
+* H. Georgi and S. L. Glashow, Unity of All Elementary-Particle Forces, Phys. Rev. Lett. 32 (1974),
+  438–441, abstract on p. 438 (the gauge group `SU(5)` of the model),
+  https://doi.org/10.1103/PhysRevLett.32.438 [ref: georgi_glashow_1974]
 * B. C. Allanach, B. Gripaios and J. Tooby-Smith, Floccinaucinihilipilification: Semisimple
   extensions of the Standard Model gauge algebra, Phys. Rev. D 104 (2021) 035035, page 1, where
   `su(5)` is a subalgebra of `su(16)` when there is a singlet neutrino,

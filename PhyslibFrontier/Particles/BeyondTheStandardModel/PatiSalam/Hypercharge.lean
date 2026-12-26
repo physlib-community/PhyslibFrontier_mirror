@@ -36,6 +36,9 @@ by its color and its weak isospin index.
 
 ## iv. References
 
+* J. C. Pati and A. Salam, Lepton number as the fourth "color", Phys. Rev. D 10 (1974) 275–289,
+  abstract on page 275 (the original paper of the model),
+  https://doi.org/10.1103/PhysRevD.10.275 [ref: pati_salam_1974]
 * J. C. Baez and J. Huerta, The Algebra of Grand Unified Theories, Section 3.3 (the map `β`
   of the Standard Model group into the Pati–Salam group, and Table 5),
   https://ar5iv.labs.arxiv.org/html/0904.1556#S3.SS3. [ref: baez_guts_notes]
