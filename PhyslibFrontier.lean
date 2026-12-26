@@ -353,6 +353,7 @@ import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Generalized
 import PhyslibFrontier.Relativity.LorentzGroup.InsertAxis
 import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Reflection
+import PhyslibFrontier.Relativity.LorentzGroup.Restricted.AwayFromOrbitComponents
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations

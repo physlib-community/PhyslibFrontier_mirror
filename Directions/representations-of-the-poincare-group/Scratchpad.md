@@ -2309,6 +2309,35 @@ future: `r` is in the resolvent set), `bijective_fourMomentumOperator_basis_inl_
 (`wikipedia_resolvent_formalism`, its convention is `(A - zI)⁻¹`). Tip: pointwise module identities
 with an inverse close by `linear_combination (norm := module) -(mul_inv_cancel₀ hne) • f k`.
 
+Resolvent off the real axis, identities, covariance: `FourMomentumOperator/Resolvent.lean`
+sections C–E. The distance hypothesis is the named `Prop`
+`Vector.AwayFromOrbitComponents q a z` (`∃ δ > 0, ∀ k : orbit, δ ≤ ‖⟪k, a⟫ₘ - z‖`; reviewers
+rejected writing the existential out in every statement; every resolvent lemma, including
+`fourMomentumResolvent` itself, now takes it; `obtain ⟨δ, hδ, h⟩ := hz` and the anonymous
+constructor `⟨δ, hδ, h⟩` both work on it) in its own file
+`LorentzGroup/Restricted/AwayFromOrbitComponents.lean` (any `d`; reviewers rejected it in
+`Resolvent.lean`, since it never mentions the resolvent, and then as a section of
+`Restricted/Basic.lean`: a new definition gets its own file named after it), with
+`AwayFromOrbitComponents.of_le`, `.of_im_ne_zero` (non-real `z`; reuse it), `.conj` (`conj z`)
+and `.smul` (`Λ • a`, `Λ ∈ restricted d`; for `toLorentzGroup A` pass
+`(Λ := toLorentzGroup A) (toRestrictedLorentzGroup A).2`, else `Λ` is inferred as the coercion
+and `rw` fails); the helper `Vector.abs_im_le_norm_minkowskiProduct_sub`
+(`|z.im| ≤ ‖⟪k, a⟫ₘ - z‖`) is in the same file, before `.of_im_ne_zero` (reviewers rejected it in
+`Restricted/Basic.lean` as a little math result interrupting the Lorentz invariants).
+C: `norm_fourMomentumResolvent_apply_le_of_im_ne_zero` (`≤ |z.im|⁻¹ ‖f‖`),
+`bijective_…_of_im_ne_zero`, `norm_le_mul_norm_…_of_im_ne_zero`. D: first resolvent identity
+`fourMomentumResolvent_sub_fourMomentumResolvent` (`R z - R w = (z - w) R z (R w)`), commuting
+resolvents along any `a`, `b` (`fourMomentumResolvent_fourMomentumResolvent_comm`), the
+resolvent keeps every operator domain (`fourMomentumResolvent_apply_mem_domain_fourMomentumOperator`)
+and commutes with every component (`fourMomentumOperator_fourMomentumResolvent_comm`),
+`adjoint_fourMomentumResolvent` (`= R (conj z)`, `[CompleteSpace E]`, via
+`ContinuousLinearMap.eq_adjoint_iff`). E: `inducedUnitaryRepresentation_fourMomentumResolvent`
+(`U g (R_a f) = R_{Λ a} (U g f)`) and the translation case; both proofs apply the left inverse of `R_{Λ a}` to
+`U g (R_a f)`, with the operator covariance lemmas, no new a.e. computation. Cites Wikipedia
+Resolvent formalism `#Resolvent_identity` and Self-adjoint operator
+`#Spectrum_of_self-adjoint_operators`. Tip: `field_simp; ring` closes the scalar resolvent
+identity given the two `≠ 0` facts; state the product as `(z - w) * u * v` so `smul_smul` matches.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2345,14 +2374,14 @@ with an inverse close by `linear_combination (norm := module) -(mul_inv_cancel�
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,
    `a`), and the resolvent `fourMomentumResolvent` with `P_a - r` invertible (bounded inverse)
-   for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ` are done (see Done). Next for them: the resolvent at non-real `z`
-   (`δ = |Im z|`; the self-adjointness criterion), that values `⟪k, a⟫ₘ` actually attained on the
-   orbit are in the spectrum (e.g. the rest energy for massive orbits, via approximate
-   eigenvectors cut off near `k`, needs a measure positive on neighbourhoods), resolvent
-   identities and covariance of the resolvent, the joint spectral picture (commuting resolvents or
-   spectral measure, e.g. via Mathlib's continuous functional calculus once available for
-   unbounded operators), and the Pauli–Lubanski operators on the one-particle space (`W²` as the
-   second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
+   for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ` are done (see Done), and so are the resolvent at non-real `z`, the
+   first resolvent identity, commuting resolvents, the adjoint `R(z)† = R(conj z)` and the
+   Poincaré covariance of the resolvent (see Done). Next for them: that values `⟪k, a⟫ₘ` actually
+   attained on the orbit are in the spectrum (e.g. the rest energy for massive orbits, via
+   approximate eigenvectors cut off near `k`, needs a measure positive on neighbourhoods), the
+   joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
+   unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
+   the one-particle space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
    and the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.
