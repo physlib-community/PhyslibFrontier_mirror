@@ -36,7 +36,8 @@ condition. In particular the spins at any two sites have non-negative covariance
 ## iv. References
 
 * H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
-  [Theorem 4.11](https://arxiv.org/html/math/9905031#S4.Thmthm11) (the FKG inequality) and
+  [Theorem 4.11](https://arxiv.org/html/math/9905031#S4.Thmthm11) (the FKG inequality,
+  credited there to Fortuin, Kasteleyn and Ginibre) and
   [Lemma 4.13](https://arxiv.org/html/math/9905031#S4.Thmthm13) (its application to the Ising
   model). [ref: georgii_haggstrom_maes_1999]
 
