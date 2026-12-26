@@ -63,9 +63,11 @@ related to the *-algebra of polynomials in the field operators by
   [ref: fewster_rejzner_2019]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the uncertainty principle).
   [ref: hall2013quantum]
-* H. P. Robertson, The Uncertainty Principle, Phys. Rev. 34 (1929), 163–164 (the uncertainty
-  relation for any two observables, with their commutator on the right),
-  https://doi.org/10.1103/PhysRev.34.163 [ref: robertson1929uncertainty]
+* H. P. Robertson, The Uncertainty Principle, Phys. Rev. 34 (1929), 163–164, p. 163, fourth
+  displayed equation, which is unnumbered (the uncertainty relation for any two observables, with
+  their commutator on the right). The proof is on p. 164.
+  <https://archive.org/details/sim_physical-review_1929-07-01_34_1/page/163>.
+  [ref: robertson1929uncertainty]
 
 -/
 

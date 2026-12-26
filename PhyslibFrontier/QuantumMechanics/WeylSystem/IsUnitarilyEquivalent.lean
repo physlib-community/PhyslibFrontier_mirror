@@ -55,6 +55,17 @@ Stone–von Neumann theorem, `WeylSystem.stone_von_neumann`.
 
 * B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
   [ref: hall2013quantum]
+* M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, theorem on p. 174 (announcement of the Stone–von
+  Neumann theorem).
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1930-02-15_16_2/page/174>.
+  [ref: stone_1930]
+* J. von Neumann, Die Eindeutigkeit der Schrödingerschen Operatoren, Math. Ann. 104 (1931),
+  570–578, Section 1, p. 572 (the theorem),
+  <https://gdz.sub.uni-goettingen.de/id/PPN235181684_0104?tify=%7B%22pages%22%3A%5B576%5D%7D>,
+  and Section 3, from p. 575 (its proof),
+  <https://gdz.sub.uni-goettingen.de/id/PPN235181684_0104?tify=%7B%22pages%22%3A%5B579%5D%7D>.
+  [ref: vonneumann_1931]
 * O. Bratteli, D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1,
   Section 2.3.3, Theorem 2.3.16 (the Gelfand–Naimark–Segal representation of a state, unique up to
   unitary equivalence). [ref: bratteli_robinson_1]
@@ -143,7 +154,8 @@ lemma isUnitarilyEquivalent_of_inner_apply_eq {W : WeylSystem ω (H →L[ℂ] H)
 
 /-- Any two regular irreducible Weyl systems `W` and `W'` of the phase space `ℝⁿ × ℝⁿ` are unitarily
 equivalent. Both have a vacuum, and the vacuum expectation values of their Weyl operators agree.
-This is the Stone–von Neumann theorem in canonical coordinates, Theorem 14.8 of Hall. -/
+This is the Stone–von Neumann theorem in canonical coordinates, Theorem 14.8 of Hall. Stone
+announced it in 1930 and von Neumann proved it in 1931. -/
 lemma IsIrreducible.isUnitarilyEquivalent {n : ℕ}
     {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)}
     {W' : WeylSystem (Space.symplecticForm n) (H' →L[ℂ] H')} (hW : W.IsIrreducible)

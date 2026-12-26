@@ -50,11 +50,16 @@ published its proof in 1931; Hall, Theorem 14.8, gives a modern statement.
 * B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
   [ref: hall2013quantum]
 * M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
-  Proc. Natl. Acad. Sci. 16 (1930), 172–175, announcement of the theorem,
-  https://doi.org/10.1073/pnas.16.2.172 [ref: stone_1930]
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, theorem on p. 174 (announcement of the Stone–von
+  Neumann theorem).
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1930-02-15_16_2/page/174>.
+  [ref: stone_1930]
 * J. von Neumann, Die Eindeutigkeit der Schrödingerschen Operatoren, Math. Ann. 104 (1931),
-  570–578, proof of the theorem,
-  https://doi.org/10.1007/BF01457956 [ref: vonneumann_1931]
+  570–578, Section 1, p. 572 (the theorem),
+  <https://gdz.sub.uni-goettingen.de/id/PPN235181684_0104?tify=%7B%22pages%22%3A%5B576%5D%7D>,
+  and Section 3, from p. 575 (its proof),
+  <https://gdz.sub.uni-goettingen.de/id/PPN235181684_0104?tify=%7B%22pages%22%3A%5B579%5D%7D>.
+  [ref: vonneumann_1931]
 
 -/
 

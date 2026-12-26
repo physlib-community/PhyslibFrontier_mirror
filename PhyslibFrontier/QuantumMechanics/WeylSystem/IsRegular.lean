@@ -57,8 +57,9 @@ operators.
   Section VIII.4 (strongly continuous one-parameter unitary groups and Stone's theorem).
   [ref: Reed1972]
 * M. H. Stone, Linear Transformations in Hilbert Space III. Operational Methods and Group Theory,
-  Proc. Natl. Acad. Sci. 16 (1930), 172–175 (Stone's theorem),
-  https://doi.org/10.1073/pnas.16.2.172 [ref: stone_1930]
+  Proc. Natl. Acad. Sci. 16 (1930), 172–175, theorem on p. 173 (announcement of Stone's theorem).
+  <https://archive.org/details/sim_proceedings-of-the-national-academy-of-sciences-usa_1930-02-15_16_2/page/173>.
+  [ref: stone_1930]
 
 -/
 
