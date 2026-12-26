@@ -16,7 +16,9 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 The vector between two events is a difference of Lorentz vectors. In this module we expand the
 Minkowski product of such a difference with itself. We also compute the Minkowski product with the
 unit vector in the time direction, and with a vector in the plane of the time direction and an axis
-of space. A vector that is not spacelike and has zero time component is zero.
+of space. Rescaling by a positive factor gives a timelike vector the Minkowski square of any other
+timelike vector, and likewise for spacelike vectors. A vector that is not spacelike and has zero
+time component is zero.
 
 The Minkowski product is linear in each of its two vectors. For the second vector this is `map_add`,
 `map_sub` and `map_smul`. For the first it is Mathlib's `ContinuousLinearMap.map_add₂`,
@@ -35,6 +37,9 @@ show that every linear map of this kind is a Lorentz transformation combined wit
   itself.
 - `Lorentz.Vector.minkowskiProduct_basis_add_smul_basis` : the Minkowski product with a vector
   in the plane of the time direction and an axis of space.
+- `Lorentz.Vector.exists_pos_minkowskiProduct_smul_self_eq` : if two vectors are both timelike or
+  both spacelike, then rescaling the first by a positive factor gives it the Minkowski square of the
+  second.
 - `Lorentz.Vector.exists_forall_eq_smul_of_minkowskiProduct_eq_mul` : a linear map which multiplies
   all Minkowski products by the same positive constant is a Lorentz transformation combined with a
   dilation.
@@ -113,6 +118,14 @@ lemma minkowskiProduct_sub_sub_self (u v : Vector d) :
     ⟪u - v, u - v⟫ₘ = ⟪u, u⟫ₘ - 2 * ⟪u, v⟫ₘ + ⟪v, v⟫ₘ := by
   rw [ContinuousLinearMap.map_sub₂, map_sub, map_sub, minkowskiProduct_symm v u]
   ring
+
+/-- If two vectors are both timelike or both spacelike, then rescaling the first by a positive
+factor gives it the Minkowski square of the second. -/
+lemma exists_pos_minkowskiProduct_smul_self_eq {u v : Vector d} (h : 0 < ⟪v, v⟫ₘ / ⟪u, u⟫ₘ) :
+    ∃ c : ℝ, 0 < c ∧ ⟪c • u, c • u⟫ₘ = ⟪v, v⟫ₘ :=
+  ⟨√(⟪v, v⟫ₘ / ⟪u, u⟫ₘ), Real.sqrt_pos.mpr h, by
+    rw [minkowskiProduct_smul_self, Real.sq_sqrt h.le,
+      div_mul_cancel₀ _ fun h0 => h.ne' (by rw [h0, div_zero])]⟩
 
 /-- A Lorentz vector that is not spacelike and has zero time component is zero. For example, a
 four-momentum that is not spacelike and has no energy has no momentum either. -/
