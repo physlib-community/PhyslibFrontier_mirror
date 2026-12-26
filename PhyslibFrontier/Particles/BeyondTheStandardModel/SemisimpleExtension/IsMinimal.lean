@@ -41,11 +41,14 @@ finite-dimensional, so its gauge algebra can be taken to be a subalgebra of `su(
   when every extension it contains also contains it.
 - `SemisimpleExtension.Hom.IsEquivalence.isMinimal_iff` : minimality depends only on the
   equivalence class of the extension.
+- `SemisimpleExtension.isMinimal_of_isCoatom_range_embedding` : an anomaly-free extension is
+  minimal when the Standard Model gauge algebra is a maximal subalgebra of it.
 
 ## iii. Table of contents
 
 - A. Minimal extensions
 - B. Minimality of equivalent extensions
+- C. Extensions with the Standard Model as a maximal subalgebra
 
 ## iv. References
 
@@ -144,5 +147,29 @@ lemma Hom.IsEquivalence.isMinimal_iff {f : Hom E' E} (hf : f.IsEquivalence) :
   minimal one. -/
 lemma IsMinimal.of_hom (hE : E.IsMinimal) (f : Hom E' E) : E'.IsMinimal :=
   ((hE.isEquivalence f).isMinimal_iff).mpr hE
+
+/-!
+
+## C. Extensions with the Standard Model as a maximal subalgebra
+
+An extension contained in another one contains the Standard Model gauge algebra, and is strictly
+larger than it. When the Standard Model gauge algebra is a maximal subalgebra, nothing else fits in
+between.
+
+-/
+
+/-- An anomaly-free semisimple extension is minimal when the Standard Model gauge algebra is a
+  maximal subalgebra of its gauge algebra. -/
+lemma isMinimal_of_isCoatom_range_embedding (hE : E.fermionRepresentation.IsAnomalyFree)
+    (hmax : IsCoatom E.embedding.range) : E.IsMinimal := by
+  refine (isMinimal_iff E).mpr ⟨hE, fun G'' _ _ _ E'' f => ?_⟩
+  have hle : E.embedding.range ≤ f.toLieHom.range := by
+    rintro _ ⟨a, rfl⟩
+    exact ⟨E''.embedding a, f.toLieHom_embedding a⟩
+  rcases hle.eq_or_lt with heq | hlt
+  · refine absurd (fun x => ?_) E''.embedding_not_surjective
+    obtain ⟨a, ha⟩ : f.toLieHom x ∈ E.embedding.range := heq ▸ f.toLieHom.mem_range_self x
+    exact ⟨a, f.injective ((f.toLieHom_embedding a).trans ha)⟩
+  · exact f.isEquivalence_iff.mpr ((LieHom.range_eq_top _).mp (hmax.2 _ hlt))
 
 end SemisimpleExtension
