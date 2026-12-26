@@ -29,8 +29,8 @@ positive masses even the values of the Mandelstam variables are different. In th
 variable `t` is at least `((m 0 + m 2) * c)²`, the threshold for two particles of masses `m 0` and
 `m 2`. In the `s`-channel it is a momentum transfer, which is at most `((m 0 - m 2) * c)²`. Here `c`
 is the speed of light. So the amplitudes of the three processes are functions on separate regions.
-Crossing symmetry says that they are nevertheless values of one analytic function. Its proof needs
-analytic continuation through complex four-momenta.
+Crossing symmetry says that they are nevertheless boundary values of one analytic function. Its
+proof needs analytic continuation through complex four-momenta.
 
 ## ii. Key results
 
