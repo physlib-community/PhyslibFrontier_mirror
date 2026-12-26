@@ -14,11 +14,14 @@ public import PhyslibFrontier.ClassicalMechanics.MassMatrix.Basic
 
 ## i. Overview
 
-Let `T` be an infinitesimal symmetry of a potential `V` on a real inner product space `E`, and let
-`φ₀` be an equilibrium, `∂V(φ₀) = 0`. At such an equilibrium, moving `φ₀` along the symmetry to
+Let `T` be an infinitesimal symmetry of a potential `V` on a real vector space `E`, and let `φ₀` be
+an equilibrium, `∂V(φ₀) = 0`. At such an equilibrium, moving `φ₀` along the symmetry to
 `φ₀ + ε T φ₀` costs no energy to second order in `ε`. Goldstone's theorem makes this precise.
-If `V` is twice continuously differentiable at `φ₀`, then `T φ₀` is a massless mode.
-That is, `M (T φ₀) = 0`, with `M` the mass matrix of `V` at `φ₀`.
+If `V` is twice continuously differentiable at `φ₀`, then `T φ₀` lies in the kernel of the Hessian
+of `V`, `∂²V(φ₀)(T φ₀, χ) = 0` for every `χ`.
+
+The mass matrix `M` of `V` at `φ₀` needs an inner product on `E`, which comes from the kinetic
+energy. In terms of `M`, the theorem says that `T φ₀` is a massless mode, `M (T φ₀) = 0`.
 
 The theorem is named after Goldstone, who found massless bosons in field theories with a broken
 symmetry in 1961. Goldstone, Salam and Weinberg proved it in quantum field theory in 1962. This file
@@ -29,6 +32,8 @@ The case of interest is a minimum of the potential, the classical vacuum.
 
 ## ii. Key results
 
+- `ClassicalMechanics.IsInfinitesimalSymmetry.fderiv_fderiv_apply_eq_zero` : `T φ₀` lies in the
+  kernel of the Hessian of the potential at an equilibrium `φ₀`.
 - `ClassicalMechanics.IsInfinitesimalSymmetry.goldstone_theorem` : Goldstone's theorem,
   `M (T φ₀) = 0` at an equilibrium `φ₀`.
 - `ClassicalMechanics.IsInfinitesimalSymmetry.goldstone_theorem_of_isLocalMin` : the same at a
@@ -36,7 +41,8 @@ The case of interest is a minimum of the potential, the classical vacuum.
 
 ## iii. Table of contents
 
-- A. Goldstone's theorem
+- A. The kernel of the Hessian
+- B. Goldstone's theorem
 
 ## iv. References
 
@@ -58,24 +64,39 @@ namespace ClassicalMechanics
 
 namespace IsInfinitesimalSymmetry
 
+/-!
+
+## A. The kernel of the Hessian
+
+-/
+
+/-- At an equilibrium `φ₀` of a potential `V` that is twice continuously differentiable there, the
+direction `T φ₀` of an infinitesimal symmetry `T` lies in the kernel of the Hessian of `V`. -/
+lemma fderiv_fderiv_apply_eq_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {V : E → ℝ} {T : E →L[ℝ] E} {φ₀ : E} (hT : IsInfinitesimalSymmetry V T)
+    (hV : ContDiffAt ℝ 2 V φ₀) (hφ₀ : fderiv ℝ V φ₀ = 0) :
+    fderiv ℝ (fderiv ℝ V) φ₀ (T φ₀) = 0 := by
+  have hd : DifferentiableAt ℝ (fderiv ℝ V) φ₀ :=
+    (hV.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
+  ext χ
+  rw [hV.isSymmSndFDerivAt (by simp)]
+  simpa [hφ₀] using hT.fderiv_fderiv_apply_add_fderiv_apply_eq_zero hd χ
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
   {V : E → ℝ} {T : E →L[ℝ] E} {φ₀ : E}
 
 /-!
 
-## A. Goldstone's theorem
+## B. Goldstone's theorem
 
 -/
 
 /-- Goldstone's theorem. At an equilibrium `φ₀` of a potential `V` that is twice continuously
 differentiable there, the direction `T φ₀` of an infinitesimal symmetry `T` is a massless mode. -/
 lemma goldstone_theorem (hT : IsInfinitesimalSymmetry V T) (hV : ContDiffAt ℝ 2 V φ₀)
-    (hφ₀ : fderiv ℝ V φ₀ = 0) : massMatrix V φ₀ (T φ₀) = 0 := by
-  have hd : DifferentiableAt ℝ (fderiv ℝ V) φ₀ :=
-    (hV.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
-  refine (massMatrix_apply_eq_zero_iff hV _).mpr fun χ => ?_
-  rw [hV.isSymmSndFDerivAt (by simp)]
-  simpa [hφ₀] using hT.fderiv_fderiv_apply_add_fderiv_apply_eq_zero hd χ
+    (hφ₀ : fderiv ℝ V φ₀ = 0) : massMatrix V φ₀ (T φ₀) = 0 :=
+  (massMatrix_apply_eq_zero_iff hV _).mpr fun χ => by
+    simp [hT.fderiv_fderiv_apply_eq_zero hV hφ₀]
 
 /-- Goldstone's theorem at a minimum. At a minimum `φ₀` of a potential `V` that is twice
 continuously differentiable there, the direction `T φ₀` of an infinitesimal symmetry `T` is a
