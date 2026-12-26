@@ -1,0 +1,171 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import PhyslibFrontier.Cosmology.SingleFieldInflation.IsEndOfInflation
+public import PhyslibFrontier.Cosmology.SingleFieldInflation.NumberOfEFolds
+public import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEta
+/-!
+
+# Quadratic inflation
+
+## i. Overview
+
+In quadratic inflation the inflaton is a free field of mass `m`, with the potential `V(φ) = ½m²φ²`.
+Its two slow-roll parameters are equal, `ε = η = 2M²/φ²`, with `M` the reduced Planck mass.
+Inflation takes place at field values `|φ| > √2 M` and ends at `φ = ±√2 M`.
+
+The number of e-folds from the end of inflation to the field value `φ` is `N = φ²/(4M²) - 1/2`. The
+mass `m` drops out of all these results.
+
+## ii. Key results
+
+- `SingleFieldInflation.quadratic` : inflation with the potential `V(φ) = ½m²φ²`.
+- `SingleFieldInflation.slowRollEpsilon_quadratic`, `SingleFieldInflation.slowRollEta_quadratic` :
+  the slow-roll parameters are `ε = η = 2M²/φ²`.
+- `SingleFieldInflation.isEndOfInflation_quadratic_iff` : inflation ends at `φ = ±√2 M`.
+- `SingleFieldInflation.IsEndOfInflation.numberOfEFolds_quadratic` : `N = φ²/(4M²) - 1/2`.
+
+## iii. Table of contents
+
+- A. The quadratic potential
+- B. The slow-roll parameters
+- C. The end of inflation
+- D. The number of e-folds
+
+## iv. References
+
+* None.
+
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace SingleFieldInflation
+
+/-!
+
+## A. The quadratic potential
+
+-/
+
+/-- Quadratic inflation, with the potential `V(φ) = ½m²φ²` of a free inflaton of mass `m` and the
+  reduced Planck mass `M`. -/
+def quadratic (m M : ℝ) (hM : 0 < M) : SingleFieldInflation where
+  potential φ := 1 / 2 * m ^ 2 * φ ^ 2
+  reducedPlanckMass := M
+  reducedPlanckMass_pos := hM
+
+variable {m M : ℝ} (hM : 0 < M)
+
+/-- The potential of quadratic inflation is `V(φ) = ½m²φ²`, with `m` the mass of the inflaton and
+  `φ` the field value. -/
+lemma potential_quadratic (φ : ℝ) :
+    (quadratic m M hM).potential φ = 1 / 2 * m ^ 2 * φ ^ 2 := rfl
+
+/-- The reduced Planck mass of quadratic inflation is the given mass `M`. -/
+@[simp]
+lemma reducedPlanckMass_quadratic : (quadratic m M hM).reducedPlanckMass = M := rfl
+
+/-- The slope of the potential of quadratic inflation is `V'(φ) = m²φ`, with `m` the mass of the
+  inflaton and `φ` the field value. -/
+lemma deriv_potential_quadratic :
+    deriv (quadratic m M hM).potential = fun φ => m ^ 2 * φ := by
+  funext φ
+  refine (((hasDerivAt_pow 2 φ).const_mul (1 / 2 * m ^ 2)).congr_deriv ?_).deriv
+  norm_num
+  ring
+
+/-!
+
+## B. The slow-roll parameters
+
+-/
+
+/-- The slow-roll parameter `ε` of quadratic inflation is `2M²/φ²` at the field value `φ`, with `M`
+  the reduced Planck mass. -/
+lemma slowRollEpsilon_quadratic (hm : m ≠ 0) (φ : ℝ) :
+    (quadratic m M hM).slowRollEpsilon φ = 2 * M ^ 2 / φ ^ 2 := by
+  rw [slowRollEpsilon_eq, deriv_potential_quadratic, potential_quadratic,
+    reducedPlanckMass_quadratic]
+  rcases eq_or_ne φ 0 with rfl | hφ
+  · simp
+  · field_simp
+
+/-- The slow-roll parameter `η` of quadratic inflation is `2M²/φ²` at the field value `φ`, with `M`
+  the reduced Planck mass. -/
+lemma slowRollEta_quadratic (hm : m ≠ 0) (φ : ℝ) :
+    (quadratic m M hM).slowRollEta φ = 2 * M ^ 2 / φ ^ 2 := by
+  have h : deriv (fun x : ℝ => m ^ 2 * x) φ = m ^ 2 := by simp
+  rw [slowRollEta_eq, deriv_potential_quadratic, potential_quadratic, reducedPlanckMass_quadratic,
+    h]
+  rcases eq_or_ne φ 0 with rfl | hφ
+  · simp
+  · field_simp
+
+/-!
+
+## C. The end of inflation
+
+-/
+
+/-- Quadratic inflation ends at the field values `φ = √2 M` and `φ = -√2 M`, with `M` the
+  reduced Planck mass. -/
+lemma isEndOfInflation_quadratic_iff (hm : m ≠ 0) (φ : ℝ) :
+    (quadratic m M hM).IsEndOfInflation φ ↔ φ = √2 * M ∨ φ = -(√2 * M) := by
+  rw [← sq_eq_sq_iff_eq_or_eq_neg, mul_pow, Real.sq_sqrt zero_le_two, isEndOfInflation_iff,
+    slowRollEpsilon_quadratic hM hm]
+  rcases eq_or_ne φ 0 with rfl | hφ
+  · simp [hM.ne']
+  · rw [div_eq_one_iff_eq (by positivity), eq_comm]
+
+/-- At a nonzero field value `φ`, the slow-roll parameter `ε` of quadratic inflation is below one
+  exactly when `|φ| > √2 M`, with `M` the reduced Planck mass. -/
+lemma slowRollEpsilon_quadratic_lt_one_iff (hm : m ≠ 0) {φ : ℝ} (hφ : φ ≠ 0) :
+    (quadratic m M hM).slowRollEpsilon φ < 1 ↔ √2 * M < |φ| := by
+  rw [slowRollEpsilon_quadratic hM hm, div_lt_one (by positivity),
+    ← sq_lt_sq₀ (by positivity) (abs_nonneg φ), mul_pow, Real.sq_sqrt zero_le_two, sq_abs]
+
+/-!
+
+## D. The number of e-folds
+
+-/
+
+/-- The number of e-folds of quadratic inflation between the field values `φ₀` and `φ` is
+  `(φ² - φ₀²)/(4M²)`, with `M` the reduced Planck mass. -/
+lemma numberOfEFolds_quadratic (hm : m ≠ 0) (φ₀ φ : ℝ) :
+    (quadratic m M hM).numberOfEFolds φ₀ φ = (φ ^ 2 - φ₀ ^ 2) / (4 * M ^ 2) := by
+  have hM' := hM.ne'
+  have h : ∀ x : ℝ, 1 / 2 * m ^ 2 * x ^ 2 / (M ^ 2 * (m ^ 2 * x)) = 1 / (2 * M ^ 2) * x := by
+    intro x
+    rcases eq_or_ne x 0 with rfl | hx
+    · simp
+    · field_simp
+  simp only [numberOfEFolds_eq_integral, deriv_potential_quadratic, potential_quadratic,
+    reducedPlanckMass_quadratic, h]
+  rw [intervalIntegral.integral_const_mul, integral_id]
+  field_simp
+  ring
+
+variable {φEnd : ℝ}
+
+/-- The number of e-folds of quadratic inflation from its end, at the field value `φEnd`, to the
+  field value `φ` is `N = φ²/(4M²) - 1/2`, with `M` the reduced Planck mass. -/
+lemma IsEndOfInflation.numberOfEFolds_quadratic (hm : m ≠ 0)
+    (hEnd : (quadratic m M hM).IsEndOfInflation φEnd) (φ : ℝ) :
+    (quadratic m M hM).numberOfEFolds φEnd φ = φ ^ 2 / (4 * M ^ 2) - 1 / 2 := by
+  have h : φEnd ^ 2 = 2 * M ^ 2 := by
+    rcases (isEndOfInflation_quadratic_iff hM hm φEnd).mp hEnd with rfl | rfl <;>
+      simp [mul_pow]
+  rw [SingleFieldInflation.numberOfEFolds_quadratic hM hm, h]
+  field_simp
+  ring
+
+end SingleFieldInflation
