@@ -78,6 +78,11 @@ lemma IsSpanningTree.ncard_edgeSet_toSimpleGraph {T : Set E} (hT : G.IsSpanningT
     (G.toSimpleGraph T).edgeSet.ncard = T.ncard :=
   G.ncard_edgeSet_toSimpleGraph hT.not_isDiag_ends hT.injOn_ends
 
+/-- A spanning tree of a Feynman graph with finitely many vertices has finitely many internal
+edges. -/
+lemma IsSpanningTree.finite [Finite V] {T : Set E} (hT : G.IsSpanningTree T) : T.Finite :=
+  (Set.toFinite (G.ends '' T)).of_finite_image hT.injOn_ends
+
 /-!
 
 ## B. The number of internal edges of a spanning tree

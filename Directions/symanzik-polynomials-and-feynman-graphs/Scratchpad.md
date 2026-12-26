@@ -16,7 +16,9 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
 - `Basic.lean`: `structure FeynmanGraph (V E)` with one field `ends : E → Sym2 V`, so self-loops
   and parallel edges are allowed. Nothing else: each further definition has its own file.
 - `ToSimpleGraph.lean`: `G.toSimpleGraph T`, the simple graph formed by a set `T` of internal
-  edges (`edgeSet_toSimpleGraph`, `toSimpleGraph_eq_of_image_ends_eq`, `toSimpleGraph_mono`).
+  edges (`edgeSet_toSimpleGraph`, `toSimpleGraph_adj`, `toSimpleGraph_eq_of_image_ends_eq`,
+  `toSimpleGraph_mono`, `toSimpleGraph_insert` (adding `e` with `ends e = s(u, v)` adds
+  `SimpleGraph.edge u v`)).
 - `IsConnected.lean`: `G.IsConnected`, connectedness of `G.toSimpleGraph Set.univ`, and
   `IsConnected.of_toSimpleGraph_connected`.
 - `LoopNumber.lean`: `G.loopNumber = card E + k - card V` with `k` the number of connected
@@ -39,10 +41,18 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `firstSymanzikPolynomial_eq_rename_contractEdge_add_X_mul_rename_deleteEdge`
   (`𝒰_G = 𝒰_{G/e} + x_e 𝒰_{G - e}` for any non-self-loop edge `e`).
 - `IsSpanningTree.lean`: `G.IsSpanningTree T` for `T : Set E` (no self-loop in `T`, `ends`
-  injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `notMem_of_isDiag`,
+  injective on `T`, `G.toSimpleGraph T` a Mathlib tree). Proved: `notMem_of_isDiag`, `finite`,
   `card_add_one` (`|T| + 1 = |V|`), `isConnected`, `IsConnected.exists_isSpanningTree`,
   `card_compl` (`|Tᶜ|` is the loop number), `eq_univ_of_loopNumber_eq_zero`, and
   `exists_compl_eq_singleton_of_loopNumber_eq_one`.
+- `IsSpanningTwoForest.lean`: `G.IsSpanningTwoForest F` for `F : Set E` (no self-loop, `ends`
+  injective on `F`, `G.toSimpleGraph F` acyclic with exactly two connected components; a piece
+  may be a single vertex). Proved: `notMem_of_isDiag`, `finite`, `ncard_add_two` and
+  `card_add_two` (`|F| + 2 = |V|`), `card_compl` (connected graph: `|Fᶜ| = L + 1`),
+  `IsSpanningTree.isSpanningTwoForest_diff_singleton` (tree minus an edge),
+  `IsConnected.exists_isSpanningTwoForest` (needs `Nontrivial V`), `isSpanningTree_insert`
+  (adding an edge `s(u, v)` with `u`, `v` not reachable in `F` gives a tree),
+  `exists_ends_eq_and_not_reachable` and `exists_isSpanningTree_insert` (connected graph).
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
   `degreeOf e ≤ 1` for each edge, positive at positive Feynman parameters for a connected graph,
@@ -62,11 +72,15 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
      every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). It needs the masses `E → ℝ` and the
-   external momentum flowing in at each vertex (`V → Lorentz.Vector d`, summing to zero). Decide
-   whether these become fields of `FeynmanGraph` or a structure extending it. Then spanning
-   2-forests (`IsSpanningTwoForest`), `ℱ₀` (eq. 31), `ℱ = ℱ₀ + 𝒰 ∑ x_i m_i²` (eq. 28),
-   homogeneous of degree the loop number plus one, and `ℱ₀` linear in each parameter.
+2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). Spanning 2-forests are done. Still to
+   do: the masses `E → ℝ` and the external momentum flowing in at each vertex
+   (`V → Lorentz.Vector d`, summing to zero); decide whether these become fields of
+   `FeynmanGraph` or a structure extending it (or plain arguments of `ℱ`). Then the momentum
+   flowing through the cut of a 2-forest: the sum of the external momenta at the vertices of one
+   piece (e.g. the connected component of `G.toSimpleGraph F` of a chosen vertex; with momentum
+   conservation its square does not depend on the piece). Then `ℱ₀` (eq. 31) as a sum over
+   `{F : Finset E | G.IsSpanningTwoForest F}`, `ℱ = ℱ₀ + 𝒰 ∑ x_i m_i²` (eq. 28), homogeneous of
+   degree `L + 1` (from `IsSpanningTwoForest.card_compl`), and `ℱ₀` linear in each parameter.
 3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 

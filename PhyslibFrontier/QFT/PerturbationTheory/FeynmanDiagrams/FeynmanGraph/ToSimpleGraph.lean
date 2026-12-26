@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 public import Mathlib.Data.Set.Card
 /-!
 
@@ -33,6 +34,8 @@ them separately.
   an internal edge of the set.
 - `FeynmanGraph.toSimpleGraph_mono` : a larger set of internal edges forms a larger simple
   graph.
+- `FeynmanGraph.toSimpleGraph_insert` : adding an internal edge adds the edge between its two
+  vertices.
 
 ## iii. Table of contents
 
@@ -74,6 +77,12 @@ lemma edgeSet_toSimpleGraph (T : Set E) :
     (G.toSimpleGraph T).edgeSet = G.ends '' T \ Sym2.diagSet :=
   SimpleGraph.edgeSet_fromEdgeSet _
 
+/-- Two vertices are adjacent in the simple graph formed by a set of internal edges exactly when
+they are distinct and an internal edge of the set joins them. -/
+lemma toSimpleGraph_adj (T : Set E) {u v : V} :
+    (G.toSimpleGraph T).Adj u v ↔ s(u, v) ∈ G.ends '' T ∧ u ≠ v :=
+  SimpleGraph.fromEdgeSet_adj _
+
 /-- A set of internal edges forms a given simple graph when the pairs of vertices joined by
 these internal edges are exactly the edges of the simple graph. -/
 lemma toSimpleGraph_eq_of_image_ends_eq {T : Set E} {H : SimpleGraph V}
@@ -83,6 +92,13 @@ lemma toSimpleGraph_eq_of_image_ends_eq {T : Set E} {H : SimpleGraph V}
 /-- A larger set of internal edges forms a larger simple graph. -/
 lemma toSimpleGraph_mono {S T : Set E} (h : S ⊆ T) : G.toSimpleGraph S ≤ G.toSimpleGraph T :=
   SimpleGraph.fromEdgeSet_mono (Set.image_mono h)
+
+/-- Adding an internal edge joining two vertices to a set of internal edges adds the edge
+between these two vertices to the simple graph. -/
+lemma toSimpleGraph_insert (T : Set E) {e : E} {u v : V} (he : G.ends e = s(u, v)) :
+    G.toSimpleGraph (insert e T) = G.toSimpleGraph T ⊔ SimpleGraph.edge u v := by
+  rw [toSimpleGraph, toSimpleGraph, Set.image_insert_eq, he, Set.insert_eq,
+    SimpleGraph.fromEdgeSet_union, sup_comm, SimpleGraph.edge]
 
 /-- When a set of internal edges contains no self-loops and no parallel edges, the simple graph
 it forms has as many edges as the set. -/
