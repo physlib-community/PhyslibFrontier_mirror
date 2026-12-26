@@ -9,7 +9,8 @@
   The direction's formulas keep their form. Changing the signature flips the sign of `η_μν`,
   `h_μν`, `R_μνρσ`, `□` and the trace-reversed perturbation. The trace of `h` and the Ricci and
   Einstein tensors with lower indices do not change, nor does `T_μν` with `T_00` the energy
-  density. So `□h̄_μν = -16πG T_μν` holds as written, with `□` the `SpaceTime.dAlembertian` of
+  density. The scalar curvature changes sign. So `□h̄_μν = -16πG T_μν` holds as written, with
+  `□` the `SpaceTime.dAlembertian` of
   `PhyslibFrontier/SpaceAndTime/SpaceTime/DAlembertian.lean`.
 - Physlib's time coordinate is `c t`, so with units kept the constant is `16πG/c^4`.
 - A perturbation is a structure of its components with lower indices, `h x μ ν`, and a proof of
@@ -26,12 +27,23 @@
   `gaugeTransform ξ 0`; it has no definition of its own.
 - `LinearizedRiemannTensor.lean`: `linearizedRiemannTensor`, additivity, the index symmetries, the
   first Bianchi identity, and gauge invariance (`linearizedRiemannTensor_gaugeTransform`).
+- `Trace.lean`: `trace`, how it changes under a gauge transformation, its second derivatives
+  (`deriv_deriv_trace`) and d'Alembertian (`dAlembertian_trace`).
+- `LinearizedRicciTensor.lean`: `linearizedRicciTensor`, symmetry, gauge invariance, and its formula
+  in terms of `h_μν` (`linearizedRicciTensor_eq`).
+- `LinearizedScalarCurvature.lean`: `linearizedScalarCurvature`, gauge invariance, and
+  `linearizedScalarCurvature_eq`, which says `R = ∂^μ ∂^ν h_μν - □h.trace`.
+- `LinearizedEinsteinTensor.lean`: `linearizedEinsteinTensor`, additivity, symmetry and gauge
+  invariance.
+- `SpaceTime.deriv_sum_const_mul` in `PhyslibFrontier/SpaceAndTime/SpaceTime/Derivatives.lean`: the
+  derivative of a contraction `∑ μ, η μ μ * f μ x`.
 
 ## Next steps
 
-1. The linearized Ricci tensor (`η^μρ R_μνρσ`), the scalar curvature and the Einstein tensor, with
-   gauge invariance and the formula for the Ricci tensor in terms of `h_μν`. The second Bianchi
-   identity and the vanishing divergence of the Einstein tensor belong here.
+1. The second Bianchi identity `∂_κ R_μνρσ + ∂_ρ R_μνσκ + ∂_σ R_μνκρ = 0`, the contracted identity
+   `∂_ν R = 2 ∂^μ R_μν`, and the vanishing divergence of the linearized Einstein tensor. See the tip
+   below. Also the trace `η^μν G_μν = (1 - d) / 2 R`, so that `G_μν` vanishes at an event exactly
+   when `R_μν` does, unless `d = 1`.
 2. The trace-reversed perturbation `h̄_μν = h_μν - ½ η_μν h`, whose trace is `-h` in four
    dimensions, and the harmonic gauge condition. How the condition changes under a gauge
    transformation (`□ξ_ν` appears).
@@ -45,6 +57,13 @@
 
 ## Tips
 
+- Contractions are written as single sums `∑ μ, η μ μ * ...`, since `η` is diagonal.
+- For the second Bianchi identity, first prove the formula for `∂_κ R_μνρσ` in third derivatives of
+  `h`, for `h` of class `C^3`. Then rewrite with `∂_α ∂_β ∂_γ f = ∂_γ ∂_β ∂_α f`, which is
+  three uses of `deriv_commute`, and finish with `ring`. The contracted identity follows from the
+  case `κ = ν, μ = ρ = β, ν = σ = α`, with `deriv_sum_const_mul` and `Finset.sum_comm`. These two
+  identities were built this way in Lean, but left out to keep the change small. The divergence of
+  the Einstein tensor was not finished.
 - The pointwise sum rule for derivatives is `SpaceTime.fun_deriv_add`, not `deriv_fun_add`.
 - arXiv's PDF of Carroll's notes does not decode in the web fetch tool, and the ar5iv page stops
   before chapter 6. The chapter is readable at
