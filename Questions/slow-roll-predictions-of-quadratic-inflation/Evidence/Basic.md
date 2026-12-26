@@ -1,46 +1,40 @@
 # Evidence: slow-roll predictions of quadratic inflation
 
-For the inflaton potential `V(φ) = ½m²φ²` with `m ≠ 0`, the Lean shows three of the results the
-question asks for.
+`Cosmology.SingleFieldInflation` specifies a potential $V: \mathbb R \to \mathbb R$ and a
+positive reduced Planck mass $M=M_{\rm pl}$. In this namespace, `quadratic` sets
+$V(\phi)=\tfrac12 m^2\phi^2$. The results below assume $m\ne 0$.
 
-1. The slow-roll parameters are `ε = η = 2M²/φ²`.
-2. The condition `ε = 1` for the end of inflation holds exactly at `φ = ±√2 M`.
-3. The number of e-folds from the end of inflation to `φ` is `N = φ²/(4M²) - 1/2`.
+## Slow-roll parameters
 
-Here `M` is the reduced Planck mass, `M_pl` in the question.
+With primes denoting derivatives with respect to the field, `slowRollEpsilon` and `slowRollEta`
+use the question's potential slow-roll conventions. For the quadratic potential,
+`slowRollEpsilon_quadratic` and `slowRollEta_quadratic` respectively give
 
-The declarations are in the folder `PhyslibFrontier/Cosmology/SingleFieldInflation/`, in the
-namespace `Cosmology.SingleFieldInflation`.
+$$
+\epsilon=\frac{M^2}{2}\left(\frac{V'}{V}\right)^2=\frac{2M^2}{\phi^2},
+\qquad
+\eta=M^2\frac{V''}{V}=\frac{2M^2}{\phi^2}.
+$$
 
-## Definitions
+Both identities hold for every real field value in Lean. At $\phi=0$ the potential vanishes,
+so the ratios have no physical meaning there. Lean assigns zero to division by zero.
 
-`SingleFieldInflation` holds the potential `V`, any function from the real numbers to the real
-numbers, and `M > 0`. The derivatives below are those of `V` with respect to `φ`.
+For **nonzero** $\phi$, `slowRollEpsilon_quadratic_lt_one_iff` gives
+$\epsilon(\phi)<1$ exactly when $|\phi|>\sqrt{2}M$.
 
-- `slowRollEpsilon` : `ε = (M²/2) (V'/V)²`.
-- `slowRollEta` : `η = M² V''/V`.
-- `IsEndOfInflation` : inflation ends at the field value `φ` when `ε(φ) = 1`.
-- `numberOfEFolds` : `N = ∫ V/(M² V') dφ`, from the field value `φ_end` to `φ`.
-- `quadratic` : the model with `V(φ) = ½m²φ²`.
+## End of inflation and e-folds
 
-These are the question's definitions, with its normalisations.
+`IsEndOfInflation` means $\epsilon(\phi_{\rm end})=1$.
+By `isEndOfInflation_quadratic_iff` this holds exactly at $\phi_{\rm end}=\pm\sqrt{2}M$.
+For either endpoint and any real $\phi$, `IsEndOfInflation.numberOfEFolds_quadratic`
+evaluates the integral defining `numberOfEFolds`:
 
-## Results for the quadratic potential
+$$
+N=\int_{\phi_{\rm end}}^{\phi}\frac{V(x)}{M^2 V'(x)}\,dx
+=\frac{\phi^2}{4M^2}-\frac12.
+$$
 
-All of them assume `m ≠ 0` and `M > 0`.
-
-- `slowRollEpsilon_quadratic` and `slowRollEta_quadratic` : `ε = 2M²/φ²` and `η = 2M²/φ²`.
-- `isEndOfInflation_quadratic_iff` : `ε(φ) = 1` exactly when `φ = √2 M` or `φ = -√2 M`.
-- `slowRollEpsilon_quadratic_lt_one_iff` : for `φ ≠ 0`, `ε(φ) < 1` exactly when `|φ| > √2 M`.
-- `IsEndOfInflation.numberOfEFolds_quadratic` : if `ε(φ_end) = 1`, the number of e-folds from
-  `φ_end` to `φ` is `N = φ²/(4M²) - 1/2`.
-
-The derivatives and the integral are computed in the proofs, not assumed. The value of `φ_end` is
-derived from `ε(φ_end) = 1`.
-
-The formulas describe inflation when `φ` and `φ_end` have the same sign and `|φ| ≥ √2 M`. The lemmas
-do not need this assumption. At `φ = 0`, where `V = 0`, Lean gives a quotient by zero the value
-zero, and the formulas for `ε` and `η` have no physical meaning there.
+The integral identity requires no sign or ordering assumption on the two field values.
 
 ## What is not shown
 

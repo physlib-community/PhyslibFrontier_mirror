@@ -14,6 +14,11 @@ In `PhyslibFrontier/Cosmology/SingleFieldInflation/`:
 `Evidence/Basic.md` describes these. There is no `Challenge.lean`: the library's lemmas state the
 question's claims directly.
 
+The evidence now separates the nonzero-field condition for the strict inequality from the
+unrestricted parameter identities and integral. For physical interpretation, take the branch
+with `φ` and `φ_end` of the same sign and `|φ| ≥ √2 M`. The integral alone does not establish
+an inflationary trajectory.
+
 ## Next step, which finishes the question
 
 One small change. It was left out to keep the first change within about 500 lines.
