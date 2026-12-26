@@ -71,12 +71,17 @@ variable {d : ℕ}
 
 -/
 
+/-- An event is in the causal future of another event if and only if it is in the chronological
+future of that event or on its future light cone. -/
+lemma causallyFollows_iff {p q : Vector d} :
+    causallyFollows p q ↔ q ∈ interiorFutureLightCone p ∨ q ∈ futureLightConeBoundary p := Iff.rfl
+
 /-- The event `q` is in the causal future of `p` if and only if their distance is at most the
 elapsed time, in units where the speed of light is `1`. -/
 lemma causallyFollows_iff_norm_spatialPart_le {p q : Vector d} :
     causallyFollows p q ↔
       ‖q.spatialPart - p.spatialPart‖ ≤ q.timeComponent - p.timeComponent := by
-  rw [causallyFollows, mem_interiorFutureLightCone_iff_norm_spatialPart_lt,
+  rw [causallyFollows_iff, mem_interiorFutureLightCone_iff_norm_spatialPart_lt,
     mem_futureLightConeBoundary_iff_norm_spatialPart_eq, le_iff_lt_or_eq]
 
 /-- The chronological future is the causal future without the light cone. -/

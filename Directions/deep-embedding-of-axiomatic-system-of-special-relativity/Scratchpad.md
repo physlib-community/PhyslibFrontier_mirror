@@ -57,25 +57,45 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 - `Causality/InteriorFutureLightCone.lean`, section D: orthogonality to a light signal in terms of
   cause and effect.
 - `Causality/CausallyRelated.lean`: the light cone in terms of the causal order alone.
+  Also `minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated`: spacelike separated means not
+  causally related.
+- `LorentzGroup/Reflection.lean`: the reflection along a vector which is not lightlike.
+- `LorentzGroup/Boosts/Generalized.lean`: `exists_generalizedBoost_smul_eq`, Physlib's
+  `generalizedBoost` relates any two future-directed timelike vectors with the same Minkowski square.
+- `LorentzGroup/Orthochronous/Orbit.lean`: orthochronous Lorentz transformations between vectors
+  with the same Minkowski square, in every dimension:
+  `exists_isOrthochronous_smul_eq_of_minkowskiProduct_self_neg` (spacelike) and
+  `exists_isOrthochronous_smul_eq_of_timeComponent_pos` (future-directed, not spacelike).
 - `Tensors/RealTensor/Vector/Basic.lean`: `timeComponent` and `spatialPart` of sums, `ofTimeSpace`.
 - `Tensors/RealTensor/Vector/MinkowskiProduct.lean`: the Minkowski product of differences and
   multiples. `rw [map_sub]` picks the second argument first, so use these lemmas instead. Also: a
   linear map which rescales the Minkowski product is a dilation times a Lorentz transformation.
+  `exists_pos_minkowskiProduct_smul_self_eq` rescales a vector to a given Minkowski square of the
+  same sign.
 
 ## Next
 
-- The principle of relativity: no formula distinguishes two events or two inertial observers, and
-  proper time is not expressible. With `alexandrov_zeeman_theorem` this is now direct:
-  an automorphism preserves every formula, and dilations change proper time. An earlier
-  version, with the support file `Special/ProperTime.lean`, is in patch set 2 of change 94 on
-  Gerrit, under the old names `causalLanguage` and `CausalAxiom` (now `FirstOrder.Language.causal`
-  and `FirstOrder.Language.causal.Axiom`). Use `mem_interiorFutureLightCone_iff` there instead of
-  unfolding. Its file `CausalAutomorphism.lean` (the affine case) is not needed, because the full
-  theorem covers it.
+- The principle of relativity, in a new file `CausalLanguage/PrincipleOfRelativity.lean`. All the
+  supporting results are in place. The file as first written (about 260 lines) is in patch set 2 of
+  change 609 on Gerrit. It was taken out so that the reflections and orbits come first, in a change of
+  their own. It has not been built again since, and it uses the old name
+  `minkowskiProduct_sub_sub_self_neg_iff` of the lemma in `CausallyRelated.lean`. The steps:
+  1. A formula about one event is true for every event or for none (`realize_add_right_iff`).
+  2. If two pairs of events have the same causal relation, then a `dilationLorentzTranslation` maps
+     one pair to the other. Rescale with `exists_pos_minkowskiProduct_smul_self_eq`, then use the two
+     lemmas of `Orthochronous/Orbit.lean`. This does not need the Alexandrov-Zeeman theorem, so it
+     holds in every dimension.
+  3. So the truth of a formula about two events depends only on which of them is in the chronological
+     future, or on the light cone, of the other.
+  4. So proper time cannot be expressed, nor simultaneity (this one needs `d + 1`).
 - A `Group` instance on `SpaceTime d ≃[Language.causal] SpaceTime d` (Mathlib has `refl`, `symm` and
   `comp` only). With the Alexandrov-Zeeman theorem and `dilationLorentzTranslation_inj`, it is the
   orthochronous Poincaré group with dilations (use `alexandrov_zeeman_theorem`).
   Physlib itself has no Poincaré group; the one in PhyslibAlpha may not be imported.
+- After the principle of relativity, statements about three or more events: which triples of events do
+  automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
+  can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
+  unlike absolute simultaneity.
 
 ## Not done yet
 
@@ -109,11 +129,18 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 - The overview mentions every key result, and the key results cover what the overview says.
 - The name of a lemma includes its whole conclusion: both sides of an inequality
   (`..._le_timeComponent_sq_of_...`), both parts of a conjunction (`..._and_map_ne_zero`), and what
-  an existence lemma finds (`exists_..._eq_smul_of_...`).
+  an existence lemma finds (`exists_..._eq_smul_of_...`). A bare `..._iff` is only for unfolding a
+  definition; otherwise name the right side too (`..._iff_not_causallyRelated`).
 - Name lemmas about `minkowskiProduct` after Mathlib's lemmas about `inner`, for example
   `minkowskiProduct_sub_sub_self` after `inner_sub_sub_self`. In Mathlib, `sub_self` means `a - a`.
-- Look for a lemma in Physlib under its own notions first, for example `LorentzGroup.toVector`.
-- Every definition gets a `mem_..._iff` lemma, and proofs use it instead of unfolding.
+- Look for a lemma in Physlib under its own notions first, for example `LorentzGroup.toVector`. If
+  Physlib already covers a special case, say so in the overview and use it in the proof.
+- Every definition gets a `mem_..._iff` lemma, and proofs use it instead of unfolding. This includes
+  Physlib's definitions, for example `causallyFollows_iff` and `causallyRelated_iff`.
+- A lemma whose statement does not mention a definition goes elsewhere, even if its proof uses it.
+- No colons which join two parts of a docstring. Write two sentences.
+- No bare variable names in a docstring. Write "a reflection reverses the vector it is along", not
+  "the reflection along `w` reverses `w`".
 - Put a new language or theory in the `FirstOrder.Language` namespace, never in the root namespace.
 - Split long proofs at their physical steps, and use standard terms ("future-directed lightlike
   vector") in every docstring.

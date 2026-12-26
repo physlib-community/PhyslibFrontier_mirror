@@ -13,7 +13,8 @@ public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 ## i. Overview
 
 Two events are causally related when a signal can travel from one of them to the other, in either
-direction. In this module we use this notion to describe the light cone by the causal order alone.
+direction. They are not causally related exactly when the vector between them is spacelike. In this
+module we use causally related events to describe the light cone by the causal order alone.
 
 The idea is that nothing can overtake light. The events between the two ends of a light signal all
 lie on its path, so any two of them are causally related. If a slower signal can also make the
@@ -22,6 +23,8 @@ through events which are not causally related.
 
 ## ii. Key results
 
+- `Lorentz.Vector.minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated` : the vector between
+  two events is spacelike if and only if the events are not causally related.
 - `Lorentz.Vector.causallyRelated_of_mem_futureLightConeBoundary` : events between the two ends of a
   light signal are causally related.
 - `Lorentz.Vector.exists_not_causallyRelated_of_mem_interiorFutureLightCone` : a slower signal
@@ -64,6 +67,14 @@ lemma causallyRelated_iff {p q : Vector d} :
 /-- Being causally related does not depend on the order of the two events. -/
 lemma causallyRelated_comm {p q : Vector d} : causallyRelated p q ↔ causallyRelated q p := by
   rw [causallyRelated_iff, causallyRelated_iff, or_comm]
+
+/-- The vector between two events is spacelike if and only if the events are not causally
+related. -/
+lemma minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated {p q : Vector d} :
+    ⟪q - p, q - p⟫ₘ < 0 ↔ ¬ causallyRelated p q := by
+  rw [causallyRelated_iff, causallyFollows_iff, causallyFollows_iff, or_or_or_comm,
+    mem_interiorFutureLightCone_or_mem_iff, mem_futureLightConeBoundary_or_mem_iff,
+    eq_comm (b := 0), ← le_iff_lt_or_eq, not_le]
 
 /-!
 
