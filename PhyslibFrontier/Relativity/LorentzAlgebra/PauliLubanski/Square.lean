@@ -6,7 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.LorentzAlgebra.Basic
-public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.Covariance
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.MasslessMomentum
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.RestMomentum
 /-!
 
 # The square of the Pauli–Lubanski vector
@@ -14,9 +16,9 @@ public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski
 ## i. Overview
 
 The square `W² = W_μ W^μ` of the Pauli–Lubanski vector is a Casimir of the Poincaré algebra. With
-the square `P² = P_μ P^μ` of the four-momentum it labels the irreducible representations in
-Wigner's classification. For a massive particle it measures the spin `s`, and for a massless
-particle of definite helicity it vanishes.
+the square `P² = P_μ P^μ` of the four-momentum it labels the massive irreducible representations in
+Wigner's classification, where it measures the spin `s`. For a massless particle of definite
+helicity it vanishes.
 
 On states of a fixed four-momentum `p`, the Pauli–Lubanski vector is a combination of Lorentz
 generators, `lorentzAlgebra.pauliLubanski p μ`, written `W^μ` here. The spin degrees of freedom
@@ -26,40 +28,24 @@ a space of spin states. The square of the Pauli–Lubanski vector is then
 `lorentzAlgebra.pauliLubanskiSquare ρ p`, the sum over `μ` of `minkowskiMatrix μ μ` times
 `ρ(W^μ) * ρ(W^μ)`. The diagonal entries of the Minkowski matrix lower one index.
 
-Physlib's metric is mostly minus and its generators are real matrices, with no factor `i`.
-Write `J_j` for the rotation generator `rotation j` and `K_j` for the boost generator `boost j`.
-The Hermitian spin operators are the imaginary unit times the represented rotation generators
-`ρ(J_j)`. So the familiar `W² = -m² s(s + 1)` of a massive particle of spin `s` becomes
-`(m c)² s(s + 1)` here, with `m` the mass and `c` the speed of light. At rest only the spatial
-components contribute, and the square is `-(m c)² ∑ j, ρ(J_j)²`. For a massless four-momentum
-along `z`, the time component and the `z` component cancel. Only the two transverse generators of
-null rotations, `J₀ + K₁` and `J₁ - K₀`, remain. The square is `-(E / c)²` times the sum of their
-represented squares, with `E` the energy.
+Physlib's generators are real matrices, so the Hermitian spin operators are the imaginary unit times
+the represented rotation generators. The metric is mostly minus. With these conventions a massive
+particle of spin `s` has `W² = (m c)² s(s + 1)`, with `m` the mass and `c` the speed of light. We
+compute `W²` at rest and for a massless particle.
 
-The basic example is the defining representation of the Lorentz algebra on four-vectors, given by
-the inclusion `LieSubalgebra.incl lorentzAlgebra` into the `4 × 4` matrices. There `W²` sends a
-four-vector `v` to `2 ⟪p, p⟫ₘ v - 2 ⟪p, v⟫ₘ p`. So a four-vector splits into two parts with a
-definite spin. The direction of `p` has spin zero: `W²` annihilates it. The three directions
-orthogonal to a massive `p` have spin one: `W²` multiplies them by `2 (m c)²`, and
-`s(s + 1) = 2` for `s = 1`. For a nonzero massless `p`, `W²` annihilates the four-vectors
-orthogonal to `p`, the photon polarizations of `Lorentz.Vector.PolarizationSpace`. Under a
-Lorentz transformation of the four-momentum, `W²` is conjugated by the transformation.
+The basic example is the defining representation on four-vectors. There the direction of a massive
+`p` has spin zero, and the three directions orthogonal to it have spin one.
 
-In every representation `ρ`, `W²` commutes with `ρ(X)` for each generator `X` of the little group
-of `p`, in particular with each `ρ(W^μ)`. The reason is that such a generator mixes the components
-of `W` like those of a four-vector, which keeps the Minkowski square fixed. So `W²` is a
-Casimir of the little algebra. On an irreducible representation of the little group it acts as a
-number, by Schur's lemma, and this number is the spin or helicity label of Wigner's
-classification.
+We prove that in every representation `W²` commutes with the generators of the little group of `p`.
+On a finite-dimensional irreducible complex representation of these generators, Schur's lemma then
+says that `W²` acts as a number. We do not prove this last step here. For a massive particle the
+number gives the spin. It does not distinguish the helicities of a massless particle, since `W²`
+vanishes in every representation of definite helicity.
 
-Many spin representations have one chirality. Their boost generators act as a fixed complex number
-`a` with `a ^ 2 = -1` times the rotation generators about the same axes. For left-handed Weyl
-spinors `a` is minus the imaginary unit, and for dual right-handed Weyl spinors it is the
-imaginary unit. A Dirac spinor has both chiralities, so it is not of this kind. In a
-representation of one chirality the square of the Pauli–Lubanski vector at every four-momentum
-`p` is `-⟪p, p⟫ₘ` times the sum of the squared rotation generators. The terms that mix rotations
-and boosts cancel. So a massive particle has the same spin on its whole mass shell as at rest,
-and the square vanishes for every massless four-momentum.
+Weyl spinors have one chirality. Their boost generators are a fixed multiple, `i` or `-i`, of the
+rotation generators about the same axes. In such a representation `W²` is `-⟪p, p⟫ₘ` times the sum
+of the squared rotation generators, at every four-momentum. So a massive particle has the same spin
+on its whole mass shell as at rest, and `W²` vanishes for a massless particle.
 
 ## ii. Key results
 
@@ -131,9 +117,10 @@ and the square vanishes for every massless four-momentum.
   [ref: wigner_1939]
 * E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
   (1939), section 7, part B, pp. 197–198. When the translations of the Euclidean group act
-  trivially, the massless representations are labelled by an integer or a half integer. The
-  massless Dirac equation is given as an example.
-  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  trivially, the massless representations are labelled by an integer or a half integer
+  (<https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>). The massless
+  Dirac equation is given as an example
+  (<https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/198>).
   [ref: wigner_1939]
 
 -/
@@ -160,7 +147,8 @@ variable {A : Type*} [Ring A] [Algebra ℝ A]
 /-- The square `W_μ W^μ` of the Pauli–Lubanski vector on states of a fixed four-momentum `p`. The
 spin states carry the representation `ρ` of the Lorentz algebra. Write `W^μ` for the component
 `pauliLubanski p μ`. The square is the sum over `μ` of `minkowskiMatrix μ μ` times
-`ρ(W^μ) * ρ(W^μ)`. It is the Casimir of the Poincaré algebra that measures the spin. -/
+`ρ(W^μ) * ρ(W^μ)`. It is the Casimir of the Poincaré algebra that measures the spin of a massive
+particle. -/
 noncomputable def pauliLubanskiSquare (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A) (p : Lorentz.Vector 3) : A :=
   ∑ μ, minkowskiMatrix μ μ • (ρ (pauliLubanski p μ) * ρ (pauliLubanski p μ))
 
@@ -272,8 +260,8 @@ lemma pauliLubanskiSquare_incl_mulVec_eq_zero_of_minkowskiProduct_self_eq_zero
   exact congrArg Lorentz.Vector.val h
 
 /-- In the defining representation, the square of the Pauli–Lubanski vector is Lorentz covariant.
-At the four-momentum transformed by a Lorentz transformation `Λ`, it is the square at the old
-four-momentum, conjugated by `Λ`: first `Λ⁻¹` acts, then the old square, then `Λ`. -/
+Let `Λ` be a Lorentz transformation. The square at the four-momentum `Λ • p` is the square at `p`
+conjugated by `Λ`. -/
 lemma pauliLubanskiSquare_incl_lorentzGroup_smul (Λ : LorentzGroup 3) (p : Lorentz.Vector 3) :
     pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) (Λ • p) =
       Λ.1 * pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p * (Λ⁻¹).1 := by
@@ -325,9 +313,7 @@ lemma mul_pauliLubanskiSquare_sub_pauliLubanskiSquare_mul (ρ : lorentzAlgebra �
   simp only [_root_.smul_sub, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul, hS, sub_zero]
 
 /-- The square of the Pauli–Lubanski vector commutes with every generator `X` of the little group
-of the four-momentum `p`, in any representation `ρ` of the Lorentz algebra. So it is a Casimir of
-the little algebra. On an irreducible representation of the little group it acts as a number, by
-Schur's lemma, and this number labels the spin or the helicity. -/
+of the four-momentum `p`, in any representation `ρ` of the Lorentz algebra. -/
 lemma commute_pauliLubanskiSquare_of_mulVec_eq_zero (ρ : lorentzAlgebra →ₗ⁅ℝ⁆ A)
     {X : lorentzAlgebra} {p : Lorentz.Vector 3} (h : X.1 *ᵥ p.val = 0) :
     Commute (ρ X) (pauliLubanskiSquare ρ p) := by

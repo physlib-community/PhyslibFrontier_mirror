@@ -9,7 +9,7 @@ public import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 public import PhyslibFrontier.Relativity.LorentzAlgebra.Basis
 public import PhyslibFrontier.Relativity.LorentzAlgebra.Coordinates
 public import PhyslibFrontier.Relativity.LorentzAlgebra.HasHelicity
-public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanskiSquare
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.Square
 public import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
