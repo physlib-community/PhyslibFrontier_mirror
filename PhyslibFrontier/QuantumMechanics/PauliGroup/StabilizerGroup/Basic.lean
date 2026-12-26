@@ -26,6 +26,9 @@ its bit flips and its phase flips.
 A stabilizer group is usually given by a few commuting generators, such as the six checks of the
 Steane code. `StabilizerGroup.closure` builds it from them.
 
+Stabilizer codes were introduced by Gottesman (1996). Calderbank, Rains, Shor and Sloane found some
+of the same ideas independently.
+
 ## ii. Key results
 
 - `PauliGroup.StabilizerGroup` : a commuting subgroup of the Pauli group that does not contain `-1`.
@@ -47,6 +50,18 @@ Steane code. `StabilizerGroup.closure` builds it from them.
 
 ## iv. References
 
+* D. Gottesman, Class of quantum error-correcting codes saturating the quantum Hamming bound,
+  Phys. Rev. A 54 (1996), 1862–1868, Section II (the stabilizer of a code, which is abelian and
+  whose elements square to the identity), <https://ar5iv.labs.arxiv.org/html/quant-ph/9604038#S2>.
+  [ref: gottesman_1996]
+* D. Gottesman, Stabilizer Codes and Quantum Error Correction, Ph.D. thesis, California Institute of
+  Technology (1997), Section 3.2 (the general stabilizer code, given by an abelian subgroup that
+  does not contain `-1`), <https://ar5iv.labs.arxiv.org/html/quant-ph/9705052#Ch3.S2>.
+  [ref: gottesman_1997]
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 1 (which says that Gottesman
+  discovered some of the ideas independently),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S1>. [ref: calderbank_rains_shor_sloane_1998]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the Pauli group and
   stabilizer codes), <https://arxiv.org/pdf/1302.3428#page=8>. [ref: terhal2015]
 * M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 10.5.1
@@ -72,7 +87,8 @@ variable {ι : Type*} [Fintype ι]
 
 /-- The stabilizer group of a stabilizer code on a register of qubits labelled by `ι`. It is a
 subgroup of the Pauli group whose elements commute with each other, and which does not
-contain `-1`. -/
+contain `-1`. The stabilizer was introduced by Gottesman (1996), Section II. The two conditions are
+those of Gottesman (1997), Section 3.2. -/
 structure StabilizerGroup (ι : Type*) [Fintype ι] extends Subgroup (PauliGroup ι) where
   /-- Any two elements of the stabilizer group commute. -/
   commute' : ∀ p ∈ carrier, ∀ q ∈ carrier, Commute p q
@@ -142,7 +158,7 @@ lemma subset_closure {s : Set (PauliGroup ι)} (hs : s.Pairwise Commute)
 
 -/
 
-/-- Every element of a stabilizer group squares to the identity. -/
+/-- Every element of a stabilizer group squares to the identity (Gottesman 1996, Section II). -/
 lemma mul_self_eq_one (hp : p ∈ S) : p * p = 1 :=
   (mul_self_eq_one_or_neg_one p).resolve_right fun h =>
     S.neg_one_notMem (h ▸ mul_mem hp hp)

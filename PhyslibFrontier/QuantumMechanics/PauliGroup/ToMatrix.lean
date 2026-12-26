@@ -43,6 +43,11 @@ elements have different matrices, so nothing is lost by computing with matrices.
 
 ## iv. References
 
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2, equation (2) (the action of
+  the bit flips and the phase flips on the basis states),
+  <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2.E2>.
+  [ref: calderbank_rains_shor_sloane_1998]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the Pauli group),
   <https://arxiv.org/pdf/1302.3428#page=8>. [ref: terhal2015]
 * M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 10.5.1

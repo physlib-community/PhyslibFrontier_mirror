@@ -49,6 +49,19 @@ error through the operators of the code with which the error anticommutes.
 
 ## iv. References
 
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2, equation (2) (the group of
+  errors, with every element written uniquely as a power of the imaginary unit, times bit flips,
+  times phase flips), <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2.E2>.
+  [ref: calderbank_rains_shor_sloane_1998]
+* A. R. Calderbank, E. M. Rains, P. W. Shor and N. J. A. Sloane, Quantum error correction via codes
+  over GF(4), IEEE Trans. Inf. Theory 44 (1998), 1369–1387, Section 2, equation (1) (the condition
+  for two errors to commute), <https://ar5iv.labs.arxiv.org/html/quant-ph/9608006#S2.E1>.
+  [ref: calderbank_rains_shor_sloane_1998]
+* D. Gottesman, Stabilizer Codes and Quantum Error Correction, Ph.D. thesis, California Institute of
+  Technology (1997), Section 3.2 (every element squares to `1` or `-1`, and any two elements commute
+  or anticommute), <https://ar5iv.labs.arxiv.org/html/quant-ph/9705052#Ch3.S2>.
+  [ref: gottesman_1997]
 * B. M. Terhal, Quantum Error Correction for Quantum Memories, Section II.B (the Pauli group and
   stabilizer codes), <https://arxiv.org/pdf/1302.3428#page=8>. [ref: terhal2015]
 * M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, Section 10.5.1
@@ -62,7 +75,8 @@ namespace QuantumMechanics
 
 /-- The Pauli group of a register of qubits labelled by `ι`. An element is a product of bit flips
 and phase flips on the qubits, with the bit flips to the left of the phase flips, times an
-overall phase that is a power of the imaginary unit. -/
+overall phase that is a power of the imaginary unit. This way of writing the elements is taken from
+Calderbank, Rains, Shor and Sloane (1998), Section 2, equation (2). -/
 @[ext]
 structure PauliGroup (ι : Type*) where
   /-- The power of the imaginary unit in the overall phase, an integer modulo four. -/
@@ -318,7 +332,7 @@ lemma mem_zpowers_imaginaryUnit_iff [Fintype ι] (p : PauliGroup ι) :
 -/
 
 /-- Two elements of the Pauli group commute exactly when their Pauli operators anticommute on an
-even number of qubits. -/
+even number of qubits (Calderbank, Rains, Shor and Sloane 1998, Section 2, equation (1)). -/
 lemma commute_iff [Fintype ι] (p q : PauliGroup ι) :
     Commute p q ↔ p.zPart ⬝ᵥ q.xPart + p.xPart ⬝ᵥ q.zPart = 0 := by
   have h : ∀ (k l : ZMod 4) (a b : ZMod 2),
@@ -337,14 +351,14 @@ lemma mul_eq_neg_mul_iff [Fintype ι] (p q : PauliGroup ι) :
     dotProduct_comm q.zPart]
   simp [add_comm]
 
-/-- Two elements of the Pauli group either commute or anticommute. -/
+/-- Two elements of the Pauli group either commute or anticommute (Gottesman 1997, Section 3.2). -/
 lemma commute_or_mul_eq_neg_mul [Fintype ι] (p q : PauliGroup ι) :
     Commute p q ∨ p * q = -(q * p) := by
   have h : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
   rw [commute_iff, mul_eq_neg_mul_iff]
   exact h _
 
-/-- Every element of the Pauli group squares to `1` or `-1`. -/
+/-- Every element of the Pauli group squares to `1` or `-1` (Gottesman 1997, Section 3.2). -/
 lemma mul_self_eq_one_or_neg_one [Fintype ι] (p : PauliGroup ι) : p * p = 1 ∨ p * p = -1 := by
   have h : ∀ (k : ZMod 4) (a : ZMod 2),
       k + k + 2 * a.cast = 0 ∨ k + k + 2 * a.cast = 0 + 2 := by decide
