@@ -50,6 +50,8 @@ see `lorentzAlgebra.exp_smul_pauliLubanski_restMomentum_inr`.
 - `Lorentz.SL2C.rotationAxis_mem_specialUnitaryGroup` : these lifts lie in `SU(2)`.
 - `Lorentz.SL2C.rotationAxis_add` : the angles of rotations about a fixed axis add.
 - `Lorentz.SL2C.rotationAxis_two_pi` : the rotation by `2 π` lifts to `-1`.
+- `Lorentz.SL2C.toRestrictedLorentzGroup_rotationAxis_two_pi` : the rotation by `2 π` is the
+  identity Lorentz transformation.
 - `Lorentz.SL2C.toLorentzGroup_rotationAxis_inr_inr` : the spatial part of the Lorentz image is
   the rotation matrix by the full angle `θ`.
 - `Lorentz.SL2C.toLorentzGroup_rotationAxis` : the Lorentz image is `exp(θ J_i)`.
@@ -202,8 +204,8 @@ lemma rotationAxis_zero_angle (i : Fin 3) : rotationAxis i 0 = 1 := by
 lemma rotationAxis_neg (i : Fin 3) (θ : ℝ) : rotationAxis i (-θ) = (rotationAxis i θ)⁻¹ := by
   rw [eq_inv_iff_mul_eq_one, ← rotationAxis_add, neg_add_cancel, rotationAxis_zero_angle]
 
-/-- The rotation by the full turn `2 π` about any axis lifts to the matrix `-1`, not to the
-identity. States of half-integer spin change sign under a full turn. -/
+/-- The rotation by the full turn `2 π` about any coordinate axis lifts to the matrix `-1`, not
+to the identity. States of half-integer spin change sign under a full turn. -/
 lemma rotationAxis_two_pi (i : Fin 3) : rotationAxis i (2 * Real.pi) = -1 := by
   have h : 2 * Real.pi / 2 = Real.pi := by ring
   ext j k
@@ -223,6 +225,18 @@ lemma rotationAxis_add_two_pi (i : Fin 3) (θ : ℝ) :
 ## C. The rotations in the Lorentz group
 
 -/
+
+/-- A rotation by the full turn `2 π` about any coordinate axis is the identity Lorentz
+transformation, although its lift to `SL(2, ℂ)` is `-1`. -/
+lemma toLorentzGroup_rotationAxis_two_pi (i : Fin 3) :
+    toLorentzGroup (rotationAxis i (2 * Real.pi)) = 1 :=
+  (toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp [rotationAxis_two_pi]))
+
+/-- A rotation by the full turn `2 π` about any coordinate axis is the identity of the restricted
+Lorentz group, so it moves no momentum. -/
+lemma toRestrictedLorentzGroup_rotationAxis_two_pi (i : Fin 3) :
+    toRestrictedLorentzGroup (rotationAxis i (2 * Real.pi)) = 1 :=
+  Subtype.ext (toLorentzGroup_rotationAxis_two_pi i)
 
 /-- The images in the Lorentz group of the lifted rotations about the coordinate axes are spatial
 rotations. -/

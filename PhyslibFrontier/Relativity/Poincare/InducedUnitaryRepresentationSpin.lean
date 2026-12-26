@@ -163,16 +163,7 @@ lemma coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem {R : SL(2, ℂ)}
     inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f =ᵐ[μₘ]
       fun k => spinRepresentation c m n ⟨R, hR⟩ (f (toRestrictedLorentzGroup R⁻¹ • k)) := by
   filter_upwards [coeFn_inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f] with k hk
-  have hp : ((toRestrictedLorentzGroup R⁻¹ • k : MulAction.orbit _ _) : Vector 3) ∈
-      massShell c m := by
-    rw [massShell_eq_orbit_restMomentum hm]
-    exact (toRestrictedLorentzGroup R⁻¹ • k).2
-  have hW := wignerElement_standardBoost hm (g := ofSL2C R) (by rwa [lorentz_ofSL2C]) hp
-  rw [lorentz_ofSL2C] at hW
-  rw [hk, inducedRepresentation_ofSL2C_apply, spinRepresentation_apply, spinRepresentation_apply]
-  exact congrArg (fun A : SL(2, ℂ) => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
-    (LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-      (homogeneousPolynomialRepresentation n A)) (f (toRestrictedLorentzGroup R⁻¹ • k))) hW
+  rw [hk, inducedRepresentation_standardBoost_ofSL2C_apply_of_mem hm ℏ _ hR]
 
 /-- A rotation by `2 π` about any coordinate axis multiplies every state of spin `n / 2` by
 `(-1) ^ n`. The lifted rotation is the matrix `-1`, which moves no momentum. So states of integer
@@ -181,14 +172,12 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi (i : Fin 3)
     (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
     inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C (rotationAxis i (2 * Real.pi))) f =
       (-1 : ℂ) ^ n • f := by
-  have h1 : toRestrictedLorentzGroup (rotationAxis i (2 * Real.pi))⁻¹ = 1 := by
-    rw [rotationAxis_two_pi]
-    exact Subtype.ext ((toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp)))
   refine Lp.ext ?_
   filter_upwards [coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n
     (rotationAxis_mem_comap_stabilizer_restMomentum hm.ne' i _) f,
     Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
-  rw [hk, hk', h1, one_smul, spinRepresentation_rotationAxis_two_pi hm.ne', Pi.smul_apply]
+  rw [hk, hk', map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
+    spinRepresentation_rotationAxis_two_pi hm.ne', Pi.smul_apply]
 
 /-!
 

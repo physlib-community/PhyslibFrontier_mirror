@@ -139,23 +139,11 @@ lemma coeFn_inducedUnitaryRepresentationHelicity_eq_zpow_mul {g : ISL2C}
     inducedUnitaryRepresentationHelicity ℏ c hE n g f =ᵐ[μ₀] fun k =>
       (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) *
         ((w : ℂ) ^ n * f (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := by
-  have hae : ∀ᵐ k ∂μ₀, 0 < ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3)
-        (Sum.inl 0) + ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3)
-        (Sum.inr 2) :=
-    (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μ₀).quasiMeasurePreserving.ae
-      (ae_masslessOrbitMeasure_add_pos _ _ 2)
-  filter_upwards [coeFn_inducedUnitaryRepresentationHelicity_eq_mul ℏ c hE n g f, hae]
-    with k hk hk'
-  have hp : ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3) ∈
-      massShell c 0 := by
-    rw [massShell_zero_eq_orbit_masslessMomentum hE]
-    exact (toRestrictedLorentzGroup g⁻¹.lorentz • k).2
+  filter_upwards [coeFn_inducedUnitaryRepresentationHelicity_eq_mul ℏ c hE n g f,
+    ae_wignerElement_lightFrontBoost_inv_smul_eq_axialRotation (c := c) hE h10 hr w h11]
+    with k hk hW
   dsimp only at hk
-  rw [hk, wignerElement_lightFrontBoost_eq_axialRotation hE h10 hr w h11 hp hk',
-    axialRotation_val]
+  rw [hk, hW, axialRotation_val]
   rfl
 
 /-- A rotation by the angle `θ` about the z axis multiplies the amplitude by `exp(i n θ / 2)`, for
@@ -185,13 +173,11 @@ helicity change sign under a full turn, and states of integer helicity, such as 
 lemma inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi (f : Lp ℂ 2 μ₀) :
     inducedUnitaryRepresentationHelicity ℏ c hE n (ofSL2C (rotationAxis 2 (2 * Real.pi))) f =
       (-1 : ℂ) ^ n • f := by
-  have h1 : toRestrictedLorentzGroup (rotationAxis 2 (2 * Real.pi))⁻¹ = 1 := by
-    rw [rotationAxis_two_pi]
-    exact Subtype.ext ((toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp)))
   refine Lp.ext ?_
   filter_upwards [coeFn_inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two ℏ c hE n
     (2 * Real.pi) f, Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
-  rw [hk, hk', h1, one_smul, Pi.smul_apply, smul_eq_mul]
+  rw [hk, hk', map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
+    Pi.smul_apply, smul_eq_mul]
   congr 1
   rw [show ((n / 2 * (2 * Real.pi) : ℝ) : ℂ) * Complex.I = n * (Real.pi * Complex.I) by
     push_cast; ring, Complex.exp_intCast_mul, Complex.exp_pi_mul_I]

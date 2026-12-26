@@ -148,30 +148,18 @@ lemma coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem {R : SL(2, ℂ)}
     inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C R) f =ᵐ[μₘ]
       fun k => spinOneRepresentation c hm.ne' ⟨R, hR⟩ (f (toRestrictedLorentzGroup R⁻¹ • k)) := by
   filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C R) f] with k hk
-  have hp : ((toRestrictedLorentzGroup R⁻¹ • k : MulAction.orbit _ _) : Vector 3) ∈
-      massShell c m := by
-    rw [massShell_eq_orbit_restMomentum hm]
-    exact (toRestrictedLorentzGroup R⁻¹ • k).2
-  have hW := wignerElement_standardBoost hm (g := ofSL2C R) (by rwa [lorentz_ofSL2C]) hp
-  rw [lorentz_ofSL2C] at hW
-  rw [hk, inducedRepresentation_ofSL2C_apply, spinOneRepresentation_apply,
-    spinOneRepresentation_apply]
-  exact congrArg (fun A : SL(2, ℂ) => Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
-    (Matrix.of fun i j => ((toLorentzGroup A).1 (Sum.inr i) (Sum.inr j) : ℂ))
-      (f (toRestrictedLorentzGroup R⁻¹ • k))) hW
+  rw [hk, inducedRepresentation_standardBoost_ofSL2C_apply_of_mem hm ℏ _ hR]
 
 /-- A rotation by `2 π` about any coordinate axis leaves every massive state of spin one
 unchanged, as for a boson. -/
 lemma inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi (i : Fin 3)
     (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
     inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C (rotationAxis i (2 * Real.pi))) f = f := by
-  have h1 : toRestrictedLorentzGroup (rotationAxis i (2 * Real.pi))⁻¹ = 1 := by
-    rw [rotationAxis_two_pi]
-    exact Subtype.ext ((toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp)))
   refine Lp.ext ?_
   filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem ℏ c hm
     (rotationAxis_mem_comap_stabilizer_restMomentum hm.ne' i _) f] with k hk
-  rw [hk, h1, one_smul, spinOneRepresentation_rotationAxis_two_pi hm.ne']
+  rw [hk, map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
+    spinOneRepresentation_rotationAxis_two_pi hm.ne']
 
 /-!
 

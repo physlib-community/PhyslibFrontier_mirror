@@ -154,24 +154,12 @@ lemma coeFn_inducedUnitaryRepresentationContinuousSpin_eq_smul {g : ISL2C}
       (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
         continuousSpinL2Representation c hE.ne' μ n ν (axialRotation c hE.ne' w)
           (f (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := by
-  have hae : ∀ᵐ k ∂μ₀, 0 < ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3)
-        (Sum.inl 0) + ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3)
-        (Sum.inr 2) :=
-    (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μ₀).quasiMeasurePreserving.ae
-      (ae_masslessOrbitMeasure_add_pos _ _ 2)
-  filter_upwards [coeFn_inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν g f, hae]
-    with k hk hk'
-  have hp : ((toRestrictedLorentzGroup g⁻¹.lorentz • k :
-      MulAction.orbit (LorentzGroup.restricted 3) (masslessMomentum c E (2 : Fin 3))) : Vector 3) ∈
-      massShell c 0 := by
-    rw [massShell_zero_eq_orbit_masslessMomentum hE]
-    exact (toRestrictedLorentzGroup g⁻¹.lorentz • k).2
+  filter_upwards [coeFn_inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν g f,
+    ae_wignerElement_lightFrontBoost_inv_smul_eq_axialRotation (c := c) hE h10 hr w h11]
+    with k hk hW
   rw [hk, inducedRepresentation_apply]
   congr 2
-  refine congrArg _ (Subtype.ext ?_)
-  exact wignerElement_lightFrontBoost_eq_axialRotation hE h10 hr w h11 hp hk'
+  exact congrArg _ (Subtype.ext hW)
 
 /-- A rotation by the angle `θ` about the z axis rotates the internal circle of every momentum by
 `θ`. It acts there by the axial rotation of phase `exp(i θ / 2)`. The internal state at almost
@@ -198,16 +186,12 @@ lemma inducedUnitaryRepresentationContinuousSpin_ofSL2C_rotationAxis_two_two_pi
     (f : Lp (Lp ℂ 2 ν) 2 μ₀) :
     inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν
       (ofSL2C (rotationAxis 2 (2 * Real.pi))) f = (-1 : ℂ) ^ n • f := by
-  have h1 : toRestrictedLorentzGroup (rotationAxis 2 (2 * Real.pi))⁻¹ = 1 := by
-    rw [rotationAxis_two_pi]
-    exact Subtype.ext ((toLorentzGroup_eq_one_iff _).mpr (Or.inr (by simp)))
-  rw [rotationAxis_two_pi] at h1 ⊢
   refine Lp.ext ?_
   filter_upwards [coeFn_inducedUnitaryRepresentationContinuousSpin_eq_smul ℏ c hE μ n ν
-    (g := ofSL2C (-1)) (r := 1) (by simp) one_pos (-1) (by simp) f,
-    Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
-  rw [hk, hk', lorentz_inv, lorentz_ofSL2C, h1, translationPhase_ofSL2C, Circle.coe_one,
-    Pi.smul_apply]
+    (g := ofSL2C (rotationAxis 2 (2 * Real.pi))) (r := 1) (by simp [rotationAxis_two_pi]) one_pos
+    (-1) (by simp [rotationAxis_two_pi]) f, Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
+  rw [hk, hk', lorentz_inv, lorentz_ofSL2C, map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi,
+    inv_one, translationPhase_ofSL2C, Circle.coe_one, Pi.smul_apply]
   simp only [one_smul]
   exact continuousSpinL2Representation_axialRotation_neg_one hE.ne' μ n (f k)
 

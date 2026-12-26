@@ -242,12 +242,9 @@ lemma spinOneRepresentation_rotationAxis_two_pi (hm : m ≠ 0) (i : Fin 3)
     (v : EuclideanSpace ℂ (Fin 3)) :
     spinOneRepresentation c hm ⟨rotationAxis i (2 * Real.pi),
       rotationAxis_mem_comap_stabilizer_restMomentum hm i _⟩ v = v := by
-  have h : toLorentzGroup (rotationAxis i (2 * Real.pi)) = 1 :=
-    (toLorentzGroup_eq_one_iff _).mpr (Or.inr (by rw [rotationAxis_two_pi,
-      Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]))
   ext j
-  simp [ofLp_spinOneRepresentation_apply, h, Matrix.mulVec, dotProduct, Matrix.one_apply,
-    apply_ite Complex.ofReal]
+  simp [ofLp_spinOneRepresentation_apply, toLorentzGroup_rotationAxis_two_pi, Matrix.mulVec,
+    dotProduct, Matrix.one_apply, apply_ite Complex.ofReal]
 
 end Vector
 
