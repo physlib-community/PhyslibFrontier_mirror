@@ -33,12 +33,15 @@ is zero or negative. That `g` stays nonzero is proved, not assumed.
 - `OneLoopRunning.IsSolutionOn.one_div_sq_eq_inverseSquaredCoupling` : the inverse square of any
   solution is `1/g₀² + (b₀ / (8π²)) ln(μ/μ₀)`.
 - `OneLoopRunning.IsSolutionOn.eq_runningCoupling` : any solution is the running coupling.
+- `OneLoopRunning.IsSolutionOn.tendsto_atTop_zero` : for `b₀ > 0` any solution that reaches all
+  high energies tends to zero there.
 
 ## iii. Table of contents
 
 - A. Solutions of the renormalisation group equation
 - B. The running coupling is a solution
 - C. Every solution is the running coupling
+- D. The high-energy limit of a solution
 
 ## iv. References
 
@@ -52,7 +55,7 @@ is zero or negative. That `g` stays nonzero is proved, not assumed.
 
 namespace OneLoopRunning
 
-open Real Set
+open Filter Real Set Topology
 
 /-!
 
@@ -163,6 +166,19 @@ lemma apply_pos (h : R.IsSolutionOn g I) (hμ : μ ∈ I) : 0 < g μ := by
 lemma eq_runningCoupling (h : R.IsSolutionOn g I) (hμ : μ ∈ I) : g μ = R.runningCoupling μ :=
   (R.runningCoupling_eq_of_one_div_sq_eq (h.apply_pos hμ)
     (h.one_div_sq_eq_inverseSquaredCoupling hμ)).symm
+
+/-!
+
+## D. The high-energy limit of a solution
+
+-/
+
+/-- For a positive one-loop coefficient any solution that reaches all sufficiently high energy
+  scales tends to zero at high energies. -/
+lemma tendsto_atTop_zero (h : R.IsSolutionOn g I) (hb : 0 < R.oneLoopCoefficient)
+    (hI : I ∈ atTop) : Tendsto g atTop (𝓝 0) :=
+  (R.tendsto_runningCoupling_atTop_zero hb).congr'
+    (eventually_of_mem hI fun _ hμ => (h.eq_runningCoupling hμ).symm)
 
 end IsSolutionOn
 
