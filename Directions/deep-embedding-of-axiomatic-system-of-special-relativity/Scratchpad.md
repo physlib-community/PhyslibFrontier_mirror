@@ -38,6 +38,16 @@ namespace `FirstOrder.Language`, following Mathlib's `Language.order` and `parti
   Section D: the Alexandrov-Zeeman theorem
   (Giulini, Theorem 4), `alexandrov_zeeman_theorem`: for `SpaceTime (d + 2)` every
   automorphism is a `dilationLorentzTranslation`. No continuity is assumed.
+- `OrthochronousPoincareSubgroup.lean`: `orthochronousPoincareSubgroup d`, the automorphisms which
+  preserve the Minkowski interval. They are exactly `p ↦ Λ • p + a` with `Λ` orthochronous, in
+  every dimension, without Alexandrov-Zeeman
+  (`mem_..._iff_exists_eq_dilationLorentzTranslation`). The step "a surjective map preserving the
+  interval is `Λ • p + a`" is
+  `exists_forall_eq_smul_add_of_surjective_of_minkowskiProduct_sub_sub_self_eq` in
+  `Tensors/RealTensor/Vector/MinkowskiProduct.lean`.
+- `ToCausalAutomorphism.lean`: this project's `ISL(2, ℂ)` acts by causal automorphisms,
+  `Lorentz.ISL2C.toCausalAutomorphism`, with its kernel `{⟨0, 1⟩, ⟨0, -1⟩}` and its range, the
+  restricted Poincaré transformations.
 - `Mathematics/ForMathlib/ModelTheory/Automorphism.lean`: the `Group` instance on `M ≃[L] M` for
   any first-order language (product is `comp`, inverse `symm`), with `mul_apply` etc.
 - `DilationLorentzTranslationSubgroup.lean`: `dilationLorentzTranslationSubgroup d`, the
@@ -93,14 +103,10 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 
 ## Next
 
-- Connect to this project's `Lorentz.ISL2C` (`Relativity/Poincare/ISL2C.lean`, acts on
-  `SpaceTime 3`): a group hom `ISL2C →* (SpaceTime 3 ≃[Language.causal] SpaceTime 3)` from
-  `causallyFollows_smul_iff`, kernel `{⟨0, 1⟩, ⟨0, -1⟩}` (`forall_smul_eq_self_iff`), and its
-  range is the elements of `dilationLorentzTranslationSubgroup 3` with no dilation and a restricted
-  Lorentz transformation (`exists_smul_eq_lorentzGroup_smul_add`).
 - The dilation factor as a group hom from `dilationLorentzTranslationSubgroup d` to the positive
-  reals (well defined by `dilationLorentzTranslation_inj`); its kernel is the orthochronous
-  Poincaré group, the automorphisms which preserve the Minkowski interval.
+  reals (well defined by `dilationLorentzTranslation_inj`), with kernel
+  `orthochronousPoincareSubgroup d` (see
+  `dilationLorentzTranslation_mem_orthochronousPoincareSubgroup_iff`).
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),

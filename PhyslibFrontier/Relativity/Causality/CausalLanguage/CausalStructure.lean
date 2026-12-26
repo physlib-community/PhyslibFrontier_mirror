@@ -42,6 +42,10 @@ the origin, it has two more properties. It keeps parallel light rays parallel. I
 multiples of two non-parallel future-directed lightlike vectors to the sum of the images of these
 multiples. We do not assume that the bijection is linear or continuous.
 
+Suppose that such a bijection is a Lorentz transformation, followed by a dilation by a positive
+factor and a translation. Then the Lorentz transformation is orthochronous, because cause comes
+before effect.
+
 Finally, with at least two dimensions of space, we show that an automorphism which fixes the
 origin is linear. Take a nonzero future-directed lightlike vector `w`. The automorphism maps the
 null hyperplanes of the light rays along `w` to those along the image of `w`, and rescales their
@@ -68,6 +72,9 @@ transformation followed by a dilation. These are the steps of the theorem of Ale
   fixes the origin keeps parallel light rays parallel.
 - `SpaceTime.map_smul_add_smul` : every automorphism of the causal order which fixes the origin is
   additive for multiples of two non-parallel future-directed lightlike vectors.
+- `SpaceTime.isOrthochronous_of_forall_map_eq_smul_smul_add` : if an automorphism of the causal
+  order is a Lorentz transformation, followed by a dilation by a positive factor and a translation,
+  then the Lorentz transformation is orthochronous.
 - `SpaceTime.exists_pos_forall_minkowskiProduct_map_eq_mul` : with at least two dimensions of
   space, every automorphism of the causal order which fixes the origin maps the null hyperplanes of
   the light rays along a future-directed lightlike vector `w` to those along the image of `w`, and
@@ -230,6 +237,28 @@ lemma minkowskiProduct_map_sub_map_map_sub_map_eq_zero_iff (hpq : q ∈ futureLi
     (hne : q ≠ p) : ⟪g x - g p, g q - g p⟫ₘ = 0 ↔ ⟪x - p, q - p⟫ₘ = 0 := by
   rw [← mem_nullHyperplane_iff hpq hne, ← map_mem_nullHyperplane_iff g,
     mem_nullHyperplane_iff ((map_mem_futureLightConeBoundary_iff g).mpr hpq) (g.injective.ne hne)]
+
+/-- Suppose that an automorphism of the causal order applies a Lorentz transformation, then
+rescales by a positive factor, and then translates. Then the Lorentz transformation is
+orthochronous, so it keeps the direction of time. This holds in every dimension of space. -/
+lemma isOrthochronous_of_forall_map_eq_smul_smul_add
+    {g : SpaceTime d ≃[Language.causal] SpaceTime d} {c : ℝ} (hc : 0 < c) {Λ : LorentzGroup d}
+    {a : SpaceTime d} (hg : ∀ p, g p = c • Λ • p + a) : LorentzGroup.IsOrthochronous Λ := by
+  have h : causallyFollows (0 : SpaceTime d) (basis (Sum.inl 0)) := by
+    rw [causallyFollows_iff_norm_spatialPart_le, ← spatialPart_sub, ← timeComponent_sub, sub_zero,
+      spatialPart_basis_inl, timeComponent_basis_sum_inl, norm_zero]
+    exact zero_le_one
+  rw [← mem_causalFuture_iff, ← map_mem_causalFuture_iff g, mem_causalFuture_iff,
+    causallyFollows_iff_norm_spatialPart_le] at h
+  have ht := (norm_nonneg _).trans h
+  rw [hg, hg, Lorentz.Vector.smul_zero, _root_.smul_zero, zero_add, timeComponent_add,
+    add_sub_cancel_right, timeComponent_smul] at ht
+  have hΛt := nonneg_of_mul_nonneg_right ht hc
+  rw [LorentzGroup.smul_timeComponent_eq_toVector_minkowskiProduct, minkowskiProduct_symm,
+    minkowskiProduct_basis_inl_left] at hΛt
+  rw [← LorentzGroup.isOrthochronous_inv_iff,
+    LorentzGroup.isOrthochronous_iff_toVector_timeComponet_nonneg]
+  exact hΛt
 
 /-!
 
@@ -504,19 +533,7 @@ lemma exists_pos_isOrthochronous_forall_map_eq_smul_smul (h0 : g 0 = 0) :
     { toFun := g, map_add' := map_add_of_map_zero h0, map_smul' := map_smul_of_map_zero h0 }
   obtain ⟨Λ, hΛ⟩ := exists_forall_eq_smul_of_minkowskiProduct_eq_mul (f := f) hk hgk
   have hc := Real.sqrt_pos.mpr hk
-  refine ⟨√k, hc, Λ, ?_, hΛ⟩
-  have h := (map_mem_interiorFutureLightCone_iff g).mpr
-    (add_smul_basis_mem_interiorFutureLightCone (0 : SpaceTime (d + 2)) one_pos)
-  rw [zero_add, one_smul, h0] at h
-  have ht := (mem_interiorFutureLightCone_iff.mp h).2
-  rw [sub_zero] at ht
-  have hf : f (basis (Sum.inl 0)) = g (basis (Sum.inl 0)) := rfl
-  rw [← hf, hΛ, timeComponent_smul] at ht
-  have hΛt := pos_of_mul_pos_right ht hc.le
-  rw [LorentzGroup.smul_timeComponent_eq_toVector_minkowskiProduct, minkowskiProduct_symm,
-    minkowskiProduct_basis_inl_left] at hΛt
-  rw [← LorentzGroup.isOrthochronous_inv_iff,
-    LorentzGroup.isOrthochronous_iff_toVector_timeComponet_nonneg]
-  exact hΛt.le
+  exact ⟨√k, hc, Λ, isOrthochronous_of_forall_map_eq_smul_smul_add (g := g) (a := 0) hc
+    fun p => (hΛ p).trans (add_zero _).symm, hΛ⟩
 
 end SpaceTime

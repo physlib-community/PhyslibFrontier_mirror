@@ -29,6 +29,10 @@ Lorentz transformation preserves the Minkowski product of any two vectors. A dil
 units of length and time, so it multiplies all Minkowski products by the same positive constant. We
 show that every linear map of this kind is a Lorentz transformation combined with a dilation.
 
+Finally we consider maps which are not assumed to be linear. A surjective map which preserves the
+Minkowski interval between any two events is a Lorentz transformation followed by a translation.
+These are the Poincaré transformations.
+
 ## ii. Key results
 
 - `Lorentz.Vector.minkowskiProduct_basis_inl_self` : the unit vector in the time direction has
@@ -43,12 +47,16 @@ show that every linear map of this kind is a Lorentz transformation combined wit
 - `Lorentz.Vector.exists_forall_eq_smul_of_minkowskiProduct_eq_mul` : a linear map which multiplies
   all Minkowski products by the same positive constant is a Lorentz transformation combined with a
   dilation.
+- `Lorentz.Vector.exists_forall_eq_smul_add_of_surjective_of_minkowskiProduct_sub_sub_self_eq` :
+  a surjective map which preserves the Minkowski interval between any two events is a Lorentz
+  transformation followed by a translation.
 
 ## iii. Table of contents
 
 - A. Products with the unit vectors
 - B. Products of a vector with itself
 - C. Linear maps which rescale the Minkowski product
+- D. Maps which preserve the Minkowski interval
 
 ## iv. References
 
@@ -153,6 +161,40 @@ lemma exists_forall_eq_smul_of_minkowskiProduct_eq_mul {f : Vector d →ₗ[ℝ]
   refine ⟨⟨_, (isLorentz_iff_toMatrix_mem_lorentzGroup _).mp hlorentz⟩, fun p => ?_⟩
   rw [smul_eq_mulVec, ← map_apply_eq_basis_mulVec, LinearMap.smul_apply,
     smul_inv_smul₀ (Real.sqrt_pos.mpr hk).ne']
+
+/-!
+
+## D. Maps which preserve the Minkowski interval
+
+-/
+
+/-- A surjective map which preserves the Minkowski interval between any two events is a Lorentz
+transformation followed by a translation. Neither linearity nor continuity is assumed. -/
+lemma exists_forall_eq_smul_add_of_surjective_of_minkowskiProduct_sub_sub_self_eq
+    {f : Vector d → Vector d} (hsurj : Function.Surjective f)
+    (hf : ∀ p q, ⟪f p - f q, f p - f q⟫ₘ = ⟪p - q, p - q⟫ₘ) :
+    ∃ Λ : LorentzGroup d, ∀ p, f p = Λ • p + f 0 := by
+  have hprod (p q : Vector d) : ⟪f p - f 0, f q - f 0⟫ₘ = ⟪p, q⟫ₘ := by
+    have h := hf p q
+    rw [← sub_sub_sub_cancel_right (f p) (f q) (f 0), minkowskiProduct_sub_sub_self, hf p 0,
+      hf q 0, sub_zero, sub_zero, minkowskiProduct_sub_sub_self] at h
+    linarith
+  have heq {u v : Vector d} (h : ∀ z, ⟪u, f z - f 0⟫ₘ = ⟪v, f z - f 0⟫ₘ) : u = v := by
+    rw [← sub_eq_zero]
+    refine (minkowskiProduct_eq_zero_forall_iff _).mp fun y => ?_
+    obtain ⟨z, hz⟩ := hsurj (y + f 0)
+    rw [ContinuousLinearMap.map_sub₂, sub_eq_zero]
+    simpa [hz] using h z
+  let g : Vector d →ₗ[ℝ] Vector d :=
+    { toFun := fun p => f p - f 0
+      map_add' := fun p q => heq fun z => by
+        simp only [ContinuousLinearMap.map_add₂, hprod]
+      map_smul' := fun c p => heq fun z => by
+        simp only [ContinuousLinearMap.map_smul₂, hprod, RingHom.id_apply] }
+  obtain ⟨Λ, hΛ⟩ := exists_forall_eq_smul_of_minkowskiProduct_eq_mul (f := g) one_pos
+    fun p q => (hprod p q).trans (one_mul _).symm
+  refine ⟨Λ, fun p => sub_eq_iff_eq_add.mp ?_⟩
+  simpa [g] using hΛ p
 
 end Vector
 
