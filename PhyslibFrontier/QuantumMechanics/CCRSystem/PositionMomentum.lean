@@ -53,6 +53,9 @@ The polynomial CCR algebra of `ℝ²ⁿ` consists of the polynomials in the `Q_j
 
 ## iv. References
 
+* M. Born and P. Jordan, Zur Quantenmechanik, Z. Phys. 34 (1925), 858–888, sections 3–4,
+  pp. 863–864 (the canonical commutation relation between position and momentum).
+  <https://doi.org/10.1007/BF01328531>. [ref: born_jordan_1925]
 * B. C. Hall, Quantum Theory for Mathematicians, Section 14.2 (the canonical commutation
   relations of position and momentum). [ref: hall2013quantum]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation

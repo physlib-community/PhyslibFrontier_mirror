@@ -50,6 +50,9 @@ of a Hilbert space are described by `CCRRepresentation`.
 
 ## iv. References
 
+* M. Born and P. Jordan, Zur Quantenmechanik, Z. Phys. 34 (1925), 858–888, sections 3–4,
+  pp. 863–864 (the canonical commutation relation `pq - qp = h / (2πi)`).
+  <https://doi.org/10.1007/BF01328531>. [ref: born_jordan_1925]
 * B. C. Hall, Quantum Theory for Mathematicians, Chapter 12 (the canonical commutation relations,
   and why they have no solution in bounded operators) and Section 14.2 (the Weyl relations).
   [ref: hall2013quantum]
