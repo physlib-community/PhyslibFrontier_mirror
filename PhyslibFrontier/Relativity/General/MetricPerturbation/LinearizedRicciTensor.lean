@@ -1,0 +1,135 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedRiemannTensor
+public import PhyslibFrontier.Relativity.General.MetricPerturbation.Trace
+/-!
+
+# The linearized Ricci tensor
+
+## i. Overview
+
+The Ricci tensor is the part of the curvature of spacetime that is determined by the matter at the
+same event. In empty space it vanishes. To first order in the metric perturbation it is the
+contraction `R_νσ = η^μρ R_μνρσ` of the linearized Riemann tensor. The Minkowski metric is diagonal,
+so only the terms with `μ = ρ` contribute.
+
+In terms of the perturbation it is
+`R_νσ = ½ (∂_ν ∂^μ h_μσ + ∂_σ ∂^μ h_μν - ∂_ν ∂_σ h.trace - □h_νσ)`.
+
+## ii. Key results
+
+- `MetricPerturbation.linearizedRicciTensor` : the linearized Ricci tensor.
+- `MetricPerturbation.linearizedRicciTensor_symm` : the linearized Ricci tensor is symmetric.
+- `MetricPerturbation.linearizedRicciTensor_eq` : the linearized Ricci tensor in terms of the
+  metric perturbation.
+- `MetricPerturbation.linearizedRicciTensor_gaugeTransform` : the linearized Ricci tensor is gauge
+  invariant.
+
+## iii. Table of contents
+
+- A. The linearized Ricci tensor
+- B. The linearized Ricci tensor in terms of the perturbation
+- C. Gauge invariance
+
+## iv. References
+
+* Carroll, Lecture Notes on General Relativity, chapter 6, Weak Fields and Gravitational
+  Radiation, equation (6.6).
+  <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll6.html>. [ref: Carroll1997]
+* Wikipedia, Linearized gravity, section Weak-field approximation.
+  <https://en.wikipedia.org/wiki/Linearized_gravity#Weak-field_approximation>.
+  [ref: wikipedia_linearized_gravity]
+
+-/
+
+@[expose] public section
+
+open SpaceTime
+
+open scoped minkowskiMatrix
+
+namespace GeneralRelativity
+
+namespace MetricPerturbation
+
+variable {d : ℕ}
+
+/-!
+
+## A. The linearized Ricci tensor
+
+-/
+
+/-- The linearized Ricci tensor `R_νσ = η^μρ R_μνρσ` of a metric perturbation at an event. It is the
+contraction of the first and third indices of the linearized Riemann tensor. -/
+noncomputable def linearizedRicciTensor (h : MetricPerturbation d) (x : SpaceTime d)
+    (ν σ : Fin 1 ⊕ Fin d) : ℝ :=
+  ∑ μ, η μ μ * h.linearizedRiemannTensor x μ ν μ σ
+
+/-- The Ricci tensor of Minkowski space vanishes. -/
+@[simp]
+lemma linearizedRicciTensor_zero (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
+    (0 : MetricPerturbation d).linearizedRicciTensor x ν σ = 0 := by
+  simp [linearizedRicciTensor]
+
+/-- The linearized Ricci tensor of the superposition of two weak gravitational fields is the sum of
+their linearized Ricci tensors. -/
+lemma linearizedRicciTensor_add {h k : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
+    (hk : ContDiff ℝ 2 k.val) (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
+    (h + k).linearizedRicciTensor x ν σ =
+      h.linearizedRicciTensor x ν σ + k.linearizedRicciTensor x ν σ := by
+  simp only [linearizedRicciTensor, linearizedRiemannTensor_add hh hk, mul_add,
+    Finset.sum_add_distrib]
+
+/-- The linearized Ricci tensor of a twice continuously differentiable metric perturbation is
+symmetric. -/
+lemma linearizedRicciTensor_symm {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
+    (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
+    h.linearizedRicciTensor x ν σ = h.linearizedRicciTensor x σ ν :=
+  Finset.sum_congr rfl fun μ _ => by rw [linearizedRiemannTensor_pair_symm hh]
+
+/-!
+
+## B. The linearized Ricci tensor in terms of the perturbation
+
+-/
+
+/-- The linearized Ricci tensor is
+`½ (∂_ν ∂^μ h_μσ + ∂_σ ∂^μ h_μν - ∂_ν ∂_σ h.trace - □h_νσ)` for a twice continuously differentiable
+metric perturbation `h`. -/
+lemma linearizedRicciTensor_eq {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val)
+    (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
+    h.linearizedRicciTensor x ν σ =
+      1 / 2 * (∑ μ, η μ μ * ∂_ ν (∂_ μ (fun y => h y μ σ)) x
+        + ∑ μ, η μ μ * ∂_ σ (∂_ μ (fun y => h y μ ν)) x
+        - ∂_ ν (∂_ σ h.trace) x - dAlembertian (fun y => h y ν σ) x) := by
+  simp only [linearizedRicciTensor, linearizedRiemannTensor, deriv_deriv_trace hh,
+    dAlembertian_apply, smul_eq_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
+    Finset.mul_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [deriv_commute μ σ _ (contDiff_component hh ν μ)]
+  simp only [h.symm _ ν μ]
+  ring
+
+/-!
+
+## C. Gauge invariance
+
+-/
+
+/-- The linearized Ricci tensor is invariant under gauge transformations of the metric
+perturbation. -/
+lemma linearizedRicciTensor_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
+    {h : MetricPerturbation d} (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
+    (gaugeTransform ξ h).linearizedRicciTensor x ν σ = h.linearizedRicciTensor x ν σ := by
+  simp only [linearizedRicciTensor, linearizedRiemannTensor_gaugeTransform hξ hh]
+
+end MetricPerturbation
+
+end GeneralRelativity

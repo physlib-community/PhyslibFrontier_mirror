@@ -29,6 +29,8 @@ differentiated component by component.
 
 - `SpaceTime.deriv_finset_sum` : the derivative of a finite sum of fields is the sum of their
   derivatives.
+- `SpaceTime.deriv_sum_const_mul` : the derivative of a finite sum of real scalar fields with
+  constant coefficients, such as a contraction with the Minkowski metric.
 - `SpaceTime.deriv_smul_const` : the derivative of a scalar field times a constant vector.
 - `SpaceTime.deriv_deriv_comp_lorentz_action` : the second derivative of a field composed with a
   Lorentz transformation.
@@ -73,6 +75,16 @@ lemma deriv_finset_sum {d : ℕ} {ι M : Type} [NormedAddCommGroup M] [NormedSpa
   funext x
   rw [deriv_eq, fderiv_sum fun i hi => hf i hi x, Finset.sum_apply]
   simp only [sum_apply, deriv_eq]
+
+/-- The derivative along the coordinate `μ` of a finite sum of differentiable real scalar fields
+with constant coefficients `c i` is the sum of their derivatives with the same coefficients. -/
+lemma deriv_sum_const_mul {d : ℕ} {ι : Type} (μ : Fin 1 ⊕ Fin d) (s : Finset ι) (c : ι → ℝ)
+    {f : ι → SpaceTime d → ℝ} (hf : ∀ i ∈ s, Differentiable ℝ (f i)) :
+    ∂_ μ (fun x => ∑ i ∈ s, c i * f i x) = fun x => ∑ i ∈ s, c i * ∂_ μ (f i) x := by
+  funext x
+  rw [deriv_eq, fderiv_fun_sum fun i hi => (hf i hi x).const_mul (c i), sum_apply]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [fderiv_const_mul (hf i hi x), smul_apply, smul_eq_mul, deriv_eq]
 
 /-!
 
