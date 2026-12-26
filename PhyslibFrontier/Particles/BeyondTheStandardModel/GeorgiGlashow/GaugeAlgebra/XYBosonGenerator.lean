@@ -65,36 +65,26 @@ namespace GaugeAlgebra
 /-- The generator of the X and Y bosons with block `B`. It is the hermitian `5 × 5` matrix with `B`
   between the three color indices and the two weak indices of the `5`. The conjugate transpose of
   `B` is between the weak and the color indices, and the other entries are zero. -/
-noncomputable def xyBosonGenerator : Matrix (Fin 3) (Fin 2) ℂ →ₗ[ℝ] GaugeAlgebra where
-  toFun B := SULieAlgebra.ofMatrix (reindex finSumFinEquiv finSumFinEquiv (fromBlocks 0 B Bᴴ 0))
-    (by rw [star_eq_conjTranspose, conjTranspose_reindex, fromBlocks_conjTranspose]; simp)
-    ((finSumFinEquiv.symm.sum_comp fun i => fromBlocks 0 B Bᴴ 0 i i).trans (by simp))
-  map_add' B C := Subtype.ext <| congrArg (reindex finSumFinEquiv finSumFinEquiv)
-    (by simp [fromBlocks_add] : fromBlocks 0 (B + C) (B + C)ᴴ 0 =
-      fromBlocks 0 B Bᴴ 0 + fromBlocks 0 C Cᴴ 0)
-  map_smul' r B := Subtype.ext <| congrArg (reindex finSumFinEquiv finSumFinEquiv)
-    (by simp [fromBlocks_smul] : fromBlocks 0 (r • B) (r • B)ᴴ 0 = r • fromBlocks 0 B Bᴴ 0)
+noncomputable def xyBosonGenerator : Matrix (Fin 3) (Fin 2) ℂ →ₗ[ℝ] GaugeAlgebra :=
+  SULieAlgebra.offDiagonal
 
 /-- An X and Y boson generator does not act between two color indices. -/
 @[simp]
 lemma val_xyBosonGenerator_castAdd_castAdd (B : Matrix (Fin 3) (Fin 2) ℂ) (c d : Fin 3) :
     (xyBosonGenerator B).1 (Fin.castAdd 2 c) (Fin.castAdd 2 d) = 0 :=
-  congrArg₂ (fromBlocks 0 B Bᴴ 0) (finSumFinEquiv_symm_apply_castAdd c)
-    (finSumFinEquiv_symm_apply_castAdd d)
+  SULieAlgebra.val_offDiagonal_castAdd_castAdd B c d
 
 /-- Between a color index and a weak index, an X and Y boson generator is its block. -/
 @[simp]
 lemma val_xyBosonGenerator_castAdd_natAdd (B : Matrix (Fin 3) (Fin 2) ℂ) (c : Fin 3)
     (k : Fin 2) : (xyBosonGenerator B).1 (Fin.castAdd 2 c) (Fin.natAdd 3 k) = B c k :=
-  congrArg₂ (fromBlocks 0 B Bᴴ 0) (finSumFinEquiv_symm_apply_castAdd c)
-    (finSumFinEquiv_symm_apply_natAdd k)
+  SULieAlgebra.val_offDiagonal_castAdd_natAdd B c k
 
 /-- An X and Y boson generator does not act between two weak indices. -/
 @[simp]
 lemma val_xyBosonGenerator_natAdd_natAdd (B : Matrix (Fin 3) (Fin 2) ℂ) (k l : Fin 2) :
     (xyBosonGenerator B).1 (Fin.natAdd 3 k) (Fin.natAdd 3 l) = 0 :=
-  congrArg₂ (fromBlocks 0 B Bᴴ 0) (finSumFinEquiv_symm_apply_natAdd k)
-    (finSumFinEquiv_symm_apply_natAdd l)
+  SULieAlgebra.val_offDiagonal_natAdd_natAdd B k l
 
 /-!
 

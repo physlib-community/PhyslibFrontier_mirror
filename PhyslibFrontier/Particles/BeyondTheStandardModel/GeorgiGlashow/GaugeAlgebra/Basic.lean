@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
+public import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.OffDiagonal
 /-!
 
 # The gauge algebra of the Georgi–Glashow model
@@ -70,13 +71,7 @@ lemma GaugeAlgebra.ext_castAdd_natAdd {X Y : GaugeAlgebra}
     (hweak : ∀ k l : Fin 2, X.1 (Fin.natAdd 3 k) (Fin.natAdd 3 l) =
       Y.1 (Fin.natAdd 3 k) (Fin.natAdd 3 l))
     (hmixed : ∀ (c : Fin 3) (k : Fin 2), X.1 (Fin.castAdd 2 c) (Fin.natAdd 3 k) =
-      Y.1 (Fin.castAdd 2 c) (Fin.natAdd 3 k)) : X = Y := by
-  refine Subtype.ext (Matrix.ext fun i j => ?_)
-  refine Fin.addCases (m := 3) (n := 2) (fun c => ?_) (fun k => ?_) i <;>
-  refine Fin.addCases (m := 3) (n := 2) (fun d => ?_) (fun l => ?_) j
-  · exact hcolor c d
-  · exact hmixed c l
-  · rw [← X.star_val_eq, ← Y.star_val_eq, Matrix.star_apply, Matrix.star_apply, hmixed]
-  · exact hweak k l
+      Y.1 (Fin.castAdd 2 c) (Fin.natAdd 3 k)) : X = Y :=
+  SULieAlgebra.ext_castAdd_natAdd hcolor hweak hmixed
 
 end GeorgiGlashow
