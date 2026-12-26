@@ -25,6 +25,9 @@ Two equivalent extensions are either both anomaly free or both anomalous.
 ## ii. Key results
 
 - `SemisimpleExtension.Hom.IsEquivalence` : a morphism whose embedding `j` is onto.
+- `SemisimpleExtension.Hom.not_isEquivalence_of_apply_ne` : a morphism is not an equivalence when
+  two components agree on every generator in its image but differ on some generator of the larger
+  gauge algebra.
 - `SemisimpleExtension.Hom.isEquivalence_of_hom` : if each of two extensions embeds in the
   other, they are equivalent.
 - `SemisimpleExtension.Hom.symm` : the inverse of an equivalence.
@@ -86,6 +89,17 @@ lemma IsEquivalence.comp {f : Hom E' E} {g : Hom E'' E'} (hf : f.IsEquivalence)
     (hg : g.IsEquivalence) : (f.comp g).IsEquivalence := by
   rw [isEquivalence_iff, comp_toLieHom, LieHom.coe_comp]
   exact Function.Surjective.comp ((isEquivalence_iff f).mp hf) ((isEquivalence_iff g).mp hg)
+
+/-- A morphism is not an equivalence when two components `p` and `q` of a generator are equal for
+  every generator in its image, but differ for some generator `y` of the larger gauge algebra. For
+  example, `p` and `q` can be the parts of a generator that act on two different generations of
+  fermions. -/
+lemma not_isEquivalence_of_apply_ne {K : Type*} (f : Hom E' E) (p q : G → K)
+    (hpq : ∀ x, p (f.toLieHom x) = q (f.toLieHom x)) {y : G} (hy : p y ≠ q y) :
+    ¬ f.IsEquivalence := by
+  intro hf
+  obtain ⟨x, rfl⟩ := f.isEquivalence_iff.mp hf y
+  exact hy (hpq x)
 
 /-- If each of two semisimple extensions embeds in the other, every morphism between them is an
   equivalence, since their gauge algebras are finite-dimensional. So inclusion of extensions, up

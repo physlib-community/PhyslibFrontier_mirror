@@ -121,12 +121,9 @@ lemma Hom.twoGeorgiGlashowToThreeGeorgiGlashow_toLieHom :
   larger than `su(5)^⊕2`. -/
 lemma Hom.not_isEquivalence_twoGeorgiGlashowToThreeGeorgiGlashow :
     ¬ Hom.twoGeorgiGlashowToThreeGeorgiGlashow.IsEquivalence := by
-  intro h
-  obtain ⟨a, ha⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h ((a, 0), 0)
-  have h₁ : x.1 = a := congrArg (fun y => y.1.1) hx
-  have h₂ : x.1 = 0 := congrArg (fun y => y.1.2) hx
-  exact ha (h₁.symm.trans h₂)
+  obtain ⟨W, hW⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1) (fun y => y.1.2) (fun _ => rfl)
+    (y := ((W, 0), 0)) hW
 
 /-- The extension `su(5)^⊕2` of three generations is not maximal. It is contained in the larger
   anomaly-free extension `su(5)^⊕3`. -/
@@ -159,12 +156,9 @@ lemma Hom.georgiGlashowThreeGenerationsToTwoGeorgiGlashow_toLieHom :
   so together they are strictly larger than the `su(5)` acting alike on the three generations. -/
 lemma Hom.not_isEquivalence_georgiGlashowThreeGenerationsToTwoGeorgiGlashow :
     ¬ Hom.georgiGlashowThreeGenerationsToTwoGeorgiGlashow.IsEquivalence := by
-  intro h
-  obtain ⟨a, ha⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
-  obtain ⟨x, hx⟩ := h (0, a)
-  have h₁ : x = 0 := congrArg Prod.fst hx
-  have h₂ : x = a := congrArg Prod.snd hx
-  exact ha (h₂.symm.trans h₁)
+  obtain ⟨W, hW⟩ := exists_ne (0 : GeorgiGlashow.GaugeAlgebra)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1) (fun y => y.2) (fun _ => rfl)
+    (y := (0, W)) hW.symm
 
 /-- The extension `su(5)^⊕2` of three generations is not minimal. It contains the smaller
   Georgi–Glashow extension for three generations. -/

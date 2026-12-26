@@ -143,13 +143,9 @@ lemma Hom.patiSalamIsospinPerGenerationToThreePatiSalam_toLieHom_apply (X : SULi
   acting on one generation only is not in its image. -/
 lemma Hom.not_isEquivalence_patiSalamIsospinPerGenerationToThreePatiSalam :
     ¬ Hom.patiSalamIsospinPerGenerationToThreePatiSalam.IsEquivalence := by
-  intro h
-  obtain ⟨X, hX⟩ := exists_ne (0 : SULieAlgebra 4 ℂ)
-  obtain ⟨⟨Y, ⟨I₁, I₂⟩, I₃⟩, hY⟩ := h ((0, 0), (X, 0))
-  rw [Hom.patiSalamIsospinPerGenerationToThreePatiSalam_toLieHom_apply] at hY
-  have h₁ : Y = 0 := congrArg (fun y => y.1.1.1) hY
-  have h₂ : Y = X := congrArg (fun y => y.2.1) hY
-  exact hX (h₂.symm.trans h₁)
+  obtain ⟨W, hW⟩ := exists_ne (0 : SULieAlgebra 4 ℂ)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.1.1.1) (fun y => y.2.1) (fun _ => rfl)
+    (y := ((0, 0), (W, 0))) hW.symm
 
 /-- The extension `su(4) ⊕ su(2)^⊕6` of three generations is not maximal. It is contained in the
   larger anomaly-free extension `su(4)^⊕3 ⊕ su(2)^⊕6`. -/
@@ -184,13 +180,9 @@ lemma Hom.patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration_toLieHom_appl
   an isospin generator acting on one generation only is not in its image. -/
 lemma Hom.not_isEquivalence_patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration :
     ¬ Hom.patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration.IsEquivalence := by
-  intro h
   obtain ⟨W, hW⟩ := exists_ne (0 : SULieAlgebra 2 ℂ)
-  obtain ⟨⟨X, I⟩, hX⟩ := h (0, ((0, 0), (0, 0)), (W, 0))
-  rw [Hom.patiSalamThreeGenerationsToPatiSalamIsospinPerGeneration_toLieHom_apply] at hX
-  have h₁ : I.1 = 0 := congrArg (fun y => y.2.1.1.1) hX
-  have h₂ : I.1 = W := congrArg (fun y => y.2.2.1) hX
-  exact hW (h₂.symm.trans h₁)
+  exact Hom.not_isEquivalence_of_apply_ne _ (fun y => y.2.1.1.1) (fun y => y.2.2.1) (fun _ => rfl)
+    (y := (0, (0, 0), (W, 0))) hW.symm
 
 /-- The extension `su(4) ⊕ su(2)^⊕6` of three generations is not minimal. It contains the smaller
   Pati–Salam extension for three generations. -/
