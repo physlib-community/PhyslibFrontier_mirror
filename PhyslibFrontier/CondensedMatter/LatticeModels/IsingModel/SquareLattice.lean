@@ -41,6 +41,10 @@ condition together therefore changes neither the energy nor the partition functi
 
 ## iv. References
 
+* E. Ising, Beitrag zur Theorie des Ferromagnetismus, Z. Phys. 31 (1925), pp. 253–258, second
+  section (the linear chain of spins with nearest-neighbour interaction) and third section (the
+  extension of the model to higher-dimensional lattices).
+  <https://doi.org/10.1007/BF02980577>. [ref: ising_1925]
 * H. Duminil-Copin, Lectures on the Ising and Potts models on the hypercubic lattice,
   Section 1.1.1 (the Hamiltonian of a ferromagnetic nearest-neighbour spin model),
   <https://arxiv.org/pdf/1707.00520#page=3>. [ref: duminil_copin_ising_potts_2017]
