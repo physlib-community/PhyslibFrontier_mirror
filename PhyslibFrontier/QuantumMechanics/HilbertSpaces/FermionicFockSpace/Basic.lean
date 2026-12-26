@@ -31,15 +31,17 @@ modes, as for a quantum field, but each configuration contains finitely many par
 
 ## iv. References
 
-* V. Fock, Konfigurationsraum und zweite Quantelung, Z. Phys. 75 (1932), 622–647, the paper which
-  introduced Fock space. https://doi.org/10.1007/BF01344458 [ref: fock_1932]
+* V. Fock, Konfigurationsraum und zweite Quantelung, Z. Phys. 75 (1932), 622–647, cited as a
+  whole (the paper which introduced Fock space, according to the introduction of the Wikipedia
+  article below). https://doi.org/10.1007/BF01344458 [ref: fock_1932]
 * Wikipedia contributors, Fock space, section Product states, indistinguishable particles, and a
   useful basis for Fock space (the occupation number basis, with occupation numbers `0` and `1` for
   fermions).
   <https://en.wikipedia.org/wiki/Fock_space#Product_states,_indistinguishable_particles,_and_a_useful_basis_for_Fock_space>.
   [ref: wikipedia_fock_space]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
-  Relations, Section 5.3 (antisymmetric Fock spaces),
+  Relations, Section 1 (which credits the introduction of Fock spaces in quantum physics to Fock),
+  https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S1, and Section 5.3 (antisymmetric Fock spaces),
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S5.SS3. [ref: derezinski2006]
 
 -/

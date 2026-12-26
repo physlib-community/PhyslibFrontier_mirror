@@ -61,13 +61,11 @@ product space have a representation on a fermionic Fock space
   Relations, Section 4.1, equation (26) (the CAR in self-adjoint form, for bounded self-adjoint
   operators on a Hilbert space), https://arxiv.org/pdf/math-ph/0511030#page=14, and Section 4.2
   (representations of the CAR by Pauli matrices), https://arxiv.org/pdf/math-ph/0511030#page=16.
-  [ref: derezinski2006]
-* J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
-  Relations, Section 4.1, Theorem 4.1 (2) (the norm of a field is the length of its label),
+  Theorem 4.1 (2) of Section 4.1 states that the norm of a field is the length of its label,
   https://ar5iv.labs.arxiv.org/html/math-ph/0511030#S4.SS1. [ref: derezinski2006]
 * E. Majorana, Teoria simmetrica dell'elettrone e del positrone, Nuovo Cimento 14 (1937), 171–184,
-  the paper whose real spinor fields gave the self-adjoint (Majorana) form its name.
-  https://doi.org/10.1007/BF02961314 [ref: majorana_1937]
+  abstract (the theory of neutral fermions without separate antiparticles, after which the
+  self-adjoint (Majorana) form is named). https://doi.org/10.1007/BF02961314 [ref: majorana_1937]
 * Wikipedia contributors, Majorana fermion, section Identities (self-adjoint operators with
   `{γ_i, γ_j} = 2 δ_ij`).
   <https://en.wikipedia.org/wiki/Majorana_fermion#Identities>. [ref: wikipedia_majorana_fermion]
@@ -76,6 +74,17 @@ product space have a representation on a fermionic Fock space
   `B(x) = x·σ` is a CAR system on `ℝ³`. [ref: nielsen_chuang_qci]
 * M. E. Peskin, D. V. Schroeder, An Introduction to Quantum Field Theory, Section 3.5, for the
   physical background of fermionic anticommutation relations. [ref: peskin_schroeder_qft]
+* B. Schroer, Pascual Jordan, his contributions to quantum mechanics and his legacy in contemporary
+  local quantum physics, Section 1 (which credits the canonical anticommutation relations to
+  Jordan), https://ar5iv.labs.arxiv.org/html/hep-th/0303241#S1, and Section 2 (which describes the
+  paper of Jordan and Wigner), https://ar5iv.labs.arxiv.org/html/hep-th/0303241#S2.
+  [ref: schroer_2003]
+* P. Jordan, Zur Quantenmechanik der Gasentartung, Z. Phys. 44 (1927), 473–480, concluding sections
+  (the anticommutation relations of fermions, as located in Section 2 of Schroer's article),
+  https://doi.org/10.1007/BF01397395 [ref: jordan_1927]
+* P. Jordan and E. Wigner, Über das Paulische Äquivalenzverbot, Z. Phys. 47 (1928), 631–651,
+  abstract (the paper continues and extends Jordan's; it is discussed in Section 2 of Schroer's
+  article), https://doi.org/10.1007/BF01331938 [ref: jordan_wigner_1928]
 
 -/
 
@@ -95,7 +104,8 @@ open Complex
 in the *-algebra `A`: a real-linear map `B : V → A` with `B(x)* = B(x)` and
 `B(x) B(y) + B(y) B(x) = 2 g(x, y) 1`. For physical applications `g` is a real inner product.
 With values in the bounded operators on a Hilbert space, this is a representation of the CAR in
-the sense of Dereziński, Section 4.1. -/
+the sense of Dereziński, Section 4.1. The anticommutation relations of fermions go back to Jordan
+(1927), and to Jordan and Wigner (1928). -/
 structure CARSystem {V : Type*} [AddCommGroup V] [Module ℝ V]
     (g : LinearMap.BilinForm ℝ V) (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
   /-- The field operator `B(x)` of the vector `x`, real-linear in `x`. -/
