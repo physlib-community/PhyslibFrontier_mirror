@@ -32,6 +32,11 @@ therefore always receive light from the past.
 * D. W. Hogg, Distance measures in cosmology, section 10 (the lookback time, the difference between
   the age of the universe at observation and its age when the light was emitted),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S10. [ref: Hogg1999]
+* S. M. Carroll, Lecture Notes on General Relativity, chapter 8, Cosmology, the paragraph on
+  the Big Bang after Figure 8.1, between equations (8.41) and (8.42) (the singularity at which the
+  scale factor vanishes, from which the universe starts).
+  <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll8.html#:~:text=represents%20the%20creation%20of%20the%20universe%20from%20a%20singular%20state>.
+  [ref: Carroll1997]
 
 -/
 

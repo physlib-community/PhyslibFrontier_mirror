@@ -35,8 +35,14 @@ therefore also hold for a closed universe observed before it starts to contract.
 
 ## iv. References
 
-* D. W. Hogg, Distance measures in cosmology, section 3, equation (12),
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (12) (`1 + z` as the ratio
+  of the scale factors at observation and emission),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E12. [ref: Hogg1999]
+* G. Lemaître, Un univers homogène de masse constante et de rayon croissant rendant compte de la
+  vitesse radiale des nébuleuses extra-galactiques, Ann. Soc. Sci. Bruxelles A 47 (1927), 49–59,
+  section 4, equation (22) (the redshift as the ratio of the radii of the universe at observation
+  and emission, minus one). English translation in the appendix of J.-P. Luminet's editorial note,
+  page 22, <https://arxiv.org/pdf/1305.6470#page=22>. [ref: lemaitre_1927]
 
 -/
 
