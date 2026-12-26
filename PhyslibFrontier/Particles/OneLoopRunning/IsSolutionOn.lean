@@ -49,6 +49,14 @@ is zero or negative. That `g` stays nonzero is proved, not assumed.
 
 ## iv. References
 
+* D. J. Gross and F. Wilczek, Ultraviolet Behavior of Non-Abelian Gauge Theories, Phys. Rev.
+  Lett. 30 (1973), 1343–1346, pp. 1343–1344 (the one-loop renormalisation group equation and the
+  high-energy limit of its solution).
+  <https://doi.org/10.1103/PhysRevLett.30.1343>. [ref: gross_wilczek_1973]
+* H. D. Politzer, Reliable Perturbative Results for Strong Interactions?, Phys. Rev. Lett. 30
+  (1973), 1346–1349, pp. 1346–1347 (the one-loop renormalisation group flow of the effective
+  coupling at high momentum).
+  <https://doi.org/10.1103/PhysRevLett.30.1346>. [ref: politzer_1973]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 12.3 (the evolution of a coupling with the energy scale) and Section 17.2 (the one-loop
   running of the strong coupling). [ref: peskin_schroeder_qft]

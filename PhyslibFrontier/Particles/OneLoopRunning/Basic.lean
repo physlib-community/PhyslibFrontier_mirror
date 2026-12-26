@@ -37,6 +37,14 @@ In Lean `b₀` is `R.oneLoopCoefficient`, `μ₀` is `R.referenceScale` and `g�
 
 ## iv. References
 
+* D. J. Gross and F. Wilczek, Ultraviolet Behavior of Non-Abelian Gauge Theories, Phys. Rev.
+  Lett. 30 (1973), 1343–1346, pp. 1343–1344 (the one-loop beta function of a non-Abelian gauge
+  theory and the sign of its leading coefficient).
+  <https://doi.org/10.1103/PhysRevLett.30.1343>. [ref: gross_wilczek_1973]
+* H. D. Politzer, Reliable Perturbative Results for Strong Interactions?, Phys. Rev. Lett. 30
+  (1973), 1346–1349, pp. 1346–1347 (the one-loop beta function of Yang–Mills theories and its
+  negative leading coefficient).
+  <https://doi.org/10.1103/PhysRevLett.30.1346>. [ref: politzer_1973]
 * Michael E. Peskin and Daniel V. Schroeder, An Introduction to Quantum Field Theory,
   Section 16.5 (the one-loop beta function of a non-Abelian gauge theory).
   [ref: peskin_schroeder_qft]
