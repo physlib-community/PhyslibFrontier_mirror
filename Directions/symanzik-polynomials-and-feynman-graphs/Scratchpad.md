@@ -47,12 +47,22 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `exists_compl_eq_singleton_of_loopNumber_eq_one`.
 - `IsSpanningTwoForest.lean`: `G.IsSpanningTwoForest F` for `F : Set E` (no self-loop, `ends`
   injective on `F`, `G.toSimpleGraph F` acyclic with exactly two connected components; a piece
-  may be a single vertex). Proved: `notMem_of_isDiag`, `finite`, `ncard_add_two` and
-  `card_add_two` (`|F| + 2 = |V|`), `card_compl` (connected graph: `|Fᶜ| = L + 1`),
+  may be a single vertex). Proved: `notMem_of_isDiag`, `finite`,
+  `reachable_toSimpleGraph_of_not_reachable`, `ncard_add_two`, `nontrivial`, `card_add_two`
+  (`|F| + 2 = |V|`), `card_compl` (connected graph: `|Fᶜ| = L + 1`),
   `IsSpanningTree.isSpanningTwoForest_diff_singleton` (tree minus an edge),
   `IsConnected.exists_isSpanningTwoForest` (needs `Nontrivial V`), `isSpanningTree_insert`
   (adding an edge `s(u, v)` with `u`, `v` not reachable in `F` gives a tree),
   `exists_ends_eq_and_not_reachable` and `exists_isSpanningTree_insert` (connected graph).
+- `Kinematics/Basic.lean`: `structure FeynmanGraph.Kinematics (V E) (d) extends FeynmanGraph V E`
+  with fields `externalMomentum : V → Lorentz.Vector d` and `mass : E → ℝ`.
+- `Kinematics/TwoForestMomentumSquared.lean`: `K.twoForestMomentumSquared F` (`s_F`, eqs. 29–30).
+  Proved: `twoForestMomentumSquared_eq_neg_minkowskiProduct`,
+  `twoForestMomentumSquared_eq_minkowskiProduct_self` (under momentum conservation
+  `∑ u, K.externalMomentum u = 0`), `twoForestMomentumSquared_eq_zero_of_externalMomentum_eq_zero`,
+  and `twoForestMomentumSquared_lorentz_smul`.
+- `Kinematics/IsEuclidean.lean`: `K.IsEuclidean` (nonpositive cut momentum squared for every
+  spanning 2-forest).
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
   `degreeOf e ≤ 1` for each edge, positive at positive Feynman parameters for a connected graph,
@@ -72,15 +82,12 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
      every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). Spanning 2-forests are done. Still to
-   do: the masses `E → ℝ` and the external momentum flowing in at each vertex
-   (`V → Lorentz.Vector d`, summing to zero); decide whether these become fields of
-   `FeynmanGraph` or a structure extending it (or plain arguments of `ℱ`). Then the momentum
-   flowing through the cut of a 2-forest: the sum of the external momenta at the vertices of one
-   piece (e.g. the connected component of `G.toSimpleGraph F` of a chosen vertex; with momentum
-   conservation its square does not depend on the piece). Then `ℱ₀` (eq. 31) as a sum over
-   `{F : Finset E | G.IsSpanningTwoForest F}`, `ℱ = ℱ₀ + 𝒰 ∑ x_i m_i²` (eq. 28), homogeneous of
-   degree `L + 1` (from `IsSpanningTwoForest.card_compl`), and `ℱ₀` linear in each parameter.
+2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). Spanning 2-forests, `FeynmanGraph.Kinematics`,
+   `twoForestMomentumSquared`, and `IsEuclidean` are done. Still to do: the massless second
+   Symanzik polynomial `ℱ₀` (eq. 31) as a sum over `{F : Finset E | K.IsSpanningTwoForest F}`, the
+   mass term `∑ e, m_e² x_e`, and `ℱ = ℱ₀ + 𝒰 ∑ e, m_e² x_e` (eq. 28), homogeneous of degree
+   `L + 1` (from `IsSpanningTwoForest.card_compl`), `ℱ₀` linear in each parameter, and
+   nonnegativity / positivity in the Euclidean region.
 3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 

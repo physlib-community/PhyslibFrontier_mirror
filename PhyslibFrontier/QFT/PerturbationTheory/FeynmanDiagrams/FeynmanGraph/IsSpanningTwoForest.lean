@@ -98,6 +98,31 @@ lemma IsSpanningTwoForest.finite [Finite V] {F : Set E} (hF : G.IsSpanningTwoFor
     F.Finite :=
   (Set.toFinite (G.ends '' F)).of_finite_image hF.injOn_ends
 
+/-- In a spanning 2-forest, any two vertices that are both unreachable from a third vertex lie in
+the same connected piece and are therefore reachable from each other. -/
+lemma IsSpanningTwoForest.reachable_toSimpleGraph_of_not_reachable {F : Set E}
+    (hF : G.IsSpanningTwoForest F) {u v w : V}
+    (hu : ¬ (G.toSimpleGraph F).Reachable u v) (hw : ¬ (G.toSimpleGraph F).Reachable w v) :
+    (G.toSimpleGraph F).Reachable u w := by
+  classical
+  have hfin : Finite (G.toSimpleGraph F).ConnectedComponent :=
+    Nat.finite_of_card_ne_zero (by rw [hF.card_connectedComponent]; omega)
+  let : Fintype (G.toSimpleGraph F).ConnectedComponent := Fintype.ofFinite _
+  have hcard : Fintype.card (G.toSimpleGraph F).ConnectedComponent = 2 := by
+    rw [← Nat.card_eq_fintype_card, hF.card_connectedComponent]
+  set cu := (G.toSimpleGraph F).connectedComponentMk u
+  set cv := (G.toSimpleGraph F).connectedComponentMk v
+  set cw := (G.toSimpleGraph F).connectedComponentMk w
+  have huv : cu ≠ cv := fun h => hu (SimpleGraph.ConnectedComponent.exact h)
+  have hwv : cw ≠ cv := fun h => hw (SimpleGraph.ConnectedComponent.exact h)
+  by_contra huw
+  have huw' : cu ≠ cw := fun h => huw (SimpleGraph.ConnectedComponent.exact h)
+  have hle : ({cu, cv, cw} : Finset (G.toSimpleGraph F).ConnectedComponent).card ≤
+      Fintype.card (G.toSimpleGraph F).ConnectedComponent := Finset.card_le_univ _
+  rw [Finset.card_insert_of_notMem (by simp [huv, huw']),
+    Finset.card_insert_of_notMem (by simp [hwv.symm]), Finset.card_singleton, hcard] at hle
+  omega
+
 /-!
 
 ## B. The number of internal edges of a spanning 2-forest
@@ -109,6 +134,11 @@ lemma IsSpanningTwoForest.ncard_add_two [Finite V] {F : Set E} (hF : G.IsSpannin
     F.ncard + 2 = Nat.card V := by
   have h := hF.isAcyclic.ncard_edgeSet_add_card_connectedComponent
   rwa [hF.ncard_edgeSet_toSimpleGraph, hF.card_connectedComponent] at h
+
+/-- A Feynman graph that admits a spanning 2-forest has at least two vertices. -/
+lemma IsSpanningTwoForest.nontrivial [Finite V] {F : Set E} (hF : G.IsSpanningTwoForest F) :
+    Nontrivial V :=
+  Finite.one_lt_card_iff_nontrivial.mp (by have := hF.ncard_add_two; omega)
 
 /-- A spanning 2-forest, as a finite set of internal edges, has two internal edges fewer than
 the Feynman graph has vertices. -/
