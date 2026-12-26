@@ -44,6 +44,13 @@ As in `CARSystem.universalSeminorm`, target C*-algebras range over `Type`.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.1, equation (26) (self-adjoint fields),
   https://arxiv.org/pdf/math-ph/0511030#page=14. [ref: derezinski2006]
+* Wikipedia contributors, Universal C*-algebra, section Alternative Approach (the quotient of the
+  polynomials in the generators by those of universal seminorm zero).
+  <https://en.wikipedia.org/wiki/Universal_C*-algebra#Alternative_Approach>.
+  [ref: wikipedia_universal_c_star_algebra]
+* Wikipedia contributors, Majorana fermion, section Theory, which credits the concept to Majorana
+  (1937). <https://en.wikipedia.org/wiki/Majorana_fermion#Theory>.
+  [ref: wikipedia_majorana_fermion]
 
 -/
 

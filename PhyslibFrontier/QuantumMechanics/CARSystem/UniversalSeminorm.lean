@@ -42,6 +42,14 @@ we identify polynomials that agree in every such system.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.1, equation (26) (self-adjoint fields),
   https://arxiv.org/pdf/math-ph/0511030#page=14. [ref: derezinski2006]
+* Wikipedia contributors, Universal C*-algebra, section Alternative Approach (the supremum of the
+  norms of a polynomial in the generators over all representations of the relations, which is a
+  seminorm satisfying the C*-identity).
+  <https://en.wikipedia.org/wiki/Universal_C*-algebra#Alternative_Approach>.
+  [ref: wikipedia_universal_c_star_algebra]
+* Wikipedia contributors, Majorana fermion, section Theory, which credits the concept to Majorana
+  (1937). <https://en.wikipedia.org/wiki/Majorana_fermion#Theory>.
+  [ref: wikipedia_majorana_fermion]
 
 -/
 
@@ -75,7 +83,9 @@ lemma bddAbove_range_evaluationSeminorm :
   exact ⟨C, Set.forall_mem_range.mpr fun ⟨A, inst, B⟩ => h A B⟩
 
 /-- The supremum of the norms of a field polynomial over all CAR systems in unital
-C*-algebras in `Type`. A polynomial that vanishes in every such system has seminorm zero. -/
+C*-algebras in `Type`. A polynomial that vanishes in every such system has seminorm zero.
+This is the seminorm used to define a C*-algebra by generators and relations (Wikipedia, Universal
+C*-algebra, section Alternative Approach). -/
 noncomputable def universalSeminorm (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
     Seminorm ℂ (FreeAlgebra ℂ V) :=
   ⨆ i, evaluationSeminorm i

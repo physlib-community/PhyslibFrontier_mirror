@@ -36,7 +36,10 @@ continuous *-homomorphisms into a C*-algebra.
 
 ## iv. References
 
-There are no references for this file.
+* Wikipedia contributors, Universal C*-algebra, section Alternative Approach (completion as the
+  last step in building a C*-algebra from generators and relations).
+  <https://en.wikipedia.org/wiki/Universal_C*-algebra#Alternative_Approach>.
+  [ref: wikipedia_universal_c_star_algebra]
 
 -/
 

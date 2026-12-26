@@ -58,6 +58,14 @@ for `PolynomialCARAlgebra`, these C*-algebras range over `Type`.
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 4.1 (the CAR for bounded self-adjoint fields),
   https://arxiv.org/pdf/math-ph/0511030#page=14. [ref: derezinski2006]
+* Wikipedia contributors, Universal C*-algebra, section Alternative Approach (the C*-algebra of
+  given generators and relations, as the completion of a quotient of the polynomials in the
+  generators).
+  <https://en.wikipedia.org/wiki/Universal_C*-algebra#Alternative_Approach>.
+  [ref: wikipedia_universal_c_star_algebra]
+* Wikipedia contributors, Majorana fermion, section Theory, which credits the concept to Majorana
+  (1937). <https://en.wikipedia.org/wiki/Majorana_fermion#Theory>.
+  [ref: wikipedia_majorana_fermion]
 
 -/
 
@@ -75,7 +83,8 @@ open scoped CStarAlgebra
 -/
 
 /-- The CAR algebra of a real inner product space: the completion of the polynomials in Majorana
-fields in the universal norm. -/
+fields in the universal norm. This is the universal C*-algebra of the fields and their relations
+(Wikipedia, Universal C*-algebra, section Alternative Approach). -/
 abbrev CARAlgebra (V : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V] : Type _ :=
   Completion (PolynomialCARAlgebra V)
 
