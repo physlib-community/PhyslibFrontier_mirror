@@ -162,7 +162,7 @@ instance smulInvariantMeasure_masslessOrbitMeasure :
   measure_preimage_smul Λ s hs := by
     have he : MeasurableEmbedding (Subtype.val : {p : P // p ≠ 0} → P) :=
       .subtypeVal (measurableSet_singleton 0).compl
-    have hmΛ := measurable_smul_orbit q Λ
+    have hmΛ := measurable_const_smul (α := MulAction.orbit (restricted 3) q) Λ
     have hF : (fun x => (Λ • onShellMomentum q x).spatialPart) ∘ Subtype.val =
         Subtype.val ∘ (masslessOrbitEquiv hm ht).symm ∘ (fun k => Λ • k) ∘
           masslessOrbitEquiv hm ht := rfl

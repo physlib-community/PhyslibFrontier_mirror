@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.LorentzGroup.Restricted.Basic
 public import Physlib.Relativity.SpeedOfLight
 public import Physlib.Relativity.Tensors.RealTensor.Velocity.Basic
+public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 /-!

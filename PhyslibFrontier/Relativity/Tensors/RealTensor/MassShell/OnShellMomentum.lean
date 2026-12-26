@@ -80,7 +80,7 @@ lemma spatialPart_onShellMomentum (p : P) : (onShellMomentum q p).spatialPart = 
 
 lemma continuous_onShellMomentum : Continuous (onShellMomentum q) := by
   apply continuous_of_apply
-  rintro (i | i) <;> simp only [onShellMomentum, mk_apply, Sum.elim_inl, Sum.elim_inr] <;>
+  rintro (i | i) <;> simp only [onShellMomentum, Sum.elim_inl, Sum.elim_inr] <;>
     fun_prop
 
 /-- The on-shell four-momentum has the same Minkowski square as the four-momentum `q` defining

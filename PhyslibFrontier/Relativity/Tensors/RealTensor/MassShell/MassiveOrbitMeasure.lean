@@ -97,7 +97,7 @@ instance smulInvariantMeasure_massiveOrbitMeasure :
     SMulInvariantMeasure (restricted 3) _ (massiveOrbitMeasure hm ht) where
   measure_preimage_smul Λ s hs := by
     let e := massiveOrbitEquiv hm ht
-    have hmΛ := measurable_smul_orbit q Λ
+    have hmΛ := measurable_const_smul (α := MulAction.orbit (restricted 3) q) Λ
     have hF : (fun x => (Λ • onShellMomentum q x).spatialPart) =
         e.symm ∘ (fun k => Λ • k) ∘ e := rfl
     rw [massiveOrbitMeasure_apply hm ht (hmΛ hs), massiveOrbitMeasure_apply hm ht hs,
