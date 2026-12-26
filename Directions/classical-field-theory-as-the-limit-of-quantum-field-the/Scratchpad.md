@@ -57,13 +57,33 @@ argument order `f p q`, momentum first).
     `ξ = (π, -φ)`, and its limit (also for products of Weyl operators), which is the classical field
     `φ` with momentum `π`.
 
+- Dynamics of coherent states (first dynamics step).
+  - `HbarFamily/DisplacedState.lean`: if a unitary `U` has `U (W ℏ x ψ) = W ℏ (S x) (U ψ)`
+    (Schrödinger-picture evolution for the linear classical motion `S` of phase-space points `ξ`),
+    then `U` maps the state displaced to `ξ` to `U Ψ` displaced to `S ξ` (`map_displacedState`),
+    with its classical limit (`tendsto_inner_map_displacedState`). These work for fields too.
+  - `ClassicalMechanics/AnisotropicHarmonicOscillator/PhaseSpaceFlow.lean`: `phaseSpaceFlow t` on
+    points `ξ = (p, -q)`, a symplectic flow, equal to Physlib's trajectory on each axis.
+  - `ClassicalMechanics/AnisotropicHarmonicOscillator/NormalCoordinates.lean`: `normalCoordinates`.
+  - `ClassicalMechanics/AnisotropicHarmonicOscillator/NormalVacuumCovariance.lean`:
+    `normalVacuumCovariance` (`Space.vacuumCovariance` of the normal coordinates, the ground state
+    covariance in units of `ℏ`), which the flow preserves.
+  - `HbarFamily/SchrodingerRepresentation.lean`: irreducibility for `ℏ ≠ 0` and squeezed vacua.
+  - `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean`:
+    `S.quantumEvolution ℏ t Ω`, the unique unitary fixing
+    the ground state `Ω` that carries out the flow (identity if there is none), with coherent states
+    following the classical trajectory.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
   covariances above are `|ℏ| • η`. A general Weyl system for `ω` only gives one for `ℏ ≥ 0`, by
   `x ↦ W(√ℏ x)`. For the particle, `(q, p) ↦ (q, ℏ p)` works for every `ℏ`.
 - A proof of `(W.comp f hf).IsRegular` by `IsRegular.comp _ _` cannot find `hf` by unification.
-  Give `f` and `hf`, or prove regularity pointwise with `simpa`.
+  Give `f` and `hf`, or prove regularity pointwise with `simpa`. `IsIrreducible.comp` for the
+  `HbarFamily` Schrödinger representation timed out; use `isIrreducible_iff_inner_apply_eq_zero`.
+- Opening both `WeylSystem` and `WeylSystem.HbarFamily` makes `schrodingerRepresentation`
+  ambiguous.
 - The coherent-state results for the scalar field assume quasi-free vacua with covariance `|ℏ| • η`.
   No example is constructed for the field yet (next step 4). `WeylSystem.twistedRegularRepresentation`
   for `ℏ • ω` at each `ℏ` gives an `HbarFamily` for every phase space, but only as an example for
@@ -90,14 +110,17 @@ argument order `f p q`, momentum first).
 2. More on classical states: the mean of the field operator `WeylSystem.generator` in a displaced
    state is `ω(ξ, x)` and its variance is `|ℏ| η(x, x)/2 → 0`; the displaced ground state of
    `HbarFamily.schrodingerRepresentation` as an explicit Gaussian wave packet.
-3. Ehrenfest-type dynamics: for quadratic Hamiltonians (harmonic oscillator, free Klein–Gordon field)
-   the Heisenberg evolution of `W(x)` is `W(T_t x)` with `T_t` the classical flow; relate `T_t` to
-   Physlib's classical harmonic oscillator / `ClassicalFieldTheory/KleinGordon`. With
-   `displacedState` this gives that a coherent state follows the classical trajectory.
+3. More on dynamics. For the oscillator: show that `quantumEvolution` of
+   `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean` is `e^{-it(H - E₀)/ℏ}` for the quantum
+   Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
+   `Constants.ℏ`), and that `t ↦ quantumEvolution` is a strongly continuous one-parameter group.
+   Then anharmonic potentials (Hepp).
 4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
    space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
    `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
    `QFT/ScalarField/CoherentState.lean`. Then the dynamics: the classical Klein–Gordon flow on
-   pairs of test functions preserves `ScalarField.symplecticForm`, and coherent states follow it.
+   pairs of test functions preserves `ScalarField.symplecticForm`, and coherent states follow it
+   (use `map_displacedState` and `tendsto_inner_map_displacedState`, with the unitary from
+   `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for `quantumEvolution`).
 5. Complex-valued plane-wave Poisson bracket `{e^{iA_cl(x)}, e^{iA_cl(y)}}` is only explained in
    docs (Physlib's bracket is real-valued); formalize via real and imaginary parts if needed.
