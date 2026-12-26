@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 public import Physlib.CondensedMatter.Crystal.PeriodicGraph
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
@@ -135,12 +136,10 @@ lemma hypercubicGraph_adj_iff_sum_natAbs {x y : (bravais d).Site} :
 
 /-- Any two sites of the hypercubic lattice are joined by a path of bonds. -/
 lemma hypercubicGraph_connected : (hypercubicGraph d).toSimpleGraph.Connected := by
-  have hgen : AddSubgroup.closure (Set.range (Pi.basisFun ℤ (Fin d))) = ⊤ := by
-    rw [← Submodule.span_int_eq_addSubgroupClosure, (Pi.basisFun ℤ (Fin d)).span_eq]
-    rfl
   have hreach (n : Fin d → ℤ) :
       ∀ x, (hypercubicGraph d).toSimpleGraph.Reachable x (n +ᵥ x) := by
-    induction hgen ▸ AddSubgroup.mem_top n using AddSubgroup.closure_induction with
+    induction (Pi.basisFun ℤ (Fin d)).addSubgroupClosure_range_eq_top ▸ AddSubgroup.mem_top n
+      using AddSubgroup.closure_induction with
     | mem n hn =>
       obtain ⟨j, rfl⟩ := hn
       exact fun x => by simpa using (hypercubicGraph_adj_vadd x j 1).reachable
