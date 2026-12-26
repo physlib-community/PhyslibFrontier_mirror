@@ -9,7 +9,6 @@ public import Physlib.Electromagnetism.Dynamics.CurrentDensity
 public import Physlib.Electromagnetism.Kinematics.ElectricField
 public import Physlib.Electromagnetism.ThreeDimension.MaxwellEquations
 public import Physlib.Electromagnetism.Vacuum.Constant
-public import PhyslibFrontier.Electromagnetism.Dynamics.CurrentDensity
 public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 public import PhyslibFrontier.Electromagnetism.LondonSuperconductor.Basic
 /-!
@@ -150,14 +149,13 @@ lemma time_deriv_londonParameter_smul_curl_currentDensity_add_magneticField_eq_z
     (t : Time) (x : Space) :
     ∂ₜ (fun t => S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x +
       V.magneticField 𝓕.c t x) t = 0 := by
-  have hJ' : ContDiff ℝ 2 J := hJ.of_le (by simp)
   have hJ2 : ContDiff ℝ 2 ↿(J.currentDensity 𝓕.c) :=
-    LorentzCurrentDensity.currentDensity_ContDiff hJ'
+    LorentzCurrentDensity.currentDensity_ContDiff (hJ.of_le (by simp))
   rw [Time.deriv_add (fun t => S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x)
       (fun t => V.magneticField 𝓕.c t x)
-      ((J.curl_currentDensity_differentiable_time hJ' x t).fun_const_smul _)
+      ((curl_differentiable_time _ hJ2 x t).fun_const_smul _)
       (V.magneticField_differentiable_time (hV.of_le (by simp)) x t),
-    Time.deriv_smul _ _ (J.curl_currentDensity_differentiable_time hJ' x),
+    Time.deriv_smul _ _ (curl_differentiable_time _ hJ2 x),
     time_deriv_curl_commute _ t x hJ2,
     ← Pi.smul_apply S.londonParameter (∇ ⨯ _) x,
     ← curl_smul _ _ (time_deriv_differentiable_space hJ2 t),
@@ -173,8 +171,10 @@ lemma londonParameter_smul_curl_currentDensity_add_magneticField_eq
     (t t₀ : Time) (x : Space) :
     S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t) x + V.magneticField 𝓕.c t x =
       S.londonParameter • (∇ ⨯ J.currentDensity 𝓕.c t₀) x + V.magneticField 𝓕.c t₀ x := by
+  have hJ2 : ContDiff ℝ 2 ↿(J.currentDensity 𝓕.c) :=
+    LorentzCurrentDensity.currentDensity_ContDiff (hJ.of_le (by simp))
   refine is_const_of_fderiv_eq_zero (𝕜 := ℝ)
-    (((J.curl_currentDensity_differentiable_time (hJ.of_le (by simp)) x).fun_const_smul _).fun_add
+    (((curl_differentiable_time _ hJ2 x).fun_const_smul _).fun_add
       (V.magneticField_differentiable_time (hV.of_le (by simp)) x)) (fun t => ?_) t t₀
   ext r
   rw [_root_.zero_apply, show r = r.val • (1 : Time) by ext; simp, map_smul, ← Time.deriv_eq,
