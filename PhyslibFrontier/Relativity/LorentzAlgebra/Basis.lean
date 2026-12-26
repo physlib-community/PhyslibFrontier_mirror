@@ -142,19 +142,12 @@ lemma eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation {M : Type*} [AddC
     f X = ∑ μ, ∑ ν, (minkowskiMatrix μ μ * X.1 μ ν) • S μ ν := by
   let g : lorentzAlgebra →ₗ[ℝ] M :=
     { toFun Y := ∑ μ, ∑ ν, (minkowskiMatrix μ μ * Y.1 μ ν) • S μ ν
-      map_add' Y Z := by
-        simp only [AddMemClass.coe_add, Matrix.add_apply, mul_add, add_smul,
-          Finset.sum_add_distrib]
-      map_smul' r Y := by
-        simp only [SetLike.val_smul, Matrix.smul_apply, smul_eq_mul, Finset.smul_sum, smul_smul,
-          RingHom.id_apply]
-        exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by ring_nf }
-  have h : f = g := basis.ext fun p => by
-    obtain ⟨k, i⟩ := p
+      map_add' Y Z := by simp [mul_add, add_smul, Finset.sum_add_distrib]
+      map_smul' r Y := by simp [Finset.smul_sum, smul_smul, mul_left_comm] }
+  have h : f = g := basis.ext fun ⟨k, i⟩ => by
     fin_cases k
-    · exact (congrArg f (basis_boost i)).trans ((hboost i).trans (congrArg g (basis_boost i)).symm)
-    · exact (congrArg f (basis_rotation i)).trans
-        ((hrotation i).trans (congrArg g (basis_rotation i)).symm)
+    · simpa [g, basis_boost] using hboost i
+    · simpa [g, basis_rotation] using hrotation i
   exact LinearMap.congr_fun h X
 
 end lorentzAlgebra
