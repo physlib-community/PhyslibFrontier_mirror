@@ -51,22 +51,15 @@ are the spin components of the two states. The imaginary unit `I` times these ma
 standard spin matrices of a particle of spin `j`. They are Hermitian. This is the infinitesimal
 form of the unitarity of the rotations.
 
-The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. At rest it is
-minus the square of the product of the mass and the speed of light, times the sum of the squared
-rotation generators. We show that this sum is `-(n / 2) (n / 2 + 1)` times the identity on the
-polynomials of degree `n`. The proof writes the sum through the Euler operator
-`f ↦ X 0 * pderiv 0 f + X 1 * pderiv 1 f`. By Euler's identity this operator multiplies a
-homogeneous polynomial of degree `n` by `n`. So for a particle of mass `m` at rest, the square of
-the Pauli–Lubanski vector is `(m c)² j (j + 1)` with `c` the speed of light and `j = n / 2`. This
-is the spin `j` of Wigner's classification of massive particles.
-
-The same holds in every frame. The representation is built from left-handed Weyl spinors, so each
-boost generator acts as `-I` times the rotation generator about the same axis. It is the
-representation `(n / 2, 0)` of the Lorentz algebra, of one chirality. By
-`lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation`, the square of the Pauli–Lubanski
-vector at any four-momentum `p` is then `j (j + 1) ⟪p, p⟫ₘ` times the identity. On the whole
-positive-energy mass shell of mass `m` this is `(m c)² j (j + 1)`. For every massless
-four-momentum it vanishes.
+The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. The
+representation is built from left-handed Weyl spinors, so each boost generator acts as `-I` times
+the rotation generator about the same axis. It is the representation `(n / 2, 0)` of the Lorentz
+algebra, of one chirality. By `lorentzAlgebra.pauliLubanskiSquare_of_boost_eq_smul_rotation`, the
+square at a four-momentum `p` is then `-⟪p, p⟫ₘ` times the sum of the squared rotation generators.
+By Euler's identity for homogeneous polynomials, this sum is `-j (j + 1)` times the identity, with
+`j = n / 2`. So the square is `j (j + 1) ⟪p, p⟫ₘ` times the identity. For a particle of mass `m`
+this is `(m c)² j (j + 1)` in every frame, with `c` the speed of light. This is the spin `j` of
+Wigner's classification of massive particles. For a massless particle the square vanishes.
 
 ## ii. Key results
 
@@ -101,11 +94,6 @@ four-momentum it vanishes.
   four-momentum `p`.
 - `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell` : it
   gives spin `n / 2` at every four-momentum on a positive-energy mass shell.
-- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_restMomentum` : at rest
-  the square of the Pauli–Lubanski vector gives spin `n / 2`.
-- `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero` and
-  `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_masslessMomentum` : for
-  a massless particle it vanishes.
 
 ## iii. Table of contents
 
@@ -343,15 +331,11 @@ lemma sum_homogeneousPolynomialRepresentation_rotation_mul_self (n : ℕ) :
         simp only [nsmul_eq_mul, map_mul, map_add, map_natCast, map_ofNat]
         ring
 
-open Lorentz.Vector (restMomentum masslessMomentum massShell)
-
-variable {c : SpeedOfLight} {m E : ℝ}
+variable {c : SpeedOfLight} {m : ℝ}
 
 open Lorentz.Vector in
 /-- On the spin `n / 2` states, the square of the Pauli–Lubanski vector at every four-momentum `p`
-is `j (j + 1) ⟪p, p⟫ₘ` times the identity, with `j = n / 2`. The boost generators act as `-I` times
-the rotation generators, with `I` the imaginary unit. So the square is `-⟪p, p⟫ₘ` times the sum
-of the squared rotation generators, which is `-j (j + 1)` times the identity. -/
+is `j (j + 1) ⟪p, p⟫ₘ` times the identity, with `j = n / 2`. -/
 lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation (n : ℕ) (p : Lorentz.Vector 3) :
     pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p =
       ((n / 2 * (n / 2 + 1) : ℝ) * ⟪p, p⟫ₘ) • 1 := by
@@ -365,43 +349,15 @@ lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation (n : ℕ) (p : Lor
   push_cast
   ring
 
-/-- For a particle of mass `m` with spin states the polynomials of degree `n`, take any
-four-momentum `p` on the positive-energy mass shell. The square of the Pauli–Lubanski vector at `p`
-is `(m c)² j (j + 1)` times the identity, with `c` the speed of light and `j = n / 2`. So the
-particle has spin `n / 2` in every frame, not only at rest. -/
+/-- On the polynomials of degree `n`, the square of the Pauli–Lubanski vector at a four-momentum
+`p` on the positive-energy mass shell of mass `m` is `(m c)² j (j + 1)` times the identity, the
+value for spin `j = n / 2`, with `c` the speed of light. -/
 lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell (n : ℕ)
-    {p : Lorentz.Vector 3} (hp : p ∈ massShell c m) :
+    {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c m) :
     pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p =
       ((n / 2 * (n / 2 + 1) : ℝ) * (m * c.val) ^ 2) • 1 := by
   rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation,
     Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
-
-open Lorentz.Vector in
-/-- On the spin `n / 2` states, the square of the Pauli–Lubanski vector vanishes at every
-four-momentum `p` with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
-lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero (n : ℕ)
-    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
-    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) p = 0 := by
-  rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation, hp, mul_zero, zero_smul]
-
-/-- For a particle of mass `m` at rest with spin states the polynomials of degree `n`, the square
-of the Pauli–Lubanski vector is `(m c)² j (j + 1)` times the identity, with `c` the speed of light
-and `j = n / 2`. So these states have spin `n / 2`, as in Wigner's classification of massive
-particles (Wigner, 1939, section 7, part A). For `n = 1` this is the value `(3 / 4) (m c)²` on
-left-handed Weyl spinors. -/
-lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_restMomentum (n : ℕ) :
-    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (restMomentum c m) =
-      ((n / 2 * (n / 2 + 1) : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_homogeneousPolynomialRepresentation,
-    Lorentz.Vector.minkowskiProduct_restMomentum_self]
-
-/-- For a massless particle of energy `E` moving along the z axis, with spin states the
-polynomials of degree `n`, the square of the Pauli–Lubanski vector vanishes, as for every massless
-four-momentum. -/
-lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_masslessMomentum (n : ℕ) :
-    pauliLubanskiSquare (homogeneousPolynomialRepresentation n) (masslessMomentum c E 2) = 0 :=
-  pauliLubanskiSquare_homogeneousPolynomialRepresentation_eq_zero n
-    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 

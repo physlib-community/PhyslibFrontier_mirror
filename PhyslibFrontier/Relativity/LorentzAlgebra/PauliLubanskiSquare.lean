@@ -261,14 +261,6 @@ lemma pauliLubanskiSquare_incl_mulVec_of_mem_massShell {p v : Lorentz.Vector 3}
     minkowskiProduct_self_eq_of_mem_massShell hp]
 
 /-- In the defining representation, for a four-momentum `p` with `⟪p, p⟫ₘ = 0`, the square of the
-Pauli–Lubanski vector sends a four-vector `v` to a multiple of `p`, namely `-2 ⟪p, v⟫ₘ p`. -/
-lemma pauliLubanskiSquare_incl_mulVec_of_minkowskiProduct_self_eq_zero {p : Lorentz.Vector 3}
-    (hp : ⟪p, p⟫ₘ = 0) (v : Lorentz.Vector 3) :
-    (⟨pauliLubanskiSquare (LieSubalgebra.incl lorentzAlgebra) p *ᵥ v.val⟩ : Lorentz.Vector 3) =
-      -(2 * ⟪p, v⟫ₘ) • p := by
-  rw [pauliLubanskiSquare_incl_mulVec, hp, mul_zero, zero_smul, zero_sub, _root_.neg_smul]
-
-/-- In the defining representation, for a four-momentum `p` with `⟪p, p⟫ₘ = 0`, the square of the
 Pauli–Lubanski vector annihilates every four-vector `v` orthogonal to `p`. These are the
 polarizations of a massless vector particle, such as the photon, before the gauge modes along `p`
 are removed. As in the helicity representations, the square vanishes on them. -/

@@ -238,7 +238,7 @@ lemma dualRightHandedWeylRepresentation_eq_sum (X : lorentzAlgebra) :
 
 -/
 
-variable {c : SpeedOfLight} {m E : ℝ}
+variable {c : SpeedOfLight} {m : ℝ}
 
 /-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum
 `p` is the conjugate transpose of the square on left-handed Weyl spinors. -/
@@ -259,40 +259,15 @@ lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation (p : Lorentz.Vector 
     pauliLubanskiSquare_leftHandedWeylRepresentation, conjTranspose_smul, conjTranspose_one,
     star_trivial]
 
-/-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector at every
-four-momentum `p` on the positive-energy mass shell of mass `m` is `(3 / 4) * (m * c.val) ^ 2` times
-the identity, the value for spin one-half, with `c` the speed of light. -/
+/-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum
+`p` on the positive-energy mass shell of mass `m` is `(3 / 4) * (m * c.val) ^ 2` times the
+identity, the value for spin one-half, with `c` the speed of light. -/
 lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation_of_mem_massShell
     {p : Lorentz.Vector 3} (hp : p ∈ Lorentz.Vector.massShell c m) :
     pauliLubanskiSquare dualRightHandedWeylRepresentation p =
       ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
   rw [pauliLubanskiSquare_dualRightHandedWeylRepresentation,
     Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
-
-open Lorentz.Vector in
-/-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes at every
-four-momentum `p` with zero Minkowski square, the four-momenta of massless particles. -/
-lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation_eq_zero
-    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
-    pauliLubanskiSquare dualRightHandedWeylRepresentation p = 0 := by
-  rw [pauliLubanskiSquare_dualRightHandedWeylRepresentation, hp, mul_zero, zero_smul]
-
-/-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector of a particle of
-mass `m` at rest is `(3 / 4) * (m * c.val) ^ 2` times the identity, where `c` is the speed of light
-and `3 / 4` is `s * (s + 1)` for the spin `s = 1 / 2`. -/
-lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation_restMomentum :
-    pauliLubanskiSquare dualRightHandedWeylRepresentation (Lorentz.Vector.restMomentum c m) =
-      ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_dualRightHandedWeylRepresentation,
-    Lorentz.Vector.minkowskiProduct_restMomentum_self]
-
-/-- On dual right-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes for a
-massless particle of energy `E` moving along the z axis. -/
-lemma pauliLubanskiSquare_dualRightHandedWeylRepresentation_masslessMomentum :
-    pauliLubanskiSquare dualRightHandedWeylRepresentation
-      (Lorentz.Vector.masslessMomentum c E 2) = 0 :=
-  pauliLubanskiSquare_dualRightHandedWeylRepresentation_eq_zero
-    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 
@@ -340,6 +315,8 @@ four-momentum. The factor of the imaginary unit makes the matrices of the rotati
 Hermitian.
 
 -/
+
+variable {E : ℝ}
 
 /-- On dual right-handed Weyl spinors, the matrix of the time component of the Pauli–Lubanski
 vector of a massless particle of energy `E` moving along the z axis is `E / c.val` times the matrix

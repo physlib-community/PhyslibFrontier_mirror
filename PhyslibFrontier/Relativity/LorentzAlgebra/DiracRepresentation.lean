@@ -90,12 +90,8 @@ vector, this carries its action at one four-momentum `p` to every four-momentum 
   `γ⁵`.
 - `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation` : the square of the Pauli–Lubanski
   vector is `(3 / 4) ⟪p, p⟫ₘ` times the identity at every four-momentum `p`.
-- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_of_mem_massShell` and
-  `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_restMomentum` : it gives spin one-half
-  on a positive-energy mass shell, in particular at rest.
-- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_eq_zero` and
-  `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_masslessMomentum` : for a massless
-  particle it vanishes.
+- `lorentzAlgebra.pauliLubanskiSquare_diracRepresentation_of_mem_massShell` : it gives spin
+  one-half on a positive-energy mass shell.
 - `lorentzAlgebra.exp_toMatrix_diracRepresentation` : the exponential of the matrix of
   `diracRepresentation X` is the matrix of Physlib's action of the `SL(2, ℂ)` matrix
   `exp(leftHandedWeylRepresentation X)`.
@@ -398,7 +394,7 @@ lemma pauliLubanskiSquare_diracRepresentation_toMatrix (p : Lorentz.Vector 3) :
     (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
   rintro (a | a) (b | b) <;> simp [Matrix.sum_apply]
 
-variable {c : SpeedOfLight} {m E : ℝ}
+variable {c : SpeedOfLight} {m : ℝ}
 
 open Lorentz.Vector in
 /-- On Dirac spinors, the square of the Pauli–Lubanski vector at any four-momentum `p` is
@@ -417,37 +413,14 @@ lemma pauliLubanskiSquare_diracRepresentation (p : Lorentz.Vector 3) :
     (finSumFinEquiv (m := 2) (n := 2)).symm).injective (ext ?_)
   rintro (a | a) (b | b) <;> simp [Matrix.one_apply]
 
-/-- On Dirac spinors, the square of the Pauli–Lubanski vector at every four-momentum `p` on the
-positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, with `c` the speed
-of light. So the whole orbit carries spin one-half. -/
+/-- On Dirac spinors, the square of the Pauli–Lubanski vector at a four-momentum `p` on the
+positive-energy mass shell of mass `m` is `(3 / 4) (m c)²` times the identity, the value for spin
+one-half, with `c` the speed of light. -/
 lemma pauliLubanskiSquare_diracRepresentation_of_mem_massShell {p : Lorentz.Vector 3}
     (hp : p ∈ Lorentz.Vector.massShell c m) :
     pauliLubanskiSquare diracRepresentation p = ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
   rw [pauliLubanskiSquare_diracRepresentation,
     Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
-
-open Lorentz.Vector in
-/-- On Dirac spinors, the square of the Pauli–Lubanski vector vanishes at every four-momentum `p`
-with `⟪p, p⟫ₘ = 0`, the four-momenta of massless particles. -/
-lemma pauliLubanskiSquare_diracRepresentation_eq_zero
-    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
-    pauliLubanskiSquare diracRepresentation p = 0 := by
-  rw [pauliLubanskiSquare_diracRepresentation, hp, mul_zero, zero_smul]
-
-/-- On Dirac spinors, the square of the Pauli–Lubanski vector of a particle at rest is
-`(3 / 4) (m c)²` times the identity, with `m` the mass and `c` the speed of light. This is
-`(m c)² s (s + 1)` for the spin `s = 1 / 2`. -/
-lemma pauliLubanskiSquare_diracRepresentation_restMomentum :
-    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.restMomentum c m) =
-      ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_diracRepresentation, Lorentz.Vector.minkowskiProduct_restMomentum_self]
-
-/-- On Dirac spinors, the square of the Pauli–Lubanski vector of a massless particle of energy `E`
-moving along the `z` axis vanishes, as for every massless four-momentum. -/
-lemma pauliLubanskiSquare_diracRepresentation_masslessMomentum :
-    pauliLubanskiSquare diracRepresentation (Lorentz.Vector.masslessMomentum c E 2) = 0 :=
-  pauliLubanskiSquare_diracRepresentation_eq_zero
-    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 

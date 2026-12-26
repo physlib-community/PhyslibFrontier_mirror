@@ -325,7 +325,7 @@ lemma leftHandedWeylRepresentation_rotation_mul_self (i : Fin 3) :
 
 -/
 
-variable {c : SpeedOfLight} {m E : ℝ}
+variable {c : SpeedOfLight} {m : ℝ}
 
 open Lorentz.Vector in
 /-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum `p` is
@@ -341,38 +341,14 @@ lemma pauliLubanskiSquare_leftHandedWeylRepresentation (p : Lorentz.Vector 3) :
   push_cast
   ring
 
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum `p` on
-the positive-energy mass shell of mass `m` is `(3 / 4) * (m * c.val) ^ 2` times the identity, with
-`c` the speed of light. -/
+/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector at a four-momentum
+`p` on the positive-energy mass shell of mass `m` is `(3 / 4) * (m * c.val) ^ 2` times the
+identity, the value for spin one-half, with `c` the speed of light. -/
 lemma pauliLubanskiSquare_leftHandedWeylRepresentation_of_mem_massShell {p : Lorentz.Vector 3}
     (hp : p ∈ Lorentz.Vector.massShell c m) :
     pauliLubanskiSquare leftHandedWeylRepresentation p = ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
   rw [pauliLubanskiSquare_leftHandedWeylRepresentation,
     Lorentz.Vector.minkowskiProduct_self_eq_of_mem_massShell hp]
-
-open Lorentz.Vector in
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes at every
-four-momentum `p` with zero Minkowski square, the four-momenta of massless particles. -/
-lemma pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero
-    {p : Lorentz.Vector 3} (hp : ⟪p, p⟫ₘ = 0) :
-    pauliLubanskiSquare leftHandedWeylRepresentation p = 0 := by
-  rw [pauliLubanskiSquare_leftHandedWeylRepresentation, hp, mul_zero, zero_smul]
-
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector of a particle of mass `m`
-at rest is `(3 / 4) * (m * c.val) ^ 2` times the identity, with `c` the speed of light. -/
-lemma pauliLubanskiSquare_leftHandedWeylRepresentation_restMomentum :
-    pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.restMomentum c m) =
-      ((3 / 4 : ℝ) * (m * c.val) ^ 2) • 1 := by
-  rw [pauliLubanskiSquare_leftHandedWeylRepresentation,
-    Lorentz.Vector.minkowskiProduct_restMomentum_self]
-
-/-- On left-handed Weyl spinors, the square of the Pauli–Lubanski vector vanishes for a massless
-particle of energy `E` moving along the z axis. -/
-lemma pauliLubanskiSquare_leftHandedWeylRepresentation_masslessMomentum :
-    pauliLubanskiSquare leftHandedWeylRepresentation (Lorentz.Vector.masslessMomentum c E 2) =
-      0 :=
-  pauliLubanskiSquare_leftHandedWeylRepresentation_eq_zero
-    (Lorentz.Vector.minkowskiProduct_masslessMomentum_self 2)
 
 /-!
 
@@ -538,6 +514,8 @@ four-momentum. The factor of the imaginary unit makes the matrices of the rotati
 Hermitian.
 
 -/
+
+variable {E : ℝ}
 
 /-- On left-handed Weyl spinors, the matrix of the time component of the Pauli–Lubanski vector of a
 massless particle of energy `E` moving along the z axis is `E / c.val` times the matrix of the
