@@ -37,6 +37,9 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * `toEuclideanCLM_heisenbergEvolution` relates it to the time evolution operator.
 * `heisenbergEvolution_add` is the group law of the evolution.
 * `norm_heisenbergEvolution_apply_le` bounds the matrix elements at complex time.
+* `differentiable_apply_heisenbergEvolution` and `isBounded_apply_heisenbergEvolution` say that
+  expectation values of an evolved observable are analytic in the complex time, and bounded on
+  each strip of complex times.
 * `trace_gibbsDensityMatrix_mul_heisenbergEvolution` says that thermal expectations are
   stationary.
 * `kms_condition` is the KMS condition for the Gibbs state.
@@ -142,6 +145,55 @@ lemma norm_heisenbergEvolution_apply_le (z : ℂ) (A : Matrix ι ι ℂ) (i j : 
   gcongr
   · exact ℏ_pos.le
   · exact neg_le_abs _
+
+/-- The transition operator `|i⟩⟨j|` between the energy eigenstates of the microstates `i` and `j`
+oscillates with the Bohr frequency `(E_i - E_j) / ℏ`, where `E_i` and `E_j` are the energies of
+these microstates. -/
+lemma heisenbergEvolution_single (z : ℂ) (i j : ι) (c : ℂ) :
+    𝓒.heisenbergEvolution z (Matrix.single i j c) =
+      Matrix.single i j (exp (I * z * (𝓒.energy i - 𝓒.energy j) / ℏ) * c) := by
+  ext k l
+  rw [heisenbergEvolution_apply]
+  by_cases hk : i = k <;> by_cases hl : j = l <;> simp [hk, hl]
+
+/-- A linear functional `φ`, such as an expectation value, of an evolved observable is the sum of
+its matrix elements in the energy eigenbasis, weighted by the values of `φ` on the transition
+operators `|i⟩⟨j|`. -/
+lemma apply_heisenbergEvolution_eq_sum (φ : Matrix ι ι ℂ →ₗ[ℂ] ℂ) (z : ℂ) (A : Matrix ι ι ℂ) :
+    φ (𝓒.heisenbergEvolution z A) =
+      ∑ i, ∑ j, 𝓒.heisenbergEvolution z A i j * φ (Matrix.single i j 1) := by
+  conv_lhs => rw [Matrix.matrix_eq_sum_single (𝓒.heisenbergEvolution z A)]
+  simp only [map_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [← smul_eq_mul, ← map_smul, Matrix.smul_single, smul_eq_mul, mul_one]
+
+/-- A linear functional `φ`, such as an expectation value, of an observable evolved for the
+complex time `z` is an analytic function of `z`. -/
+lemma differentiable_apply_heisenbergEvolution (φ : Matrix ι ι ℂ →ₗ[ℂ] ℂ) (A : Matrix ι ι ℂ) :
+    Differentiable ℂ fun z => φ (𝓒.heisenbergEvolution z A) := by
+  simp only [apply_heisenbergEvolution_eq_sum]
+  exact Differentiable.fun_sum fun i _ => Differentiable.fun_sum fun j _ =>
+    (𝓒.differentiable_heisenbergEvolution_apply A i j).mul_const _
+
+/-- A linear functional `φ`, such as an expectation value, of an observable evolved for the
+complex time `z` is bounded on the strip of complex times whose imaginary part lies between `0`
+and `a`. -/
+lemma isBounded_apply_heisenbergEvolution (φ : Matrix ι ι ℂ →ₗ[ℂ] ℂ) (A : Matrix ι ι ℂ)
+    (a : ℝ) : Bornology.IsBounded
+      ((fun z => φ (𝓒.heisenbergEvolution z A)) '' (im ⁻¹' Set.uIcc 0 a)) := by
+  refine isBounded_iff_forall_norm_le.mpr ⟨∑ i, ∑ j,
+    Real.exp (|a| * |𝓒.energy i - 𝓒.energy j| / ℏ) * ‖A i j‖ * ‖φ (Matrix.single i j 1)‖, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  have him : |z.im| ≤ |a| := by simpa using Set.abs_sub_left_of_mem_uIcc hz
+  dsimp only
+  rw [apply_heisenbergEvolution_eq_sum]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
+    (Finset.sum_le_sum fun j _ => ?_))
+  rw [norm_mul]
+  refine mul_le_mul_of_nonneg_right ((𝓒.norm_heisenbergEvolution_apply_le z A i j).trans ?_)
+    (norm_nonneg _)
+  gcongr
+  exact ℏ_pos.le
 
 /-- Every observable evolves continuously in real time. -/
 lemma continuous_heisenbergEvolution_ofReal (A : Matrix ι ι ℂ) :

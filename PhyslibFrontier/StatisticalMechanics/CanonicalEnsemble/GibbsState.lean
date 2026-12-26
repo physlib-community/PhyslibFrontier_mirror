@@ -6,8 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Matrix.Order
-public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.KMSState
-public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergDynamics
+public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.KMSState
 
 /-!
 # The Gibbs state of a finite canonical ensemble
@@ -27,17 +26,23 @@ analytic, because the matrix elements of `heisenbergEvolution z B` are. It is bo
 upper edge of the strip the KMS identity `kms_condition` of the Gibbs density matrix gives the
 correlation in the opposite order. So the Gibbs state satisfies the KMS condition.
 
+Conversely, the Gibbs state is the only KMS state at this inverse temperature, because the
+Heisenberg dynamics of a finite ensemble has at most one KMS state at each inverse temperature.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
 * `CanonicalEnsemble.gibbsState_extend` gives its expectation values `Tr(ρ A)`.
 * `CanonicalEnsemble.isInvariant_gibbsState` says that the Gibbs state is stationary.
 * `CanonicalEnsemble.isKMSState_gibbsState` says that the Gibbs state is a KMS state.
+* `CanonicalEnsemble.isKMSState_iff_eq_gibbsState` says that the Gibbs state is the only KMS
+  state at the inverse temperature of the ensemble.
 
 ## iii. Table of contents
 
 - A. The Gibbs state
 - B. The KMS condition
+- C. Uniqueness of the KMS state
 
 ## iv. References
 
@@ -59,8 +64,8 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
   [equation (2.1)](https://arxiv.org/html/math-ph/0204023v1#S2.E1) (the Gibbs density matrix),
   [equation (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (its expectation values),
   [equation (2.3)](https://arxiv.org/html/math-ph/0204023v1#S2.E3) (the time evolution) and
-  [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the KMS identity).
-  [ref: birke_frohlich_kms]
+  [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the KMS identity, there
+  called the condition characterizing equilibrium states). [ref: birke_frohlich_kms]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Example 5.3.2](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
@@ -111,29 +116,22 @@ Heisenberg dynamics. This is Example 5.3.2 of Bratteli and Robinson, Volume 2. -
 lemma isKMSState_gibbsState :
     𝓒.heisenbergDynamics.IsKMSState (T.β kB) (𝓒.gibbsState kB T) := by
   intro A B
-  set ρ := 𝓒.gibbsDensityMatrix kB T
-  have hF (z : ℂ) : (ρ * (A * 𝓒.heisenbergEvolution z B)).trace =
-      ∑ i, ∑ j, (ρ * A) i j * 𝓒.heisenbergEvolution z B j i := by
-    rw [← Matrix.mul_assoc]
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
-  have hd : Differentiable ℂ fun z => (ρ * (A * 𝓒.heisenbergEvolution z B)).trace := by
-    simp only [hF]
-    exact Differentiable.fun_sum fun i _ => Differentiable.fun_sum fun j _ =>
-      (differentiable_const _).mul (𝓒.differentiable_heisenbergEvolution_apply B j i)
-  refine ⟨fun z => (ρ * (A * 𝓒.heisenbergEvolution z B)).trace, hd.differentiableOn,
-    hd.continuous.continuousOn, isBounded_iff_forall_norm_le.mpr ⟨∑ i, ∑ j, ‖(ρ * A) i j‖ *
-      (Real.exp (|ℏ * (T.β kB : ℝ)| * |𝓒.energy j - 𝓒.energy i| / ℏ) * ‖B j i‖), ?_⟩,
-    fun t => by simp [ρ], fun t => by simp [ρ, kms_condition]⟩
-  rintro _ ⟨z, hz, rfl⟩
-  have him : |z.im| ≤ |ℏ * (T.β kB : ℝ)| := by simpa using Set.abs_sub_left_of_mem_uIcc hz
-  dsimp only
-  rw [hF]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => (norm_sum_le _ _).trans
-    (Finset.sum_le_sum fun j _ => ?_))
-  rw [norm_mul]
-  refine mul_le_mul_of_nonneg_left ((𝓒.norm_heisenbergEvolution_apply_le z B j i).trans ?_)
-    (norm_nonneg _)
-  gcongr
-  exact ℏ_pos.le
+  let φ := (Matrix.traceLinearMap ι ℂ ℂ).comp
+    (LinearMap.mulLeft ℂ (𝓒.gibbsDensityMatrix kB T * A))
+  have hd := 𝓒.differentiable_apply_heisenbergEvolution φ B
+  exact ⟨fun z => φ (𝓒.heisenbergEvolution z B), hd.differentiableOn, hd.continuous.continuousOn,
+    𝓒.isBounded_apply_heisenbergEvolution φ B _, fun t => by simp [φ],
+    fun t => by simp [φ, mul_assoc, kms_condition]⟩
+
+/-! ## C. Uniqueness of the KMS state -/
+
+variable {ω : (ofCStarAlgebra (Matrix ι ι ℂ)).State}
+
+/-- The Gibbs state is the only KMS state of the Heisenberg dynamics at the inverse temperature
+`β` of the ensemble. So for a finite system the KMS condition characterizes the Gibbs state. -/
+lemma isKMSState_iff_eq_gibbsState :
+    𝓒.heisenbergDynamics.IsKMSState (T.β kB) ω ↔ ω = 𝓒.gibbsState kB T :=
+  ⟨fun h => 𝓒.eq_of_isKMSState h (𝓒.isKMSState_gibbsState kB T),
+    fun h => h ▸ 𝓒.isKMSState_gibbsState kB T⟩
 
 end CanonicalEnsemble
