@@ -31,25 +31,24 @@
   `a(t₀) ∫ dt / a`.
 - `ComovingDistanceOfRedshift.lean`: `d_C = c ∫₀^z dz' / H(z')`, `d_C = a(t₀) χ`, derivative
   `c / H(z)`, and `d_C = c z / H₀ + o(z)`.
+- `SpecificCases/EinsteinDeSitter.lean` (beside Physlib's file of the same name): in
+  `einsteinDeSitter s hs`, `H(t) = 2 / (3 t)`, `H₀ = 2 / (3 t₀)`, the model expands
+  (`isExpandingUntil_einsteinDeSitter`), `1 + z = (t₀ / t)^(2/3)`, the time of emission
+  `t₀ (1 + z)^(-3/2)`, `H(z) = H₀ (1 + z)^(3/2)`, and the closed form
+  `d_C = (2 c / H₀) (1 - 1 / √(1 + z))` (`comovingDistanceOfRedshift_einsteinDeSitter`), the
+  direction's natural target. `intervalIntegral.integral_comp_add_left` and `integral_rpow` do the
+  integral. Later closed forms there (`d_M = d_C` since it is flat, `d_A`, `d_L`) can reuse it.
 
 ## Next steps
 
-1. The closed form `d_C = (2 c / H₀) (1 - 1 / √(1 + z))` in Physlib's `einsteinDeSitter s hs`, for
-   any `t₀ : PresentTime (einsteinDeSitter s hs)` and `0 ≤ z`. Left out to stay within 500 lines.
-   This route works. `(hubbleConstant_powerLaw hs (2 / 3) ht).trans (div_div 2 3 t.val)` proves
-   `H(t) = 2 / (3 t)`, and `rw` with the scale factor unfolded does not. The model expands by
-   `deriv_scaleFactor_eq_mul_hubbleConstant`. Show that the time `t₀ (1 + z)^(-3/2)` has redshift
-   `z`, so `timeOfRedshift_redshift` makes it `timeOfRedshift t₀ z`. Then
-   `H(z) = H₀ (1 + z)^(3/2)`, and `-2 (1 + z)^(-1/2)` is an antiderivative of `(1 + z)^(-3/2)`.
-   Lemmas only about the Einstein-de Sitter model go in a file of their own.
-2. Transverse comoving distance `d_M(z) = a(t₀) S(d_C / a(t₀))`, with `S = U.geometry.S` through
+1. Transverse comoving distance `d_M(z) = a(t₀) S(d_C / a(t₀))`, with `S = U.geometry.S` through
    Physlib's `transverseComovingDistance`. Closed forms for each sign of the curvature, from
    Physlib's `transverseComovingDistance_of_curvature_*`, also written with
    `Ω_K` (`curvatureDensityParameter`) as in Hogg's equation (16). Leading order `c z / H₀`, using
    that `S` has derivative `1` at `0`.
-3. Angular diameter distance `d_A = d_M / (1 + z)`, equal to `a(t) S(χ)` at the time of emission
+2. Angular diameter distance `d_A = d_M / (1 + z)`, equal to `a(t) S(χ)` at the time of emission
    (physical size over angle), and luminosity distance `d_L = (1 + z) d_M`. Leading order `c z / H₀`
    for both, and the Etherington relation `d_L = (1 + z)² d_A`.
-4. `H(z) = H₀ E(1 / (1 + z))` for a solution of the Friedmann equations, from Physlib's
+3. `H(z) = H₀ E(1 / (1 + z))` for a solution of the Friedmann equations, from Physlib's
    `FriedmannSolution.hubbleConstant_eq_reducedHubble` and `reducedHubble_one_div_one_add`. This
    gives Hogg's form `d_C = (c / H₀) ∫₀^z dz' / E(z')`.
