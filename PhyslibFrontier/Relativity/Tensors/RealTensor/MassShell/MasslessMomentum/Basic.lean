@@ -355,6 +355,12 @@ lemma ne_neg_of_mem_orbit_masslessMomentum (hE : 0 < E) (i : Fin d) {p' : Vector
   ne_neg_of_mem_orbit (minkowskiProduct_masslessMomentum_self i).ge
     (by rw [timeComponent_masslessMomentum]; exact div_pos hE c.pos) hp hp'
 
+/-- Every four-momentum on the orbit of a massless momentum is null. -/
+lemma minkowskiProduct_self_eq_zero_of_mem_orbit_masslessMomentum {i : Fin d}
+    (hp : p ∈ MulAction.orbit (LorentzGroup.restricted d) (masslessMomentum c E i)) :
+    ⟪p, p⟫ₘ = 0 := by
+  rw [minkowskiProduct_self_eq_of_mem_orbit hp, minkowskiProduct_masslessMomentum_self]
+
 /-!
 
 ## E. The massless little group

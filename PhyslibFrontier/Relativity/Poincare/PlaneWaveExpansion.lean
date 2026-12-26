@@ -49,6 +49,8 @@ an integral with a Lorentz-invariant measure on the orbit, `Lorentz.ISL2C.planeW
 - `Lorentz.ISL2C.dAlembertian_planeWaveExpansion` : the expansion solves the Klein–Gordon
   equation with the mass term of the orbit.
 - `Lorentz.ISL2C.planeWaveExpansion_inj` : the expansion determines the wave function.
+- `Lorentz.ISL2C.forall_re_planeWaveExpansion_eq_zero_iff` : for positive energies, so does its real
+  part.
 
 ## iii. Table of contents
 
@@ -209,6 +211,17 @@ lemma planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (ψ : MulAction.orbit (r
     · simpa using hk
   · funext x
     simp [planeWaveExpansion_def, h]
+
+/-- The real part of the plane-wave expansion vanishes everywhere only if the wave function is zero.
+The reference momentum `q` must have positive energy and must not be spacelike. -/
+lemma forall_re_planeWaveExpansion_eq_zero_iff (hℏ : ℏ ≠ 0) (hq : 0 ≤ ⟪q, q⟫ₘ)
+    (ht : 0 < q.timeComponent) {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : (Function.support ψ).Finite) :
+    (∀ x, (planeWaveExpansion ℏ ψ x).re = 0) ↔ ψ = 0 := by
+  simp only [planeWaveExpansion_eq_sum ℏ ψ hψ.coe_toFinset.ge]
+  rw [SpaceTime.forall_re_sum_mul_planeWave_eq_zero_iff ℏ hℏ _ Subtype.val_injective
+    fun k k' => Vector.ne_neg_of_mem_orbit hq ht k.2 k'.2, funext_iff]
+  exact forall_congr' fun k => by simp
 
 /-- A spin-zero wave function is determined by its plane-wave expansion. Two wave functions with
 the same expansion are equal. This holds for wave functions that are nonzero at only finitely many

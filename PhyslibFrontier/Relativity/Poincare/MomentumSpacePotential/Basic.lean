@@ -117,6 +117,26 @@ lemma momentumSpacePotential_def
     momentumSpacePotential L s ψ k μ = ψ k * ((toLorentzGroup (L k) • basis (Sum.inr 0)) μ +
       (s : ℤ) * Complex.I * (toLorentzGroup (L k) • basis (Sum.inr 1)) μ) := rfl
 
+/-- Each component `μ` of the momentum-space potential vanishes at the momenta where the photon wave
+function `ψ` does. -/
+lemma support_momentumSpacePotential_subset
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (μ : Fin 1 ⊕ Fin 3) :
+    (Function.support fun k => momentumSpacePotential L s ψ k μ) ⊆ Function.support ψ :=
+  Function.support_mul_subset_left _ _
+
+/-- Any complex multiple `a` of the momentum-space field strength vanishes at the momenta where the
+photon wave function `ψ` does. At the momentum `k` and for the spacetime indices `μ` and `ν`, the
+momentum-space field strength is `k μ` times the component `ν` of the momentum-space potential
+minus `k ν` times its component `μ`. -/
+lemma support_mul_momentumSpacePotential_sub_mul_subset (a : ℂ)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    (Function.support fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      a * ((k : Vector 3) μ * momentumSpacePotential L s ψ k ν -
+        (k : Vector 3) ν * momentumSpacePotential L s ψ k μ)) ⊆ Function.support ψ :=
+  Function.support_subset_iff'.2 fun k hk => by simp_all [momentumSpacePotential_def]
+
 /-- The momentum-space potential of the sum of two photon wave functions `ψ` and `φ` is the sum of
 their momentum-space potentials. -/
 lemma momentumSpacePotential_add

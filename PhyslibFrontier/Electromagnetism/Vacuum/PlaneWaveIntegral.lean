@@ -428,13 +428,10 @@ lemma isExtrema_planeWaveIntegral (𝓕 : FreeSpace)
   rw [isExtrema_iff_toFieldStrength_eval _ (contDiff_planeWaveIntegral ℏ L ρ s hψ) 0
     contDiff_const]
   intro x ν
-  have hk (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
-      ⟪(k : Lorentz.Vector 3), (k : Lorentz.Vector 3)⟫ₘ = 0 := by
-    rw [minkowskiProduct_self_eq_of_mem_orbit k.2, minkowskiProduct_masslessMomentum_self]
   rw [sum_deriv_toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ x ν]
-  simp only [hk, sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero, Complex.ofReal_zero,
-    zero_mul,
-    mul_zero, sub_zero]
+  simp only [minkowskiProduct_self_eq_zero_of_mem_orbit_masslessMomentum (Subtype.prop _),
+    sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero, Complex.ofReal_zero, zero_mul, mul_zero,
+    sub_zero]
   simp [ISL2C.planeWaveIntegral_def]
 
 /-!
@@ -652,9 +649,9 @@ lemma planeWaveIntegral_inj (hℏ : ℏ ≠ 0)
 
 The potential is not observable, since a gauge transformation changes it. The field strength is
 gauge invariant, and it still determines the wave function. Each of its components is the real
-part of a plane-wave integral of the momentum-space field strength. The complex polarization is
-not a pure gauge mode, so the momentum-space field strength vanishes only where the wave function
-does.
+part of the plane-wave integral of `-I/ℏ` times the momentum-space field strength. Here `I` is the
+imaginary unit and `ℏ` the reduced Planck constant. The complex polarization is not a pure gauge
+mode, so the momentum-space field strength vanishes only where the wave function does.
 
 -/
 
