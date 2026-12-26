@@ -43,13 +43,9 @@ The group representation is unitary in the orthonormal basis of spin states
 `Lorentz.SL2C.spinStateBasis n`. Its basis vector with index `k` is the monomial
 `X 0 ^ (n - k) * X 1 ^ k` divided by `√((n - k)! * k!)`. We give the matrix of every element of
 the Lorentz algebra in this basis, in terms of its left-handed Weyl matrix. It only connects
-states whose spin components along the z axis are equal or differ by one. From it we get the
-matrices of the three rotation generators. The generator about the z axis is diagonal. The
-generators about the x and y axes only connect states whose spin components differ by one. Their
-entries contain the square root `√(j (j + 1) - m m')`. Here `j = n / 2` is the spin, and `m`, `m'`
-are the spin components of the two states. The imaginary unit `I` times these matrices are the
-standard spin matrices of a particle of spin `j`. They are Hermitian. This is the infinitesimal
-form of the unitarity of the rotations.
+states whose spin components along the z axis are equal or differ by one. The matrices of the
+rotation generators give the spin matrices of a particle of spin `n / 2`. They are in the module
+`HomogeneousPolynomialRepresentation.SpinMatrix`.
 
 The square of the Pauli–Lubanski vector, `pauliLubanskiSquare`, measures the spin. The
 representation is built from left-handed Weyl spinors, so each boost generator acts as `-I` times
@@ -77,16 +73,6 @@ Wigner's classification of massive particles. For a massless particle the square
   it is the representation on left-handed Weyl spinors (in the namespace `lorentzAlgebra`).
 - `homogeneousPolynomialRepresentation_rotation_two_homogeneousSubmoduleFinTwoBasis` : the
   monomials are the states of definite spin along the z axis (in the namespace `lorentzAlgebra`).
-- `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_apply` : the matrix of every
-  element of the Lorentz algebra in the basis of spin states.
-- `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply`,
-  `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_rotation_one_apply` and
-  `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_rotation_two_apply` : the entries
-  of the matrices of the rotation generators about the x, y and z axes in the basis of spin states.
-- `lorentzAlgebra.conjTranspose_toMatrix_homogeneousPolynomialRepresentation_rotation` : these
-  matrices are anti-Hermitian.
-- `isHermitian_I_smul_toMatrix_homogeneousPolynomialRepresentation_rotation` : the spin matrices,
-  `I` times them, are Hermitian (in the namespace `lorentzAlgebra`).
 - `lorentzAlgebra.sum_homogeneousPolynomialRepresentation_rotation_mul_self` : the sum of the
   squared rotation generators is `-(n / 2) (n / 2 + 1)` times the identity.
 - `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation` : the square of the
@@ -94,6 +80,8 @@ Wigner's classification of massive particles. For a massless particle the square
   four-momentum `p`.
 - `lorentzAlgebra.pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell` : it
   gives spin `n / 2` at every four-momentum on a positive-energy mass shell.
+- `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_apply` : the matrix of every
+  element of the Lorentz algebra in the basis of spin states.
 
 ## iii. Table of contents
 
@@ -101,7 +89,7 @@ Wigner's classification of massive particles. For a massless particle the square
 - B. Spin zero and spin one-half
 - C. Spin along the z axis
 - D. The square of the Pauli–Lubanski vector
-- E. The spin matrices
+- E. The matrix in the basis of spin states
 
 ## iv. References
 
@@ -110,10 +98,6 @@ Wigner's classification of massive particles. For a massless particle the square
   `4 j (j + 1)` for `j = n / 2`).
   <https://en.wikipedia.org/wiki/Representation_theory_of_SU(2)#The_Casimir_element>.
   [ref: wikipedia_representation_theory_of_su2]
-* Wikipedia contributors, Spin (physics), section Higher spins (the entries `(S_x)_{ab}`,
-  `(S_y)_{ab}` and `(S_z)_{ab}` of the spin matrices for spin `s`, with `ħ = 1`; the row `l` and
-  the column `k` here are `a = l + 1` and `b = k + 1`).
-  <https://en.wikipedia.org/wiki/Spin_(physics)#Higher_spins>. [ref: wikipedia_spin_physics]
 * Wikipedia contributors, Homogeneous function, section Euler's theorem (the Euler operator
   multiplies a homogeneous function of degree `n` by `n`).
   <https://en.wikipedia.org/wiki/Homogeneous_function#Euler's_theorem>.
@@ -361,11 +345,97 @@ lemma pauliLubanskiSquare_homogeneousPolynomialRepresentation_of_mem_massShell (
 
 /-!
 
-## E. The spin matrices
+## E. The matrix in the basis of spin states
+
+An element `Y` of the Lorentz algebra acts on left-handed Weyl spinors by the two by two matrix
+`leftHandedWeylRepresentation Y`. Its diagonal entries keep the spin component along the z axis.
+Its entry in row `0` and column `1` raises the spin component by one. Its entry in row `1` and
+column `0` lowers it by one. The same holds for the spin `n / 2` states.
 
 -/
 
 open Lorentz.SL2C (spinStateBasis spinStateBasis_apply spinStateBasis_repr_apply)
+
+/-- The matrix entry of an element `Y` of the Lorentz algebra between the spin states with indices
+`k` and `l` of the spin `n / 2` representation. It is the entry between the corresponding monomials
+`X 0 ^ (n - k) * X 1 ^ k` and `X 0 ^ (n - l) * X 1 ^ l`, times the ratio of the normalisation
+factors of the two spin states. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr (n : ℕ) (Y : lorentzAlgebra)
+    (l k : Fin (n + 1)) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n Y) l k =
+      (√(((n - l).factorial * (l : ℕ).factorial : ℕ) : ℝ) /
+          √(((n - k).factorial * (k : ℕ).factorial : ℕ) : ℝ) : ℝ) *
+        (homogeneousSubmoduleFinTwoBasis ℂ n).repr
+          (homogeneousPolynomialRepresentation n Y (homogeneousSubmoduleFinTwoBasis ℂ n k)) l := by
+  rw [LinearMap.toMatrix_apply, spinStateBasis_repr_apply, spinStateBasis_apply, map_smul,
+    map_smul, smul_apply, smul_eq_mul, div_eq_mul_inv, ofReal_mul, mul_assoc]
+
+/-- The expectation value of an element `Y` of the Lorentz algebra in the spin state with index `k`
+of the spin `n / 2` representation. It is `n - k` times its value for a spin-up Weyl spinor plus `k`
+times its value for a spin-down Weyl spinor. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_apply_self (n : ℕ) (Y : lorentzAlgebra)
+    (k : Fin (n + 1)) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n Y) k k =
+      (n - k) * leftHandedWeylRepresentation Y 0 0 + k * leftHandedWeylRepresentation Y 1 1 := by
+  rw [toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr,
+    homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply,
+    div_self (Real.sqrt_ne_zero'.2 (by positivity)), ofReal_one, one_mul, ite_eq_left rfl]
+
+/-- The amplitude with which an element `Y` of the Lorentz algebra raises the spin component along
+the z axis by one. It takes the spin state with index `k` to the one with index `l`. Their spin
+components are `m = n / 2 - k` and `m' = n / 2 - l = m + 1`. The amplitude is the raising entry of
+the left-handed Weyl matrix of `Y` times `√(j (j + 1) - m m')`, with `j = n / 2` the spin. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_apply_of_add_one_eq (n : ℕ)
+    (Y : lorentzAlgebra) {l k : Fin (n + 1)} (h : (l : ℕ) + 1 = k) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n Y) l k =
+      leftHandedWeylRepresentation Y 0 1 *
+        √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) := by
+  obtain ⟨a, ha⟩ : ∃ a, n = a + l + 1 := ⟨n - k, by omega⟩
+  have hs : √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) =
+      √(((n - l).factorial * (l : ℕ).factorial : ℕ) : ℝ) /
+        √(((n - k).factorial * (k : ℕ).factorial : ℕ) : ℝ) * (k : ℕ) := by
+    rw [← h, Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity), ← sq, mul_pow, div_pow,
+      Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), show n - l = a + 1 by omega,
+      show n - (l + 1) = a by omega, show (n : ℝ) = a + l + 1 by exact_mod_cast ha]
+    push_cast [Nat.factorial_succ]
+    field_simp
+    ring
+  rw [toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr,
+    homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply, hs,
+    ite_eq_right (by omega), ite_eq_left h]
+  push_cast
+  ring
+
+/-- The amplitude with which an element `Y` of the Lorentz algebra lowers the spin component along
+the z axis by one. It takes the spin state with index `k` to the one with index `l`. Their spin
+components are `m = n / 2 - k` and `m' = n / 2 - l = m - 1`. The amplitude is the lowering entry of
+the left-handed Weyl matrix of `Y` times `√(j (j + 1) - m m')`, with `j = n / 2` the spin. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_apply_of_eq_add_one (n : ℕ)
+    (Y : lorentzAlgebra) {l k : Fin (n + 1)} (h : (l : ℕ) = k + 1) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n Y) l k =
+      leftHandedWeylRepresentation Y 1 0 *
+        √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) := by
+  obtain ⟨a, ha⟩ : ∃ a, n = a + k + 1 := ⟨n - l, by omega⟩
+  have hn : (n : ℝ) = a + k + 1 := by exact_mod_cast ha
+  have hs : √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) =
+      √(((n - l).factorial * (l : ℕ).factorial : ℕ) : ℝ) /
+        √(((n - k).factorial * (k : ℕ).factorial : ℕ) : ℝ) * (n - k) := by
+    rw [show (n : ℝ) - k = a + 1 by rw [hn]; ring, h,
+      Real.sqrt_eq_iff_mul_self_eq_of_pos (by positivity), ← sq, mul_pow, div_pow,
+      Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity), show n - k = a + 1 by omega,
+      show n - (k + 1) = a by omega, hn]
+    push_cast [Nat.factorial_succ]
+    field_simp
+    ring
+  rw [toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr,
+    homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply, hs,
+    ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h.symm]
+  push_cast
+  ring
 
 /-- The matrix of an element `Y` of the Lorentz algebra in the orthonormal basis of spin states of
 the spin `n / 2` representation, in terms of its left-handed Weyl matrix
@@ -386,135 +456,12 @@ lemma toMatrix_homogeneousPolynomialRepresentation_apply (n : ℕ) (Y : lorentzA
         leftHandedWeylRepresentation Y 1 0 *
           √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l))
       else 0 := by
-  have key (a b : ℕ) : √(((a + 1).factorial * b.factorial : ℕ) : ℝ) *
-      (√((a.factorial * (b + 1).factorial : ℕ) : ℝ))⁻¹ * (b + 1) = √((a + 1) * (b + 1)) := by
-    calc _ = √(((a + 1).factorial * b.factorial : ℕ) / (a.factorial * (b + 1).factorial : ℕ) *
-          (b + 1) ^ 2) := by
-          rw [Real.sqrt_mul (by positivity), Real.sqrt_div (by positivity),
-            Real.sqrt_sq (by positivity), div_eq_mul_inv]
-      _ = _ := by
-          congr 1
-          push_cast [Nat.factorial_succ]
-          field_simp
-  have hk := k.2
-  have hl := l.2
-  rw [LinearMap.toMatrix_apply, spinStateBasis_repr_apply, spinStateBasis_apply, map_smul,
-    map_smul, smul_apply, smul_eq_mul,
-    homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply]
-  rcases eq_or_ne l k with rfl | hlk
-  · simp only [↓reduceIte, ofReal_inv]
-    exact mul_inv_cancel_left₀ (ofReal_ne_zero.2 (Real.sqrt_ne_zero'.2 (by positivity))) _
-  by_cases h1 : (l : ℕ) + 1 = k
-  · obtain ⟨a, ha⟩ : ∃ a, n = a + k := ⟨n - k, by omega⟩
-    have hT : (n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l) = (a + 1) * (l + 1) := by
-      rw [show (n : ℝ) = a + l + 1 by exact_mod_cast (show n = a + l + 1 by omega),
-        show ((k : ℕ) : ℝ) = l + 1 by exact_mod_cast h1.symm]
-      ring
-    simp only [hlk, h1, ↓reduceIte]
-    rw [show n - l = a + 1 by omega, show n - k = a by omega, hT, ← h1, ← key a l]
-    push_cast
-    ring
-  by_cases h2 : (k : ℕ) + 1 = l
-  · obtain ⟨a, ha⟩ : ∃ a, n = a + l := ⟨n - l, by omega⟩
-    have hn : (n : ℂ) - k = a + 1 := by
-      rw [sub_eq_iff_eq_add]
-      exact_mod_cast (show n = a + 1 + k by omega)
-    have hT : (n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l) = (k + 1) * (a + 1) := by
-      rw [show (n : ℝ) = a + k + 1 by exact_mod_cast (show n = a + k + 1 by omega),
-        show ((l : ℕ) : ℝ) = k + 1 by exact_mod_cast h2.symm]
-      ring
-    simp only [hlk, h1, h2, ↓reduceIte]
-    rw [show n - k = a + 1 by omega, show n - l = a by omega, hT, ← h2, Nat.mul_comm a.factorial,
-      Nat.mul_comm (a + 1).factorial, ← key k a, hn]
-    push_cast
-    ring
-  · simp [hlk, h1, h2]
-
-/-- The matrix of the rotation generator about the x axis in the orthonormal basis of spin states of
-the spin `n / 2` representation. The entry in row `l` and column `k` is nonzero only for
-neighbouring spin states, where it is `-(I / 2) * √(j (j + 1) - m m')`. Here `I` is the imaginary
-unit and `j = n / 2` is the spin. The basis vectors with indices `k` and `l` have the spin
-components `m = n / 2 - k` and `m' = n / 2 - l` along the z axis. -/
-lemma toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply (n : ℕ)
-    (l k : Fin (n + 1)) :
-    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-        (homogeneousPolynomialRepresentation n (rotation 0)) l k =
-      if (l : ℕ) + 1 = k ∨ (k : ℕ) + 1 = l then
-        -(I / 2) * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l))
-      else 0 := by
-  rw [toMatrix_homogeneousPolynomialRepresentation_apply]
-  simp [leftHandedWeylRepresentation_rotation, pauliMatrix_inr_zero]
-  split_ifs <;> simp_all
-
-/-- The matrix of the rotation generator about the y axis in the orthonormal basis of spin states of
-the spin `n / 2` representation. It only connects neighbouring spin states. The entry in row `l`
-and column `k` is `-(1 / 2) * √(j (j + 1) - m m')` for `l + 1 = k`, and minus this for `k + 1 = l`.
-Here `j = n / 2` is the spin. The basis vectors with indices `k` and `l` have the spin components
-`m = n / 2 - k` and `m' = n / 2 - l` along the z axis. -/
-lemma toMatrix_homogeneousPolynomialRepresentation_rotation_one_apply (n : ℕ)
-    (l k : Fin (n + 1)) :
-    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-        (homogeneousPolynomialRepresentation n (rotation 1)) l k =
-      if (l : ℕ) + 1 = k then
-        -(1 / 2 : ℂ) * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l))
-      else if (k : ℕ) + 1 = l then
-        (1 / 2 : ℂ) * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l))
-      else 0 := by
-  rw [toMatrix_homogeneousPolynomialRepresentation_apply]
-  simp [leftHandedWeylRepresentation_rotation, pauliMatrix_inr_one, div_mul_eq_mul_div]
-  split_ifs with h <;> first | (subst h; omega) | ring
-
-/-- The matrix of the rotation generator about the z axis in the orthonormal basis of spin states of
-the spin `n / 2` representation is diagonal. Its entry for the basis vector with index `k` is
-`-(I * (n / 2 - k))`. Here `I` is the imaginary unit and `n / 2 - k` is the spin component of this
-basis vector along the z axis. -/
-lemma toMatrix_homogeneousPolynomialRepresentation_rotation_two_apply (n : ℕ)
-    (l k : Fin (n + 1)) :
-    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-        (homogeneousPolynomialRepresentation n (rotation 2)) l k =
-      if l = k then -(I * (n / 2 - k)) else 0 := by
-  rw [toMatrix_homogeneousPolynomialRepresentation_apply]
-  simp [leftHandedWeylRepresentation_rotation, pauliMatrix_inr_two]
-  split_ifs <;> ring
-
-/-- The matrices of the three rotation generators in the orthonormal basis of spin states of the
-spin `n / 2` representation are anti-Hermitian. Each has minus itself as its conjugate transpose.
-This is the infinitesimal form of the unitarity of the lifted rotations in this basis,
-`Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_mem_unitaryGroup`. -/
-lemma conjTranspose_toMatrix_homogeneousPolynomialRepresentation_rotation (n : ℕ) (i : Fin 3) :
-    (LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-        (homogeneousPolynomialRepresentation n (rotation i)))ᴴ =
-      -LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-        (homogeneousPolynomialRepresentation n (rotation i)) := by
-  ext l k
-  rw [conjTranspose_apply, Matrix.neg_apply]
-  match i with
-  | 0 =>
-    rw [toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply,
-      toMatrix_homogeneousPolynomialRepresentation_rotation_zero_apply, mul_comm (_ - (k : ℝ))]
-    split_ifs <;> (try omega) <;> simp [Complex.ext_iff]
-    ring
-  | 1 =>
-    rw [toMatrix_homogeneousPolynomialRepresentation_rotation_one_apply,
-      toMatrix_homogeneousPolynomialRepresentation_rotation_one_apply, mul_comm (_ - (k : ℝ))]
-    split_ifs <;> (try omega) <;> simp
-  | 2 =>
-    rw [toMatrix_homogeneousPolynomialRepresentation_rotation_two_apply,
-      toMatrix_homogeneousPolynomialRepresentation_rotation_two_apply]
-    rcases eq_or_ne l k with rfl | h
-    · simp
-    · simp [h, Ne.symm h]
-
-/-- The spin matrices of a particle of spin `n / 2` are Hermitian. They are the imaginary unit `I`
-times the matrices of the rotation generators about the three coordinate axes, in the orthonormal
-basis of spin states. As Hermitian matrices they are the observables for the spin components along
-these axes. -/
-lemma isHermitian_I_smul_toMatrix_homogeneousPolynomialRepresentation_rotation (n : ℕ)
-    (i : Fin 3) :
-    (I • LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
-      (homogeneousPolynomialRepresentation n (rotation i))).IsHermitian := by
-  rw [IsHermitian, conjTranspose_smul,
-    conjTranspose_toMatrix_homogeneousPolynomialRepresentation_rotation, smul_neg, ← neg_smul]
-  simp
+  split_ifs with h₀ h₁ h₂
+  · rw [h₀, toMatrix_homogeneousPolynomialRepresentation_apply_self]
+  · exact toMatrix_homogeneousPolynomialRepresentation_apply_of_add_one_eq n Y h₁
+  · exact toMatrix_homogeneousPolynomialRepresentation_apply_of_eq_add_one n Y h₂.symm
+  · rw [toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr,
+      homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply,
+      ite_eq_right h₀, ite_eq_right h₁, ite_eq_right h₂, mul_zero]
 
 end lorentzAlgebra
