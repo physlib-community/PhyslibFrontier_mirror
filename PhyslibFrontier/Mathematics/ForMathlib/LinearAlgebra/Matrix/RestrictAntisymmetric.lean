@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
-public import PhyslibFrontier.Mathematics.ForMathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.NoncommRing
 /-!
