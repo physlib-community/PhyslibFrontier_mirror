@@ -22,7 +22,16 @@
   under `CondensedMatter/Crystal/`.
 - The Bloch phases of `k` are the character `R.blochPhase k : AddChar G Circle`. State periodicity
   in `k` with it: a quantity that depends on `k` only through `R.blochPhase k` is periodic under the
-  reciprocal lattice by `blochPhase_eq_blochPhase_iff`. A Bloch Hamiltonian should be built from it.
+  reciprocal lattice by `blochPhase_eq_blochPhase_iff`. The Bloch Hamiltonian is built from it.
+- A tight-binding model `Crystal.TightBindingModel C` has no embedding. It is given by the matrix
+  elements `T.matrixElement x y` between sites (`y` hops to `x`; `x = y` is the on-site energy). The
+  embedding `R` enters only with the wave vector, in `R.blochWave k` and `T.blochHamiltonian R k`.
+- Wave functions on the sites are all functions `C.Site → ℂ`, so that they include Bloch waves,
+  which are not normalisable on an infinite crystal. Sums over sites are `∑ᶠ`, with finite support
+  from `T.hasFiniteSupport_matrixElement_mul`.
+- The Bloch Hamiltonian uses the phase of the cell, not of the position of the site, so it is
+  periodic under the reciprocal lattice. For graphene its off-diagonal entry is therefore
+  `exp (-I * ⟪k, δ₃⟫)` times the sum of `exp (I * ⟪k, δⱼ⟫)`, with the same absolute value.
 - The first Brillouin zone is the set `R.firstBrillouinZone`, with its whole boundary included.
   Physlib's `TightBindingChain.BrillouinZone` is half open; its closure is our zone.
 - Reference for graphene: Castro Neto et al., arXiv:0709.1163, Section II.A. Eq. (1) gives the
@@ -48,6 +57,20 @@
   pick it up under translations (`exp_inner_position_vadd`); sums and differences of wave vectors;
   equal phases exactly for wave vectors that differ by a reciprocal lattice vector
   (`blochPhase_eq_blochPhase_iff`); the phases of a Bravais lattice (`blochPhase_ofVectors`).
+- `CondensedMatter/Crystal/Embedding/BlochWave.lean`: `Crystal.Embedding.blochWave`, the Bloch wave
+  on the sites with wave vector `k` and given amplitudes in the reference cell, linear in these
+  amplitudes; Bloch waves are the wave functions multiplied by the Bloch phases under translations
+  (`eq_blochWave_iff`); a plane wave times a cell-periodic function (`blochWave_eq_exp_mul`);
+  unchanged by adding a reciprocal lattice vector to `k`.
+- `CondensedMatter/Crystal/TightBindingModel/Basic.lean`: the structure `Crystal.TightBindingModel`
+  (translation invariant, Hermitian, finite range) and `TightBindingModel.hamiltonian`, which acts on
+  wave functions on the sites, commutes with translations (`hamiltonian_comp_vadd`) and takes a Bloch
+  wave to a Bloch wave with the same `k` (`hamiltonian_blochWave_eq_blochWave`). A lemma about the
+  Hamiltonian and Bloch waves whose statement has no `blochHamiltonian` belongs in this file.
+- `CondensedMatter/Crystal/TightBindingModel/BlochHamiltonian.lean`:
+  `TightBindingModel.blochHamiltonian`; Hermitian; periodic under the reciprocal lattice; the
+  Hamiltonian acts on Bloch waves by it (`hamiltonian_blochWave`), so the Schrödinger equation of a
+  Bloch wave is the eigenvalue equation of the matrix (`hamiltonian_blochWave_eq_smul_iff`).
 - `CondensedMatter/Crystal/Embedding/FirstBrillouinZone.lean`:
   `Crystal.Embedding.firstBrillouinZone`; the bisecting planes
   (`mem_firstBrillouinZone_iff_inner_le`); symmetric under `k ↦ -k`, convex and closed; every wave
@@ -115,28 +138,34 @@
 
 ## Next steps
 
-1. Bloch waves: the functions on the sites (or on `E`) that are multiplied by `R.blochPhase k` under
-   translations, each a plane wave times a function with the periodicity of the crystal, and
-   Bloch's theorem. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which
-   `R.blochPhase` is injective (needed for Chern numbers).
-2. Existence of reciprocal primitive vectors (`IsReciprocalBasis`) for linearly independent
-   primitive vectors (the dual basis for the inner product, times `2π`), their linear
-   independence, and that the reciprocal of the reciprocal lattice is the lattice of translation
-   vectors. With reciprocal primitive vectors that span `E`, the first Brillouin zone is bounded,
-   so it is compact.
-3. The nearest-neighbour graph of the honeycomb crystal, a new file
+1. Energy bands, a new file `CondensedMatter/Crystal/TightBindingModel/EnergyBand.lean`: the
+   eigenvalues of `T.blochHamiltonian R k` in order (`Matrix.IsHermitian.eigenvalues₀` with
+   `isHermitian_blochHamiltonian`), real, periodic in `k` under the reciprocal lattice, each the
+   energy of a Bloch wave. Then continuity of the Bloch Hamiltonian and the bands in `k`.
+2. The nearest-neighbour graph of the honeycomb crystal, a new file
    `CondensedMatter/Crystal/Honeycomb/NearestNeighbourGraph.lean` (like `Bravais/HypercubicGraph`):
    the three bonds from A of cell `0` to B of cells `0`, `(1, 0)`, `(0, 1)` as
    `PeriodicGraph.ofBonds` (the instances `DecidableEq`/`Fintype honeycomb.UnitCell` are in
    `Honeycomb/Basic.lean`), every site has three neighbours, the graph is bipartite between the
    sublattices, and neighbours are exactly the sites at distance `a` in `Embedding.honeycomb a`.
-4. Tight-binding models on a crystal: translation-invariant hopping amplitudes on finitely many
-   bonds, the Bloch Hamiltonian `H(k)` as a Hermitian matrix on the unit cell, periodic in `k`
-   under the reciprocal lattice, and the bands as its eigenvalues.
-5. Graphene: the nearest-neighbour Bloch Hamiltonian, the bands `±t |Σⱼ exp (I * ⟪k, δⱼ⟫)|` and
-   Eq. (6), the degeneracy at `K` and `K'`, and the Dirac cone with Fermi velocity `3ta/2`.
-6. Gapped honeycomb models (a sublattice mass term), then monolayer semiconductors such as MoS₂
+3. The tight-binding model of a periodic graph, with an on-site energy for each label of the unit
+   cell and the matrix element `-t` between neighbours. `PeriodicGraph` gives the translation
+   invariance (`adj_vadd`) and the finite range (`locallyFinite`).
+4. Graphene: the model of step 3 on the graph of step 2, its Bloch Hamiltonian, the bands
+   `±t |Σⱼ exp (I * ⟪k, δⱼ⟫)|` and Eq. (6), the degeneracy at `K` and `K'`, and the Dirac cone with
+   Fermi velocity `3ta/2`.
+5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
+   injective (needed for Chern numbers). Bloch's theorem: with periodic boundary conditions (a finite
+   translation group) the Bloch waves span the wave functions on the sites.
+6. Existence of reciprocal primitive vectors (`IsReciprocalBasis`) for linearly independent
+   primitive vectors (the dual basis for the inner product, times `2π`), their linear
+   independence, and that the reciprocal of the reciprocal lattice is the lattice of translation
+   vectors. With reciprocal primitive vectors that span `E`, the first Brillouin zone is bounded,
+   so it is compact.
+7. Gapped honeycomb models (a sublattice mass term), then monolayer semiconductors such as MoS₂
    with spin–orbit coupling and valleys.
-7. Crystal symmetries acting on wave vectors (rotations, inversion, time reversal) and the
-   degeneracies they force.
-8. Berry curvature and Chern numbers of bands.
+8. Crystal symmetries acting on wave vectors (rotations, inversion, time reversal) and the
+   degeneracies they force. A first case: real matrix elements give
+   `T.blochHamiltonian R (-k)` as the complex conjugate of `T.blochHamiltonian R k`.
+9. Berry curvature and Chern numbers of bands.
+10. The agreement of a `TightBindingModel` on `ZMod N` with Physlib's `TightBindingChain`.
