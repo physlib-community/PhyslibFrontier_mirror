@@ -50,6 +50,10 @@ and `c.hyperchargeCoupling`. The fields `A` and `Z` are `G.photon c` and `G.zBos
   Chapter 20, Section 20.2 (the field `A_μ = (g' A^3_μ + g B_μ) / √(g² + g'²)`, orthogonal to
   `Z^0_μ`, and the rotation by the weak mixing angle, with the weak isospin bosons written
   `A^a_μ`). [ref: peskin_schroeder_qft]
+* S. L. Glashow, Partial Symmetries of Weak Interactions, Nucl. Phys. 22 (1961), 579–588,
+  Section 3, pp. 582–584 (the `SU(2) × U(1)` gauge bosons and the mixing of the two neutral
+  bosons into the photon and a neutral intermediate vector boson).
+  <https://doi.org/10.1016/0029-5582(61)90469-2>. [ref: glashow_1961]
 * S. Weinberg, A Model of Leptons, Phys. Rev. Lett. 19 (1967), 1264–1266. The whole letter proposes
   the electroweak theory of leptons. A scalar doublet gives the `W` and `Z` bosons their masses and
   leaves the photon massless. <https://doi.org/10.1103/PhysRevLett.19.1264>. [ref: weinberg_1967]
