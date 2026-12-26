@@ -9,7 +9,7 @@ public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
-public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneHalf
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 public import Mathlib.MeasureTheory.SpecificCodomains.Pi
 /-!
@@ -60,8 +60,8 @@ four-momentum. For the Klein–Gordon equation we ask the same with `‖k‖ ^ 2
 The spin states can also be taken in an equivalent spin space, through
 `Lorentz.ISL2C.inducedRepresentationCongr`. For a massive particle of spin one-half they are in
 `ℂ²`, and `Fermion.Dirac.spinOneHalfEquiv` sends a Dirac solution at rest `(ξ, ξ)` to `ξ`. The
-states of the one-particle Hilbert space `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`
-are square-integrable wave functions with values in `ℂ²`, for the invariant measure
+states of the one-particle Hilbert space, `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with
+`n = 1`, are square-integrable wave functions with values in `ℂ²`, for the invariant measure
 `d³p / (2 p⁰)`. Every state gives a plane-wave integral, which does not depend on the choice of
 wave function of the state. Poincaré transformations of the state act on it as on a Dirac
 spinor field. The Dirac equation holds for the wave functions whose spinor amplitudes satisfy
@@ -89,7 +89,7 @@ function of helicity `1 / 2` alone gives a right-handed field.
   equation.
 - `Fermion.Dirac.planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation` : wave
   functions in an equivalent spin space, such as `ℂ²`, give Dirac spinor fields.
-- `Fermion.Dirac.planeWaveIntegral_inducedUnitaryRepresentationSpinOneHalf` : the states of the
+- `Fermion.Dirac.planeWaveIntegral_inducedUnitaryRepresentationSpin_one` : the states of the
   massive spin one-half Hilbert space give Dirac spinor fields.
 - `Fermion.Dirac.diracOperator_planeWaveIntegral_inducedRepresentationCongr` : the integral of a
   wave function in an equivalent spin space solves the Dirac equation.
@@ -563,30 +563,32 @@ open Lorentz.Vector (restMomentum massiveOrbitMeasure minkowskiProduct_self_eq_o
 variable (hm : 0 < m)
 
 /-- The Lorentz-invariant measure `d³p / (2 p⁰)` on the positive-energy mass shell of the positive
-mass `m`, as in `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`. -/
+mass `m`, as in `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 1`. -/
 local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
   (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
     (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
   (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
 
-/-- The plane-wave integral of a state of a massive particle of spin one-half is a Dirac spinor
-field. The states form the one-particle Hilbert space
-`Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf`, with spin states in `ℂ²`. Here `m` is the
-positive mass and `c` the speed of light. Let `f` be a state, with wave function `⇑f`. The
-inverse of `spinOneHalfEquiv` turns `⇑f` into a wave function of Dirac solutions at rest. The
-standard boosts `Lorentz.ISL2C.standardBoost` carry them to each momentum, and the measure is
-`d³p / (2 p⁰)`. Transform `f` by the Poincaré transformation `g`. The plane-wave integral at
-the event `x` is then `rep g.lorentz` applied to the old one at the event `g⁻¹ • x`. -/
-lemma planeWaveIntegral_inducedUnitaryRepresentationSpinOneHalf (g : Lorentz.ISL2C)
+/-- The plane-wave integral of a state `f` of a massive particle of spin one-half is a Dirac spinor
+field. The states form the one-particle Hilbert space of
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 1`, whose wave functions take values in
+`ℂ²`. The inverse of `spinOneHalfEquiv` turns these values into Dirac solutions at rest. After a
+Poincaré transformation `g` of the state, the field at the event `x` is `rep g.lorentz` applied to
+the old field at the event `g⁻¹ • x`. Here `m` is the positive mass and `c` the speed of light. -/
+lemma planeWaveIntegral_inducedUnitaryRepresentationSpin_one (g : Lorentz.ISL2C)
     (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ) (x : SpaceTime 3) :
     planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
         (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
           (spinOneHalfEquiv c hm.ne').symm
-          ⇑(Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneHalf ℏ c hm g f)) x =
+          ⇑(Lorentz.ISL2C.inducedUnitaryRepresentationSpin ℏ c hm 1 g f)) x =
       rep g.lorentz (planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
         (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
-          (spinOneHalfEquiv c hm.ne').symm ⇑f) (g⁻¹ • x)) :=
-  planeWaveIntegral_inducedRepresentationCongr_inducedUnitaryRepresentation ℏ _ _ _ _ _ _ g f x
+          (spinOneHalfEquiv c hm.ne').symm ⇑f) (g⁻¹ • x)) := by
+  rw [← planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation]
+  refine congrFun (planeWaveIntegral_congr_ae ℏ _ _ ?_) x
+  filter_upwards [Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin ℏ c hm 1 g f] with k hk
+  rw [Lorentz.ISL2C.inducedRepresentationCongr_apply,
+    Lorentz.ISL2C.inducedRepresentationCongr_apply, hk, Lorentz.Vector.spinRepresentation_one]
 
 end SpinOneHalf
 
