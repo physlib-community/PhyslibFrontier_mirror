@@ -38,8 +38,15 @@ Notes: `ℏ` is kept (Physlib's `Constants.ℏ`), so the KMS shift is `I * ℏ *
 
 References: Birke–Fröhlich (2.8) in §2.2 is the identity form `ω(α_t(a) b) = ω(b α_{t+iβ}(a))` for smeared `a`; the strip/tube form appears only in §2.5 ((2.33)–(2.35)). The C⋆-dynamical system is their (2.5). The PDF text could not be read with the fetch tool, so §2.2 / §2.5 are linked through the arXiv HTML anchors (`https://arxiv.org/html/math-ph/0204023v1#S2.E5`, `#S2.E8`, `#S2.SS5`), checked there. Bratteli–Robinson items carry their Springer DOI links.
 
+Done (convexity and symmetry step, Bratteli–Robinson 2, Thm. 5.3.30 for convexity):
+
+- New file ProbabilisticTheory/CStarAlgebra/State: `State.mix_apply` (values of Physlib's `Channel.mix ω₁ ω₂ t` on observables, for any `ProbabilisticTheory`) and `State.extend_mix` (on all operators, `t ω₁(A) + (1 - t) ω₂(A)`). `Channel.mix_apply` does not fire on states because of the `State` FunLike instance; use `State.mix_apply`, with `rw` (simp does not pick it up after `extend_apply`).
+- KMSState §E: `IsKMSState.mix`, and `convex_isKMSState` (the image of the KMS states in real linear maps is convex, in the style of Physlib's `Channel.channelSpace_convex`).
+- KMSState §F: `IsKMSState.comap` (pull back along a ⋆-homomorphism `π` with `π (τ t A) = σ t (π A)`), `isKMSState_comap_iff` (for a ⋆-isomorphism), `isKMSState_comap_iff_of_commute` (symmetries of one system).
+- GibbsState §D: `gibbsState_comap_of_commute` and `trace_gibbsDensityMatrix_mul_of_commute`, the Gibbs state is invariant under every symmetry of the finite dynamics (from uniqueness).
+
 Next, not started:
 
 1. Equivalent formulation on entire analytic elements, `ω(A τ_{iℏβ}(B)) = ω(BA)` (Bratteli–Robinson Def. 5.3.1), once analytic elements of a C⋆-dynamical system are defined. extend_mul_eq_extend_mul_heisenbergEvolution is the finite-dimensional case.
-2. The KMS states at a fixed `β` form a convex set (mixtures of KMS states are KMS states). Check first whether Physlib has convex combinations of `State`s.
-3. KMS states are invariant under symmetries of the dynamics (a `*`-automorphism commuting with `τ` maps KMS states to KMS states), and the Gibbs state of a composite of two independent finite systems is the product state.
+2. The Gibbs state of a composite of two independent finite systems is the product state (needs tensor products of canonical ensembles / matrices and product states).
+3. Further structure of the set of KMS states: closedness (weak*), extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.

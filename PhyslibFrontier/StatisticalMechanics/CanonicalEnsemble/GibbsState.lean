@@ -29,6 +29,9 @@ correlation in the opposite order. So the Gibbs state satisfies the KMS conditio
 Conversely, the Gibbs state is the only KMS state at this inverse temperature, because the
 Heisenberg dynamics of a finite ensemble has at most one KMS state at each inverse temperature.
 
+A symmetry of the dynamics maps KMS states to KMS states. Since the Gibbs state is the only one,
+every symmetry of the dynamics leaves the Gibbs state unchanged.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
@@ -37,12 +40,15 @@ Heisenberg dynamics of a finite ensemble has at most one KMS state at each inver
 * `CanonicalEnsemble.isKMSState_gibbsState` says that the Gibbs state is a KMS state.
 * `CanonicalEnsemble.isKMSState_iff_eq_gibbsState` says that the Gibbs state is the only KMS
   state at the inverse temperature of the ensemble.
+* `CanonicalEnsemble.gibbsState_comap_of_commute` says that every symmetry of the dynamics leaves
+  the Gibbs state unchanged.
 
 ## iii. Table of contents
 
 - A. The Gibbs state
 - B. The KMS condition
 - C. Uniqueness of the KMS state
+- D. Symmetries of the dynamics
 
 ## iv. References
 
@@ -133,5 +139,25 @@ lemma isKMSState_iff_eq_gibbsState :
     𝓒.heisenbergDynamics.IsKMSState (T.β kB) ω ↔ ω = 𝓒.gibbsState kB T :=
   ⟨fun h => 𝓒.eq_of_isKMSState h (𝓒.isKMSState_gibbsState kB T),
     fun h => h ▸ 𝓒.isKMSState_gibbsState kB T⟩
+
+/-! ## D. Symmetries of the dynamics -/
+
+variable {E : Matrix ι ι ℂ ≃⋆ₐ[ℂ] Matrix ι ι ℂ}
+
+/-- The Gibbs state is unchanged by every symmetry of the dynamics, that is by every
+⋆-automorphism `E` of the operators that commutes with the Heisenberg dynamics. -/
+lemma gibbsState_comap_of_commute
+    (hE : ∀ t A, E (𝓒.heisenbergDynamics t A) = 𝓒.heisenbergDynamics t (E A)) :
+    (𝓒.gibbsState kB T).comap (Channel.ofStarAlgHom E.toStarAlgHom) = 𝓒.gibbsState kB T :=
+  (𝓒.isKMSState_iff_eq_gibbsState kB T).mp
+    ((CStarDynamicalSystem.isKMSState_comap_iff_of_commute hE).mpr (𝓒.isKMSState_gibbsState kB T))
+
+/-- An operator `A` and its image `E A` under a symmetry of the dynamics have the same thermal
+expectation value `Tr(ρ A)`, with `ρ` the Gibbs density matrix. -/
+lemma trace_gibbsDensityMatrix_mul_of_commute
+    (hE : ∀ t A, E (𝓒.heisenbergDynamics t A) = 𝓒.heisenbergDynamics t (E A)) (A : Matrix ι ι ℂ) :
+    (𝓒.gibbsDensityMatrix kB T * E A).trace = (𝓒.gibbsDensityMatrix kB T * A).trace := by
+  simpa [State.extend_comap, Channel.extend_ofStarAlgHom_apply] using
+    DFunLike.congr_fun (congrArg State.extend (𝓒.gibbsState_comap_of_commute kB T hE)) A
 
 end CanonicalEnsemble

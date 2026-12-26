@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Physlib.ProbabilisticTheory.CStarAlgebra.State
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
 public import Physlib.QuantumMechanics.PlanckConstant
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
@@ -54,6 +54,15 @@ At `β = 0`, the limit of infinite temperature, the strip shrinks to the real ax
 then only says that the order of two operators does not matter, `ω(A B) = ω(B A)`, so the state is
 tracial. It no longer refers to the time evolution, and it does not make the state stationary.
 
+The KMS condition is linear in the state. So a mixture of two KMS states at the same inverse
+temperature is again a KMS state, and the KMS states at `β` form a convex set.
+
+A symmetry of the dynamics is a ⋆-automorphism of the operators that commutes with the time
+evolution. It maps thermal correlations to thermal correlations, so it maps KMS states to KMS
+states at the same inverse temperature. More generally, a ⋆-homomorphism that is compatible with
+the time evolutions of two systems carries KMS states of the second system back to KMS states of
+the first.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem.IsKMSState` is the KMS condition for a state at inverse temperature `β`.
@@ -65,6 +74,12 @@ tracial. It no longer refers to the time evolution, and it does not make the sta
 * `CStarDynamicalSystem.IsKMSState.isInvariant` says that a KMS state at `β ≠ 0` is stationary.
 * `CStarDynamicalSystem.isKMSState_zero_iff` says that the KMS states at `β = 0` are the tracial
   states.
+* `CStarDynamicalSystem.IsKMSState.mix` says that a mixture of two KMS states is a KMS state, and
+  `CStarDynamicalSystem.convex_isKMSState` that the KMS states at `β` form a convex set.
+* `CStarDynamicalSystem.IsKMSState.comap` says that a ⋆-homomorphism compatible with the time
+  evolutions carries KMS states back to KMS states.
+* `CStarDynamicalSystem.isKMSState_comap_iff_of_commute` says that a symmetry of the dynamics maps
+  the KMS states at `β` to themselves.
 
 ## iii. Table of contents
 
@@ -72,6 +87,8 @@ tracial. It no longer refers to the time evolution, and it does not make the sta
 - B. Time reversal
 - C. Stationarity
 - D. Infinite temperature
+- E. Mixtures of KMS states
+- F. Symmetries of the dynamics
 
 ## iv. References
 
@@ -101,6 +118,10 @@ tracial. It no longer refers to the time evolution, and it does not make the sta
   [ref: birke_frohlich_kms]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Def. 5.3.1, Prop. 5.3.3, Prop. 5.3.7](https://doi.org/10.1007/978-3-662-03444-6_3).
+  [ref: bratteli_robinson_2]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  convexity of the set of KMS states,
+  [§5.3 KMS-States, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
 * R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
   mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (the Kubo–Martin–Schwinger
@@ -241,5 +262,72 @@ lemma isKMSState_zero_iff : τ.IsKMSState 0 ω ↔ ω.IsTracial := by
     · rintro _ ⟨z, -, rfl⟩
       refine (hC _).trans (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans_eq ?_) C.2)
       rw [StarAlgEquiv.norm_map]
+
+/-! ## E. Mixtures of KMS states -/
+
+/-- A mixture of two KMS states at the same inverse temperature `β` is again a KMS state at `β`.
+Here the state `ω₁` is prepared with probability `t` and the state `ω₂` with probability
+`1 - t`. -/
+lemma IsKMSState.mix {ω₁ ω₂ : (ofCStarAlgebra 𝒜).State} (h₁ : τ.IsKMSState β ω₁)
+    (h₂ : τ.IsKMSState β ω₂) (t : unitInterval) : τ.IsKMSState β (Channel.mix ω₁ ω₂ t) := by
+  intro A B
+  obtain ⟨F₁, hd₁, hc₁, hb₁, h₁₀, h₁₁⟩ := h₁ A B
+  obtain ⟨F₂, hd₂, hc₂, hb₂, h₂₀, h₂₁⟩ := h₂ A B
+  obtain ⟨C₁, hC₁⟩ := isBounded_iff_forall_norm_le.mp hb₁
+  obtain ⟨C₂, hC₂⟩ := isBounded_iff_forall_norm_le.mp hb₂
+  refine ⟨fun z => (t : ℂ) * F₁ z + (1 - (t : ℂ)) * F₂ z,
+    (hd₁.const_mul _).add (hd₂.const_mul _), (hc₁.const_mul _).add (hc₂.const_mul _),
+    isBounded_iff_forall_norm_le.mpr ⟨‖(t : ℂ)‖ * C₁ + ‖1 - (t : ℂ)‖ * C₂, ?_⟩,
+    fun s => by simp [State.extend_mix, h₁₀, h₂₀], fun s => by simp [State.extend_mix, h₁₁, h₂₁]⟩
+  rintro _ ⟨z, hz, rfl⟩
+  refine (norm_add_le _ _).trans (add_le_add ?_ ?_) <;> rw [norm_mul]
+  · exact mul_le_mul_of_nonneg_left (hC₁ _ ⟨z, hz, rfl⟩) (norm_nonneg _)
+  · exact mul_le_mul_of_nonneg_left (hC₂ _ ⟨z, hz, rfl⟩) (norm_nonneg _)
+
+variable (τ β) in
+/-- The KMS states at a fixed inverse temperature `β` form a convex set of states. -/
+lemma convex_isKMSState :
+    Convex ℝ ((fun ω : (ofCStarAlgebra 𝒜).State => ω.toLinearMap) '' {ω | τ.IsKMSState β ω}) := by
+  rw [convex_iff_segment_subset]
+  rintro _ ⟨ω₁, h₁, rfl⟩ _ ⟨ω₂, h₂, rfl⟩ x hx
+  obtain ⟨s, hs, rfl⟩ := (by rwa [segment_symm, segment_eq_image] at hx)
+  exact ⟨Channel.mix ω₁ ω₂ ⟨s, hs⟩, IsKMSState.mix h₁ h₂ _, by
+    simpa only [add_comm] using Channel.toLinearMap_mix ω₁ ω₂ ⟨s, hs⟩⟩
+
+/-! ## F. Symmetries of the dynamics -/
+
+variable {ℬ : Type*} [CStarAlgebra ℬ] [PartialOrder ℬ] [StarOrderedRing ℬ]
+  {σ : CStarDynamicalSystem ℬ}
+
+/-- Let `π` map the operators of a system with time evolution `τ` to the operators of a system
+with time evolution `σ`, so that evolving and then mapping is mapping and then evolving. Then
+every KMS state `ω` of the second system at inverse temperature `β` gives, through `π`, a KMS
+state of the first system at `β`. -/
+lemma IsKMSState.comap {ω : (ofCStarAlgebra ℬ).State} (h : σ.IsKMSState β ω)
+    (π : 𝒜 →⋆ₐ[ℂ] ℬ) (hπ : ∀ t A, π (τ t A) = σ t (π A)) :
+    τ.IsKMSState β (ω.comap (Channel.ofStarAlgHom π)) := by
+  intro A B
+  obtain ⟨F, hd, hc, hb, h₀, h₁⟩ := h (π A) (π B)
+  refine ⟨F, hd, hc, hb, fun t => ?_, fun t => ?_⟩ <;>
+    simp [State.extend_comap, Channel.extend_ofStarAlgHom_apply, hπ, h₀, h₁]
+
+/-- Let `E` identify the operators of a system with time evolution `τ` with those of a system with
+time evolution `σ`, compatibly with the two time evolutions. Then `E` matches the KMS states of
+the two systems at each inverse temperature `β`. -/
+lemma isKMSState_comap_iff {ω : (ofCStarAlgebra ℬ).State} (E : 𝒜 ≃⋆ₐ[ℂ] ℬ)
+    (hE : ∀ t A, E (τ t A) = σ t (E A)) :
+    τ.IsKMSState β (ω.comap (Channel.ofStarAlgHom E.toStarAlgHom)) ↔ σ.IsKMSState β ω := by
+  refine ⟨fun h => ?_, fun h => h.comap _ hE⟩
+  have hω : (ω.comap (Channel.ofStarAlgHom E.toStarAlgHom)).comap
+      (Channel.ofStarAlgHom E.symm.toStarAlgHom) = ω :=
+    Channel.ext fun B => congrArg ω (Channel.leftInverse_ofStarAlgHom_symm E.symm B)
+  refine hω ▸ h.comap _ fun t B => E.injective ?_
+  simp [hE]
+
+/-- A symmetry of the dynamics, a ⋆-automorphism `E` of the operators that commutes with the time
+evolution `τ`, maps the KMS states at each inverse temperature `β` to KMS states at `β`. -/
+lemma isKMSState_comap_iff_of_commute {E : 𝒜 ≃⋆ₐ[ℂ] 𝒜} (hE : ∀ t A, E (τ t A) = τ t (E A)) :
+    τ.IsKMSState β (ω.comap (Channel.ofStarAlgHom E.toStarAlgHom)) ↔ τ.IsKMSState β ω :=
+  isKMSState_comap_iff E hE
 
 end CStarDynamicalSystem
