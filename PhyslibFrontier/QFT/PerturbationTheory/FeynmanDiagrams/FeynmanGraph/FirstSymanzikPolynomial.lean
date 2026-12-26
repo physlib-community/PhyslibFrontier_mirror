@@ -137,6 +137,16 @@ lemma degreeOf_firstSymanzikPolynomial_le_one (e : E) :
 
 -/
 
+/-- The first Symanzik polynomial is nonnegative when all the Feynman parameters are
+nonnegative. -/
+lemma eval_firstSymanzikPolynomial_nonneg {x : E → ℝ} (hx : ∀ e, 0 ≤ x e) :
+    0 ≤ eval x G.firstSymanzikPolynomial := by
+  classical
+  rw [firstSymanzikPolynomial, map_sum]
+  exact Finset.sum_nonneg fun S _ => by
+    rw [map_prod]
+    exact Finset.prod_nonneg fun e _ => by simpa using hx e
+
 /-- The first Symanzik polynomial of a connected Feynman graph is positive when all the Feynman
 parameters are positive. -/
 lemma IsConnected.eval_firstSymanzikPolynomial_pos (hG : G.IsConnected) {x : E → ℝ}

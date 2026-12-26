@@ -63,9 +63,29 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   and `twoForestMomentumSquared_lorentz_smul`.
 - `Kinematics/IsEuclidean.lean`: `K.IsEuclidean` (nonpositive cut momentum squared for every
   spanning 2-forest).
+- `Kinematics/MasslessSecondSymanzikPolynomial.lean`: `K.masslessSecondSymanzikPolynomial`
+  (`ℱ₀`, eq. 31, in units `μ = 1`). Proved: `masslessSecondSymanzikPolynomial_eq_sum`,
+  `masslessSecondSymanzikPolynomial_eq_zero_of_externalMomentum_eq_zero`,
+  `masslessSecondSymanzikPolynomial_eq_zero_of_subsingleton`,
+  `masslessSecondSymanzikPolynomial_lorentz_smul`,
+  `masslessSecondSymanzikPolynomial_isHomogeneous`,
+  `degreeOf_masslessSecondSymanzikPolynomial_le_one`, and
+  `eval_masslessSecondSymanzikPolynomial_nonneg`.
+- `Kinematics/MassTerm.lean`: `K.massTerm` (`∑ e, m_e² x_e`, in units `μ = 1`). Proved:
+  `massTerm_eq_zero_of_mass_eq_zero`, `massTerm_isHomogeneous`, `degreeOf_massTerm_le_one`,
+  `degreeOf_massTerm_eq_zero_of_mass_eq_zero`, `eval_massTerm_nonneg`, and `eval_massTerm_pos`.
+- `Kinematics/SecondSymanzikPolynomial.lean`: `K.secondSymanzikPolynomial`
+  (`ℱ = ℱ₀ + 𝒰 ∑ e, m_e² x_e`, eq. 28, in units `μ = 1`). Proved:
+  `secondSymanzikPolynomial_eq_masslessSecondSymanzikPolynomial_of_mass_eq_zero`,
+  `secondSymanzikPolynomial_eq_firstSymanzikPolynomial_mul_massTerm_of_externalMomentum_eq_zero`,
+  `secondSymanzikPolynomial_lorentz_smul`, `secondSymanzikPolynomial_isHomogeneous`,
+  `degreeOf_secondSymanzikPolynomial_le_two`,
+  `degreeOf_secondSymanzikPolynomial_le_one_of_mass_eq_zero`,
+  `eval_secondSymanzikPolynomial_nonneg`, and `eval_secondSymanzikPolynomial_pos`.
 - `FirstSymanzikPolynomial.lean`: `G.firstSymanzikPolynomial : MvPolynomial E ℝ`, the sum over
   spanning trees of `∏ e ∈ Tᶜ, X e` (eq. 27). Proved: homogeneous of degree the loop number,
-  `degreeOf e ≤ 1` for each edge, positive at positive Feynman parameters for a connected graph,
+  `degreeOf e ≤ 1` for each edge, nonnegative at nonnegative Feynman parameters
+  (`eval_firstSymanzikPolynomial_nonneg`), positive at positive Feynman parameters for a connected graph,
   nonzero iff connected (`firstSymanzikPolynomial_ne_zero_iff`,
   `firstSymanzikPolynomial_eq_zero_of_not_isConnected`), coefficients are `0` or `1`
   (`coeff_firstSymanzikPolynomial_eq_one_iff`, `coeff_firstSymanzikPolynomial_eq_zero_or_one`),
@@ -82,12 +102,10 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
      every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
      `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
      graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. The second Symanzik polynomial `ℱ` (eqs. 28 to 31). Spanning 2-forests, `FeynmanGraph.Kinematics`,
-   `twoForestMomentumSquared`, and `IsEuclidean` are done. Still to do: the massless second
-   Symanzik polynomial `ℱ₀` (eq. 31) as a sum over `{F : Finset E | K.IsSpanningTwoForest F}`, the
-   mass term `∑ e, m_e² x_e`, and `ℱ = ℱ₀ + 𝒰 ∑ e, m_e² x_e` (eq. 28), homogeneous of degree
-   `L + 1` (from `IsSpanningTwoForest.card_compl`), `ℱ₀` linear in each parameter, and
-   nonnegativity / positivity in the Euclidean region.
+2. More on `ℱ`:
+   - deletion-contraction recurrence for `ℱ₀` and `ℱ` (with external momenta summed at the merged
+     vertex on contraction), and self-loop factorisation `ℱ_G = x_e (ℱ_{G-e} + m_e² 𝒰_{G-e})`;
+   - examples: compute `ℱ` on the two-loop two-point graph of Fig. 4 (eq. 32).
 3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 
