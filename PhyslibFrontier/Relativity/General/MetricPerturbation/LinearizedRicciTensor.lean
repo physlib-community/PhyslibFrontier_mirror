@@ -38,6 +38,13 @@ In terms of the perturbation it is
 
 ## iv. References
 
+* A. Einstein, Näherungsweise Integration der Feldgleichungen der Gravitation, Sitzungsber. Preuss.
+  Akad. Wiss. (1916), pp. 688–696, cited as a whole (the linearized gravitational field equations
+  and gravitational radiation in general relativity).
+  <https://archive.org/details/sitzungsberichte1916deutsch/page/688>. [ref: einstein_1916]
+* A. Einstein, Über Gravitationswellen, Sitzungsber. Preuss. Akad. Wiss. (1918), pp. 154–167, cited
+  as a whole (linearized gravitational field equations and the energy carried by gravitational
+  waves). <https://archive.org/details/mobot31753002089727/page/154>. [ref: einstein_1918]
 * Carroll, Lecture Notes on General Relativity, chapter 6, Weak Fields and Gravitational
   Radiation, equation (6.6).
   <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll6.html>. [ref: Carroll1997]
