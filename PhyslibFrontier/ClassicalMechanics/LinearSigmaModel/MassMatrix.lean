@@ -24,8 +24,10 @@ A displacement orthogonal to `φ₀` moves the field along the sphere of minima.
 The model therefore has one massive mode and `N - 1` massless modes. Together they are all `N`
 modes of the fields.
 
-The massless modes are an example of Goldstone's theorem. The rotations of the fields move `φ₀`
-along the sphere of minima, at no cost in energy.
+The massless modes are an example of Goldstone's theorem, due to Goldstone (1961). The rotations
+of the fields move `φ₀` along the sphere of minima, at no cost in energy. The lemma
+`ClassicalMechanics.IsInfinitesimalSymmetry.goldstone_theorem` proves the theorem for any potential
+with an infinitesimal symmetry.
 
 ## ii. Key results
 
@@ -47,8 +49,12 @@ along the sphere of minima, at no cost in energy.
 ## iv. References
 
 * M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1 (the
-  linear sigma model has one massive field and `N - 1` massless ones). Their mass squared `2 μ²` is
-  `8 λ v²` here, since their `μ²` is `4 λ v²`. [ref: peskin_schroeder_qft]
+  one massive field and `N - 1` massless fields of the linear sigma model, and Goldstone's theorem
+  for a classical potential). Their mass squared `2 μ²` is `8 λ v²` here, since their `μ²` is
+  `4 λ v²`. [ref: peskin_schroeder_qft]
+* J. Goldstone, Field Theories with Superconductor Solutions, Nuovo Cimento 19 (1961), 154–164,
+  abstract (solutions with less symmetry than the Lagrangian, which contain massless bosons).
+  <https://doi.org/10.1007/BF02812722>. [ref: goldstone_1961]
 
 -/
 
@@ -106,8 +112,8 @@ lemma eigenspace_massMatrix_potential_zero (hφ₀ : ‖φ₀‖ = S.vacuumExpec
   simp [S.massMatrix_potential_apply_of_norm_eq hφ₀, S.coupling_pos.ne', h₀,
     Submodule.mem_orthogonal_singleton_iff_inner_right]
 
-/-- The linear sigma model of `N` fields has `N - 1` independent massless modes at a minimum of
-its potential. -/
+/-- The linear sigma model of `N` fields has `N - 1` independent massless modes, the Goldstone
+bosons, at a minimum of its potential. -/
 lemma finrank_eigenspace_massMatrix_potential_zero (hφ₀ : ‖φ₀‖ = S.vacuumExpectationValue) :
     finrank ℝ (End.eigenspace
       (massMatrix S.potential φ₀ : End ℝ (EuclideanSpace ℝ (Fin N))) 0) = N - 1 := by

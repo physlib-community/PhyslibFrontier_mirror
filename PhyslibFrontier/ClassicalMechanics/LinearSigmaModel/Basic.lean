@@ -19,6 +19,9 @@ components. Its potential is `V(φ) = λ (‖φ‖² - v²)²`. The coupling `λ
 interaction, and `v > 0` is the vacuum expectation value. For `N = 2` the graph of the potential has
 the shape of a Mexican hat.
 
+Gell-Mann and Lévy introduced the sigma model in 1960. It is named after a field of their model,
+the σ meson.
+
 The potential depends only on the length of `φ`, so it is invariant under the rotations and
 reflections of `φ`, which form the group O(N). Its minima are the configurations of length `v`. They
 form a sphere, and O(N) moves them into each other. The configuration `φ = 0`, which O(N) leaves
@@ -49,6 +52,12 @@ minimum. The masses of the fields around a minimum are found in `LinearSigmaMode
   linear sigma model, its O(N) symmetry and its minima). Their potential
   `-½ μ² ‖φ‖² + ¼ λ' ‖φ‖⁴` is the one used here up to a constant, with `λ' = 4 λ` and
   `μ² = 4 λ v²`. [ref: peskin_schroeder_qft]
+* M. Gell-Mann and M. Lévy, The axial vector current in beta decay, Nuovo Cim. 16 (1960),
+  705–726, section 5, according to the Wikipedia article below (the sigma model).
+  <https://doi.org/10.1007/BF02859738>. [ref: gell_mann_levy_1960]
+* Wikipedia contributors, Sigma model, section Overview (the sigma model was introduced in
+  section 5 of the paper of Gell-Mann and Lévy, and is named after the σ meson of their model).
+  <https://en.wikipedia.org/wiki/Sigma_model#Overview>. [ref: wikipedia_sigma_model]
 
 -/
 
