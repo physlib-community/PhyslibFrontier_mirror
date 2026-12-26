@@ -34,7 +34,13 @@ Newtonian acceleration `a_N > 0` it has one positive solution,
 
 ## iv. References
 
-There are no references for this file.
+* B. Famaey and J. Binney, Modified Newtonian dynamics in the Milky Way, Section 3.1, equation (3)
+  (the simple interpolating function, under that name).
+  <https://ar5iv.labs.arxiv.org/html/astro-ph/0506723#S3.SS1>. [ref: famaey_binney_2005]
+* B. Famaey and S. McGaugh, Modified Newtonian Dynamics (MOND): Observational Phenomenology and
+  Relativistic Extensions, Section 6.2, equation (42) (the simple interpolating function) and
+  equation (43) (Milgrom's law solved for the acceleration, as the factor `a / a_N` in terms of
+  `a_N / a₀`). <https://ar5iv.labs.arxiv.org/html/1112.3960#S6.SS2>. [ref: famaey_mcgaugh_2012]
 
 -/
 
@@ -48,7 +54,7 @@ namespace ModifiedNewtonianDynamics
 
 -/
 
-/-- The simple interpolating function `μ(x) = x / (1 + x)`. -/
+/-- The simple interpolating function `μ(x) = x / (1 + x)`, equation (3) of Famaey and Binney. -/
 noncomputable def simpleInterpolatingFunction (x : ℝ) : ℝ := x / (1 + x)
 
 /-!
@@ -73,7 +79,8 @@ lemma milgromLaw_simpleInterpolatingFunction_iff_sq
   rw [T.milgromLaw_iff_of_pos ha, hμ, h, div_eq_iff (by positivity)]
 
 /-- With the simple interpolating function and a Newtonian acceleration `a_N > 0`, Milgrom's law
-  has exactly one positive solution for the acceleration `a`. -/
+  has exactly one positive solution for the acceleration `a`. The solution is equation (43) of
+  Famaey and McGaugh. -/
 lemma pos_and_milgromLaw_simpleInterpolatingFunction_iff
     (hμ : T.interpolatingFunction = simpleInterpolatingFunction) {a_N : ℝ} (hN : 0 < a_N)
     (a : ℝ) :

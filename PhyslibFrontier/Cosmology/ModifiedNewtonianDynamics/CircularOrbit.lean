@@ -43,7 +43,10 @@ so the rotation curve is flat.
 
 ## iv. References
 
-There are no references for this file.
+* B. Famaey and S. McGaugh, Modified Newtonian Dynamics (MOND): Observational Phenomenology and
+  Relativistic Extensions, Section 5.1, equations (4) to (6) (circular orbits at accelerations far
+  below `a₀`, with `v⁴ = G M a₀` and a speed independent of the radius).
+  <https://ar5iv.labs.arxiv.org/html/1112.3960#S5.SS1>. [ref: famaey_mcgaugh_2012]
 
 -/
 
@@ -138,7 +141,8 @@ lemma norm_deriv_sq_of_isNewtonianRegime (h : T.IsCircularOrbit r x) {t : Time}
   rw [← h.interpolatingFunction_mul_norm_deriv_sq t, hμ, one_mul]
 
 /-- In the deep-MOND regime the fourth power of the speed of a circular orbit is fixed by the
-  central mass and the acceleration constant alone. -/
+  central mass and the acceleration constant alone. This is equation (6) of Famaey and
+  McGaugh. -/
 lemma norm_deriv_pow_four_of_isDeepMONDRegime (h : T.IsCircularOrbit r x) {t : Time}
     (hμ : T.IsDeepMONDRegime (∂ₜ (∂ₜ x) t)) :
     ‖∂ₜ x t‖ ^ 4 =
