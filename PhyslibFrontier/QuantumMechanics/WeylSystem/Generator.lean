@@ -73,6 +73,8 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 - `WeylSystem.hasDerivAt_apply_smul_apply` : `d/dt W(t x) ψ = i W(t x) Φ(x) ψ` for `ψ` in the
   domain of `Φ(x)`.
 - `WeylSystem.hasDerivAt_apply_smul_apply_zero` : the same at `t = 0`, for any form.
+- `WeylSystem.hasDerivAt_inner_apply_apply_smul` : the derivative of the matrix element
+  `⟨χ, W(y) W(t x) ψ⟩` at `t = 0`, for `ψ` in the domain of `Φ(x)`.
 - `WeylSystem.hasLineDerivAt_apply` : the derivative of `W(z) ψ` in the direction `x` at any point
   `z` of phase space, for `ψ` in the domain of `Φ(x)`.
 - `WeylSystem.integral_mem_graph_generator` : for a regular Weyl system,
@@ -302,6 +304,17 @@ lemma hasDerivAt_apply_smul_apply_zero {ψ φ : H} (h : (ψ, φ) ∈ (W.generato
     coe_smul]
   simp
 
+open scoped InnerProductSpace in
+/-- Let `ψ` be a state in the domain of the field operator `Φ(x)`, with `Φ(x) ψ = φ`. Then the
+matrix element `⟨χ, W(y) W(t x) ψ⟩` of Weyl operators has the derivative `i ⟨χ, W(y) φ⟩` at
+`t = 0`, for every state `χ`. -/
+lemma hasDerivAt_inner_apply_apply_smul (χ : H) (y : V) {ψ φ : H}
+    (h : (ψ, φ) ∈ (W.generator x).graph) :
+    HasDerivAt (fun t : ℝ => ⟪χ, W y (W (t • x) ψ)⟫_ℂ) (I * ⟪χ, W y φ⟫_ℂ) 0 := by
+  simpa [Function.comp_def] using
+    ((innerSL ℂ χ ∘L W y).restrictScalars ℝ).hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+      (W.hasDerivAt_apply_smul_apply_zero x h)
+
 /-- Let `ψ` be a state in the domain of the generator `Φ(x)` of `t ↦ W(t x)`, with `Φ(x) ψ = φ`.
 Then `W(z) ψ` has a derivative in the direction `x` at every point `z` of phase space, equal to
 `i W(z) φ + (i ω(z, x) / 2) W(z) ψ`. -/
@@ -518,28 +531,8 @@ lemma exists_contDiff_inner_smul_apply_smul_sub {ψ : H}
     ∃ q : ((Fin m → ℝ) × ℝ) × ℝ → ℂ, ContDiff ℝ (⊤ : ℕ∞) q ∧
       ∀ r, ∀ s ≠ (0 : ℝ), ∀ t ≠ (0 : ℝ), ⟪((s : ℂ) * I)⁻¹ • (W (s • x) ψ - ψ),
         W (∑ i, r i • z i) (((t : ℂ) * I)⁻¹ • (W (t • x) ψ - ψ))⟫_ℂ = q ((r, s), t) := by
-  have hk : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
-      ⟪W (p.1.2 • x) ψ, W (∑ i, p.1.1 i • z i) (W (p.2 • x) ψ)⟫_ℂ := by
-    have hcons : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
-        (Fin.cons (p.2 - p.1.2) p.1.1 : Fin (m + 1) → ℝ) := contDiff_pi.2 fun i => by
-      refine Fin.cases ?_ (fun j => ?_) i <;> simp only [Fin.cons_zero, Fin.cons_succ] <;> fun_prop
-    have hω : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
-        ω (p.1.2 • x) (∑ i, p.1.1 i • z i + p.2 • x) - ω (∑ i, p.1.1 i • z i) (p.2 • x) := by
-      simp only [map_add, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
-      fun_prop
-    convert ((contDiff_const (c := I)).mul (ofRealCLM.contDiff.comp hω)).div_const 2 |>.cexp.mul
-      ((hψ (Fin.cons x z)).comp hcons) using 1
-    ext p
-    rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right, inner_apply_apply,
-      ← mul_assoc, ← exp_add]
-    simp only [Function.comp_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
-      ofRealCLM_apply]
-    congr 2
-    · push_cast
-      ring
-    · rw [show (p.2 - p.1.2) • x + ∑ i, p.1.1 i • z i =
-        ∑ i, p.1.1 i • z i + p.2 • x - p.1.2 • x by module]
-  obtain ⟨q₁, hq₁, h₁⟩ := hk.exists_contDiff_smul_eq_sub
+  obtain ⟨q₁, hq₁, h₁⟩ :=
+    (W.contDiff_inner_apply_smul_apply_apply_smul x hψ z).exists_contDiff_smul_eq_sub
   obtain ⟨q₂, hq₂, h₂⟩ := ContDiff.exists_contDiff_smul_eq_sub
     (f := fun p : ((Fin m → ℝ) × ℝ) × ℝ => q₁ ((p.1.1, p.2), p.1.2)) (by fun_prop)
   refine ⟨fun p => q₂ ((p.1.1, p.2), p.1.2), by fun_prop, fun r s hs t ht => ?_⟩

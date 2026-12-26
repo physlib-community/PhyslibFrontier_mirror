@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Star.Unitary
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
@@ -80,6 +81,8 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.norm_linearCombination_apply_eq` : the norm of a superposition `∑_x c_x W(x) Ω`
   depends only on the coefficients `c_x` and the expectation values `⟨Ω, W(x) Ω⟩`.
 - `WeylSystem.norm_apply_apply` : Weyl operators on a Hilbert space preserve norms.
+- `WeylSystem.contDiff_inner_apply_smul_apply_apply_smul` : the matrix elements of Weyl operators
+  between displaced states `W(s x) ψ` and `W(t x) ψ` are smooth if `⟨ψ, W(y) ψ⟩` is smooth in `y`.
 
 ## iii. Table of contents
 
@@ -389,6 +392,37 @@ lemma norm_apply_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
     [CompleteSpace H] (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAlt) (x : V) (ψ : H) :
     ‖W x ψ‖ = ‖ψ‖ :=
   ContinuousLinearMap.norm_map_of_mem_unitary (W.mem_unitary hω x) ψ
+
+open scoped InnerProductSpace in
+/-- Let `⟨ψ, W(y) ψ⟩` be smooth in `y` on every finite-dimensional subspace of phase space. Let `y`
+be the combination of the vectors `z` with the coefficients `r`. Then the matrix element of `W(y)`
+between the displaced states `W(s x) ψ` and `W(t x) ψ` is a smooth function of `r`, `s` and `t`. -/
+lemma contDiff_inner_apply_smul_apply_apply_smul {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] (W : WeylSystem ω (H →L[ℂ] H)) (x : V) {ψ : H}
+    (hψ : ∀ {m : ℕ} (z : Fin m → V),
+      ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪ψ, W (∑ i, r i • z i) ψ⟫_ℂ)
+    {m : ℕ} (z : Fin m → V) :
+    ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+      ⟪W (p.1.2 • x) ψ, W (∑ i, p.1.1 i • z i) (W (p.2 • x) ψ)⟫_ℂ := by
+  have hcons : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+      (Fin.cons (p.2 - p.1.2) p.1.1 : Fin (m + 1) → ℝ) := contDiff_pi.2 fun i => by
+    refine Fin.cases ?_ (fun j => ?_) i <;> simp only [Fin.cons_zero, Fin.cons_succ] <;> fun_prop
+  have hω : ContDiff ℝ (⊤ : ℕ∞) fun p : ((Fin m → ℝ) × ℝ) × ℝ =>
+      ω (p.1.2 • x) (∑ i, p.1.1 i • z i + p.2 • x) - ω (∑ i, p.1.1 i • z i) (p.2 • x) := by
+    simp only [map_add, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
+    fun_prop
+  convert ((contDiff_const (c := I)).mul (ofRealCLM.contDiff.comp hω)).div_const 2 |>.cexp.mul
+    ((hψ (Fin.cons x z)).comp hcons) using 1
+  ext p
+  rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right, inner_apply_apply,
+    ← mul_assoc, ← exp_add]
+  simp only [Function.comp_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
+    ofRealCLM_apply]
+  congr 2
+  · push_cast
+    ring
+  · rw [show (p.2 - p.1.2) • x + ∑ i, p.1.1 i • z i =
+      ∑ i, p.1.1 i • z i + p.2 • x - p.1.2 • x by module]
 
 end WeylSystem
 
