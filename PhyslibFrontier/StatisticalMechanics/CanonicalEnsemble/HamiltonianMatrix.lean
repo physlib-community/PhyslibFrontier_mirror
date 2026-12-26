@@ -16,21 +16,23 @@ public import Mathlib.Data.Matrix.Diagonal
 
 ## i. Overview
 
-We interpret microstates as labels for an orthonormal energy eigenbasis.
-Distinct microstates may have the same energy.
+A canonical ensemble with finitely many microstates can be read as a quantum system with one
+energy eigenstate for each microstate. These eigenstates form an orthonormal basis. In this
+basis the Hamiltonian is diagonal, with the energy of each microstate on the diagonal. Two
+microstates with the same energy give a degenerate energy level.
 
-The Boltzmann factor and the time evolution operator are exponentials of multiples of the
-Hamiltonian. In the energy eigenbasis they are diagonal.
+The Boltzmann factor `e^{-βH}` and the time evolution operator `e^{-itH/ℏ}` are exponentials of
+multiples of the Hamiltonian `H`. So they are diagonal in the energy eigenbasis too.
 
 ## ii. Key results
 
-* `hamiltonianMatrix` represents the energy observable in this basis.
-* `hamiltonianMatrix_isHermitian` says that it is self-adjoint.
-* `exp_smul_hamiltonianMatrix` computes the exponential of a multiple of the Hamiltonian.
+* `hamiltonianMatrix` is the Hamiltonian in the energy eigenbasis.
+* `hamiltonianMatrix_isHermitian` shows that it is self-adjoint.
+* `exp_smul_hamiltonianMatrix` gives the exponential of a multiple of the Hamiltonian.
 
 ## iii. Table of contents
 
-- A. Hamiltonian matrix
+- A. The Hamiltonian matrix
 - B. Exponentials of the Hamiltonian
 
 ## iv. References
@@ -48,13 +50,14 @@ namespace CanonicalEnsemble
 
 variable {ι : Type} [DecidableEq ι] [MeasurableSpace ι] (𝓒 : CanonicalEnsemble ι)
 
-/-! ## A. Hamiltonian matrix -/
+/-! ## A. The Hamiltonian matrix -/
 
-/-- The Hamiltonian in the energy eigenbasis, with one eigenvalue per microstate. -/
+/-- The Hamiltonian of the ensemble in its energy eigenbasis. It is diagonal, with the energy of
+each microstate on the diagonal. -/
 noncomputable def hamiltonianMatrix : Matrix ι ι ℂ :=
   Matrix.diagonal fun i => (𝓒.energy i : ℂ)
 
-/-- Each diagonal entry is the energy of the corresponding microstate. -/
+/-- The diagonal entry of the Hamiltonian for a microstate is the energy of that microstate. -/
 @[simp] lemma hamiltonianMatrix_apply_self (i : ι) :
     𝓒.hamiltonianMatrix i i = (𝓒.energy i : ℂ) :=
   Matrix.diagonal_apply_eq (fun j => (𝓒.energy j : ℂ)) i
