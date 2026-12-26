@@ -58,6 +58,11 @@ the null rotation by the complex number `z`.
 
 ## iv. References
 
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 6, part D, p. 193 (the little group of a null four-momentum is isomorphic to
+  the two-dimensional Euclidean group).
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
+  [ref: wigner_1939]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2 (the little groups of massive and massless momenta, and the generators
   of the massless little group as the Lie algebra of the Euclidean group).
