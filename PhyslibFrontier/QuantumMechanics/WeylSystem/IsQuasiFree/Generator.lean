@@ -42,8 +42,12 @@ The two-point function also gives the derivative of the Weyl correlation `⟨Ψ,
   quasi-free state.
 - `WeylSystem.IsQuasiFree.inner_generator_eq_zero` : the fields have mean zero.
 - `WeylSystem.IsQuasiFree.inner_generator_generator` : the two-point function of the fields.
+- `WeylSystem.IsQuasiFree.inner_generator_add_smul_generator` : the two-point function is
+  real-linear in its first phase-space vector.
 - `WeylSystem.IsQuasiFree.norm_generator_sq` : the variance of a field.
 - `WeylSystem.IsQuasiFree.hasDerivAt_inner_apply_apply_smul` : the derivative of a Weyl correlation.
+- `WeylSystem.IsQuasiFree.inner_apply_of_mem_graph_generator` : the correlation of a Weyl operator
+  with a state to which one more field is applied.
 
 ## iii. Table of contents
 
@@ -217,6 +221,21 @@ lemma IsQuasiFree.inner_generator_generator (h : W.IsQuasiFree η Ψ) (x y : V) 
     ((h.tendsto_smul_apply_smul_sub y).comp tendsto_snd))
     (h.tendsto_inner_smul_apply_smul_sub_smul_apply_smul_sub x y)
 
+/-- The two-point function `⟨Φ(y) Ψ, Φ(z) Ψ⟩` of a quasi-free state `Ψ` is real-linear in the
+phase-space vector `y`. For a displacement of `y` by `t x`, with `t` real, it changes by
+`t ⟨Φ(x) Ψ, Φ(z) Ψ⟩`. -/
+lemma IsQuasiFree.inner_generator_add_smul_generator (h : W.IsQuasiFree η Ψ) (x y z : V) (t : ℝ) :
+    ⟪W.generator (y + t • x) ⟨Ψ, h.mem_domain_generator _⟩,
+      W.generator z ⟨Ψ, h.mem_domain_generator z⟩⟫_ℂ =
+      ⟪W.generator y ⟨Ψ, h.mem_domain_generator y⟩,
+        W.generator z ⟨Ψ, h.mem_domain_generator z⟩⟫_ℂ +
+      t * ⟪W.generator x ⟨Ψ, h.mem_domain_generator x⟩,
+        W.generator z ⟨Ψ, h.mem_domain_generator z⟩⟫_ℂ := by
+  simp only [h.inner_generator_generator, map_add, map_smul, LinearMap.add_apply,
+    LinearMap.smul_apply, smul_eq_mul]
+  push_cast
+  ring
+
 /-- For an antisymmetric symplectic form `ω`, the variance of the field of a phase-space vector `x`
 in a quasi-free state with covariance `η` is `η(x, x)/2`. -/
 lemma IsQuasiFree.norm_generator_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x : V) :
@@ -253,6 +272,24 @@ lemma IsQuasiFree.hasDerivAt_inner_apply_apply_smul (h : W.IsQuasiFree η Ψ) (x
     push_cast
     ring_nf
   · simp [h.norm_eq_one, mul_comm]
+
+/-- A field `Φ(x)` is added to a correlation in a quasi-free state `Ψ`. Suppose that a state `φ`
+in the domain of `Φ(x)` has the correlations `⟨Ψ, W(z) φ⟩ = ⟨Ψ, W(z) Ψ⟩ F(z)` with the Weyl
+operators `W(z)`. Then `⟨Ψ, W(y) Φ(x) φ⟩` is `⟨Ψ, W(y) Ψ⟩` times
+`i ⟨Φ(y) Ψ, Φ(x) Ψ⟩ F(y) - i F'`, with `F'` the derivative of `F` at `y` in the direction `x`. -/
+lemma IsQuasiFree.inner_apply_of_mem_graph_generator (h : W.IsQuasiFree η Ψ) {x : V} {φ χ : H}
+    (hφ : (φ, χ) ∈ (W.generator x).graph) {F : V → ℂ} (hF : ∀ z, ⟪Ψ, W z φ⟫_ℂ = ⟪Ψ, W z Ψ⟫_ℂ * F z)
+    {y : V} {F' : ℂ} (hF' : HasLineDerivAt ℝ F F' y x) :
+    ⟪Ψ, W y χ⟫_ℂ = ⟪Ψ, W y Ψ⟫_ℂ * (I * ⟪W.generator y ⟨Ψ, h.mem_domain_generator y⟩,
+      W.generator x ⟨Ψ, h.mem_domain_generator x⟩⟫_ℂ * F y - I * F') := by
+  have hmove (t : ℝ) (ψ : H) : ⟪Ψ, W y (W (t • x) ψ)⟫_ℂ =
+      cexp (-(I * ω y (t • x)) / 2) * ⟪Ψ, W (y + t • x) ψ⟫_ℂ := by
+    rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right]
+  have hd := (W.hasDerivAt_inner_apply_apply_smul x Ψ y hφ).unique
+    (((h.hasDerivAt_inner_apply_apply_smul x y).mul hF').congr_of_eventuallyEq
+      (.of_forall fun t => (hmove t φ).trans (by rw [Pi.mul_apply, hmove, hF, mul_assoc])))
+  simp only [zero_smul, add_zero, apply_zero, one_apply_eq_self] at hd
+  linear_combination -I * hd + ⟪Ψ, W y χ⟫_ℂ * I_sq
 
 end WeylSystem
 

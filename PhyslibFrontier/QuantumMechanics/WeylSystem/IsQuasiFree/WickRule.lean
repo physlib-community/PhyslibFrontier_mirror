@@ -120,7 +120,7 @@ lemma IsQuasiFree.inner_apply_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ}
         ∏ i ∈ c.uncontracted, I * ⟪W.generator y ⟨Ψ, h.mem_domain_generator y⟩,
           W.generator (x i) ⟨Ψ, h.mem_domain_generator _⟩⟫_ℂ := by
   set G : V → V → ℂ := fun x y => ⟪W.generator x ⟨Ψ, h.mem_domain_generator x⟩,
-    W.generator y ⟨Ψ, h.mem_domain_generator y⟩⟫_ℂ with hG
+    W.generator y ⟨Ψ, h.mem_domain_generator y⟩⟫_ℂ
   suffices hχ : ∀ χ, (Ψ, χ) ∈ (List.ofFn fun i => W.generator (x i)).prod.graph →
       ⟪Ψ, W y χ⟫_ℂ = ⟪Ψ, W y Ψ⟫_ℂ * ∑ c : WickContraction n,
         (∏ p, G (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p))) *
@@ -138,40 +138,25 @@ lemma IsQuasiFree.inner_apply_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ}
     intro χ hχ
     rw [List.ofFn_succ, List.prod_cons, LinearPMap.mem_graph_mul_iff] at hχ
     obtain ⟨φ, hφ, hφχ⟩ := hχ
+    have hfield (z : V) : HasDerivAt (fun t : ℝ => I * G (y + t • x 0) z) (I * G (x 0) z) 0 := by
+      simpa [G, h.inner_generator_add_smul_generator] using
+        (((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const (G (x 0) z)).const_add (G y z)).const_mul I
     rw [WickContraction.sum_prod_mul_prod_uncontracted_succ (fun i j => G (x i) (x j))
-      (fun i => I * G y (x i))]
-    have hmove (t : ℝ) (ψ : H) : ⟪Ψ, W y (W (t • x 0) ψ)⟫_ℂ =
-        cexp (-(I * ω y (t • x 0)) / 2) * ⟪Ψ, W (y + t • x 0) ψ⟫_ℂ := by
-      rw [← mul_apply_eq_comp, apply_mul_apply, smul_apply, inner_smul_right]
-    have hadd (t : ℝ) (z : V) : G (y + t • x 0) z = G y z + t * G (x 0) z := by
-      simp only [hG, h.inner_generator_generator, map_add, map_smul, LinearMap.add_apply,
-        LinearMap.smul_apply, smul_eq_mul]
-      push_cast
-      ring
-    have hfield (z : V) : HasDerivAt (fun t : ℝ => I * (G y z + t * G (x 0) z))
-        (I * G (x 0) z) 0 := by
-      simpa using (((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const (G (x 0) z)).const_add
-        (G y z)).const_mul I
-    have hleft := (((innerSL ℂ Ψ ∘L W y).restrictScalars ℝ).hasFDerivAt).comp_hasDerivAt 0
-      (W.hasDerivAt_apply_smul_apply_zero (x 0) hφχ)
-    have hright := (h.hasDerivAt_inner_apply_apply_smul (x 0) y).mul
-      (HasDerivAt.fun_sum (u := Finset.univ) fun (c : WickContraction n) _ =>
-        (HasDerivAt.fun_finsetProd (u := c.uncontracted) fun i _ => hfield (x i.succ)).const_mul
-          (∏ p, G (x (c.fstFieldOfContract p).succ) (x (c.sndFieldOfContract p).succ)))
-    have hd := hleft.unique (hright.congr_of_eventuallyEq (.of_forall fun t => ?_))
-    · refine mul_left_cancel₀ I_ne_zero (Eq.trans (by simp) (hd.trans ?_))
-      simp only [ofReal_zero, zero_mul, add_zero, zero_smul, apply_zero, one_apply_eq_self,
-        Finset.mul_sum, mul_add, Finset.sum_add_distrib, smul_eq_mul]
-      congr 1
-      · refine Finset.sum_congr rfl fun c _ => ?_
-        linear_combination (-(G y (x 0)) * ⟪Ψ, W y Ψ⟫_ℂ *
-          (∏ p, G (x (c.fstFieldOfContract p).succ) (x (c.sndFieldOfContract p).succ)) *
-          ∏ i ∈ c.uncontracted, I * G y (x i.succ)) * I_sq
-      · refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun j _ => ?_
-        ring
-    · refine (hmove t φ).trans ?_
-      rw [Pi.mul_apply, ih _ _ φ hφ, hmove]
-      simp only [hadd, mul_assoc]
+      (fun i => I * G y (x i)),
+      h.inner_apply_of_mem_graph_generator hφχ (fun z => ih _ z φ hφ)
+      (HasDerivAt.fun_sum fun c _ => (HasDerivAt.fun_finsetProd (u := c.uncontracted)
+        fun i _ => hfield (x i.succ)).const_mul _), Finset.mul_sum, Finset.mul_sum,
+      ← Finset.sum_sub_distrib]
+    congr 1
+    refine Finset.sum_congr rfl fun c _ => ?_
+    simp only [zero_smul, add_zero, mul_add, Finset.mul_sum, sub_eq_add_neg,
+      ← Finset.sum_neg_distrib]
+    congr 1
+    · ring
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      linear_combination (-(G (x 0) (x j.succ)) *
+        (∏ p, G (x (c.fstFieldOfContract p).succ) (x (c.sndFieldOfContract p).succ)) *
+        ∏ i ∈ c.uncontracted.erase j, I * G y (x i.succ)) * I_sq
 
 /-- **Wick's rule** for the field operators `Φ(x)` in a quasi-free state `Ψ`. For phase-space
 vectors `x₁, …, xₙ`, the moment `⟨Ψ, Φ(x₁) ⋯ Φ(xₙ) Ψ⟩` is a sum over the pairings of the `n` fields.
