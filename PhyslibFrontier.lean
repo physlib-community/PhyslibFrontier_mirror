@@ -258,6 +258,8 @@ import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.EntireAn
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.KMSState
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ReversibleAction
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
+import PhyslibFrontier.QFT.BosonicMode.Basic
+import PhyslibFrontier.QFT.BosonicMode.BogoliubovTransformation
 import PhyslibFrontier.QFT.ComplexTwoToTwoKinematics.Basic
 import PhyslibFrontier.QFT.ComplexTwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
@@ -320,6 +322,7 @@ import PhyslibFrontier.QuantumMechanics.CCRRepresentation.SchrodingerRepresentat
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
+import PhyslibFrontier.QuantumMechanics.HarmonicOscillator.BosonicMode
 import PhyslibFrontier.QuantumMechanics.HarmonicOscillator.QuantumEvolution
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.Basic
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.JordanWignerSign
