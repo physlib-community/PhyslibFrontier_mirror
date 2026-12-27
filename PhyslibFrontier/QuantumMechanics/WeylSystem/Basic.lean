@@ -96,6 +96,9 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 
 ## iv. References
 
+* H. Weyl, Quantenmechanik und Gruppentheorie, Z. Phys. 46 (1927), 1–46, Part II, §§ 6–7,
+  pp. 25–33 (unitary Weyl operators and the Weyl form of the canonical commutation relations),
+  <https://link.springer.com/content/pdf/10.1007/BF02055756.pdf#page=25>. [ref: weyl_1927]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 1, equation (1.3) (the unitary form of the canonical commutation relations,
   credited there to Weyl). <https://ar5iv.labs.arxiv.org/html/math-ph/0511030#Ch0.E3>.
@@ -121,7 +124,7 @@ open Complex
 algebra `A`: a map `W : V → A` with `W(0) = 1`, `W(x)* = W(-x)` and
 `W(x) W(y) = e^{-iω(x, y)/2} W(x + y)`. For physical applications `ω` is the symplectic form
 and `A` is a C*-algebra, for example the bounded operators on a Hilbert space. Weyl proposed
-this form of the commutation relations (Dereziński, Section 1). -/
+this form of the commutation relations (Weyl 1927, Part II, §§ 6–7; Dereziński, Section 1). -/
 structure WeylSystem {V : Type*} [AddCommGroup V] [Module ℝ V]
     (ω : LinearMap.BilinForm ℝ V) (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] where
   /-- The Weyl operator `W(x)` of a phase-space vector `x`. -/

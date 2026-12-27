@@ -58,6 +58,9 @@ operator is shown, in terms of generators, in `WeylSystem.generator_schrodingerR
 
 ## iv. References
 
+* H. Weyl, Quantenmechanik und Gruppentheorie, Z. Phys. 46 (1927), 1–46, Part II, §§ 6–7,
+  pp. 25–33 (unitary Weyl operators and the Weyl form of the canonical commutation relations),
+  <https://link.springer.com/content/pdf/10.1007/BF02055756.pdf#page=25>. [ref: weyl_1927]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
   https://arxiv.org/pdf/math-ph/0511030#page=11. Its Theorem 3.2 states that the Weyl operators
