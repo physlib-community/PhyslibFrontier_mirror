@@ -261,8 +261,6 @@ import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Reversib
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
 import PhyslibFrontier.QFT.BosonicMode.Basic
 import PhyslibFrontier.QFT.BosonicMode.BogoliubovTransformation
-import PhyslibFrontier.QFT.ComplexTwoToTwoKinematics.Basic
-import PhyslibFrontier.QFT.ComplexTwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
 import PhyslibFrontier.QFT.FermionRepresentation.AntisymmetricSquare
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
@@ -492,6 +490,7 @@ import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinS
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.MinkowskiProduct
+import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure

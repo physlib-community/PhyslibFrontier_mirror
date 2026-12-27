@@ -56,7 +56,7 @@ namespace TwoToTwoKinematics
 
 open Lorentz Lorentz.Vector
 
-variable {d : ℕ} {K : TwoToTwoKinematics d} {c : SpeedOfLight} {m : Fin 4 → ℝ}
+variable {d : ℕ} {K : TwoToTwoKinematics (Vector d)} {c : SpeedOfLight} {m : Fin 4 → ℝ}
 
 /-!
 
@@ -67,7 +67,7 @@ variable {d : ℕ} {K : TwoToTwoKinematics d} {c : SpeedOfLight} {m : Fin 4 → 
 /-- The kinematics are on shell for the masses `m i` when the four-momentum of each particle `i` has
 the Minkowski square `(m i * c)²`, where `c` is the speed of light. The energies may have either
 sign, since outgoing particles are recorded with minus their four-momentum. -/
-def IsOnShell (K : TwoToTwoKinematics d) (c : SpeedOfLight) (m : Fin 4 → ℝ) : Prop :=
+def IsOnShell (K : TwoToTwoKinematics (Vector d)) (c : SpeedOfLight) (m : Fin 4 → ℝ) : Prop :=
   ∀ i, ⟪K.momentum i, K.momentum i⟫ₘ = (m i * c.val) ^ 2
 
 /-- The kinematics are on shell when the four-momentum of each particle has the Minkowski square

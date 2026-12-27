@@ -24,9 +24,15 @@ Conservation of four-momentum then says that the four four-momenta sum to zero. 
 define such a set of four-momenta, the kinematics of the process. The particles are labelled
 `0`, `1`, `2` and `3`.
 
+The four-momenta lie in a momentum space `V`. For real four-momenta it is the space of Lorentz
+vectors, in any number of space dimensions. Analytic continuation of the amplitudes needs complex
+four-momenta, and then `V` is the space of complex Lorentz vectors.
+
 In this convention the three processes differ only in which two particles have positive energy.
 Crossing is therefore a relabelling of the particles, so the permutations of the four labels act on
-the kinematics. The Lorentz group also acts, by transforming all four four-momenta.
+the kinematics. The Lorentz group also acts on real kinematics, by transforming all four
+four-momenta. An additive map between momentum spaces, such as the inclusion of real four-momenta
+into complex ones, carries kinematics to kinematics.
 
 Physlib's Minkowski product is mostly minus, as in the reference of Mizera below.
 
@@ -40,6 +46,9 @@ Physlib's Minkowski product is mostly minus, as in the reference of Mizera below
 - `TwoToTwoKinematics.perm_smul_momentum_apply` : relabelling the particles by a permutation.
 - `TwoToTwoKinematics.lorentzGroup_smul_momentum` : a Lorentz transformation acts on each of the
   four four-momenta.
+- `TwoToTwoKinematics.map` : the kinematics carried to another momentum space.
+- `TwoToTwoKinematics.mem_range_map_iff` : the kinematics carried by an injective map are those
+  with all four four-momenta in its range.
 
 ## iii. Table of contents
 
@@ -48,6 +57,7 @@ Physlib's Minkowski product is mostly minus, as in the reference of Mizera below
 - C. Incoming and outgoing four-momenta
 - D. Relabelling the particles
 - E. Lorentz transformations
+- F. Maps between momentum spaces
 
 ## iv. References
 
@@ -59,6 +69,9 @@ Physlib's Minkowski product is mostly minus, as in the reference of Mizera below
 * Mizera, Crossing symmetry in the planar limit, section I.B, the conventions with all
   four-momenta incoming and the mostly minus metric.
   <https://ar5iv.labs.arxiv.org/html/2104.12776#S1.SS2>. [ref: mizera2021_crossing]
+* Mizera, Crossing symmetry in the planar limit, section IV.A.1, a path through complex
+  four-momenta which sum to zero. It exchanges the signs of the energies of two particles.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S4.SS1.SSS1>. [ref: mizera2021_crossing]
 
 -/
 
@@ -72,19 +85,19 @@ open Lorentz
 
 -/
 
-/-- The four-momenta of the four particles in a two-particle scattering process, in `d` spatial
-dimensions. All four are counted as incoming, so an outgoing particle with four-momentum `p` is
+/-- The four-momenta, in the momentum space `V`, of the four particles in a two-particle scattering
+process. All four are counted as incoming, so an outgoing particle with four-momentum `p` is
 recorded with the four-momentum `-p`. The particles are labelled `0`, `1`, `2` and `3`. -/
 @[ext]
-structure TwoToTwoKinematics (d : ℕ) where
+structure TwoToTwoKinematics (V : Type*) [AddCommGroup V] where
   /-- The four-momentum of each of the four particles, counted as incoming. -/
-  momentum : Fin 4 → Vector d
+  momentum : Fin 4 → V
   /-- The four incoming four-momenta sum to zero, by conservation of four-momentum. -/
   sum_momentum : ∑ i, momentum i = 0
 
 namespace TwoToTwoKinematics
 
-variable {d : ℕ} (K : TwoToTwoKinematics d)
+variable {V W : Type*} [AddCommGroup V] [AddCommGroup W] (K : TwoToTwoKinematics V)
 
 /-!
 
@@ -119,8 +132,8 @@ lemma momentum_zero_add_momentum_three :
 /-- The kinematics of a process with incoming four-momenta `p₁`, `p₂` and outgoing four-momenta
 `p₃`, `p₄`, which have the same total. The particles `0` and `1` carry `p₁` and `p₂`. The
 particles `2` and `3` carry `-p₃` and `-p₄`, since all four-momenta are counted as incoming. -/
-def ofIncomingOutgoing (p₁ p₂ p₃ p₄ : Vector d) (h : p₁ + p₂ = p₃ + p₄) :
-    TwoToTwoKinematics d where
+def ofIncomingOutgoing (p₁ p₂ p₃ p₄ : V) (h : p₁ + p₂ = p₃ + p₄) :
+    TwoToTwoKinematics V where
   momentum := ![p₁, p₂, -p₃, -p₄]
   sum_momentum := by
     rw [Fin.sum_univ_four]
@@ -128,7 +141,7 @@ def ofIncomingOutgoing (p₁ p₂ p₃ p₄ : Vector d) (h : p₁ + p₂ = p₃ 
     rw [add_assoc, h]
     abel
 
-variable {p₁ p₂ p₃ p₄ : Vector d} {h : p₁ + p₂ = p₃ + p₄}
+variable {p₁ p₂ p₃ p₄ : V} {h : p₁ + p₂ = p₃ + p₄}
 
 @[simp]
 lemma ofIncomingOutgoing_momentum_zero : (ofIncomingOutgoing p₁ p₂ p₃ p₄ h).momentum 0 = p₁ := rfl
@@ -151,7 +164,7 @@ lemma ofIncomingOutgoing_momentum_three :
 
 /-- The permutations of the four labels act on the kinematics by relabelling the particles. The
 particle with label `i` gets the label `σ i` under the permutation `σ`. -/
-instance : MulAction (Equiv.Perm (Fin 4)) (TwoToTwoKinematics d) where
+instance : MulAction (Equiv.Perm (Fin 4)) (TwoToTwoKinematics V) where
   smul σ K := ⟨fun i => K.momentum (σ⁻¹ i), (Equiv.sum_comp σ⁻¹ K.momentum).trans K.sum_momentum⟩
   one_smul _ := rfl
   mul_smul _ _ _ := rfl
@@ -176,16 +189,60 @@ lemma perm_smul_momentum_apply (σ : Equiv.Perm (Fin 4)) (i : Fin 4) :
 
 /-- The Lorentz group acts on the kinematics by transforming each of the four four-momenta. A
 change of inertial frame keeps the total four-momentum zero. -/
-noncomputable instance : MulAction (LorentzGroup d) (TwoToTwoKinematics d) where
+noncomputable instance {d : ℕ} : MulAction (LorentzGroup d) (TwoToTwoKinematics (Vector d)) where
   smul Λ K := ⟨fun i => Λ • K.momentum i,
     (map_sum (Vector.actionCLM Λ) K.momentum Finset.univ).symm.trans
       (by rw [K.sum_momentum, map_zero])⟩
   one_smul K := TwoToTwoKinematics.ext (funext fun i => one_smul _ (K.momentum i))
   mul_smul Λ Λ' K := TwoToTwoKinematics.ext (funext fun i => mul_smul Λ Λ' (K.momentum i))
 
-/-- A Lorentz transformation of the kinematics transforms the four-momentum of each particle. -/
+/-- The Lorentz transformation `Λ` of the kinematics transforms the four-momentum of each particle
+by `Λ`. -/
 @[simp]
-lemma lorentzGroup_smul_momentum (Λ : LorentzGroup d) (i : Fin 4) :
-    (Λ • K).momentum i = Λ • K.momentum i := rfl
+lemma lorentzGroup_smul_momentum {d : ℕ} (K : TwoToTwoKinematics (Vector d)) (Λ : LorentzGroup d)
+    (i : Fin 4) : (Λ • K).momentum i = Λ • K.momentum i := rfl
+
+/-!
+
+## F. Maps between momentum spaces
+
+-/
+
+variable {F : Type*} [FunLike F V W] [AddMonoidHomClass F V W]
+
+/-- The kinematics with each four-momentum carried to the momentum space `W` by the additive map
+`f`, which keeps the total four-momentum zero. An example is the inclusion of real four-momenta into
+complex ones. -/
+def map (f : F) (K : TwoToTwoKinematics V) : TwoToTwoKinematics W where
+  momentum i := f (K.momentum i)
+  sum_momentum := by rw [← map_sum, K.sum_momentum, map_zero]
+
+/-- After carrying the kinematics by the map `f`, the particle `i` has the four-momentum
+`f (K.momentum i)`. -/
+@[simp]
+lemma map_momentum (f : F) (i : Fin 4) : (K.map f).momentum i = f (K.momentum i) := rfl
+
+/-- Two kinematics are equal if an injective map `f` of momentum spaces carries them to the same
+kinematics, for example if real kinematics are equal as complex ones. -/
+lemma map_injective {f : F} (hf : Function.Injective f) :
+    Function.Injective (map f : TwoToTwoKinematics V → TwoToTwoKinematics W) := fun _ _ h =>
+  TwoToTwoKinematics.ext (funext fun i => hf (congrFun (congrArg momentum h) i))
+
+/-- The kinematics carried by an injective map `f` of momentum spaces are those in which all four
+four-momenta lie in the range of `f`. -/
+lemma mem_range_map_iff {f : F} (hf : Function.Injective f) {K' : TwoToTwoKinematics W} :
+    K' ∈ Set.range (map f : TwoToTwoKinematics V → TwoToTwoKinematics W) ↔
+      ∀ i, K'.momentum i ∈ Set.range f := by
+  refine ⟨?_, fun h => ?_⟩
+  · rintro ⟨K, rfl⟩ i
+    exact ⟨K.momentum i, rfl⟩
+  · choose p hp using h
+    refine ⟨⟨p, hf ?_⟩, TwoToTwoKinematics.ext (funext hp)⟩
+    rw [map_sum, map_zero, ← K'.sum_momentum]
+    exact Finset.sum_congr rfl fun i _ => hp i
+
+/-- Relabelling the particles by the permutation `σ` and then carrying the four-momenta by the map
+`f` gives the same result as doing so in the other order. -/
+lemma map_perm_smul (f : F) (σ : Equiv.Perm (Fin 4)) : (σ • K).map f = σ • K.map f := rfl
 
 end TwoToTwoKinematics

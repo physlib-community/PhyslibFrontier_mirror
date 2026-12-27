@@ -71,7 +71,7 @@ namespace TwoToTwoKinematics
 open Lorentz Lorentz.Vector
 open scoped Pointwise
 
-variable {d : ℕ} {K K' : TwoToTwoKinematics d} {c : SpeedOfLight} {m : Fin 4 → ℝ}
+variable {d : ℕ} {K K' : TwoToTwoKinematics (Vector d)} {c : SpeedOfLight} {m : Fin 4 → ℝ}
   {i j k l : Fin 4}
 
 /-!
@@ -86,7 +86,7 @@ are on their mass shells. The outgoing ones are on the negative-energy shells, s
 recorded with minus their four-momentum. The physical regions of the `s`-, `t`- and `u`-channels are
 those of the pairs `0, 1`, `0, 2` and `0, 3`. -/
 def physicalRegion (c : SpeedOfLight) (m : Fin 4 → ℝ) (i j : Fin 4) :
-    Set (TwoToTwoKinematics d) :=
+    Set (TwoToTwoKinematics (Vector d)) :=
   {K | K.momentum i ∈ massShell c (m i) ∧ K.momentum j ∈ massShell c (m j) ∧
     ∀ k, k ≠ i → k ≠ j → K.momentum k ∈ -(massShell c (m k))}
 
@@ -99,7 +99,7 @@ lemma mem_physicalRegion_iff :
 
 /-- The physical region does not depend on the order of the two incoming particles. -/
 lemma physicalRegion_comm (c : SpeedOfLight) (m : Fin 4 → ℝ) (i j : Fin 4) :
-    (physicalRegion c m i j : Set (TwoToTwoKinematics d)) = physicalRegion c m j i := by
+    (physicalRegion c m i j : Set (TwoToTwoKinematics (Vector d))) = physicalRegion c m j i := by
   ext K
   rw [mem_physicalRegion_iff, mem_physicalRegion_iff]
   exact ⟨fun h => ⟨h.2.1, h.1, fun k hj hi => h.2.2 k hi hj⟩,
@@ -201,7 +201,8 @@ lemma mandelstam_le_sq_sub_mul_of_mem_physicalRegion (hK : K ∈ physicalRegion 
 /-- The physical regions of two channels are disjoint. The particle `j` comes in with the particle
 `i` in one of them, and goes out in the other. -/
 lemma disjoint_physicalRegion (hji : j ≠ i) (hjk : j ≠ k) :
-    Disjoint (physicalRegion c m i j : Set (TwoToTwoKinematics d)) (physicalRegion c m i k) :=
+    Disjoint (physicalRegion c m i j : Set (TwoToTwoKinematics (Vector d)))
+      (physicalRegion c m i k) :=
   Set.disjoint_left.mpr fun _ hK hK' =>
     (timeComponent_pos_of_mem_massShell hK.2.1).not_gt
       (mem_neg_massShell_iff.mp (hK'.2.2 j hji hjk)).2
