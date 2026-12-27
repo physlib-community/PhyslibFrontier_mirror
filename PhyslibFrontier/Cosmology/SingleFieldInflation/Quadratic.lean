@@ -6,9 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-public import PhyslibFrontier.Cosmology.SingleFieldInflation.IsEndOfInflation
-public import PhyslibFrontier.Cosmology.SingleFieldInflation.NumberOfEFolds
-public import PhyslibFrontier.Cosmology.SingleFieldInflation.SpectralIndex
+public import PhyslibFrontier.Cosmology.SingleFieldInflation.Monomial
 /-!
 
 # Quadratic inflation
@@ -16,6 +14,7 @@ public import PhyslibFrontier.Cosmology.SingleFieldInflation.SpectralIndex
 ## i. Overview
 
 In quadratic inflation the inflaton is a free field of mass `m`, with the potential `V(φ) = ½m²φ²`.
+It is the case `p = 2` of monomial inflation.
 Its two slow-roll parameters are equal, `ε = η = 2M²/φ²`, with `M` the reduced Planck mass.
 Inflation takes place at field values `|φ| > √2 M` and ends at `φ = ±√2 M`.
 
@@ -26,6 +25,7 @@ on this number. The mass `m` drops out of all these results.
 ## ii. Key results
 
 - `Cosmology.SingleFieldInflation.quadratic` : inflation with the potential `V(φ) = ½m²φ²`.
+- `Cosmology.SingleFieldInflation.quadratic_eq_monomial` : it is monomial inflation with `p = 2`.
 - `Cosmology.SingleFieldInflation.slowRollEpsilon_quadratic`,
   `Cosmology.SingleFieldInflation.slowRollEta_quadratic` : the slow-roll parameters are
   `ε = η = 2M²/φ²`.
@@ -87,6 +87,13 @@ variable {m M : ℝ} (hM : 0 < M)
   `φ` the field value. -/
 lemma potential_quadratic (φ : ℝ) :
     (quadratic m M hM).potential φ = 1 / 2 * m ^ 2 * φ ^ 2 := rfl
+
+/-- Quadratic inflation is monomial inflation with the power `p = 2` and the constant `c = m²/2`,
+  with `m` the mass of the inflaton. -/
+lemma quadratic_eq_monomial : quadratic m M hM = monomial (m ^ 2 / 2) 2 M hM := by
+  refine congrArg (SingleFieldInflation.mk · M hM) (funext fun φ => ?_)
+  rw [Real.rpow_two]
+  ring
 
 /-- The reduced Planck mass of quadratic inflation is the given mass `M`. -/
 @[simp]
