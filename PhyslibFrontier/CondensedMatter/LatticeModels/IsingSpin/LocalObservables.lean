@@ -35,6 +35,8 @@ Statements about increasing observables therefore often extend to all local obse
 - `IsingSpin.localObservables` : the algebra of local observables.
 - `IsingSpin.spinObservable` : the value of the spin at a site, as a local observable.
 - `IsingSpin.exists_abs_le_of_mem_localObservables` : a local observable is bounded.
+- `IsingSpin.exists_monotone_add_smul_sum_spinObservable` : adding a multiple of a sum of spins
+  makes a local observable increasing.
 - `IsingSpin.exists_monotone_sub_monotone` : a local observable is a difference of two increasing
   local observables.
 
@@ -117,28 +119,36 @@ lemma exists_abs_le_of_mem_localObservables (hf : f ∈ localObservables V) :
   rw [hS fun x hx => (withBoundaryCondition_apply_of_mem (fun y : S => σ y) (fun _ => up) hx).symm]
   exact hC ⟨_, rfl⟩
 
-/-- A local observable is the difference of two increasing local observables. -/
-lemma exists_monotone_sub_monotone (f : localObservables V) :
-    ∃ g h : localObservables V, Monotone g.1 ∧ Monotone h.1 ∧ f = g - h := by
+/-- Adding a large enough multiple of the sum of the spins on finitely many sites makes a local
+observable increasing. -/
+lemma exists_monotone_add_smul_sum_spinObservable (f : localObservables V) :
+    ∃ (S : Finset V) (C : ℝ), 0 ≤ C ∧ Monotone (f + C • ∑ x ∈ S, spinObservable x).1 := by
   obtain ⟨S, hS⟩ := f.2
   obtain ⟨C, hC⟩ := exists_abs_le_of_mem_localObservables f.2
   have hC₀ : 0 ≤ C := (abs_nonneg _).trans (hC fun _ => up)
   set m : localObservables V := ∑ x ∈ S, spinObservable x
   have hm (σ : V → IsingSpin) : m.1 σ = ∑ x ∈ S, (σ x).toReal := by simp [m, Finset.sum_apply]
-  refine ⟨f + C • m, C • m, fun σ η h => ?_, fun σ η h => ?_, (add_sub_cancel_right _ _).symm⟩
-  · simp only [Subalgebra.coe_add, Subalgebra.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    by_cases heq : ∀ x ∈ S, σ x = η x
-    · rw [hS heq, hm, hm, Finset.sum_congr rfl fun x hx => congrArg toReal (heq x hx)]
-    · push Not at heq
-      obtain ⟨x, hx, hne⟩ := heq
-      have hx₂ := toReal_sub_toReal_of_lt (lt_of_le_of_ne (h x) hne)
-      have hsum : 2 ≤ m.1 η - m.1 σ := by
-        rw [hm, hm, ← Finset.sum_sub_distrib, ← hx₂]
-        exact Finset.single_le_sum (f := fun y => (η y).toReal - (σ y).toReal)
-          (fun y _ => sub_nonneg.2 (toReal_monotone (h y))) hx
-      linarith [(abs_le.1 (hC σ)).2, (abs_le.1 (hC η)).1, mul_le_mul_of_nonneg_left hsum hC₀]
-  · simp only [Subalgebra.coe_smul, Pi.smul_apply, smul_eq_mul, hm]
-    exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => toReal_monotone (h x)) hC₀
+  refine ⟨S, C, hC₀, fun σ η h => ?_⟩
+  simp only [Subalgebra.coe_add, Subalgebra.coe_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  by_cases heq : ∀ x ∈ S, σ x = η x
+  · rw [hS heq, hm, hm, Finset.sum_congr rfl fun x hx => congrArg toReal (heq x hx)]
+  · push Not at heq
+    obtain ⟨x, hx, hne⟩ := heq
+    have hx₂ := toReal_sub_toReal_of_lt (lt_of_le_of_ne (h x) hne)
+    have hsum : 2 ≤ m.1 η - m.1 σ := by
+      rw [hm, hm, ← Finset.sum_sub_distrib, ← hx₂]
+      exact Finset.single_le_sum (f := fun y => (η y).toReal - (σ y).toReal)
+        (fun y _ => sub_nonneg.2 (toReal_monotone (h y))) hx
+    linarith [(abs_le.1 (hC σ)).2, (abs_le.1 (hC η)).1, mul_le_mul_of_nonneg_left hsum hC₀]
+
+/-- A local observable is the difference of two increasing local observables. -/
+lemma exists_monotone_sub_monotone (f : localObservables V) :
+    ∃ g h : localObservables V, Monotone g.1 ∧ Monotone h.1 ∧ f = g - h := by
+  obtain ⟨S, C, hC, hf⟩ := exists_monotone_add_smul_sum_spinObservable f
+  refine ⟨_, C • ∑ x ∈ S, spinObservable x, hf, fun σ η h => ?_, (add_sub_cancel_right _ _).symm⟩
+  simp only [Subalgebra.coe_smul, AddSubmonoidClass.coe_finsetSum, Pi.smul_apply, Finset.sum_apply,
+    spinObservable_apply, smul_eq_mul]
+  exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => toReal_monotone (h x)) hC
 
 end IsingSpin
 

@@ -63,6 +63,12 @@
   the fetch tool (use its offset 100000 for the end of Section 4.3). Equation (15) says that every
   Gibbs measure lies between the minus and plus states, and Theorem 4.15 that there is one Gibbs
   measure exactly when the two magnetisations agree.
+- The finite-volume single-site magnetisation is `tanh (β J ∑ neighbours)`
+  (`expectationValue_singleton_toReal`). With the DLR equation
+  `constantBoundaryState_expectationValue` it gives inequalities between magnetisations of the
+  infinite-volume states.
+- Physlib's `Temperature.β` is `0` at zero temperature. High-temperature lemmas phrased with
+  `tanh (β J)` therefore cover `T = 0` too; low-temperature lemmas will need `0 < T.val`.
 - References: Friedli–Velenik, Statistical Mechanics of Lattice Systems, Chapter 3 would be the
   natural textbook to cite, but its site could not be read to check page numbers, so it is not
   cited yet. The PDFs on arXiv could not be read by the fetch tool either, so no new PDF page
@@ -144,6 +150,19 @@
   normalisation, monotonicity, spin flip, invariance under graph automorphisms (also for square
   lattice translations), the comparison of the two states, a non-negative plus magnetisation, and
   independence of the boundary condition when the two states agree.
+- In `ConstantBoundaryState.lean`: the DLR equations for the plus and minus states
+  (`constantBoundaryState_expectationValue`), the uniqueness criterion
+  `constantBoundaryState_down_eq_up_iff` (the states agree exactly when the plus magnetisation
+  vanishes at every site; on the square lattice `squareLattice_..._iff`, at the origin), and
+  uniqueness of the two states at high temperature for degrees `≤ Δ` with `Δ tanh (β J) < 1`
+  (square lattice: `tanh (β J) < 1 / 4`). Here "uniqueness" means plus = minus; there is no
+  definition of a general infinite-volume Gibbs measure yet.
+- Supporting results: `IsingModel.energy_singleton`, `IsingSpin.sum_univ`,
+  `expectationValue_mem_localObservables`, `expectationValue_singleton_toReal` and its `_sub_le`
+  (both in `ExpectationValue/SingleSite.lean`), `exists_monotone_add_smul_sum_spinObservable`,
+  `constantBoundaryState_spinObservable_le_one`, and in
+  `Mathematics/ForMathlib/Trigonometry/Tanh.lean` the inequalities `Real.tanh_nonneg_iff` and
+  `Real.tanh_add_sub_tanh_sub_le`.
 
 ## Next steps
 
@@ -151,20 +170,18 @@
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
-3. Uniqueness criterion (Georgii–Häggström–Maes, Theorem 4.15, `#S4.Thmthm15`): the plus and
-   minus states are equal as soon as their magnetisations agree at every site. It needs that
-   `∑ x ∈ A, (σ x).toReal` minus the indicator of all spins of `A` up is increasing (their
-   Proposition 4.12). On the square lattice the magnetisation is the same at every site by
-   translation invariance. Then `tendsto_expectationValue_of_constantBoundaryState_eq` gives
-   independence of the boundary condition.
-4. Represent the plus and minus states by probability measures on `V → IsingSpin` (for example by
-   the Riesz–Markov–Kakutani theorem, or a Kolmogorov extension), as needed for the DLR equations.
-5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
-   boundary spins in the inverse temperature.
-6. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
+3. Represent the plus and minus states by probability measures on `V → IsingSpin` (for example by
+   the Riesz–Markov–Kakutani theorem, or a Kolmogorov extension).
+4. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
    `LocalNet.CompatibleStates` can describe them as states on quasilocal observables, with the
-   regions `Finset V` ordered by inclusion.
-7. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
-   states at low temperature (Peierls: a positive lower bound on
-   `constantBoundaryState _ kB T up (spinObservable x)`), then the critical point
-   `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and sharpness of the transition).
+   regions `Finset V` ordered by inclusion. Then show every Gibbs state lies between the minus
+   and plus states (Georgii–Häggström–Maes, equation (15)), so that
+   `constantBoundaryState_down_eq_up_iff` becomes a criterion for a unique Gibbs state
+   (Theorem 4.15).
+5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
+   boundary spins in the inverse temperature. This gives a critical inverse temperature.
+6. Phase diagram on the square lattice: distinct plus and minus states at low temperature
+   (Peierls: a positive lower bound on `constantBoundaryState _ kB T up (spinObservable x)`),
+   then the critical point `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and
+   sharpness of the transition). Uniqueness is so far only proved for `tanh (β J) < 1 / 4`;
+   it is wanted up to `tanh (β J) = √2 - 1`.
