@@ -18,6 +18,7 @@ The anisotropic oscillator's invariant tori (§2.2), a first case of the Arnold�
 - `AxisPhasor.lean`: the complex amplitude `axisPhasor i p q = p i + I m ω_i q i`, with `|z|² = 2 m axisEnergy i`. It turns at `ω_i` under the motion (`axisPhasor_along_trajectory`), and the flow of the axis energy `F_j` turns only the phasor of axis `j` (`axisPhasor_along_axisEnergy_trajectory`).
 - `StateOfAngles.lean`: `stateOfAngles c z`, the state with energies `c i` and angles `z i`.
 - `LevelSetHomeomorph.lean`: for `0 < c i`, the homeomorphism `levelSetHomeomorph` from `levelSet c` to `ι → Circle`. On the torus, the angles move linearly (`levelSetHomeomorph_along_trajectory`, and `..._along_axisEnergy_trajectory` for `F_j`).
+- `LevelSetTopology.lean`: every level set is compact (`isCompact_liouvilleIntegrable_levelSet`) and closed (`isClosed_liouvilleIntegrable_levelSet`), and every level set with `0 < c i` is path connected (`isPathConnected_liouvilleIntegrable_levelSet`) and connected (`isConnected_liouvilleIntegrable_levelSet`).
 
 Poisson brackets:
 
@@ -33,10 +34,9 @@ Notes:
 
 ## Next, not started
 
-1. Topology of the anisotropic oscillator's level sets, in a new `AnisotropicHarmonicOscillator/LevelSetTopology.lean`: every level set is compact (from `(levelSetHomeomorph hc).symm.compactSpace`, and empty otherwise by `liouvilleIntegrable_levelSet_nonempty_iff`), and it is path connected when every `c i` is positive (`(levelSetHomeomorph hc).symm.surjective.pathConnectedSpace`). Both proofs are a few lines.
-2. Action–angle variables of the harmonic oscillator (§2.2, eqs. (2.23)–(2.32)): the action `I = H/ω`, the angle as the polar angle of phase space, `{θ, I} = 1`, `H = ω I`, and `θ` linear in time. For the anisotropic oscillator the angle of axis `i` is already the argument of `axisPhasor i`; what is missing is the actions `axisEnergy i / ω_i` and their brackets with the angles (the argument jumps on a half-line, so work locally or with the phasor).
-3. Smoothness of the torus identification: `levelSetHomeomorph` is only a homeomorphism. A diffeomorphism needs the level sets as manifolds.
-4. Level sets are closed in the domain, and the Hamiltonian is locally a function of the conserved quantities, eq. (2.4). The second needs that the phase-space gradient of `H` lies in the span of the gradients of the `F_μ`.
-5. The general Arnold–Liouville theorem (compact connected level sets are tori, action–angle coordinates). Needs level sets as manifolds; far off.
-6. Lax pairs (§3.1): `dL/dt = [M, L]`, eq. (3.1), and conservation of `tr Lⁿ`, eq. (3.2).
-7. KdV (§5): the equation `∂ₜφ + ∂ₓ³φ − 6φ∂ₓφ = 0`, eq. (5.1), its one-soliton solution, eq. (5.2), its Lax pair, eq. (5.3), then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
+1. Action–angle variables of the harmonic oscillator (§2.2, eqs. (2.23)–(2.32)): the action `I = H/ω`, the angle as the polar angle of phase space, `{θ, I} = 1`, `H = ω I`, and `θ` linear in time. For the anisotropic oscillator the angle of axis `i` is already the argument of `axisPhasor i`; what is missing is the actions `axisEnergy i / ω_i` and their brackets with the angles (the argument jumps on a half-line, so work locally or with the phasor).
+2. Smoothness of the torus identification: `levelSetHomeomorph` is only a homeomorphism. A diffeomorphism needs the level sets as manifolds.
+3. Level sets are closed in the domain, and the Hamiltonian is locally a function of the conserved quantities, eq. (2.4). The second needs that the phase-space gradient of `H` lies in the span of the gradients of the `F_μ`.
+4. The general Arnold–Liouville theorem (compact connected level sets are tori, action–angle coordinates). Needs level sets as manifolds; far off.
+5. Lax pairs (§3.1): `dL/dt = [M, L]`, eq. (3.1), and conservation of `tr Lⁿ`, eq. (3.2).
+6. KdV (§5): the equation `∂ₜφ + ∂ₓ³φ − 6φ∂ₓφ = 0`, eq. (5.1), its one-soliton solution, eq. (5.2), its Lax pair, eq. (5.3), then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
