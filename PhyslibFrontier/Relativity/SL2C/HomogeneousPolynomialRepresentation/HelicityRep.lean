@@ -35,6 +35,11 @@ helicity `-j`, with `j = n / 2` the spin.
 
 ## iv. References
 
+* E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
+  (1939), section 7, part B, pp. 197–198 (the discrete-helicity representations of the massless
+  little group, in which the translations of the two-dimensional Euclidean group act trivially).
+  <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
+  [ref: wigner_1939]
 * Wikipedia, Representation theory of SU(2), section Action on polynomials, the realization of
   the spin `n / 2` representations on homogeneous polynomials of degree `n` in two variables.
   <https://en.wikipedia.org/wiki/Representation_theory_of_SU(2)#Action_on_polynomials>.
