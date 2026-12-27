@@ -34,6 +34,9 @@ That dimension is found in `UnbrokenSubgroup/LieAlgebra.lean`.
 
 ## iv. References
 
+* J. Goldstone, A. Salam and S. Weinberg, Broken Symmetries, Phys. Rev. 127 (1962), 965–970,
+  abstract and Section II (continuous symmetries of a theory and the subgroup leaving the ground
+  state invariant). <https://doi.org/10.1103/PhysRev.127.965>. [ref: goldstone_salam_weinberg_1962]
 * C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
   Physics, Section 1.5.2 (the subgroup of symmetries that leave the ground state unchanged).
   <https://ar5iv.labs.arxiv.org/html/hep-th/9808176#Ch1.S5.SS2>. [ref: burgess_goldstone_2000]

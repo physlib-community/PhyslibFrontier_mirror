@@ -32,6 +32,9 @@ involved. The other generators are broken by `φ₀`.
 
 ## iv. References
 
+* J. Goldstone, A. Salam and S. Weinberg, Broken Symmetries, Phys. Rev. 127 (1962), 965–970,
+  abstract and Section II (symmetries that leave the ground state invariant and broken generators).
+  <https://doi.org/10.1103/PhysRev.127.965>. [ref: goldstone_salam_weinberg_1962]
 * M. E. Peskin and D. V. Schroeder, An Introduction to Quantum Field Theory, Section 11.1
   (the generators that leave the minimum of the potential unchanged). [ref: peskin_schroeder_qft]
 * C. P. Burgess, Goldstone and Pseudo-Goldstone Bosons in Nuclear, Particle and Condensed-Matter
