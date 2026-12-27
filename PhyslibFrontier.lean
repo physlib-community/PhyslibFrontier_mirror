@@ -335,8 +335,10 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
+import PhyslibFrontier.QuantumMechanics.WeylSystem.IsKMSOnWeylOperators
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Generator
+import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.IsKMSOnWeylOperators
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.UncertaintyRelation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Vacuum
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.WickRule
@@ -507,6 +509,8 @@ import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Div
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Laplacian
 import PhyslibFrontier.SpaceAndTime.Space.Direction
+import PhyslibFrontier.SpaceAndTime.Space.FreeEvolution
+import PhyslibFrontier.SpaceAndTime.Space.FreeTwoPointFunction
 import PhyslibFrontier.SpaceAndTime.Space.OccupationCovariance
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
