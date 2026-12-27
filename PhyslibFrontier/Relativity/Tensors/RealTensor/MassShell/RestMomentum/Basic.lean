@@ -358,19 +358,6 @@ lemma stabilizer_restMomentum (hm : m ≠ 0) (c : SpeedOfLight) :
   ext Λ
   exact smul_restMomentum_eq_self_iff hm Λ
 
-/-- Changing the units of mass and velocity leaves the little group unchanged. -/
-lemma stabilizer_restMomentum_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      MulAction.stabilizer (restricted d) (restMomentum c m.val : Vector d)) := by
-  rw [isDimensionallyCorrect_fun_iff]
-  intro u v c
-  funext m
-  rw [scaleUnit_apply_fun_left, WithDim.scaleUnit_val, NNReal.smul_def, smul_eq_mul]
-  by_cases hm : m.val = 0
-  · simp [hm, restMomentum_eq_smul_basis]
-  rw [stabilizer_restMomentum hm, stabilizer_restMomentum
-    (mul_ne_zero (NNReal.coe_ne_zero.mpr (dimScale_pos v u M𝓭).ne') hm)]
-
 open MatrixGroups
 
 /-- For a particle of nonzero mass, the `SL(2, ℂ)` matrices that leave its rest momentum
@@ -487,17 +474,6 @@ lemma mul_sum_pauliMatrix_mul_conjTranspose (hm : m ≠ 0)
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [mul_comm]
 
-/-- Whether an `SL(2, ℂ)` matrix preserves the rest momentum is independent of units. -/
-lemma mem_comap_stabilizer_restMomentum_isDimensionallyCorrect (A : SL(2, ℂ)) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ) =>
-      A ∈ (MulAction.stabilizer (restricted 3) (restMomentum c m.val : Vector 3)).comap
-        toRestrictedLorentzGroup) := by
-  intro u v
-  funext c m
-  have h := congrFun (congrFun (stabilizer_restMomentum_isDimensionallyCorrect 3 u v) c) m
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left] at h ⊢
-  rw [h]
-
 /-!
 ## E. The negative-energy massive orbit
 -/
@@ -509,24 +485,6 @@ lemma orbit_neg_restMomentum (hm : 0 < m) :
     MulAction.orbit (LorentzGroup.restricted d) (-restMomentum (d := d) c m) =
       -(massShell c m) :=
   orbit_neg_eq_of_massShell_eq_orbit (massShell_eq_orbit_restMomentum hm)
-
-/-- Membership in the negative-energy massive orbit is independent of units. -/
-lemma mem_orbit_neg_restMomentum_isDimensionallyCorrect (d : ℕ) :
-    IsDimensionallyCorrect (fun (c : SpeedOfLight) (m : WithDim M𝓭 ℝ)
-      (p : WithDim (M𝓭 * (L𝓭 * T𝓭⁻¹)) (Vector d)) =>
-      0 < m.val ∧ p.val ∈ MulAction.orbit (LorentzGroup.restricted d)
-        (-restMomentum c m.val)) := by
-  intro u v
-  funext c m p
-  simp only [scaleUnit_apply_fun, scaleUnit_apply_fun_left, WithDim.scaleUnit_val,
-    NNReal.smul_def, smul_eq_mul]
-  have h := NNReal.coe_pos.mpr (dimScale_pos v u M𝓭)
-  apply propext
-  rw [mul_pos_iff_of_pos_left h]
-  refine and_congr_right fun hp => ?_
-  rw [orbit_neg_restMomentum (mul_pos h hp), orbit_neg_restMomentum hp]
-  apply smul_mem_neg_massShell_iff (NNReal.coe_pos.mpr (dimScale_pos v u _))
-  rw [SpeedOfLight.scaleUnit_val, mul_mul_mul_comm _ m.val, ← NNReal.coe_mul, ← map_mul]
 
 end Vector
 
