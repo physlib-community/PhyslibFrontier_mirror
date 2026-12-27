@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Basic
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.WickRule
 /-!
 
 # Displaced states and their classical limit
@@ -33,6 +33,10 @@ as `ℏ → 0`. So in the classical limit the expectation value of `W ℏ x` is 
 plane wave at `ξ`. The expectation value of a product of Weyl operators tends to the product of
 their classical values. So the limit has no fluctuations. It is the classical state `ξ`
 (Landsman, Section 5.1).
+
+The same holds for the field operators `Φ(x)`, the generators of the Weyl operators. In a
+displaced quasi-free state the mean of `Φ(x)` is exactly `ω(ξ, x)`. All correlation functions of the
+fields tend to the products of the classical values as `ℏ → 0`.
 
 For a particle in `n` dimensions, the vector `ξ = (p, -q)` stands for the phase-space point with
 momentum `p` and position `q`. There `ω(ξ, x)` is the value
@@ -64,6 +68,12 @@ harmonic oscillator, in
   `S` maps the displaced state at `ξ` to a displaced state at `S ξ`.
 - `WeylSystem.HbarFamily.tendsto_inner_map_displacedState` : the classical limit of evolved
   displaced states is the classical state at `S ξ`.
+- `WeylSystem.HbarFamily.inner_displacedState_generator` : the mean of a field operator in a
+  displaced quasi-free state is its classical value.
+- `WeylSystem.HbarFamily.inner_displacedState_prod_generator` : Wick's rule in a displaced state,
+  with the classical values and the two-point functions proportional to `ℏ`.
+- `WeylSystem.HbarFamily.tendsto_inner_displacedState_prod_generator` : the correlation functions
+  of the fields tend to the products of the classical values as `ℏ → 0`.
 
 ## iii. Table of contents
 
@@ -71,6 +81,7 @@ harmonic oscillator, in
 - B. The classical limit of displaced quasi-free states
 - C. The classical limit for a particle
 - D. Displaced states under a linear dynamics
+- E. Field operators in displaced states
 
 ## iv. References
 
@@ -248,6 +259,135 @@ lemma tendsto_inner_map_displacedState (hω : ω.IsAlt) (W : HbarFamily ω (H �
   refine (tendsto_inner_displacedState_apply_displacedState hω W hΨ (S ξ) x).congr'
     (eventually_nhdsWithin_of_forall fun ℏ hℏ => ?_)
   simp only [W.map_displacedState (hU ℏ hℏ), hUΨ ℏ hℏ]
+
+/-!
+
+## E. Field operators in displaced states
+
+The field operator `Φ(x)` at `ℏ` is the generator `(W ℏ).generator x` of the Weyl operators
+`W ℏ (t x)`, for a real parameter `t`. It is the quantum counterpart of the linear observable
+`A_cl(x)`. In a displaced quasi-free state its mean is the classical value `ω(ξ, x)`, exactly. If
+the state has covariance `|ℏ| • η`, the variance of the field is `|ℏ| η(x, x)/2`.
+
+The correlation functions of the fields obey Wick's rule. Each contracted pair of fields gives a
+two-point function of the state at the origin, which is proportional to Planck's constant. Each
+uncontracted field gives its classical value. So as `ℏ → 0` only the term without contractions is
+left. All correlation functions then tend to the products of the classical values. This is how the
+classical theory arises from the quantum one.
+
+-/
+
+/-- In a quasi-free state `Ψ` displaced to the phase-space point `ξ`, the mean of the field `Φ(x)`
+of a phase-space vector `x` is its classical value `ω(ξ, x)`, for every `ℏ ≠ 0`. Here `ω` is an
+antisymmetric form, and `φ` is the field `Φ(x)` applied to the displaced state. -/
+lemma inner_displacedState_generator (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H)) {ℏ : ℝ}
+    (hℏ : ℏ ≠ 0) {η : LinearMap.BilinForm ℝ V} {Ψ : H} (h : (W ℏ).IsQuasiFree η Ψ) (ξ x : V)
+    {φ : H} (hφ : (W.displacedState ℏ ξ Ψ, φ) ∈ ((W ℏ).generator x).graph) :
+    ⟪W.displacedState ℏ ξ Ψ, φ⟫_ℂ = ω ξ x := by
+  rw [(LinearPMap.image_iff (h.mem_domain_generator_apply (hω.smul ℏ) x (ℏ⁻¹ • ξ))).2 hφ,
+    displacedState_eq, h.inner_apply_generator_apply (hω.smul ℏ)]
+  simp [hℏ]
+
+/-- In a displaced quasi-free state, the variance of the field `Φ(x)` of a phase-space vector `x`
+about its classical value `ω(ξ, x)` is `η(x, x)/2`. Here `Ψ` has covariance `η` and is displaced to
+the phase-space point `ξ`, for an antisymmetric form `ω` and `ℏ ≠ 0`. The state `φ` is `Φ(x)`
+applied to the displaced state. So if `η` is proportional to `ℏ`, the field becomes sharp in the
+classical limit. -/
+lemma norm_generator_displacedState_sub_sq (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H)) {ℏ : ℝ}
+    (hℏ : ℏ ≠ 0) {η : LinearMap.BilinForm ℝ V} {Ψ : H} (h : (W ℏ).IsQuasiFree η Ψ) (ξ x : V)
+    {φ : H} (hφ : (W.displacedState ℏ ξ Ψ, φ) ∈ ((W ℏ).generator x).graph) :
+    ‖φ - (ω ξ x : ℂ) • W.displacedState ℏ ξ Ψ‖ ^ 2 = η x x / 2 := by
+  have hc : (ℏ • ω) (ℏ⁻¹ • ξ) x = ω ξ x := by simp [hℏ]
+  rw [(LinearPMap.image_iff (h.mem_domain_generator_apply (hω.smul ℏ) x (ℏ⁻¹ • ξ))).2 hφ,
+    displacedState_eq, ← hc, h.norm_generator_apply_sub_sq (hω.smul ℏ)]
+
+/-- Every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators of phase-space vectors `x₁, …, xₙ` is defined
+on a displaced quasi-free state, for an antisymmetric form `ω`. -/
+lemma mem_domain_prod_generator_displacedState (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H))
+    (ℏ : ℝ) {η : LinearMap.BilinForm ℝ V} {Ψ : H} (h : (W ℏ).IsQuasiFree η Ψ) (ξ : V) {n : ℕ}
+    (x : Fin n → V) :
+    W.displacedState ℏ ξ Ψ ∈ (List.ofFn fun i => (W ℏ).generator (x i)).prod.domain :=
+  h.mem_domain_prod_generator_apply (hω.smul ℏ) _ x
+
+/-- **Wick's rule** in a displaced quasi-free state, with Planck's constant `ℏ ≠ 0`. The state `Ψ`
+has covariance `|ℏ| • η` and is displaced to the phase-space point `ξ`. The correlation of the
+fields `Φ(x₁) ⋯ Φ(xₙ)` of phase-space vectors `x₁, …, xₙ` is a sum over all Wick contractions. Each
+contracted pair `j < k` gives the two-point function
+`|ℏ| (η(xⱼ, xₖ) + η(xₖ, xⱼ))/4 + iℏω(xⱼ, xₖ)/2`. Each uncontracted field gives its classical value
+`ω(ξ, xₖ)`. -/
+lemma inner_displacedState_prod_generator (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H)) {ℏ : ℝ}
+    (hℏ : ℏ ≠ 0) {η : LinearMap.BilinForm ℝ V} {Ψ : H} (h : (W ℏ).IsQuasiFree (|ℏ| • η) Ψ) (ξ : V)
+    {n : ℕ} (x : Fin n → V) {φ : H}
+    (hφ : (W.displacedState ℏ ξ Ψ, φ) ∈
+      (List.ofFn fun i => (W ℏ).generator (x i)).prod.graph) :
+    ⟪W.displacedState ℏ ξ Ψ, φ⟫_ℂ = ∑ c : WickContraction n,
+      (∏ p, (((|ℏ| : ℝ) : ℂ) * (η (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p)) +
+            η (x (c.sndFieldOfContract p)) (x (c.fstFieldOfContract p))) / 4 +
+          I * ℏ * ω (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p)) / 2)) *
+        ∏ i ∈ c.uncontracted, (ω ξ (x i) : ℂ) := by
+  have hc (i : Fin n) : (ℏ • ω) (ℏ⁻¹ • ξ) (x i) = ω ξ (x i) := by simp [hℏ]
+  rw [(LinearPMap.image_iff (h.mem_domain_prod_generator_apply (hω.smul ℏ) (ℏ⁻¹ • ξ) x)).2 hφ,
+    displacedState_eq, h.wick_rule_apply (hω.smul ℏ)]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  simp only [hc]
+  simp only [h.inner_generator_generator, LinearMap.smul_apply, smul_eq_mul]
+  congr 1
+  refine Finset.prod_congr rfl fun p _ => ?_
+  push_cast
+  ring
+
+/-- The classical limit of the correlation functions of the field operators. The quasi-free states
+`Ψ ℏ` have covariance `|ℏ| • η` and are displaced to the phase-space point `ξ`. Let `x₁, …, xₙ` be
+phase-space vectors. As `ℏ → 0`, the correlation of `Φ(x₁) ⋯ Φ(xₙ)` tends to the product
+`ω(ξ, x₁) ⋯ ω(ξ, xₙ)` of the classical values, for an antisymmetric form `ω`. The state `φ ℏ` is
+the product of the fields applied to the displaced state. -/
+lemma tendsto_inner_displacedState_prod_generator (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ V} {Ψ : ℝ → H}
+    (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ)) (ξ : V) {n : ℕ} (x : Fin n → V)
+    {φ : ℝ → H} (hφ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W.displacedState ℏ ξ (Ψ ℏ), φ ℏ) ∈
+      (List.ofFn fun i => (W ℏ).generator (x i)).prod.graph) :
+    Tendsto (fun ℏ : ℝ => ⟪W.displacedState ℏ ξ (Ψ ℏ), φ ℏ⟫_ℂ) (𝓝[≠] 0)
+      (𝓝 (∏ i, (ω ξ (x i) : ℂ))) := by
+  set F : WickContraction n → ℝ → ℂ := fun c ℏ =>
+    (∏ p, (((|ℏ| : ℝ) : ℂ) * (η (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p)) +
+          η (x (c.sndFieldOfContract p)) (x (c.fstFieldOfContract p))) / 4 +
+        I * ℏ * ω (x (c.fstFieldOfContract p)) (x (c.sndFieldOfContract p)) / 2)) *
+      ∏ i ∈ c.uncontracted, (ω ξ (x i) : ℂ)
+  have hF (c : WickContraction n) : Continuous (F c) := by fun_prop
+  have h0 (c : WickContraction n) (hc : c ≠ WickContraction.empty) : F c 0 = 0 := by
+    obtain ⟨i, j, hij⟩ := WickContraction.exists_pair_of_not_eq_empty c hc
+    simp only [F]
+    rw [Finset.prod_eq_zero (Finset.mem_univ (⟨{i, j}, hij⟩ : c.1)) (by simp), zero_mul]
+  have hempty : F WickContraction.empty 0 = ∏ i, (ω ξ (x i) : ℂ) := by
+    have : IsEmpty (WickContraction.empty (n := n)).1 := Finset.isEmpty_coe_sort.2
+      (Finset.card_eq_zero.1 ((WickContraction.card_zero_iff_empty _).2 rfl))
+    simp only [F, Finset.univ_eq_empty, Finset.prod_empty, one_mul,
+      WickContraction.uncontracted_empty]
+  have hsum : ∑ c, F c 0 = ∏ i, (ω ξ (x i) : ℂ) := by
+    rw [Finset.sum_eq_single WickContraction.empty (fun c _ hc => h0 c hc) (by simp), hempty]
+  rw [← hsum]
+  refine (((continuous_finsetSum _ fun c _ => hF c).tendsto 0).mono_left
+    nhdsWithin_le_nhds).congr' (eventually_nhdsWithin_of_forall fun ℏ hℏ => ?_)
+  exact (inner_displacedState_prod_generator hω W hℏ (hΨ ℏ hℏ) ξ x (hφ ℏ hℏ)).symm
+
+/-- The classical limit of the correlations of the quantum linear observables of a particle in `n`
+dimensions. The quantum linear observable of a phase-space vector `x` is the generator of the Weyl
+operators `W ℏ (t x)`, for a real parameter `t`. The states `Ψ ℏ` are quasi-free with covariance
+`|ℏ| • η`. They are displaced to the phase-space point with position `q` and momentum `p`. Let
+`x₁, …, xₘ` be phase-space vectors. As `ℏ → 0`, the correlation of their quantum linear observables
+tends to the product of the classical values `linearObservable (x i) p q`. The state `φ ℏ` is the
+product of these observables applied to the displaced state. -/
+lemma tendsto_inner_displacedState_prod_generator_linearObservable {n m : ℕ}
+    (W : HbarFamily (Space.symplecticForm n) (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ (Space n × Space n)} {Ψ : ℝ → H}
+    (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ))
+    (x : Fin m → Space n × Space n) (p q : Space n) {φ : ℝ → H}
+    (hφ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W.displacedState ℏ (p, -q) (Ψ ℏ), φ ℏ) ∈
+      (List.ofFn fun i => (W ℏ).generator (x i)).prod.graph) :
+    Tendsto (fun ℏ : ℝ => ⟪W.displacedState ℏ (p, -q) (Ψ ℏ), φ ℏ⟫_ℂ) (𝓝[≠] 0)
+      (𝓝 (∏ i, (ClassicalMechanics.linearObservable (x i) p q : ℂ))) := by
+  simpa [ClassicalMechanics.linearObservable_apply, real_inner_comm, add_comm] using
+    tendsto_inner_displacedState_prod_generator (Space.symplecticForm_isAlt n) W hΨ (p, -q) x hφ
 
 end HbarFamily
 

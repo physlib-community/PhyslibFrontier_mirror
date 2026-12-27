@@ -27,6 +27,10 @@ constant, so we write it as `|ℏ| • η`. The vacuum expectation value of `W �
 `e^{-|ℏ| η(x, x)/4}`, which tends to one as `ℏ → 0`. So in the classical limit the expectation
 values in the coherent state are those of the classical field, without fluctuations.
 
+The same holds for the smeared field operators themselves. In a coherent state the mean of the field
+operator of `x` is exactly `∫ f φ + ∫ g π`. As `ℏ → 0`, the correlation functions of the field
+operators tend to the products of these classical values.
+
 The classical limit is proved for any quantum scalar field with such vacuum states. No example is
 constructed yet. The expected example is the vacuum of the free field on Fock space. The twisted
 regular representation, which is an example for the commutators in
@@ -41,11 +45,16 @@ regular representation, which is an example for the commutators in
   values for the classical field.
 - `QuantumScalarField.tendsto_inner_coherentState_prod_ofFn_apply_coherentState` : the same for
   products of Weyl operators.
+- `QuantumScalarField.inner_coherentState_generator` : the mean of a smeared field operator in a
+  coherent state is the smeared classical field.
+- `QuantumScalarField.tendsto_inner_coherentState_prod_generator` : the correlation functions of the
+  field operators tend to the products of the smeared classical fields.
 
 ## iii. Table of contents
 
 - A. Coherent states
 - B. The classical limit of coherent states
+- C. The field operators in coherent states
 
 ## iv. References
 
@@ -142,5 +151,45 @@ lemma tendsto_inner_coherentState_prod_ofFn_apply_coherentState
   simp only [smearedField_toLp]
   exact W.tendsto_inner_displacedState_prod_ofFn_apply_displacedState (symplecticForm_isAlt d) hΩ
     _ x
+
+/-!
+
+## C. The field operators in coherent states
+
+The smeared field operator of a pair `x = (f, g)` of test functions is the generator
+`(W ℏ).generator x` of the Weyl operators `W ℏ (t x)`, for a real parameter `t`. It is the quantum
+counterpart of the smeared classical field `∫ f φ + ∫ g π`.
+
+-/
+
+/-- In a coherent state of a quantum scalar field, the mean of a smeared field operator is the
+smeared classical field, for every `ℏ ≠ 0`. The coherent state is at the classical field `φ` with
+canonical momentum `π`. For a pair `x = (f, g)` of test functions, the mean of the field operator of
+`x` is `smearedField x π φ`, that is `∫ f φ + ∫ g π`. The vacuum `Ω` is assumed quasi-free, and `χ`
+is the field operator applied to the coherent state. -/
+lemma inner_coherentState_generator (W : QuantumScalarField d (H →L[ℂ] H)) {ℏ : ℝ} (hℏ : ℏ ≠ 0)
+    {η : LinearMap.BilinForm ℝ (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))} {Ω : H}
+    (hΩ : (W ℏ).IsQuasiFree η Ω) (x : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) (π φ : 𝓢(Space d, ℝ))
+    {χ : H} (hχ : (W.coherentState ℏ π φ Ω, χ) ∈ ((W ℏ).generator x).graph) :
+    ⟪W.coherentState ℏ π φ Ω, χ⟫_ℂ = smearedField x (π.toLp 2) (φ.toLp 2) := by
+  rw [smearedField_toLp]
+  exact W.inner_displacedState_generator (symplecticForm_isAlt d) hℏ hΩ _ x hχ
+
+/-- Classical field theory as the limit of quantum field theory, for correlation functions in
+coherent states. Let `x₁, …, xₙ` be pairs of test functions. The coherent states are at the
+classical field `φ` with canonical momentum `π`. As `ℏ → 0`, the correlation of the smeared field
+operators of `x₁, …, xₙ` tends to the product of the smeared classical fields
+`smearedField (x i) π φ`. The vacuum states `Ω ℏ` are assumed quasi-free with covariance `|ℏ| • η`,
+and `χ ℏ` is the product of the field operators applied to the coherent state. -/
+lemma tendsto_inner_coherentState_prod_generator (W : QuantumScalarField d (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))} {Ω : ℝ → H}
+    (hΩ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ω ℏ))
+    {n : ℕ} (x : Fin n → 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) (π φ : 𝓢(Space d, ℝ)) {χ : ℝ → H}
+    (hχ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W.coherentState ℏ π φ (Ω ℏ), χ ℏ) ∈
+      (List.ofFn fun i => (W ℏ).generator (x i)).prod.graph) :
+    Tendsto (fun ℏ : ℝ => ⟪W.coherentState ℏ π φ (Ω ℏ), χ ℏ⟫_ℂ) (𝓝[≠] 0)
+      (𝓝 (∏ i, (smearedField (x i) (π.toLp 2) (φ.toLp 2) : ℂ))) := by
+  simp only [smearedField_toLp]
+  exact W.tendsto_inner_displacedState_prod_generator (symplecticForm_isAlt d) hΩ _ x hχ
 
 end QuantumScalarField

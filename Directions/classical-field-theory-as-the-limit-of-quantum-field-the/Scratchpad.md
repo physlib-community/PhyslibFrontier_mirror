@@ -13,7 +13,7 @@ argument order `f p q`, momentum first).
 - `WeylSystem/Basic.lean`: commutator `[W(x), W(y)] = -2i sin(ω(x,y)/2) W(x+y)`, group
   commutator `e^{-iω(x,y)}`, exact commutativity for the zero form (`ℏ = 0`), `norm_apply_le_one`,
   `norm_smul_apply_le` (`‖c • W(x)‖ ≤ ‖c‖`), and `inner_apply_apply_apply`
-  (`⟨W(y) ψ, W(x) W(y) ψ⟩ = e^{iω(y,x)} ⟨ψ, W(x) ψ⟩`).
+  (`⟨W(y) ψ, W(x) W(y) ψ⟩ = e^{iω(y,x)} ⟨ψ, W(x) ψ⟩`), and `apply_neg_apply` (`W(-y) W(y) ψ = ψ`).
 - `PhyslibFrontier/QuantumMechanics/WeylSystem/HbarFamily/Basic.lean` (moved there from
   `WeylSystem/HbarFamily.lean` when the folder `HbarFamily/` was made): the structure
   `WeylSystem.HbarFamily ω A`, with one field `toWeylSystem : ∀ ℏ : ℝ, WeylSystem (ℏ • ω) A` and a
@@ -57,6 +57,20 @@ argument order `f p q`, momentum first).
     `ξ = (π, -φ)`, and its limit (also for products of Weyl operators), which is the classical field
     `φ` with momentum `π`.
 
+- Field operators `(W ℏ).generator x` (not only Weyl operators) in displaced quasi-free states.
+  - `WeylSystem/IsQuasiFree/Generator.lean`, section E: `Φ(x) W(y)Ψ = W(y)(Φ(x)Ψ + ω(y,x)Ψ)`,
+    mean `ω(y,x)`, variance `η(x,x)/2`.
+  - `WeylSystem/IsQuasiFree/WickRule.lean`, section C: Wick's rule in `W(y)Ψ`
+    (`wick_rule_apply`; uncontracted fields give `ω(y, x_i)`).
+  - `HbarFamily/DisplacedState.lean`, section E: mean `ω(ξ,x)` exactly, variance `|ℏ|η(x,x)/2`,
+    Wick's rule as an exact expansion in `ℏ`, and
+    `tendsto_inner_displacedState_prod_generator`: all correlation functions tend to
+    `∏ ω(ξ, x_i)` (also for a particle, with `linearObservable`).
+  - `QFT/ScalarField/CoherentState.lean`, section C: the same for the smeared field operators,
+    mean `smearedField x π φ`.
+  - Statements take `φ` with `(χ, φ)` in the graph of the product of the fields; it exists by
+    `mem_domain_prod_generator_displacedState`. Mathlib's `LinearPMap.image_iff` turns such a graph
+    membership into `φ = T ⟨χ, hχ⟩`.
 - Dynamics of coherent states (first dynamics step).
   - `HbarFamily/DisplacedState.lean`: if a unitary `U` has `U (W ℏ x ψ) = W ℏ (S x) (U ψ)`
     (Schrödinger-picture evolution for the linear classical motion `S` of phase-space points `ξ`),
@@ -107,9 +121,8 @@ argument order `f p q`, momentum first).
 1. Exact Dirac correspondence for CCR systems: for `S : CCRSystem (ℏ • Space.symplecticForm n) 𝒜`,
    `[S x, S y] = iℏ {A_cl(x), A_cl(y)} • 1` (e.g. a lemma in `CCRSystem/Basic.lean` or a new
    `CCRSystem/ClassicalLimit.lean`), and the same for the Schrödinger field operators with `ℏ`.
-2. More on classical states: the mean of the field operator `WeylSystem.generator` in a displaced
-   state is `ω(ξ, x)` and its variance is `|ℏ| η(x, x)/2 → 0`; the displaced ground state of
-   `HbarFamily.schrodingerRepresentation` as an explicit Gaussian wave packet.
+2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
+   as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of
    `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean` is `e^{-it(H - E₀)/ℏ}` for the quantum
    Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
@@ -118,9 +131,10 @@ argument order `f p q`, momentum first).
 4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
    space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
    `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
-   `QFT/ScalarField/CoherentState.lean`. Then the dynamics: the classical Klein–Gordon flow on
-   pairs of test functions preserves `ScalarField.symplecticForm`, and coherent states follow it
-   (use `map_displacedState` and `tendsto_inner_map_displacedState`, with the unitary from
-   `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for `quantumEvolution`).
+   `QFT/ScalarField/CoherentState.lean`, which until then assume it. Then the dynamics: the
+   classical Klein–Gordon flow on pairs of test functions preserves `ScalarField.symplecticForm`,
+   and coherent states follow it (use `map_displacedState` and `tendsto_inner_map_displacedState`,
+   with the unitary from `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for
+   `quantumEvolution`).
 5. Complex-valued plane-wave Poisson bracket `{e^{iA_cl(x)}, e^{iA_cl(y)}}` is only explained in
    docs (Physlib's bracket is real-valued); formalize via real and imaginary parts if needed.
