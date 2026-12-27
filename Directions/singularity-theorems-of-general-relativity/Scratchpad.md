@@ -27,6 +27,8 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - Curves are functions `γ : ℝ → M` with a set `s` of parameters. A single curve is `C^1`. The
   futures use finite chains of such curves (`Relation.ReflTransGen`), so piecewise `C^1` curves as
   in O'Neill, not the locally Lipschitz curves of Steinbauer. Transitivity is then immediate.
+  The causal future allows the empty chain (`ReflTransGen`), the chronological one does not
+  (`TransGen`), so `p ∈ I⁺(p)` means that there is a closed chain of timelike curves.
 - Causal character follows Steinbauer: timelike `< 0`, null `= 0` and nonzero, causal is timelike
   or null, spacelike `> 0` or zero.
 
@@ -92,6 +94,16 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   (`J⁺`) and `T.causalPast p` (`J⁻`, defined as the causal future for `-T`);
   transitivity; later events of a future-directed curve are in the causal future of earlier ones;
   `mem_causalPast_iff`.
+- `.../TimeOrientation/FutureDirectedTimelikeCurve.lean`: `T.IsFutureDirectedTimelikeCurveOn γ s`
+  (`mono`, `comp`, `comp_neg`); `exists_isFutureDirectedTimelikeCurveOn_of_convex` (straight lines
+  in a chart are timelike curves); `eventually_exists_isFutureDirectedTimelikeCurveOn` (the end of
+  a timelike curve can be bent to reach every nearby event).
+- `.../TimeOrientation/ChronologicalFuture.lean`: `T.chronologicalFuture p` (`I⁺`) and
+  `T.chronologicalPast p` (`I⁻`); `I⁺ ⊆ J⁺`; transitivity; `I⁺` and `I⁻` are open.
+- For these, in `TimeOrientation/Basic.lean`: the future-directed timelike vectors are open in the
+  tangent bundle, also in chart coordinates. In `LorentzianMetric/Basic.lean`:
+  `continuous_inner_along`. In `VelocityWithin.lean`: `velocityWithin_map` (velocity of `f ∘ γ`)
+  and `hasDerivWithinAt_extChartAt_comp`.
 
 ## Next steps
 
@@ -104,15 +116,20 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
    Mathlib's `riemannianMetricVectorSpace`. Give it the time orientation of the constant field
-   `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone.
-3. The chronological future (Steinbauer, Section 2.2), best done before steps 1 and 2.
-   `TimeOrientation/TimelikeCurve.lean`: `IsFutureDirectedTimelikeCurveOn`, a structure which
-   extends `IsFutureDirectedCurveOn` with `g.IsTimelike (velocityWithin I γ s t)`; `mono`, `comp`
-   and `comp_neg` follow from the lemmas for `IsFutureDirectedCurveOn` with `isTimelike_smul_iff`
-   and `isTimelike_neg_iff`. Then `TimeOrientation/ChronologicalFuture.lean`: `I⁺` is defined like
-   `causalFuture` with `Relation.TransGen` in place of `ReflTransGen`; `I⁺ ⊆ J⁺`, transitivity,
-   `I⁻`, closed timelike curves. Then achronal sets, the futures of a set of events, the openness
-   of `I⁺` and the push-up principle (`p ≪ q ≤ r` gives `p ≪ r`). The last two are much harder.
+   `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone, and
+   `chronologicalFuture` with `Lorentz.Vector.interiorFutureLightCone`
+   (`Relativity/Causality/InteriorFutureLightCone.lean`).
+3. Achronal sets, best done next (about 150 lines).
+   `TimeOrientation/IsAchronal.lean`: `T.IsAchronal A := ∀ p ∈ A, ∀ q ∈ A, q ∉ T.chronologicalFuture
+   p`, with `mono`; achronal for `-T` iff for `T`; `{p}` is achronal iff `p ∉ I⁺(p)`; a timelike
+   curve meets an achronal set at most once; the closure of an achronal set is achronal (`I⁺`, `I⁻`
+   are open); and the boundary of `⋃ p ∈ A, I⁺(p)` is achronal (if `r ∈ I⁺(q)` with `q`, `r` on the
+   boundary, then `I⁻(r)` is a neighbourhood of `q`, so it meets `I⁺(A)`, so `r ∈ I⁺(A)`, which is
+   open). Sources: Steinbauer, Section 3.3; O'Neill, Chapter 14.
+   Later: the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`), so that the boundary
+   of `I⁺(A)` is the boundary of `J⁺(A)` and `interior (J⁺(p)) = I⁺(p)`. It is much harder than
+   openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,
+   Proposition 46), or one works in normal neighbourhoods, which need geodesics (step 4).
 4. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
@@ -120,7 +137,8 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 5. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-6. Trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+6. The future horismos `J⁺(A) \ I⁺(A)` and future trapped sets (they need step 3),
+   trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
 Small things left out, to add when needed: `IsTimeOrientable` (a time orientation exists); the
@@ -136,7 +154,9 @@ allows it, the lemmas take a timelike vector).
   `map_sub` and `inner_smul_right` work.
 - The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`,
   `TimeCone`, `CausalCone`, `TimeOrientation/Basic`, `TimeOrientation/FutureDirectedCurve`,
-  `TimeOrientation/CausalFuture`. A lemma about two of these goes in the later file.
+  `TimeOrientation/CausalFuture`, `TimeOrientation/FutureDirectedTimelikeCurve`,
+  `TimeOrientation/ChronologicalFuture`. A lemma about two of these
+  goes in the later file.
 - For a closure, `ContinuousWithinAt.mem_closure` along the path `c ↦ c • v + w` with `c` in
   `Set.Ioi 0` avoids sequences, see `IsTimelike.closure_timeCone`.
 - To build a section of the tangent bundle from another (as for `-T`), turn `Continuous` into
@@ -148,6 +168,10 @@ allows it, the lemmas take a timelike vector).
 - `rw` with `ContinuousLinearMap.comp_apply` or `map_smul` fails on an `mfderivWithin` of a curve,
   because `TangentSpace 𝓘(ℝ) t` is not unfolded to `ℝ`. Give the equality as a term instead, as in
   `velocityWithin_comp`.
+- To show a property of velocities is stable, work in `TangentBundle I M`: the velocity of
+  `(extChartAt I x).symm ∘ y` is given by `tangentMapWithin`, which is continuous.
+- For the velocity of a curve given in a chart use `velocityWithin_map`, and for stability of a
+  property of velocities `eventually_isTimelike_and_isFutureDirected_extChartAt_symm`.
 - `TangentSpace I x` has a topology but no norm instance, so `ContinuousLinearMap.continuous₂` and
   `Continuous.clm_apply` do not apply to `g.inner x` directly. Prove the continuity for a bilinear
   map on `E` and apply it to `g.inner x`, as in `continuous_inner_self`.

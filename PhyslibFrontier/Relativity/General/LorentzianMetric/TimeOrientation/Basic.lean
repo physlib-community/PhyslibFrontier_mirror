@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.CausalCone
 /-!
@@ -27,6 +28,10 @@ A causal vector is future-directed exactly when it has a negative scalar product
 future-directed timelike vector. So every observer whose velocity is future-directed agrees on the
 future.
 
+The future-directed timelike vectors form an open set of the tangent bundle. So a small enough
+change of the event and of the velocity keeps an observer moving to the future. This is the fact
+behind the openness of the chronological future of an event.
+
 Reversing the vector field gives the reverse time orientation, whose future is the past. On a
 connected spacetime there are only these two choices of the future. The vector field of any other
 time orientation is future-directed everywhere or past-directed everywhere, so it has the same
@@ -45,6 +50,11 @@ continuous.
 - `LorentzianMetric.TimeOrientation.IsPastDirected` : a causal vector which points to the past.
 - `LorentzianMetric.TimeOrientation.isFutureDirected_or_isPastDirected` : every causal vector is
   future-directed or past-directed.
+- `LorentzianMetric.TimeOrientation.isOpen_setOf_isTimelike_and_isFutureDirected` : the
+  future-directed timelike vectors form an open subset of the tangent bundle.
+- `LorentzianMetric.TimeOrientation.eventually_isTimelike_and_isFutureDirected_extChartAt_symm` :
+  in a coordinate chart, velocities close to a future-directed timelike one stay future-directed and
+  timelike at nearby positions.
 - `LorentzianMetric.TimeOrientation.IsFutureDirected.inner_nonpos` : two future-directed vectors
   have a scalar product which is not positive.
 - `LorentzianMetric.TimeOrientation.isFutureDirected_iff_inner_neg` : a causal vector is
@@ -74,9 +84,9 @@ continuous.
 
 @[expose] public section
 
-open Bundle
+open Bundle Filter
 
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace GeneralRelativity
 
@@ -212,6 +222,69 @@ lemma isFutureDirected_or_isPastDirected (hv : g.IsCausal v) :
 /-- No vector is both future-directed and past-directed. -/
 lemma IsFutureDirected.not_isPastDirected (hv : T.IsFutureDirected v) : ¬ T.IsPastDirected v :=
   fun hv' => (isPastDirected_iff.mp hv').2.not_gt hv.inner_apply_neg
+
+variable (T) in
+/-- The future-directed timelike vectors form an open subset of the tangent bundle. So a small
+change of the event and of the velocity keeps an observer moving to the future. -/
+lemma isOpen_setOf_isTimelike_and_isFutureDirected :
+    IsOpen {v : TangentBundle I M | g.IsTimelike v.2 ∧ T.IsFutureDirected v.2} := by
+  have h : {v : TangentBundle I M | g.IsTimelike v.2 ∧ T.IsFutureDirected v.2} =
+      {v | g.inner v.1 v.2 v.2 < 0} ∩ {v | g.inner v.1 (T v.1) v.2 < 0} :=
+    Set.ext fun v ↦ isTimelike_and_isFutureDirected_iff.trans Iff.rfl
+  rw [h]
+  have hv : Continuous fun v : TangentBundle I M ↦ (⟨v.1, v.2⟩ : TangentBundle I M) :=
+    continuous_id
+  have hT : Continuous fun v : TangentBundle I M ↦ (⟨v.1, T v.1⟩ : TangentBundle I M) :=
+    T.continuous.comp (FiberBundle.continuous_proj E (TangentSpace I))
+  exact (isOpen_lt (g.continuous_inner_along hv hv) continuous_const).inter
+    (isOpen_lt (g.continuous_inner_along hT hv) continuous_const)
+
+variable (T) in
+/-- In the coordinate chart at an event `x`, positions close to `x` and velocities close to a
+future-directed timelike velocity `w` at `x` give future-directed timelike tangent vectors. -/
+lemma eventually_isTimelike_and_isFutureDirected_extChartAt_symm (x : M) {w : E}
+    (hw : g.IsTimelike (x := x) w) (hw' : T.IsFutureDirected (x := x) w) :
+    ∀ᶠ z in 𝓝[(extChartAt I x).target] (extChartAt I x x) ×ˢ 𝓝 w,
+      g.IsTimelike
+          (mfderivWithin 𝓘(ℝ, E) I (extChartAt I x).symm (extChartAt I x).target z.1 z.2) ∧
+        T.IsFutureDirected
+          (mfderivWithin 𝓘(ℝ, E) I (extChartAt I x).symm (extChartAt I x).target z.1 z.2) := by
+  set φ := extChartAt I x
+  set e := trivializationAt E (TangentSpace I) x
+  have hD (y : E) (hy : y ∈ φ.target) (u : E) : e.symm (φ.symm y) u =
+      mfderivWithin 𝓘(ℝ, E) I φ.symm φ.target y u := by
+    have hs : φ.symm y ∈ (chartAt H x).source := by
+      simpa only [φ, extChartAt_source] using φ.map_target hy
+    rw [← e.symmL_apply (R := ℝ) (by simpa [e] using hs),
+      TangentBundle.symmL_trivializationAt hs, φ.right_inv hy,
+      mfderivWithin_subset (extChartAt_target_subset_range x)
+        (uniqueDiffOn_extChartAt_target x y hy).uniqueMDiffWithinAt
+        (mdifferentiableWithinAt_extChartAt_symm hy)]
+    rfl
+  have hmem : φ x ∈ φ.target := mem_extChartAt_target x
+  have hx : e.symm x w = w := by
+    have h := hD (φ x) hmem w
+    rw [mfderivWithin_subset (extChartAt_target_subset_range x)
+      (uniqueDiffOn_extChartAt_target x _ hmem).uniqueMDiffWithinAt
+      (mdifferentiableWithinAt_extChartAt_symm hmem), mfderivWithin_range_extChartAt_symm,
+      extChartAt_to_inv] at h
+    exact h
+  have he : ContinuousAt (fun z : M × E ↦ (⟨z.1, e.symm z.1 z.2⟩ : TangentBundle I M)) (x, w) :=
+    e.continuousOn_symm.continuousAt (prod_mem_nhds
+      (e.open_baseSet.mem_nhds (FiberBundle.mem_baseSet_trivializationAt' x)) univ_mem)
+  have hφ : Tendsto φ.symm (𝓝[φ.target] (φ x)) (𝓝 x) := by
+    simpa only [ContinuousWithinAt, φ, extChartAt_to_inv] using
+      (continuousOn_extChartAt_symm (I := I) x) _ hmem
+  have hO : ∀ᶠ z in 𝓝 (x, w), g.IsTimelike (e.symm z.1 z.2) ∧ T.IsFutureDirected (e.symm z.1 z.2) :=
+    he.eventually_mem (T.isOpen_setOf_isTimelike_and_isFutureDirected.mem_nhds
+      (show g.IsTimelike (e.symm x w) ∧ T.IsFutureDirected (e.symm x w) by
+        rw [hx]
+        exact ⟨hw, hw'⟩))
+  rw [nhds_prod_eq] at hO
+  filter_upwards [(hφ.prodMap tendsto_id).eventually hO,
+    prod_mem_prod self_mem_nhdsWithin univ_mem] with z hz hzt
+  rw [Prod.map_fst, Prod.map_snd, hD z.1 hzt.1] at hz
+  exact hz
 
 /-!
 

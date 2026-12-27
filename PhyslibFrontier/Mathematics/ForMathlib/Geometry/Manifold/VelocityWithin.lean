@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 
@@ -23,6 +24,10 @@ the one-sided derivative.
 The velocity depends on the parameter of the curve. If the parameter `t` is replaced by `f t`, the
 velocity is multiplied by the derivative of `f`.
 
+A differentiable map `f` sends the curve to the curve `f ∘ γ`. The velocity of this image is the
+derivative of `f` applied to the velocity of `γ`. In a coordinate chart around `γ t`, the velocity
+at `t` is the ordinary derivative of the coordinates of the curve.
+
 ## ii. Key results
 
 - `Manifold.velocityWithin` : the velocity of a curve in a manifold.
@@ -30,11 +35,16 @@ velocity is multiplied by the derivative of `f`.
   of the new parameter.
 - `Manifold.velocityWithin_comp_neg` : a curve run backwards has the opposite velocity.
 - `Manifold.velocityWithin_mono` : a part of a curve has the same velocity as the whole curve.
+- `Manifold.velocityWithin_map` : the velocity of the image of a curve under a map is the derivative
+  of the map applied to the velocity of the curve.
+- `Manifold.hasDerivWithinAt_extChartAt_comp` : in the chart at one of its points, the derivative of
+  the coordinates of a curve there is its velocity.
 
 ## iii. Table of contents
 
 - A. The velocity of a curve
 - B. Changes of parameter and parts of a curve
+- C. Images of a curve
 
 ## iv. References
 
@@ -103,5 +113,35 @@ lemma velocityWithin_comp_neg (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s (
 lemma velocityWithin_mono (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s t) (hus : u ⊆ s)
     (hu : UniqueDiffWithinAt 𝕜 u t) : velocityWithin I γ u t = velocityWithin I γ s t := by
   rw [velocityWithin, mfderivWithin_subset hus hu.uniqueMDiffWithinAt hγ, velocityWithin]
+
+/-!
+
+## C. Images of a curve
+
+-/
+
+/-- The velocity of the image `f ∘ γ` of a curve under a map `f` between manifolds is the derivative
+of `f` applied to the velocity of the curve. -/
+lemma velocityWithin_map {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {H' : Type*}
+    [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'} {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace H' M'] {f : M → M'} {v : Set M} (hf : MDifferentiableWithinAt I I' f v (γ t))
+    (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s t) (hsv : s ⊆ γ ⁻¹' v)
+    (hs : UniqueDiffWithinAt 𝕜 s t) :
+    velocityWithin I' (f ∘ γ) s t = mfderivWithin I I' f v (γ t) (velocityWithin I γ s t) := by
+  rw [velocityWithin, mfderivWithin_comp t hf hγ hsv hs.uniqueMDiffWithinAt]
+  rfl
+
+/-- In the chart at the point `γ t`, the derivative of the coordinates of a curve at `t` is its
+velocity. -/
+lemma hasDerivWithinAt_extChartAt_comp [IsManifold I 1 M]
+    (hγ : MDifferentiableWithinAt 𝓘(𝕜) I γ s t) (hs : UniqueDiffWithinAt 𝕜 s t) :
+    HasDerivWithinAt (extChartAt I (γ t) ∘ γ) (velocityWithin I γ s t : E) s t := by
+  have hφ : MDifferentiableAt I 𝓘(𝕜, E) (extChartAt I (γ t)) (γ t) :=
+    mdifferentiableAt_extChartAt (mem_chart_source H (γ t))
+  refine (hφ.comp_mdifferentiableWithinAt t hγ).differentiableWithinAt.hasDerivWithinAt.congr_deriv
+    ?_
+  rw [← velocityWithin_eq_derivWithin, velocityWithin_map (v := univ) hφ.mdifferentiableWithinAt
+    hγ (subset_univ _) hs, mfderivWithin_univ, mfderiv_extChartAt_self]
+  rfl
 
 end Manifold
