@@ -51,9 +51,17 @@ Done (entire analytic operators, Bratteli–Robinson 1, Def. 2.5.20; Bratteli–
 - Basic: norm_apply, differentiable_apply_comp. State: `State.differentiable_extend_mul` (`z ↦ ω(A f z)` is entire). EntireAnalytic §D: isBounded_extend_mul_of_differentiable (the correlation is bounded on strips when `f` extends an evolution). KMSState §G: `IsKMSState.extend_mul_apply` (`ω(A f(iℏβ)) = ω(BA)` for entire analytic `B`), isKMSState_of_forall_isEntireAnalytic and isKMSState_iff_of_forall_isEntireAnalytic (the converse, when every operator is entire analytic).
 - HeisenbergEvolution: differentiable_heisenbergEvolution (matrix-valued, under `open scoped Matrix.Norms.L2Operator`). HeisenbergDynamics: isEntireAnalytic_heisenbergDynamics. CanonicalEnsemble/KMSState: extend_mul_eq_extend_mul_heisenbergEvolution now comes from extend_mul_apply. New isKMSState_iff_extend_mul_eq_extend_mul_heisenbergEvolution is Birke–Fröhlich (2.4) as a characterization.
 
+Done (independent systems; Physlib's `𝓒 + 𝓒1`, microstates `ι × ι1`, operators combined with Mathlib's `⊗ₖ` under `open scoped Kronecker`):
+
+- HamiltonianMatrix §C: hamiltonianMatrix_add (`H ⊗ₖ 1 + 1 ⊗ₖ H₁`).
+- GibbsDensityMatrix §D: gibbsDensityMatrix_add (`ρ ⊗ₖ ρ₁`, from Physlib's probability_add), trace_gibbsDensityMatrix_mul_kronecker.
+- HeisenbergEvolution §D: heisenbergEvolution_kronecker. HeisenbergDynamics §C: heisenbergDynamics_kronecker.
+- GibbsState §E: gibbsState_extend_kronecker (product of Gibbs states), gibbsState_extend_kronecker_one / gibbsState_extend_one_kronecker (each subsystem in its own Gibbs state), extend_kronecker_of_isKMSState (every KMS state of the composite is this product, from uniqueness).
+- No general product state of two C⋆-states exists in Physlib or here; the statements are on `A ⊗ₖ B`. Also `heisenbergEvolution_add` is already the group law in time, so composite lemmas are named `_kronecker`.
+
 Next, not started:
 
 1. Converse in general (Bratteli–Robinson Def. 5.3.1 ⇔ Prop. 5.3.7): if the entire analytic operators are dense and `ω(A f(iℏβ)) = ω(BA)` holds for them, then ω is KMS. Plan: approximate `B` by entire analytic `Bₙ`. The maximum principle on the strip (Mathlib `PhragmenLindelof.horizontal_strip`, bounded case) bounds `Fₙ - Fₘ` by `C‖A‖‖Bₙ - Bₘ‖`, so `Fₙ` converges uniformly. The limit is analytic by `TendstoLocallyUniformlyOn.differentiableOn`. The case `β = 0` (strip is a line) needs separate handling.
 2. Density of entire analytic operators: Gaussian smoothing `Bₙ = √(n/π) ∫ e^{-n s²} τ_s B ds` (Bochner integral in 𝒜), Bratteli–Robinson 1, Prop. 2.5.22.
-3. The Gibbs state of a composite of two independent finite systems is the product state (needs tensor products of canonical ensembles / matrices and product states).
+3. Optional follow-up to the independent-systems step: the ⋆-homomorphism `A ↦ A ⊗ₖ 1` of a subsystem into the composite, intertwining the dynamics, so `IsKMSState.comap` restricts KMS states to subsystems; and `nsmul n 𝓒` (n copies) if wanted.
 4. Further structure of the set of KMS states: closedness (weak*), extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.
