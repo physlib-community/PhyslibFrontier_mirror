@@ -51,8 +51,9 @@ label to the `Fin 2` of `Qubit`.
   the weights of the same elements (`pauliX i`, `pauliY i`, `pauliZ i` have weight `1`).
 - `QuantumMechanics/PauliGroup/ToMatrix.lean`: `toMatrix : PauliGroup ι →* Matrix _ _ ℂ`, with
   rows and columns labelled by `ι → ZMod 2`, its entries (`toMatrix_apply`, and for `pauliX i`,
-  `pauliY i`, `pauliZ i`), `conjTranspose_toMatrix`, `toMatrix_neg`, `toMatrix_imaginaryUnit` and
-  `toMatrix_injective`.
+  `pauliY i`, `pauliZ i`), `conjTranspose_toMatrix`, `toMatrix_neg`, `toMatrix_imaginaryUnit`,
+  `toMatrix_injective`, and its trace (`trace_toMatrix_eq_zero_of_xPart_ne_zero`,
+  `trace_toMatrix_eq_zero_of_zPart_ne_zero`, `trace_toMatrix`, `trace_toMatrix_one`).
 - `QuantumMechanics/PauliGroup/RegisterRepresentation.lean`: the unitary representation
   `registerRepresentation : PauliGroup ι →* unitary 𝓑(𝓗[ι → ZMod 2])`, its action on amplitudes
   and basis states, signs and phases, `registerRepresentation_injective`,
@@ -68,29 +69,34 @@ label to the `Fin 2` of `Qubit`.
   `mul_self_eq_one`, `inv_eq_self`, `neg_notMem`, `eq_one_of_xPart_eq_zero_of_zPart_eq_zero`,
   `imaginaryUnit_notMem`, `eq_of_xPart_eq_of_zPart_eq`, `registerRepresentation_mul_self`,
   `isSelfAdjoint_registerRepresentation`.
-- `QuantumMechanics/PauliGroup/StabilizerGroup/CodeSpace.lean`: `codeSpace : Submodule ℂ
+- `QuantumMechanics/PauliGroup/StabilizerGroup/CodeSpace/Basic.lean`: `codeSpace : Submodule ℂ
   𝓗[ι → ZMod 2]` (states left unchanged by every element), `mem_codeSpace_iff`,
   `mem_codeSpace_closure_iff` (enough to check the generators),
   `registerRepresentation_apply_mem_codeSpace` (errors commuting with the group keep codewords
   codewords) and `inner_registerRepresentation_eq_zero` (an error anticommuting with an element
   maps codewords to states orthogonal to all codewords, so it is detected).
+- `QuantumMechanics/PauliGroup/StabilizerGroup/CodeSpace/Projector.lean`: `codeSpaceProjector`
+  (average of the stabilizer operators), `codeSpaceProjector_apply_of_mem_codeSpace`,
+  `codeSpaceProjector_apply_mem_codeSpace`, `codeSpaceProjector_mul_self`,
+  `isSelfAdjoint_codeSpaceProjector`, `range_codeSpaceProjector`, and `trace_codeSpaceProjector`.
+- `QuantumMechanics/PauliGroup/StabilizerGroup/CodeSpace/Finrank.lean`:
+  `natCard_mul_finrank_codeSpace` (`|S| * dim C(S) = 2 ^ n`) and
+  `finrank_codeSpace_closureOfLinearIndependent` (`dim C(S) = 2 ^ (n - r)`).
 - `QuantumMechanics/HilbertSpaces/FiniteTarget/Operators.lean`: `toOperator_apply_val_eq_mulVec`,
-  the action of Physlib's `FiniteHilbertSpace.toOperator` on the amplitudes of a state.
+  the action of Physlib's `FiniteHilbertSpace.toOperator` on the amplitudes of a state, and
+  `trace_toOperator`.
 
 ## Next steps
 
-1. The dimension of the code space, `2 ^ (n - r)` for `r` independent generators. This needs the
-   trace of `toMatrix p`, which is `0` unless `p` is a power of `imaginaryUnit`. The projection on
-   the code space is the average of the operators of the stabilizer group.
-2. Syndromes: the bits recording with which stabilizers an error anticommutes
+1. Syndromes: the bits recording with which stabilizers an error anticommutes
    (use `commute_or_mul_eq_neg_mul`). Errors with the same syndrome differ by a centralizer element.
-3. Logical operators and distance: the centralizer of the stabilizer group, the logical operators
+2. Logical operators and distance: the centralizer of the stabilizer group, the logical operators
    as centralizer elements outside the stabilizer group (up to phase), and the distance as their
    minimum weight (`weight` is ready). A code of distance `2 * t + 1` corrects errors of weight
    at most `t`: use `weight_mul_le`.
-4. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
+3. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
    only and `zPart` only generators.
-5. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
+4. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
 
 ## Notes
 

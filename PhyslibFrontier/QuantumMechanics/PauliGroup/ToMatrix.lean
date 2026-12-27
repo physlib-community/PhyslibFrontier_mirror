@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
 /-!
@@ -22,7 +23,8 @@ Its bit flips then change the bits of the qubits they act on.
 
 This file writes this action as a matrix with rows and columns labelled by bit strings. The
 product of two elements of the Pauli group goes to the product of their matrices. Different
-elements have different matrices, so nothing is lost by computing with matrices.
+elements have different matrices, so nothing is lost by computing with matrices. The matrix of an
+element is traceless unless it has no bit flips and no phase flips.
 
 ## ii. Key results
 
@@ -33,6 +35,8 @@ elements have different matrices, so nothing is lost by computing with matrices.
 - `PauliGroup.toMatrix_neg`, `PauliGroup.toMatrix_imaginaryUnit` : signs and phases of the Pauli
   group are signs and phases of the matrices.
 - `PauliGroup.toMatrix_injective` : different elements have different matrices.
+- `PauliGroup.trace_toMatrix` : the trace of the matrix of a Pauli operator vanishes unless it
+  has no bit flips and no phase flips.
 
 ## iii. Table of contents
 
@@ -40,6 +44,7 @@ elements have different matrices, so nothing is lost by computing with matrices.
 - B. Inverses, signs and phases
 - C. The Pauli operators on a single qubit
 - D. Different elements have different matrices
+- E. The trace
 
 ## iv. References
 
@@ -190,6 +195,72 @@ lemma toMatrix_injective :
   simp only [hx, hk, add_zero, ite_true, dotProduct_single, mul_one, ZMod.val_zero, pow_zero,
     one_mul] at h
   exact hzero _ ((neg_one_pow_eq_one_iff_even (by norm_num)).mp h).two_dvd
+
+/-!
+
+## E. The trace
+
+-/
+
+/-- A Pauli operator with bit flips on some qubit has a traceless matrix. -/
+lemma trace_toMatrix_eq_zero_of_xPart_ne_zero {p : PauliGroup ι} (hx : p.xPart ≠ 0) :
+    (toMatrix p).trace = 0 := by
+  rw [Matrix.trace]
+  refine Finset.sum_eq_zero fun b _ => ?_
+  simp only [Matrix.diag_apply, toMatrix_apply, ite_eq_right_iff]
+  intro h
+  exact absurd (add_left_cancel (by simpa using h.symm : b + p.xPart = b + 0)) hx
+
+/-- A Pauli operator with phase flips on some qubit has a traceless matrix. -/
+lemma trace_toMatrix_eq_zero_of_zPart_ne_zero {p : PauliGroup ι} (hz : p.zPart ≠ 0) :
+    (toMatrix p).trace = 0 := by
+  by_cases hx : p.xPart = 0
+  · obtain ⟨i, hi⟩ : ∃ i : ι, p.zPart i ≠ 0 := Function.ne_iff.mp hz
+    have hi1 : p.zPart i = 1 := by
+      have h : ∀ c : ZMod 2, c ≠ 0 → c = 1 := by decide
+      exact h _ hi
+    have hflip (b : ι → ZMod 2) :
+        toMatrix p (b + Pi.single i 1) (b + Pi.single i 1) = -toMatrix p b b := by
+      simp only [toMatrix_apply, hx, add_zero, ite_true, dotProduct_add, dotProduct_single,
+        mul_one, hi1, ← mul_neg]
+      congr 1
+      have hc : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
+      rcases hc (p.zPart ⬝ᵥ b) with h0 | h1
+      · rw [h0]
+        simp [show (1 : ZMod 2).val = 1 by decide]
+      · rw [h1]
+        simp [show (1 + 1 : ZMod 2).val = 0 by decide, show (1 : ZMod 2).val = 1 by decide]
+    have hbij : ∑ b : ι → ZMod 2, toMatrix p (b + Pi.single i 1) (b + Pi.single i 1) =
+        ∑ b : ι → ZMod 2, toMatrix p b b :=
+      Fintype.sum_equiv (Equiv.addRight (Pi.single i 1)) _ _ (fun _ => rfl)
+    simp_rw [hflip, Finset.sum_neg_distrib] at hbij
+    rw [Matrix.trace]
+    exact CharZero.eq_neg_self_iff.mp hbij.symm
+  · exact trace_toMatrix_eq_zero_of_xPart_ne_zero hx
+
+/-- The trace of the matrix of a Pauli operator vanishes unless the operator has no bit flips and
+no phase flips. In that case the trace is its overall phase times 2 to the power of the number of
+qubits. -/
+lemma trace_toMatrix (p : PauliGroup ι) :
+    (toMatrix p).trace =
+      if p.xPart = 0 ∧ p.zPart = 0 then
+        I ^ p.phaseExponent.val * (2 ^ Fintype.card ι : ℂ)
+      else 0 := by
+  split_ifs with h
+  · rw [Matrix.trace]
+    simp only [Matrix.diag_apply, toMatrix_apply, h.1, h.2, add_zero, ite_true, zero_dotProduct,
+      ZMod.val_zero, pow_zero, one_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+      ZMod.card, nsmul_eq_mul, Nat.cast_pow, Nat.cast_ofNat, mul_comm]
+  · rw [not_and_or] at h
+    rcases h with hx | hz
+    · exact trace_toMatrix_eq_zero_of_xPart_ne_zero hx
+    · exact trace_toMatrix_eq_zero_of_zPart_ne_zero hz
+
+/-- The matrix of the identity Pauli operator has trace 2 to the power of the number of qubits. -/
+lemma trace_toMatrix_one :
+    (toMatrix (1 : PauliGroup ι)).trace = (2 ^ Fintype.card ι : ℂ) := by
+  simp only [trace_toMatrix, one_xPart, one_zPart, one_phaseExponent, ZMod.val_zero, pow_zero,
+    one_mul, and_self, ite_true]
 
 end PauliGroup
 
