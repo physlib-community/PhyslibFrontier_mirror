@@ -29,6 +29,11 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `CCRSystem.adjoin_position_momentum_ccrSystem` (they generate the polynomial CCR algebra).
 2. CAR. `CARSystem/` (`CARSystem`, `PolynomialCARAlgebra`, `CARAlgebra` with its universal
    property). Hilbert space representation: `CARSystem/FockSpaceMajoranaRepresentation.lean`.
+   Uniqueness for finitely many Majorana modes: `CARSystem/MajoranaMonomial.lean` (products of the fields),
+   `CARSystem/FiniteDimensional.lean` (they generate a finite-dimensional algebra),
+   `CARSystem/ModeTwirl.lean` and `CARSystem/Faithful.lean` (`CARSystem.norm_lift_eq_norm_lift`:
+   for labels of finite even dimension, a polynomial in the fields has the same norm in every
+   realization).
 3. Weyl. `WeylSystem/Basic.lean`, `IsCCRAlgebra.lean` (generated C*-algebra, uniqueness up to
    *-isomorphism for a symplectic form), `WeylAlgebra.lean`, `IsRegular.lean`, `Generator.lean`
    (Stone's theorem: `isSelfAdjoint_generator`, uniqueness `eq_generator_of_isSelfAdjoint_of_le`),
@@ -58,7 +63,14 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
 
 ## Next steps
 
-1. The converse inclusion for the Schrödinger representation: every smooth vector of
+1. Uniqueness of the CAR algebra for all `V` with `Even (finrank ℝ V)` (so also infinite dimension,
+   where `finrank = 0`): `CARAlgebra.lift B` preserves norms when the target is nonzero. A
+   polynomial uses a finite-dimensional `U ≤ V`; enlarge it to an even-dimensional `W` (add one
+   vector outside `U` if needed), apply `CARSystem.norm_lift_eq_norm_lift` to the labels `W`, and
+   extend by density. Then define `CARSystem.IsCARAlgebra` (the fields generate the C*-algebra) and
+   give the *-isomorphism between any two, as `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv` does.
+   The statement is false in odd dimensions.
+2. The converse inclusion for the Schrödinger representation: every smooth vector of
    `WeylSystem.schrodingerRepresentation` is a Schwartz function. With
    `WeylSystem.schwartzSubmodule_le_smoothVectors_schrodingerRepresentation` and
    `CCRRepresentation.ext` this gives
@@ -66,10 +78,6 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    all products of `Q_j` and `P_j` applied to `ψ` are in `L²`. Physlib's `SobolevSubmodule` and
    Mathlib's `MemSobolev.fourier_memL1` should then give a smooth representative whose derivatives
    decay rapidly.
-2. Uniqueness of the CAR algebra, as `WeylSystem.IsCCRAlgebra.exists_starAlgEquiv` gives for Weyl:
-   `CARAlgebra.lift B` preserves norms when the target is nonzero. Not started. This needs `V` of
-   even or infinite dimension. It fails in odd dimensions: for `V = ℝ`, `B(x) = x` and `B(x) = -x`
-   are both CAR systems in `ℂ`, while the CAR algebra is `ℂ ⊕ ℂ`.
 3. The operator of an explicit polynomial in `Q_j` and `P_j` in the Schrödinger representation. For
    example the energy of Physlib's `HarmonicOscillator`, as an element of
    `PolynomialCCRAlgebra (Space.symplecticForm d)` whose `polynomialOperator` is the restriction of

@@ -303,7 +303,11 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
+import PhyslibFrontier.QuantumMechanics.CARSystem.Faithful
+import PhyslibFrontier.QuantumMechanics.CARSystem.FiniteDimensional
 import PhyslibFrontier.QuantumMechanics.CARSystem.FockSpaceMajoranaRepresentation
+import PhyslibFrontier.QuantumMechanics.CARSystem.MajoranaMonomial
+import PhyslibFrontier.QuantumMechanics.CARSystem.ModeTwirl
 import PhyslibFrontier.QuantumMechanics.CARSystem.OfHilbertBasis
 import PhyslibFrontier.QuantumMechanics.CARSystem.OfOrthonormal
 import PhyslibFrontier.QuantumMechanics.CARSystem.PolynomialCARAlgebra

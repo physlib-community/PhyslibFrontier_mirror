@@ -7,8 +7,9 @@ module
 
 public import Mathlib.Algebra.FreeAlgebra
 public import Mathlib.Algebra.Star.Module
+public import Mathlib.Algebra.Star.Subalgebra
 public import Mathlib.Analysis.CStarAlgebra.Classes
-public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 /-!
@@ -42,9 +43,12 @@ product space have a representation on a fermionic Fock space
 - `CARSystem.anticommutation_relation` : the anticommutation relations.
 - `CARSystem.apply_mul_self` : `B(x)² = g(x, x) 1`.
 - `CARSystem.comp`, `CARSystem.map` : the fields after a map of labels or a *-homomorphism.
+- `CARSystem.prod` : two CAR systems acting together on pairs of observables.
 - `CARSystem.norm_apply_sq_le` : each field is bounded by its label in any C*-algebra.
 - `CARSystem.norm_apply` : each field has the norm of its label in a nonzero C*-algebra.
 - `CARSystem.isometry` : in a nonzero C*-algebra the fields preserve distances between labels.
+- `CARSystem.lift_mem_adjoin_basis` : the fields of an orthonormal basis generate all polynomials
+  in the fields.
 - `CARSystem.lift_conjStar` : reversing field order and conjugating coefficients gives the adjoint
   of a field polynomial.
 - `CARSystem.exists_norm_lift_le` : each field polynomial is bounded uniformly over CAR systems.
@@ -133,11 +137,31 @@ lemma star_apply (x : V) : star (B x) = B x := B.star_apply' x
 lemma anticommutation_relation (x y : V) : B x * B y + B y * B x = (2 * g x y : ℂ) • 1 :=
   B.anticommutation_relation' x y
 
+/-- The fields of two labels with `g(x, y) = 0` anticommute. -/
+lemma apply_mul_apply_eq_neg {x y : V} (h : g x y = 0) : B x * B y = -(B y * B x) :=
+  eq_neg_of_add_eq_zero_left (by simpa [h] using B.anticommutation_relation x y)
+
 /-- The square of a field operator is a multiple of the identity, `B(x)² = g(x, x) 1`. -/
 lemma apply_mul_self (x : V) : B x * B x = (g x x : ℂ) • 1 := by
   have h := B.anticommutation_relation x x
   rw [← two_smul ℂ (B x * B x), mul_smul] at h
   exact smul_right_injective A two_ne_zero h
+
+/-- The field of a label of norm one squares to the identity, `B(x)² = 1`. -/
+lemma apply_mul_self_of_norm_eq_one {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (B : CARSystem (innerₗ E) A) {x : E} (hx : ‖x‖ = 1) : B x * B x = 1 := by
+  rw [B.apply_mul_self, innerₗ_apply_apply, inner_self_eq_one_of_norm_eq_one hx,
+    Complex.ofReal_one, one_smul]
+
+/-- The fields are self-adjoint, so their polynomials are closed under the adjoint. -/
+lemma toSubalgebra_starAlgebraAdjoin [StarModule ℂ A] {ι : Type*} (e : ι → V) :
+    (StarAlgebra.adjoin ℂ (Set.range fun i => B (e i))).toSubalgebra =
+      Algebra.adjoin ℂ (Set.range fun i => B (e i)) := by
+  rw [StarAlgebra.adjoin_toSubalgebra]
+  congr 1
+  refine Set.union_eq_self_of_subset_right fun y hy => ?_
+  obtain ⟨i, hi⟩ := Set.mem_star.1 hy
+  exact ⟨i, by rw [← star_star y, ← hi, B.star_apply]⟩
 
 /-- A linear map `T` of label spaces that preserves the bilinear forms turns the fields `B(x)` into
 the fields `x ↦ B(T x)`, which satisfy the same relations. -/
@@ -164,6 +188,19 @@ def map {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[
 @[simp]
 lemma map_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[ℂ] A') (x : V) :
     B.map π x = π (B x) := rfl
+
+/-- Two CAR systems for the same labels act together on pairs of observables, with fields
+`x ↦ (B(x), B'(x))`. -/
+def prod {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (B' : CARSystem g A') :
+    CARSystem g (A × A') where
+  toLinearMap := B.toLinearMap.prod B'.toLinearMap
+  star_apply' x := Prod.ext (B.star_apply x) (B'.star_apply x)
+  anticommutation_relation' x y := Prod.ext (by simpa using B.anticommutation_relation x y)
+    (by simpa using B'.anticommutation_relation x y)
+
+@[simp]
+lemma prod_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (B' : CARSystem g A') (x : V) :
+    B.prod B' x = (B x, B' x) := rfl
 
 /-!
 
@@ -203,6 +240,24 @@ lemma isometry : Isometry B :=
 ## C. Evaluation and uniform bounds for field polynomials
 
 -/
+
+/-- A polynomial in the fields is a polynomial in the fields of an orthonormal basis of the
+labels. -/
+lemma lift_mem_adjoin_basis {ι : Type*} [Fintype ι] (S : CARSystem (innerₗ E) A)
+    (b : OrthonormalBasis ι ℝ E) (p : FreeAlgebra ℂ E) :
+    FreeAlgebra.lift ℂ (fun x => S x) p ∈ Algebra.adjoin ℂ (Set.range fun i => S (b i)) := by
+  induction p using FreeAlgebra.induction with
+  | grade0 c => simpa only [AlgHom.commutes] using Subalgebra.algebraMap_mem _ c
+  | grade1 x =>
+    have hx : S x = ∑ i, b.repr x i • S (b i) := by
+      conv_lhs => rw [← b.sum_repr x]
+      simp only [map_sum, map_smul]
+    rw [FreeAlgebra.lift_ι_apply, hx]
+    refine sum_mem fun i _ => ?_
+    rw [← Complex.coe_smul]
+    exact Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_range_self i)) _
+  | mul p q hp hq => simpa only [map_mul] using mul_mem hp hq
+  | add p q hp hq => simpa only [map_add] using add_mem hp hq
 
 open FreeAlgebra in
 /-- Reversing the field order and conjugating coefficients gives the operator adjoint
