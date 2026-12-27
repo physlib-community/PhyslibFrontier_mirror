@@ -41,6 +41,8 @@ extensions take `n = 1`.
   function on spacetime.
 - `LorentzianMetric.continuous_inner` : the scalar product of two continuous vector fields is a
   continuous function on spacetime.
+- `LorentzianMetric.continuous_inner_along` : the scalar product is continuous when the two vectors
+  and their event depend continuously on a parameter.
 
 ## iii. Table of contents
 
@@ -163,17 +165,25 @@ lemma contMDiff_inner {X Y : (x : M) → TangentSpace I x}
     fun x ↦ ContMDiffAt.clm_bundle_apply₂ (F₁ := E) (F₂ := E) (g.contMDiff x) (hX x) (hY x)
   exact fun x ↦ (contMDiffAt_totalSpace_iff.mp (h x)).2
 
+/-- The scalar product of two tangent vectors is a continuous function of a parameter `z` if both
+vectors and their common event `b z` depend continuously on `z`. -/
+lemma continuous_inner_along {Z : Type*} [TopologicalSpace Z] {b : Z → M}
+    {X Y : (z : Z) → TangentSpace I (b z)}
+    (hX : Continuous (fun z ↦ (⟨b z, X z⟩ : TangentBundle I M)))
+    (hY : Continuous (fun z ↦ (⟨b z, Y z⟩ : TangentBundle I M))) :
+    Continuous (fun z ↦ g.inner (b z) (X z) (Y z)) := by
+  have hb : Continuous b := (FiberBundle.continuous_proj E (TangentSpace I)).comp hX
+  have h : Continuous (fun z ↦
+      TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) (b z) (g.inner (b z) (X z) (Y z))) :=
+    Continuous.clm_bundle_apply₂ (F₁ := E) (F₂ := E) (g.contMDiff.continuous.comp hb) hX hY
+  exact (Bundle.Trivial.homeomorphProd M ℝ).continuous.snd.comp h
+
 /-- The scalar product of two continuous vector fields is a continuous function on spacetime. -/
 lemma continuous_inner {X Y : (x : M) → TangentSpace I x}
     (hX : Continuous (fun x ↦ (⟨x, X x⟩ : TangentBundle I M)))
     (hY : Continuous (fun x ↦ (⟨x, Y x⟩ : TangentBundle I M))) :
-    Continuous (fun x ↦ g.inner x (X x) (Y x)) := by
-  have h : ContMDiff I (I.prod 𝓘(ℝ)) 0
-      (fun x ↦ TotalSpace.mk' ℝ (E := Bundle.Trivial M ℝ) x (g.inner x (X x) (Y x))) :=
-    fun x ↦ ContMDiffAt.clm_bundle_apply₂ (F₁ := E) (F₂ := E)
-      ((g.contMDiff x).of_le zero_le) (contMDiff_zero_iff.mpr hX x)
-      (contMDiff_zero_iff.mpr hY x)
-  exact contMDiff_zero_iff.mp fun x ↦ (contMDiffAt_totalSpace_iff.mp (h x)).2
+    Continuous (fun x ↦ g.inner x (X x) (Y x)) :=
+  g.continuous_inner_along hX hY
 
 end LorentzianMetric
 
