@@ -44,8 +44,10 @@
   `*_congr` lemmas then give each thermodynamic quantity.
 - Observables are functions `f : (V → IsingSpin) → ℝ` of the configuration of the whole lattice.
   `I.expectationValue Λ τ kB T` is a linear map on them, so `map_add`, `map_neg`, `map_smul` and
-  `map_sum` apply. The magnetisation at `x` is the expectation value of `fun σ => (σ x).toReal`.
-  It has no definition of its own yet.
+  `map_sum` apply. The magnetisation at `x` is the expectation value of `fun σ => (σ x).toReal`,
+  bundled as `IsingSpin.spinObservable x` for the states of the infinite lattice.
+- Infinite-volume statements take local observables, `f : localObservables V`, so `f.1` is the
+  function. Prove them for increasing `f.1` first and extend with `exists_monotone_sub_monotone`.
 - `IsingSpin` has a `LinearOrder` with `down ≤ up`, and configurations have the pointwise order.
   An increasing observable is a `Monotone f`. The plus and minus boundary conditions are written
   `fun _ => up` and `fun _ => down`.
@@ -58,9 +60,9 @@
   Results about `expectationValue` go in `IsingModel/CanonicalEnsemble/ExpectationValue/`, one file
   for each property.
 - The HTML version <https://arxiv.org/html/math/9905031> of Georgii–Häggström–Maes can be read by
-  the fetch tool. Section 4.3 has the next steps: Proposition 4.14 (existence of the plus state),
-  equation (15) (every Gibbs measure lies between the minus and plus states) and Theorem 4.15
-  (uniqueness exactly when the two magnetisations agree).
+  the fetch tool (use its offset 100000 for the end of Section 4.3). Equation (15) says that every
+  Gibbs measure lies between the minus and plus states, and Theorem 4.15 that there is one Gibbs
+  measure exactly when the two magnetisations agree.
 - References: Friedli–Velenik, Statistical Mechanics of Lattice Systems, Chapter 3 would be the
   natural textbook to cite, but its site could not be read to check page numbers, so it is not
   cited yet. The PDFs on arXiv could not be read by the fetch tool either, so no new PDF page
@@ -127,6 +129,21 @@
   `IsingSpin/Basic.lean`, `withBoundaryCondition_mono`, `_inf`, `_sup`,
   `energy_inf_add_energy_sup_le` and `canonicalEnsemble_probability_mul_le_inf_mul_sup` (in
   `CanonicalEnsemble/Basic.lean`, for ordered boundary conditions `τ ≤ τ'`).
+- `CondensedMatter/LatticeModels/IsingSpin/LocalObservables.lean`: the subalgebra
+  `IsingSpin.localObservables V`, `spinObservable x`, boundedness, and
+  `exists_monotone_sub_monotone` (every local observable is a difference of increasing ones, which
+  extends results from increasing observables to all local ones). `IsingSpin/Basic.lean` has
+  `toReal_sub_toReal_of_lt`.
+- `.../ExpectationValue/BoundaryConditionMonotonicity.lean`: for a ferromagnet,
+  `expectationValue_mono_boundaryCondition`, `antitone_expectationValue_up` and
+  `monotone_expectationValue_down` (in the region).
+- `.../ExpectationValue/ThermodynamicLimit.lean`: `exists_tendsto_expectationValue` (convergence as
+  the region grows, for local observables and constant boundary conditions of a ferromagnet).
+- `.../ExpectationValue/ConstantBoundaryState.lean`: `constantBoundaryState hJ kB T s`, a linear map
+  on local observables (`s = up` plus state, `s = down` minus state), with convergence,
+  normalisation, monotonicity, spin flip, invariance under graph automorphisms (also for square
+  lattice translations), the comparison of the two states, a non-negative plus magnetisation, and
+  independence of the boundary condition when the two states agree.
 
 ## Next steps
 
@@ -134,47 +151,20 @@
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
-3. Monotonicity in the boundary condition, in a new file
-   `IsingModel/CanonicalEnsemble/ExpectationValue/BoundaryConditionMonotonicity.lean`. It was left out of the change
-   with the FKG inequality to keep that change small. For a ferromagnet and `hf : Monotone f`:
-   - `expectationValue_mono_boundaryCondition`: `τ ≤ τ'` gives
-     `I.expectationValue Λ τ kB T f ≤ I.expectationValue Λ τ' kB T f`. This proof compiled, with
-     the imports and `open` line of `FortuinKasteleynGinibreInequality.lean`:
-
-     ```lean
-     have key := holley _ _ _ (apply_withBoundaryCondition_sub_down_nonneg hf τ')
-       (probability_nonneg_finite kB (I.canonicalEnsemble Λ τ) T)
-       (probability_nonneg_finite kB (I.canonicalEnsemble Λ τ') T)
-       (apply_withBoundaryCondition_sub_down_monotone hf τ')
-       (by rw [sum_probability_eq_one, sum_probability_eq_one])
-       (canonicalEnsemble_probability_mul_le_inf_mul_sup Λ kB T hJ hτ)
-     simp only [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_probability_eq_one,
-       sub_le_sub_iff_right] at key
-     rw [expectationValue_eq_sum, expectationValue_eq_sum]
-     refine (Finset.sum_le_sum fun σ _ => mul_le_mul_of_nonneg_left
-       (hf (withBoundaryCondition_mono le_rfl hτ)) (probability_nonneg_finite kB _ T σ)).trans ?_
-     simpa only [mul_comm] using key
-     ```
-   - The bounds by the all-down and all-up boundary conditions follow with `down_le` and `le_up`.
-     With `expectationValue_neg_toReal` they give a non-negative magnetisation with plus boundary
-     spins.
-   - Growing regions: with plus boundary spins the expectation value of `f` does not increase when
-     the region grows, and with minus boundary spins it does not decrease. Rewrite with
-     `expectationValue_expectationValue_of_subset`, then use `expectationValue_mono`,
-     `expectationValue_const` and the bounds.
-   - Reference: Georgii–Häggström–Maes, Lemma 4.13 (`#S4.Thmthm13` of the HTML version) and
-     equations (13) and (14) (`#S4.E13`, `#S4.E14`).
-4. The plus and minus states as limits of `expectationValue Λ (fun _ => up)` and
-   `expectationValue Λ (fun _ => down)` over increasing regions (`Filter.atTop` on `Finset V`).
-   For increasing observables the limits exist by the monotonicity in the region of step 3
-   and `abs_expectationValue_le`. Every observable of finitely many spins is a linear combination of
-   increasing ones (products of the indicators of spin up), which gives the limit for all of them.
-   Translation invariance then follows from `expectationValue_image`.
+3. Uniqueness criterion (Georgii–Häggström–Maes, Theorem 4.15, `#S4.Thmthm15`): the plus and
+   minus states are equal as soon as their magnetisations agree at every site. It needs that
+   `∑ x ∈ A, (σ x).toReal` minus the indicator of all spins of `A` up is increasing (their
+   Proposition 4.12). On the square lattice the magnetisation is the same at every site by
+   translation invariance. Then `tendsto_expectationValue_of_constantBoundaryState_eq` gives
+   independence of the boundary condition.
+4. Represent the plus and minus states by probability measures on `V → IsingSpin` (for example by
+   the Riesz–Markov–Kakutani theorem, or a Kolmogorov extension), as needed for the DLR equations.
 5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
    boundary spins in the inverse temperature.
 6. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
    `LocalNet.CompatibleStates` can describe them as states on quasilocal observables, with the
    regions `Finset V` ordered by inclusion.
 7. Phase diagram on the square lattice: uniqueness at high temperature, distinct plus and minus
-   states at low temperature (Peierls), then the critical point
+   states at low temperature (Peierls: a positive lower bound on
+   `constantBoundaryState _ kB T up (spinObservable x)`), then the critical point
    `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and sharpness of the transition).

@@ -167,6 +167,10 @@ lemma toReal_monotone : Monotone toReal := by
   intro s t h
   cases s <;> cases t <;> first | exact absurd h (by decide) | norm_num
 
+/-- When one spin lies below another, their values differ by two. -/
+lemma toReal_sub_toReal_of_lt {s t : IsingSpin} (h : s < t) : t.toReal - s.toReal = 2 := by
+  cases s <;> cases t <;> first | exact absurd h (by decide) | norm_num
+
 /-! ## E. Events -/
 
 /-- A spin takes only two values. Every set of spin values is an event, so it can be given a
