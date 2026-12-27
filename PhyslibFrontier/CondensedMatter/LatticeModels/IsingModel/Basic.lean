@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 /-!
@@ -215,6 +216,24 @@ noncomputable def energy : ℝ := ∑ e ∈ I.bonds Λ, I.bondEnergy σ e
 
 /-- The energy of a region is the sum of the energies of its bonds. -/
 lemma energy_eq_sum : I.energy Λ σ = ∑ e ∈ I.bonds Λ, I.bondEnergy σ e := rfl
+
+/-- The energy of a single site `x` is minus the coupling constant times the value of its spin
+times the sum of the values of the neighbouring spins. -/
+lemma energy_singleton (x : V) : I.energy {x} σ =
+    -I.coupling * (σ x).toReal * ∑ y ∈ I.graph.neighborFinset x, (σ y).toReal := by
+  have h : I.bonds {x} = (I.graph.neighborFinset x).image fun y => s(x, y) := by
+    ext e
+    induction e using Sym2.ind with
+    | _ a b =>
+      simp only [mk_mem_bonds, Finset.mem_singleton, Finset.mem_image,
+        SimpleGraph.mem_neighborFinset, Sym2.eq_iff]
+      constructor
+      · rintro ⟨hab, rfl | rfl⟩
+        exacts [⟨b, hab, Or.inl ⟨rfl, rfl⟩⟩, ⟨a, hab.symm, Or.inr ⟨rfl, rfl⟩⟩]
+      · rintro ⟨y, hy, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
+        exacts [⟨hy, Or.inl rfl⟩, ⟨hy.symm, Or.inr rfl⟩]
+  rw [energy_eq_sum, h, Finset.sum_image fun _ _ _ _ => Sym2.congr_right.1, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun y _ => by rw [bondEnergy_mk, mul_assoc]
 
 /-- The empty region has zero energy. -/
 @[simp] lemma energy_empty : I.energy ∅ σ = 0 := by

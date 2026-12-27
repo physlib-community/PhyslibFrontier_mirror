@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.Basic
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.LocalObservables
 /-!
 
 # Expectation values in the Ising model
@@ -24,6 +25,9 @@ For nested regions `Λ ⊆ Λ'` the average over the spins of `Λ'` can be taken
 spins of `Λ` are averaged first, with all other spins fixed, and the remaining spins afterwards.
 This is the consistency of the Gibbs distributions, written for expectation values.
 
+The finite-volume expectation value of a local observable is a local observable of the boundary
+condition.
+
 Flipping every boundary spin reverses the magnetisation. A symmetry of the lattice, such as a
 translation, relates the expectation values in a region to those in its image.
 
@@ -35,6 +39,8 @@ translation, relates the expectation values in a region to those in its image.
   region does not change the expectation value in a larger region.
 - `IsingModel.expectationValue_neg_toReal` : flipping the boundary condition reverses the
   magnetisation.
+- `IsingModel.expectationValue_mem_localObservables` : the finite-volume expectation value of a
+  local observable is local in the boundary condition.
 
 ## iii. Table of contents
 
@@ -42,6 +48,7 @@ translation, relates the expectation values in a region to those in its image.
 - B. Nested regions
 - C. The spin flip
 - D. Symmetries of the lattice
+- E. Dependence on the boundary spins
 
 ## iv. References
 
@@ -156,6 +163,24 @@ lemma expectationValue_image (φ : I.graph ≃g I.graph) (f : (V → IsingSpin) 
       withBoundaryCondition σ τ ∘ φ := (withBoundaryCondition_comp φ.injective Λ σ τ).symm
   rw [canonicalEnsemble_image_probability, MeasurableEquiv.coe_toEquiv, h, Function.comp_assoc,
     RelIso.self_comp_symm, Function.comp_id]
+
+/-! ## E. Dependence on the boundary spins -/
+
+/-- The expectation value of a local observable in a finite region is a local observable of the
+boundary condition. -/
+lemma expectationValue_mem_localObservables (hf : f ∈ localObservables V) :
+    (fun η => I.expectationValue Λ η kB T f) ∈ localObservables V := by
+  obtain ⟨S, hS⟩ := hf
+  refine ⟨S ∪ Λ.biUnion fun x => I.graph.neighborFinset x, fun η η' h => ?_⟩
+  have hI : I.canonicalEnsemble Λ η = I.canonicalEnsemble Λ η' :=
+    canonicalEnsemble_congr fun x hx y _ hxy => h y (Finset.mem_union_right S
+      (Finset.mem_biUnion.2 ⟨x, hx, (I.graph.mem_neighborFinset x y).2 hxy⟩))
+  simp only [expectationValue_eq_sum, hI]
+  refine Finset.sum_congr rfl fun σ _ => congrArg _ (hS fun y hy => ?_)
+  by_cases hyΛ : y ∈ Λ
+  · simp only [withBoundaryCondition_apply_of_mem _ _ hyΛ]
+  · simp only [withBoundaryCondition_apply_of_notMem _ _ hyΛ]
+    exact h y (Finset.mem_union_left _ hy)
 
 end IsingModel
 

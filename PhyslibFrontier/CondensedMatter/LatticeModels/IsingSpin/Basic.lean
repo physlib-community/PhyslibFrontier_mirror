@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 public import Mathlib.Order.Lattice
@@ -75,6 +76,10 @@ namespace IsingSpin
 /-- There is at least one spin direction, so every region of a lattice has at least one spin
 configuration. -/
 instance : Nonempty IsingSpin := ⟨up⟩
+
+/-- A sum over the two spin directions has one term for spin up and one for spin down. -/
+lemma sum_univ {M : Type*} [AddCommMonoid M] (f : IsingSpin → M) : ∑ s, f s = f up + f down :=
+  Finset.sum_pair (by decide : up ≠ down)
 
 /-! ## A. The value of a spin -/
 
