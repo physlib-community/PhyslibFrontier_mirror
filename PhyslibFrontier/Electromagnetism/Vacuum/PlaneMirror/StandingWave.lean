@@ -43,7 +43,7 @@ A second mirror can only be placed where the electric field vanishes at all time
 mirror a distance `L` in front of the first, on the plane `x 0 = -L`, is possible exactly when
 `k * L = m * π` for an integer `m`. This is the same as the node condition at `x 0 = -L`, since
 `-m` is an integer when `m` is. It is the condition for the modes of a cavity made of two
-parallel mirrors.
+parallel mirrors, see `PlaneParallelCavity.standingWaveX_satisfiesBoundaryCondition_iff`.
 
 We describe the magnetic field by Physlib's magnetic field matrix, which works in any number of
 dimensions. Its entries `(0, i.succ)` pair the normal of the mirror with the `i`-th direction
