@@ -3,7 +3,7 @@
 Goal: the Bros–Epstein–Glaser (BEG) theorem. The amplitudes of `A + B → C + D`,
 `A + C̄ → B̄ + D` and `A + D̄ → C + B̄` are boundary values of one analytic function of the
 Mandelstam variables on the complex mass shell. Nothing of the proof itself is formalized yet;
-only the kinematics below.
+only the real and complex kinematics below.
 
 Conventions: all four four-momenta are counted as incoming (outgoing `p` is recorded as `-p`),
 particles are labelled `0, 1, 2, 3 : Fin 4`, Physlib's metric is mostly minus, and the time
@@ -38,18 +38,39 @@ they are Minkowski squares of four-momenta.
   even in the values of the Mandelstam variables.
 - `PhyslibFrontier/Relativity/Tensors/RealTensor/MassShell/Basic.lean`, section I: the bounds on
   `⟪p + q, p + q⟫ₘ` and `⟪p - q, p - q⟫ₘ` for two particles on their mass shells.
+- `PhyslibFrontier/Relativity/Tensors/ComplexTensor/Vector/Basic.lean`: `ComplexVector.ofReal`, a
+  real `Lorentz.Vector 3` as a complex Lorentz vector. It is injective and agrees with Physlib's
+  `inclCongrRealLorentz`, which starts from `ContrMod 3` instead.
+- `PhyslibFrontier/Relativity/Tensors/ComplexTensor/Vector/MinkowskiProduct.lean`:
+  `ComplexVector.minkowskiProduct`, bilinear over `ℂ` with no conjugation. Proved: the form in
+  components, symmetry, invariance under `ComplexVector.lorentzGroupRep`, and agreement with the
+  real product.
+- `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/Basic.lean`: the structure
+  `ComplexTwoToTwoKinematics`, the pairings of conservation, the relabelling action, and the
+  injective map `ofReal` from `TwoToTwoKinematics 3`. Its range is the kinematics with four real
+  four-momenta (`mem_range_ofReal_iff`).
+- `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/Mandelstam.lean`: the complex
+  invariants `K.mandelstam i j : ℂ`, their second forms from conservation, their sum
+  (`mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three`), their behaviour under
+  relabelling, and agreement with the real ones (`mandelstam_ofReal`).
 
 ## Next steps
 
 1. Optional: show that the physical region is not empty above the threshold, in at least one
    dimension of space (for equal masses in and out, forward scattering
    `ofIncomingOutgoing p₁ p₂ p₁ p₂ rfl` is an example).
-2. Complex kinematics: complex four-momenta summing to zero, the complex mass shell
-   `kᵢ² = (mᵢ c)²`, complex Mandelstam invariants, and the real kinematics as its real points.
-   Check Physlib's complex Lorentz vectors (`Relativity/Tensors/ComplexTensor/`) first.
-3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
+2. Lorentz transformations of `ComplexTwoToTwoKinematics`: the action through
+   `ComplexVector.lorentzGroupRep`, its compatibility with `ofReal`, and the invariance of
+   `mandelstam` (from `minkowskiProduct_lorentzGroupRep`). Consider the complex Lorentz group,
+   the complex matrices preserving the metric, at the same time.
+3. The complex mass shell `ComplexTwoToTwoKinematics.IsOnShell c m`, `kᵢ² = (mᵢ c)²`: relabelling,
+   `s + t + u = ∑ i, (m i * c)²`, and `(ofReal K).IsOnShell c m ↔ K.IsOnShell c m`.
+4. The real and imaginary parts of a complex four-momentum and of its Minkowski square
+   (`(p + i q)² = p² - q² + 2 i p·q`), needed for tubes such as `Im k` in the forward cone.
+   `ComplexVector` has no topology or norm in Physlib yet; analyticity will need one.
+5. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
-4. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
+6. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
 
@@ -61,5 +82,13 @@ they are Minkowski squares of four-momenta.
   other way round.
 - `open Lorentz Vector` also opens the root `Vector` namespace, which makes `add_comm` and
   `sub_eq_add_neg` ambiguous. Use `open Lorentz Lorentz.Vector` and `_root_.add_comm`.
+- `ComplexTwoToTwoKinematics` is not built from `TwoToTwoKinematics`, so its folder is
+  `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/`, beside the real one. Put further files on the
+  complex kinematics there.
+- Physlib's `ComplexVector` is for three dimensions of space only, so the complex kinematics are
+  too, while the real ones are for any `d`.
+- Name a lemma about `s + t + u` after the three invariants (`mandelstam_zero_one_add_...`), not
+  `sum_mandelstam`, which reads as a `Finset.sum`. The real `IsOnShell.sum_mandelstam` still has
+  the short name.
 - The structure is for four particles only. A general `n`-particle version was not attempted,
   since the direction is about the 2-to-2 case.
