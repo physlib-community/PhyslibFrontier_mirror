@@ -99,6 +99,10 @@ def axisOscillator (i : ι) : HarmonicOscillator where
   m_pos := S.m_pos
   k_pos := S.k_pos i
 
+/-- The square root of the mass times the angular frequency of an axis is not zero. -/
+lemma sqrt_m_mul_axisOscillator_ω_ne_zero (i : ι) : √(S.m * (S.axisOscillator i).ω) ≠ 0 :=
+  (Real.sqrt_pos.2 (mul_pos S.m_pos (S.axisOscillator i).ω_pos)).ne'
+
 /-!
 
 ## B. The energy of an axis

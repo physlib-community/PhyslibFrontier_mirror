@@ -35,6 +35,19 @@ As `ℏ → 0` the wave packet becomes narrow. The expectation values of the Wey
 to the values of the classical plane waves at the phase-space point `(p, q)`. In this sense a
 classical particle with a definite position and momentum is the limit of quantum wave packets.
 
+Oscillators with other masses and frequencies have squeezed ground states, Gaussians with a
+different width along each axis. More generally, a Bogoliubov transformation is a linear change of
+coordinates of phase space that preserves the symplectic form. Each one gives a squeezed vacuum.
+
+For `ℏ ≠ 0` the representation is also irreducible. This means that no closed subspace of `L²(ℝⁿ)`,
+other than zero and the whole space, is preserved by all the Weyl operators. So the Weyl operators
+applied to a ground state span a dense subspace. Hence a time evolution is fixed by its action on
+the Weyl operators and on the ground state.
+
+The time evolution of the quantum harmonic oscillator in this representation, and its classical
+limit, are in the file
+`PhyslibFrontier/QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean`.
+
 ## ii. Key results
 
 - `WeylSystem.HbarFamily.schrodingerRepresentation` : the Weyl operators `W_S(q, ℏp)` on `L²(ℝⁿ)`,
@@ -42,6 +55,10 @@ classical particle with a definite position and momentum is the limit of quantum
 - `WeylSystem.HbarFamily.schrodingerRepresentation_apply_ae` : their action on wavefunctions.
 - `WeylSystem.HbarFamily.schrodingerRepresentation_isRegular` : each of these Weyl systems is
   regular.
+- `WeylSystem.HbarFamily.schrodingerRepresentation_isIrreducible` : for `ℏ ≠ 0` each of these
+  Weyl systems is irreducible.
+- `WeylSystem.HbarFamily.exists_isQuasiFree_schrodingerRepresentation_compl₁₂` : for `ℏ ≠ 0` there
+  are squeezed vacua, one for each Bogoliubov transformation.
 - `WeylSystem.HbarFamily.exists_isQuasiFree_schrodingerRepresentation` : for `ℏ ≠ 0` there is a
   ground state, quasi-free with covariance `|ℏ| • Space.vacuumCovariance n`.
 - `WeylSystem.HbarFamily.tendsto_inner_displacedState_schrodingerRepresentation` : the classical
@@ -66,12 +83,9 @@ classical particle with a definite position and momentum is the limit of quantum
   https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E3. [ref: landsman_2005]
 * K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
   (1974), 265–277, abstract on p. 265 (the classical limit of products of Weyl operators in coherent
-  states). Hepp includes the time evolution, which is not treated here.
+  states).
   https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
   [ref: hepp_1974]
-* N. P. Landsman, Between classical and quantum, Section 5.2, equation (5.20) and the text after it
-  (the same limit with time evolution, first established by Hepp),
-  https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E20. [ref: landsman_2005]
 * Wikipedia contributors, Coherent state, section The wavefunction of a coherent state (a
   coherent state of the harmonic oscillator is a displaced Gaussian wave packet).
   <https://en.wikipedia.org/wiki/Coherent_state#The_wavefunction_of_a_coherent_state>.
@@ -104,7 +118,7 @@ noncomputable def schrodingerRepresentation (n : ℕ) :
     HbarFamily (Space.symplecticForm n) (SpaceDHilbertSpace n →L[ℂ] SpaceDHilbertSpace n) where
   toWeylSystem ℏ := (WeylSystem.schrodingerRepresentation n).comp
     (LinearMap.prodMap LinearMap.id (ℏ • LinearMap.id)) fun x y => by
-      simp [inner_smul_left, inner_smul_right, mul_sub]
+      simpa using Space.symplecticForm_smul_snd ℏ x y
 
 variable {n : ℕ}
 
@@ -132,38 +146,78 @@ lemma schrodingerRepresentation_isRegular (n : ℕ) (ℏ : ℝ) :
     (schrodingerRepresentation n ℏ).IsRegular := fun x ψ => by
   simpa [smul_comm ℏ] using WeylSystem.schrodingerRepresentation_isRegular n (x.1, ℏ • x.2) ψ
 
+/-- For every `ℏ ≠ 0`, the Schrödinger representation with Planck's constant `ℏ` is
+irreducible. -/
+lemma schrodingerRepresentation_isIrreducible (n : ℕ) {ℏ : ℝ} (hℏ : ℏ ≠ 0) :
+    (schrodingerRepresentation n ℏ).IsIrreducible := by
+  have h := (isIrreducible_iff_inner_apply_eq_zero _).1
+    (WeylSystem.schrodingerRepresentation_isIrreducible n)
+  refine (isIrreducible_iff_inner_apply_eq_zero _).2 ⟨h.1, fun ψ φ hφ => h.2 ψ φ fun x => ?_⟩
+  simpa [hℏ] using hφ (x.1, ℏ⁻¹ • x.2)
+
 /-!
 
 ## B. Ground states
 
 -/
 
-/-- For every `ℏ ≠ 0`, the Schrödinger representation with Planck's constant `ℏ` has a quasi-free
-state with covariance `|ℏ| • Space.vacuumCovariance n`. This is the ground state of `n` harmonic
-oscillators with the energy `(Q² + P²)/2`. -/
-lemma exists_isQuasiFree_schrodingerRepresentation (n : ℕ) {ℏ : ℝ} (hℏ : ℏ ≠ 0) :
-    ∃ Ω : SpaceDHilbertSpace n,
-      (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) Ω := by
+/-- Let `g` be a Bogoliubov transformation, an invertible linear map of phase space that preserves
+the symplectic form. For every `ℏ ≠ 0`, the Schrödinger representation with Planck's constant `ℏ`
+has a squeezed vacuum for `g`. This is a quasi-free state whose covariance at a phase-space vector
+`x` is `|ℏ|` times the vacuum covariance at `g x`. When `g` is a change to normal coordinates, this
+is the ground state of oscillators with other masses and frequencies, as for the anisotropic
+harmonic oscillator. -/
+lemma exists_isQuasiFree_schrodingerRepresentation_compl₁₂ (n : ℕ) {ℏ : ℝ} (hℏ : ℏ ≠ 0)
+    (g : (Space n × Space n) ≃ₗ[ℝ] (Space n × Space n))
+    (hg : ∀ x y, Space.symplecticForm n (g x) (g y) = Space.symplecticForm n x y) :
+    ∃ Ω : SpaceDHilbertSpace n, (schrodingerRepresentation n ℏ).IsQuasiFree
+      (|ℏ| • (Space.vacuumCovariance n).compl₁₂ g.toLinearMap g.toLinearMap) Ω := by
   have hc : √|ℏ| ≠ 0 := (Real.sqrt_pos.2 (abs_pos.2 hℏ)).ne'
-  let g : Space n × Space n →ₗ[ℝ] Space n × Space n :=
-    LinearMap.prodMap ((√|ℏ|)⁻¹ • LinearMap.id) (√|ℏ| • LinearMap.id)
-  have hg (x y : Space n × Space n) :
-      Space.symplecticForm n (g x) (g y) = Space.symplecticForm n x y := by
-    simp [g, inner_smul_left, inner_smul_right, hc]
+  let D : Space n × Space n →ₗ[ℝ] Space n × Space n :=
+    LinearMap.prodMap (√|ℏ| • LinearMap.id) ((ℏ / √|ℏ|) • LinearMap.id)
+  let D' : Space n × Space n →ₗ[ℝ] Space n × Space n :=
+    LinearMap.prodMap ((√|ℏ|)⁻¹ • LinearMap.id) ((√|ℏ| / ℏ) • LinearMap.id)
+  let k := LinearMap.prodMap LinearMap.id (ℏ • LinearMap.id) ∘ₗ g.symm.toLinearMap ∘ₗ D'
+  have hg' (x y : Space n × Space n) :
+      Space.symplecticForm n (g.symm x) (g.symm y) = Space.symplecticForm n x y := by
+    simpa using (hg (g.symm x) (g.symm y)).symm
+  have hk (x y : Space n × Space n) :
+      Space.symplecticForm n (k x) (k y) = Space.symplecticForm n x y := by
+    have h₂ : ℏ * Space.symplecticForm n (D' x) (D' y) = Space.symplecticForm n x y := by
+      simp only [D', LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply,
+        Space.symplecticForm_apply, inner_smul_left, inner_smul_right, conj_trivial]
+      field_simp
+    exact (Space.symplecticForm_smul_snd ℏ (g.symm (D' x)) (g.symm (D' y))).trans (by rw [hg', h₂])
   have := (WeylSystem.schrodingerRepresentation_isIrreducible n).nontrivial
   obtain ⟨Ω, hΩ⟩ := exists_isQuasiFree_vacuumCovariance
-    ((WeylSystem.schrodingerRepresentation_isRegular n).comp g hg)
+    ((WeylSystem.schrodingerRepresentation_isRegular n).comp k hk)
   refine ⟨Ω, fun x => ?_⟩
-  have h := hΩ (√|ℏ| • x.1, (ℏ / √|ℏ|) • x.2)
+  have hDD (u : Space n × Space n) : D' (D u) = u := by
+    have h₁ : ℏ / √|ℏ| * (√|ℏ| / ℏ) = 1 := by field_simp
+    simp [D, D', smul_smul, hc, h₁]
   have hsq : (ℏ / √|ℏ|) ^ 2 = |ℏ| := by
     rw [div_pow, Real.sq_sqrt (abs_nonneg ℏ), ← sq_abs, pow_two, mul_div_assoc,
       div_self (abs_ne_zero.2 hℏ), mul_one]
-  simp only [g, comp_apply, LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply,
-    smul_smul, inv_mul_cancel₀ hc, one_smul, mul_div_cancel₀ _ hc,
-    Space.vacuumCovariance_apply_self, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs,
-    Real.sq_sqrt (abs_nonneg ℏ), hsq, WeylSystem.schrodingerRepresentation_apply] at h
-  rw [schrodingerRepresentation_apply, h, LinearMap.smul_apply, LinearMap.smul_apply,
-    Space.vacuumCovariance_apply_self, smul_eq_mul, mul_add]
+  have h := hΩ (D (g x))
+  have hkx : k (D (g x)) = (x.1, ℏ • x.2) := by simp [k, hDD]
+  have hnorm : Space.vacuumCovariance n (D (g x)) (D (g x)) =
+      |ℏ| * Space.vacuumCovariance n (g x) (g x) := by
+    simp only [D, LinearMap.prodMap_apply, LinearMap.smul_apply, LinearMap.id_apply,
+      Space.vacuumCovariance_apply_self, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs,
+      Real.sq_sqrt (abs_nonneg ℏ), hsq, mul_add]
+  rw [comp_apply, hkx, hnorm] at h
+  exact h
+
+/-- For every `ℏ ≠ 0`, the Schrödinger representation with Planck's constant `ℏ` has a quasi-free
+state with covariance `|ℏ| • Space.vacuumCovariance n`. This is the ground state of `n` harmonic
+oscillators with the energy `(Q² + P²)/2`, for their position operators `Q` and momentum operators
+`P`. -/
+lemma exists_isQuasiFree_schrodingerRepresentation (n : ℕ) {ℏ : ℝ} (hℏ : ℏ ≠ 0) :
+    ∃ Ω : SpaceDHilbertSpace n,
+      (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) Ω := by
+  obtain ⟨Ω, h⟩ := exists_isQuasiFree_schrodingerRepresentation_compl₁₂ n hℏ
+    (LinearEquiv.refl ℝ _) fun _ _ => rfl
+  exact ⟨Ω, fun x => h x⟩
 
 /-!
 
@@ -171,10 +225,11 @@ lemma exists_isQuasiFree_schrodingerRepresentation (n : ℕ) {ℏ : ℝ} (hℏ :
 
 -/
 
-/-- For quasi-free states `Ω ℏ` with covariance `|ℏ| • Space.vacuumCovariance n`, displaced to the
-position `q` and the momentum `p`, the expectation value of the Weyl operator of the phase-space
-vector `x` tends to the classical plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. This limit
-for coherent states is due to Hepp (1974). -/
+/-- Take quasi-free states `Ω ℏ` with covariance `|ℏ| • Space.vacuumCovariance n`, one for each
+value of Planck's constant `ℏ`, and displace them to the position `q` and the momentum `p`. The
+expectation value of the Weyl operator of the phase-space vector `x` then tends to the classical
+plane wave `e^{i linearObservable x p q}` as `ℏ → 0`. This limit for coherent states is due to
+Hepp (1974). -/
 lemma tendsto_inner_displacedState_schrodingerRepresentation {Ω : ℝ → SpaceDHilbertSpace n}
     (hΩ : ∀ ℏ : ℝ, ℏ ≠ 0 →
       (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) (Ω ℏ))

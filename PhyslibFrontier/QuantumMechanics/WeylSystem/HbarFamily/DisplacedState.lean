@@ -39,6 +39,15 @@ momentum `p` and position `q`. There `ω(ξ, x)` is the value
 `ClassicalMechanics.linearObservable x p q` of the linear observable. An example of such a family,
 with its ground states, is `WeylSystem.HbarFamily.schrodingerRepresentation`.
 
+A linear dynamics of the classical system moves each phase-space point `ξ` to a point `S ξ`, with
+`S` a linear map. A unitary operator `U` carries out this dynamics in the quantum theory if it turns
+each Weyl operator `W ℏ x` into `W ℏ (S x)`, as `U (W ℏ x ψ) = W ℏ (S x) (U ψ)`. Then `U` maps the
+state `Ψ` displaced to `ξ` to the state `U Ψ` displaced to `S ξ`. So if `U` also fixes `Ψ`, the
+displaced states follow the classical motion exactly, for every `ℏ`. In the limit `ℏ → 0` the
+expectation values in the evolved state are the classical values at `S ξ`. An example is the
+harmonic oscillator, in
+`PhyslibFrontier/QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean`.
+
 ## ii. Key results
 
 - `WeylSystem.HbarFamily.displacedState` : the state `W ℏ (ℏ⁻¹ • ξ) Ψ`, which is `Ψ` displaced to
@@ -51,12 +60,17 @@ with its ground states, is `WeylSystem.HbarFamily.schrodingerRepresentation`.
   expectation value of a product of Weyl operators tends to the product of the classical values.
 - `WeylSystem.HbarFamily.tendsto_inner_displacedState_apply_displacedState_linearObservable` : the
   limit for a particle, with the classical plane wave of `ClassicalMechanics.linearObservable`.
+- `WeylSystem.HbarFamily.map_displacedState` : a unitary operator that carries out a linear dynamics
+  `S` maps the displaced state at `ξ` to a displaced state at `S ξ`.
+- `WeylSystem.HbarFamily.tendsto_inner_map_displacedState` : the classical limit of evolved
+  displaced states is the classical state at `S ξ`.
 
 ## iii. Table of contents
 
 - A. Displaced states
 - B. The classical limit of displaced quasi-free states
 - C. The classical limit for a particle
+- D. Displaced states under a linear dynamics
 
 ## iv. References
 
@@ -69,7 +83,7 @@ with its ground states, is `WeylSystem.HbarFamily.schrodingerRepresentation`.
   https://ar5iv.labs.arxiv.org/html/quant-ph/0506082#S5.E3. [ref: landsman_2005]
 * K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
   (1974), 265–277, abstract on p. 265 (the classical limit of products of Weyl operators in coherent
-  states). Hepp includes the time evolution, which is not treated here.
+  states). Hepp treats general time evolutions; only linear dynamics are treated here.
   https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
   [ref: hepp_1974]
 * N. P. Landsman, Between classical and quantum, Section 5.2, equation (5.20) and the text after it
@@ -200,6 +214,40 @@ lemma tendsto_inner_displacedState_apply_displacedState_linearObservable {n : �
   simpa [ClassicalMechanics.linearObservable_apply, real_inner_comm, add_comm] using
     tendsto_inner_displacedState_apply_displacedState (Space.symplecticForm_isAlt n) W hΨ
       (p, -q) x
+
+/-!
+
+## D. Displaced states under a linear dynamics
+
+-/
+
+/-- Here `ℏ` is Planck's constant and `W ℏ x` is the Weyl operator at `ℏ` of the phase-space vector
+`x`. Let a unitary operator `U` turn each `W ℏ x` into `W ℏ (S x)`, for a linear map `S` of phase
+space. Then `U` maps the state `Ψ` displaced to the phase-space point `ξ` to the state `U Ψ`
+displaced to the point `S ξ`. -/
+lemma map_displacedState (W : HbarFamily ω (H →L[ℂ] H)) {ℏ : ℝ} {S : V →ₗ[ℝ] V}
+    {U : H ≃ₗᵢ[ℂ] H} (hU : ∀ x ψ, U (W ℏ x ψ) = W ℏ (S x) (U ψ)) (ξ : V) (Ψ : H) :
+    U (W.displacedState ℏ ξ Ψ) = W.displacedState ℏ (S ξ) (U Ψ) := by
+  rw [displacedState_eq, hU, map_smul, displacedState_eq]
+
+/-- The classical limit of an evolved displaced state is the classical motion. The states `Ψ ℏ` are
+quasi-free with covariance `|ℏ| • η`, so `η` gives their quantum fluctuations in units of Planck's
+constant `ℏ`. The unitary operators `U ℏ` fix these states. They also carry out the classical linear
+motion `S` on the Weyl operators. Take the state displaced to the phase-space point `ξ` and then
+evolved by `U ℏ`. As `ℏ → 0`, the expectation value in it of the Weyl operator `W ℏ x` of the
+phase-space vector `x` tends to `e^{iω(S ξ, x)}`. This is the value at `S ξ` of the classical plane
+wave, with `ω` the symplectic form. -/
+lemma tendsto_inner_map_displacedState (hω : ω.IsAlt) (W : HbarFamily ω (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ V} {Ψ : ℝ → H}
+    (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ)) {S : V →ₗ[ℝ] V}
+    {U : ℝ → H ≃ₗᵢ[ℂ] H} (hUΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → U ℏ (Ψ ℏ) = Ψ ℏ)
+    (hU : ∀ ℏ : ℝ, ℏ ≠ 0 → ∀ x ψ, U ℏ (W ℏ x ψ) = W ℏ (S x) (U ℏ ψ)) (ξ x : V) :
+    Tendsto (fun ℏ : ℝ => ⟪U ℏ (W.displacedState ℏ ξ (Ψ ℏ)),
+        W ℏ x (U ℏ (W.displacedState ℏ ξ (Ψ ℏ)))⟫_ℂ)
+      (𝓝[≠] 0) (𝓝 (cexp (I * ω (S ξ) x))) := by
+  refine (tendsto_inner_displacedState_apply_displacedState hω W hΨ (S ξ) x).congr'
+    (eventually_nhdsWithin_of_forall fun ℏ hℏ => ?_)
+  simp only [W.map_displacedState (hU ℏ hℏ), hUΨ ℏ hℏ]
 
 end HbarFamily
 

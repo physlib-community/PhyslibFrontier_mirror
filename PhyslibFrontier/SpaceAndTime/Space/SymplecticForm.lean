@@ -89,6 +89,12 @@ lemma symplecticForm_apply {n : ℕ} (x y : Space n × Space n) :
 lemma symplecticForm_isAlt (n : ℕ) : (symplecticForm n).IsAlt := fun x => by
   simp [real_inner_comm]
 
+/-- Multiplying the momentum coefficients of two phase-space vectors by `c` multiplies their
+symplectic form by `c`. -/
+lemma symplecticForm_smul_snd {n : ℕ} (c : ℝ) (x y : Space n × Space n) :
+    symplecticForm n (x.1, c • x.2) (y.1, c • y.2) = c * symplecticForm n x y := by
+  simp [inner_smul_left, inner_smul_right, mul_sub]
+
 /-- The symplectic form `Π` is nondegenerate: only `x = 0` satisfies `Π(x, y) = 0` for every
 phase-space vector `y`. So every nonzero combination of positions and momenta fails to commute with
 some other combination. -/
