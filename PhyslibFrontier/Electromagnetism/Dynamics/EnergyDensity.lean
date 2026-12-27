@@ -41,6 +41,10 @@ density depends only on the electric and magnetic fields, so it is gauge invaria
 
 ## iv. References
 
+* J. H. Poynting, On the Transfer of Energy in the Electromagnetic Field, Phil. Trans. R. Soc.
+  Lond. 175 (1884), 343–361, p. 344 (Maxwell's expression for the electric and magnetic energy
+  per unit volume of the electromagnetic field, used in deriving Poynting's theorem).
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rstl.1884.0016#page=2>. [ref: poynting_1884]
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 6.7 (Poynting's theorem and the
   energy density of the electromagnetic field). [ref: jackson1999classical]
 * Wikipedia contributors, Poynting vector, section Formulation in terms of microscopic fields
