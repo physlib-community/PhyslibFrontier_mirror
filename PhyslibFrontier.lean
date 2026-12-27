@@ -151,6 +151,10 @@ import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.Groups.CompactSymplectic.LieAlgebra.Basic
+import PhyslibFrontier.Mathematics.Groups.SpecialOrthogonal.LieAlgebra.Basic
+import PhyslibFrontier.Mathematics.Groups.SpecialOrthogonal.LieAlgebra.EquivOrthogonal
+import PhyslibFrontier.Mathematics.Groups.SpecialOrthogonal.LieAlgebra.IsSemisimple
+import PhyslibFrontier.Mathematics.Groups.SpecialOrthogonal.LieAlgebra.PlaneGenerator
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.BlockDiagonal
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.Diagonal
@@ -220,6 +224,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoG
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoIsospinPairsPatiSalam
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoPatiSalam
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoPatiSalamGeorgiGlashow
+import PhyslibFrontier.Particles.BeyondTheStandardModel.Spin10.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.OneLoopRunning.Basic
 import PhyslibFrontier.Particles.OneLoopRunning.InverseSquaredCoupling
 import PhyslibFrontier.Particles.OneLoopRunning.IsAsymptoticallyFree

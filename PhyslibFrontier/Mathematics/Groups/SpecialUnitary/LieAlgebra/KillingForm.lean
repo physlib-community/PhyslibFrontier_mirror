@@ -23,6 +23,9 @@ property of the Lie algebra of a compact semisimple group, such as `SU(n)`.
 A negative definite form is non-degenerate. By Cartan's criterion, `su(n)` is then semisimple.
 That is, it is a direct sum of simple Lie algebras, and has no non-zero abelian ideal.
 
+The same negativity shows that a subalgebra of `su(n)` is semisimple when only zero commutes
+with all of it. This applies to algebras such as `so(10)`.
+
 For `n ≤ 1` the Lie algebra `su(n)` is zero, and all of the statements here hold trivially.
 
 ## ii. Key results
@@ -31,6 +34,8 @@ For `n ≤ 1` the Lie algebra `su(n)` is zero, and all of the statements here ho
 - `SULieAlgebra.killingForm_self_neg` : the Killing form of `su(n)` is negative definite.
 - `SULieAlgebra.isKilling` : the Killing form of `su(n)` is non-degenerate.
 - `SULieAlgebra.isSemisimple` : `su(n)` is semisimple.
+- `SULieAlgebra.isSemisimple_of_center_eq_bot` : a subalgebra of `su(n)` with trivial center is
+  semisimple.
 
 ## iii. Table of contents
 
@@ -107,5 +112,31 @@ instance isKilling : IsKilling ℝ (SULieAlgebra n ℂ) where
 /-- The Lie algebra `su(n)` is semisimple, by Cartan's criterion (Dieudonné, On semi-simple Lie
   algebras, pages 931–932). -/
 lemma isSemisimple (n : ℕ) : IsSemisimple ℝ (SULieAlgebra n ℂ) := inferInstance
+
+/-- A subalgebra of `su(n)` in which only zero commutes with everything is semisimple. -/
+lemma isSemisimple_of_center_eq_bot (K : LieSubalgebra ℝ (SULieAlgebra n ℂ))
+    (hK : center ℝ K = ⊥) : IsSemisimple ℝ K := by
+  let Φ : LinearMap.BilinForm ℝ K :=
+    -((killingForm ℝ (SULieAlgebra n ℂ)).restrict K.toSubmodule)
+  have hΦ (x y : K) : Φ x y = -killingForm ℝ (SULieAlgebra n ℂ) x.1 y.1 := rfl
+  have hpos (x : K) (h : Φ x x = 0) : x = 0 := by
+    by_contra hx
+    exact (killingForm_self_neg (x := x.1) (by simpa using hx)).ne (neg_eq_zero.mp h)
+  have hinv : Φ.lieInvariant K := fun x y z => by
+    have h : killingForm ℝ (SULieAlgebra n ℂ) ⁅y.1, x.1⁆ z.1 =
+        killingForm ℝ (SULieAlgebra n ℂ) y.1 ⁅x.1, z.1⁆ :=
+      LieModule.traceForm_apply_lie_apply ℝ (SULieAlgebra n ℂ) (SULieAlgebra n ℂ) y.1 x.1 z.1
+    rw [hΦ, hΦ, neg_neg, LieSubalgebra.coe_bracket, LieSubalgebra.coe_bracket, ← h,
+      ← lie_skew x.1 y.1, map_neg, LinearMap.neg_apply, neg_neg]
+  refine InvariantForm.isSemisimple_of_nondegenerate Φ
+    ⟨fun x hx => hpos x (hx x), fun x hx => hpos x (hx x)⟩ hinv
+    (fun x y h => by rwa [hΦ, LieModule.traceForm_comm] at h) fun I hI hab => hI.1 ?_
+  refine (LieSubmodule.eq_bot_iff _).mpr fun x hx => ?_
+  rw [← LieSubmodule.mem_bot (R := ℝ) (L := K), ← hK]
+  intro y
+  have hz : ⁅x, y⁆ ∈ I := lie_mem_left ℝ K I x y hx
+  have hxz : ⁅x, ⁅x, y⁆⁆ = 0 := congrArg Subtype.val (hab.trivial ⟨x, hx⟩ ⟨_, hz⟩)
+  have h0 : ⁅x, y⁆ = 0 := hpos _ (by rw [hinv, hxz, map_zero, neg_zero])
+  rw [← lie_skew, h0, neg_zero]
 
 end SULieAlgebra
