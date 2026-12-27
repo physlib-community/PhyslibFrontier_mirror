@@ -74,6 +74,7 @@ import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.CircularOrbit
 import PhyslibFrontier.Cosmology.ModifiedNewtonianDynamics.SimpleInterpolatingFunction
 import PhyslibFrontier.Cosmology.SingleFieldInflation.Basic
 import PhyslibFrontier.Cosmology.SingleFieldInflation.IsEndOfInflation
+import PhyslibFrontier.Cosmology.SingleFieldInflation.Monomial
 import PhyslibFrontier.Cosmology.SingleFieldInflation.NumberOfEFolds
 import PhyslibFrontier.Cosmology.SingleFieldInflation.Quadratic
 import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEpsilon
