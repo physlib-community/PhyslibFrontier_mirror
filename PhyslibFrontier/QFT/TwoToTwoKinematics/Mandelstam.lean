@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+public import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
 /-!
 
 # The Mandelstam invariants
@@ -17,6 +17,10 @@ The scattering amplitude of a two-particle process is the same for every inertia
 can only depend on the four-momenta through Lorentz invariant quantities. These are the Mandelstam
 invariants. The Mandelstam invariant of two of the four particles is the Minkowski product of
 their total four-momentum with itself.
+
+The invariants are defined for any momentum space with a Minkowski product, so one definition
+serves real and complex four-momenta. The complex invariants are needed because crossing symmetry
+says that the three amplitudes are boundary values of one analytic function of `s`, `t` and `u`.
 
 All four-momenta are counted as incoming, and the particles are labelled `0`, `1`, `2` and `3`.
 The Mandelstam variables `s`, `t` and `u` are `K.mandelstam 0 1`, `K.mandelstam 0 2` and
@@ -48,6 +52,8 @@ of one function of `s`, `t` and `u`.
   invariant.
 - `TwoToTwoKinematics.ofIncomingOutgoing_mandelstam_zero_two` : for incoming `p₁`, `p₂` and
   outgoing `p₃`, `p₄`, the Mandelstam variable `t` is `⟪p₁ - p₃, p₁ - p₃⟫ₘ`.
+- `TwoToTwoKinematics.mandelstam_map_ofReal` : for real four-momenta the complex invariants are
+  the real ones.
 
 ## iii. Table of contents
 
@@ -56,6 +62,7 @@ of one function of `s`, `t` and `u`.
 - C. Crossing
 - D. Lorentz invariance
 - E. Incoming and outgoing four-momenta
+- F. Real and complex four-momenta
 
 ## iv. References
 
@@ -67,6 +74,9 @@ of one function of `s`, `t` and `u`.
 * Mizera, Crossing symmetry in the planar limit, section II.D, the Mandelstam invariants of
   four incoming four-momenta. The reference calls `u` what is `t` here, and conversely.
   <https://ar5iv.labs.arxiv.org/html/2104.12776#S2.SS4>. [ref: mizera2021_crossing]
+* Mizera, Crossing symmetry in the planar limit, section IV.A.1, the Mandelstam invariants along
+  a path through complex four-momenta.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S4.SS1.SSS1>. [ref: mizera2021_crossing]
 * Wikipedia, Mandelstam variables, introduction, the definitions of `s`, `t` and `u` for two
   incoming and two outgoing particles, with the mostly minus metric. It credits the variables to
   Mandelstam (1958).
@@ -84,9 +94,10 @@ of one function of `s`, `t` and `u`.
 
 namespace TwoToTwoKinematics
 
-open Lorentz Lorentz.Vector
+open Lorentz Lorentz.Vector HasMinkowskiProduct
 
-variable {d : ℕ} (K : TwoToTwoKinematics d)
+variable {R V : Type*} [CommRing R] [AddCommGroup V] [Module R V] [HasMinkowskiProduct V R]
+  (K : TwoToTwoKinematics V) {d : ℕ}
 
 /-!
 
@@ -98,22 +109,27 @@ variable {d : ℕ} (K : TwoToTwoKinematics d)
 four-momentum with itself. All four-momenta are counted as incoming. The Mandelstam variables
 `s`, `t` and `u`, introduced by Mandelstam (1958), are the invariants of the particle pairs
 `0, 1`, `0, 2` and `0, 3`. -/
-noncomputable def mandelstam (i j : Fin 4) : ℝ :=
-  ⟪K.momentum i + K.momentum j, K.momentum i + K.momentum j⟫ₘ
+noncomputable def mandelstam (i j : Fin 4) : R :=
+  minkowskiForm (K.momentum i + K.momentum j) (K.momentum i + K.momentum j)
 
 /-- The Mandelstam invariant of two particles is the Minkowski product of their total
-four-momentum with itself. -/
-lemma mandelstam_eq_minkowskiProduct (i j : Fin 4) :
+four-momentum with itself, in any momentum space with a Minkowski product. -/
+lemma mandelstam_eq_minkowskiForm (i j : Fin 4) : K.mandelstam i j =
+    minkowskiForm (K.momentum i + K.momentum j) (K.momentum i + K.momentum j) := rfl
+
+/-- For real four-momenta, the Mandelstam invariant of two particles is the Minkowski product of
+their total four-momentum with itself. -/
+lemma mandelstam_eq_minkowskiProduct (K : TwoToTwoKinematics (Vector d)) (i j : Fin 4) :
     K.mandelstam i j = ⟪K.momentum i + K.momentum j, K.momentum i + K.momentum j⟫ₘ := rfl
 
 /-- The Mandelstam invariant of two particles does not depend on their order. -/
 lemma mandelstam_comm (i j : Fin 4) : K.mandelstam i j = K.mandelstam j i := by
-  rw [mandelstam_eq_minkowskiProduct, mandelstam_eq_minkowskiProduct, _root_.add_comm]
+  rw [mandelstam_eq_minkowskiForm, mandelstam_eq_minkowskiForm, _root_.add_comm]
 
-/-- The Mandelstam invariant of two particles in terms of the Minkowski products of their
-four-momenta. -/
+/-- The Mandelstam invariant of two particles with real four-momenta in terms of the Minkowski
+products of these. -/
 lemma mandelstam_eq_minkowskiProduct_self_add_two_mul_minkowskiProduct_add_minkowskiProduct_self
-    (i j : Fin 4) : K.mandelstam i j =
+    (K : TwoToTwoKinematics (Vector d)) (i j : Fin 4) : K.mandelstam i j =
       ⟪K.momentum i, K.momentum i⟫ₘ + 2 * ⟪K.momentum i, K.momentum j⟫ₘ +
         ⟪K.momentum j, K.momentum j⟫ₘ :=
   minkowskiProduct_add_self _ _
@@ -127,36 +143,37 @@ lemma mandelstam_eq_minkowskiProduct_self_add_two_mul_minkowskiProduct_add_minko
 /-- The Mandelstam variable `s` is the same for the particles `0` and `1` as for the particles
 `2` and `3`, by conservation of four-momentum. -/
 lemma mandelstam_zero_one_eq_mandelstam_two_three : K.mandelstam 0 1 = K.mandelstam 2 3 := by
-  rw [mandelstam_eq_minkowskiProduct, mandelstam_eq_minkowskiProduct,
-    K.momentum_zero_add_momentum_one, minkowskiProduct_neg_neg]
+  simp only [mandelstam_eq_minkowskiForm, K.momentum_zero_add_momentum_one, map_neg,
+    LinearMap.neg_apply, neg_neg]
 
 /-- The Mandelstam variable `t` is the same for the particles `0` and `2` as for the particles
 `1` and `3`, by conservation of four-momentum. -/
 lemma mandelstam_zero_two_eq_mandelstam_one_three : K.mandelstam 0 2 = K.mandelstam 1 3 := by
-  rw [mandelstam_eq_minkowskiProduct, mandelstam_eq_minkowskiProduct,
-    K.momentum_zero_add_momentum_two, minkowskiProduct_neg_neg]
+  simp only [mandelstam_eq_minkowskiForm, K.momentum_zero_add_momentum_two, map_neg,
+    LinearMap.neg_apply, neg_neg]
 
 /-- The Mandelstam variable `u` is the same for the particles `0` and `3` as for the particles
 `1` and `2`, by conservation of four-momentum. -/
 lemma mandelstam_zero_three_eq_mandelstam_one_two : K.mandelstam 0 3 = K.mandelstam 1 2 := by
-  rw [mandelstam_eq_minkowskiProduct, mandelstam_eq_minkowskiProduct,
-    K.momentum_zero_add_momentum_three, minkowskiProduct_neg_neg]
+  simp only [mandelstam_eq_minkowskiForm, K.momentum_zero_add_momentum_three, map_neg,
+    LinearMap.neg_apply, neg_neg]
 
 /-- The three Mandelstam variables `s`, `t` and `u` add up to the sum of the Minkowski products
 of the four four-momenta with themselves. -/
 lemma mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three :
     K.mandelstam 0 1 + K.mandelstam 0 2 + K.mandelstam 0 3 =
-      ∑ i, ⟪K.momentum i, K.momentum i⟫ₘ := by
-  have h : ⟪K.momentum 0, K.momentum 0 + K.momentum 1 + K.momentum 2 + K.momentum 3⟫ₘ = 0 := by
-    have hK := K.sum_momentum
-    rw [Fin.sum_univ_four] at hK
-    rw [hK, map_zero]
-  simp only [map_add] at h
-  rw [Fin.sum_univ_four,
-    mandelstam_eq_minkowskiProduct_self_add_two_mul_minkowskiProduct_add_minkowskiProduct_self,
-    mandelstam_eq_minkowskiProduct_self_add_two_mul_minkowskiProduct_add_minkowskiProduct_self,
-    mandelstam_eq_minkowskiProduct_self_add_two_mul_minkowskiProduct_add_minkowskiProduct_self]
-  linarith
+      ∑ i, minkowskiForm (K.momentum i) (K.momentum i) := by
+  have hsum : K.momentum 0 + K.momentum 1 + K.momentum 2 + K.momentum 3 = 0 := by
+    rw [← Fin.sum_univ_four, K.sum_momentum]
+  have hl : minkowskiForm (K.momentum 0 + K.momentum 1 + K.momentum 2 + K.momentum 3)
+      (K.momentum 0) = 0 := by
+    rw [hsum, map_zero, LinearMap.zero_apply]
+  have hr : minkowskiForm (K.momentum 0)
+      (K.momentum 0 + K.momentum 1 + K.momentum 2 + K.momentum 3) = 0 := by
+    rw [hsum, map_zero]
+  simp only [map_add, LinearMap.add_apply] at hl hr
+  simp only [mandelstam_eq_minkowskiForm, map_add, LinearMap.add_apply, Fin.sum_univ_four]
+  linear_combination hl + hr
 
 /-!
 
@@ -174,8 +191,8 @@ lemma perm_smul_mandelstam (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
 @[simp]
 lemma perm_smul_mandelstam_apply (σ : Equiv.Perm (Fin 4)) (i j : Fin 4) :
     (σ • K).mandelstam (σ i) (σ j) = K.mandelstam i j := by
-  rw [mandelstam_eq_minkowskiProduct, perm_smul_momentum_apply, perm_smul_momentum_apply,
-    mandelstam_eq_minkowskiProduct]
+  rw [mandelstam_eq_minkowskiForm, perm_smul_momentum_apply, perm_smul_momentum_apply,
+    mandelstam_eq_minkowskiForm]
 
 /-- Exchanging the labels `a` and `b` of two particles turns the Mandelstam invariant of a third
 particle `i` with `a` into the one it had with `b`. -/
@@ -200,8 +217,8 @@ lemma swap_smul_mandelstam_of_ne {i j a b : Fin 4} (hia : i ≠ a) (hib : i ≠ 
 /-- A Lorentz transformation of the four four-momenta does not change the Mandelstam
 invariants. -/
 @[simp]
-lemma lorentzGroup_smul_mandelstam (Λ : LorentzGroup d) (i j : Fin 4) :
-    (Λ • K).mandelstam i j = K.mandelstam i j := by
+lemma lorentzGroup_smul_mandelstam (K : TwoToTwoKinematics (Vector d)) (Λ : LorentzGroup d)
+    (i j : Fin 4) : (Λ • K).mandelstam i j = K.mandelstam i j := by
   rw [mandelstam_eq_minkowskiProduct, lorentzGroup_smul_momentum, lorentzGroup_smul_momentum,
     ← Lorentz.Vector.smul_add, minkowskiProduct_invariant, mandelstam_eq_minkowskiProduct]
 
@@ -233,5 +250,19 @@ lemma ofIncomingOutgoing_mandelstam_zero_three :
     (ofIncomingOutgoing p₁ p₂ p₃ p₄ h).mandelstam 0 3 = ⟪p₁ - p₄, p₁ - p₄⟫ₘ := by
   rw [mandelstam_eq_minkowskiProduct, ofIncomingOutgoing_momentum_zero,
     ofIncomingOutgoing_momentum_three, ← _root_.sub_eq_add_neg]
+
+/-!
+
+## F. Real and complex four-momenta
+
+-/
+
+/-- For real four-momenta, the complex Mandelstam invariants are the real ones. -/
+@[simp]
+lemma mandelstam_map_ofReal (K : TwoToTwoKinematics (Vector 3)) (i j : Fin 4) :
+    (K.map ComplexVector.ofReal).mandelstam i j = K.mandelstam i j := by
+  rw [mandelstam_eq_minkowskiForm, map_momentum, map_momentum, ← map_add,
+    minkowskiForm_complexVector_apply, ComplexVector.minkowskiProduct_ofReal,
+    mandelstam_eq_minkowskiProduct]
 
 end TwoToTwoKinematics
