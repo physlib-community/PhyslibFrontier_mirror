@@ -32,6 +32,11 @@ Heisenberg dynamics of a finite ensemble has at most one KMS state at each inver
 A symmetry of the dynamics maps KMS states to KMS states. Since the Gibbs state is the only one,
 every symmetry of the dynamics leaves the Gibbs state unchanged.
 
+Two independent systems at a common temperature form a combined ensemble. Its Gibbs state is the
+product of the Gibbs states of the two systems. The two systems are uncorrelated, and each system
+on its own is in its Gibbs state. Since the Gibbs state is the only KMS state, every KMS state of
+the combined system at this temperature is this product state.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
@@ -42,6 +47,10 @@ every symmetry of the dynamics leaves the Gibbs state unchanged.
   state at the inverse temperature of the ensemble.
 * `CanonicalEnsemble.gibbsState_comap_of_commute` says that every symmetry of the dynamics leaves
   the Gibbs state unchanged.
+* `CanonicalEnsemble.gibbsState_extend_kronecker` says that the Gibbs state of two independent
+  systems is the product of their Gibbs states.
+* `CanonicalEnsemble.extend_kronecker_of_isKMSState` says that every KMS state of two independent
+  systems at the inverse temperature of the ensembles is this product state.
 
 ## iii. Table of contents
 
@@ -49,6 +58,7 @@ every symmetry of the dynamics leaves the Gibbs state unchanged.
 - B. The KMS condition
 - C. Uniqueness of the KMS state
 - D. Symmetries of the dynamics
+- E. Two independent systems
 
 ## iv. References
 
@@ -75,6 +85,10 @@ every symmetry of the dynamics leaves the Gibbs state unchanged.
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Example 5.3.2](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
+* Wikipedia contributors, Partition function (statistical mechanics), section "Partition
+  functions of subsystems" (independent subsystems in the canonical ensemble).
+  <https://en.wikipedia.org/wiki/Partition_function_(statistical_mechanics)#Partition_functions_of_subsystems>.
+  [ref: wikipedia_partition_function]
 -/
 
 @[expose] public section
@@ -159,5 +173,48 @@ lemma trace_gibbsDensityMatrix_mul_of_commute
     (𝓒.gibbsDensityMatrix kB T * E A).trace = (𝓒.gibbsDensityMatrix kB T * A).trace := by
   simpa [State.extend_comap, Channel.extend_ofStarAlgHom_apply] using
     DFunLike.congr_fun (congrArg State.extend (𝓒.gibbsState_comap_of_commute kB T hE)) A
+
+/-! ## E. Two independent systems -/
+
+open scoped Kronecker
+
+variable {ι1 : Type} [Fintype ι1] [DecidableEq ι1] [Nonempty ι1] [MeasurableSpace ι1]
+  [MeasurableSingletonClass ι1] (𝓒1 : CanonicalEnsemble ι1) [IsFinite 𝓒1]
+
+/-- In the Gibbs state of two independent systems at a common temperature, the expectation value
+of `A ⊗ₖ B`, for an operator `A` of the first system and `B` of the second, is the product of
+their expectation values in the Gibbs states of the two systems. -/
+lemma gibbsState_extend_kronecker (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ) :
+    ((𝓒 + 𝓒1).gibbsState kB T).extend (A ⊗ₖ B) =
+      (𝓒.gibbsState kB T).extend A * (𝓒1.gibbsState kB T).extend B := by
+  simp [trace_gibbsDensityMatrix_mul_kronecker]
+
+/-- In the Gibbs state of two independent systems, the expectation value of `A ⊗ₖ 1`, an operator
+`A` of the first system acting on the combined system, is that of `A` in the Gibbs state of the
+first system. -/
+lemma gibbsState_extend_kronecker_one (A : Matrix ι ι ℂ) :
+    ((𝓒 + 𝓒1).gibbsState kB T).extend (A ⊗ₖ (1 : Matrix ι1 ι1 ℂ)) =
+      (𝓒.gibbsState kB T).extend A := by
+  rw [gibbsState_extend_kronecker, gibbsState_extend 𝓒1, Matrix.mul_one, trace_gibbsDensityMatrix,
+    mul_one]
+
+/-- In the Gibbs state of two independent systems, the expectation value of `1 ⊗ₖ B`, an operator
+`B` of the second system acting on the combined system, is that of `B` in the Gibbs state of the
+second system. -/
+lemma gibbsState_extend_one_kronecker (B : Matrix ι1 ι1 ℂ) :
+    ((𝓒 + 𝓒1).gibbsState kB T).extend ((1 : Matrix ι ι ℂ) ⊗ₖ B) =
+      (𝓒1.gibbsState kB T).extend B := by
+  rw [gibbsState_extend_kronecker, gibbsState_extend 𝓒, Matrix.mul_one, trace_gibbsDensityMatrix,
+    one_mul]
+
+/-- In every KMS state `ω` of two independent systems at the inverse temperature of the ensembles,
+the expectation value of `A ⊗ₖ B`, for an operator `A` of the first system and `B` of the second,
+is the product of the Gibbs expectation values of `A` and `B`. -/
+lemma extend_kronecker_of_isKMSState
+    {ω : (ofCStarAlgebra (Matrix (ι × ι1) (ι × ι1) ℂ)).State}
+    (h : (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState (T.β kB) ω)
+    (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ) :
+    ω.extend (A ⊗ₖ B) = (𝓒.gibbsState kB T).extend A * (𝓒1.gibbsState kB T).extend B := by
+  rw [((𝓒 + 𝓒1).isKMSState_iff_eq_gibbsState kB T).mp h, gibbsState_extend_kronecker]
 
 end CanonicalEnsemble

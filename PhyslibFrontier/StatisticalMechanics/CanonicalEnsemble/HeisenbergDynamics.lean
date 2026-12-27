@@ -26,17 +26,22 @@ The Heisenberg evolution is defined at every complex time, and an observable evo
 complex time `z` is an analytic function of `z`. So every observable of a finite ensemble is
 entire analytic for the Heisenberg dynamics.
 
+The Heisenberg dynamics of two independent systems evolves each system on its own.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.heisenbergDynamics` is the Heisenberg evolution at real times as a
   C⋆-dynamical system.
 * `CanonicalEnsemble.isEntireAnalytic_heisenbergDynamics` says that every observable is entire
   analytic for the Heisenberg dynamics.
+* `CanonicalEnsemble.heisenbergDynamics_kronecker` says that two independent systems evolve
+  independently.
 
 ## iii. Table of contents
 
 - A. The Heisenberg dynamics
 - B. Evolution in complex time
+- C. Two independent systems
 
 ## iv. References
 
@@ -83,5 +88,20 @@ complex times by the Heisenberg evolution. -/
 lemma isEntireAnalytic_heisenbergDynamics (A : Matrix ι ι ℂ) :
     𝓒.heisenbergDynamics.IsEntireAnalytic A :=
   ⟨fun z => 𝓒.heisenbergEvolution z A, 𝓒.differentiable_heisenbergEvolution A, fun _ => rfl⟩
+
+/-! ## C. Two independent systems -/
+
+open scoped Kronecker
+
+variable {ι1 : Type} [Fintype ι1] [DecidableEq ι1] [MeasurableSpace ι1]
+  (𝓒1 : CanonicalEnsemble ι1)
+
+/-- Under the Heisenberg dynamics of two independent systems, the Kronecker product `A ⊗ₖ B` of an
+operator `A` of the first system and `B` of the second evolves to the Kronecker product of the
+evolved operators. -/
+lemma heisenbergDynamics_kronecker (t : ℝ) (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ) :
+    (𝓒 + 𝓒1).heisenbergDynamics t (A ⊗ₖ B) =
+      𝓒.heisenbergDynamics t A ⊗ₖ 𝓒1.heisenbergDynamics t B :=
+  𝓒.heisenbergEvolution_kronecker 𝓒1 t A B
 
 end CanonicalEnsemble

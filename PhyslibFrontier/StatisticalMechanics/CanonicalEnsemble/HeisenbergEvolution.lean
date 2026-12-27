@@ -32,6 +32,10 @@ Hugenholtz and Winnink.
 
 Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary time shift is `iℏβ`.
 
+Two independent systems do not exchange energy, so each evolves on its own. The Kronecker product
+`A ⊗ₖ B` of an operator `A` of the first system and `B` of the second evolves to the Kronecker
+product of the evolved operators.
+
 ## ii. Key results
 
 * `heisenbergEvolution` is the time evolution of observables at complex time.
@@ -46,12 +50,14 @@ Birke and Fröhlich use units with `ℏ = 1`. We keep `ℏ`, so the imaginary ti
 * `trace_gibbsDensityMatrix_mul_heisenbergEvolution` says that thermal expectations are
   stationary.
 * `kms_condition` is the KMS condition for the Gibbs state.
+* `heisenbergEvolution_kronecker` says that two independent systems evolve independently.
 
 ## iii. Table of contents
 
 - A. Heisenberg evolution
 - B. Conserved quantities
 - C. Thermal equilibrium
+- D. Two independent systems
 
 ## iv. References
 
@@ -317,5 +323,25 @@ lemma kms_condition (z : ℂ) (A B : Matrix ι ι ℂ) :
         (B * 𝓒.heisenbergEvolution (z + I * ℏ * (T.β kB : ℝ)) A)).trace := by
   rw [← mul_assoc, ← mul_assoc, Matrix.trace_mul_cycle (𝓒.gibbsDensityMatrix kB T) B, add_comm z,
     heisenbergEvolution_add, ← gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul]
+
+/-! ## D. Two independent systems -/
+
+open scoped Kronecker
+
+variable {ι1 : Type} [Fintype ι1] [DecidableEq ι1] [MeasurableSpace ι1]
+  (𝓒1 : CanonicalEnsemble ι1)
+
+omit [IsFinite 𝓒] in
+/-- For two independent systems, the Kronecker product `A ⊗ₖ B` of an operator `A` of the first
+system and `B` of the second evolves to the Kronecker product of the evolved operators. -/
+lemma heisenbergEvolution_kronecker (z : ℂ) (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ) :
+    (𝓒 + 𝓒1).heisenbergEvolution z (A ⊗ₖ B) =
+      𝓒.heisenbergEvolution z A ⊗ₖ 𝓒1.heisenbergEvolution z B := by
+  ext ⟨i, i'⟩ ⟨j, j'⟩
+  simp only [heisenbergEvolution_apply, Matrix.kronecker_apply, energy_add_apply]
+  rw [mul_mul_mul_comm, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
 
 end CanonicalEnsemble
