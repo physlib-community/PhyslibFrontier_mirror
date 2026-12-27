@@ -80,17 +80,7 @@ lemma normalVacuumCovariance_apply (x y : Space d × Space d) :
 lemma normalVacuumCovariance_phaseSpaceFlow (t : Time) (x y : Space d × Space d) :
     S.normalVacuumCovariance (S.phaseSpaceFlow t x) (S.phaseSpaceFlow t y) =
       S.normalVacuumCovariance x y := by
-  have hm := S.m_ne_zero
-  simp only [normalVacuumCovariance_apply, vacuumCovariance_apply, Space.inner_eq_sum,
-    ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hω := (S.axisOscillator i).ω_ne_zero
-  have hmω := mul_pos S.m_pos (S.axisOscillator i).ω_pos
-  simp only [normalCoordinates_apply_fst, normalCoordinates_apply_snd, div_mul_div_comm,
-    mul_mul_mul_comm (√(S.m * (S.axisOscillator i).ω)), mul_self_sqrt hmω.le,
-    phaseSpaceFlow_apply_fst, phaseSpaceFlow_apply_snd]
-  field_simp
-  linear_combination (x.1 i * y.1 i + x.2 i * y.2 i * S.m ^ 2 * (S.axisOscillator i).ω ^ 2) *
-    sin_sq_add_cos_sq ((S.axisOscillator i).ω * t.val)
+  simp only [normalVacuumCovariance_apply, normalCoordinates_phaseSpaceFlow,
+    vacuumCovariance_freeEvolution]
 
 end ClassicalMechanics.AnisotropicHarmonicOscillator

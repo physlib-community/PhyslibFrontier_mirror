@@ -6,8 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.ClassicalMechanics.HarmonicOscillator.Solution.Basic
-public import PhyslibFrontier.ClassicalMechanics.AnisotropicHarmonicOscillator.Basic
-public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+public import PhyslibFrontier.ClassicalMechanics.AnisotropicHarmonicOscillator.NormalCoordinates
+public import PhyslibFrontier.SpaceAndTime.Space.FreeEvolution
 /-!
 
 # The phase-space flow of the anisotropic harmonic oscillator
@@ -28,7 +28,8 @@ angular frequency `ω_i = √(k_i/m)`. Along this axis the flow is
 - `b_i ↦ cos(ω_i t) b_i - sin(ω_i t) a_i / (m ω_i)`.
 
 On each axis it is Physlib's solution of the one-dimensional oscillator with the same initial
-position and momentum. The flow preserves the symplectic form.
+position and momentum. The flow preserves the symplectic form. In normal coordinates it is a
+rotation on each axis.
 
 The quantum oscillator with the same mass and springs is studied in
 `PhyslibFrontier/QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean`.
@@ -45,12 +46,15 @@ The quantum oscillator with the same mass and springs is studied in
 - `ClassicalMechanics.AnisotropicHarmonicOscillator`
   `.phaseSpaceFlow_fst_apply_eq_mul_trajectory_deriv` : the momenta of the flow are the mass times
   the velocities of these trajectories.
+- `ClassicalMechanics.AnisotropicHarmonicOscillator.normalCoordinates_phaseSpaceFlow` : in normal
+  coordinates the flow is the rotation `Space.freeEvolution`.
 
 ## iii. Table of contents
 
 - A. The flow
 - B. The symplectic form
 - C. The trajectories
+- D. Normal coordinates
 
 ## iv. References
 
@@ -177,5 +181,30 @@ lemma phaseSpaceFlow_fst_apply_eq_mul_trajectory_deriv (p q : Space d) (t : Time
   simp [phaseSpaceFlow_apply_fst, HarmonicOscillator.InitialConditions.trajectory_velocity]
   field_simp
   ring
+
+/-!
+
+## D. Normal coordinates
+
+-/
+
+/-- In normal coordinates the classical flow for the time `t` is the free evolution of phase-space
+vectors for the time `-t`, with the angular frequencies of the axes. The time is reversed because a
+phase-space vector here is a point moved by the flow, not the label of an observable evolved in the
+Heisenberg picture. -/
+lemma normalCoordinates_phaseSpaceFlow (t : Time) (x : Space d × Space d) :
+    S.normalCoordinates (S.phaseSpaceFlow t x) =
+      freeEvolution (fun i => (S.axisOscillator i).ω) (-t.val) (S.normalCoordinates x) := by
+  have hm := S.m_ne_zero
+  ext i <;> have hω := (S.axisOscillator i).ω_ne_zero <;>
+    have h0 := S.sqrt_m_mul_axisOscillator_ω_ne_zero i <;>
+    simp only [normalCoordinates_apply_fst, normalCoordinates_apply_snd, freeEvolution_apply_fst,
+      freeEvolution_apply_snd, phaseSpaceFlow_apply_fst, phaseSpaceFlow_apply_snd, neg_mul,
+      mul_neg, cos_neg, sin_neg] <;>
+    field_simp
+  · rw [sq_sqrt (mul_pos (S.axisOscillator i).ω_pos S.m_pos).le]
+    ring
+  · rw [sq_sqrt (mul_pos S.m_pos (S.axisOscillator i).ω_pos).le]
+    ring
 
 end ClassicalMechanics.AnisotropicHarmonicOscillator

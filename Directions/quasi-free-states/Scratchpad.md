@@ -88,19 +88,39 @@ The section letters above are from before `IsQuasiFree.lean` was split. The resu
 folder `WeylSystem/IsQuasiFree/`: `Basic.lean` (definition, overlaps, regularity, Bogoliubov
 transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRelation.lean`,
 `WickRule.lean` and `Vacuum.lean` (vacuum and squeezed vacua).
+- Free thermal states, the KMS part (Thm 9.4 (11), (12)):
+  `SpaceAndTime/Space/FreeEvolution.lean` (`Space.freeEvolution ε t`, the Heisenberg rotation of
+  phase-space vectors; symplectic, keeps `occupationCovariance`);
+  `SpaceAndTime/Space/FreeTwoPointFunction.lean` (`Space.freeTwoPointFunction ρ ε x y z`);
+  `WeylSystem/IsKMSOnWeylOperators.lean` (the definition `IsKMSOnWeylOperators`);
+  `WeylSystem/IsQuasiFree/IsKMSOnWeylOperators.lean` (`IsQuasiFree.isKMSOnWeylOperators`: KMS on
+  all pairs of Weyl operators if `ρ_i (e^{βε_i} - 1) = 1`). `ħ = 1`, so the strip has height `β`. The classical `phaseSpaceFlow`
+  for time `t` is `freeEvolution` for `-t` in normal coordinates
+  (`AnisotropicHarmonicOscillator.normalCoordinates_phaseSpaceFlow`).
 
 ## Next steps
 
-1. Free thermal states, on top of `ArakiWoods.lean`: the Bose–Einstein occupation numbers
-   `ρ_i = 1/(e^{βε_i} - 1)`, the covariance `1 + 2ρ_i = coth(βε_i/2)`, and the KMS condition for the
-   free evolution, which rotates each `(q_i, p_i)` (Thm 9.4 (11), (12)). `⟨Ω, W(x) W(τ_t y) Ω⟩` is
-   explicit by `IsQuasiFree.inner_apply_mul_apply`.
+1. Bose–Einstein occupation numbers, e.g. `StatisticalMechanics/BoseEinsteinOccupation.lean`:
+   `ρ = 1/(e^{βε} - 1)` for `βε > 0`, equivalent to `ρ (e^{βε} - 1) = 1`; `1 + 2ρ = coth(βε/2)`
+   (the thermal covariance); the zero-temperature limit. Then existence of free thermal states:
+   `exists_isQuasiFree_leftArakiWoods_schrodingerRepresentation` with these `ρ_i`, and
+   `IsQuasiFree.isKMSOnWeylOperators`.
+   With it, the converse (Thm 9.4 (12)): KMS forces `ρ_i (e^{βε_i} - 1) = 1`. By
+   `Complex.eqOn_of_isBounded_strip` the continuation is `e^{-freeTwoPointFunction}` times the
+   one-point functions, so `e^{-G_{x,y}(iβ)} = e^{-G_{y,x}(0)}`. Take `x = (e_i, 0)` and
+   `y = (e_i, 0)` for the equation, and `y = (0, π e_i)` to exclude `e^{βε_i} = 1`.
+   Also the unitary that carries out the free evolution in the Araki–Woods representation: the
+   mirror modes rotate backwards (the Liouvillean of Thm 9.4 (11)). `arakiWoodsMap` should
+   intertwine `freeEvolution ε` with the evolution of the doubled system with energies `(ε, -ε)`,
+   and then `exists_linearIsometryEquiv_apply_eq_self` gives the unitary for the irreducible
+   Schrödinger representation of the doubled system.
 2. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
    Also Araki–Woods for infinitely many modes, on a general phase space.
 3. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
    needs `⟨Ψ, W(y)Ψ⟩` from the moments, for example from the convergent series of `‖Φ(y)ⁿΨ‖`.
 4. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
-   `PartialOrder`/`StarOrderedRing` on the algebra). Possible small addition: in an irreducible
+   `PartialOrder`/`StarOrderedRing` on the algebra), and then `IsKMSState` for the thermal state:
+   `IsKMSOnWeylOperators` is for Weyl operators only. Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
 5. Fermionic quasi-free states for `CARSystem` (the CAR part of Section 9), then Araki–Wyss.
