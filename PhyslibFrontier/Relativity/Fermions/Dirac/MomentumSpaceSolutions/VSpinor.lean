@@ -69,6 +69,10 @@ Lorentz-invariant product of Dirac spinors.
 
 ## iv. References
 
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  sections 2–3, eq. (9), p. 615 (the relativistic wave equation of the electron and its
+  four-component spinor solutions).
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6>. [ref: dirac_1928]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.3, the solutions
   `v(p) = (√(p·σ) η, -√(p·σ̄) η)` of the Dirac equation with negative frequency, their
   normalization `v̄ v = -2 m η†η`, and the orthogonality `ū v = 0`. [ref: peskin_schroeder_qft]
