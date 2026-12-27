@@ -92,6 +92,11 @@ lemma m_ne_zero : S.m ≠ 0 := S.m_pos.ne'
 @[simp]
 lemma k_ne_zero (i : ι) : S.k i ≠ 0 := (S.k_pos i).ne'
 
+/-- The square `2 * m * c` of the momentum amplitude of a motion with positive energy `c` is
+positive, where `m` is the mass. -/
+lemma two_mul_m_mul_pos {c : ℝ} (hc : 0 < c) : 0 < 2 * S.m * c :=
+  mul_pos (mul_pos two_pos S.m_pos) hc
+
 /-- The one-dimensional harmonic oscillator that describes the motion along one axis. -/
 def axisOscillator (i : ι) : HarmonicOscillator where
   m := S.m

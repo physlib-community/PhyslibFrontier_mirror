@@ -30,6 +30,8 @@ total energy alone would allow.
   harmonic oscillator is Liouville integrable, with the axis energies as conserved quantities.
 - `ClassicalMechanics.AnisotropicHarmonicOscillator.mem_liouvilleIntegrable_levelSet_iff` : the
   states of a level set are those where each axis has its prescribed positive energy.
+- `ClassicalMechanics.AnisotropicHarmonicOscillator.liouvilleIntegrable_levelSet_nonempty_iff` :
+  a level set has a state on it exactly when every prescribed energy is positive.
 - `ClassicalMechanics.AnisotropicHarmonicOscillator.hamiltonian_eq_sum_of_mem_levelSet` : on a
   level set, the total energy is the sum of the prescribed energies of the axes.
 
@@ -162,6 +164,18 @@ lemma mem_liouvilleIntegrable_levelSet_iff {c : ι → ℝ}
   refine forall_congr' fun i => ?_
   rw [liouvilleIntegrable_conservedQuantity]
   exact ⟨fun h => ⟨h.2 ▸ h.1, h.2⟩, fun h => ⟨h.2.symm ▸ h.1, h.2⟩⟩
+
+/-- A level set of the anisotropic harmonic oscillator has a state on it exactly when the
+prescribed energy of every axis is positive. -/
+lemma liouvilleIntegrable_levelSet_nonempty_iff (c : ι → ℝ) :
+    (S.liouvilleIntegrable.levelSet c).Nonempty ↔ ∀ i, 0 < c i := by
+  refine ⟨fun ⟨_, hx⟩ i => (S.mem_liouvilleIntegrable_levelSet_iff.mp hx i).1, fun hc => ?_⟩
+  refine ⟨(WithLp.toLp 2 fun i => √(2 * S.m * c i), 0),
+    S.mem_liouvilleIntegrable_levelSet_iff.mpr fun i => ⟨hc i, ?_⟩⟩
+  have := S.m_ne_zero
+  simp only [axisEnergy_eq, PiLp.zero_apply, Real.sq_sqrt (S.two_mul_m_mul_pos (hc i)).le]
+  field_simp
+  ring
 
 /-- On a level set, the total energy is the sum of the prescribed energies of the axes. -/
 lemma hamiltonian_eq_sum_of_mem_levelSet {c : ι → ℝ} {p q : EuclideanSpace ℝ ι}
