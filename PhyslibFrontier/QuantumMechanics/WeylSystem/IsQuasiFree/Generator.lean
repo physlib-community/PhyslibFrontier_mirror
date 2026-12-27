@@ -40,6 +40,8 @@ The two-point function also gives the derivative of the Weyl correlation `⟨Ψ,
   field operator.
 - `WeylSystem.IsQuasiFree.mem_domain_prod_generator` : products of field operators are defined on a
   quasi-free state.
+- `WeylSystem.IsQuasiFree.mem_domain_prod_generator_apply` : products of field operators are also
+  defined on a displaced quasi-free state.
 - `WeylSystem.IsQuasiFree.inner_generator_eq_zero` : the fields have mean zero.
 - `WeylSystem.IsQuasiFree.inner_generator_generator` : the two-point function of the fields.
 - `WeylSystem.IsQuasiFree.inner_generator_add_smul_generator` : the two-point function is
@@ -48,6 +50,10 @@ The two-point function also gives the derivative of the Weyl correlation `⟨Ψ,
 - `WeylSystem.IsQuasiFree.hasDerivAt_inner_apply_apply_smul` : the derivative of a Weyl correlation.
 - `WeylSystem.IsQuasiFree.inner_apply_of_mem_graph_generator` : the correlation of a Weyl operator
   with a state to which one more field is applied.
+- `WeylSystem.IsQuasiFree.inner_apply_generator_apply` : the mean of a field in a displaced
+  quasi-free state.
+- `WeylSystem.IsQuasiFree.norm_generator_apply_sub_sq` : the variance of a field in a displaced
+  quasi-free state.
 
 ## iii. Table of contents
 
@@ -55,6 +61,7 @@ The two-point function also gives the derivative of the Weyl correlation `⟨Ψ,
 - B. Domains of the field operators
 - C. Mean, two-point function and variance
 - D. The derivative of a Weyl correlation
+- E. Fields in a displaced quasi-free state
 
 ## iv. References
 
@@ -174,16 +181,45 @@ lemma IsQuasiFree.mem_domain_generator (h : W.IsQuasiFree η Ψ) (x : V) :
   W.mem_domain_generator_of_tendsto_inner x
     (h.tendsto_inner_smul_apply_smul_sub_smul_apply_smul_sub x x)
 
-/-- Every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on a quasi-free state `Ψ`, for
-phase-space vectors `x₁, …, xₙ`. -/
-lemma IsQuasiFree.mem_domain_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
-    Ψ ∈ (List.ofFn fun i => W.generator (x i)).prod.domain := by
-  refine W.mem_domain_prod_generator_of_contDiff_inner (fun z => ?_) x
-  have hη : ContDiff ℝ (⊤ : ℕ∞) fun r : Fin _ → ℝ => η (∑ i, r i • z i) (∑ i, r i • z i) := by
+/-- In a quasi-free state `Ψ`, the expectation value `⟨Ψ, W(y) Ψ⟩` is a smooth function of the
+coefficients `r` of the combination `y = ∑ᵢ rᵢ zᵢ` of phase-space vectors `zᵢ`. -/
+private lemma IsQuasiFree.contDiff_inner_apply_sum_smul (h : W.IsQuasiFree η Ψ) {m : ℕ}
+    (z : Fin m → V) :
+    ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => ⟪Ψ, W (∑ i, r i • z i) Ψ⟫_ℂ := by
+  have hη : ContDiff ℝ (⊤ : ℕ∞) fun r : Fin m → ℝ => η (∑ i, r i • z i) (∑ i, r i • z i) := by
     simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
     fun_prop
   convert ((ofRealCLM.contDiff.comp hη).neg.div_const 4).cexp using 1
   exact funext fun r => h _
+
+/-- Every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on a quasi-free state `Ψ`, for
+phase-space vectors `x₁, …, xₙ`. -/
+lemma IsQuasiFree.mem_domain_prod_generator (h : W.IsQuasiFree η Ψ) {n : ℕ} (x : Fin n → V) :
+    Ψ ∈ (List.ofFn fun i => W.generator (x i)).prod.domain :=
+  W.mem_domain_prod_generator_of_contDiff_inner h.contDiff_inner_apply_sum_smul x
+
+/-- The displaced state `W(y) Ψ` of a quasi-free state `Ψ` lies in the domain of the field operator
+of every phase-space vector `x`, for a phase-space vector `y` and an antisymmetric symplectic
+form. -/
+lemma IsQuasiFree.mem_domain_generator_apply (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
+    W y Ψ ∈ (W.generator x).domain :=
+  (W.generator x).mem_domain_of_mem_graph
+    (W.apply_mem_graph_generator x hω y ((W.generator x).mem_graph ⟨Ψ, h.mem_domain_generator x⟩))
+
+/-- Every product `Φ(x₁) ⋯ Φ(xₙ)` of field operators is defined on the displaced state `W(y) Ψ` of
+a quasi-free state `Ψ`. Here `x₁, …, xₙ` and `y` are phase-space vectors, and the symplectic form is
+antisymmetric. -/
+lemma IsQuasiFree.mem_domain_prod_generator_apply (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (y : V)
+    {n : ℕ} (x : Fin n → V) : W y Ψ ∈ (List.ofFn fun i => W.generator (x i)).prod.domain := by
+  refine W.mem_domain_prod_generator_of_contDiff_inner (fun z => ?_) x
+  have hy : ContDiff ℝ (⊤ : ℕ∞) fun r : Fin _ → ℝ => ω y (∑ i, r i • z i) := by
+    simp only [map_sum, map_smul, smul_eq_mul]
+    fun_prop
+  convert ((contDiff_const (c := I)).mul (ofRealCLM.contDiff.comp hy)).cexp.mul
+    (h.contDiff_inner_apply_sum_smul z) using 1
+  refine funext fun r => ?_
+  rw [W.inner_apply_apply_apply hω]
+  rfl
 
 /-- For a quasi-free state `Ψ` and a phase-space vector `x`, the difference quotients
 `(W(t x) Ψ - Ψ) / (i t)` of the Weyl operators `W(t x)` tend to `Φ(x) Ψ` as `t → 0`, with the field
@@ -290,6 +326,45 @@ lemma IsQuasiFree.inner_apply_of_mem_graph_generator (h : W.IsQuasiFree η Ψ) {
       (.of_forall fun t => (hmove t φ).trans (by rw [Pi.mul_apply, hmove, hF, mul_assoc])))
   simp only [zero_smul, add_zero, apply_zero, one_apply_eq_self] at hd
   linear_combination -I * hd + ⟪Ψ, W y χ⟫_ℂ * I_sq
+
+/-!
+
+## E. Fields in a displaced quasi-free state
+
+The Weyl operator `W(y)` of a phase-space vector `y` displaces a quasi-free state `Ψ` to the state
+`W(y) Ψ`. There the field `Φ(x)` of a phase-space vector `x` has the mean `ω(y, x)`, and the same
+variance as in `Ψ`.
+
+-/
+
+/-- On a displaced quasi-free state, `Φ(x) W(y) Ψ = W(y) Φ(x) Ψ + ω(y, x) W(y) Ψ`, for phase-space
+vectors `x` and `y`. So displacing by `W(y)` adds the number `ω(y, x)` to the field operator `Φ(x)`,
+with the symplectic form `ω`. -/
+lemma IsQuasiFree.generator_apply (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
+    W.generator x ⟨W y Ψ, h.mem_domain_generator_apply hω x y⟩ =
+      W y (W.generator x ⟨Ψ, h.mem_domain_generator x⟩) + (ω y x : ℂ) • W y Ψ := by
+  have hg := W.apply_mem_graph_generator x hω y
+    ((W.generator x).mem_graph ⟨Ψ, h.mem_domain_generator x⟩)
+  rw [← (LinearPMap.image_iff (h.mem_domain_generator_apply hω x y)).2 hg]
+  simp [← LinearMap.IsAlt.neg hω y x]
+
+/-- The mean of the field `Φ(x)` in the displaced quasi-free state `W(y) Ψ` is `ω(y, x)`. Here `x`
+and `y` are phase-space vectors and `ω` is the symplectic form. -/
+lemma IsQuasiFree.inner_apply_generator_apply (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
+    ⟪W y Ψ, W.generator x ⟨W y Ψ, h.mem_domain_generator_apply hω x y⟩⟫_ℂ = ω y x := by
+  have hW (φ : H) : ⟪W y Ψ, W y φ⟫_ℂ = ⟪Ψ, φ⟫_ℂ := by
+    rw [inner_apply_eq_inner_apply_neg, W.apply_neg_apply hω]
+  rw [h.generator_apply hω, inner_add_right, inner_smul_right, hW, hW, h.inner_generator_eq_zero,
+    inner_self_eq_norm_sq_to_K, h.norm_eq_one]
+  simp
+
+/-- The variance of the field `Φ(x)` about `ω(y, x)` in the displaced quasi-free state `W(y) Ψ` is
+`η(x, x)/2`, as in the state `Ψ` with covariance `η`. Here `x` and `y` are phase-space vectors and
+`ω` is the symplectic form. -/
+lemma IsQuasiFree.norm_generator_apply_sub_sq (h : W.IsQuasiFree η Ψ) (hω : ω.IsAlt) (x y : V) :
+    ‖W.generator x ⟨W y Ψ, h.mem_domain_generator_apply hω x y⟩ - (ω y x : ℂ) • W y Ψ‖ ^ 2 =
+      η x x / 2 := by
+  rw [h.generator_apply hω, add_sub_cancel_right, W.norm_apply_apply hω, h.norm_generator_sq hω]
 
 end WeylSystem
 

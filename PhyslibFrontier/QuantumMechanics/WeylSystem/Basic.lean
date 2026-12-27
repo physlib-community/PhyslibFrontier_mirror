@@ -83,6 +83,7 @@ the one-parameter groups `t ↦ W(t x)` (`Generator`).
 - `WeylSystem.norm_linearCombination_apply_eq` : the norm of a superposition `∑_x c_x W(x) Ω`
   depends only on the coefficients `c_x` and the expectation values `⟨Ω, W(x) Ω⟩`.
 - `WeylSystem.norm_apply_apply` : Weyl operators on a Hilbert space preserve norms.
+- `WeylSystem.apply_neg_apply` : on a Hilbert space, `W(-y)` undoes `W(y)`.
 - `WeylSystem.contDiff_inner_apply_smul_apply_apply_smul` : the matrix elements of Weyl operators
   between displaced states `W(s x) ψ` and `W(t x) ψ` are smooth if `⟨ψ, W(y) ψ⟩` is smooth in `y`.
 
@@ -385,6 +386,13 @@ lemma inner_apply_apply_apply (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAl
   rw [neg_neg, map_neg, ← LinearMap.IsAlt.neg hω y x, neg_neg] at h
   rw [inner_apply_eq_inner_apply_neg, ← mul_apply_eq_comp, ← mul_apply_eq_comp, h, smul_apply,
     inner_smul_right]
+
+/-- For an antisymmetric form `ω`, the Weyl operator `W(-y)` undoes the displacement of a state `ψ`
+by `W(y)`, for a phase-space vector `y`. -/
+lemma apply_neg_apply (W : WeylSystem ω (H →L[ℂ] H)) (hω : ω.IsAlt) (y : V) (ψ : H) :
+    W (-y) (W y ψ) = ψ := by
+  rw [← mul_apply_eq_comp, apply_mul_apply]
+  simp [hω y]
 
 end
 
