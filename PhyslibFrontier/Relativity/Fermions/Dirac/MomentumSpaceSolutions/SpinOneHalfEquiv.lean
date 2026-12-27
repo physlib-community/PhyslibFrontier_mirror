@@ -49,6 +49,10 @@ square-integrable wave functions of the one-particle Hilbert space is not proved
 
 ## iv. References
 
+* P. A. M. Dirac, The quantum theory of the electron, Proc. R. Soc. Lond. A 117 (1928), 610–624,
+  sections 2–3, eq. (9), p. 615 (the relativistic wave equation of a spin one-half particle and
+  its four-component spinor solutions).
+  <https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.1928.0023#page=6>. [ref: dirac_1928]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.3, the solutions
   `u = √m (ξ, ξ)` of the Dirac equation at rest in the chiral basis, with a two-component spinor
   `ξ`. [ref: peskin_schroeder_qft]
