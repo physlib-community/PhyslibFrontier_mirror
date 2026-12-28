@@ -144,10 +144,12 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntis
 import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
+import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
 import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
+import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial

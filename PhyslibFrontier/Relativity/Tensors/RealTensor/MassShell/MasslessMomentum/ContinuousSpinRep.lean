@@ -8,7 +8,7 @@ module
 public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
 public import Mathlib.MeasureTheory.Group.Circle
 public import Mathlib.MeasureTheory.Group.Measure
-public import Mathlib.RepresentationTheory.Intertwining
+public import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 /-!
 
@@ -387,16 +387,10 @@ lemma norm_continuousSpinRepresentationEquiv_apply (hE : E ≠ 0) (μ : ℝ) (n 
 under the lifted rotation by `2 π` about the direction of motion. -/
 lemma neg_one_zpow_eq_of_continuousSpinRepresentation_equiv {hE : E ≠ 0} {μ : ℝ} {n m : ℤ}
     (e : (continuousSpinRepresentation c hE μ n).Equiv
-      (continuousSpinRepresentation c hE μ m)) : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m := by
-  obtain ⟨f, hf⟩ := e.toLinearEquiv.surjective (fun _ => 1)
-  have h := DFunLike.congr_fun (e.toIntertwiningMap.isIntertwining' (axialRotation c hE (-1))) f
-  have hn : continuousSpinRepresentation c hE μ n (axialRotation c hE (-1)) f =
-      (-1 : ℂ) ^ n • f := funext (continuousSpinRepresentation_axialRotation_neg_one hE μ n f)
-  simp only [LinearMap.comp_apply, hn, map_smul] at h
-  have h' := congrFun h 1
-  rw [Pi.smul_apply, smul_eq_mul, continuousSpinRepresentation_axialRotation_neg_one] at h'
-  have hf' : e f 1 = 1 := congrFun hf 1
-  simpa [hf'] using h'
+      (continuousSpinRepresentation c hE μ m)) : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m :=
+  e.eq_of_forall_apply_eq_smul
+    (fun f => funext (continuousSpinRepresentation_axialRotation_neg_one hE μ n f))
+    (fun f => funext (continuousSpinRepresentation_axialRotation_neg_one hE μ m f))
 
 /-- At fixed radius the continuous-spin representations are equivalent exactly when their
 integer labels have the same parity. For label `n`, the lifted rotation by `2 π` acts by

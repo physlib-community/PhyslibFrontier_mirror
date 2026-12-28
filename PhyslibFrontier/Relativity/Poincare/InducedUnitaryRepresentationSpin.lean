@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
+public import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
@@ -29,7 +31,8 @@ translation only multiplies the wave function by a plane-wave phase. For a pure 
 Wigner element is the rotation itself (`Lorentz.ISL2C.wignerElement_standardBoost`). So a rotation
 turns the spin of a moving particle exactly as it turns the spin of the particle at rest. A
 rotation by `2 π` multiplies every state by `(-1) ^ n`. States of integer spin (bosons) come back
-to themselves after a full turn, and states of half-integer spin (fermions) change sign.
+to themselves after a full turn, and states of half-integer spin (fermions) change sign. So a
+space of integer spin is never equivalent to a space of half-integer spin.
 
 For `n = 1` the spin states are the vectors of `ℂ²`, and the `SL(2, ℂ)` matrix of the Wigner
 element itself multiplies them. For `n = 0` the action is the scalar action
@@ -48,6 +51,8 @@ carries one action to the other.
   particle at rest.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi` : a rotation by
   `2 π` acts by `(-1) ^ n`.
+- `Lorentz.ISL2C.neg_one_pow_eq_of_inducedUnitaryRepresentationSpin_equiv` : equivalent spaces of
+  spin `n / 2` and `n' / 2` have the same sign under a full turn.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpin` : invariance of transition amplitudes.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin_one_eq_smul` : for `n = 1` the matrix of
   the Wigner element itself acts on the spin state.
@@ -178,6 +183,17 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi (i : Fin 3)
     Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
   rw [hk, hk', map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
     spinRepresentation_rotationAxis_two_pi hm.ne', Pi.smul_apply]
+
+/-- Equivalent one-particle spaces of spins `n / 2` and `n' / 2`, for natural numbers `n` and
+`n'`, have the same sign `(-1) ^ n = (-1) ^ n'` under the lifted rotation by `2 π`. Both spaces
+have the same positive mass `m`. -/
+lemma neg_one_pow_eq_of_inducedUnitaryRepresentationSpin_equiv {n' : ℕ}
+    (e : (inducedUnitaryRepresentationSpin ℏ c hm n).Equiv
+      (inducedUnitaryRepresentationSpin ℏ c hm n')) :
+    (-1 : ℂ) ^ n = (-1 : ℂ) ^ n' :=
+  e.eq_of_forall_apply_eq_smul
+    (inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi ℏ c hm n 2)
+    (inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi ℏ c hm n' 2)
 
 /-!
 

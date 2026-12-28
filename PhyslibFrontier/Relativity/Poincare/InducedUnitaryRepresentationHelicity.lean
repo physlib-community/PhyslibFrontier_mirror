@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
+public import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
 public import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
@@ -29,7 +31,8 @@ upper triangular in `SL(2, ℂ)`, and so is every light-front boost. So their Wi
 same axial rotation at almost every momentum. A rotation by the angle `θ` about the z axis moves
 the momenta and multiplies every amplitude by the same phase `exp(i n θ / 2)`. In particular a
 rotation by `2 π` multiplies every state by `(-1) ^ n`. So half-integer helicities need the double
-cover, as for spin one-half. A boost along the z axis only moves the momenta.
+cover, as for spin one-half. It also means that a space of half-integer helicity is never
+equivalent to a space of integer helicity. A boost along the z axis only moves the momenta.
 
 ## ii. Key results
 
@@ -41,6 +44,8 @@ cover, as for spin one-half. A boost along the z axis only moves the momenta.
   about the z axis multiplies every amplitude by `exp(i n θ / 2)`.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi` : a rotation
   by `2 π` acts by `(-1) ^ n`.
+- `Lorentz.ISL2C.neg_one_zpow_eq_of_inducedUnitaryRepresentationHelicity_equiv` : equivalent
+  helicity spaces have the same sign under a full turn.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationHelicity_ofSL2C_boostAxis_two` : a boost along
   the z axis only moves the momenta.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationHelicity` : invariance of transition amplitudes.
@@ -181,6 +186,16 @@ lemma inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi (f : L
   congr 1
   rw [show ((n / 2 * (2 * Real.pi) : ℝ) : ℂ) * Complex.I = n * (Real.pi * Complex.I) by
     push_cast; ring, Complex.exp_intCast_mul, Complex.exp_pi_mul_I]
+
+/-- Equivalent one-particle spaces of helicities `-n / 2` and `-m / 2`, for integers `n` and `m`,
+have the same sign `(-1) ^ n = (-1) ^ m` under the lifted rotation by `2 π` about the z axis. -/
+lemma neg_one_zpow_eq_of_inducedUnitaryRepresentationHelicity_equiv {m : ℤ}
+    (e : (inducedUnitaryRepresentationHelicity ℏ c hE n).Equiv
+      (inducedUnitaryRepresentationHelicity ℏ c hE m)) :
+    (-1 : ℂ) ^ n = (-1 : ℂ) ^ m :=
+  e.eq_of_forall_apply_eq_smul
+    (inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi ℏ c hE n)
+    (inducedUnitaryRepresentationHelicity_ofSL2C_rotationAxis_two_two_pi ℏ c hE m)
 
 /-- A boost along the z axis, lifted to Physlib's `SL2C.boostAxis 2 t` with `t > 0`, only moves the
 momenta. At almost every momentum `k` the new amplitude is the old one at the momentum

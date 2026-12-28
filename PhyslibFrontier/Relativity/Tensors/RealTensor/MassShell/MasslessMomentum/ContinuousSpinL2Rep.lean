@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.MeasureTheory.Function.LpSpace.DomAct.Continuous
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinRep
 /-!
 
@@ -371,20 +372,13 @@ lemma norm_continuousSpinL2RepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k : 
 
 /-- Equivalent square-integrable continuous-spin representations with labels `n` and `m` have the
 same sign under the lifted rotation by `2 π` about the direction of motion. The measure `ν` must
-be finite and nonzero, so that the constant state is a nonzero square-integrable state. -/
+be finite and nonzero, so that there are nonzero square-integrable states. -/
 lemma neg_one_zpow_eq_of_continuousSpinL2Representation_equiv [IsFiniteMeasure ν] [NeZero ν]
     {hE : E ≠ 0} {μ : ℝ} {n m : ℤ}
     (e : (continuousSpinL2Representation c hE μ n ν).Equiv
-      (continuousSpinL2Representation c hE μ m ν)) : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m := by
-  have hf : e (Lp.const 2 ν (1 : ℂ)) ≠ 0 := by
-    rw [ne_eq, map_eq_zero_iff e (EquivLike.injective e), ← norm_eq_zero,
-      Lp.norm_const _ _ _ two_ne_zero, norm_one, one_mul]
-    exact (Real.rpow_pos_of_pos (measureReal_univ_pos) _).ne'
-  have h := LinearMap.congr_fun (e.toIntertwiningMap.isIntertwining' (axialRotation c hE (-1)))
-    (Lp.const 2 ν (1 : ℂ))
-  simp only [LinearMap.comp_apply, continuousSpinL2Representation_axialRotation_neg_one,
-    map_smul] at h
-  exact smul_left_injective ℂ hf h
+      (continuousSpinL2Representation c hE μ m ν)) : (-1 : ℂ) ^ n = (-1 : ℂ) ^ m :=
+  e.eq_of_forall_apply_eq_smul (continuousSpinL2Representation_axialRotation_neg_one hE μ n)
+    (continuousSpinL2Representation_axialRotation_neg_one hE μ m)
 
 /-- For a nonzero finite rotation-invariant measure on the circle, such as the Haar measure, the
 square-integrable continuous-spin representations of the same radius are equivalent exactly when

@@ -2433,6 +2433,19 @@ element as `⟨(f : Lp E 2 μ), (mem_domain_fourMomentumOperator_neg_iff (E := E
 `map_neg`, which otherwise splits `⟪-a, -a⟫ₘ`. Docs: write "a four-vector `a` in the causal past
 of the origin" (reviewers read "in its causal past" as the past of `q`).
 
+The sign under a full turn is an invariant of every family of one-particle spaces: new ForMathlib
+`RepresentationTheory/Intertwining.lean` `Representation.Equiv.eq_of_forall_apply_eq_smul`
+(`g` acting by scalars `a`, `b` on two equivalent representations, nonzero spaces: `a = b`) and
+`MeasureTheory/Function/LpSpace/Indicator.lean` instance `MeasureTheory.Lp.instNontrivial`
+(`[SigmaFinite μ] [NeZero μ] [Nontrivial E]`; so every one-particle space on the massive or
+massless orbit measure, and `Lp ℂ 2 ν` for finite nonzero `ν`, is nonzero automatically).
+New `InducedUnitaryRepresentationHelicity.lean` `neg_one_zpow_eq_of_inducedUnitaryRepresentationHelicity_equiv`
+and `InducedUnitaryRepresentationSpin.lean` `neg_one_pow_eq_of_inducedUnitaryRepresentationSpin_equiv`
+(one-line proofs from the `2 π` lemmas); the three continuous-spin parity proofs
+(`ContinuousSpinRep.lean`, `ContinuousSpinL2Rep.lean`, `InducedUnitaryRepresentationContinuousSpin.lean`)
+now use the shared lemma instead of building a nonzero state by hand. Reuse both for any other
+"a central element acts by different scalars" inequivalence.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2555,8 +2568,11 @@ of the origin" (reviewers read "in its causal past" as the past of `q`).
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see
    Done); still open there: inequivalence for different radii `μ` (needs the null-rotation
-   phases, so a Wigner element with a null rotation), and the same parity statement for the
-   induced helicity spaces (only parity is cheap; distinct helicities need more).
+   phases, so a Wigner element with a null rotation). The parity statement for the induced
+   helicity and massive spin spaces is done (see Done); still open: that distinct helicities
+   (or distinct massive spins of equal parity) give inequivalent spaces. The rotations move the
+   momenta, so this needs more than the `2 π` rotation, e.g. a commutant argument with the
+   translations (an equivalence commutes with multiplication by every plane-wave phase).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
    The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
