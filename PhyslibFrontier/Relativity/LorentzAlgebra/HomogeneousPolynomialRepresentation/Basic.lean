@@ -57,6 +57,12 @@ By Euler's identity for homogeneous polynomials, this sum is `-j (j + 1)` times 
 this is `(m c)² j (j + 1)` in every frame, with `c` the speed of light. This is the spin `j` of
 Wigner's classification of massive particles. For a massless particle the square vanishes.
 
+The representation of the Lorentz algebra is covariant under the group representation. Take an
+`SL(2, ℂ)` matrix `A` and its Lorentz transformation. Conjugating an element of the Lorentz algebra
+by this Lorentz transformation conjugates its action on the spin states by the action of `A`. The
+helicity of massless spin `n / 2` states, which uses this covariance, is in the module
+`HomogeneousPolynomialRepresentation.HasHelicity`.
+
 ## ii. Key results
 
 - `lorentzAlgebra.homogeneousPolynomialRepresentation` : the representation of the Lorentz algebra
@@ -82,6 +88,8 @@ Wigner's classification of massive particles. For a massless particle the square
   gives spin `n / 2` at every four-momentum on a positive-energy mass shell.
 - `lorentzAlgebra.toMatrix_homogeneousPolynomialRepresentation_apply` : the matrix of every
   element of the Lorentz algebra in the basis of spin states.
+- `lorentzAlgebra.homogeneousPolynomialRepresentation_adjointAction` : the representation is
+  covariant under the group representation of `SL(2, ℂ)`.
 
 ## iii. Table of contents
 
@@ -90,6 +98,7 @@ Wigner's classification of massive particles. For a massless particle the square
 - C. Spin along the z axis
 - D. The square of the Pauli–Lubanski vector
 - E. The matrix in the basis of spin states
+- F. Lorentz covariance
 
 ## iv. References
 
@@ -128,7 +137,7 @@ Wigner's classification of massive particles. For a massless particle the square
 attribute [local instance 100] LieRing.ofAssociativeRing
 attribute [local instance 100] LieAlgebra.ofAssociativeAlgebra
 
-open Matrix Complex MvPolynomial PauliMatrix
+open Matrix Complex MvPolynomial PauliMatrix MatrixGroups
 
 namespace lorentzAlgebra
 
@@ -463,5 +472,53 @@ lemma toMatrix_homogeneousPolynomialRepresentation_apply (n : ℕ) (Y : lorentzA
   · rw [toMatrix_homogeneousPolynomialRepresentation_apply_eq_mul_repr,
       homogeneousSubmoduleFinTwoBasis_repr_homogeneousPolynomialRepresentation_apply,
       ite_eq_right h₀, ite_eq_right h₁, ite_eq_right h₂, mul_zero]
+
+/-!
+
+## F. Lorentz covariance
+
+-/
+
+/-- On the spin `n / 2` states, conjugating an element `Y` of the Lorentz algebra by the Lorentz
+transformation of an `SL(2, ℂ)` matrix `A` conjugates the action of `Y` by the group action of
+`A`. -/
+lemma homogeneousPolynomialRepresentation_adjointAction (n : ℕ) (A : SL(2, ℂ))
+    (Y : lorentzAlgebra) :
+    homogeneousPolynomialRepresentation n (adjointAction (Lorentz.SL2C.toLorentzGroup A) Y) =
+      Lorentz.SL2C.homogeneousPolynomialRepresentation n A *
+        homogeneousPolynomialRepresentation n Y *
+          Lorentz.SL2C.homogeneousPolynomialRepresentation n A⁻¹ := by
+  refine LinearMap.ext fun f => Subtype.ext ?_
+  obtain ⟨g, rfl⟩ : ∃ g, f = Lorentz.SL2C.homogeneousPolynomialRepresentation n A g :=
+    ⟨_, (Representation.self_inv_apply _ A f).symm⟩
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, Representation.inv_self_apply,
+    coe_homogeneousPolynomialRepresentation_apply, leftHandedWeylRepresentation_adjointAction,
+    Lorentz.SL2C.coe_homogeneousPolynomialRepresentation_apply,
+    Lorentz.SL2C.coe_homogeneousPolynomialRepresentation_apply,
+    coe_homogeneousPolynomialRepresentation_apply]
+  set S : Fin 2 → MvPolynomial (Fin 2) ℂ := fun i => ∑ k, A.1 k i • X k with hSdef
+  have hS (j : Fin 2) : S j = C (A.1 0 j) * X 0 + C (A.1 1 j) * X 1 := by
+    simp [hSdef, Fin.sum_univ_two, smul_eq_C_mul]
+  clear_value S
+  have hN : A.1 * leftHandedWeylRepresentation Y * (A⁻¹).1 * A.1 =
+      A.1 * leftHandedWeylRepresentation Y := by
+    rw [Matrix.mul_assoc, ← Lorentz.SL2C.inverse_coe, Matrix.nonsing_inv_mul _
+      (by rw [A.2]; exact isUnit_one), Matrix.mul_one]
+  generalize A.1 * leftHandedWeylRepresentation Y * (A⁻¹).1 = N' at hN ⊢
+  generalize leftHandedWeylRepresentation Y = N at hN ⊢
+  induction (g : MvPolynomial (Fin 2) ℂ) using MvPolynomial.induction_on with
+  | C a => simp
+  | add p q hp hq => simp only [map_add, mul_add, smul_add, Finset.sum_add_distrib, hp, hq]
+  | mul_X p j hp =>
+    have h0 := congrArg (C : ℂ → MvPolynomial (Fin 2) ℂ) (congrFun (congrFun hN 0) j)
+    have h1 := congrArg (C : ℂ → MvPolynomial (Fin 2) ℂ) (congrFun (congrFun hN 1) j)
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, map_add, map_mul] at h0 h1
+    simp only [Fin.sum_univ_two, map_add, map_mul, aeval_X, Derivation.leibniz, pderiv_X,
+      smul_eq_C_mul, aeval_C, algebraMap_eq, hS] at hp ⊢
+    fin_cases j <;> simp at h0 h1 ⊢ <;> simp only [hS] at hp ⊢
+    · linear_combination (C (A.1 0 0) * X 0 + C (A.1 1 0) * X 1) * hp +
+        aeval S p * (X 0 * h0 + X 1 * h1)
+    · linear_combination (C (A.1 0 1) * X 0 + C (A.1 1 1) * X 1) * hp +
+        aeval S p * (X 0 * h0 + X 1 * h1)
 
 end lorentzAlgebra

@@ -2736,6 +2736,27 @@ inside `first`, `linear_combination` needs `(norm := ring1)` to fail and backtra
 `Module.End ℂ M` becomes complex by `LinearMap.ext` with `LinearMap.smul_apply` and
 `Complex.coe_smul`.
 
+Spin `n / 2` covariance and massless helicity: `LorentzAlgebra/HomogeneousPolynomialRepresentation/Basic.lean`
+section F `homogeneousPolynomialRepresentation_adjointAction` (`ρ_n(Ad_Λ Y) = D(A) * ρ_n(Y) * D(A⁻¹)`,
+`Λ = toLorentzGroup A`, `D` the group representation; proof: induction on polynomials
+(`MvPolynomial.induction_on`, `Derivation.leibniz`) with `N' A = A N` for `N' = A N A⁻¹`, then
+`fin_cases j` and `linear_combination`; scalars as `C`, entries of `hN` mapped by
+`congrArg (C : ℂ → MvPolynomial (Fin 2) ℂ)`; `σ` is Pauli notation under `open PauliMatrix`, so
+don't name a variable `σ` there). New `HomogeneousPolynomialRepresentation/HasHelicity.lean`:
+`hasHelicity_…_masslessMomentum_spinStateBasis_last` (the lowest spin state has helicity `-n / 2`),
+`homogeneousPolynomialRepresentation_pauliLubanski_masslessMomentum_inr_zero_eq_zero_iff` (`E ≠ 0`:
+`W_x` kills exactly that line, via the lowering entries of `toMatrix_…_apply`),
+`hasHelicity_…_masslessMomentum_iff`, the Lorentz invariance `hasHelicity_…_toLorentzGroup_smul_iff`
+(via `Representation.asGroupHom`; give `hasHelicity_lorentzGroup_smul_iff` its `(A := Module.End ℂ _)
+(V := _)` explicitly, else the units instance or `SMulCommClass` is stuck),
+`hasHelicity_…_toLorentzGroup_smul_masslessMomentum_iff` and
+`exists_hasHelicity_homogeneousPolynomialRepresentation_iff` (every massless `p`: the only helicity
+is `-n / 2`). `LorentzAlgebra/HasHelicity.lean` gained `HasHelicity.pauliLubanski_smul_eq_zero`
+(components where
+`p μ = 0` annihilate the state; reuse it). The `PauliLubanski` lemmas now live in the directory
+`LorentzAlgebra/PauliLubanski/` (`Basic`, `Covariance`, `MasslessMomentum`, `RestMomentum`,
+`Square`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2853,12 +2874,15 @@ inside `first`, `linear_combination` needs `(norm := ring1)` to fail and backtra
    analogue of the photon expansion, with `⟪k, ε⟫ₘ = 0` and Klein–Gordon mass term). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
-   `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). The spin matrices `spinMatrix` with their
+   `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). Its finite covariance under
+   `D(A)` and the single massless helicity `-n / 2` are done (see Done). The spin matrices `spinMatrix` with their
    commutation relations, `S² = j (j + 1)`, ladder entries, the `n = 1` Pauli form, the z rotation
    as `exp(-I θ S_z)` (on `spinStateBasis` matrices and on `spinRepresentation`) and `W^i = m c S_i`
    at rest are done (see Done). Still open: the x and y rotations as `exp(-I θ S_i)` (needs the
-   derivative of the group representation, or its covariance
-   `D(A) S_i D(A)⁻¹ = ∑ R_{ji} S_j` for `A ∈ SU(2)`), and the spin operators
+   derivative of the group representation, or the covariance `D(A) S_i D(A)⁻¹ = ∑ R_{ji} S_j` for
+   `A ∈ SU(2)`, which should now follow from `homogeneousPolynomialRepresentation_adjointAction`
+   and the action of `adjointAction` on the rotation generators, e.g. conjugating `S_z` by the
+   lifted rotation by `π / 2` about y gives `S_x`), and the spin operators
    `Matrix.toEuclideanCLM (spinMatrix n i)` on the one-particle space (the generators of the
    rotations in `inducedUnitaryRepresentationSpin`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity

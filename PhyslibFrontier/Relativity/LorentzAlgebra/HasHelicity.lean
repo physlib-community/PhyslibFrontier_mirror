@@ -89,6 +89,15 @@ lemma HasHelicity.unique (hψ : HasHelicity ρ p ψ h) (hψ' : HasHelicity ρ p 
   have H := smul_left_injective ℂ hψ0 ((hψ μ).symm.trans (hψ' μ))
   exact_mod_cast mul_right_cancel₀ (ofReal_ne_zero.mpr hμ) H
 
+/-- A spin state of definite helicity is annihilated by each component `μ` of the Pauli–Lubanski
+vector along which the four-momentum vanishes. -/
+lemma HasHelicity.pauliLubanski_smul_eq_zero (hψ : HasHelicity ρ p ψ h) {μ : Fin 1 ⊕ Fin 3}
+    (hμ : p μ = 0) :
+    ρ (pauliLubanski p μ) • ψ = 0 := by
+  have h' := hψ μ
+  rw [hμ, ofReal_zero, mul_zero, zero_smul] at h'
+  exact (smul_eq_zero.mp h').resolve_left I_ne_zero
+
 /-!
 
 ## B. Lorentz invariance
