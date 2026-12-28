@@ -116,6 +116,11 @@ open MatrixGroups Complex Lorentz.SL2C
 
 -/
 
+/-- The components of the sum of two left-handed Weyl spinors are the sums of their
+components. -/
+@[simp]
+lemma val_add (ψ φ : LeftHandedWeyl) : (ψ + φ).val = ψ.val + φ.val := rfl
+
 /-- The components of a complex multiple of a left-handed Weyl spinor are that multiple of its
 components. -/
 @[simp]
@@ -129,6 +134,11 @@ lemma val_zero : (0 : LeftHandedWeyl).val = 0 := rfl
 components. -/
 @[simp]
 lemma val_neg (ψ : LeftHandedWeyl) : (-ψ).val = -ψ.val := rfl
+
+/-- A complex multiple `a` of the left-handed Weyl spinor with components `v` has components
+`a • v`. -/
+@[simp]
+lemma smul_mk (a : ℂ) (v : Fin 2 → ℂ) : a • (⟨v⟩ : LeftHandedWeyl) = ⟨a • v⟩ := rfl
 
 /-- The negative of the left-handed Weyl spinor with components `v` has components `-v`. -/
 @[simp]

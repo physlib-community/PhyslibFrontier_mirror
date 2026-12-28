@@ -97,6 +97,11 @@ variable {c : SpeedOfLight} {E : ℝ}
 
 -/
 
+/-- The components of the sum of two dual right-handed Weyl spinors are the sums of their
+components. -/
+@[simp]
+lemma val_add (ψ φ : DualRightHandedWeyl) : (ψ + φ).val = ψ.val + φ.val := rfl
+
 /-- The components of a complex multiple of a dual right-handed Weyl spinor are that multiple of
 its components. -/
 @[simp]
@@ -110,6 +115,11 @@ lemma val_zero : (0 : DualRightHandedWeyl).val = 0 := rfl
 components. -/
 @[simp]
 lemma val_neg (ψ : DualRightHandedWeyl) : (-ψ).val = -ψ.val := rfl
+
+/-- A complex multiple `a` of the dual right-handed Weyl spinor with components `v` has components
+`a • v`. -/
+@[simp]
+lemma smul_mk (a : ℂ) (v : Fin 2 → ℂ) : a • (⟨v⟩ : DualRightHandedWeyl) = ⟨a • v⟩ := rfl
 
 /-- The negative of the dual right-handed Weyl spinor with components `v` has components `-v`. -/
 @[simp]

@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Fermions.Dirac.ChargeConjugation
 public import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
 public import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 public import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
@@ -42,7 +43,9 @@ have dimension two as well.
 Taking a negative mass parameter `-m` gives the equation `p̸ v = -m c v` of the spinors `v(p)` of
 Peskin and Schroeder, section 3.3. These describe antiparticles. The chirality `γ⁵`, which is
 Physlib's `Fermion.Dirac.gamma5`, anticommutes with the slash. So it maps the solutions for the
-mass `m` onto those for the mass `-m`.
+mass `m` onto those for the mass `-m`. Charge conjugation, `Fermion.Dirac.chargeConjugation`, is
+antilinear and anticommutes with the slash too. So it also maps the solutions for the mass `m`
+onto those for the mass `-m`.
 
 For a massless particle the equation is `p̸ u = 0`. The slash exchanges the left-handed and dual
 right-handed components, so the equation splits into one Weyl equation for each component.
@@ -82,6 +85,8 @@ parity-reflected four-momentum, for every mass.
   shell the solutions form a space of dimension two.
 - `Fermion.Dirac.gamma5_apply_mem_momentumSpaceSolutions_neg_iff` : the chirality maps the
   solutions for the mass `m` to the solutions for the mass `-m`.
+- `Fermion.Dirac.chargeConjugation_mem_momentumSpaceSolutions_neg_iff` : charge conjugation maps
+  the solutions for the mass `m` to the solutions for the mass `-m`.
 - `Fermion.Dirac.mk_mem_momentumSpaceSolutions_zero_iff` : the massless Dirac equation splits into
   two Weyl equations.
 - `Fermion.Dirac.gamma5_apply_mem_momentumSpaceSolutions_zero` : the chirality maps massless
@@ -108,7 +113,7 @@ parity-reflected four-momentum, for every mass.
 - C. Lorentz covariance
 - D. Solutions at rest
 - E. Two spin states
-- F. Chirality and the sign of the mass
+- F. Chirality, charge conjugation and the sign of the mass
 - G. Massless solutions and chirality
 - H. Parity
 
@@ -127,6 +132,8 @@ parity-reflected four-momentum, for every mass.
   matrices and of `γ⁵` used to split the massless equation.
   <https://en.wikipedia.org/wiki/Gamma_matrices#Weyl_(chiral)_basis>.
   [ref: wikipedia_gamma_matrices]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for charge
+  conjugation mapping the spinors `u(p)` to the spinors `v(p)`. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -312,7 +319,7 @@ lemma finrank_momentumSpaceSolutions_of_mem_massShell (hm : 0 < m) (hp : p ∈ m
 
 /-!
 
-## F. Chirality and the sign of the mass
+## F. Chirality, charge conjugation and the sign of the mass
 
 -/
 
@@ -329,6 +336,16 @@ lemma gamma5_apply_mem_momentumSpaceSolutions_neg_iff :
     ← neg_neg (gammaMatrix p * gamma5), ← gamma5_mul_gammaMatrix, LinearMap.neg_apply,
     mul_apply_eq_comp, neg_mul, Complex.ofReal_neg, _root_.neg_smul, neg_inj, ← map_smul,
     hinj.eq_iff]
+
+/-- Charge conjugation maps the solutions of the Dirac equation for the mass `m` onto those for
+the mass `-m`. -/
+lemma chargeConjugation_mem_momentumSpaceSolutions_neg_iff :
+    chargeConjugation u ∈ momentumSpaceSolutions c (-m) p ↔ u ∈ momentumSpaceSolutions c m p := by
+  rw [mem_momentumSpaceSolutions_iff, mem_momentumSpaceSolutions_iff,
+    ← (Function.LeftInverse.injective chargeConjugation_chargeConjugation).eq_iff
+      (a := gammaMatrix p u),
+    chargeConjugation_gammaMatrix_apply, map_smulₛₗ, Complex.conj_ofReal, neg_eq_iff_eq_neg,
+    neg_mul, Complex.ofReal_neg, _root_.neg_smul]
 
 /-!
 

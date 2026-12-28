@@ -2512,6 +2512,33 @@ Wikipedia Parity (physics) `#Quantum_field_theory` (`wikipedia_parity_physics`).
 the restricted group, so nothing here enters the induced representations; a parity operator on the
 one-particle spaces (`f ↦ γ⁰ f(p̃)` with a Wigner-element correction) is not done.
 
+Charge conjugation: new `Fermions/Dirac/ChargeConjugation.lean`, `Fermion.Dirac.chargeConjugation :
+Dirac →ₗ⋆[ℂ] Dirac` (antilinear; `⟨ψ, χ⟩ ↦ ⟨-(ε *ᵥ star χ), ε *ᵥ star ψ⟩`, `ε` Physlib's
+`metricRaw`; `_mk` is `rfl`), `chargeConjugation_mk_eq_neg_I_smul_gamma` (Peskin's `-i γ² ψ*`),
+`chargeConjugation_chargeConjugation` (involution), `chargeConjugation_rep_apply` (commutes with
+every `SL(2, ℂ)`, via Physlib's `comm_metricRaw`, `metricRaw_comm_star`),
+`chargeConjugation_gammaMatrix_apply` (`C v̸ = -v̸ C`), `chargeConjugation_gamma5_apply`
+(`C γ⁵ = -γ⁵ C`). Helpers: frontier `Weyl/Metric.lean` section B (now imports frontier
+`PauliMatrices/Basic.lean`) `metricRaw_mul_metricRaw` (`= -1`), `map_star_metricRaw`,
+`metricRaw_mul_map_star_sum_smul_pauliMatrix` and `…_sum_minkowskiMatrix_mul_smul_pauliMatrix`
+(`ε (v⁰ ± v⃗·σ⃗)* = (v⁰ ∓ v⃗·σ⃗) ε`, stated for `v : Lorentz.Vector`: reviewers rejected raw
+components `Fin 1 ⊕ Fin 3 → ℝ` here; lemma docstrings must be one sentence, no restatement, and
+must write the Lean forms `∑ μ, v μ • σ μ`, `(…).map star`, `metricRaw *ᵥ star ξ` rather than
+`v⁰ + v⃗·σ⃗`, `M*`, `ε ξ*`; overviews may give the textbook form once beside the Lean one, but
+key-results entries must use the Lean form too; every docstring and key-results entry must say
+what `M`, `v`, `p` are, e.g. "at the four-momentum `p`"); both Weyl files section A `val_add`,
+`smul_mk`. `MomentumSpaceSolutions/Basic.lean` (now imports `ChargeConjugation.lean`) section F
+`chargeConjugation_mem_momentumSpaceSolutions_neg_iff`. `VSpinor.lean` section F
+`chargeConjugation_uSpinor_apply` (`= vSpinor (toLp 2 (-(ε *ᵥ star ξ)))`, Peskin's
+`ξ^{-s} = -i σ² ξ*`) and `chargeConjugation_vSpinor_apply` (`= uSpinor (toLp 2 (ε *ᵥ star η))`).
+Cites Wikipedia C-symmetry `#Charge_conjugation_in_the_chiral_basis`, `#Majorana_condition`
+(`wikipedia_c_symmetry`) and Peskin–Schroeder §3.6. `star (M *ᵥ v) = M.map star *ᵥ star v` is the new ForMathlib
+`Matrix.star_mulVec_eq_map_star_mulVec` (`LinearAlgebra/Matrix/ConjTranspose.lean`; reviewers
+rejected repeating the rewrite chain, reuse it). Tips: scalar
+`-I • -I • …` closes with `simp only [smul_mulVec, smul_smul, neg_mul, mul_neg, I_mul_I, …]`
+(with `neg_mul_neg` simp leaves `-(I * -I)`); for the injectivity rewrite give
+`(a := gammaMatrix p u)` to `.eq_iff`, else it rewrites the wrong side.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2533,8 +2560,12 @@ one-particle spaces (`f ↦ γ⁰ f(p̃)` with a Wigner-element correction) is n
    `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's `(√(p·σ) ξ, √(p·σ̄) ξ) / √(m c)`
    (`uSpinor`) and the antiparticle spinors `v(p)` (`vSpinor`, with `v̄ v`, `v†v`, `ū v = 0`) are
    done (see Done); possible additions: positive definiteness of the boost matrices (parity
-   on `u`, `v` and `u†(p) v(p̃) = 0` are done, see Done), the charge conjugation
-   relating `u` and `v`, negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
+   on `u`, `v`, `u†(p) v(p̃) = 0` and charge conjugation `chargeConjugation` relating `u` and `v`
+   are done, see Done), charge conjugation as an antilinear equivalence of the spin
+   representations `littleGroupRep c m p` and `littleGroupRep c (-m) p` (it commutes with `rep`,
+   so with the little group) and on `spinOneHalfRepresentation` (`ξ ↦ -ε ξ*` commutes with
+   `SU(2)`), the Majorana condition `C u = u`,
+   negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
    `uSpinor` in the Dirac plane-wave integral of `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from

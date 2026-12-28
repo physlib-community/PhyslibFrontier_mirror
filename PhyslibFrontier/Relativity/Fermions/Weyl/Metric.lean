@@ -6,27 +6,42 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Fermions.Weyl.Metric
-public import Physlib.Relativity.PauliMatrices.Basic
+public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 /-!
 
-# The spinor metric and the second Pauli matrix
+# The spinor metric, the second Pauli matrix and complex conjugation
 
 ## i. Overview
 
 Physlib's spinor metric `Fermion.metricRaw`, often written `ε` in the literature, raises and
 lowers the indices of two-component Weyl spinors. It is the antisymmetric matrix
 `!![0, 1; -1, 0]`. The second Pauli matrix `σ (Sum.inr 1)` is antisymmetric too, and the two
-differ only by a factor `-Complex.I`. In this module we record this relation. It lets results
-about the spinor metric, such as its invariance under `SL(2, ℂ)`, be used for the Pauli matrix.
+differ only by a factor `-Complex.I`. In this module we record this relation, and how the spinor
+metric acts under complex conjugation. The relation lets results about the spinor metric, such as
+its invariance under `SL(2, ℂ)`, be used for the Pauli matrix.
+
+The spinor metric is real and squares to minus the identity. A real four-vector `v` gives two
+matrices, `∑ μ, v μ • σ μ` and `∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ`. In the literature they
+are written `v⁰ + v⃗·σ⃗` and `v⁰ - v⃗·σ⃗`. The spinor metric relates each to the complex conjugate
+`.map star` of the other. These matrices are the blocks of the slash `v̸` acting on Dirac spinors.
+So these facts give charge conjugation of Dirac spinors its properties.
 
 ## ii. Key results
 
 - `Fermion.pauliMatrix_inr_one_eq_smul_metricRaw` : the second Pauli matrix is `-Complex.I`
   times the spinor metric.
+- `Fermion.metricRaw_mul_metricRaw` : the spinor metric squares to minus the identity.
+- `Fermion.metricRaw_mul_map_star_sum_smul_pauliMatrix` : for a four-vector `v`, `metricRaw`
+  times the complex conjugate of `∑ μ, v μ • σ μ` is
+  `(∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ) * metricRaw`.
+- `Fermion.metricRaw_mul_map_star_sum_minkowskiMatrix_mul_smul_pauliMatrix` : for a four-vector
+  `v`, `metricRaw` times the complex conjugate of `∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ` is
+  `(∑ μ, v μ • σ μ) * metricRaw`.
 
 ## iii. Table of contents
 
 - A. The second Pauli matrix
+- B. The spinor metric and complex conjugation
 
 ## iv. References
 
@@ -59,5 +74,45 @@ lemma pauliMatrix_inr_one_eq_smul_metricRaw :
     σ (Sum.inr 1) = (-Complex.I) • metricRaw := by
   ext j k
   fin_cases j <;> fin_cases k <;> simp [pauliMatrix, metricRaw]
+
+/-!
+
+## B. The spinor metric and complex conjugation
+
+-/
+
+/-- The spinor metric `metricRaw` squares to minus the identity. -/
+lemma metricRaw_mul_metricRaw : metricRaw * metricRaw = -1 := by
+  ext j k
+  fin_cases j <;> fin_cases k <;> simp [metricRaw]
+
+/-- The spinor metric `metricRaw` is its own complex conjugate `metricRaw.map star`. -/
+lemma map_star_metricRaw : metricRaw.map star = metricRaw := by
+  ext j k
+  fin_cases j <;> fin_cases k <;> simp [metricRaw]
+
+/-- For a four-vector `v`, the spinor metric `metricRaw` turns the complex conjugate of the block
+`∑ μ, v μ • σ μ` of the slash of `v` into its other block
+`∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ`. -/
+lemma metricRaw_mul_map_star_sum_smul_pauliMatrix (v : Lorentz.Vector) :
+    metricRaw * (∑ μ, v μ • σ μ).map star =
+      (∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ) * metricRaw := by
+  ext j k
+  fin_cases j <;> fin_cases k <;>
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, metricRaw,
+      pauliMatrix_inl_zero_eq_one, pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+
+/-- For a four-vector `v`, the spinor metric `metricRaw` turns the complex conjugate of the block
+`∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ` of the slash of `v` into its other block
+`∑ μ, v μ • σ μ`. -/
+lemma metricRaw_mul_map_star_sum_minkowskiMatrix_mul_smul_pauliMatrix (v : Lorentz.Vector) :
+    metricRaw * (∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ).map star =
+      (∑ μ, v μ • σ μ) * metricRaw := by
+  ext j k
+  fin_cases j <;> fin_cases k <;>
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, metricRaw,
+      pauliMatrix_inl_zero_eq_one, pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
 
 end Fermion

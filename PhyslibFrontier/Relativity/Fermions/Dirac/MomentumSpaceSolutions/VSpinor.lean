@@ -48,6 +48,14 @@ spinor. In contrast, `γ⁰ u(p) = u(p̃)` has no sign. So a particle and its an
 opposite intrinsic parity. Finally `u†(p) v(p̃) = 0`. This orthogonality is the one used to
 expand the Dirac Hamiltonian in particles and antiparticles.
 
+Charge conjugation exchanges particles and antiparticles. In Lean it is
+`Fermion.Dirac.chargeConjugation`, the antilinear map `u ↦ -i γ² u*`. It maps `u(p)` with spin
+state `ξ` to `v(p)` with the two-component spinor `-ε ξ*`. Here `ξ*` is the complex conjugate
+`star ξ`. The matrix `ε` is the spinor metric `Fermion.metricRaw`, which equals `i σ²`. This is
+Peskin and Schroeder's
+`v(p) = -i γ² (u(p))*` with the flipped spin state `-i σ² ξ*`. Conversely, charge conjugation
+maps `v(p)` with two-component spinor `η` to `u(p)` with spin state `ε η*`.
+
 ## ii. Key results
 
 - `Fermion.Dirac.vSpinor` : the Dirac spinor of a moving massive antiparticle.
@@ -71,6 +79,10 @@ expand the Dirac Hamiltonian in particles and antiparticles.
 - `star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor_vSpinor_parity_smul` :
   the particle spinor at `p` and the antiparticle spinor at `p̃` are orthogonal, `u†(p) v(p̃) = 0`.
   The name is in `Fermion.Dirac`.
+- `Fermion.Dirac.chargeConjugation_uSpinor_apply` : charge conjugation maps `u(p)` with spin state
+  `ξ` to `v(p)` with `-(metricRaw *ᵥ star ξ)`, at the same four-momentum `p`.
+- `Fermion.Dirac.chargeConjugation_vSpinor_apply` : charge conjugation maps `v(p)` with `η` to
+  `u(p)` with `metricRaw *ᵥ star η`, at the same four-momentum `p`.
 
 ## iii. Table of contents
 
@@ -79,6 +91,7 @@ expand the Dirac Hamiltonian in particles and antiparticles.
 - C. Rotations
 - D. Normalization and orthogonality
 - E. Parity
+- F. Charge conjugation
 
 ## iv. References
 
@@ -100,6 +113,13 @@ expand the Dirac Hamiltonian in particles and antiparticles.
   intrinsic parity of fermions and antifermions.
   <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
   [ref: wikipedia_parity_physics]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for charge
+  conjugation `v(p) = -i γ² (u(p))*` and the flipped spin state `-i σ² ξ*`.
+  [ref: peskin_schroeder_qft]
+* Wikipedia contributors, C-symmetry, section Charge conjugation in the chiral basis, for charge
+  conjugation in Weyl components.
+  <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_in_the_chiral_basis>.
+  [ref: wikipedia_c_symmetry]
 
 -/
 
@@ -309,6 +329,32 @@ lemma star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor_
   simp only
   rw [dotProduct_neg, star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec,
     star_coe_standardBoost_inv_mulVec_dotProduct_coe_standardBoost_mulVec, add_neg_cancel]
+
+/-!
+
+## F. Charge conjugation
+
+-/
+
+/-- Charge conjugation maps the particle spinor `u(p)` at the four-momentum `p` with spin state
+`ξ` to the antiparticle spinor `v(p)` at the same four-momentum with the flipped spin state
+`-(metricRaw *ᵥ star ξ)`, built from the spinor metric `metricRaw` and the complex conjugate
+`star ξ`. -/
+lemma chargeConjugation_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2)) :
+    chargeConjugation (uSpinor c hm p ξ) =
+      vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp))) := by
+  rw [uSpinor_apply, chargeConjugation_rep_apply, vSpinor_apply_eq_rep, chargeConjugation_mk,
+    neg_neg]
+
+/-- Charge conjugation maps the antiparticle spinor `v(p)` at the four-momentum `p` with
+two-component spinor `η` to the particle spinor `u(p)` at the same four-momentum with the spin
+state `metricRaw *ᵥ star η`, built from the spinor metric `metricRaw` and the complex conjugate
+`star η`. -/
+lemma chargeConjugation_vSpinor_apply (p : Lorentz.Vector) (η : EuclideanSpace ℂ (Fin 2)) :
+    chargeConjugation (vSpinor c hm p η) =
+      uSpinor c hm p (WithLp.toLp 2 (metricRaw *ᵥ star η.ofLp)) := by
+  rw [vSpinor_apply_eq_rep, chargeConjugation_rep_apply, uSpinor_apply, chargeConjugation_mk]
+  simp only [star_neg, mulVec_neg, neg_neg]
 
 end Dirac
 
