@@ -59,6 +59,9 @@ This shell is a measurable set. Off the shell the standard boost is the identity
 measurable function of the four-momentum, as needed to integrate wave functions over the massive
 orbit.
 
+The massive orbit is the positive-energy mass shell, so the standard boost is continuous along the
+whole orbit. This makes the one-particle representations built on it strongly continuous.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.standardBoost` : the standard boost from rest, as standard Lorentz
@@ -79,6 +82,7 @@ orbit.
   representation, a rotation turns the spin of a moving particle as that of the particle at rest.
 - `Lorentz.ISL2C.continuousOn_coe_standardBoost` : it is continuous on the positive-energy mass
   shell.
+- `Lorentz.ISL2C.continuousAt_coe_standardBoost` : it is continuous along the massive orbit.
 - `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
 - `Lorentz.ISL2C.standardBoost_parity_smul` : at the parity-reflected four-momentum it is the
   inverse of the standard boost.
@@ -340,6 +344,16 @@ lemma continuousOn_coe_standardBoost :
   have hX : Continuous fun p : Vector 3 => Vector.toHermitianMatrix (p + Vector.restMomentum c m) :=
     (LinearMap.continuous_of_finiteDimensional Vector.toHermitianMatrix).comp hq
   exact ((hs.continuousOn.inv₀ hs0).smul hX.continuousOn).congr fun p hp => coe_standardBoost hm hp
+
+/-- Along the orbit of the rest momentum, the matrix of the standard boost depends continuously on
+the four-momentum at every four-momentum `k` of the orbit. -/
+lemma continuousAt_coe_standardBoost
+    (k : MulAction.orbit (restricted 3) (Vector.restMomentum c m)) :
+    ContinuousAt (fun p : MulAction.orbit (restricted 3) (Vector.restMomentum c m) =>
+      (standardBoost c hm p.1).1) k :=
+  ((continuousOn_coe_standardBoost hm).comp_continuous continuous_subtypeVal fun p => by
+    rw [Vector.massShell_eq_orbit_restMomentum hm]
+    exact p.2).continuousAt
 
 /-- The matrix of the standard boost is a measurable function of the four-momentum. This is
 needed to integrate wave functions built with it over the massive orbit. It is continuous on the

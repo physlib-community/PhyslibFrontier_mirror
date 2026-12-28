@@ -2577,6 +2577,35 @@ momentum, weight at most `1 / ‖p₀‖` there; via `masslessOrbitMeasure_apply
 Docs: reviewers reject "bounded away from zero momentum" for the weight `1 / (2 ‖p‖)` (the standard
 phrase means "above a positive constant"); write "bounded near any nonzero spatial momentum".
 
+Strong continuity for every spin: `StandardLorentzTransformation.lean` section E
+`tendsto_wignerElement_ofSL2C` (if `fun p : orbit => (L p).1` is `ContinuousAt` `k`, the Wigner
+element at `toRestrictedLorentzGroup A⁻¹ • k` tends to `1` as `A → 1`; via `wignerElement_eq_iff`).
+`InducedUnitaryRepresentation.lean` section E (any `D` continuous unitary, `[IsLocallyFiniteMeasure
+μ]`, hypothesis `hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : orbit => (L p).1) k`):
+`tendsto_inducedUnitaryRepresentation_ofSL2C_one`, `continuous_inducedUnitaryRepresentation_ofSL2C`,
+`continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C`. Proof: at `A → 1` write
+`U(A) f - f = U(A)(f - T(A⁻¹) f) + (U(A) T(A⁻¹) f - f)`, `T` the induced representation of
+`Representation.trivial ℂ _ E` (section D, now for any spin space `E`, not only `ℂ`). The first
+term has norm `‖f - T(A⁻¹) f‖` (section D continuity); the second has wave function
+`D(W_A k) (f k) - f k` (`coeFn_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv`;
+reviewers wanted it as its own lemma), handled by dominated convergence with bound `4 ‖f k‖²` in
+its own lemma `tendsto_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv`
+(no local finiteness needed; reviewers rejected it inline in the `_one` proof; inside, `set` the
+nested state `F A` and the little-group element `W A k` to avoid repeating them);
+other `A₀` by the group law. `SL(2, ℂ)` and matrices are first countable by the new ForMathlib
+instances in `Mathematics/ForMathlib/Topology/Algebra/Group/Matrix.lean` (reviewers rejected
+local `have`s for them). Inputs: `StandardBoost.lean` `continuousAt_coe_standardBoost`
+(every `k` of the orbit; write `(standardBoost c hm p.1).1`, a `(p : Vector 3)` ascription fails),
+`LightFrontBoost.lean` `ae_continuousAt_coe_lightFrontBoost` (for the `μ₀` of the helicity files).
+Corollaries `continuous_…_ofSL2C` and `continuous_…_ofTranslation_mul_ofSL2C` in
+`InducedUnitaryRepresentationSpin.lean` (section F), `…SpinOne.lean` (E), `…Helicity.lean` (E, all
+`n`; replaces the former helicity-zero lemmas, `inducedUnitaryRepresentationHelicity_zero` is now
+section D) and `…ContinuousSpin.lean` (D; that file now opens `MatrixGroups`). There is no
+separate spin one-half `L²` file: spin one-half is `inducedUnitaryRepresentationSpin` with `n = 1`.
+Docs: reviewers want "the Wigner element of the Lorentz transformation with lift `A`, at the
+momentum …", not just "the Wigner element at the momentum …", and key-results entries of
+instances must keep every hypothesis (e.g. countably many rows and columns).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2611,14 +2640,11 @@ phrase means "above a positive constant"); write "bounded near any nonzero spati
    of the translations and the four-momentum as their generator (on the states with
    `⟪k, a⟫ₘ f` square integrable) are done (see Done). Strong continuity of the Lorentz part
    (and of the whole representation, in the coordinates `(a, A)`) is done for spin zero, any
-   locally finite invariant measure, and for the massive and the massless scalar (helicity zero)
-   (see Done). Next: nonzero spin, which needs the Wigner element continuous in `A` at almost
-   every momentum (`standardBoost` is continuous on the shell, `lightFrontBoost` where
-   `0 < p⁰ + p_z`, which holds a.e. after pulling back, as in the helicity file), then dominated
-   convergence for the spin factor on top of `Continuous.compMeasurePreservingLp`: split
-   `D(W(A)) f(Λ_A⁻¹ k) - D(W(A₀)) f(Λ_{A₀}⁻¹ k)` into a relabelling term (spin-zero lemma) and a
-   spin term (dominated by `2 ‖f(Λ_{A₀}⁻¹ k)‖`; the filter `𝓝 A₀` on `SL(2, ℂ)` may need a
-   `FirstCountableTopology` instance by `inferInstanceAs`). The four-momentum operators `fourMomentumOperator` with their domains,
+   locally finite invariant measure, and for every spin with a.e.-continuous standard
+   transformations: massive spin `j`, spin one, every helicity and continuous spin (see Done).
+   Possible additions: continuity jointly in `(A, f)` (Lipschitz in `f`, as for translations),
+   and a topology on `ISL2C` itself so that strong continuity can be stated without the
+   coordinates `(a, A)`. The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,

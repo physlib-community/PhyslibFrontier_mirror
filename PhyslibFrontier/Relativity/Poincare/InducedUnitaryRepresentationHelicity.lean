@@ -37,9 +37,12 @@ equivalent to a space of integer helicity. A boost along the z axis only moves t
 For helicity zero, `n = 0`, the little group acts trivially, and the particle is a massless scalar.
 Then a Lorentz transformation only relabels the momenta, and a translation multiplies the wave
 function by a phase, as for the massive scalar (`InducedUnitaryRepresentationSpinZero.lean`).
-Every momentum has a neighbourhood of finite measure. So a small Poincaré transformation changes
-each state only a little. So the representation is strongly continuous, as Wigner's classification
-of the unitary representations assumes.
+
+Every momentum has a neighbourhood of finite measure. The light-front boosts depend continuously
+on the momentum, except on the ray along the negative z axis, which has measure zero. So a small
+Poincaré transformation changes each state only a little, for every helicity. So the
+representation is strongly continuous, as Wigner's classification of the unitary representations
+assumes.
 
 ## ii. Key results
 
@@ -58,15 +61,16 @@ of the unitary representations assumes.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationHelicity` : invariance of transition amplitudes.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationHelicity_zero` : helicity zero is induced from the
   trivial representation.
-- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationHelicity_zero_ofTranslation_mul_ofSL2C` :
-  strong continuity for helicity zero.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationHelicity_ofTranslation_mul_ofSL2C` :
+  strong continuity for every helicity.
 
 ## iii. Table of contents
 
 - A. The helicity representation on the light cone
 - B. Transformations along the z axis
 - C. Unitarity
-- D. Strong continuity for helicity zero
+- D. Helicity zero
+- E. Strong continuity
 
 ## iv. References
 
@@ -244,7 +248,7 @@ lemma inner_inducedUnitaryRepresentationHelicity (g : ISL2C) (f f' : Lp ℂ 2 μ
 
 /-!
 
-## D. Strong continuity for helicity zero
+## D. Helicity zero
 
 -/
 
@@ -257,21 +261,27 @@ lemma inducedUnitaryRepresentationHelicity_zero :
         (Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl) μ₀ := by
   simp only [inducedUnitaryRepresentationHelicity, helicityRepresentation_zero]
 
-/-- A massless state of helicity zero changes continuously with the lift `A` in `SL(2, ℂ)` of a
-Lorentz transformation. -/
-lemma continuous_inducedUnitaryRepresentationHelicity_zero_ofSL2C (f : Lp ℂ 2 μ₀) :
-    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationHelicity ℏ c hE 0 (ofSL2C A) f := by
-  rw [inducedUnitaryRepresentationHelicity_zero]
-  exact continuous_inducedUnitaryRepresentation_trivial_ofSL2C _ _ _ _ f
+/-!
 
-/-- A massless state of helicity zero transformed by `ofTranslation x.1 * ofSL2C x.2` depends
+## E. Strong continuity
+
+-/
+
+/-- A massless state of helicity `-n / 2` changes continuously with the lift `A` in `SL(2, ℂ)` of
+a Lorentz transformation. Here `n` is the integer power of the helicity phase. -/
+lemma continuous_inducedUnitaryRepresentationHelicity_ofSL2C (f : Lp ℂ 2 μ₀) :
+    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationHelicity ℏ c hE n (ofSL2C A) f :=
+  continuous_inducedUnitaryRepresentation_ofSL2C _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE) f
+
+/-- A massless state of helicity `-n / 2` transformed by `ofTranslation x.1 * ofSL2C x.2` depends
 continuously on the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation
-together. -/
-lemma continuous_inducedUnitaryRepresentationHelicity_zero_ofTranslation_mul_ofSL2C
+together. Here `n` is the integer power of the helicity phase. -/
+lemma continuous_inducedUnitaryRepresentationHelicity_ofTranslation_mul_ofSL2C
     (f : Lp ℂ 2 μ₀) :
     Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
-      inducedUnitaryRepresentationHelicity ℏ c hE 0 (ofTranslation x.1 * ofSL2C x.2) f := by
-  rw [inducedUnitaryRepresentationHelicity_zero]
-  exact continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C _ _ _ _ f
+      inducedUnitaryRepresentationHelicity ℏ c hE n (ofTranslation x.1 * ofSL2C x.2) f :=
+  continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE) f
 
 end Lorentz.ISL2C

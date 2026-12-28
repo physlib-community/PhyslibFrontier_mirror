@@ -40,6 +40,9 @@ element itself multiplies them. For `n = 0` the action is the scalar action
 rather than `ℂ`. The unitary equivalence `Lorentz.Vector.spinZeroEquiv` of the two spin spaces
 carries one action to the other.
 
+The standard boosts depend continuously on the momentum. So a small Poincaré transformation changes
+each state only a little, and the representation is strongly continuous for every spin.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` : the action of the Poincaré cover on
@@ -60,6 +63,8 @@ carries one action to the other.
   transformation only relabels momenta and multiplies by the translation phase.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr` : for
   `n = 0` it is the scalar action.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpin_ofTranslation_mul_ofSL2C` : strong
+  continuity.
 
 ## iii. Table of contents
 
@@ -68,6 +73,7 @@ carries one action to the other.
 - C. Unitarity
 - D. Spin one-half
 - E. Spin zero
+- F. Strong continuity
 
 ## iv. References
 
@@ -269,5 +275,29 @@ lemma inducedUnitaryRepresentationSpin_zero_inducedUnitaryRepresentationCongr (g
         continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
         (inducedUnitaryRepresentationSpinZero ℏ c hm g f) :=
   (inducedUnitaryRepresentationCongr_inducedUnitaryRepresentation _ _ _ _ _ _ _ _ _ _ g f).symm
+
+/-!
+
+## F. Strong continuity
+
+-/
+
+/-- A massive state of spin `n / 2` changes continuously with the lift `A` in `SL(2, ℂ)` of a
+Lorentz transformation. -/
+lemma continuous_inducedUnitaryRepresentationSpin_ofSL2C
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C A) f :=
+  continuous_inducedUnitaryRepresentation_ofSL2C _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm)) f
+
+/-- A massive state of spin `n / 2` transformed by `ofTranslation x.1 * ofSL2C x.2` depends
+continuously on the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation
+together. -/
+lemma continuous_inducedUnitaryRepresentationSpin_ofTranslation_mul_ofSL2C
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation x.1 * ofSL2C x.2) f :=
+  continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm)) f
 
 end Lorentz.ISL2C
