@@ -2374,6 +2374,12 @@ measure `μ` in every docstring that writes it.
 
 The closure and energy lemmas describe approximate eigenvalues directly. Zero is a spectral limit, not a momentum on the massless orbit.
 
+`ContinuousSpinL2Rep.lean` section B: for finite nonzero invariant measure and nonzero radius,
+`continuousSpinL2Representation_nullRotation_const_one_eq_self_iff`, `_nullRotation_eq_one_iff`
+and `_nullRotation_const_one_injective` detect null rotations on the constant state of value one.
+Use `Measure.eq_of_ae_eq` on continuous phases to recover pointwise equality.
+All three docstrings specify the finite nonzero rotation-invariant circle measure.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2486,7 +2492,7 @@ The closure and energy lemmas describe approximate eigenvalues directly. Zero is
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
    it needs the measure-preserving `AddCircle 1 ≃ Circle`; the null-rotation phases separate the
-   directions), and the `μ ≠ 0` faithfulness of null rotations on `L²`. Inducing them
+   directions). Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see

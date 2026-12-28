@@ -32,6 +32,10 @@ keeps the norm of a state, and the continuous-spin representation acts on this H
 unitary representation (`Lorentz.Vector.continuousSpinL2Representation`). It keeps the inner
 product of any two states.
 
+At zero radius every null rotation acts trivially. At nonzero radius distinct null rotations
+send the constant state of value one to distinct states for any finite nonzero invariant measure.
+Indeed, the phase is continuous and every nonempty open arc has positive measure.
+
 Multiplying every state by `u ^ k` is a unitary map of the Hilbert space onto itself. It
 intertwines the representations for the integer labels `n` and `n + 2 k`. The lifted rotation by
 `2 π` about the direction of motion acts by `(-1) ^ n` on the whole Hilbert space. So, for a
@@ -54,6 +58,8 @@ continuous-spin particle (`Lorentz.ISL2C.inducedUnitaryRepresentationContinuousS
   `Lorentz.Vector.continuousSpinRepresentation`.
 - `Lorentz.Vector.continuousSpinL2Representation_axialRotation_neg_one` : the lifted rotation by
   `2 π` acts by `(-1) ^ n`.
+- `Lorentz.Vector.continuousSpinL2Representation_nullRotation_eq_one_iff` : at nonzero radius
+  only the identity null rotation acts trivially for a finite nonzero invariant measure.
 - `Lorentz.Vector.inner_continuousSpinL2Representation` : the representation is unitary.
 - `Lorentz.Vector.continuousSpinL2RepresentationEquiv` : the equivalence for an even shift of the
   integer label.
@@ -209,6 +215,53 @@ lemma continuousSpinL2Representation_zero_nullRotation (hE : E ≠ 0) (n : ℤ) 
   refine LinearMap.ext fun f => Lp.ext ?_
   filter_upwards [coeFn_continuousSpinL2Representation hE 0 n (nullRotation c hE z) f] with u hu
   rw [hu, continuousSpinRepresentation_zero_nullRotation, one_apply_eq_self, one_apply_eq_self]
+
+section
+
+variable [IsFiniteMeasure ν] [NeZero ν] {μ : ℝ}
+
+/-- For a finite nonzero rotation-invariant measure `ν` on the circle and nonzero radius `μ`,
+only the identity null rotation fixes the constant state of value one. -/
+lemma continuousSpinL2Representation_nullRotation_const_one_eq_self_iff (hE : E ≠ 0)
+    (hμ : μ ≠ 0) (n : ℤ) (z : ℂ) :
+    continuousSpinL2Representation c hE μ n ν (nullRotation c hE z) (Lp.const 2 ν 1) =
+      Lp.const 2 ν 1 ↔ z = 0 := by
+  refine ⟨fun h => ?_, fun h => by rw [h, nullRotation_zero, map_one, one_apply_eq_self]⟩
+  have he : (fun u : Circle => Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * z).re : ℝ) *
+      Complex.I)) =ᵐ[ν] fun _ => (1 : ℂ) := by
+    have ha :=
+      coeFn_continuousSpinL2Representation_nullRotation (c := c) hE μ n z (Lp.const 2 ν 1)
+    rw [h] at ha
+    filter_upwards [ha, Lp.coeFn_const 2 ν (1 : ℂ)] with u hu hu'
+    simpa only [hu', Function.const_apply, mul_one] using hu.symm
+  have hp := Measure.eq_of_ae_eq he (by fun_prop) continuous_const
+  apply (continuousSpinRepresentation_nullRotation_eq_one_iff (c := c) hE hμ n z).mp
+  refine LinearMap.ext fun f => funext fun u => ?_
+  rw [continuousSpinRepresentation_nullRotation, congrFun hp u, one_mul, one_apply_eq_self]
+
+/-- For a finite nonzero rotation-invariant measure `ν` on the circle and nonzero radius `μ`,
+only the identity null rotation acts trivially on all square-integrable states. -/
+lemma continuousSpinL2Representation_nullRotation_eq_one_iff (hE : E ≠ 0) (hμ : μ ≠ 0)
+    (n : ℤ) (z : ℂ) :
+    continuousSpinL2Representation c hE μ n ν (nullRotation c hE z) = 1 ↔ z = 0 := by
+  refine ⟨fun h => ?_, fun h => by rw [h, nullRotation_zero, map_one]⟩
+  rw [← continuousSpinL2Representation_nullRotation_const_one_eq_self_iff
+    (c := c) (ν := ν) hE hμ n z, h, one_apply_eq_self]
+
+/-- For a finite nonzero rotation-invariant measure `ν` on the circle and nonzero radius `μ`,
+distinct null rotations send the constant state of value one to distinct states. -/
+lemma continuousSpinL2Representation_nullRotation_const_one_injective (hE : E ≠ 0)
+    (hμ : μ ≠ 0) (n : ℤ) :
+    Function.Injective fun z => continuousSpinL2Representation c hE μ n ν
+      (nullRotation c hE z) (Lp.const 2 ν 1) := by
+  intro z w h
+  beta_reduce at h
+  apply sub_eq_zero.mp
+  rw [← continuousSpinL2Representation_nullRotation_const_one_eq_self_iff
+    (c := c) (ν := ν) hE hμ n, sub_eq_neg_add, nullRotation_add, nullRotation_neg,
+    map_mul, mul_apply_eq_comp, h, Representation.inv_self_apply]
+
+end
 
 /-!
 
