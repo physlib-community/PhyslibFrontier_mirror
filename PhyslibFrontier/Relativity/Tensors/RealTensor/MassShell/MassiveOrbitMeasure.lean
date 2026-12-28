@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitEquiv
 public import Mathlib.MeasureTheory.Group.Action
+public import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Invariant measure on a future massive momentum orbit
 
@@ -20,11 +21,13 @@ shells alike in `OnShellMomentum.lean`. `MasslessOrbitMeasure.lean` is the massl
 
 Integrals over the orbit are integrals over spatial momenta with the weight `1 / (2 p⁰)`. The
 weight is positive, so the null sets are those of Lebesgue measure in spatial coordinates. This
-turns integrals of plane waves at time zero into spatial Fourier transforms.
+turns integrals of plane waves at time zero into spatial Fourier transforms. Since the weight is
+positive, every nonempty open set of four-momenta on the orbit has positive measure.
 
 ## ii. Key results
 
 - `massiveOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
+- `isOpenPosMeasure_massiveOrbitMeasure` : nonempty open sets have positive measure.
 - `smulInvariantMeasure_massiveOrbitMeasure` : Lorentz invariance by change of variables.
 - `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
@@ -91,6 +94,17 @@ lemma massiveOrbitMeasure_ne_zero : massiveOrbitMeasure hm ht ≠ 0 := by
   exact (ENNReal.ofReal_pos.mpr (by positivity : 0 < 1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)))).ne' hp
 
 instance : NeZero (massiveOrbitMeasure hm ht) := ⟨massiveOrbitMeasure_ne_zero hm ht⟩
+
+/-- Every nonempty open set of four-momenta on the orbit has positive measure. The density
+`1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))` in the spatial momentum `p` is positive everywhere. Here `q` is
+the reference four-momentum of the orbit. -/
+instance isOpenPosMeasure_massiveOrbitMeasure : (massiveOrbitMeasure hm ht).IsOpenPosMeasure := by
+  have : (volume.withDensity fun p : P =>
+      ENNReal.ofReal (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)))).IsOpenPosMeasure :=
+    (withDensity_absolutelyContinuous' (by fun_prop) (ae_of_all _ fun p =>
+      (ENNReal.ofReal_pos.2 (by positivity)).ne')).isOpenPosMeasure
+  exact (continuous_massiveOrbitEquiv hm ht).isOpenPosMeasure_map
+    (massiveOrbitEquiv hm ht).surjective
 
 /-!
 ## B. Lorentz invariance

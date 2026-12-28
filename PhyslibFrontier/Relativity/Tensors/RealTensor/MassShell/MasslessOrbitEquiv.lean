@@ -22,6 +22,7 @@ This is the massless counterpart of `MassiveOrbitEquiv.lean`, where every spatia
 
 - `masslessOrbitEquiv` : nonzero spatial momentum parametrizes the future massless orbit
   measurably.
+- `exists_timeComponent_masslessOrbitEquiv_eq` : every positive time component occurs.
 
 ## iii. Table of contents
 
@@ -85,10 +86,22 @@ lemma timeComponent_masslessOrbitEquiv (p : {p : P // p ≠ 0}) :
   rw [masslessOrbitEquiv_apply_val, timeComponent_onShellMomentum, hm, add_zero,
     Real.sqrt_sq (norm_nonneg _)]
 
+/-- Every positive value `r` of energy divided by the speed of light occurs on the massless
+orbit. -/
+lemma exists_timeComponent_masslessOrbitEquiv_eq {r : ℝ} (hr : 0 < r) :
+    ∃ p : {p : P // p ≠ 0}, (masslessOrbitEquiv hm ht p).val.timeComponent = r := by
+  have hs : ‖EuclideanSpace.single (0 : Fin 3) (1 : ℝ)‖ = 1 := by simp
+  refine ⟨⟨r • EuclideanSpace.single 0 1, smul_ne_zero hr.ne' (by simp)⟩, ?_⟩
+  rw [timeComponent_masslessOrbitEquiv, norm_smul, hs, mul_one, Real.norm_of_nonneg hr.le]
+
 lemma spatialPart_masslessOrbitEquiv (p : {p : P // p ≠ 0}) :
     (masslessOrbitEquiv hm ht p).val.spatialPart = p.val := rfl
 
 lemma masslessOrbitEquiv_symm_apply_val (k : MulAction.orbit (restricted 3) q) :
     ((masslessOrbitEquiv hm ht).symm k).val = k.val.spatialPart := rfl
+
+/-- The four-momentum of the orbit depends continuously on its nonzero spatial momentum. -/
+lemma continuous_masslessOrbitEquiv : Continuous (masslessOrbitEquiv hm ht) :=
+  continuous_induced_rng.2 ((continuous_onShellMomentum q).comp continuous_subtypeVal)
 
 end Lorentz.Vector

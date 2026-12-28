@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitEquiv
 public import Mathlib.MeasureTheory.Group.Action
+public import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Invariant measure on a future massless momentum orbit
 
@@ -30,11 +31,12 @@ orbit.
 Integrals over the orbit are integrals over nonzero spatial momenta with the weight `1 / (2 ‖p‖)`.
 The weight is positive there, so the null sets are those of Lebesgue measure in spatial
 coordinates. This turns integrals of plane waves at time zero into spatial Fourier transforms, as
-on the massive orbits.
+on the massive orbits. Every nonempty open set of four-momenta on the orbit has positive measure.
 
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
+- `isOpenPosMeasure_masslessOrbitMeasure` : nonempty open sets have positive measure.
 - `masslessOrbitMeasure_setOf_add_nonpos` : the particles moving along the negative direction of
   an axis carry no measure.
 - `smulInvariantMeasure_masslessOrbitMeasure` : Lorentz invariance by change of variables.
@@ -116,6 +118,20 @@ lemma masslessOrbitMeasure_ne_zero : masslessOrbitMeasure hm ht ≠ 0 := by
   exact NeZero.ne (volume : Measure P) hv
 
 instance : NeZero (masslessOrbitMeasure hm ht) := ⟨masslessOrbitMeasure_ne_zero hm ht⟩
+
+/-- Every nonempty open set of four-momenta on the orbit has positive measure. The density
+`1 / (2 * ‖p‖)` in the spatial momentum `p` is positive away from zero spatial momentum, a single
+point of no volume. -/
+instance isOpenPosMeasure_masslessOrbitMeasure :
+    (masslessOrbitMeasure hm ht).IsOpenPosMeasure := by
+  have : (volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).IsOpenPosMeasure :=
+    (withDensity_absolutelyContinuous' (by fun_prop) ((Measure.ae_ne volume 0).mono fun p hp =>
+      (ENNReal.ofReal_pos.2 (by positivity)).ne')).isOpenPosMeasure
+  have : ((volume.withDensity fun p : P => ENNReal.ofReal (1 / (2 * ‖p‖))).comap
+      (Subtype.val : {p : P // p ≠ 0} → P)).IsOpenPosMeasure :=
+    Measure.IsOpenPosMeasure.comap _ isOpen_ne.isOpenEmbedding_subtypeVal
+  exact (continuous_masslessOrbitEquiv hm ht).isOpenPosMeasure_map
+    (masslessOrbitEquiv hm ht).surjective
 
 /-- The particles moving along the negative direction of the axis `i` carry no measure. Here
 `k (Sum.inl 0)` is the time component of a four-momentum `k` of the orbit and `k (Sum.inr i)` its

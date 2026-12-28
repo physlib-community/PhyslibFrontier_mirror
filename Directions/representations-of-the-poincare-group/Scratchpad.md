@@ -2338,6 +2338,42 @@ Resolvent formalism `#Resolvent_identity` and Self-adjoint operator
 `#Spectrum_of_self-adjoint_operators`. Tip: `field_simp; ring` closes the scalar resolvent
 identity given the two `≠ 0` facts; state the product as `(z - w) * u * v` so `smul_smul` matches.
 
+Values in the spectrum: new `FourMomentumOperator/Spectrum.lean` (imports `SpectrumCondition.lean`
+and both orbit-measure files). A: `exists_ne_zero_norm_fourMomentumOperator_sub_smul_le`
+(`[SigmaFinite μ] [Nontrivial E]`, all `{k | ‖⟪k, a⟫ₘ - z‖ < ε}` of positive measure: a nonzero
+`indicatorConstLp` state with `‖(P_a - z) f‖ ≤ ε ‖f‖`, via Mathlib's
+`Measure.exists_subset_measure_lt_top`) and `not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul`
+(`P_a - z` not bounded below: `¬ ∃ C, ∀ f, ‖f‖ ≤ C ‖(P_a - z) f‖`). B: `…_of_mem_closure`
+(`[μ.IsOpenPosMeasure]`, `z ∈ closure (range fun k => ⟪k, a⟫ₘ)`). C, D (in `section MassiveOrbit` /
+`MasslessOrbit`, notations `μₘ`, `μ₀`):
+`exists_norm_le_mul_norm_fourMomentumOperator_basis_inl_sub_smul_massiveOrbitMeasure_iff_lt_sqrt`
+(massive: bounded below iff `r < √⟪q, q⟫ₘ`) and
+`…_masslessOrbitMeasure_iff_neg` (massless: iff `r < 0`; reviewers want both names to give the
+measure and the condition; the names sit on their own line after `lemma`, and the key-results
+entries drop the `Lorentz.ISL2C.` prefix to fit 100 characters), combining B
+with `SpectrumCondition.lean`. Helpers: `continuous_massiveOrbitEquiv`, `continuous_masslessOrbitEquiv` (via
+`continuous_induced_rng`), `exists_timeComponent_massiveOrbitEquiv_eq` (`√⟪q, q⟫ₘ ≤ r`) and
+`exists_timeComponent_masslessOrbitEquiv_eq` (`0 < r`) in the orbit-equivalence files (reviewers
+rejected them as private helpers in `Spectrum.lean`), instances `isOpenPosMeasure_massiveOrbitMeasure` and
+`isOpenPosMeasure_masslessOrbitMeasure` (density: Mathlib's
+`(withDensity_absolutelyContinuous' hf h).isOpenPosMeasure`; reviewers rejected a ForMathlib
+wrapper for it; then Mathlib's `IsOpenPosMeasure.comap` with
+`isOpen_ne.isOpenEmbedding_subtypeVal` and `Continuous.isOpenPosMeasure_map`). Cites Wikipedia
+Spectrum (functional analysis) `#Approximate_point_spectrum` and Multiplication operator
+`#Properties`. Tips: `EuclideanSpace.norm_single` does not exist, `by simp` proves
+`‖EuclideanSpace.single 0 1‖ = 1`; membership in a `setOf` from `hts hkt` must be restated with
+a type ascription before `linarith` sees it; `beta_reduce` before rewriting a `range` membership.
+Docs: the operator along `basis (inl 0)` is the energy divided by the speed of light; reviewers
+reject calling it "the energy operator" next to `√⟪q, q⟫ₘ` (mass times `c`, not the rest energy),
+and calling `√⟪q, q⟫ₘ` "the rest energy" anywhere, overviews and key results included (write
+"time component from `√⟪q, q⟫ₘ`, the mass times the speed of light, upwards"). Reviewers also
+reject a bare "bounded below" for an operator minus `r` (physicists read it as semiboundedness):
+spell out "some constant `C` bounds `‖f‖` by `C` times the norm of `(P - r) f`"; and don't reuse
+one letter (`ε`) for a hypothesis's bound variable and the conclusion's tolerance; name the
+measure `μ` in every docstring that writes it.
+
+The closure and energy lemmas describe approximate eigenvalues directly. Zero is a spectral limit, not a momentum on the massless orbit.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2376,9 +2412,13 @@ identity given the two `≠ 0` facts; state the product as `(z - w) * u * v` so 
    `a`), and the resolvent `fourMomentumResolvent` with `P_a - r` invertible (bounded inverse)
    for `r < √⟪q, q⟫ₘ √⟪a, a⟫ₘ` are done (see Done), and so are the resolvent at non-real `z`, the
    first resolvent identity, commuting resolvents, the adjoint `R(z)† = R(conj z)` and the
-   Poincaré covariance of the resolvent (see Done). Next for them: that values `⟪k, a⟫ₘ` actually
-   attained on the orbit are in the spectrum (e.g. the rest energy for massive orbits, via
-   approximate eigenvectors cut off near `k`, needs a measure positive on neighbourhoods), the
+   Poincaré covariance of the resolvent (see Done), and so are the approximate eigenvalues (limits
+   of values `⟪k, a⟫ₘ` for measures positive on open sets) and the real approximate
+   eigenvalues of energy divided by the speed of light form the intervals
+   `[√⟪q, q⟫ₘ, ∞)` (massive) and `[0, ∞)` (massless), see Done. Next for them: the essential
+   range in general (any `μ`, not only open-positive measures, and complex `z`, so a
+   characterisation "bounded below iff away from the essential range"), the spectrum of the
+   spatial components (all of `ℝ`) and of `P_a` for any future timelike `a`, the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
    the one-particle space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),

@@ -20,6 +20,8 @@ coordinates is proved there, for massive and massless shells alike.
 ## ii. Key results
 
 - `massiveOrbitEquiv` : spatial momentum parametrizes the orbit measurably.
+- `exists_timeComponent_massiveOrbitEquiv_eq` : every time component from `√⟪q, q⟫ₘ` (the mass
+  times the speed of light) upwards occurs.
 - `bijective_spatialPart_smul_massiveOrbitEquiv` : a restricted Lorentz transformation acts
   bijectively on spatial momenta.
 
@@ -76,11 +78,27 @@ lemma massiveOrbitEquiv_apply_val (p : P) :
 lemma timeComponent_massiveOrbitEquiv (p : P) :
     (massiveOrbitEquiv hm ht p).val.timeComponent = √(‖p‖ ^ 2 + ⟪q, q⟫ₘ) := rfl
 
+/-- Every real number `r` of at least `√⟪q, q⟫ₘ` is the time component of a four-momentum of the
+orbit. Here `q` is the reference four-momentum, and `√⟪q, q⟫ₘ` the product of the mass and the
+speed of light. -/
+lemma exists_timeComponent_massiveOrbitEquiv_eq {r : ℝ} (hr : √⟪q, q⟫ₘ ≤ r) :
+    ∃ p : P, (massiveOrbitEquiv hm ht p).val.timeComponent = r := by
+  have hr0 : 0 ≤ r := (Real.sqrt_nonneg _).trans hr
+  have hs : ‖EuclideanSpace.single (0 : Fin 3) (1 : ℝ)‖ = 1 := by simp
+  refine ⟨√(r ^ 2 - ⟪q, q⟫ₘ) • EuclideanSpace.single 0 1, ?_⟩
+  rw [timeComponent_massiveOrbitEquiv, norm_smul, hs, mul_one,
+    Real.norm_of_nonneg (Real.sqrt_nonneg _),
+    Real.sq_sqrt (sub_nonneg.2 ((Real.sqrt_le_left hr0).1 hr)), sub_add_cancel, Real.sqrt_sq hr0]
+
 lemma spatialPart_massiveOrbitEquiv (p : P) :
     (massiveOrbitEquiv hm ht p).val.spatialPart = p := rfl
 
 lemma massiveOrbitEquiv_symm_apply (k : MulAction.orbit (restricted 3) q) :
     (massiveOrbitEquiv hm ht).symm k = k.val.spatialPart := rfl
+
+/-- The four-momentum of the orbit depends continuously on its spatial momentum. -/
+lemma continuous_massiveOrbitEquiv : Continuous (massiveOrbitEquiv hm ht) :=
+  continuous_induced_rng.2 (continuous_onShellMomentum q)
 
 /-!
 ## B. Lorentz transformations in spatial coordinates

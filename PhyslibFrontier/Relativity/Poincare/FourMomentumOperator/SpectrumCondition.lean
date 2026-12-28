@@ -36,6 +36,8 @@ Along the time basis vector the four-momentum operator measures the energy divid
 light. Its expectation value is then at least `√⟪q, q⟫ₘ` times the squared norm of the state. On a
 massive orbit, `√⟪q, q⟫ₘ` is the product of the mass and the speed of light. So the energy of a
 massive particle is at least its rest energy. No energy below the rest energy is in the spectrum.
+The file `Spectrum.lean` shows that the spectrum of energy divided by the speed of light
+contains every value from `√⟪q, q⟫ₘ` upwards.
 
 ## ii. Key results
 
