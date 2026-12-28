@@ -8,6 +8,8 @@ module
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitEquiv
 public import Mathlib.MeasureTheory.Group.Action
 public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Invariant measure on a future massless momentum orbit
 
@@ -36,12 +38,24 @@ Every four-momentum has a neighbourhood of finite measure, since the weight `1 /
 bounded on a ball that avoids zero spatial momentum. This is what makes Lorentz transformations
 act continuously on the states.
 
+The weight `1 / (2 ‖p‖)` grows without bound near zero spatial momentum, but it stays integrable
+there. Take a nonnegative real bound `r`. The four-momenta with time component at most `r` are
+those whose spatial momentum is nonzero and has length at most `r`. Their measure is `π r²`. So
+the four-momenta below any energy cut-off have finite measure. A square-integrable state cut off
+at bounded energy is then integrable, and its field is smooth. The states whose fields are smooth
+solutions of the wave equation are dense
+(`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero`).
+
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
 - `isOpenPosMeasure_masslessOrbitMeasure` : nonempty open sets have positive measure.
 - `isLocallyFiniteMeasure_masslessOrbitMeasure` : every four-momentum has a neighbourhood of
   finite measure.
+- `masslessOrbitMeasure_setOf_timeComponent_le` : the four-momenta with time component at most
+  the nonnegative real bound `r` have measure `π r²`.
+- `masslessOrbitMeasure_setOf_timeComponent_le_lt_top` : for every real bound `r`, the
+  four-momenta with time component at most `r` have finite measure.
 - `masslessOrbitMeasure_setOf_add_nonpos` : the particles moving along the negative direction of
   an axis carry no measure.
 - `smulInvariantMeasure_masslessOrbitMeasure` : Lorentz invariance by change of variables.
@@ -160,6 +174,61 @@ instance isLocallyFiniteMeasure_masslessOrbitMeasure :
     have h := norm_sub_norm_le p₀ p
     rw [Metric.mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at hp
     linarith
+
+/-- For a nonnegative real bound `r`, the four-momenta of the orbit with time component at most
+`r` have measure `π r²`. -/
+lemma masslessOrbitMeasure_setOf_timeComponent_le {r : ℝ} (hr : 0 ≤ r) :
+    masslessOrbitMeasure hm ht {k | (k : Vector 3).timeComponent ≤ r} =
+      ENNReal.ofReal (Real.pi * r ^ 2) := by
+  have hS : Subtype.val '' (masslessOrbitEquiv hm ht ⁻¹'
+      {k | (k : Vector 3).timeComponent ≤ r}) = Metric.closedBall (0 : P) r \ {0} := by
+    ext p
+    constructor
+    · rintro ⟨p, hp, rfl⟩
+      have h : (masslessOrbitEquiv hm ht p).val.timeComponent ≤ r := hp
+      rw [timeComponent_masslessOrbitEquiv] at h
+      exact ⟨mem_closedBall_zero_iff.2 h, p.2⟩
+    · rintro ⟨hp, hp0⟩
+      exact ⟨⟨p, hp0⟩, (timeComponent_masslessOrbitEquiv hm ht ⟨p, hp0⟩).trans_le
+        (mem_closedBall_zero_iff.1 hp), rfl⟩
+  have hf : IntegrableOn (fun p : P => 1 / (2 * ‖p‖)) (Metric.closedBall 0 r) := by
+    refine (integrableOn_ball_of_norm_le_rpow (C := 1 / 2) (α := 1) (r := r + 1) (by simp)
+      (by simp) (ae_of_all _ fun p => le_of_eq ?_)
+      (Measurable.aestronglyMeasurable (by fun_prop))).mono_set
+      (Metric.closedBall_subset_ball (by linarith))
+    rw [Real.rpow_neg_one, Real.norm_of_nonneg (by positivity)]
+    ring
+  have hi : (Metric.closedBall (0 : P) r).indicator (fun p : P => 1 / (2 * ‖p‖)) =
+      fun p => (Set.Iic r).indicator (fun y : ℝ => 1 / (2 * y)) ‖p‖ := by
+    funext p
+    simp [Set.indicator]
+  rw [masslessOrbitMeasure_apply hm ht (measurableSet_timeComponent_le r), hS,
+    setLIntegral_congr (sdiff_null_ae_eq_self (measure_singleton 0)),
+    ← ofReal_integral_eq_lintegral_ofReal hf (ae_of_all _ fun p => by positivity),
+    ← integral_indicator measurableSet_closedBall, hi,
+    integral_fun_norm_addHaar volume (fun y => (Set.Iic r).indicator (fun y : ℝ => 1 / (2 * y)) y),
+    setIntegral_congr_fun measurableSet_Ioi (g := (Set.Iic r).indicator (fun y : ℝ => y / 2))
+      fun y (hy : 0 < y) => ?_]
+  · rw [setIntegral_indicator measurableSet_Iic, Set.Ioi_inter_Iic,
+      ← intervalIntegral.integral_of_le hr, intervalIntegral.integral_div, integral_id,
+      measureReal_def, EuclideanSpace.volume_ball_fin_three]
+    simp only [ENNReal.ofReal_one, one_pow, one_mul, finrank_euclideanSpace_fin, nsmul_eq_mul,
+      smul_eq_mul, ENNReal.toReal_ofReal (by positivity : 0 ≤ Real.pi * 4 / 3)]
+    congr 1
+    ring
+  · by_cases h : y ≤ r
+    · simp [Set.indicator, h]
+      field_simp
+    · simp [Set.indicator, h]
+
+/-- The four-momenta of the orbit with time component at most the real bound `r` form a set of
+finite measure. The time component is the energy divided by the speed of light. -/
+lemma masslessOrbitMeasure_setOf_timeComponent_le_lt_top (r : ℝ) :
+    masslessOrbitMeasure hm ht {k | (k : Vector 3).timeComponent ≤ r} < ⊤ := by
+  refine (measure_mono fun k hk => ?_).trans_lt
+    ((masslessOrbitMeasure_setOf_timeComponent_le hm ht (le_max_right r 0)).trans_lt
+      ENNReal.ofReal_lt_top)
+  exact le_trans hk (le_max_left r 0)
 
 /-- The particles moving along the negative direction of the axis `i` carry no measure. Here
 `k (Sum.inl 0)` is the time component of a four-momentum `k` of the orbit and `k (Sum.inr i)` its

@@ -2636,6 +2636,20 @@ also reject packing the orbit condition, the measure condition and the claim int
 or wrapping "cut off at …" clauses around the main clause: write short sentences ("Cut `ψ` off at
 time component `r`. Its field is smooth. The orbit lies in the causal future of the origin.").
 
+Massless spin-zero states of bounded energy: `MasslessOrbitMeasure.lean` section A
+`masslessOrbitMeasure_setOf_timeComponent_le` (`0 ≤ r`: `{k⁰ ≤ r}` has measure `ofReal (π r²)`,
+the integral of `1 / (2 ‖p‖)` over the closed ball; via Mathlib's
+`integrableOn_ball_of_norm_le_rpow` (`α = 1 < 3`), `integral_fun_norm_addHaar` (polar
+coordinates) and `EuclideanSpace.volume_ball_fin_three`) and
+`masslessOrbitMeasure_setOf_timeComponent_le_lt_top` (every real `r`, via `max r 0`).
+`Poincare/PlaneWaveIntegral.lean` section G
+`dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero` (smooth fields
+with `□ φ = 0` are dense; corollary of the general density lemma). Tips: `measure_mono fun k hk
+=> …` as a term does not unfold `⊆`, use `refine (measure_mono fun k hk => ?_).trans_lt …`; for
+`Dense.mono` with an `∧` set use `.mono ?_` then `rintro f ⟨hf, hf'⟩`; `diff_null_ae_eq_self`
+is now `sdiff_null_ae_eq_self`; `fun_prop` proves `Measurable fun p => 1 / (2 * ‖p‖)` but not
+continuity (it needs `p ≠ 0`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2775,10 +2789,8 @@ time component `r`. Its field is smooth. The orbit lies in the causal future of 
    The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
    the massless shell (see Done). States of bounded energy (finite moments) are dense, and their
    fields are smooth Klein–Gordon solutions, for any measure with finite cut-offs and on the
-   massive orbit (see Done). Next for spin 0: the same on the massless orbit (needs
-   `masslessOrbitMeasure {k⁰ ≤ r} < ⊤`, i.e. `∫_{‖p‖ ≤ r} d³p / (2 ‖p‖) < ∞`; the orbit is not
-   closed at the cone tip, so local finiteness alone does not give it), the field of every L²
-   state as an `L²`/distributional limit, and the converse (every positive-frequency
+   massive orbit and on the massless orbit (wave equation; see Done). Next for spin 0: the field
+   of every L² state as an `L²`/distributional limit, and the converse (every positive-frequency
    Klein–Gordon solution is such an integral). The Dirac
    plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
    Klein–Gordon for its chiral components is done too, and so are the `ℂ²` (`spinOneHalfEquiv`)

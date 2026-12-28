@@ -73,6 +73,9 @@ In this module we define the plane-wave integral and prove:
   bounded time component. The time component is the energy divided by the speed of light. The
   positive-energy mass shell with `d³p / (2 p⁰)` meets both conditions
   (`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_smul`).
+  So does the positive-energy massless shell with `d³p / (2 ‖p‖)`. There the mass term vanishes,
+  and the fields solve the wave equation
+  (`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero`).
 
 The derivatives need moment conditions on the wave function. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
@@ -120,6 +123,9 @@ under the integral sign.
   are dense.
 - `Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_smul` :
   the same on the positive-energy mass shell, with the measure `d³p / (2 p⁰)`.
+- `Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero` :
+  on the positive-energy massless shell, with the measure `d³p / (2 ‖p‖)`, the states whose fields
+  are smooth solutions of the wave equation are dense.
 
 ## iii. Table of contents
 
@@ -844,6 +850,22 @@ lemma dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_s
   dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul ℏ
     (Vector.causallyFollows_zero_iff.2 ⟨hm.le, ht.le⟩)
     fun r => (Vector.massiveOrbitMeasure_setOf_timeComponent_le_lt_top hm ht r).ne
+
+/-- The states of a massless spin-zero particle whose fields are smooth solutions of the wave
+equation are dense in its one-particle Hilbert space. The orbit is that of the future null
+reference momentum `q`. The measure is the invariant measure `d³p / (2 ‖p‖)` of
+`Lorentz.Vector.masslessOrbitMeasure`. Here `ℏ` is the reduced Planck constant. -/
+lemma dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero
+    (hm : ⟪q, q⟫ₘ = 0) (ht : 0 < q.timeComponent) :
+    Dense {f : Lp ℂ 2 (Vector.masslessOrbitMeasure hm ht) |
+      ContDiff ℝ ∞ (planeWaveIntegral ℏ (Vector.masslessOrbitMeasure hm ht) f) ∧
+      SpaceTime.dAlembertian (planeWaveIntegral ℏ (Vector.masslessOrbitMeasure hm ht) f) = 0} := by
+  refine (dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul ℏ
+    (Vector.causallyFollows_zero_iff.2 ⟨hm.ge, ht.le⟩)
+    fun r => (Vector.masslessOrbitMeasure_setOf_timeComponent_le_lt_top hm ht r).ne).mono ?_
+  rintro f ⟨hf, hf'⟩
+  refine ⟨hf, ?_⟩
+  rw [hf', hm, zero_div, neg_zero, zero_smul]
 
 end BoundedEnergy
 
