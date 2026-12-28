@@ -2710,6 +2710,32 @@ Docs: write densities in the lemma's Lean form (`star u.left.val ⬝ᵥ u.left.v
 `star φ.val ⬝ᵥ φ.val` once `φ` is named), not `ψ†ψ` or a letter the statement lacks; in
 `Dirac/Basic.lean` `ψ` already names the left-handed spinor.
 
+Spin matrices (`LorentzAlgebra/HomogeneousPolynomialRepresentation/SpinMatrix.lean`, which defines
+`lorentzAlgebra.spinMatrix n i = I • toMatrix (spinStateBasis n) (ρ_n (rotation i))` with its
+entries and Hermiticity): sections D–G add the commutation relations
+`spinMatrix_mul_spinMatrix_sub_spinMatrix_mul_spinMatrix` (`[S_i, S_{i+1}] = I S_{i+2}`, from
+Physlib's `lie_rotation_rotation` through the Lie hom and `LinearMap.toMatrix_mul`; needs the local
+`LieRing.ofAssociativeRing` instance for `Ring.lie_def`), `sum_spinMatrix_mul_self`
+(`= (n/2 (n/2+1)) • 1`, from `sum_homogeneousPolynomialRepresentation_rotation_mul_self`), the
+raising/lowering entries `spinMatrix_zero_add_I_smul_spinMatrix_one_apply` /
+`_sub_` (`√(j(j+1) - m m')` above / below the diagonal), `spinMatrix_eq_half_smul_pauliMatrix`
+(`n = 1`), `exp_neg_mul_I_smul_spinMatrix_two` (`NormedSpace.exp (-(θ * I) • spinMatrix n 2)` is
+the group matrix of `rotationAxis 2 θ`; stated with the exponential on the left so the name can
+stay in the `lorentzAlgebra` namespace, as reviewers read `homogeneousPolynomialRepresentation`
+there as the Lie-algebra one; via Mathlib's
+`exp_diagonal`, `Pi.exp_def`, `Complex.exp_eq_exp_ℂ`) and
+`I_smul_toMatrix_homogeneousPolynomialRepresentation_pauliLubanski_restMomentum_inr`
+(`I ρ(W^i)` at rest is `m c` times `S_i`; not in key results, its prefixed name passes 100
+characters). `RestMomentum/SpinRep.lean` (now imports `SpinMatrix.lean`)
+`spinRepresentation_rotationAxis_two` (the little-group action of the z rotation is
+`Matrix.toEuclideanCLM` of that exponential). Cites Wikipedia Angular momentum operator
+(`wikipedia_angular_momentum_operator`, `#Commutation_relations`,
+`#Derivation_using_ladder_operators`, `#Angular_momentum_as_the_generator_of_rotations`). Tips:
+inside `first`, `linear_combination` needs `(norm := ring1)` to fail and backtrack; with
+`open Matrix` write `Matrix.add_apply`, `Matrix.smul_apply` for matrix entries; a real scalar on
+`Module.End ℂ M` becomes complex by `LinearMap.ext` with `LinearMap.smul_apply` and
+`Complex.coe_smul`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2827,9 +2853,14 @@ Docs: write densities in the lemma's Lean form (`star u.left.val ⬝ᵥ u.left.v
    analogue of the photon expansion, with `⟪k, ε⟫ₘ = 0` and Klein–Gordon mass term). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
-   `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`), and the Lie algebra
-   acting on `spinRepresentation`'s `EuclideanSpace` (e.g. `Matrix.toEuclideanCLM` of the
-   rotation-generator matrices, whose entries in `spinStateBasis` are done, see Done). The continuous-spin
+   `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). The spin matrices `spinMatrix` with their
+   commutation relations, `S² = j (j + 1)`, ladder entries, the `n = 1` Pauli form, the z rotation
+   as `exp(-I θ S_z)` (on `spinStateBasis` matrices and on `spinRepresentation`) and `W^i = m c S_i`
+   at rest are done (see Done). Still open: the x and y rotations as `exp(-I θ S_i)` (needs the
+   derivative of the group representation, or its covariance
+   `D(A) S_i D(A)⁻¹ = ∑ R_{ji} S_j` for `A ∈ SU(2)`), and the spin operators
+   `Matrix.toEuclideanCLM (spinMatrix n i)` on the one-particle space (the generators of the
+   rotations in `inducedUnitaryRepresentationSpin`). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so

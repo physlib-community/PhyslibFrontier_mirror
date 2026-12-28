@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.Topology.Algebra.Group.Matrix
+public import PhyslibFrontier.Relativity.LorentzAlgebra.HomogeneousPolynomialRepresentation.SpinMatrix
 public import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 /-!
@@ -35,8 +36,10 @@ it to a unitary representation of the Poincaré cover with
 particle of spin `j`.
 
 The lifted rotation by the angle `θ` about the z axis multiplies the basis vector with index `k` by
-the phase `exp(((2 k - n) θ / 2) I)`, with `I` the imaginary unit. A rotation by `2 π` about any
-coordinate axis multiplies every state by `(-1) ^ n`: states of half-integer spin change sign. No
+the phase `exp(((2 k - n) θ / 2) I)`, with `I` the imaginary unit. This rotation acts by the
+exponential `exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)` of the spin matrix along the z axis.
+A rotation by `2 π` about any coordinate axis multiplies every state by `(-1) ^ n`. So states of
+half-integer spin change sign. No
 subspace other than zero and all of `ℂⁿ⁺¹` is kept by all rotations, so the representation is
 irreducible. For `n = 1` this is the spin one-half representation
 `Lorentz.Vector.spinOneHalfRepresentation`. For `n = 0` there is a single spin state, which no
@@ -55,6 +58,8 @@ rotation changes. For `n = 2` it is equivalent to the rotation of polarization v
   `Lorentz.Vector.inner_spinRepresentation_apply` : it is unitary.
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_single` : the basis vectors have definite
   spin along the z axis.
+- `Lorentz.Vector.spinRepresentation_rotationAxis_two` : the spin matrix along the z axis
+  generates the rotations about this axis.
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_pi` : a rotation by `2 π` acts by
   `(-1) ^ n`.
 - `Lorentz.Vector.isIrreducible_spinRepresentation` : it is irreducible.
@@ -213,6 +218,18 @@ lemma spinRepresentation_rotationAxis_two_single (hm : m ≠ 0) (θ : ℝ) (k : 
   rw [h, spinRepresentation_toLp_equivFun,
     homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis, map_smul,
     WithLp.toLp_smul]
+
+/-- The spin matrix along the z axis generates the rotations about this axis. The lifted rotation by
+the angle `θ` about the z axis acts on a spin state by the matrix
+`exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)`, with `I` the imaginary unit. The mass is
+nonzero. -/
+lemma spinRepresentation_rotationAxis_two (hm : m ≠ 0) (θ : ℝ)
+    (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    spinRepresentation c m n ⟨rotationAxis 2 θ,
+      rotationAxis_mem_comap_stabilizer_restMomentum hm 2 θ⟩ v =
+      Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)) v := by
+  rw [spinRepresentation_apply, lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix_two]
 
 /-- A rotation by `2 π` about any coordinate axis multiplies every spin state by `(-1) ^ n`. So
 the states of integer spin come back to themselves after a full turn, and the states of

@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.LorentzAlgebra.HomogeneousPolynomialRepresentation.Basic
+public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.RestMomentum
 /-!
 
 # The spin matrices of a particle of spin `n / 2`
@@ -27,6 +28,19 @@ along the x and y axes only connect states whose spin components `m` and `m'` di
 entries contain the square root `√(j (j + 1) - m m')`. The spin matrices are Hermitian, so they are
 observables.
 
+The spin matrices obey the angular momentum commutation relations. The commutator of the spin
+matrices along the axes `i` and `i + 1` is `I` times the spin matrix along the axis `i + 2`. The
+square of the total spin is the sum of the squares of the three spin matrices. It is `j (j + 1)`
+times the identity. The raising matrix `spinMatrix n 0 + I • spinMatrix n 1` raises the spin
+component `m` along the z axis by one. The lowering matrix `spinMatrix n 0 - I • spinMatrix n 1`
+lowers it by one. For spin one-half the spin matrices are half the Pauli matrices.
+
+The spin matrix along the z axis generates the rotations about this axis. The spin `n / 2`
+representation `Lorentz.SL2C.homogeneousPolynomialRepresentation n` of `SL(2, ℂ)` sends the lifted
+rotation by the angle `θ` about the z axis to the matrix `exp (-(θ * I) • spinMatrix n 2)`. At
+rest, the spatial components of the Pauli–Lubanski vector are the mass times the speed of light
+times the spin.
+
 ## ii. Key results
 
 - `lorentzAlgebra.spinMatrix` : the spin matrix along a coordinate axis.
@@ -35,12 +49,26 @@ observables.
 - `lorentzAlgebra.spinMatrix_two` : the spin matrix along the z axis is diagonal, with the
   spin components as entries.
 - `lorentzAlgebra.isHermitian_spinMatrix` : the spin matrices are Hermitian.
+- `lorentzAlgebra.spinMatrix_mul_spinMatrix_sub_spinMatrix_mul_spinMatrix` : the angular
+  momentum commutation relations.
+- `lorentzAlgebra.sum_spinMatrix_mul_self` : the square of the total spin is `j (j + 1)`.
+- `lorentzAlgebra.spinMatrix_zero_add_I_smul_spinMatrix_one_apply` and
+  `lorentzAlgebra.spinMatrix_zero_sub_I_smul_spinMatrix_one_apply` : the entries of the raising
+  and lowering matrices.
+- `lorentzAlgebra.spinMatrix_eq_half_smul_pauliMatrix` : for spin one-half the spin matrices are
+  half the Pauli matrices.
+- `lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix_two` : the spin matrix along the z axis
+  generates the rotations about this axis.
 
 ## iii. Table of contents
 
 - A. The spin matrices
 - B. The entries of the spin matrices
 - C. The spin matrices are Hermitian
+- D. The commutation relations and the total spin
+- E. The raising and lowering matrices
+- F. Spin one-half
+- G. Rotations and the Pauli–Lubanski vector
 
 ## iv. References
 
@@ -48,10 +76,20 @@ observables.
   `(S_y)_{ab}` and `(S_z)_{ab}` of the spin matrices for spin `s`, with `ħ = 1`; the row `l` and
   the column `k` here are `a = l + 1` and `b = k + 1`).
   <https://en.wikipedia.org/wiki/Spin_(physics)#Higher_spins>. [ref: wikipedia_spin_physics]
+* Wikipedia contributors, Angular momentum operator, section Commutation relations (the
+  commutation relations of the components), section Quantization, subsection Derivation using
+  ladder operators (the raising and lowering operators, `J² = ħ² j (j + 1)`), and section Angular
+  momentum as the generator of rotations (the rotation `exp(-I φ J_n / ħ)`).
+  <https://en.wikipedia.org/wiki/Angular_momentum_operator#Commutation_relations>,
+  <https://en.wikipedia.org/wiki/Angular_momentum_operator#Derivation_using_ladder_operators>,
+  <https://en.wikipedia.org/wiki/Angular_momentum_operator#Angular_momentum_as_the_generator_of_rotations>.
+  [ref: wikipedia_angular_momentum_operator]
 
 -/
 
 @[expose] public section
+
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 open Matrix Complex PauliMatrix
 
@@ -147,5 +185,140 @@ lemma isHermitian_spinMatrix (n : ℕ) (i : Fin 3) : (spinMatrix n i).IsHermitia
     rcases eq_or_ne l k with rfl | h
     · simp
     · simp [h, h.symm]
+
+/-!
+
+## D. The commutation relations and the total spin
+
+-/
+
+/-- The spin matrices of a particle of spin `n / 2` obey the angular momentum commutation
+relations. The commutator of the spin matrices along the axes `i` and `i + 1` is the imaginary unit
+`I` times the spin matrix along the axis `i + 2`. -/
+lemma spinMatrix_mul_spinMatrix_sub_spinMatrix_mul_spinMatrix (n : ℕ) (i : Fin 3) :
+    spinMatrix n i * spinMatrix n (i + 1) - spinMatrix n (i + 1) * spinMatrix n i =
+      I • spinMatrix n (i + 2) := by
+  have h := congrArg (LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n)
+    (Lorentz.SL2C.spinStateBasis n))
+    ((homogeneousPolynomialRepresentation n).map_lie (rotation i) (rotation (i + 1)))
+  rw [lie_rotation_rotation, Ring.lie_def, map_sub, LinearMap.toMatrix_mul,
+    LinearMap.toMatrix_mul] at h
+  rw [spinMatrix, spinMatrix, spinMatrix, smul_mul_smul_comm, smul_mul_smul_comm, ← smul_sub,
+    ← h, smul_smul, I_mul_I]
+
+/-- The square of the total spin of a particle of spin `j = n / 2`, the sum of the squares of the
+spin matrices along the three coordinate axes, is `j (j + 1)` times the identity. -/
+lemma sum_spinMatrix_mul_self (n : ℕ) :
+    ∑ i, spinMatrix n i * spinMatrix n i = ((n / 2 : ℂ) * (n / 2 + 1)) • 1 := by
+  have h := congrArg (LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n)
+    (Lorentz.SL2C.spinStateBasis n)) (sum_homogeneousPolynomialRepresentation_rotation_mul_self n)
+  simp only [map_sum, LinearMap.toMatrix_mul, map_smul, LinearMap.toMatrix_one] at h
+  simp only [spinMatrix, smul_mul_smul_comm, I_mul_I, ← Finset.smul_sum, h, smul_smul]
+  congr 1
+  ring
+
+/-!
+
+## E. The raising and lowering matrices
+
+-/
+
+/-- The raising matrix `spinMatrix n 0 + I • spinMatrix n 1` raises the spin component along the
+z axis by one. The spin states with indices `k` and `l` have the spin components `m = n / 2 - k`
+and `m' = n / 2 - l`. The entry between them is `√(j (j + 1) - m m')` when `m' = m + 1`, with
+`j = n / 2`. Otherwise it is zero. -/
+lemma spinMatrix_zero_add_I_smul_spinMatrix_one_apply (n : ℕ) (l k : Fin (n + 1)) :
+    (spinMatrix n 0 + I • spinMatrix n 1) l k =
+      if (l : ℕ) + 1 = k then
+        (√((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ)
+      else 0 := by
+  rw [Matrix.add_apply, Matrix.smul_apply, spinMatrix_zero_apply, spinMatrix_one_apply, smul_eq_mul]
+  split_ifs <;> (try omega) <;> simp_all
+  all_goals first
+    | linear_combination (norm := ring1)
+        (-1 / 2 * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ) * I_sq
+    | linear_combination (norm := ring1)
+        (1 / 2 * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ) * I_sq
+
+/-- The lowering matrix `spinMatrix n 0 - I • spinMatrix n 1` lowers the spin component along the
+z axis by one. The spin states with indices `k` and `l` have the spin components `m = n / 2 - k`
+and `m' = n / 2 - l`. The entry between them is `√(j (j + 1) - m m')` when `m' = m - 1`, with
+`j = n / 2`. Otherwise it is zero. -/
+lemma spinMatrix_zero_sub_I_smul_spinMatrix_one_apply (n : ℕ) (l k : Fin (n + 1)) :
+    (spinMatrix n 0 - I • spinMatrix n 1) l k =
+      if (k : ℕ) + 1 = l then
+        (√((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ)
+      else 0 := by
+  rw [Matrix.sub_apply, Matrix.smul_apply, spinMatrix_zero_apply, spinMatrix_one_apply, smul_eq_mul]
+  split_ifs <;> (try omega) <;> simp_all
+  all_goals first
+    | linear_combination (norm := ring1)
+        (1 / 2 * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ) * I_sq
+    | linear_combination (norm := ring1)
+        (-1 / 2 * √((n / 2 : ℝ) * (n / 2 + 1) - (n / 2 - k) * (n / 2 - l)) : ℂ) * I_sq
+
+/-!
+
+## F. Spin one-half
+
+-/
+
+/-- For spin one-half, `n = 1`, the spin matrix along the axis `i` is half the Pauli matrix
+`σ (Sum.inr i)` of this axis. -/
+lemma spinMatrix_eq_half_smul_pauliMatrix (i : Fin 3) :
+    spinMatrix 1 i = (1 / 2 : ℂ) • σ (Sum.inr i) := by
+  ext l k
+  match i with
+  | 0 =>
+    rw [spinMatrix_zero_apply, Matrix.smul_apply, pauliMatrix_inr_zero]
+    fin_cases l <;> fin_cases k <;> norm_num
+  | 1 =>
+    rw [spinMatrix_one_apply, Matrix.smul_apply, pauliMatrix_inr_one]
+    fin_cases l <;> fin_cases k <;> norm_num <;> ring
+  | 2 =>
+    rw [spinMatrix_two, Matrix.smul_apply, pauliMatrix_inr_two]
+    fin_cases l <;> fin_cases k <;> norm_num
+
+/-!
+
+## G. Rotations and the Pauli–Lubanski vector
+
+-/
+
+/-- The spin matrix along the z axis generates the rotations about this axis. The exponential
+`exp (-(θ * I) • spinMatrix n 2)`, with `I` the imaginary unit, is the matrix of the lifted rotation
+by the angle `θ` about the z axis on the spin states of spin `n / 2`. -/
+lemma exp_neg_mul_I_smul_spinMatrix_two (n : ℕ) (θ : ℝ) :
+    NormedSpace.exp (-(θ * I) • spinMatrix n 2) =
+      LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+        (Lorentz.SL2C.homogeneousPolynomialRepresentation n (Lorentz.SL2C.rotationAxis 2 θ)) := by
+  rw [spinMatrix_two, ← diagonal_smul, exp_diagonal, Pi.exp_def]
+  ext l k
+  rw [LinearMap.toMatrix_apply,
+    Lorentz.SL2C.homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis, map_smul,
+    Module.Basis.repr_self, _root_.smul_apply, Finsupp.single_apply, diagonal_apply]
+  rcases eq_or_ne k l with rfl | h
+  · simp only [↓reduceIte, smul_eq_mul, mul_one, Pi.smul_apply, ← Complex.exp_eq_exp_ℂ]
+    congr 1
+    push_cast
+    ring
+  · simp [h.symm]
+
+/-- At rest, the spatial components of the Pauli–Lubanski vector are the mass times the speed of
+light times the spin. For a particle of spin `n / 2`, mass `m` and the speed of light `c`, the
+imaginary unit `I` times the matrix of the Pauli–Lubanski component along the axis `i` is
+`m * c.val` times the spin matrix along this axis. -/
+lemma I_smul_toMatrix_homogeneousPolynomialRepresentation_pauliLubanski_restMomentum_inr
+    (n : ℕ) (c : SpeedOfLight) (m : ℝ) (i : Fin 3) :
+    I • LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+        (homogeneousPolynomialRepresentation n
+          (pauliLubanski (Lorentz.Vector.restMomentum c m) (Sum.inr i))) =
+      (m * c.val : ℂ) • spinMatrix n i := by
+  have h : (m * c.val) • homogeneousPolynomialRepresentation n (rotation i) =
+      ((m * c.val : ℝ) : ℂ) • homogeneousPolynomialRepresentation n (rotation i) :=
+    LinearMap.ext fun f => by rw [LinearMap.smul_apply, LinearMap.smul_apply, Complex.coe_smul]
+  rw [pauliLubanski_restMomentum_inr, map_smul, h, map_smul, spinMatrix, smul_comm]
+  push_cast
+  rfl
 
 end lorentzAlgebra
