@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 /-!
 
@@ -47,6 +48,16 @@ of a Dirac spinor. On Dirac spinors it acts by the gamma matrix `γ⁰`, which i
 spinor `u(p̃)` with the same spin state. A massive particle of spin one-half seen in a mirror is the
 same particle with reversed momentum and unchanged spin state.
 
+For a spin state `ξ`, the density bounds every chiral component of `u(p)` by
+`√(2 p⁰ / (m c)) ‖ξ‖`. So the spinors grow at most linearly with the momentum.
+
+Now let `ξ` be a wave function of spin states on the orbit of the rest momentum.
+`Lorentz.ISL2C.inducedRepresentationCongr` carries `ξ` to a wave function of Dirac spinors at rest.
+The standard boost at the four-momentum `k` carries its value at `k` to the spinor `u(k)` with spin
+state `ξ k`. Let `‖k‖` be the Euclidean norm of the four-momentum `k`. If `‖k‖ ^ n` times the norm
+of `ξ k` is integrable for every natural number `n`, the same holds for the spinors `u(k)` with
+spin states `ξ k`. The Dirac field of a one-particle state needs this to have derivatives.
+
 ## ii. Key results
 
 - `Fermion.Dirac.uSpinor` : the Dirac spinor of a moving massive particle with a given spin state.
@@ -66,6 +77,12 @@ same particle with reversed momentum and unchanged spin state.
   `u†u = 2 p⁰ / (m c) ‖ξ‖²`.
 - `Fermion.Dirac.gamma_inl_zero_uSpinor_apply` : parity, `γ⁰`, turns `u(p)` into `u(p̃)` at the
   parity-reflected four-momentum, with the same spin state.
+- `Fermion.Dirac.norm_chiralBasis_equivFun_uSpinor_le` : each chiral component of `u(p)` with
+  spin state `ξ` is at most `√(2 p⁰ / (m c)) ‖ξ‖`.
+- `Fermion.Dirac.integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor` : let `ξ` be a wave
+  function of spin states and `‖k‖` the Euclidean norm of the four-momentum `k`. If `‖k‖ ^ (n + 1)`
+  times the norm of `ξ k` is integrable, so is `‖k‖ ^ n` times that of the chiral components of
+  `u(k)` with spin state `ξ k`.
 
 ## iii. Table of contents
 
@@ -74,6 +91,7 @@ same particle with reversed momentum and unchanged spin state.
 - C. Rotations
 - D. Normalization
 - E. Parity
+- F. Growth with the momentum
 
 ## iv. References
 
@@ -128,6 +146,17 @@ variable (hm : 0 < m) {p : Lorentz.Vector}
 spinor `(ξ, ξ)` at rest. -/
 lemma uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2)) :
     uSpinor c hm p ξ = rep (standardBoost c hm p) ⟨⟨ξ.ofLp⟩, ⟨ξ.ofLp⟩⟩ := rfl
+
+/-- Let `ξ` be a wave function of spin states in `ℂ²` on the orbit of the rest momentum. Turn it
+into a wave function of Dirac spinors at rest, and boost the spinor at each four-momentum `k` by
+the standard boost. The result is the Dirac spinor `u(k)` with spin state `ξ k`. Here `ℏ` is the
+reduced Planck constant. -/
+lemma rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply (ℏ : ℝ)
+    (ξ : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2))
+    (k : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m : Lorentz.Vector)) :
+    rep (standardBoost c hm k) (inducedRepresentationCongr ℏ (standardBoost c hm)
+      (spinOneHalfEquiv c hm.ne').symm ξ k : Dirac) = uSpinor c hm k.1 (ξ k) := rfl
 
 /-- At rest, the Dirac spinor with spin state `ξ` is `(ξ, ξ)`. -/
 @[simp]
@@ -284,6 +313,121 @@ lemma gamma_inl_zero_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ
       uSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) ξ := by
   rw [uSpinor_apply_eq_mk, uSpinor_apply_eq_mk, gamma_inl_zero_apply, standardBoost_parity_smul,
     inv_inv]
+
+/-!
+
+## F. Growth with the momentum
+
+-/
+
+open MeasureTheory
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell. Each chiral component of the
+Dirac spinor `u(p)` with spin state `ξ` has modulus at most `√(2 p⁰ / (m c)) ‖ξ‖`, with `m` the
+mass and `c` the speed of light. -/
+lemma norm_chiralBasis_equivFun_uSpinor_le (hp : p ∈ massShell c m)
+    (ξ : EuclideanSpace ℂ (Fin 2)) :
+    ‖chiralBasis.equivFun (uSpinor c hm p ξ)‖ ≤
+      √(2 * p.timeComponent / (m * c.val)) * ‖ξ‖ := by
+  have hd := star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor hm hp ξ
+  set u := uSpinor c hm p ξ
+  have hS : ‖u.left.val 0‖ ^ 2 + ‖u.left.val 1‖ ^ 2 +
+      (‖u.dualRight.val 0‖ ^ 2 + ‖u.dualRight.val 1‖ ^ 2) =
+      2 * p.timeComponent / (m * c.val) * ‖ξ‖ ^ 2 := by
+    simp only [dotProduct, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
+      Complex.conj_mul'] at hd
+    exact_mod_cast hd
+  have hc : chiralBasis.equivFun u =
+      ![u.left.val 0, u.left.val 1, u.dualRight.val 0, u.dualRight.val 1] := by
+    rw [Module.Basis.equivFun_apply, ← chiralBasis_repr_mk]
+  rw [← Real.sqrt_sq (norm_nonneg ξ), ← Real.sqrt_mul' _ (sq_nonneg _), ← hS, hc]
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => Real.le_sqrt_of_sq_le ?_
+  fin_cases i <;> simp <;> nlinarith [sq_nonneg ‖u.left.val 0‖, sq_nonneg ‖u.left.val 1‖,
+    sq_nonneg ‖u.dualRight.val 0‖, sq_nonneg ‖u.dualRight.val 1‖]
+
+/-- Let `p` be a four-momentum on the positive-energy mass shell. Each chiral component of the
+Dirac spinor `u(p)` with spin state `ξ` has modulus at most `2 / (m c) ‖p‖ ‖ξ‖`, with `‖p‖` the
+Euclidean norm of `p`, `m` the mass and `c` the speed of light. -/
+lemma norm_chiralBasis_equivFun_uSpinor_le_mul_norm (hp : p ∈ massShell c m)
+    (ξ : EuclideanSpace ℂ (Fin 2)) :
+    ‖chiralBasis.equivFun (uSpinor c hm p ξ)‖ ≤ 2 / (m * c.val) * ‖p‖ * ‖ξ‖ := by
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  have h1 : m * c.val ≤ p.timeComponent := by
+    rw [timeComponent_eq_sqrt_of_mem_massShell hp]
+    exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_right (sq_nonneg _))
+  have h2 : p.timeComponent ≤ ‖p‖ := by
+    rw [timeComponent_eq_apply_inl_zero]
+    exact (le_abs_self _).trans (abs_component_le_norm p (Sum.inl 0))
+  have h3 : 1 ≤ 2 * p.timeComponent / (m * c.val) := by
+    rw [le_div_iff₀ hmc]
+    linarith
+  refine (norm_chiralBasis_equivFun_uSpinor_le hm hp ξ).trans
+    (mul_le_mul_of_nonneg_right ?_ (norm_nonneg ξ))
+  refine (Real.sqrt_le_self_iff.2 (Or.inr h3)).trans ?_
+  rw [div_mul_eq_mul_div]
+  exact div_le_div_of_nonneg_right (by linarith) hmc.le
+
+/-- A wave function `ξ` of spin states on the orbit of the rest momentum gives Dirac spinors
+`u(k)` whose chiral components depend measurably on the four-momentum `k`, when `ξ` does. Here
+measurable means almost everywhere strongly measurable for the measure `ν` on the orbit. -/
+lemma aestronglyMeasurable_chiralBasis_equivFun_uSpinor
+    {ν : Measure (MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m))}
+    {ξ : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) →
+      EuclideanSpace ℂ (Fin 2)} (hξ : AEStronglyMeasurable ξ ν) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) =>
+      chiralBasis.equivFun (uSpinor c hm k.1 (ξ k))) ν := by
+  have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin 2) (Fin 2) ℂ) :=
+    inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
+  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
+    inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
+  have hB : AEStronglyMeasurable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
+      (restMomentum c m) => (standardBoost c hm k).1) ν :=
+    ((measurable_coe_standardBoost hm).comp measurable_subtypeVal).aestronglyMeasurable
+  have hg : Continuous fun x : Matrix (Fin 2) (Fin 2) ℂ × EuclideanSpace ℂ (Fin 2) =>
+      ![(x.1 *ᵥ x.2.ofLp) 0, (x.1 *ᵥ x.2.ofLp) 1, (x.1.adjugate *ᵥ x.2.ofLp) 0,
+        (x.1.adjugate *ᵥ x.2.ofLp) 1] := by
+    have h1 : Continuous fun x : Matrix (Fin 2) (Fin 2) ℂ × EuclideanSpace ℂ (Fin 2) =>
+        x.1 *ᵥ x.2.ofLp :=
+      continuous_fst.matrix_mulVec ((PiLp.continuous_ofLp 2 _).comp continuous_snd)
+    have h2 : Continuous fun x : Matrix (Fin 2) (Fin 2) ℂ × EuclideanSpace ℂ (Fin 2) =>
+        x.1.adjugate *ᵥ x.2.ofLp :=
+      continuous_fst.matrix_adjugate.matrix_mulVec
+        ((PiLp.continuous_ofLp 2 _).comp continuous_snd)
+    refine continuous_pi fun i => ?_
+    fin_cases i
+    exacts [((continuous_apply 0).comp h1).congr fun _ => rfl,
+      ((continuous_apply 1).comp h1).congr fun _ => rfl,
+      ((continuous_apply 0).comp h2).congr fun _ => rfl,
+      ((continuous_apply 1).comp h2).congr fun _ => rfl]
+  refine (hg.comp_aestronglyMeasurable (hB.prodMk hξ)).congr (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [uSpinor_apply_eq_mk, Module.Basis.equivFun_apply, chiralBasis_repr_mk,
+    Matrix.SpecialLinearGroup.coe_inv]
+
+/-- Let `ξ` be a wave function of spin states on the orbit of the rest momentum, and `n` a
+natural number. If `‖k‖ ^ (n + 1)` times the norm of `ξ k` is integrable, then so is `‖k‖ ^ n`
+times the norm of the chiral components of the Dirac spinor `u(k)` with spin state `ξ k`. Here `k`
+is the four-momentum on the orbit and `‖k‖` its Euclidean norm. -/
+lemma integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor
+    {ν : Measure (MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m))}
+    {ξ : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) →
+      EuclideanSpace ℂ (Fin 2)} (hξ : AEStronglyMeasurable ξ ν) (n : ℕ)
+    (h : Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) =>
+      ‖(k : Lorentz.Vector)‖ ^ (n + 1) * ‖ξ k‖) ν) :
+    Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) =>
+      ‖(k : Lorentz.Vector)‖ ^ n * ‖chiralBasis.equivFun (uSpinor c hm k.1 (ξ k))‖) ν := by
+  refine (h.const_mul (2 / (m * c.val))).mono'
+    (((aestronglyMeasurable_norm_orbit ν).pow n).mul
+      (aestronglyMeasurable_chiralBasis_equivFun_uSpinor hm hξ).norm) (ae_of_all _ fun k => ?_)
+  have hk : (k : Lorentz.Vector) ∈ massShell c m := by
+    rw [massShell_eq_orbit_restMomentum hm]
+    exact k.2
+  rw [Real.norm_of_nonneg (by positivity), pow_succ]
+  calc ‖(k : Lorentz.Vector)‖ ^ n * ‖chiralBasis.equivFun (uSpinor c hm k.1 (ξ k))‖
+      ≤ ‖(k : Lorentz.Vector)‖ ^ n * (2 / (m * c.val) * ‖(k : Lorentz.Vector)‖ * ‖ξ k‖) :=
+        mul_le_mul_of_nonneg_left (norm_chiralBasis_equivFun_uSpinor_le_mul_norm hm hk _)
+          (by positivity)
+    _ = _ := by ring
 
 end Dirac
 

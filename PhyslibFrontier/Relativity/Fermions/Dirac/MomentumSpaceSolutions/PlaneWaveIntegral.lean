@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.USpinor
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
@@ -46,9 +47,14 @@ The spin states can also be taken in an equivalent spin space, through
 `Lorentz.ISL2C.inducedRepresentationCongr`. For a massive particle of spin one-half this space is
 `ℂ²`, and the states of the one-particle Hilbert space give Dirac spinor fields. A square-integrable
 wave function need not satisfy the integrability conditions of the Dirac equation, so that equation
-is not proved for every state. For a wave function `ψ` in an equivalent spin space, the Dirac
-equation follows by applying `Fermion.Dirac.diracOperator_planeWaveIntegral` to `fun k => e (ψ k)`,
-with `e` the equivalence to the Dirac solutions.
+is not proved for every state. In `ℂ²` the spinor amplitudes are the spinors `u(k)` of
+`Fermion.Dirac.uSpinor`, which grow at most linearly with the momentum. Let `‖k‖` be the Euclidean
+norm of the four-momentum `k`. A wave function with `‖k‖ ^ n` times its norm integrable for every
+natural number `n` gives a field with smooth chiral components. This field solves the Dirac
+equation. Such states, for instance those of bounded energy, are dense in the one-particle Hilbert
+space. For a wave function `ψ` in any equivalent spin space, the Dirac equation follows by
+applying `Fermion.Dirac.diracOperator_planeWaveIntegral` to `fun k => e (ψ k)`, with `e` the
+equivalence to the Dirac solutions.
 
 For a massless particle the chirality `γ⁵`, written `gamma5`, acts on the field through the spin
 states. A wave function of helicity `-1/2` alone gives a left-handed field, and one of helicity
@@ -67,10 +73,19 @@ states. A wave function of helicity `-1/2` alone gives a left-handed field, and 
 - `Fermion.Dirac.diracOperator_planeWaveIntegral` : it solves the Dirac equation.
 - `Fermion.Dirac.dAlembertian_planeWaveIntegral` : its chiral components solve the Klein–Gordon
   equation.
+- `Fermion.Dirac.contDiff_planeWaveIntegral` : its chiral components are `N` times continuously
+  differentiable when `‖k‖ ^ n` times the norm of the amplitudes is integrable for every natural
+  number `n ≤ N`. Here `‖k‖` is the Euclidean norm of the four-momentum `k`.
 - `Fermion.Dirac.planeWaveIntegral_inducedRepresentationCongr_inducedRepresentation` : wave
   functions in an equivalent spin space, such as `ℂ²`, give Dirac spinor fields.
 - `Fermion.Dirac.planeWaveIntegral_inducedUnitaryRepresentationSpin_one` : the states of the
   massive spin one-half Hilbert space give Dirac spinor fields.
+- `Fermion.Dirac.diracOperator_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm` :
+  a wave function in `ℂ²` with `‖k‖` and `‖k‖ ^ 2` times its norm integrable gives a solution of
+  the Dirac equation.
+- `Fermion.Dirac.dense_contDiff_and_diracOperator_planeWaveIntegral_spinOneHalfEquiv_symm_eq_smul` :
+  the states of the massive spin one-half Hilbert space, with spin states in `ℂ²`, whose fields are
+  smooth solutions of the Dirac equation are dense.
 - `Fermion.Dirac.gamma5_planeWaveIntegral` : for a massless particle, the chirality of the field
   is that of its spin states.
 - `Fermion.Dirac.gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_neg` :
@@ -411,6 +426,22 @@ lemma dAlembertian_planeWaveIntegral
   rw [← SpaceTime.dAlembertian_apply, Lorentz.ISL2C.dAlembertian_planeWaveIntegral ℏ ν (hψ.eval i)
     (hi₂ i), Pi.smul_apply]
 
+/-- The chiral components of the field are `N` times continuously differentiable, when the
+amplitudes are integrable and `‖k‖ ^ n` times their norm is integrable for every natural number
+`n ≤ N`. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean norm. -/
+lemma contDiff_planeWaveIntegral {N : ℕ∞}
+    {ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (ψ k))) ν)
+    (hψ' : ∀ n : ℕ, n ≤ N → Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Lorentz.Vector)‖ ^ n * ‖chiralBasis.equivFun (rep (L k) (ψ k))‖) ν) :
+    ContDiff ℝ N (fun y => chiralBasis.equivFun (planeWaveIntegral ℏ L ν ψ y)) := by
+  rw [chiralBasis_equivFun_comp_planeWaveIntegral ℏ L ν hψ]
+  exact contDiff_pi.2 fun i => Lorentz.ISL2C.contDiff_planeWaveIntegral ℏ ν fun n hn =>
+    (hψ' n hn).mul_norm_apply_of_mul_norm hψ.aestronglyMeasurable
+      ((Lorentz.Vector.aestronglyMeasurable_norm_orbit ν).pow n)
+      (fun _ => pow_nonneg (norm_nonneg _) n) i
+
 /-!
 
 ## D. Wave functions in an equivalent spin space
@@ -464,7 +495,9 @@ lemma planeWaveIntegral_inducedRepresentationCongr_inducedUnitaryRepresentation
 section SpinOneHalf
 
 open Lorentz.Vector (restMomentum massiveOrbitMeasure minkowskiProduct_self_eq_of_mem_massShell
-  restMomentum_mem_massShell timeComponent_pos_of_mem_massShell)
+  restMomentum_mem_massShell timeComponent_pos_of_mem_massShell
+  causallyFollows_zero_of_mem_massShell massiveOrbitMeasure_setOf_timeComponent_le_lt_top)
+open scoped ContDiff
 
 variable (hm : 0 < m)
 
@@ -496,6 +529,79 @@ lemma planeWaveIntegral_inducedUnitaryRepresentationSpin_one (g : Lorentz.ISL2C)
   filter_upwards [Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin ℏ c hm 1 g f] with k hk
   rw [Lorentz.ISL2C.inducedRepresentationCongr_apply,
     Lorentz.ISL2C.inducedRepresentationCongr_apply, hk, Lorentz.Vector.spinRepresentation_one]
+
+variable {ℏ} {ν : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector))}
+
+/-- Let `ξ` be a wave function of spin states in `ℂ²` on the orbit of the rest momentum. Let
+`‖k‖ ^ n` times its norm be integrable for every natural number `n`. Then the chiral components
+of its Dirac spinor field are smooth. Here `k` is the four-momentum on the orbit and `‖k‖` its
+Euclidean norm. -/
+lemma contDiff_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm
+    {ξ : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2)}
+    (hξ : AEStronglyMeasurable ξ ν)
+    (hξ' : ∀ n : ℕ, Integrable
+      (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) =>
+        ‖(k : Lorentz.Vector)‖ ^ n * ‖ξ k‖) ν) :
+    ContDiff ℝ ∞ (fun y => chiralBasis.equivFun (planeWaveIntegral ℏ
+      (Lorentz.ISL2C.standardBoost c hm) ν (Lorentz.ISL2C.inducedRepresentationCongr ℏ
+        (Lorentz.ISL2C.standardBoost c hm) (spinOneHalfEquiv c hm.ne').symm ξ) y)) := by
+  refine contDiff_planeWaveIntegral ℏ _ ν ?_ fun n _ => ?_ <;>
+    simp only [rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply]
+  · exact (integrable_norm_iff (aestronglyMeasurable_chiralBasis_equivFun_uSpinor hm hξ)).1
+      (by simpa using integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor hm hξ 0 (hξ' 1))
+  · exact integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor hm hξ n (hξ' (n + 1))
+
+/-- Let `ξ` be a wave function of spin states in `ℂ²` on the orbit of the rest momentum. Let `‖k‖`
+and `‖k‖ ^ 2` times its norm be integrable. Then its Dirac spinor field solves the Dirac equation
+with the mass `m`. Here `k` is the four-momentum on the orbit, `‖k‖` its Euclidean norm, and `ℏ`
+the nonzero reduced Planck constant. -/
+lemma diracOperator_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm
+    (hℏ : ℏ ≠ 0)
+    {ξ : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2)}
+    (hξ : AEStronglyMeasurable ξ ν)
+    (h₁ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) =>
+      ‖(k : Lorentz.Vector)‖ * ‖ξ k‖) ν)
+    (h₂ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) =>
+      ‖(k : Lorentz.Vector)‖ ^ 2 * ‖ξ k‖) ν) :
+    diracOperator ℏ (planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+          (spinOneHalfEquiv c hm.ne').symm ξ)) =
+      ((m * c.val : ℝ) : ℂ) • planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+          (spinOneHalfEquiv c hm.ne').symm ξ) := by
+  have h₀ := integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor hm hξ 0 (by simpa using h₁)
+  refine diracOperator_planeWaveIntegral _ ν hℏ ?_ ?_ <;>
+    simp only [rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply]
+  · exact (integrable_norm_iff (aestronglyMeasurable_chiralBasis_equivFun_uSpinor hm hξ)).1
+      (by simpa using h₀)
+  · simpa using integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor hm hξ 1 h₂
+
+variable (ℏ) in
+/-- The states of a massive particle of spin one-half whose Dirac spinor fields have smooth chiral
+components and solve the Dirac equation are dense in its one-particle Hilbert space. The spin
+states are in `ℂ²`, `m` is the positive mass and `ℏ` the nonzero reduced Planck constant. -/
+lemma dense_contDiff_and_diracOperator_planeWaveIntegral_spinOneHalfEquiv_symm_eq_smul
+    (hℏ : ℏ ≠ 0) :
+    Dense {f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ |
+      ContDiff ℝ ∞ (fun y => chiralBasis.equivFun (planeWaveIntegral ℏ
+        (Lorentz.ISL2C.standardBoost c hm) μₘ (Lorentz.ISL2C.inducedRepresentationCongr ℏ
+          (Lorentz.ISL2C.standardBoost c hm) (spinOneHalfEquiv c hm.ne').symm ⇑f) y)) ∧
+      diracOperator ℏ (planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
+          (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+            (spinOneHalfEquiv c hm.ne').symm ⇑f)) =
+        ((m * c.val : ℝ) : ℂ) • planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) μₘ
+          (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+            (spinOneHalfEquiv c hm.ne').symm ⇑f)} := by
+  refine (Lorentz.Vector.dense_setOf_forall_integrable_pow_mul_norm
+    (E := EuclideanSpace ℂ (Fin 2))
+    (causallyFollows_zero_of_mem_massShell (restMomentum_mem_massShell hm))
+    fun r => (massiveOrbitMeasure_setOf_timeComponent_le_lt_top _ _ r).ne).mono fun f hf => ?_
+  exact ⟨contDiff_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm hm
+    (Lp.aestronglyMeasurable f) hf,
+    diracOperator_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm hm hℏ
+      (Lp.aestronglyMeasurable f) (by simpa using hf 1) (hf 2)⟩
 
 end SpinOneHalf
 

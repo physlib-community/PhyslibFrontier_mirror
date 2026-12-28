@@ -2650,6 +2650,26 @@ with `□ φ = 0` are dense; corollary of the general density lemma). Tips: `mea
 is now `sdiff_null_ae_eq_self`; `fun_prop` proves `Measurable fun p => 1 / (2 * ‖p‖)` but not
 continuity (it needs `p ≠ 0`).
 
+Dirac fields of `L²` spin one-half states: `USpinor.lean` section A
+`rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply` (`rfl`: the amplitude of a
+`ℂ²` wave function at `k` is `uSpinor c hm k.1 (ξ k)`; rewrite with it by `simp only`, since
+`simpa` does not see the defeq at reducible transparency; the file now imports
+`InducedRepresentationCongr.lean`), section F `norm_chiralBasis_equivFun_uSpinor_le`
+(`≤ √(2 p⁰ / (m c)) ‖ξ‖`, from the density `u†u`), `_le_mul_norm` (`≤ 2 / (m c) ‖p‖ ‖ξ‖`),
+`aestronglyMeasurable_chiralBasis_equivFun_uSpinor` (via `uSpinor_apply_eq_mk`, `chiralBasis_repr_mk`,
+`SpecialLinearGroup.coe_inv` and local matrix metrizable/second-countable instances) and
+`integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor` (moment `n + 1` of `ξ` gives moment `n` of
+the amplitudes; any measure on the orbit). `MomentumSpaceSolutions/PlaneWaveIntegral.lean` (now
+imports `USpinor.lean`) section C `contDiff_planeWaveIntegral` (chiral components `C^N` from the
+moments `≤ N`), section D `contDiff_…_inducedRepresentationCongr_spinOneHalfEquiv_symm`,
+`diracOperator_…_inducedRepresentationCongr_spinOneHalfEquiv_symm` (moments 1, 2 of `ξ`, any
+measure) and `dense_contDiff_and_diracOperator_planeWaveIntegral_spinOneHalfEquiv_symm_eq_smul`
+(`μₘ`, `ℏ ≠ 0`; reviewers wanted `spinOneHalfEquiv_symm` in the name, so that a massless helicity
+version can be told apart; the longer suggested name passes 100 characters). Tip: in
+that file write the orbit as `MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector)`
+(without the ascription an `SMul` instance is stuck); in `USpinor.lean` write `uSpinor c hm k.1`
+(the ascription `(k : Lorentz.Vector)` fails there).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2795,10 +2815,12 @@ continuity (it needs `p ≠ 0`).
    plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
    Klein–Gordon for its chiral components is done too, and so are the `ℂ²` (`spinOneHalfEquiv`)
    and helicity versions and the covariance of the field of every `L²` state of
-   `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
-   field of `L²` states of bounded energy (the spin-zero density argument above, plus a bound on
-   `rep (standardBoost c hm k)` for bounded `k⁰`, from `continuousOn_coe_standardBoost` on the
-   compact cut-off set). The photon plane-wave integral, its smoothness and Maxwell's equations are done
+   `inducedUnitaryRepresentationSpinOneHalf` (see Done), and so are smooth Dirac solutions for
+   `ℂ²` states of finite moments and their density in the massive spin one-half `L²` space (see
+   Done). Next for it: the same density for the massless Dirac (helicity) states (the amplitudes
+   are `rep (lightFrontBoost …)` of the helicity amplitudes; needs a growth bound for
+   `lightFrontBoost`, which is not continuous at the ray along `-z`), and Klein–Gordon for the
+   chiral components of these dense states (`dAlembertian_planeWaveIntegral` with moment 2). The photon plane-wave integral, its smoothness and Maxwell's equations are done
    (see Done), and so are its real-linearity, its field-strength formula and translations (see
    Done), and so is the Poincaré covariance of its field strength under
    `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done), and so is its
