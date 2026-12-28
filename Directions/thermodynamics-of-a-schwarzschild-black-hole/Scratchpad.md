@@ -2,5 +2,6 @@ Done in Relativity/General/SchwarzschildConstants: classical constants and horiz
 
 The quadratic formula uses `entropy_def` and `SchwarzschildConstants.horizonArea_def`. Both merger results assume a Schwarzschild remnant.
 
-Next in SchwarzschildThermodynamicConstants: define energy and Hawking temperature as functions of mass and prove the first law using mass derivatives. Then invert the temperature relation and differentiate energy with respect to temperature to obtain the heat capacity and its negative sign.
+Done: Entropy.lean proves the mass derivative of entropy. SchwarzschildConstants/Energy.lean and HawkingTemperature.lean give the energy derivative and temperature positivity. FirstLaw.lean establishes the first law for positive mass.
 
+Next: invert the Hawking temperature relation, differentiate energy with respect to temperature and prove the heat capacity formula and its negative sign.
