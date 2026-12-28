@@ -2606,6 +2606,36 @@ Docs: reviewers want "the Wigner element of the Lorentz transformation with lift
 momentum …", not just "the Wigner element at the momentum …", and key-results entries of
 instances must keep every hypothesis (e.g. countably many rows and columns).
 
+Spin-zero states of bounded energy: `LorentzGroup/Restricted/Basic.lean` section D (any `d`,
+hypotheses `hq : causallyFollows 0 q` and `hν : ν {k | k⁰ ≤ r} ≠ ⊤`; reviewers placed these
+there, not in the plane-wave file, since they never mention `planeWaveIntegral`; the file now
+imports the ForMathlib `L2Space.lean`): `integrable_indicator_timeComponent_le` (cut-off of a
+`MemLp ψ 2 ν` wave function is integrable; any normed `E`, no `hq`),
+`integrable_pow_mul_norm_indicator_timeComponent_le` (all moments, bound `‖k‖ ≤ √2 r`) and
+`dense_setOf_forall_integrable_pow_mul_norm` (states of finite moments are dense in `Lp E 2 ν`,
+via `L2.tendsto_toLp_indicator` with the sets `{k⁰ ≤ n}`; reuse it for Dirac and photon states).
+`Poincare/PlaneWaveIntegral.lean` section G: `contDiff_planeWaveIntegral_indicator_timeComponent_le`
+(`ContDiff ℝ ∞`, needs `open scoped ContDiff`), `dAlembertian_planeWaveIntegral_indicator_timeComponent_le`,
+`dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul` and its
+`_massiveOrbitMeasure_eq_smul` corollary (named `dense_contDiff_…`, without `setOf_`, so that
+the full name with `Lorentz.ISL2C.` fits a key-results line; reviewers reject unprefixed names in
+overviews and key results). Helpers: `Vector/Basic.lean`
+`norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq`, `Causality/CausallyFollows.lean`
+`norm_le_sqrt_two_mul_timeComponent_of_causallyFollows`, `Restricted/Basic.lean`
+`measurableSet_timeComponent_le`, `MassiveOrbitMeasure.lean`
+`massiveOrbitMeasure_setOf_timeComponent_le_lt_top` (the set lies in the image of a closed ball
+under the continuous `massiveOrbitEquiv`, compact, and the measure is locally finite). Tips: give
+`Dense.mono` its function in tactic mode (`refine (…).mono fun f hf => ?_`), else the source set
+is a metavariable; `beta_reduce` before rewriting with `coeFn_toLp` inside `Integrable.congr`.
+Docs: a docstring must not mention a hypothesis (e.g. the causal future) the lemma lacks, and
+no proof sketch in lemma docstrings. Reviewers reject "Hilbert space `Lp E 2 ν`" for a merely
+normed `E` (say "the space … with values in the normed group `E`"; `Lp ℂ 2 ν` is a Hilbert
+space), "time component at most any real bound" for `∀ r, ν {k⁰ ≤ r} ≠ ⊤` (write "for every real
+bound `r`, … at most `r`"), and an overview claim whose hypotheses come only later. Reviewers
+also reject packing the orbit condition, the measure condition and the claim into one sentence,
+or wrapping "cut off at …" clauses around the main clause: write short sentences ("Cut `ψ` off at
+time component `r`. Its field is smooth. The orbit lies in the causal future of the origin.").
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2743,14 +2773,20 @@ instances must keep every hypothesis (e.g. countably many rows and columns).
 5. Concrete realisations: massive spin 0 is done for finite superpositions (plane-wave expansion,
    covariance, Klein–Gordon) and for integrable wave functions (`planeWaveIntegral`, see Done).
    The field determines an integrable wave function, for spin 0 and spin 1/2, on the massive and
-   the massless shell (see Done). Next for spin 0: the field of every L² state (e.g. for `ν`-square-integrable `ψ` the L² limit, or states with `(1 + ‖k‖²) ψ ∈ L¹`), and the
-   converse (every positive-frequency Klein–Gordon solution is such an integral). The Dirac
+   the massless shell (see Done). States of bounded energy (finite moments) are dense, and their
+   fields are smooth Klein–Gordon solutions, for any measure with finite cut-offs and on the
+   massive orbit (see Done). Next for spin 0: the same on the massless orbit (needs
+   `masslessOrbitMeasure {k⁰ ≤ r} < ⊤`, i.e. `∫_{‖p‖ ≤ r} d³p / (2 ‖p‖) < ∞`; the orbit is not
+   closed at the cone tip, so local finiteness alone does not give it), the field of every L²
+   state as an `L²`/distributional limit, and the converse (every positive-frequency
+   Klein–Gordon solution is such an integral). The Dirac
    plane-wave integral (linearity, covariance, derivatives, Dirac equation) is done (see Done).
    Klein–Gordon for its chiral components is done too, and so are the `ℂ²` (`spinOneHalfEquiv`)
    and helicity versions and the covariance of the field of every `L²` state of
    `inducedUnitaryRepresentationSpinOneHalf` (see Done). Next for it: the Dirac equation for the
-   field of `L²` states (needs the moment conditions, e.g. states with `(1 + ‖k‖) ψ ∈ L¹`, or an
-   `L²` limit). The photon plane-wave integral, its smoothness and Maxwell's equations are done
+   field of `L²` states of bounded energy (the spin-zero density argument above, plus a bound on
+   `rep (standardBoost c hm k)` for bounded `k⁰`, from `continuousOn_coe_standardBoost` on the
+   compact cut-off set). The photon plane-wave integral, its smoothness and Maxwell's equations are done
    (see Done), and so are its real-linearity, its field-strength formula and translations (see
    Done), and so is the Poincaré covariance of its field strength under
    `inducedRepresentation ℏ L (helicityRepresentation c hE (-2 s))` (see Done), and so is its

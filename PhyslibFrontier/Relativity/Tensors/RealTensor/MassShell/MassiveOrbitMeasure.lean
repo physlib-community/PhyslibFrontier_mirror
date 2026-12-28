@@ -23,7 +23,9 @@ Integrals over the orbit are integrals over spatial momenta with the weight `1 /
 weight is positive, so the null sets are those of Lebesgue measure in spatial coordinates. This
 turns integrals of plane waves at time zero into spatial Fourier transforms. Since the weight is
 positive, every nonempty open set of four-momenta on the orbit has positive measure. Since it is
-continuous, every four-momentum has a neighbourhood of finite measure.
+continuous, every four-momentum has a neighbourhood of finite measure. The four-momenta with time
+component at most a real bound lie in a ball of spatial momenta, so they have finite measure too.
+So a square-integrable wave function cut off at a bounded energy is integrable.
 
 ## ii. Key results
 
@@ -31,6 +33,8 @@ continuous, every four-momentum has a neighbourhood of finite measure.
 - `isOpenPosMeasure_massiveOrbitMeasure` : nonempty open sets have positive measure.
 - `isLocallyFiniteMeasure_massiveOrbitMeasure` : every four-momentum has a neighbourhood of finite
   measure.
+- `massiveOrbitMeasure_setOf_timeComponent_le_lt_top` : the four-momenta of bounded time component
+  have finite measure.
 - `smulInvariantMeasure_massiveOrbitMeasure` : Lorentz invariance by change of variables.
 - `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
@@ -126,6 +130,21 @@ instance isLocallyFiniteMeasure_massiveOrbitMeasure :
     rw [massiveOrbitMeasure, MeasurableEquiv.map_apply, ← Set.preimage_comp,
       MeasurableEquiv.symm_comp_self, Set.preimage_id]
     exact hVf
+
+/-- The four-momenta of the orbit with time component at most the real bound `r` form a set of
+finite measure. In spatial momentum coordinates they lie in the closed ball of radius `r`. -/
+lemma massiveOrbitMeasure_setOf_timeComponent_le_lt_top (r : ℝ) :
+    massiveOrbitMeasure hm ht {k | (k : Vector 3).timeComponent ≤ r} < ⊤ := by
+  have hsub : {k : MulAction.orbit (restricted 3) q | (k : Vector 3).timeComponent ≤ r} ⊆
+      massiveOrbitEquiv hm ht '' Metric.closedBall 0 r := by
+    intro k (hk : (k : Vector 3).timeComponent ≤ r)
+    refine ⟨(massiveOrbitEquiv hm ht).symm k, ?_, (massiveOrbitEquiv hm ht).apply_symm_apply k⟩
+    have h := timeComponent_massiveOrbitEquiv hm ht ((massiveOrbitEquiv hm ht).symm k)
+    rw [MeasurableEquiv.apply_symm_apply] at h
+    rw [mem_closedBall_zero_iff, ← Real.sqrt_sq (norm_nonneg _)]
+    exact (Real.sqrt_le_sqrt (le_add_of_nonneg_right hm.le)).trans (h ▸ hk)
+  exact (measure_mono hsub).trans_lt
+    ((isCompact_closedBall (0 : P) r).image (continuous_massiveOrbitEquiv hm ht)).measure_lt_top
 
 /-!
 ## B. Lorentz invariance

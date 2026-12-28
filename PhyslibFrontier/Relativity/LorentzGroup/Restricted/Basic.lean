@@ -12,6 +12,7 @@ public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
 /-!
 
 # Invariants of the restricted Lorentz group
@@ -45,7 +46,14 @@ particle. The Euclidean norm of the
 four-momenta is measurable on the orbit too, so that fall-off conditions at large momenta make
 sense. So is the set of four-momenta whose component along a fixed four-vector is bounded. Wave
 functions can be cut off to it. These cut-offs show that the four-momentum operator on the
-one-particle space has a dense domain.
+one-particle space has a dense domain. The set of four-momenta whose time component is bounded is
+measurable as well. The time component is the energy divided by the speed of light. Take an orbit
+in the causal future of the origin, and a measure on it that gives finite measure to this set. A
+square-integrable wave function cut off to the set is integrable. Below the cut-off the Euclidean
+norm of the four-momenta is bounded. So the cut-off wave function has finite moments. As the
+bound grows, the cut-offs tend to the wave function. So the wave functions of finite moments are
+dense among the square-integrable ones. Their plane-wave fields can be differentiated as often as
+we like.
 
 The little group of a standard momentum consists of the transformations that fix it. When the
 momentum is a nonzero multiple of a basis vector, we need only compare the corresponding column
@@ -70,12 +78,19 @@ of the Lorentz matrix with the same column of the identity matrix.
   one, or minus itself.
 - `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
   vector exactly when the corresponding column of its matrix equals that of the identity matrix.
+- `Lorentz.Vector.integrable_pow_mul_norm_indicator_timeComponent_le` : take an orbit in the
+  causal future of the origin. Let the measure give finite measure to the four-momenta below the
+  cut-off. Cut a square-integrable wave function off at bounded energy. It has finite moments.
+- `Lorentz.Vector.dense_setOf_forall_integrable_pow_mul_norm` : take an orbit in the causal future
+  of the origin. Let the measure give finite measure to the four-momenta below every energy
+  cut-off. The square-integrable wave functions of finite moments are dense.
 
 ## iii. Table of contents
 
 - A. The orbit action, continuity, measurability and the Minkowski square
 - B. The sign of the time component
 - C. Stabilizers of basis vectors
+- D. Wave functions of bounded energy
 
 ## iv. References
 
@@ -142,6 +157,13 @@ most the real bound `r` in absolute value form a measurable set. -/
 lemma measurableSet_abs_minkowskiProduct_le {q : Vector d} (a : Vector d) (r : ℝ) :
     MeasurableSet {k : MulAction.orbit (restricted d) q | |⟪(k : Vector d), a⟫ₘ| ≤ r} :=
   measurableSet_le (Continuous.measurable (by fun_prop)) measurable_const
+
+/-- The four-momenta `k` of an orbit whose time component is at most the real bound `r` form a
+measurable set. -/
+lemma measurableSet_timeComponent_le {q : Vector d} (r : ℝ) :
+    MeasurableSet {k : MulAction.orbit (restricted d) q | (k : Vector d).timeComponent ≤ r} :=
+  measurableSet_le (((coordCLM (Sum.inl 0)).continuous.comp continuous_subtypeVal).measurable)
+    measurable_const
 
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of
@@ -245,6 +267,78 @@ lemma mem_stabilizer_basis_iff (ν : Fin 1 ⊕ Fin d) (Λ : restricted d) :
     Λ ∈ MulAction.stabilizer (restricted d) (basis ν) ↔
       ∀ μ, Λ.1.1 μ ν = if ν = μ then 1 else 0 := by
   rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def, LorentzGroup.smul_basis_eq_basis_iff]
+
+/-!
+
+## D. Wave functions of bounded energy
+
+-/
+
+section BoundedEnergy
+
+open MeasureTheory Filter
+
+variable {q : Vector d} {ν : Measure (MulAction.orbit (restricted d) q)}
+
+/-- Cut a square-integrable wave function `ψ` on the orbit off at time component `r`, a real
+bound. The result is integrable. Here the measure `ν` gives finite measure to the four-momenta
+below the cut-off. -/
+lemma integrable_indicator_timeComponent_le {r : ℝ}
+    (hν : ν {k | (k : Vector d).timeComponent ≤ r} ≠ ⊤) {E : Type*} [NormedAddCommGroup E]
+    {ψ : MulAction.orbit (restricted d) q → E} (hψ : MemLp ψ 2 ν) :
+    Integrable ({k : MulAction.orbit (restricted d) q | (k : Vector d).timeComponent ≤ r}.indicator
+      ψ) ν := by
+  have : IsFiniteMeasure (ν.restrict {k | (k : Vector d).timeComponent ≤ r}) :=
+    isFiniteMeasure_restrict.2 hν
+  exact (integrable_indicator_iff (measurableSet_timeComponent_le r)).2
+    ((hψ.restrict _).integrable one_le_two)
+
+/-- Cut a square-integrable wave function `ψ` off at time component `r`, a real bound. The result
+has finite moments. That is, `‖k‖ ^ n` times its norm is integrable for every natural number `n`.
+Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean norm. The orbit lies in the
+causal future of the origin. The measure `ν` gives finite measure to the four-momenta below the
+cut-off. -/
+lemma integrable_pow_mul_norm_indicator_timeComponent_le (hq : causallyFollows 0 q)
+    {r : ℝ} (hν : ν {k | (k : Vector d).timeComponent ≤ r} ≠ ⊤) {E : Type*}
+    [NormedAddCommGroup E] {ψ : MulAction.orbit (restricted d) q → E} (hψ : MemLp ψ 2 ν)
+    (n : ℕ) :
+    Integrable (fun k : MulAction.orbit (restricted d) q => ‖(k : Vector d)‖ ^ n *
+      ‖{k : MulAction.orbit (restricted d) q | (k : Vector d).timeComponent ≤ r}.indicator
+        ψ k‖) ν := by
+  have hi := integrable_indicator_timeComponent_le hν hψ
+  refine (hi.norm.const_mul ((√2 * r) ^ n)).mono'
+    (((aestronglyMeasurable_norm_orbit ν).pow n).mul hi.norm.aestronglyMeasurable)
+    (ae_of_all _ fun k => ?_)
+  rw [norm_mul, norm_pow, norm_norm, norm_norm]
+  by_cases hk : (k : Vector d).timeComponent ≤ r
+  · gcongr
+    exact (norm_le_sqrt_two_mul_timeComponent_of_causallyFollows
+      (causallyFollows_zero_of_mem_orbit hq k.2)).trans
+      (mul_le_mul_of_nonneg_left hk (Real.sqrt_nonneg 2))
+  · rw [Set.indicator_of_notMem hk, norm_zero, mul_zero, mul_zero]
+
+/-- The states of finite moments are dense in the space `Lp E 2 ν` of square-integrable wave
+functions. The orbit lies in the causal future of the origin. The wave functions take values in
+the normed group `E`. A state has finite moments when
+`‖k‖ ^ n` times the norm of its wave function is integrable for every natural number `n`. Here `k`
+is the four-momentum on the orbit and `‖k‖` its Euclidean norm. For every real bound `r`, the
+measure `ν` gives finite measure to the four-momenta with time component at most `r`. -/
+lemma dense_setOf_forall_integrable_pow_mul_norm (hq : causallyFollows 0 q)
+    (hν : ∀ r : ℝ, ν {k | (k : Vector d).timeComponent ≤ r} ≠ ⊤) {E : Type*}
+    [NormedAddCommGroup E] :
+    Dense {f : Lp E 2 ν | ∀ n : ℕ, Integrable
+      (fun k : MulAction.orbit (restricted d) q => ‖(k : Vector d)‖ ^ n * ‖f k‖) ν} := fun f =>
+  mem_closure_of_tendsto (L2.tendsto_toLp_indicator
+    (fun n : ℕ => measurableSet_timeComponent_le (q := q) n)
+    (ae_of_all _ fun k => (eventually_ge_atTop ⌈(k : Vector d).timeComponent⌉₊).mono
+      fun _ hn => (Nat.le_ceil _).trans (Nat.cast_le.2 hn)) f)
+    (Eventually.of_forall fun n m =>
+      (integrable_pow_mul_norm_indicator_timeComponent_le hq (hν n) (Lp.memLp f) m).congr
+        (((Lp.memLp f).indicator
+          (measurableSet_timeComponent_le (q := q) n).nullMeasurableSet).coeFn_toLp.mono
+          fun k hk => by beta_reduce; rw [hk]))
+
+end BoundedEnergy
 
 end Vector
 

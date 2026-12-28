@@ -15,6 +15,9 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 Physlib splits a Lorentz vector into its time component and its spatial part. In this module we
 show how the two parts behave when vectors are added, negated, subtracted and rescaled.
 
+The squared Euclidean norm of a Lorentz vector is the square of its time component plus the
+squared length of its spatial part.
+
 We then compute the spatial part of the unit vectors. It is zero for the unit vector in the time
 direction. For the unit vector along an axis of space, it is the unit vector along this axis. With
 at least one dimension of space, we also write the spatial part of any Lorentz vector as its length
@@ -27,6 +30,8 @@ zero exactly when all its components are.
 ## ii. Key results
 
 - `Lorentz.Vector.timeComponent_add`, `Lorentz.Vector.spatialPart_add` : the parts of a sum.
+- `Lorentz.Vector.norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq` : the squared Euclidean
+  norm in terms of the time component and the spatial part.
 - `Lorentz.Vector.spatialPart_basis_inr` : the spatial part of the unit vector along an axis of
   space.
 - `Lorentz.Vector.exists_norm_eq_one_and_spatialPart_eq_smul` : with at least one dimension of
@@ -107,6 +112,14 @@ lemma spatialPart_smul (c : ℝ) (v : Vector d) :
 lemma spatialPart_basis_inl : (basis (Sum.inl 0) : Vector d).spatialPart = 0 := by
   ext i
   exact spatialPart_basis_sum_inl i
+
+/-- The squared Euclidean norm of a Lorentz vector is the square of its time component plus the
+squared length of its spatial part. -/
+lemma norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq (v : Vector d) :
+    ‖v‖ ^ 2 = v.timeComponent ^ 2 + ‖v.spatialPart‖ ^ 2 := by
+  rw [norm_eq_equivEuclid, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+    Fintype.sum_sum_type]
+  simp [timeComponent_eq_apply_inl_zero]
 
 /-- The spatial part of the unit vector along an axis of space is the unit vector along this
 axis. -/

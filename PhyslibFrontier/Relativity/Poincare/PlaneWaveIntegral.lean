@@ -66,7 +66,13 @@ In this module we define the plane-wave integral and prove:
 - on the positive-energy massless shell, the real part of the field also determines the wave
   function, if `‖k‖ * ‖ψ k‖` is integrable too. At time zero the real part only sees the wave
   function at `p` plus the complex conjugate of the wave function at `-p`. Its time derivative
-  sees the difference of the two. Real fields, such as the electromagnetic potential, need this.
+  sees the difference of the two. Real fields, such as the electromagnetic potential, need this;
+- the states whose fields are smooth Klein–Gordon solutions are dense. This needs an orbit in the
+  causal future of the origin. It also needs a measure that gives finite measure to the
+  four-momenta below every energy cut-off. Such states come from cutting a wave function off at a
+  bounded time component. The time component is the energy divided by the speed of light. The
+  positive-energy mass shell with `d³p / (2 p⁰)` meets both conditions
+  (`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_smul`).
 
 The derivatives need moment conditions on the wave function. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
@@ -104,6 +110,16 @@ under the integral sign.
 - `Lorentz.ISL2C.ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero` : on the
   positive-energy massless shell, a real field that vanishes everywhere comes from a wave
   function that vanishes almost everywhere.
+- `Lorentz.ISL2C.dAlembertian_planeWaveIntegral_indicator_timeComponent_le` : take an orbit in
+  the causal future of the origin. Cut a square-integrable wave function off at time component
+  `r`, a real bound. Its field solves the Klein–Gordon equation. The measure gives finite measure
+  to the four-momenta below the cut-off.
+- `Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul` : take an orbit in
+  the causal future of the origin. Let the measure give finite measure to the four-momenta below
+  every energy cut-off. The states whose fields are smooth solutions of the Klein–Gordon equation
+  are dense.
+- `Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_smul` :
+  the same on the positive-energy mass shell, with the measure `d³p / (2 p⁰)`.
 
 ## iii. Table of contents
 
@@ -113,6 +129,7 @@ under the integral sign.
 - D. The field determines the wave function
 - E. The field determines the wave function on the massless shell
 - F. Real fields on the massless shell
+- G. States of bounded energy
 
 ## iv. References
 
@@ -759,5 +776,75 @@ lemma ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero (hℏ : �
   exact (mul_eq_zero.1 ((mul_eq_zero.1 h3).resolve_left hr)).resolve_left two_ne_zero
 
 end MasslessOrbit
+
+/-!
+
+## G. States of bounded energy
+
+-/
+
+section BoundedEnergy
+
+open scoped ContDiff
+
+variable {ν}
+
+/-- Cut a square-integrable spin-zero wave function `ψ` off at time component `r`, a real bound.
+Its field is smooth. The orbit lies in the causal future of the origin. The measure `ν` gives
+finite measure to the four-momenta below the cut-off. -/
+lemma contDiff_planeWaveIntegral_indicator_timeComponent_le (hq : Vector.causallyFollows 0 q)
+    {r : ℝ} (hν : ν {k | (k : Vector 3).timeComponent ≤ r} ≠ ⊤)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : MemLp ψ 2 ν) :
+    ContDiff ℝ ∞ (planeWaveIntegral ℏ ν
+      ({k : MulAction.orbit (restricted 3) q | (k : Vector 3).timeComponent ≤ r}.indicator ψ)) :=
+  contDiff_planeWaveIntegral ℏ ν fun n _ =>
+    Vector.integrable_pow_mul_norm_indicator_timeComponent_le hq hν hψ n
+
+/-- Cut a square-integrable spin-zero wave function `ψ` off at time component `r`, a real bound.
+Its field solves the Klein–Gordon equation with the mass term `⟪q, q⟫ₘ / ℏ²`. Here `q` is the
+reference momentum of the orbit. The orbit lies in the causal future of the origin. `ℏ` is the
+reduced Planck constant. The measure `ν` gives finite measure to the four-momenta below the
+cut-off. -/
+lemma dAlembertian_planeWaveIntegral_indicator_timeComponent_le
+    (hq : Vector.causallyFollows 0 q) {r : ℝ} (hν : ν {k | (k : Vector 3).timeComponent ≤ r} ≠ ⊤)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : MemLp ψ 2 ν) :
+    SpaceTime.dAlembertian (planeWaveIntegral ℏ ν
+      ({k : MulAction.orbit (restricted 3) q | (k : Vector 3).timeComponent ≤ r}.indicator ψ)) =
+      (-(⟪q, q⟫ₘ / ℏ ^ 2)) • planeWaveIntegral ℏ ν
+        ({k : MulAction.orbit (restricted 3) q | (k : Vector 3).timeComponent ≤ r}.indicator ψ) :=
+  dAlembertian_planeWaveIntegral ℏ ν (Vector.integrable_indicator_timeComponent_le hν hψ)
+    (Vector.integrable_pow_mul_norm_indicator_timeComponent_le hq hν hψ 2)
+
+/-- The states whose fields are smooth solutions of the Klein–Gordon equation are dense in the
+one-particle Hilbert space `Lp ℂ 2 ν` of a spin-zero particle. The mass term is `⟪q, q⟫ₘ / ℏ²`.
+Here `q` is the reference momentum of the orbit. The orbit lies in the causal future of the
+origin. `ℏ` is the reduced Planck constant. For every real bound `r`, the measure `ν` gives finite
+measure to the four-momenta with time component at most `r`. -/
+lemma dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul
+    (hq : Vector.causallyFollows 0 q)
+    (hν : ∀ r : ℝ, ν {k | (k : Vector 3).timeComponent ≤ r} ≠ ⊤) :
+    Dense {f : Lp ℂ 2 ν | ContDiff ℝ ∞ (planeWaveIntegral ℏ ν f) ∧
+      SpaceTime.dAlembertian (planeWaveIntegral ℏ ν f) =
+        (-(⟪q, q⟫ₘ / ℏ ^ 2)) • planeWaveIntegral ℏ ν f} := by
+  refine (Vector.dense_setOf_forall_integrable_pow_mul_norm (E := ℂ) hq hν).mono fun f hf => ?_
+  exact ⟨contDiff_planeWaveIntegral ℏ ν fun n _ => hf n, dAlembertian_planeWaveIntegral ℏ ν
+    ((integrable_norm_iff (Lp.aestronglyMeasurable f)).1 (by simpa using hf 0)) (hf 2)⟩
+
+/-- The states of a massive spin-zero particle whose fields are smooth solutions of the
+Klein–Gordon equation are dense in its one-particle Hilbert space. The orbit is that of the future
+timelike reference momentum `q`. The measure is the invariant measure `d³p / (2 p⁰)` of
+`Lorentz.Vector.massiveOrbitMeasure`. The mass term is `⟪q, q⟫ₘ / ℏ²`. Here `ℏ` is the reduced
+Planck constant. -/
+lemma dense_contDiff_and_dAlembertian_planeWaveIntegral_massiveOrbitMeasure_eq_smul
+    (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent) :
+    Dense {f : Lp ℂ 2 (Vector.massiveOrbitMeasure hm ht) |
+      ContDiff ℝ ∞ (planeWaveIntegral ℏ (Vector.massiveOrbitMeasure hm ht) f) ∧
+      SpaceTime.dAlembertian (planeWaveIntegral ℏ (Vector.massiveOrbitMeasure hm ht) f) =
+        (-(⟪q, q⟫ₘ / ℏ ^ 2)) • planeWaveIntegral ℏ (Vector.massiveOrbitMeasure hm ht) f} :=
+  dense_contDiff_and_dAlembertian_planeWaveIntegral_eq_smul ℏ
+    (Vector.causallyFollows_zero_iff.2 ⟨hm.le, ht.le⟩)
+    fun r => (Vector.massiveOrbitMeasure_setOf_timeComponent_le_lt_top hm ht r).ne
+
+end BoundedEnergy
 
 end Lorentz.ISL2C

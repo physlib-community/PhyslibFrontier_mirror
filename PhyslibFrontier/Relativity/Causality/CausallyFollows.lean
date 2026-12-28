@@ -22,14 +22,18 @@ Physlib defines when an event is in the causal future of another event (`causall
 module we prove the basic properties of this relation, the causal order.
 
 A signal from `p` can reach `q` when the distance between them is at most the elapsed time, in
-units where the speed of light is `1`. From this description we show that the causal order is a
-partial order, and that it can be recovered from the light cones or from the chronological order.
+units where the speed of light is `1`. So a four-vector in the causal future of the origin has
+Euclidean norm at most `√2` times its time component. From this description we also show that
+the causal order is a partial order, and that it can be recovered from the light cones or from the
+chronological order.
 We also show that translations, dilations and orthochronous Lorentz transformations preserve the
 causal order.
 
 ## ii. Key results
 
 - `causallyFollows_iff_norm_spatialPart_le` : causal order in terms of distance and elapsed time.
+- `norm_le_sqrt_two_mul_timeComponent_of_causallyFollows` : in the causal future of the origin, the
+  Euclidean norm of a four-vector is at most `√2` times its time component.
 - `causallyFollows_zero_basis_inl` : the unit vector in the time direction is in the causal
   future of the origin.
 - `causallyFollows_trans`, `causallyFollows_antisymm` : the causal order is a partial order.
@@ -75,6 +79,16 @@ variable {d : ℕ}
 future of that event or on its future light cone. -/
 lemma causallyFollows_iff {p q : Vector d} :
     causallyFollows p q ↔ q ∈ interiorFutureLightCone p ∨ q ∈ futureLightConeBoundary p := Iff.rfl
+
+/-- A four-vector `u` in the causal future of the origin has Euclidean norm at most `√2` times its
+time component. Its spatial part is no longer than its time component. -/
+lemma norm_le_sqrt_two_mul_timeComponent_of_causallyFollows {u : Vector d}
+    (hu : causallyFollows 0 u) : ‖u‖ ≤ √2 * u.timeComponent := by
+  have hs := norm_spatialPart_le_timeComponent_of_causallyFollows hu
+  have ht : 0 ≤ u.timeComponent := (norm_nonneg _).trans hs
+  rw [← Real.sqrt_sq (norm_nonneg u), ← Real.sqrt_sq ht, ← Real.sqrt_mul zero_le_two,
+    norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq]
+  exact Real.sqrt_le_sqrt (by nlinarith [norm_nonneg u.spatialPart])
 
 /-- The event `q` is in the causal future of `p` if and only if their distance is at most the
 elapsed time, in units where the speed of light is `1`. -/
