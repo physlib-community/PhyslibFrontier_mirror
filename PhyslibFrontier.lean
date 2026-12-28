@@ -407,6 +407,7 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Helicity
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Equiv
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Gamma5Equiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Irreducible
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv

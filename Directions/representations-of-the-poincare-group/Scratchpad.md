@@ -2470,6 +2470,25 @@ unchanged: `isIrreducible_littleGroupRep_restMomentum`,
 Cites Wikipedia Group action `#Fixed_points_and_stabilizer_subgroups` (`wikipedia_group_action`);
 Bekaert–Boulanger §3.1 never states that little groups on one orbit are conjugate.
 
+Antiparticle spin: new `LittleGroupRep/Gamma5Equiv.lean`, `Fermion.Dirac.littleGroupRepGamma5Equiv
+c m p : (littleGroupRep c m p).Equiv (littleGroupRep c (-m) p)` (`u ↦ γ⁵ u`, its own inverse),
+`coe_…_apply`, `coe_…_symm_apply` (`rfl`), `_littleGroupRep_apply` and
+`littleGroupRepGamma5Equiv_littleGroupRepEquiv_apply` (commutes with moving along the orbit).
+`LittleGroupRep/Irreducible.lean` section C (old C is now D): `isIrreducible_littleGroupRep_neg_iff`,
+`isIrreducible_littleGroupRep_of_mem_neg_massShell` (`0 < m`; via `orbit_neg_restMomentum` and
+`restMomentum c (-m) = -restMomentum c m` by `restMomentum_eq_smul_basis`, `_root_.neg_smul`) and
+`isIrreducible_littleGroupRep_of_minkowskiProduct_self_eq` (`m ≠ 0`, `⟪p, p⟫ₘ = (m c)²`, any
+energy sign and either sign of `m`; via `|m|` and `abs_choice`). Tip: the intertwining proof of
+`Representation.Equiv.mk` with `gamma5` hits the maximum recursion depth as a term (defeq unfolds
+Physlib's `gamma5`); use `refine LinearMap.ext fun u => Subtype.ext ?_`, `simp only
+[LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_mk, AddHom.coe_mk, coe_littleGroupRep_apply]`,
+then `rep_mul_gamma5_eq_gamma5_mul_rep`. Sets of four-vectors need `open scoped Pointwise` for
+`-(massShell c m)`. Docs: call `-m` the "mass parameter" (the `v(p)` solve the equation with the
+opposite sign of the mass term; the antiparticle's physical mass is still `m`), write shells as
+`⟪p, p⟫ₘ = (m * c.val) ^ 2` (reviewers found "the square of the mass times the speed of light"
+ambiguous), and say "spinor transformations induced by `SL(2, ℂ)`" for what commutes with `γ⁵`
+(a bare "Lorentz transformation" includes parity, which does not).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2646,11 +2665,11 @@ Bekaert–Boulanger §3.1 never states that little groups on one orbit are conju
    (intertwining at rest, irreducibility, covariance) are done, and so are the conjugation
    `littleGroupConj`, the equivalence `littleGroupRepEquiv` of the spin representations at `p`
    and `toLorentzGroup A • p`, and irreducibility on the orbit of `restMomentum c m` (`m ≠ 0`;
-   for `m > 0` the whole positive-energy shell; see Done). Docs must not say "every massive
-   orbit": the negative-energy orbits are not covered. Possible
-   additions: the `γ⁵` equivalence of `littleGroupRep c m p` with `littleGroupRep c (-m) p` (so
-   the antiparticle spin representation on the positive-energy shell is irreducible too);
-   transporting the Weyl, helicity and polarization little-group representations with
+   for `m > 0` the whole positive-energy shell; see Done), and so are the `γ⁵` equivalence
+   `littleGroupRepGamma5Equiv` of the masses `m` and `-m` and irreducibility at every `p` with
+   `⟪p, p⟫ₘ = (m c)²`, `m ≠ 0` (both energy branches, antiparticles included; see Done). Possible
+   additions: `littleGroupRepGamma5Equiv` applied to `uSpinor` gives `-vSpinor` (a lemma in
+   `VSpinor.lean`, which would then import `Gamma5Equiv.lean`); transporting the Weyl, helicity and polarization little-group representations with
    `littleGroupConj` in the same way. The position-space Dirac operator, the Dirac equation
    for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
    The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under

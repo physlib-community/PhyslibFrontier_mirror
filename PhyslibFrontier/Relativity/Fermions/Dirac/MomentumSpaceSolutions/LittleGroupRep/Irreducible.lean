@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
-public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Equiv
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Gamma5Equiv
 /-!
 
 # Irreducibility of the spin representation of the little group
@@ -21,9 +21,9 @@ This file shows when the spin representation is irreducible. An irreducible repr
 subspace other than zero and the whole space that the little group maps to itself. Its states then
 form a single multiplet.
 
-At rest and for nonzero mass, the little group is `SU(2)`. A solution at rest is fixed by its
-left-handed Weyl spinor, on which `SU(2)` acts irreducibly. So the spin representation at rest is
-irreducible. Its two states form one multiplet of spin one-half.
+At rest and for a nonzero mass parameter, the little group is `SU(2)`. A solution at rest is fixed
+by its left-handed Weyl spinor, on which `SU(2)` acts irreducibly. So the spin representation at
+rest is irreducible. Its two states form one multiplet of spin one-half.
 
 An `SL(2, ℂ)` matrix `A` makes the spin representation at `p` equivalent to that at
 `toLorentzGroup A • p`, by `Fermion.Dirac.littleGroupRepEquiv`. So one of them is irreducible
@@ -31,6 +31,15 @@ exactly when the other is. Every momentum of the orbit of the rest momentum is r
 So the spin representation is irreducible at every one of them. For positive mass, that orbit is
 the whole positive-energy mass shell, so it is irreducible there. A massive Dirac particle then has
 spin one-half at every four-momentum, not only at rest.
+
+The antiparticle spinors solve the momentum-space equation with the opposite sign of the mass
+term. So they are the solutions for the mass parameter `-m`, while the antiparticle still has the
+positive physical mass `m`. The chirality operator `γ⁵` makes the spin representations for the
+mass parameters `m` and `-m` equivalent, by `Fermion.Dirac.littleGroupRepGamma5Equiv`. So the
+antiparticle has spin one-half too. For positive `m`, the orbit of the rest momentum for the mass
+parameter `-m` is the negative-energy mass shell. So, for a nonzero mass parameter `m`, the spin
+representation is irreducible at every four-momentum `p` with `⟪p, p⟫ₘ = (m * c.val) ^ 2`, on
+either energy branch.
 
 For a massless particle the spin representation is not irreducible, at any momentum on the
 positive-energy massless shell. The little group keeps the chirality of a solution, and both
@@ -43,10 +52,17 @@ is neither zero nor everything.
   irreducible.
 - `Fermion.Dirac.isIrreducible_littleGroupRep_toLorentzGroup_smul_iff` : the spin representations
   at two momenta related by a Lorentz transformation are irreducible together.
-- `Fermion.Dirac.isIrreducible_littleGroupRep_of_mem_orbit` : for nonzero mass, the spin
-  representation is irreducible at every momentum of the orbit of the rest momentum.
+- `Fermion.Dirac.isIrreducible_littleGroupRep_of_mem_orbit` : for a nonzero mass parameter, the
+  spin representation is irreducible at every momentum of the orbit of the rest momentum.
 - `Fermion.Dirac.isIrreducible_littleGroupRep_of_mem_massShell` : for positive mass, it is
   irreducible on the positive-energy mass shell.
+- `Fermion.Dirac.isIrreducible_littleGroupRep_neg_iff` : the spin representations for the mass
+  parameters `m` and `-m` at the same four-momentum are irreducible together.
+- `Fermion.Dirac.isIrreducible_littleGroupRep_of_mem_neg_massShell` : for positive mass, it is
+  irreducible on the negative-energy mass shell.
+- `Fermion.Dirac.isIrreducible_littleGroupRep_of_minkowskiProduct_self_eq` : for a nonzero mass
+  parameter `m`, it is irreducible at every four-momentum `p` with `⟪p, p⟫ₘ` equal to
+  `(m * c.val) ^ 2`.
 - `Fermion.Dirac.not_isIrreducible_littleGroupRep_of_mem_massShell_zero` : at every momentum on
   the positive-energy massless shell, the spin representation is not irreducible.
 
@@ -54,7 +70,8 @@ is neither zero nor everything.
 
 - A. Spin one-half at rest
 - B. Irreducibility on the orbit of the rest momentum
-- C. Massless particles
+- C. Antiparticles and negative energies
+- D. Massless particles
 
 ## iv. References
 
@@ -75,6 +92,7 @@ namespace Fermion
 namespace Dirac
 
 open MatrixGroups Lorentz.Vector
+open scoped Pointwise
 
 variable {c : SpeedOfLight} {m : ℝ} {p : Lorentz.Vector}
 
@@ -84,7 +102,8 @@ variable {c : SpeedOfLight} {m : ℝ} {p : Lorentz.Vector}
 
 -/
 
-/-- For nonzero mass, the two spin states at rest form a single multiplet of spin one-half. -/
+/-- For a nonzero mass parameter, the two spin states at rest form a single multiplet of spin
+one-half. -/
 lemma isIrreducible_littleGroupRep_restMomentum (hm : m ≠ 0) :
     (littleGroupRep c m (restMomentum c m)).IsIrreducible := by
   set e := momentumSpaceSolutionsRestMomentumEquiv c hm
@@ -128,8 +147,8 @@ lemma isIrreducible_littleGroupRep_toLorentzGroup_smul_iff (A : SL(2, ℂ)) :
       (Lorentz.SL2C.littleGroupConj A p).surjective,
     ← (littleGroupRepEquiv c m A p).isIrreducible_iff]
 
-/-- For a nonzero mass `m`, the spin representation is irreducible at every four-momentum `p` in
-the orbit of the rest momentum under the restricted Lorentz group. -/
+/-- For a nonzero mass parameter `m`, the spin representation is irreducible at every
+four-momentum `p` in the orbit of the rest momentum under the restricted Lorentz group. -/
 lemma isIrreducible_littleGroupRep_of_mem_orbit (hm : m ≠ 0)
     (hp : p ∈ MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m)) :
     (littleGroupRep c m p).IsIrreducible := by
@@ -149,7 +168,47 @@ lemma isIrreducible_littleGroupRep_of_mem_massShell (hm : 0 < m) (hp : p ∈ mas
 
 /-!
 
-## C. Massless particles
+## C. Antiparticles and negative energies
+
+-/
+
+/-- Reversing the sign of the Dirac mass term preserves the irreducibility of the spin
+representation at the four-momentum `p`. -/
+lemma isIrreducible_littleGroupRep_neg_iff :
+    (littleGroupRep c (-m) p).IsIrreducible ↔ (littleGroupRep c m p).IsIrreducible :=
+  (littleGroupRepGamma5Equiv c m p).isIrreducible_iff.symm
+
+/-- For a positive mass `m`, the spin representation is irreducible at every four-momentum `p` on
+the negative-energy mass shell. -/
+lemma isIrreducible_littleGroupRep_of_mem_neg_massShell (hm : 0 < m) (hp : p ∈ -(massShell c m)) :
+    (littleGroupRep c m p).IsIrreducible := by
+  rw [← orbit_neg_restMomentum hm, restMomentum_eq_smul_basis, ← _root_.neg_smul, ← neg_mul,
+    ← restMomentum_eq_smul_basis] at hp
+  rw [← isIrreducible_littleGroupRep_neg_iff]
+  exact isIrreducible_littleGroupRep_of_mem_orbit (neg_ne_zero.mpr hm.ne') hp
+
+/-- For a nonzero mass parameter `m` and `c` the speed of light, the Dirac spin representation is
+irreducible at every four-momentum `p` with `⟪p, p⟫ₘ = (m * c.val) ^ 2`, on either energy
+branch. -/
+lemma isIrreducible_littleGroupRep_of_minkowskiProduct_self_eq (hm : m ≠ 0)
+    (hp : ⟪p, p⟫ₘ = (m * c.val) ^ 2) : (littleGroupRep c m p).IsIrreducible := by
+  have hm' : 0 < |m| := abs_pos.mpr hm
+  have h : (littleGroupRep c |m| p).IsIrreducible := by
+    have hp' : ⟪p, p⟫ₘ = (|m| * c.val) ^ 2 := by rw [hp, mul_pow, mul_pow, sq_abs]
+    rcases lt_trichotomy 0 p.timeComponent with ht | ht | ht
+    · exact isIrreducible_littleGroupRep_of_mem_massShell hm' ((mem_massShell_iff ..).mpr ⟨hp', ht⟩)
+    · exfalso
+      rw [minkowskiProduct_self_eq_sq_sub, ← ht] at hp'
+      nlinarith [sq_nonneg ‖p.spatialPart‖, mul_pos hm' c.pos]
+    · exact isIrreducible_littleGroupRep_of_mem_neg_massShell hm'
+        ((mem_neg_massShell_iff ..).mpr ⟨hp', ht⟩)
+  rcases abs_choice m with hm'' | hm''
+  · rwa [hm''] at h
+  · rwa [hm'', isIrreducible_littleGroupRep_neg_iff] at h
+
+/-!
+
+## D. Massless particles
 
 -/
 
