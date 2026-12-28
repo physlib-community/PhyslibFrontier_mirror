@@ -2395,6 +2395,24 @@ and `_nullRotation_const_one_injective` detect null rotations on the constant st
 Use `Measure.eq_of_ae_eq` on continuous phases to recover pointwise equality.
 All three docstrings specify the finite nonzero rotation-invariant circle measure.
 
+Spectrum along future null `a`: the two future-timelike iff lemmas of `Spectrum.lean`
+(`…_massiveOrbitMeasure_iff_lt_sqrt`, `…_masslessOrbitMeasure_iff_neg`) now take
+`0 ≤ ⟪a, a⟫ₘ` instead of `0 < ⟪a, a⟫ₘ`, so they cover future null `a` too (massive: `r < 0`,
+since `√0 = 0`); the `basis_inl` corollaries are unchanged. Helpers in `Restricted/Orbit.lean`:
+`mem_orbit_basis_inl_add_basis_inr` (future null `a` is in the orbit of `e_t + e_i`, no scaling)
+and `exists_minkowskiProduct_eq_of_pos` (`q`, `a` future timelike or null, one of them null:
+every `r > 0` is some `⟪k, a⟫ₘ` on the orbit of `q`; the massless-`q` case swaps the roles of
+`q` and `a` by Lorentz invariance; reviewers wanted this shared, not repeated in the two iff
+proofs). Its null-`a` case is its own lemma
+`exists_minkowskiProduct_eq_of_pos_of_minkowskiProduct_self_eq_zero` (explicit
+`k = t e_t + s e_x`, `t, s = (⟪p, p⟫ₘ ± r²) / (2 r)`), and the orbit membership of
+`t e_t + s e_i` (`0 < t`, `t² - s² = ⟪p, p⟫ₘ`, `0 < p⁰`) is
+`smul_basis_inl_add_smul_basis_inr_mem_orbit` (reviewers rejected both as local `have`s; reuse
+them).
+`Vector/MinkowskiProduct.lean` `minkowskiProduct_basis_inl_add_basis_inr` (`= u⁰ - u^i`;
+reviewers rejected the `one_smul` detour through `minkowskiProduct_basis_add_smul_basis`).
+The `r = 0` endpoint comes from the closure (values `r + ε / 2`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2438,9 +2456,9 @@ All three docstrings specify the finite nonzero rotation-invariant circle measur
    eigenvalues of energy divided by the speed of light form the intervals
    `[√⟪q, q⟫ₘ, ∞)` (massive) and `[0, ∞)` (massless), see Done. The real approximate eigenvalues along every
    future timelike `a` (`[√⟪q, q⟫ₘ √⟪a, a⟫ₘ, ∞)` massive, `[0, ∞)` massless) and every spacelike
-   `a` (all of `ℝ`, so every momentum component) are done (see Done). Next for them: future null
-   `a` (on a massive orbit `⟪k, a⟫ₘ` takes every positive value and approaches `0`, so the
-   spectrum is `[0, ∞)`; needs an intermediate-value or explicit boost argument), the essential
+   `a` (all of `ℝ`, so every momentum component) are done (see Done). Future null `a`
+   (`[0, ∞)` on both orbits) is done too (see Done). Next for them: past-directed `a` (the
+   operator along `-a` is minus that along `a`; would need a negation lemma), the essential
    range in general (any `μ`, not only open-positive measures, and complex `z`, so a
    characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for

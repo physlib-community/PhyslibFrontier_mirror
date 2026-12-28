@@ -20,9 +20,11 @@ all there is. Two four-momenta lie in the same orbit exactly when they have the 
 square and, unless they are spacelike, energies of the same sign. So the six kinds of momentum
 orbit listed in `Tensors/RealTensor/MassShell/MomentumOrbit.lean` are all different.
 In particular, a future timelike four-vector `a` is a Lorentz transformation of the time basis
-vector times `√⟪a, a⟫ₘ`. A spacelike one is a Lorentz transformation of the unit vector along any
-axis of space times `√(-⟪a, a⟫ₘ)`. This reduces questions about the components of four-momenta
-along `a` to the energy or to one momentum component.
+vector times `√⟪a, a⟫ₘ`. A future null one is a Lorentz transformation of the time basis vector
+plus the unit vector along any axis of space. A spacelike one is a Lorentz transformation of the
+unit vector along any axis of space times `√(-⟪a, a⟫ₘ)`. This reduces questions about the
+components of four-momenta along `a` to the energy, to one momentum component, or to their
+difference.
 Because these invariants cut out each orbit, every orbit is a measurable set of four-momenta. This
 lets an integral over an orbit be written as an integral over four-momenta.
 
@@ -36,6 +38,17 @@ results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so
 - `Lorentz.Vector.orbit_eq_orbit_iff` : the same, stated as an equality of orbits.
 - `Lorentz.Vector.mem_orbit_sqrt_smul_basis_inl` : a future timelike four-vector lies in the
   orbit of a multiple of the time basis vector.
+- `Lorentz.Vector.mem_orbit_basis_inl_add_basis_inr` : a future null four-vector lies in the
+  orbit of the sum of the time basis vector and the unit vector along any axis of space.
+- `Lorentz.Vector.smul_basis_inl_add_smul_basis_inr_mem_orbit` : a four-vector with positive time
+  component `t` and spatial component `s` along one axis lies on the orbit of a four-momentum of
+  positive energy and Minkowski square `t ^ 2 - s ^ 2`.
+- `Lorentz.Vector.exists_minkowskiProduct_eq_of_pos_of_minkowskiProduct_self_eq_zero` : on a
+  future timelike or null orbit, every positive value occurs as the component of a four-momentum
+  along a future null four-vector.
+- `Lorentz.Vector.exists_minkowskiProduct_eq_of_pos` : take a future timelike or null orbit and a
+  future timelike or null four-vector, at least one of them null. Every positive value occurs as
+  the component of a four-momentum of the orbit along the four-vector.
 - `Lorentz.Vector.mem_orbit_sqrt_neg_smul_basis_inr` : a spacelike four-vector lies in the orbit
   of a multiple of the unit vector along any axis of space.
 - `Lorentz.Vector.measurableSet_orbit` : every momentum orbit is a measurable set, so integrals
@@ -117,6 +130,75 @@ lemma mem_orbit_sqrt_smul_basis_inl {a : Vector 3} (ha : 0 < ⟪a, a⟫ₘ)
   · rw [minkowskiProduct_smul_self, minkowskiProduct_basis_inl_self, mul_one, Real.sq_sqrt ha.le]
   · rw [timeComponent_smul, timeComponent_basis_sum_inl, mul_one, sign_pos ht,
       sign_pos (Real.sqrt_pos.2 ha)]
+
+/-- In `3 + 1` dimensions, a future null four-vector `a` is a proper orthochronous Lorentz
+transformation of the sum of the time basis vector and the unit vector along any axis `i` of
+space. -/
+lemma mem_orbit_basis_inl_add_basis_inr {a : Vector 3} (ha : ⟪a, a⟫ₘ = 0)
+    (ht : 0 < a.timeComponent) (i : Fin 3) :
+    a ∈ MulAction.orbit (restricted 3) (basis (Sum.inl 0) + basis (Sum.inr i)) := by
+  have hsq : ⟪(basis (Sum.inl 0) + basis (Sum.inr i) : Vector 3),
+      basis (Sum.inl 0) + basis (Sum.inr i)⟫ₘ = 0 := by
+    rw [minkowskiProduct_basis_inl_add_basis_inr, timeComponent_add, timeComponent_basis_sum_inl,
+      timeComponent_basis_sum_inr, spatialPart_add, spatialPart_basis_inl, spatialPart_basis_inr]
+    simp
+  refine mem_orbit_iff.2 ⟨hsq ▸ ha, Or.inr ?_⟩
+  rw [timeComponent_add, timeComponent_basis_sum_inl, timeComponent_basis_sum_inr, add_zero,
+    sign_pos ht, sign_pos one_pos]
+
+/-- In `3 + 1` dimensions, a four-vector with positive time component `t`, spatial component `s`
+along the axis `i` and no other components lies on the orbit of a four-momentum `p` of positive
+energy whenever `t ^ 2 - s ^ 2` is the Minkowski square of `p`. -/
+lemma smul_basis_inl_add_smul_basis_inr_mem_orbit {p : Vector 3} (htp : 0 < p.timeComponent)
+    {t s : ℝ} (ht : 0 < t) (hts : t ^ 2 - s ^ 2 = ⟪p, p⟫ₘ) (i : Fin 3) :
+    t • basis (Sum.inl 0) + s • basis (Sum.inr i) ∈ MulAction.orbit (restricted 3) p := by
+  have hc : ⟪t • (basis (Sum.inl 0) : Vector 3), s • basis (Sum.inr i)⟫ₘ = 0 := by
+    simp
+  have hsq : ⟪(t • basis (Sum.inl 0) + s • basis (Sum.inr i) : Vector 3),
+      t • basis (Sum.inl 0) + s • basis (Sum.inr i)⟫ₘ = ⟪p, p⟫ₘ := by
+    rw [minkowskiProduct_add_self, minkowskiProduct_smul_self, minkowskiProduct_smul_self, hc,
+      minkowskiProduct_basis_inl_self, minkowskiProduct_basis_inr_self, ← hts]
+    ring
+  have hkt : (t • basis (Sum.inl 0) + s • basis (Sum.inr i) : Vector 3).timeComponent = t := by
+    simp
+  exact mem_orbit_iff.2 ⟨hsq, Or.inr (by rw [hkt, sign_pos ht, sign_pos htp])⟩
+
+/-- In `3 + 1` dimensions, take a four-momentum `p` that is future timelike or future null, and a
+future null four-vector `b`. Then every positive real number `r` is the component `⟪k, b⟫ₘ` of a
+four-momentum `k` on the orbit of `p`. -/
+lemma exists_minkowskiProduct_eq_of_pos_of_minkowskiProduct_self_eq_zero {p b : Vector 3}
+    (hp : 0 ≤ ⟪p, p⟫ₘ) (htp : 0 < p.timeComponent) (hb : ⟪b, b⟫ₘ = 0)
+    (htb : 0 < b.timeComponent) {r : ℝ} (hr : 0 < r) :
+    ∃ k : MulAction.orbit (restricted 3) p, ⟪(k : Vector 3), b⟫ₘ = r := by
+  have ht : 0 < (⟪p, p⟫ₘ + r ^ 2) / (2 * r) := by positivity
+  have hts : ((⟪p, p⟫ₘ + r ^ 2) / (2 * r)) ^ 2 - ((⟪p, p⟫ₘ - r ^ 2) / (2 * r)) ^ 2 = ⟪p, p⟫ₘ := by
+    field_simp
+    ring
+  obtain ⟨k, hk⟩ := exists_minkowskiProduct_eq_of_mem_orbit
+    (mem_orbit_basis_inl_add_basis_inr hb htb 0)
+    ⟨_, smul_basis_inl_add_smul_basis_inr_mem_orbit htp ht hts 0⟩
+  refine ⟨k, ?_⟩
+  rw [hk, minkowskiProduct_basis_inl_add_basis_inr]
+  simp only [Fin.isValue, apply_add, apply_smul, basis_apply, ↓reduceIte, mul_one, reduceCtorEq,
+    mul_zero, add_zero, zero_add]
+  field_simp
+  ring
+
+/-- In `3 + 1` dimensions, take a four-momentum `q` and a four-vector `a`, each future timelike or
+future null. Suppose at least one of them is null. Then every positive real number `r` is the
+component `⟪k, a⟫ₘ` of a four-momentum `k` on the orbit of `q`. -/
+lemma exists_minkowskiProduct_eq_of_pos {q a : Vector 3} (hq : 0 ≤ ⟪q, q⟫ₘ)
+    (htq : 0 < q.timeComponent) (ha : 0 ≤ ⟪a, a⟫ₘ) (hta : 0 < a.timeComponent)
+    (hqa : ⟪q, q⟫ₘ = 0 ∨ ⟪a, a⟫ₘ = 0) {r : ℝ} (hr : 0 < r) :
+    ∃ k : MulAction.orbit (restricted 3) q, ⟪(k : Vector 3), a⟫ₘ = r := by
+  rcases hqa with hq0 | ha0
+  · obtain ⟨b, hb⟩ := exists_minkowskiProduct_eq_of_pos_of_minkowskiProduct_self_eq_zero
+      ha hta hq0 htq hr
+    obtain ⟨Λ, hΛ⟩ := MulAction.mem_orbit_iff.1 b.2
+    refine ⟨⟨Λ⁻¹ • q, MulAction.mem_orbit q Λ⁻¹⟩, ?_⟩
+    rw [← minkowskiProduct_invariant _ _ (Λ : LorentzGroup 3), ← Subgroup.smul_def,
+      ← Subgroup.smul_def, smul_inv_smul, hΛ, minkowskiProduct_symm, hb]
+  · exact exists_minkowskiProduct_eq_of_pos_of_minkowskiProduct_self_eq_zero hq htq ha0 hta hr
 
 /-- In `3 + 1` dimensions, a spacelike four-vector `a` is a proper orthochronous Lorentz
 transformation of the unit vector along any axis `i` of space times `√(-⟪a, a⟫ₘ)`. -/

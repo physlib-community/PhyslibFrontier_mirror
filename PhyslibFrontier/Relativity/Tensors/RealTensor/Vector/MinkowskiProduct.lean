@@ -44,6 +44,8 @@ These are the Poincaré transformations.
   itself.
 - `Lorentz.Vector.minkowskiProduct_basis_add_smul_basis` : the Minkowski product with a vector
   in the plane of the time direction and an axis of space.
+- `Lorentz.Vector.minkowskiProduct_basis_inl_add_basis_inr` : the Minkowski product with the sum of
+  the unit vectors in the time direction and along an axis of space.
 - `Lorentz.Vector.exists_pos_minkowskiProduct_smul_self_eq` : if two vectors are both timelike or
   both spacelike, then rescaling the first by a positive factor gives it the Minkowski square of the
   second.
@@ -119,6 +121,12 @@ lemma minkowskiProduct_basis_add_smul_basis (u : Vector d) (i : Fin d) (s : ℝ)
     spatialPart_basis_inl, spatialPart_basis_inr, zero_add, inner_smul_right,
     EuclideanSpace.inner_single_right]
   simp
+
+/-- The Minkowski product of a vector with the sum of the unit vector in the time direction and the
+unit vector along an axis `i` of space is the time component minus the component along `i`. -/
+lemma minkowskiProduct_basis_inl_add_basis_inr (u : Vector d) (i : Fin d) :
+    ⟪u, basis (Sum.inl 0) + basis (Sum.inr i)⟫ₘ = u.timeComponent - u.spatialPart i := by
+  simpa using minkowskiProduct_basis_add_smul_basis u i 1
 
 /-!
 
