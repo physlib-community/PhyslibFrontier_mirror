@@ -23,6 +23,8 @@ This is the massless counterpart of `MassiveOrbitEquiv.lean`, where every spatia
 - `masslessOrbitEquiv` : nonzero spatial momentum parametrizes the future massless orbit
   measurably.
 - `exists_timeComponent_masslessOrbitEquiv_eq` : every positive time component occurs.
+- `continuous_masslessOrbitEquiv_symm` : the spatial momentum depends continuously on the
+  four-momentum of the orbit.
 
 ## iii. Table of contents
 
@@ -103,5 +105,9 @@ lemma masslessOrbitEquiv_symm_apply_val (k : MulAction.orbit (restricted 3) q) :
 /-- The four-momentum of the orbit depends continuously on its nonzero spatial momentum. -/
 lemma continuous_masslessOrbitEquiv : Continuous (masslessOrbitEquiv hm ht) :=
   continuous_induced_rng.2 ((continuous_onShellMomentum q).comp continuous_subtypeVal)
+
+/-- The nonzero spatial momentum of a four-momentum of the orbit depends continuously on it. -/
+lemma continuous_masslessOrbitEquiv_symm : Continuous (masslessOrbitEquiv hm ht).symm :=
+  (((spatialCLM 3).continuous.comp continuous_subtypeVal).subtype_mk _)
 
 end Lorentz.Vector
