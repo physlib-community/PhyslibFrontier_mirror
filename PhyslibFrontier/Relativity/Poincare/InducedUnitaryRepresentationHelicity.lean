@@ -34,6 +34,13 @@ rotation by `2 π` multiplies every state by `(-1) ^ n`. So half-integer helicit
 cover, as for spin one-half. It also means that a space of half-integer helicity is never
 equivalent to a space of integer helicity. A boost along the z axis only moves the momenta.
 
+For helicity zero, `n = 0`, the little group acts trivially, and the particle is a massless scalar.
+Then a Lorentz transformation only relabels the momenta, and a translation multiplies the wave
+function by a phase, as for the massive scalar (`InducedUnitaryRepresentationSpinZero.lean`).
+Every momentum has a neighbourhood of finite measure. So a small Poincaré transformation changes
+each state only a little. So the representation is strongly continuous, as Wigner's classification
+of the unitary representations assumes.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationHelicity` : the Poincaré cover acting on these states.
@@ -49,12 +56,17 @@ equivalent to a space of integer helicity. A boost along the z axis only moves t
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationHelicity_ofSL2C_boostAxis_two` : a boost along
   the z axis only moves the momenta.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationHelicity` : invariance of transition amplitudes.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationHelicity_zero` : helicity zero is induced from the
+  trivial representation.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationHelicity_zero_ofTranslation_mul_ofSL2C` :
+  strong continuity for helicity zero.
 
 ## iii. Table of contents
 
 - A. The helicity representation on the light cone
 - B. Transformations along the z axis
 - C. Unitarity
+- D. Strong continuity for helicity zero
 
 ## iv. References
 
@@ -67,6 +79,10 @@ equivalent to a space of integer helicity. A boost along the z axis only moves t
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.3, after
   equation (123), the light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
+* Wikipedia contributors, Unitary representation, section Formal definitions, strongly continuous
+  unitary representations of a topological group.
+  <https://en.wikipedia.org/wiki/Unitary_representation#Formal_definitions>.
+  [ref: wikipedia_unitary_representation]
 
 -/
 
@@ -74,7 +90,7 @@ equivalent to a space of integer helicity. A boost along the z axis only moves t
 
 namespace Lorentz.ISL2C
 
-open Lorentz.Vector SL2C MeasureTheory
+open Lorentz.Vector SL2C MeasureTheory MatrixGroups
 open scoped Lorentz.Vector
 
 variable (ℏ : ℝ) (c : SpeedOfLight) {E : ℝ} (hE : 0 < E) (n : ℤ)
@@ -225,5 +241,37 @@ lemma inner_inducedUnitaryRepresentationHelicity (g : ISL2C) (f f' : Lp ℂ 2 μ
     inner ℂ (inducedUnitaryRepresentationHelicity ℏ c hE n g f)
       (inducedUnitaryRepresentationHelicity ℏ c hE n g f') = inner ℂ f f' :=
   inner_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f f'
+
+/-!
+
+## D. Strong continuity for helicity zero
+
+-/
+
+/-- For helicity zero the little group acts trivially. So the action is Wigner's induced
+representation for the trivial spin representation, with the light-front boosts as the standard
+Lorentz transformations. -/
+lemma inducedUnitaryRepresentationHelicity_zero :
+    inducedUnitaryRepresentationHelicity ℏ c hE 0 =
+      inducedUnitaryRepresentation ℏ (lightFrontBoost c hE) (measurable_coe_lightFrontBoost hE)
+        (Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl) μ₀ := by
+  simp only [inducedUnitaryRepresentationHelicity, helicityRepresentation_zero]
+
+/-- A massless state of helicity zero changes continuously with the lift `A` in `SL(2, ℂ)` of a
+Lorentz transformation. -/
+lemma continuous_inducedUnitaryRepresentationHelicity_zero_ofSL2C (f : Lp ℂ 2 μ₀) :
+    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationHelicity ℏ c hE 0 (ofSL2C A) f := by
+  rw [inducedUnitaryRepresentationHelicity_zero]
+  exact continuous_inducedUnitaryRepresentation_trivial_ofSL2C _ _ _ _ f
+
+/-- A massless state of helicity zero transformed by `ofTranslation x.1 * ofSL2C x.2` depends
+continuously on the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation
+together. -/
+lemma continuous_inducedUnitaryRepresentationHelicity_zero_ofTranslation_mul_ofSL2C
+    (f : Lp ℂ 2 μ₀) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentationHelicity ℏ c hE 0 (ofTranslation x.1 * ofSL2C x.2) f := by
+  rw [inducedUnitaryRepresentationHelicity_zero]
+  exact continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C _ _ _ _ f
 
 end Lorentz.ISL2C

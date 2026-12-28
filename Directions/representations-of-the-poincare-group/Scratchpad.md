@@ -2564,6 +2564,19 @@ out, use `.congr fun x => ?_` then `simp only [Function.comp_apply, map_mul, mul
 Docs: reviewers want a term such as "Polish space" defined in the overview with the physics reason
 it is needed, and instance docstrings without a proof sketch.
 
+Strong continuity for the massless scalar: `MasslessOrbitEquiv.lean`
+`continuous_masslessOrbitEquiv_symm`; `MasslessOrbitMeasure.lean` instance
+`isLocallyFiniteMeasure_masslessOrbitMeasure` (ball of radius `‖p₀‖ / 2` about the spatial
+momentum, weight at most `1 / ‖p₀‖` there; via `masslessOrbitMeasure_apply`, `lintegral_mono_set`,
+`setLIntegral_mono`, `setLIntegral_const`). `InducedUnitaryRepresentationHelicity.lean` section D:
+`inducedUnitaryRepresentationHelicity_zero` (`n = 0` is `inducedUnitaryRepresentation` with
+`Representation.trivial`; one `simp only` with `helicityRepresentation_zero`, which rewrites the
+`D` argument together with its dependent proofs), `continuous_…_zero_ofSL2C`,
+`continuous_…_zero_ofTranslation_mul_ofSL2C` (the general section D lemmas of
+`InducedUnitaryRepresentation.lean`). The file now opens `MatrixGroups` for `SL(2, ℂ)`.
+Docs: reviewers reject "bounded away from zero momentum" for the weight `1 / (2 ‖p‖)` (the standard
+phrase means "above a positive constant"); write "bounded near any nonzero spatial momentum".
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2598,13 +2611,14 @@ it is needed, and instance docstrings without a proof sketch.
    of the translations and the four-momentum as their generator (on the states with
    `⟪k, a⟫ₘ f` square integrable) are done (see Done). Strong continuity of the Lorentz part
    (and of the whole representation, in the coordinates `(a, A)`) is done for spin zero, any
-   locally finite invariant measure, and for the massive scalar (see Done). Next: (i) the massless
-   scalar, which needs `IsLocallyFiniteMeasure (masslessOrbitMeasure …)` (the density `1 / (2 ‖p‖)`
-   is continuous on `{p ≠ 0}`) and a statement for `inducedUnitaryRepresentationHelicity` with
-   `n = 0` (its `D` is `helicityRepresentation c hE 0`, not literally `Representation.trivial`);
-   (ii) nonzero spin, which needs the Wigner element continuous in `A` at almost every momentum
-   (e.g. `standardBoost` is continuous on the shell), then dominated convergence for the spin
-   factor on top of `Continuous.compMeasurePreservingLp`. The four-momentum operators `fourMomentumOperator` with their domains,
+   locally finite invariant measure, and for the massive and the massless scalar (helicity zero)
+   (see Done). Next: nonzero spin, which needs the Wigner element continuous in `A` at almost
+   every momentum (`standardBoost` is continuous on the shell, `lightFrontBoost` where
+   `0 < p⁰ + p_z`, which holds a.e. after pulling back, as in the helicity file), then dominated
+   convergence for the spin factor on top of `Continuous.compMeasurePreservingLp`: split
+   `D(W(A)) f(Λ_A⁻¹ k) - D(W(A₀)) f(Λ_{A₀}⁻¹ k)` into a relabelling term (spin-zero lemma) and a
+   spin term (dominated by `2 ‖f(Λ_{A₀}⁻¹ k)‖`; the filter `𝓝 A₀` on `SL(2, ℂ)` may need a
+   `FirstCountableTopology` instance by `inferInstanceAs`). The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,

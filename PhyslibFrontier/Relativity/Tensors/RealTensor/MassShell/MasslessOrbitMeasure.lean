@@ -32,11 +32,16 @@ Integrals over the orbit are integrals over nonzero spatial momenta with the wei
 The weight is positive there, so the null sets are those of Lebesgue measure in spatial
 coordinates. This turns integrals of plane waves at time zero into spatial Fourier transforms, as
 on the massive orbits. Every nonempty open set of four-momenta on the orbit has positive measure.
+Every four-momentum has a neighbourhood of finite measure, since the weight `1 / (2 ‖p‖)` stays
+bounded on a ball that avoids zero spatial momentum. This is what makes Lorentz transformations
+act continuously on the states.
 
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
 - `isOpenPosMeasure_masslessOrbitMeasure` : nonempty open sets have positive measure.
+- `isLocallyFiniteMeasure_masslessOrbitMeasure` : every four-momentum has a neighbourhood of
+  finite measure.
 - `masslessOrbitMeasure_setOf_add_nonpos` : the particles moving along the negative direction of
   an axis carry no measure.
 - `smulInvariantMeasure_masslessOrbitMeasure` : Lorentz invariance by change of variables.
@@ -132,6 +137,29 @@ instance isOpenPosMeasure_masslessOrbitMeasure :
     Measure.IsOpenPosMeasure.comap _ isOpen_ne.isOpenEmbedding_subtypeVal
   exact (continuous_masslessOrbitEquiv hm ht).isOpenPosMeasure_map
     (masslessOrbitEquiv hm ht).surjective
+
+/-- Every four-momentum of the orbit has a neighbourhood of finite measure, since the weight
+`1 / (2 ‖p‖)` in the spatial momentum `p` is bounded near any nonzero spatial momentum. -/
+instance isLocallyFiniteMeasure_masslessOrbitMeasure :
+    IsLocallyFiniteMeasure (masslessOrbitMeasure hm ht) where
+  finiteAtNhds k := by
+    set p₀ := ((masslessOrbitEquiv hm ht).symm k).val
+    have hp₀ : 0 < ‖p₀‖ := norm_pos_iff.2 ((masslessOrbitEquiv hm ht).symm k).2
+    have hf : Continuous fun k => ((masslessOrbitEquiv hm ht).symm k).val :=
+      continuous_subtypeVal.comp (continuous_masslessOrbitEquiv_symm hm ht)
+    refine ⟨(fun k => ((masslessOrbitEquiv hm ht).symm k).val) ⁻¹' Metric.ball p₀ (‖p₀‖ / 2),
+      hf.continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ (by positivity)), ?_⟩
+    rw [masslessOrbitMeasure_apply hm ht (measurableSet_ball.preimage hf.measurable)]
+    refine lt_of_le_of_lt (lintegral_mono_set (t := Metric.ball p₀ (‖p₀‖ / 2)) ?_) ?_
+    · rintro _ ⟨p, hp, rfl⟩
+      simpa using hp
+    refine lt_of_le_of_lt (setLIntegral_mono measurable_const fun p hp => ?_)
+      (lt_of_eq_of_lt (setLIntegral_const _ (ENNReal.ofReal (1 / ‖p₀‖)))
+        (ENNReal.mul_lt_top ENNReal.ofReal_lt_top measure_ball_lt_top))
+    refine ENNReal.ofReal_le_ofReal (one_div_le_one_div_of_le hp₀ ?_)
+    have h := norm_sub_norm_le p₀ p
+    rw [Metric.mem_ball, dist_eq_norm, ← norm_neg, neg_sub] at hp
+    linarith
 
 /-- The particles moving along the negative direction of the axis `i` carry no measure. Here
 `k (Sum.inl 0)` is the time component of a four-momentum `k` of the orbit and `k (Sum.inr i)` its
