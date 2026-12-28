@@ -37,6 +37,9 @@ change to the spherical basis `Lorentz.Vector.spinOneEquiv` relates the two spin
 each momentum by `Lorentz.ISL2C.inducedUnitaryRepresentationCongr`, it carries one action to the
 other. So both describe the same one-particle Hilbert space, with the same transition amplitudes.
 
+The standard boosts depend continuously on the momentum. So a small Poincaré transformation changes
+each state only a little, and the representation is strongly continuous.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne` : the action of the Poincaré cover on
@@ -51,6 +54,8 @@ other. So both describe the same one-particle Hilbert space, with the same trans
   amplitudes.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr` : the
   action on polarization vectors is the spin `1` action on spin states.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinOne_ofTranslation_mul_ofSL2C` :
+  strong continuity.
 
 ## iii. Table of contents
 
@@ -58,6 +63,7 @@ other. So both describe the same one-particle Hilbert space, with the same trans
 - B. Rotations
 - C. Unitarity
 - D. Polarization vectors and spin states
+- E. Strong continuity
 
 ## iv. References
 
@@ -201,5 +207,29 @@ lemma inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr (g 
         continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
         (inducedUnitaryRepresentationSpinOne ℏ c hm g f) :=
   (inducedUnitaryRepresentationCongr_inducedUnitaryRepresentation _ _ _ _ _ _ _ _ _ _ g f).symm
+
+/-!
+
+## E. Strong continuity
+
+-/
+
+/-- A massive state of spin one changes continuously with the lift `A` in `SL(2, ℂ)` of a Lorentz
+transformation. -/
+lemma continuous_inducedUnitaryRepresentationSpinOne_ofSL2C
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C A) f :=
+  continuous_inducedUnitaryRepresentation_ofSL2C _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm)) f
+
+/-- A massive state of spin one transformed by `ofTranslation x.1 * ofSL2C x.2` depends
+continuously on the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation
+together. -/
+lemma continuous_inducedUnitaryRepresentationSpinOne_ofTranslation_mul_ofSL2C
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentationSpinOne ℏ c hm (ofTranslation x.1 * ofSL2C x.2) f :=
+  continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm)) f
 
 end Lorentz.ISL2C

@@ -9,6 +9,7 @@ public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 public import Mathlib.MeasureTheory.Function.L2Space
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
+public import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.Group.Matrix
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
@@ -53,6 +54,16 @@ little. Every element of `ISL(2, ℂ)` is a translation after a Lorentz transfor
 continuity is stated in these two coordinates. Wigner's classification is a classification of
 such continuous representations.
 
+This strong continuity also holds whenever the little group acts trivially on the spin space,
+not only for spin zero. For nonzero spin, a Lorentz transformation also turns the spin at each
+momentum by the Wigner element. Suppose the standard Lorentz transformations depend continuously
+on the four-momentum along the orbit, at almost every four-momentum. Then a Lorentz transformation
+close to the identity turns the spin at almost every momentum only a little. Together with the
+relabelling of the momenta, this makes the representation strongly continuous for any continuous
+unitary spin representation. The standard
+boosts are continuous on the whole massive orbit. The light-front boosts are continuous on the
+massless orbit away from the ray along the negative z axis, which has measure zero.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentation` : the induced representation on the
@@ -71,6 +82,10 @@ such continuous representations.
   state depends continuously on the translation and the state together.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C` : for
   spin zero, the representation is strongly continuous.
+- `Lorentz.ISL2C.tendsto_inducedUnitaryRepresentation_ofSL2C_one` : for any spin, a Lorentz
+  transformation close to the identity changes each state only a little.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C` : for any
+  spin, the representation is strongly continuous.
 
 ## iii. Table of contents
 
@@ -78,6 +93,7 @@ such continuous representations.
 - B. Unitarity
 - C. Translations and the four-momentum
 - D. Strong continuity for spin zero
+- E. Strong continuity for any spin
 
 ## iv. References
 
@@ -383,27 +399,29 @@ lemma hasDerivAt_inducedUnitaryRepresentation_ofTranslation_smul (a : SpaceTime 
 
 -/
 
-/-- For spin zero, a pure Lorentz transformation with lift `A` composes the state with the
-measure-preserving map `k ↦ toRestrictedLorentzGroup A⁻¹ • k` of the orbit. -/
-lemma inducedUnitaryRepresentation_trivial_ofSL2C (A : SL(2, ℂ)) (f : Lp ℂ 2 μ) :
-    inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ) continuous_snd
+/-- Suppose the little group acts trivially on the spin space, as for spin zero. Then a pure
+Lorentz transformation with lift `A` composes the state with the measure-preserving map
+`k ↦ toRestrictedLorentzGroup A⁻¹ • k` of the orbit. -/
+lemma inducedUnitaryRepresentation_trivial_ofSL2C (A : SL(2, ℂ)) (f : Lp E 2 μ) :
+    inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
       (fun _ _ => rfl) μ (ofSL2C A) f =
       Lp.compMeasurePreserving (fun k => toRestrictedLorentzGroup A⁻¹ • k)
         (measurePreserving_smul _ μ) f := by
   refine Lp.ext ?_
-  filter_upwards [coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ)
+  filter_upwards [coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E)
       continuous_snd (fun _ _ => rfl) μ (ofSL2C A) f,
     Lp.coeFn_compMeasurePreserving f
       (measurePreserving_smul (toRestrictedLorentzGroup A⁻¹) μ)] with k h1 h2
   rw [h1, h2, inducedRepresentation_ofSL2C_apply, Representation.trivial_apply,
     Function.comp_apply]
 
-/-- For spin zero, the state transformed by a Lorentz transformation depends continuously on its
-lift `A` in `SL(2, ℂ)`, when every four-momentum has a neighbourhood of finite measure. -/
+/-- Suppose the little group acts trivially on the spin space, as for spin zero. Then the state
+transformed by a Lorentz transformation depends continuously on its lift `A` in `SL(2, ℂ)`, when
+every four-momentum has a neighbourhood of finite measure. -/
 lemma continuous_inducedUnitaryRepresentation_trivial_ofSL2C [IsLocallyFiniteMeasure μ]
-    (f : Lp ℂ 2 μ) :
+    (f : Lp E 2 μ) :
     Continuous fun A : SL(2, ℂ) =>
-      inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ) continuous_snd
+      inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
         (fun _ _ => rfl) μ (ofSL2C A) f := by
   simp only [inducedUnitaryRepresentation_trivial_ofSL2C]
   have hg : Continuous fun A : SL(2, ℂ) =>
@@ -415,16 +433,153 @@ lemma continuous_inducedUnitaryRepresentation_trivial_ofSL2C [IsLocallyFiniteMea
   exact continuous_const.compMeasurePreservingLp hg (fun A => measurePreserving_smul _ μ)
     ENNReal.ofNat_ne_top
 
-/-- For spin zero, the state transformed by `ofTranslation x.1 * ofSL2C x.2` depends continuously
-on the translation four-vector `x.1` and the lift `x.2` together. -/
+/-- Suppose the little group acts trivially on the spin space, as for spin zero. Then the state
+transformed by `ofTranslation x.1 * ofSL2C x.2` depends continuously on the translation
+four-vector `x.1` and the lift `x.2` together. -/
 lemma continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C
-    [IsLocallyFiniteMeasure μ] (f : Lp ℂ 2 μ) :
+    [IsLocallyFiniteMeasure μ] (f : Lp E 2 μ) :
     Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
-      inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ ℂ) continuous_snd
+      inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
         (fun _ _ => rfl) μ (ofTranslation x.1 * ofSL2C x.2) f := by
   have h1 := continuous_inducedUnitaryRepresentation_ofTranslation_apply ℏ L hL
-    (Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl) μ
+    (Representation.trivial ℂ _ E) continuous_snd (fun _ _ => rfl) μ
   have h2 := continuous_inducedUnitaryRepresentation_trivial_ofSL2C ℏ L hL μ f
+  refine (h1.comp (continuous_fst.prodMk (h2.comp continuous_snd))).congr fun x => ?_
+  simp only [Function.comp_apply, map_mul, mul_apply_eq_comp]
+
+/-!
+
+## E. Strong continuity for any spin
+
+-/
+
+/-- First move the momenta of the state `f` back by a Lorentz transformation, leaving the spin
+alone. Then apply the same Lorentz transformation, with lift `A`, in the induced representation.
+At almost every momentum `k`, the result is `f k` turned by the Wigner element of the Lorentz
+transformation with lift `A`, at the momentum `toRestrictedLorentzGroup A⁻¹ • k`. -/
+lemma coeFn_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv
+    (A : SL(2, ℂ)) (f : Lp E 2 μ) :
+    inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A)
+        (inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
+          (fun _ _ => rfl) μ (ofSL2C A⁻¹) f) =ᵐ[μ] fun k =>
+      D ⟨wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k),
+        L.wignerElement_mem_comap_stabilizer (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k).2⟩
+        (f k) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A) _,
+    inducedRepresentation_ae_eq ℏ L D (ofSL2C A)
+      (coeFn_inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
+        (fun _ _ => rfl) μ (ofSL2C A⁻¹) f)] with k h1 h2
+  have hk : toRestrictedLorentzGroup A⁻¹⁻¹ • toRestrictedLorentzGroup A⁻¹ • k = k := by
+    rw [smul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul]
+  rw [h1, h2, inducedRepresentation_ofSL2C_apply, inducedRepresentation_ofSL2C_apply,
+    Representation.trivial_apply, hk]
+
+/-- First move the momenta of the state `f` back by a Lorentz transformation, leaving the spin
+alone. Then apply the same Lorentz transformation, with lift `A`, in the induced representation.
+The result tends to `f` as `A` tends to the identity, when the matrices of the standard Lorentz
+transformations `L` depend continuously on the four-momentum along the orbit at almost every
+four-momentum. -/
+lemma tendsto_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k)
+    (f : Lp E 2 μ) :
+    Tendsto (fun A : SL(2, ℂ) => inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A)
+      (inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
+        (fun _ _ => rfl) μ (ofSL2C A⁻¹) f)) (𝓝 1) (𝓝 f) := by
+  set F := fun A : SL(2, ℂ) => inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A)
+    (inducedUnitaryRepresentation ℏ L hL (Representation.trivial ℂ _ E) continuous_snd
+      (fun _ _ => rfl) μ (ofSL2C A⁻¹) f)
+  set W := fun (A : SL(2, ℂ)) (k : MulAction.orbit (restricted 3) q) =>
+    (⟨wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k),
+      L.wignerElement_mem_comap_stabilizer (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k).2⟩ :
+      (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
+  have hae : ∀ A, ⇑(F A - f) =ᵐ[μ] fun k => D (W A k) (f k) - f k := fun A => by
+    filter_upwards [Lp.coeFn_sub (F A) f,
+      coeFn_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv
+        ℏ L hL D hD hD' μ A f] with k h1 h2
+    rw [h1, Pi.sub_apply]
+    exact congrArg (· - f k) h2
+  have hf : Integrable (fun k => ‖f k‖ ^ 2) μ :=
+    (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable f)).1 (Lp.memLp f)
+  have hlim := tendsto_integral_filter_of_dominated_convergence (μ := μ) (l := 𝓝 (1 : SL(2, ℂ)))
+    (F := fun A k => ‖D (W A k) (f k) - f k‖ ^ 2) (f := fun _ => 0) (fun k => 4 * ‖f k‖ ^ 2)
+    (Eventually.of_forall fun A => ((Lp.aestronglyMeasurable (F A - f)).norm.pow 2).congr
+      (by filter_upwards [hae A] with k hk; simp only [Pi.pow_apply, hk]))
+    (Eventually.of_forall fun A => ae_of_all _ fun k => ?_) (hf.const_mul 4)
+    (hLc.mono fun k hk => ?_)
+  · rw [tendsto_iff_norm_sub_tendsto_zero]
+    have h := hlim.sqrt
+    rw [integral_zero, Real.sqrt_zero] at h
+    refine h.congr fun A => ?_
+    rw [← Real.sqrt_sq (norm_nonneg _), L2.norm_sq_eq_integral_norm_sq]
+    exact congrArg Real.sqrt (integral_congr_ae (by filter_upwards [hae A] with k hk; rw [hk]))
+  · have h := norm_sub_le (D (W A k) (f k)) (f k)
+    rw [hD'] at h
+    rw [Real.norm_of_nonneg (by positivity)]
+    nlinarith [norm_nonneg (D (W A k) (f k) - f k)]
+  · have h := (hD.tendsto (1, f k)).comp
+      ((L.tendsto_wignerElement_ofSL2C k hk).prodMk_nhds tendsto_const_nhds)
+    rw [D.map_one, one_apply_eq_self] at h
+    have h' := (h.sub_const (f k)).norm.pow 2
+    rw [sub_self, norm_zero, zero_pow two_ne_zero] at h'
+    exact h'
+
+/-- The state `f` transformed by a Lorentz transformation tends to `f` as its lift `A` in
+`SL(2, ℂ)` tends to the identity. This needs two assumptions. At almost every four-momentum, the
+matrices of the standard Lorentz transformations `L` depend continuously on the four-momentum along
+the orbit. Every four-momentum has a neighbourhood of finite measure. -/
+lemma tendsto_inducedUnitaryRepresentation_ofSL2C_one [IsLocallyFiniteMeasure μ]
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k)
+    (f : Lp E 2 μ) :
+    Tendsto (fun A : SL(2, ℂ) => inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A) f)
+      (𝓝 1) (𝓝 f) := by
+  set T := fun A : SL(2, ℂ) => inducedUnitaryRepresentation ℏ L hL
+    (Representation.trivial ℂ _ E) continuous_snd (fun _ _ => rfl) μ (ofSL2C A⁻¹) f
+  have hT : Tendsto T (𝓝 1) (𝓝 f) := by
+    have h := ((continuous_inducedUnitaryRepresentation_trivial_ofSL2C ℏ L hL μ f).comp
+      continuous_inv).tendsto 1
+    simp only [Function.comp_apply, inv_one, map_one, one_apply_eq_self] at h
+    exact h
+  have h2 :=
+    tendsto_inducedUnitaryRepresentation_ofSL2C_inducedUnitaryRepresentation_trivial_ofSL2C_inv
+      ℏ L hL D hD hD' μ hLc f
+  have h1 : Tendsto (fun A => inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A) f -
+      inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A) (T A)) (𝓝 1) (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    simp only [← map_sub, norm_inducedUnitaryRepresentation]
+    simpa using (hT.const_sub f).norm
+  have h := h1.add h2
+  rw [zero_add] at h
+  exact h.congr fun A => sub_add_cancel _ _
+
+/-- The state `f` transformed by a Lorentz transformation depends continuously on its lift `A` in
+`SL(2, ℂ)`. This needs two assumptions. At almost every four-momentum, the matrices of the standard
+Lorentz transformations `L` depend continuously on the four-momentum along the orbit. Every
+four-momentum has a neighbourhood of finite measure. -/
+lemma continuous_inducedUnitaryRepresentation_ofSL2C [IsLocallyFiniteMeasure μ]
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k)
+    (f : Lp E 2 μ) :
+    Continuous fun A : SL(2, ℂ) =>
+      inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A) f := by
+  rw [continuous_iff_continuousAt]
+  intro A₀
+  have hA : Tendsto (fun A : SL(2, ℂ) => A * A₀⁻¹) (𝓝 A₀) (𝓝 1) := by
+    simpa using (continuous_mul_const A₀⁻¹).tendsto A₀
+  have h := (tendsto_inducedUnitaryRepresentation_ofSL2C_one ℏ L hL D hD hD' μ hLc
+    (inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofSL2C A₀) f)).comp hA
+  refine h.congr fun A => ?_
+  rw [Function.comp_apply, ← mul_apply_eq_comp, ← map_mul, ← map_mul, inv_mul_cancel_right]
+
+/-- The state transformed by `ofTranslation x.1 * ofSL2C x.2` depends continuously on the
+translation four-vector `x.1` and the lift `x.2` together. This needs two assumptions. At almost
+every four-momentum, the matrices of the standard Lorentz transformations `L` depend continuously
+on the four-momentum along the orbit. Every four-momentum has a neighbourhood of finite measure. -/
+lemma continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C [IsLocallyFiniteMeasure μ]
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k)
+    (f : Lp E 2 μ) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation x.1 * ofSL2C x.2) f := by
+  have h1 := continuous_inducedUnitaryRepresentation_ofTranslation_apply ℏ L hL D hD hD' μ
+  have h2 := continuous_inducedUnitaryRepresentation_ofSL2C ℏ L hL D hD hD' μ hLc f
   refine (h1.comp (continuous_fst.prodMk (h2.comp continuous_snd))).congr fun x => ?_
   simp only [Function.comp_apply, map_mul, mul_apply_eq_comp]
 

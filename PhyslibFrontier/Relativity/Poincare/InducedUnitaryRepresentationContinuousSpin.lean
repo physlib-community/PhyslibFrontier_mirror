@@ -37,6 +37,10 @@ momenta, and rotates the internal circle of every momentum by `θ`. A rotation b
 every state by `(-1) ^ n`. So equivalent one-particle spaces have labels of the same parity. A
 boost along the z axis only moves the momenta.
 
+The light-front boosts depend continuously on the momentum at almost every momentum. So a small
+Poincaré transformation changes each state only a little, and the representation is strongly
+continuous.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationContinuousSpin` : the Poincaré cover acting on the
@@ -55,12 +59,15 @@ boost along the z axis only moves the momenta.
   along the z axis only moves the momenta.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationContinuousSpin` : invariance of transition
   amplitudes.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationContinuousSpin_ofTranslation_mul_ofSL2C` :
+  strong continuity.
 
 ## iii. Table of contents
 
 - A. The continuous-spin representation on the light cone
 - B. Transformations along the z axis
 - C. Unitarity
+- D. Strong continuity
 
 ## iv. References
 
@@ -92,7 +99,7 @@ boost along the z axis only moves the momenta.
 
 namespace Lorentz.ISL2C
 
-open Lorentz.Vector SL2C MeasureTheory
+open Lorentz.Vector SL2C MeasureTheory MatrixGroups
 open scoped Lorentz.Vector
 
 variable (ℏ : ℝ) (c : SpeedOfLight) {E : ℝ} (hE : 0 < E) (μ : ℝ) (n : ℤ) (ν : Measure Circle)
@@ -235,5 +242,28 @@ lemma inner_inducedUnitaryRepresentationContinuousSpin (g : ISL2C) (f f' : Lp (L
     inner ℂ (inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν g f)
       (inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν g f') = inner ℂ f f' :=
   inner_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f f'
+
+/-!
+
+## D. Strong continuity
+
+-/
+
+/-- A continuous-spin state changes continuously with the lift `A` in `SL(2, ℂ)` of a Lorentz
+transformation. -/
+lemma continuous_inducedUnitaryRepresentationContinuousSpin_ofSL2C (f : Lp (Lp ℂ 2 ν) 2 μ₀) :
+    Continuous fun A : SL(2, ℂ) =>
+      inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν (ofSL2C A) f :=
+  continuous_inducedUnitaryRepresentation_ofSL2C _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE) f
+
+/-- A continuous-spin state transformed by `ofTranslation x.1 * ofSL2C x.2` depends continuously on
+the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation together. -/
+lemma continuous_inducedUnitaryRepresentationContinuousSpin_ofTranslation_mul_ofSL2C
+    (f : Lp (Lp ℂ 2 ν) 2 μ₀) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν (ofTranslation x.1 * ofSL2C x.2) f :=
+  continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE) f
 
 end Lorentz.ISL2C

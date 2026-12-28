@@ -153,6 +153,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous
+import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.Group.Matrix
 import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.MvPolynomial
 import PhyslibFrontier.Mathematics.ForMathlib.Trigonometry.Tanh
 import PhyslibFrontier.Mathematics.Groups.CompactSymplectic.LieAlgebra.Basic

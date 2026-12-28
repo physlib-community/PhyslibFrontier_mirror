@@ -36,7 +36,9 @@ the z axis followed by a rotation by `π` about the y axis. By a topological arg
 is continuous on the whole mass shell. The light-front boost is continuous off the special ray.
 It is a measurable function of the four-momentum, the regularity needed later for
 square-integrable wave functions on the orbit. The special ray carries no measure
-(`Lorentz.Vector.masslessOrbitMeasure_setOf_add_nonpos`).
+(`Lorentz.Vector.masslessOrbitMeasure_setOf_add_nonpos`). So along the orbit the light-front boost
+is continuous at almost every four-momentum, which makes the one-particle representations built on
+it strongly continuous.
 
 The light-front boost at `p` is the only light-front boost taking the reference momentum to `p`.
 So for a light-front boost `A`, `A` times the light-front boost at `p` is the light-front boost at
@@ -57,6 +59,8 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - `Lorentz.ISL2C.coe_lightFrontBoost` : its matrix where the light-front momentum is positive.
 - `Lorentz.ISL2C.continuousOn_coe_lightFrontBoost` : it is continuous where the light-front
   momentum is positive.
+- `Lorentz.ISL2C.ae_continuousAt_coe_lightFrontBoost` : along the massless orbit it is
+  continuous at almost every four-momentum.
 - `Lorentz.ISL2C.measurable_coe_lightFrontBoost` : it is measurable.
 - `Lorentz.ISL2C.lightFrontBoost_toLorentzGroup_smul_masslessMomentum` : the light-front boost
   at a four-momentum is the only light-front boost that takes the reference momentum to it.
@@ -216,6 +220,22 @@ lemma continuousOn_coe_lightFrontBoost :
   · exact hw.continuousOn.div hs hs0
   · exact continuousOn_const
   · exact hs
+
+/-- Along the massless orbit, the matrix of the light-front boost depends continuously on the
+four-momentum at almost every four-momentum `k`. It fails only on the ray along the negative z
+axis, which has measure zero. -/
+lemma ae_continuousAt_coe_lightFrontBoost :
+    ∀ᵐ k : MulAction.orbit (restricted 3) (Vector.masslessMomentum c E 2 : Vector 3)
+      ∂Vector.masslessOrbitMeasure
+        (Vector.minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
+        (Vector.timeComponent_pos_of_mem_massShell (Vector.masslessMomentum_mem_massShell hE 2)),
+      ContinuousAt (fun p : MulAction.orbit (restricted 3)
+        (Vector.masslessMomentum c E 2 : Vector 3) => (lightFrontBoost c hE p).1) k := by
+  filter_upwards [Vector.ae_masslessOrbitMeasure_add_pos _ _ 2] with k hk
+  have hp0 : Continuous fun p : Vector 3 => p (Sum.inl 0) + p (Sum.inr 2) :=
+    ((Vector.coordCLM _).continuous).add (Vector.coordCLM _).continuous
+  exact ((continuousOn_coe_lightFrontBoost hE).continuousAt
+    ((isOpen_lt continuous_const hp0).mem_nhds hk)).comp continuous_subtypeVal.continuousAt
 
 /-- The matrix of the light-front boost is a measurable function of the four-momentum. This is
 needed to integrate wave functions built with it over the massless orbit. On each of the three

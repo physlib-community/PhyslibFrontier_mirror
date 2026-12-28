@@ -42,6 +42,10 @@ The one-particle Hilbert space uses integrals over the orbit. There the Wigner e
 depend measurably on the momentum. This holds when the matrices of the standard transformations do.
 The turn of the spin frame between two such choices is then measurable too.
 
+The one-particle representation is strongly continuous when the spin turns only a little under a
+Lorentz transformation close to the identity. This holds at each four-momentum where the matrices
+of the standard transformations depend continuously on the four-momentum along the orbit.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.StandardLorentzTransformation` : a choice of lifted standard Lorentz
@@ -67,6 +71,9 @@ The turn of the spin frame between two such choices is then measurable too.
   standard transformations give measurable Wigner elements in the little group.
 - `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_inv_mul` : the turn of the
   spin frame between two measurable choices is measurable.
+- `Lorentz.ISL2C.StandardLorentzTransformation.tendsto_wignerElement_ofSL2C` : where the
+  standard transformations are continuous, the Wigner element of a Lorentz transformation tends
+  to the identity as its lift in `SL(2, ℂ)` does.
 
 ## iii. Table of contents
 
@@ -74,6 +81,7 @@ The turn of the spin frame between two such choices is then measurable too.
 - B. Wigner elements and changes of spin frame
 - C. Comparing two choices of standard transformations
 - D. Measurability on the orbit
+- E. Continuity on the orbit
 
 ## iv. References
 
@@ -365,6 +373,46 @@ lemma aestronglyMeasurable_inv_mul (L L' : StandardLorentzTransformation q)
         (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
   aestronglyMeasurable_of_measurable_coe
     ((L.measurable_coe_inv_mul L' hL hL').comp measurable_subtypeVal) μ
+
+/-!
+
+## E. Continuity on the orbit
+
+-/
+
+open Filter Topology
+
+/-- Suppose the matrices of the standard Lorentz transformations `L` depend continuously on the
+four-momentum along the orbit at the four-momentum `k`. Then the Wigner element of the Lorentz
+transformation with lift `A`, at the momentum `toRestrictedLorentzGroup A⁻¹ • k`, tends to the
+identity as the `SL(2, ℂ)` matrix `A` tends to the identity. -/
+lemma tendsto_wignerElement_ofSL2C (L : StandardLorentzTransformation q)
+    (k : MulAction.orbit (restricted 3) q)
+    (hk : ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k) :
+    Tendsto (fun A : SL(2, ℂ) =>
+      (⟨wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k),
+        L.wignerElement_mem_comap_stabilizer (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • k).2⟩ :
+        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) (𝓝 1) (𝓝 1) := by
+  have hs : Continuous fun A : SL(2, ℂ) => toRestrictedLorentzGroup A⁻¹ • k :=
+    (continuous_toRestrictedLorentzGroup.comp continuous_inv).smul continuous_const
+  have hm : ContinuousAt (fun A : SL(2, ℂ) =>
+      (L ((toRestrictedLorentzGroup A⁻¹ • k : MulAction.orbit (restricted 3) q) : Vector 3)).1) 1 :=
+    ContinuousAt.comp_of_eq (g := fun p : MulAction.orbit (restricted 3) q => (L p).1) hk
+      hs.continuousAt (by simp)
+  simp only [MulAction.orbit.coe_smul] at hm
+  have h := (tendsto_const_nhds (x := ((L k)⁻¹ : SL(2, ℂ)).1)).mul
+    (Matrix.SpecialLinearGroup.isClosedEmbedding_val.continuous.tendsto (1 : SL(2, ℂ)))
+    |>.mul hm.tendsto
+  rw [inv_one, map_one, one_smul, ← Matrix.SpecialLinearGroup.coe_mul,
+    ← Matrix.SpecialLinearGroup.coe_mul, mul_one, inv_mul_cancel,
+    Matrix.SpecialLinearGroup.coe_one] at h
+  refine tendsto_subtype_rng.2 (tendsto_subtype_rng.2 (h.congr fun A => ?_))
+  have hW : wignerElement L (ofSL2C A) (toRestrictedLorentzGroup A⁻¹ • (k : Vector 3)) =
+      (L k)⁻¹ * A * L (toRestrictedLorentzGroup A⁻¹ • (k : Vector 3)) := by
+    rw [wignerElement_eq_iff, ← MulAction.orbit.coe_smul,
+      momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul, lorentz_ofSL2C]
+    group
+  simp only [hW, Matrix.SpecialLinearGroup.coe_mul]
 
 end StandardLorentzTransformation
 
