@@ -2489,6 +2489,29 @@ opposite sign of the mass term; the antiparticle's physical mass is still `m`), 
 ambiguous), and say "spinor transformations induced by `SL(2, ℂ)`" for what commutes with `γ⁵`
 (a bare "Lorentz transformation" includes parity, which does not).
 
+Parity on massive Dirac spinors: `LorentzGroup/Basic.lean` section D: `val_parity` (`rfl`,
+Physlib's `parity` is the Minkowski matrix), `parity_smul_apply` (`(parity • v) μ = η μμ * v μ`),
+`parity_smul_basis_inl`. New `LorentzGroup/Orthochronous/Basic.lean`: `isOrthochronous_parity`
+(reviewers placed it there, beside Physlib's `IsOrthochronous`, not in `LorentzGroup/Basic.lean`). Write `(LorentzGroup.parity : LorentzGroup 3)`: without the ascription the
+`HSMul` instance is stuck. `ToHermitianMatrix.lean` section D `toHermitianMatrix_parity_smul`
+(`= ∑ μ, v μ • σ μ`, the adjugate); `RestMomentum/Basic.lean` `parity_smul_restMomentum`;
+`StandardBoost.lean` section E `standardBoost_parity_smul` (`= (standardBoost c hm p)⁻¹`, on and
+off the shell), and section B `star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec`
+and `star_coe_standardBoost_inv_mulVec_dotProduct_coe_standardBoost_mulVec` (`(B ξ)†(B⁻¹ η) = ξ†η`
+and the swapped form; reviewers rejected repeating the Hermitian rewrite chain, so every `u`/`v`
+bilinear proof now uses them); `GammaMatrices.lean` section D `gamma_inl_zero_gamma_inl_zero_apply`,
+`gammaMatrix_parity_smul_gamma_inl_zero_apply` (`(Pv)̸ γ⁰ u = γ⁰ v̸ u`, via `gammaMatrix_apply_mk`);
+`MomentumSpaceSolutions/Basic.lean` section H
+`gamma_inl_zero_apply_mem_momentumSpaceSolutions_parity_smul_iff` (any `m`, `p`; reviewers want
+the `parity_smul` in the name, as the momentum on the left is `parity • p`); `USpinor.lean` section E `gamma_inl_zero_uSpinor_apply` (`γ⁰ u(p) = u(p̃)`);
+`VSpinor.lean` section E `gamma_inl_zero_vSpinor_apply` (`γ⁰ v(p) = -v(p̃)`: opposite intrinsic
+parity) and `star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor_vSpinor_parity_smul`
+(`u†(p) v(p̃) = 0`). `Weyl/LeftHanded.lean` gained `neg_mk` (as in `DualRightHanded.lean`). Cites
+Peskin–Schroeder §3.5, §3.6, Steane §I spinor summary (ar5iv `#S1`, no equation anchor there) and
+Wikipedia Parity (physics) `#Quantum_field_theory` (`wikipedia_parity_physics`). Parity is not in
+the restricted group, so nothing here enters the induced representations; a parity operator on the
+one-particle spaces (`f ↦ γ⁰ f(p̃)` with a Wigner-element correction) is not done.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2509,8 +2532,8 @@ ambiguous), and say "spinor transformations induced by `SL(2, ℂ)`" for what co
    functions (`spinOneHalfEquiv`, `inducedRepresentationCongr`) are done (see Done). The explicit
    `u(p) = rep (standardBoost p) (ξ, ξ)` as Peskin–Schroeder's `(√(p·σ) ξ, √(p·σ̄) ξ) / √(m c)`
    (`uSpinor`) and the antiparticle spinors `v(p)` (`vSpinor`, with `v̄ v`, `v†v`, `ū v = 0`) are
-   done (see Done); possible additions: positive definiteness of the boost matrices, the
-   orthogonality `u†(p) v(p̃) = 0` with the parity-reflected momentum `p̃`, the charge conjugation
+   done (see Done); possible additions: positive definiteness of the boost matrices (parity
+   on `u`, `v` and `u†(p) v(p̃) = 0` are done, see Done), the charge conjugation
    relating `u` and `v`, negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
    `uSpinor` in the Dirac plane-wave integral of `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`

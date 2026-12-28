@@ -43,6 +43,10 @@ has `σ_i` and `-σ_i`. Products of gamma matrices then become products of Pauli
 
 So `gamma (Sum.inl 0)`, the time gamma matrix, exchanges the left-handed and dual right-handed
 components. For a fermion at rest, the Dirac equation therefore relates these two components.
+Applying the time gamma matrix twice gives back the fermion. The time gamma matrix is the action of
+parity on Dirac fermions. Parity,
+`LorentzGroup.parity`, reverses the spatial part of a four-vector `v`. The slash of the
+parity-reflected four-vector, applied to `γ⁰ u`, is `γ⁰ (v̸ u)`.
 
 The slash of any four-vector exchanges the two Weyl components of a Dirac fermion, while the
 chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, keeps each of them. It is minus one on
@@ -73,7 +77,11 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
   coefficients is `η^μμ v_μμ`.
 - `Fermion.Dirac.gamma_toMatrix_eq_fromBlocks` : the upper-index gamma matrices in chiral blocks.
 - `Fermion.Dirac.gamma_inl_zero_apply` : the time gamma matrix exchanges the two Weyl components.
+- `Fermion.Dirac.gamma_inl_zero_gamma_inl_zero_apply` : the time gamma matrix applied twice gives
+  back the fermion.
 - `Fermion.Dirac.gammaMatrix_apply_mk` : the slash exchanges the two Weyl components.
+- `Fermion.Dirac.gammaMatrix_parity_smul_gamma_inl_zero_apply` : the time gamma matrix turns the
+  slash of a four-vector into the slash of the parity-reflected four-vector.
 - `Fermion.Dirac.gamma5_apply_mk` : the chirality is minus one on the left-handed and plus one on
   the dual right-handed component.
 - `Fermion.Dirac.eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul` : a Dirac fermion of definite
@@ -119,6 +127,9 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.2, for the Lorentz
   covariance of the gamma matrices, and for the Klein–Gordon equation as a consequence of the Dirac
   equation. [ref: peskin_schroeder_qft]
+* Steane, An introduction to spinors, section I, the spinor summary, for the two parts of a Dirac
+  spinor swapping over under parity, and for the parity invariance of the Dirac equation.
+  <https://ar5iv.labs.arxiv.org/html/1312.3824#S1>. [ref: steane2013_spinors]
 
 -/
 
@@ -266,6 +277,13 @@ lemma gamma_inl_zero_apply (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
   rw [apply_mk_of_toMatrix_eq_fromBlocks (gamma_toMatrix_eq_fromBlocks _)]
   simp [minkowskiMatrix.inl_0_inl_0, pauliMatrix_inl_zero_eq_one]
 
+/-- The time gamma matrix `gamma (Sum.inl 0)`, applied twice to a Dirac fermion, gives back the
+fermion. -/
+lemma gamma_inl_zero_gamma_inl_zero_apply (u : Dirac) :
+    gamma (Sum.inl 0) (gamma (Sum.inl 0) u) = u := by
+  obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u
+  rw [gamma_inl_zero_apply, gamma_inl_zero_apply]
+
 /-- The slash `v̸` of a four-vector `v`, which is `gammaMatrix v`, exchanges the two Weyl
 components of a Dirac fermion. The new left-handed spinor is the matrix
 `∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ` applied to the dual right-handed spinor. The new dual
@@ -277,6 +295,17 @@ lemma gammaMatrix_apply_mk (v : Lorentz.Vector) (ψ : LeftHandedWeyl) (χ : Dual
       ⟨⟨(∑ μ, (minkowskiMatrix μ μ * v μ) • σ μ) *ᵥ χ.val⟩, ⟨(∑ μ, v μ • σ μ) *ᵥ ψ.val⟩⟩ := by
   rw [apply_mk_of_toMatrix_eq_fromBlocks (gammaMatrix_toMatrix v), zero_mulVec, zero_mulVec,
     zero_add, add_zero]
+
+/-- The slash of the parity-reflected four-vector, applied to `γ⁰ u`, is `γ⁰` applied to the
+slash `v̸ u`. Here `v` is the four-vector, `u` the Dirac fermion and `γ⁰` the time gamma matrix
+`gamma (Sum.inl 0)`. -/
+lemma gammaMatrix_parity_smul_gamma_inl_zero_apply (v : Lorentz.Vector) (u : Dirac) :
+    gammaMatrix ((LorentzGroup.parity : LorentzGroup 3) • v) (gamma (Sum.inl 0) u) =
+      gamma (Sum.inl 0) (gammaMatrix v u) := by
+  obtain ⟨ψ, χ⟩ := u
+  have hv (μ : Fin 1 ⊕ Fin 3) : minkowskiMatrix μ μ * (minkowskiMatrix μ μ * v μ) = v μ := by
+    rw [← mul_assoc, minkowskiMatrix.η_apply_mul_η_apply_diag, one_mul]
+  simp only [gamma_inl_zero_apply, gammaMatrix_apply_mk, LorentzGroup.parity_smul_apply, hv]
 
 /-- The chirality `γ⁵`, which is `gamma5`, is minus one on the left-handed component of a Dirac
 fermion and plus one on its dual right-handed component. -/

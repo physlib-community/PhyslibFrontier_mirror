@@ -56,6 +56,11 @@ shell is a Lorentz transform of this one. Lorentz transformations keep the dimen
 solution space, so the massless solutions have dimension two on the whole shell. They also keep
 the chirality, so nonzero left-handed and right-handed solutions exist on the whole shell.
 
+The Dirac equation is also invariant under parity, `LorentzGroup.parity`, which reverses the
+spatial momentum. On Dirac spinors parity acts by the time gamma matrix `γ⁰`, which is
+`Fermion.Dirac.gamma (Sum.inl 0)`. It maps the solutions at `p` onto those at the
+parity-reflected four-momentum, for every mass.
+
 ## ii. Key results
 
 - `Fermion.Dirac.momentumSpaceSolutions` : the solutions of the Dirac equation in momentum space.
@@ -93,6 +98,8 @@ the chirality, so nonzero left-handed and right-handed solutions exist on the wh
   massless shell the solutions form a space of dimension two.
 - `Fermion.Dirac.exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq` : both chiralities
   occur at every massless four-momentum.
+- `Fermion.Dirac.gamma_inl_zero_apply_mem_momentumSpaceSolutions_parity_smul_iff` :
+  parity maps the solutions at a four-momentum onto those at the parity-reflected four-momentum.
 
 ## iii. Table of contents
 
@@ -103,6 +110,7 @@ the chirality, so nonzero left-handed and right-handed solutions exist on the wh
 - E. Two spin states
 - F. Chirality and the sign of the mass
 - G. Massless solutions and chirality
+- H. Parity
 
 ## iv. References
 
@@ -110,7 +118,8 @@ the chirality, so nonzero left-handed and right-handed solutions exist on the wh
   the condition on the Weyl components at rest.
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.SS1>. [ref: steane2013_spinors]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.3, for the spinors
-  `u(p)` and `v(p)`. [ref: peskin_schroeder_qft]
+  `u(p)` and `v(p)`, and section 3.6, for parity acting on Dirac spinors by `γ⁰`.
+  [ref: peskin_schroeder_qft]
 * Wikipedia, Weyl equation, introduction, for a Dirac fermion as two Weyl fermions of opposite
   chirality coupled only by the mass term, so that they decouple for a massless particle.
   <https://en.wikipedia.org/wiki/Weyl_equation>. [ref: wikipedia_weyl_equation]
@@ -471,6 +480,22 @@ lemma exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq (hp : p ∈ mass
   refine ⟨rep A u, (rep_apply_mem_momentumSpaceSolutions_iff A).mpr hu,
     fun h => hu0 ((map_eq_zero_iff _ (rep.apply_bijective A).injective).mp h), ?_⟩
   rw [← mul_apply_eq_comp, ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp, hs, map_smul]
+
+/-!
+
+## H. Parity
+
+-/
+
+/-- The Dirac equation is invariant under parity. The spinor `γ⁰ u` solves it at the
+parity-reflected four-momentum exactly when the spinor `u` solves it at the four-momentum `p`.
+Here `γ⁰` is the time gamma matrix `gamma (Sum.inl 0)`, by which parity acts on Dirac spinors. -/
+lemma gamma_inl_zero_apply_mem_momentumSpaceSolutions_parity_smul_iff :
+    gamma (Sum.inl 0) u ∈ momentumSpaceSolutions c m ((LorentzGroup.parity : LorentzGroup 3) • p) ↔
+      u ∈ momentumSpaceSolutions c m p := by
+  rw [mem_momentumSpaceSolutions_iff, mem_momentumSpaceSolutions_iff,
+    gammaMatrix_parity_smul_gamma_inl_zero_apply, ← map_smul]
+  exact (Function.LeftInverse.injective gamma_inl_zero_gamma_inl_zero_apply).eq_iff
 
 end Dirac
 

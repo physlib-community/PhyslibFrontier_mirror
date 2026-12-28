@@ -40,6 +40,13 @@ The left-handed and dual right-handed components have the overlap `‖ξ‖²` a
 the Lorentz scalar `ū u` is `2 ‖ξ‖²`. The density `u†u` is `2 p⁰ / (m c)` times `‖ξ‖²`, the time
 component of a four-vector.
 
+Parity reverses the momentum `p⃗` and exchanges the left-handed and dual right-handed components
+of a Dirac spinor. On Dirac spinors it acts by the gamma matrix `γ⁰`, which is
+`Fermion.Dirac.gamma (Sum.inl 0)`. Write `p̃` for the parity-reflected four-momentum
+`LorentzGroup.parity • p`. The standard boost at `p̃` is `B⁻¹`. So `γ⁰ u(p) = (B⁻¹ ξ, B ξ)` is the
+spinor `u(p̃)` with the same spin state. A massive particle of spin one-half seen in a mirror is the
+same particle with reversed momentum and unchanged spin state.
+
 ## ii. Key results
 
 - `Fermion.Dirac.uSpinor` : the Dirac spinor of a moving massive particle with a given spin state.
@@ -57,6 +64,8 @@ component of a four-vector.
   so `ū u = 2 ‖ξ‖²`.
 - `Fermion.Dirac.star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor` :
   `u†u = 2 p⁰ / (m c) ‖ξ‖²`.
+- `Fermion.Dirac.gamma_inl_zero_uSpinor_apply` : parity, `γ⁰`, turns `u(p)` into `u(p̃)` at the
+  parity-reflected four-momentum, with the same spin state.
 
 ## iii. Table of contents
 
@@ -64,6 +73,7 @@ component of a four-vector.
 - B. The explicit form
 - C. Rotations
 - D. Normalization
+- E. Parity
 
 ## iv. References
 
@@ -80,6 +90,11 @@ component of a four-vector.
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.E80>. Equation (82), the time component
   `φ_R†φ_R + χ_L†χ_L` of a four-vector.
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.E82>. [ref: steane2013_spinors]
+* Steane, An introduction to spinors, section I, the spinor summary, for the two parts of a Dirac
+  spinor swapping over under parity. <https://ar5iv.labs.arxiv.org/html/1312.3824#S1>.
+  [ref: steane2013_spinors]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for parity on Dirac
+  fields and the relation `u(p̃) = γ⁰ u(p)`. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -224,9 +239,9 @@ lemma star_left_dotProduct_dualRight_uSpinor (p : Lorentz.Vector)
     (ξ : EuclideanSpace ℂ (Fin 2)) :
     star (uSpinor c hm p ξ).left.val ⬝ᵥ (uSpinor c hm p ξ).dualRight.val =
       ((‖ξ‖ ^ 2 : ℝ) : ℂ) := by
-  rw [uSpinor_apply_eq_mk, star_mulVec, ← dotProduct_mulVec, mulVec_mulVec,
-    conjTranspose_standardBoost, ← SpecialLinearGroup.coe_mul, mul_inv_cancel,
-    SpecialLinearGroup.coe_one, one_mulVec, dotProduct_comm,
+  rw [uSpinor_apply_eq_mk]
+  simp only
+  rw [star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec, dotProduct_comm,
     ← EuclideanSpace.inner_eq_star_dotProduct, inner_self_eq_norm_sq_to_K,
     RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_pow]
 
@@ -254,6 +269,21 @@ lemma star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor
     one_mulVec, dotProduct_smul, dotProduct_comm, ← EuclideanSpace.inner_eq_star_dotProduct,
     inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal, Complex.real_smul,
     Complex.ofReal_mul, Complex.ofReal_pow]
+
+/-!
+
+## E. Parity
+
+-/
+
+/-- Parity maps the Dirac spinor `u(p)` with spin state `ξ` to the Dirac spinor at the
+parity-reflected four-momentum with the same spin state. On Dirac spinors, parity acts by the
+gamma matrix `γ⁰`, which is `gamma (Sum.inl 0)`. -/
+lemma gamma_inl_zero_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2)) :
+    gamma (Sum.inl 0) (uSpinor c hm p ξ) =
+      uSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) ξ := by
+  rw [uSpinor_apply_eq_mk, uSpinor_apply_eq_mk, gamma_inl_zero_apply, standardBoost_parity_smul,
+    inv_inv]
 
 end Dirac
 

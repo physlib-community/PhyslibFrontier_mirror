@@ -29,7 +29,8 @@ the mass shell. Its Minkowski product with a four-vector is `m c` times the time
 that four-vector. So for a nonzero mass, a polarization satisfies the Lorenz condition at rest
 exactly when it has no time component. The rest momentum does not satisfy its own Lorenz
 condition, so no two polarizations at rest are gauge equivalent. A real polarization at rest is
-therefore the same as a real spatial vector.
+therefore the same as a real spatial vector. Parity reverses only the spatial momentum, so it
+fixes the four-momentum at rest.
 
 A boost from rest gives the four-momentum of a particle moving with any given four-velocity. So
 every four-momentum on the mass shell is obtained from the four-momentum at rest by a boost. The
@@ -68,6 +69,7 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   at rest is determined by its spatial part, and every real spatial vector occurs.
 - `Lorentz.Vector.restMomentum_mem_massShell` : for a positive mass, the four-momentum at rest is
   on the mass shell.
+- `Lorentz.Vector.parity_smul_restMomentum` : parity fixes the four-momentum at rest.
 - `Lorentz.Vector.generalizedBoost_smul_restMomentum` : a boost from rest gives the four-momentum of
   a particle moving with any given four-velocity.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
@@ -216,6 +218,11 @@ lemma bijective_lift_spatialCLM_restMomentum (hm : m ≠ 0) :
 /-- For a positive mass, the four-momentum at rest is on the mass shell. -/
 lemma restMomentum_mem_massShell (hm : 0 < m) : (restMomentum c m : Vector d) ∈ massShell c m :=
   ⟨minkowskiProduct_restMomentum_self, by simpa using mul_pos hm c.pos⟩
+
+/-- Parity fixes the four-momentum of a particle at rest. -/
+lemma parity_smul_restMomentum :
+    (LorentzGroup.parity : LorentzGroup d) • (restMomentum c m : Vector d) = restMomentum c m := by
+  rw [restMomentum_eq_smul_basis, smul_comm, LorentzGroup.parity_smul_basis_inl]
 
 /-!
 

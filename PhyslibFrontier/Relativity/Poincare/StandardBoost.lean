@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
@@ -48,6 +49,11 @@ acts on the left-handed component of a Dirac spinor by itself. It acts on the du
 component by the inverse of its conjugate transpose. So the standard boost acts on the two
 components by these two square roots.
 
+Parity, `LorentzGroup.parity`, reverses the spatial momentum `p⃗` and fixes the rest momentum. So it
+turns the matrix `P + m c` of `p + q` into `P̄ + m c`. The standard boost at the parity-reflected
+four-momentum is therefore the inverse of the standard boost at `p`. A mirror turns the boost from
+rest to `p` into the boost from `p` back to rest.
+
 The standard boost depends continuously on the four-momentum on the positive-energy mass shell.
 This shell is a measurable set. Off the shell the standard boost is the identity. So it is a
 measurable function of the four-momentum, as needed to integrate wave functions over the massive
@@ -62,6 +68,8 @@ orbit.
 - `Lorentz.ISL2C.coe_standardBoost_mul_self` : it is a square root of `P / (m c)`.
 - `Lorentz.ISL2C.coe_standardBoost_inv` : the matrix of its inverse.
 - `Lorentz.ISL2C.coe_standardBoost_inv_mul_self` : its inverse is a square root of `P̄ / (m c)`.
+- `Lorentz.ISL2C.star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec` : the
+  overlap of two spinors, one boosted by it and the other by its inverse, is their overlap at rest.
 - `Lorentz.ISL2C.standardBoost_restMomentum` : at rest it is the identity.
 - `Lorentz.ISL2C.mul_standardBoost_mul_inv` : rotations conjugate it into the standard boost at
   the rotated momentum.
@@ -72,6 +80,8 @@ orbit.
 - `Lorentz.ISL2C.continuousOn_coe_standardBoost` : it is continuous on the positive-energy mass
   shell.
 - `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
+- `Lorentz.ISL2C.standardBoost_parity_smul` : at the parity-reflected four-momentum it is the
+  inverse of the standard boost.
 
 ## iii. Table of contents
 
@@ -79,6 +89,7 @@ orbit.
 - B. The standard boost is a pure boost and a square root
 - C. Wigner elements of rotations
 - D. Continuity and measurability
+- E. Parity
 
 ## iv. References
 
@@ -174,6 +185,23 @@ boost from `p` back to the rest momentum. -/
 lemma conjTranspose_coe_standardBoost_inv (p : Vector 3) :
     ((standardBoost c hm p)⁻¹).1ᴴ = ((standardBoost c hm p)⁻¹).1 := by
   rw [← inverse_coe, conjTranspose_nonsing_inv, conjTranspose_standardBoost]
+
+/-- The standard boost `B` at a four-momentum `p` is Hermitian. So the overlap `(B ξ)†(B⁻¹ η)` of
+two two-component spinors `ξ` and `η` is the overlap `ξ†η`, without the boost. -/
+lemma star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec (p : Vector 3)
+    (ξ η : Fin 2 → ℂ) :
+    star ((standardBoost c hm p).1 *ᵥ ξ) ⬝ᵥ (((standardBoost c hm p)⁻¹).1 *ᵥ η) = star ξ ⬝ᵥ η := by
+  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, conjTranspose_standardBoost,
+    ← SpecialLinearGroup.coe_mul, mul_inv_cancel, SpecialLinearGroup.coe_one, one_mulVec]
+
+/-- The inverse `B⁻¹` of the standard boost at a four-momentum `p` is Hermitian. So the overlap
+`(B⁻¹ ξ)†(B η)` of two two-component spinors `ξ` and `η` is the overlap `ξ†η`, without the
+boost. -/
+lemma star_coe_standardBoost_inv_mulVec_dotProduct_coe_standardBoost_mulVec (p : Vector 3)
+    (ξ η : Fin 2 → ℂ) :
+    star (((standardBoost c hm p)⁻¹).1 *ᵥ ξ) ⬝ᵥ ((standardBoost c hm p).1 *ᵥ η) = star ξ ⬝ᵥ η := by
+  rw [star_mulVec, ← dotProduct_mulVec, mulVec_mulVec, conjTranspose_coe_standardBoost_inv,
+    ← SpecialLinearGroup.coe_mul, inv_mul_cancel, SpecialLinearGroup.coe_one, one_mulVec]
 
 /-- Let `p` be a four-momentum on the positive-energy mass shell. Write `P` for its matrix
 `Vector.toHermitianMatrix p`. The matrix of the standard boost at `p` squares to `P / (m c)`,
@@ -328,5 +356,27 @@ lemma measurable_coe_standardBoost : Measurable fun p => (standardBoost c hm p).
   rw [h]
   exact (continuousOn_coe_standardBoost hm).measurable_piecewise continuousOn_const
     Vector.measurableSet_massShell
+
+/-!
+
+## E. Parity
+
+-/
+
+/-- The standard boost at the parity-reflected four-momentum is the inverse of the standard boost
+at the four-momentum `p`. A mirror reverses the momentum of the boosted particle, and turns the
+boost from rest into the boost back to rest. -/
+lemma standardBoost_parity_smul (p : Vector 3) :
+    standardBoost c hm ((LorentzGroup.parity : LorentzGroup 3) • p) = (standardBoost c hm p)⁻¹ := by
+  have hiff := Vector.lorentzGroup_smul_mem_massShell_iff (c := c) (m := m) (p := p)
+    (isOrthochronous_parity (d := 3))
+  by_cases hp : p ∈ Vector.massShell c m
+  · have hq : (LorentzGroup.parity : LorentzGroup 3) • p + Vector.restMomentum c m =
+        (LorentzGroup.parity : LorentzGroup 3) • (p + Vector.restMomentum c m) := by
+      rw [Vector.smul_add, Vector.parity_smul_restMomentum]
+    refine Subtype.ext ?_
+    rw [coe_standardBoost hm (hiff.mpr hp), coe_standardBoost_inv hm hp, hq,
+      Vector.minkowskiProduct_invariant, Vector.toHermitianMatrix_parity_smul]
+  · rw [standardBoost_of_notMem hm hp, standardBoost_of_notMem hm (mt hiff.mp hp), inv_one]
 
 end Lorentz.ISL2C

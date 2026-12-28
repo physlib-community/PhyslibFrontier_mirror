@@ -27,6 +27,10 @@ metric, the corresponding row of the matrix is also that of the identity matrix.
 The columns of the matrix of a Lorentz transformation are the images of the basis vectors. So a
 Lorentz transformation is determined by its action on Lorentz vectors, and the action is faithful.
 
+The parity transformation `LorentzGroup.parity` of Physlib reverses the spatial components of a
+four-vector and keeps its time component. Its matrix is the Minkowski matrix. It fixes every
+four-vector along the time axis, such as the four-momentum of a particle at rest.
+
 ## ii. Key results
 
 - `LorentzGroup.sum_minkowskiMatrix_mul_mul_eq` : the components of a Lorentz transformation,
@@ -37,18 +41,25 @@ Lorentz transformation is determined by its action on Lorentz vectors, and the a
   that of the identity matrix too.
 - `LorentzGroup.instFaithfulSMulVector` : a Lorentz transformation is determined by its action on
   Lorentz vectors.
+- `LorentzGroup.parity_smul_apply` : parity multiplies each component of a four-vector by the
+  diagonal entry of the Minkowski matrix.
+- `LorentzGroup.parity_smul_basis_inl` : parity fixes the time axis.
 
 ## iii. Table of contents
 
 - A. The Minkowski metric in components
 - B. Lorentz transformations fixing a basis vector
 - C. Faithfulness of the action on Lorentz vectors
+- D. Parity
 
 ## iv. References
 
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 1.1, the Lorentz group as the group preserving the Minkowski metric.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS1>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Parity (physics), the introduction, for parity as the flip of the sign
+  of the three spatial coordinates. <https://en.wikipedia.org/wiki/Parity_(physics)>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -126,5 +137,31 @@ instance instFaithfulSMulVector : FaithfulSMul (LorentzGroup d) (Lorentz.Vector 
   eq_of_smul_eq_smul {Λ Λ'} h := Subtype.ext <| Matrix.ext fun μ ν => by
     simpa [smul_eq_sum, basis_apply] using
       congrArg (fun p : Lorentz.Vector d => p μ) (h (basis ν))
+
+/-!
+
+## D. Parity
+
+-/
+
+/-- The matrix of the parity transformation is the Minkowski matrix. -/
+lemma val_parity : (parity : LorentzGroup d).1 = minkowskiMatrix := rfl
+
+/-- Parity multiplies the component `μ` of a four-vector `v` by the diagonal entry
+`minkowskiMatrix μ μ`. So it keeps the time component and reverses the spatial components. -/
+lemma parity_smul_apply (v : Lorentz.Vector d) (μ : Fin 1 ⊕ Fin d) :
+    ((parity : LorentzGroup d) • v) μ = minkowskiMatrix μ μ * v μ := by
+  rw [smul_eq_sum, val_parity, Finset.sum_eq_single μ (fun ν _ h => by
+    rw [minkowskiMatrix.off_diag_zero (Ne.symm h), zero_mul]) (by simp)]
+
+/-- Parity fixes the basis four-vector along the time axis. -/
+lemma parity_smul_basis_inl :
+    (parity : LorentzGroup d) • (basis (Sum.inl 0) : Lorentz.Vector d) = basis (Sum.inl 0) := by
+  ext μ
+  rw [parity_smul_apply, basis_apply]
+  split_ifs with h
+  · subst h
+    rw [minkowskiMatrix.inl_0_inl_0, mul_one]
+  · rw [mul_zero]
 
 end LorentzGroup

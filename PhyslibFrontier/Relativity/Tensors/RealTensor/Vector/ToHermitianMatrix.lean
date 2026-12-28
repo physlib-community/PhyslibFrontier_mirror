@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 public import PhyslibFrontier.Relativity.PauliMatrices.SelfAdjoint
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
@@ -35,6 +36,9 @@ four-vector, dividing `V` by `√⟪v, v⟫ₘ` gives a matrix of determinant on
 These facts give the boost from rest to a four-momentum as an explicit `SL(2, ℂ)` matrix,
 `Lorentz.ISL2C.standardBoost`.
 
+Parity reverses the spatial part `v⃗` of the four-vector. So it turns `v⁰ - v⃗·σ⃗` into
+`v⁰ + v⃗·σ⃗`, which is the adjugate of the matrix of `v`.
+
 ## ii. Key results
 
 - `Lorentz.Vector.toHermitianMatrix` : the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v`, as a linear
@@ -50,12 +54,15 @@ These facts give the boost from rest to a four-momentum as an explicit `SL(2, �
   `⟪v, v⟫ₘ`.
 - `Lorentz.Vector.det_inv_sqrt_smul_toHermitianMatrix` : for a timelike four-vector `v`, its
   matrix divided by `√⟪v, v⟫ₘ` has determinant one.
+- `Lorentz.Vector.toHermitianMatrix_parity_smul` : the matrix of the parity-reflected four-vector
+  is `v⁰ + v⃗·σ⃗`.
 
 ## iii. Table of contents
 
 - A. The matrix of a four-vector
 - B. The matrix is Hermitian and determines the four-vector
 - C. The square and the determinant of the matrix
+- D. Parity
 
 ## iv. References
 
@@ -173,6 +180,24 @@ lemma det_inv_sqrt_smul_toHermitianMatrix {v : Vector 3} (hv : 0 < ⟪v, v⟫ₘ
     ((((√⟪v, v⟫ₘ : ℝ) : ℂ)⁻¹) • toHermitianMatrix v).det = 1 := by
   rw [Matrix.det_smul, det_toHermitianMatrix, Fintype.card_fin, inv_pow, ← Complex.ofReal_pow,
     Real.sq_sqrt hv.le, inv_mul_cancel₀ (by exact_mod_cast hv.ne')]
+
+/-!
+
+## D. Parity
+
+-/
+
+/-- The matrix of the parity-reflected four-vector is `∑ μ, v μ • σ μ`, which is `v⁰ + v⃗·σ⃗`. Here
+`v` is the four-vector and `σ μ` are the Pauli matrices. -/
+lemma toHermitianMatrix_parity_smul (v : Vector 3) :
+    toHermitianMatrix ((LorentzGroup.parity : LorentzGroup 3) • v) = ∑ μ, v μ • σ μ := by
+  rw [toHermitianMatrix_apply]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [LorentzGroup.parity_smul_apply]
+  rcases μ with μ | i
+  · fin_cases μ
+    simp [minkowskiMatrix.inl_0_inl_0, pauliSelfAdjoint'_inl_val]
+  · simp [minkowskiMatrix.inr_i_inr_i, pauliSelfAdjoint'_inr_val]
 
 end Vector
 

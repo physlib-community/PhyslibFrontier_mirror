@@ -37,9 +37,16 @@ matrix. So the two-component spinor turns as a spin state, as for `u(p)`.
 
 Write `‖η‖²` for the squared norm `η†η`. The left-handed and dual right-handed components of
 `v(p)` overlap in `-‖η‖²`, so the Lorentz scalar `v̄ v` is `-2 ‖η‖²`. The density `v†v` is
-`2 p⁰ / (m c)` times `‖η‖²`, as for `u(p)`. Finally `ū v = 0` for every `u(p)` and `v(p)` at the
+`2 p⁰ / (m c)` times `‖η‖²`, as for `u(p)`. Also `ū v = 0` for every `u(p)` and `v(p)` at the
 same four-momentum `p`. So the particle and antiparticle spinors are orthogonal for the
 Lorentz-invariant product of Dirac spinors.
+
+Parity acts on Dirac spinors by the gamma matrix `γ⁰`, which exchanges the two components. Write
+`p̃` for the parity-reflected four-momentum `LorentzGroup.parity • p`. The standard boost at `p̃`
+is `B⁻¹`. So `γ⁰ v(p) = (-B⁻¹ η, B η)` is minus the spinor `v(p̃)` with the same two-component
+spinor. In contrast, `γ⁰ u(p) = u(p̃)` has no sign. So a particle and its antiparticle have
+opposite intrinsic parity. Finally `u†(p) v(p̃) = 0`. This orthogonality is the one used to
+expand the Dirac Hamiltonian in particles and antiparticles.
 
 ## ii. Key results
 
@@ -59,6 +66,11 @@ Lorentz-invariant product of Dirac spinors.
 - `star_left_dotProduct_dualRight_add_star_dualRight_dotProduct_left_uSpinor_vSpinor` : the
   particle and antiparticle spinors are orthogonal, `ū v = 0`. The name, in `Fermion.Dirac`, is
   given without its namespace to fit on the line.
+- `Fermion.Dirac.gamma_inl_zero_vSpinor_apply` : parity, `γ⁰`, turns `v(p)` into minus `v(p̃)` at
+  the parity-reflected four-momentum. So particle and antiparticle have opposite intrinsic parity.
+- `star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor_vSpinor_parity_smul` :
+  the particle spinor at `p` and the antiparticle spinor at `p̃` are orthogonal, `u†(p) v(p̃) = 0`.
+  The name is in `Fermion.Dirac`.
 
 ## iii. Table of contents
 
@@ -66,6 +78,7 @@ Lorentz-invariant product of Dirac spinors.
 - B. The explicit form
 - C. Rotations
 - D. Normalization and orthogonality
+- E. Parity
 
 ## iv. References
 
@@ -79,6 +92,14 @@ Lorentz-invariant product of Dirac spinors.
 * Steane, An introduction to spinors, section VI, the text after Table IV: the Dirac spinors with
   `ϕ_R = -χ_L` at rest cover the other half of the states, and are interpreted as antiparticles.
   <https://ar5iv.labs.arxiv.org/html/1312.3824#S6.T4>. [ref: steane2013_spinors]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.5, for the
+  orthogonality `u†(p) v(p̃) = 0` of particle and antiparticle spinors at opposite momenta, and
+  section 3.6, for parity on Dirac fields and the relation `v(p̃) = -γ⁰ v(p)`.
+  [ref: peskin_schroeder_qft]
+* Wikipedia contributors, Parity (physics), section Quantum field theory, for the opposite
+  intrinsic parity of fermions and antifermions.
+  <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -256,10 +277,38 @@ lemma star_left_dotProduct_dualRight_add_star_dualRight_dotProduct_left_uSpinor_
         star (uSpinor c hm p ξ).dualRight.val ⬝ᵥ (vSpinor c hm p η).left.val = 0 := by
   rw [vSpinor_apply_eq_mk, uSpinor_apply_eq_mk]
   simp only
-  rw [star_mulVec, star_mulVec, ← dotProduct_mulVec, ← dotProduct_mulVec, mulVec_neg,
-    mulVec_mulVec, mulVec_mulVec, conjTranspose_standardBoost, conjTranspose_coe_standardBoost_inv,
-    ← SpecialLinearGroup.coe_mul, ← SpecialLinearGroup.coe_mul, mul_inv_cancel, inv_mul_cancel,
-    SpecialLinearGroup.coe_one, one_mulVec, dotProduct_neg, neg_add_cancel]
+  rw [dotProduct_neg, star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec,
+    star_coe_standardBoost_inv_mulVec_dotProduct_coe_standardBoost_mulVec, neg_add_cancel]
+
+/-!
+
+## E. Parity
+
+-/
+
+/-- Parity maps the Dirac spinor `v(p)` with two-component spinor `η` to minus the Dirac spinor at
+the parity-reflected four-momentum with the same two-component spinor. On Dirac spinors, parity
+acts by the gamma matrix `γ⁰`, which is `gamma (Sum.inl 0)`. The sign is the opposite of that for
+`u(p)`. -/
+lemma gamma_inl_zero_vSpinor_apply (p : Lorentz.Vector) (η : EuclideanSpace ℂ (Fin 2)) :
+    gamma (Sum.inl 0) (vSpinor c hm p η) =
+      -vSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) η := by
+  rw [vSpinor_apply_eq_mk, vSpinor_apply_eq_mk, gamma_inl_zero_apply, standardBoost_parity_smul,
+    inv_inv, neg_mk, LeftHandedWeyl.neg_mk, DualRightHandedWeyl.neg_mk, neg_neg]
+
+/-- The particle spinor `u(p)` with spin state `ξ` and the antiparticle spinor `v(p̃)` with
+two-component spinor `η` at the parity-reflected four-momentum `p̃` are orthogonal,
+`u†(p) v(p̃) = 0`. -/
+lemma star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor_vSpinor_parity_smul
+    (p : Lorentz.Vector) (ξ η : EuclideanSpace ℂ (Fin 2)) :
+    star (uSpinor c hm p ξ).left.val ⬝ᵥ
+        (vSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) η).left.val +
+      star (uSpinor c hm p ξ).dualRight.val ⬝ᵥ
+        (vSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) η).dualRight.val = 0 := by
+  rw [vSpinor_apply_eq_mk, uSpinor_apply_eq_mk, standardBoost_parity_smul, inv_inv]
+  simp only
+  rw [dotProduct_neg, star_coe_standardBoost_mulVec_dotProduct_coe_standardBoost_inv_mulVec,
+    star_coe_standardBoost_inv_mulVec_dotProduct_coe_standardBoost_mulVec, add_neg_cancel]
 
 end Dirac
 

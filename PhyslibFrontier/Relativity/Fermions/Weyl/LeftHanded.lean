@@ -53,6 +53,7 @@ therefore describes a particle of the single helicity `-1 / 2`.
 
 - `Fermion.LeftHandedWeyl.val_smul` : the components of a multiple of a spinor.
 - `Fermion.LeftHandedWeyl.val_neg` : the components of the negative of a spinor.
+- `Fermion.LeftHandedWeyl.neg_mk` : the negative of the spinor with given components.
 - `Fermion.LeftHandedWeyl.mk_eq_zero_iff` : a spinor is zero exactly when its components are.
 - `Fermion.LeftHandedWeyl.eq_basis_zero_add_basis_one` : every spinor is a combination of spin up
   and spin down.
@@ -128,6 +129,10 @@ lemma val_zero : (0 : LeftHandedWeyl).val = 0 := rfl
 components. -/
 @[simp]
 lemma val_neg (ψ : LeftHandedWeyl) : (-ψ).val = -ψ.val := rfl
+
+/-- The negative of the left-handed Weyl spinor with components `v` has components `-v`. -/
+@[simp]
+lemma neg_mk (v : Fin 2 → ℂ) : -(⟨v⟩ : LeftHandedWeyl) = ⟨-v⟩ := rfl
 
 /-- The left-handed Weyl spinor with components `v` is zero exactly when `v` is zero. -/
 @[simp]
