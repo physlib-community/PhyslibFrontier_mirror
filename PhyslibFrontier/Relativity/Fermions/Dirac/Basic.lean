@@ -23,13 +23,17 @@ such a matrix give the action of a linear map on the two Weyl spinors. The matri
 `SL(2, ℂ)`, the lift of the rotation by `2 π`, acts as minus the identity. Physlib's Dirac
 fermions carry no topology, so derivatives and integrals of spinor fields are taken in the chiral
 coordinates. The action of `SL(2, ℂ)` on these coordinates is the continuous linear equivalence
-`Fermion.Dirac.repCoordCLE A`. We also note that a Dirac fermion is zero exactly when both of its
-Weyl components are. The negative of a Dirac fermion negates both of its Weyl components, and a
-complex multiple of a Dirac fermion multiplies each component.
+`Fermion.Dirac.repCoordCLE A`. Bounds on the densities of the two Weyl spinors bound every chiral
+coordinate, which controls the growth of spinor amplitudes with the momentum. We also note that a
+Dirac fermion is zero exactly when both of its Weyl components are. The negative of a Dirac fermion
+negates both of its Weyl components, and a complex multiple of a Dirac fermion multiplies each
+component.
 
 ## ii. Key results
 
 - `Fermion.Dirac.chiralBasis_repr_mk` : the chiral coordinates of a Dirac fermion.
+- `Fermion.Dirac.norm_chiralBasis_equivFun_le_of_re_star_dotProduct_le` : bounds on the densities
+  of the two Weyl spinors bound every chiral coordinate.
 - `Fermion.Dirac.apply_mk_of_toMatrix_eq_fromBlocks` : the chiral blocks of a linear map give its
   action on the two Weyl spinors.
 - `Fermion.Dirac.rep_toMatrix` : the action of `SL(2, ℂ)` is block diagonal in the chiral basis.
@@ -85,6 +89,27 @@ lemma chiralBasis_repr_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     conv_lhs => rw [LeftHandedWeyl.eq_sum_basis ψ, DualRightHandedWeyl.eq_sum_basis χ]
     simp [Fin.sum_univ_two]
   rw [h, chiralBasis.repr_sum_self]
+
+/-- The chiral coordinates of a Dirac fermion `u` are the two components of its left-handed spinor,
+followed by the two components of its dual right-handed spinor. -/
+lemma chiralBasis_equivFun_apply (u : Dirac) :
+    chiralBasis.equivFun u = ![u.left.val 0, u.left.val 1, u.dualRight.val 0, u.dualRight.val 1] :=
+  by rw [Module.Basis.equivFun_apply, ← chiralBasis_repr_mk]
+
+/-- If the densities `star u.left.val ⬝ᵥ u.left.val` and `star u.dualRight.val ⬝ᵥ u.dualRight.val`
+of the two Weyl spinors of the Dirac fermion `u` have real part at most `x * r ^ 2`, with `0 ≤ r`,
+then each chiral coordinate of `u` has modulus at most `√x * r`. -/
+lemma norm_chiralBasis_equivFun_le_of_re_star_dotProduct_le (u : Dirac) {x r : ℝ} (hr : 0 ≤ r)
+    (hl : (star u.left.val ⬝ᵥ u.left.val).re ≤ x * r ^ 2)
+    (hd : (star u.dualRight.val ⬝ᵥ u.dualRight.val).re ≤ x * r ^ 2) :
+    ‖chiralBasis.equivFun u‖ ≤ √x * r := by
+  simp only [dotProduct, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
+    Complex.conj_mul'] at hl hd
+  norm_cast at hl hd
+  rw [chiralBasis_equivFun_apply, ← Real.sqrt_sq hr, ← Real.sqrt_mul' _ (sq_nonneg _)]
+  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => Real.le_sqrt_of_sq_le ?_
+  fin_cases i <;> simp <;> nlinarith [sq_nonneg ‖u.left.val 0‖, sq_nonneg ‖u.left.val 1‖,
+    sq_nonneg ‖u.dualRight.val 0‖, sq_nonneg ‖u.dualRight.val 1‖]
 
 /-- Let the matrix of the linear map `f` on Dirac fermions in the chiral basis have the `2 × 2`
 blocks `A`, `B`, `C` and `D`. Then `f` sends the fermion with left-handed spinor `ψ` and dual

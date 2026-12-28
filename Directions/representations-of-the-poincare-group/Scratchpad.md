@@ -856,8 +856,8 @@ of explicit matrices, `fun_prop` proves each branch measurable, with the coordin
 spatial momenta lie in the hyperplane `ker (EuclideanSpace.projₗ (i + 1))`, null by
 `Measure.addHaar_submodule`) and `ae_masslessOrbitMeasure_add_pos`. `WignerElement.lean` `measurable_coe_wignerElement` (measurable
 matrices `(L p).1` give a measurable Wigner element matrix for each `g`; proved entrywise with
-`Matrix.measurable_iff`, since `Matrix` has no `SecondCountableTopology` instance, so
-`Continuous.measurable2` with matrix products fails). Matrices get their measurable space from
+`Matrix.measurable_iff`; at the time `Matrix` had no `SecondCountableTopology` instance, so
+`Continuous.measurable2` with matrix products failed; the ForMathlib instances now exist). Matrices get their measurable space from
 `Mathlib.Analysis.Matrix.MeasurableSpace`. Tips: the coercion of an orbit element is
 `(k : Vector 3)`; `k.val μ` elaborates as Physlib's `Vector.val` and does not match;
 `continuous_finset_sum` is now `continuous_finsetSum`, `measurable_subtype_coe` is
@@ -884,9 +884,9 @@ now the `private` helper `aestronglyMeasurable_of_measurable_coe` in that sectio
 `aestronglyMeasurable_inv_mul`). Tips:
 `eLpNorm_norm`, `eLpNorm_congr_norm_ae` and `eLpNorm_comp_measurePreserving` need
 `AEStronglyMeasurable` hypotheses; for membership use `MemLp.congr_norm`,
-`MemLp.comp_measurePreserving` and `MemLp.aestronglyMeasurable`; `Matrix` lacks
-`PseudoMetrizableSpace`/`SecondCountableTopology` instances, give them by `inferInstanceAs` on
-`Fin 2 → Fin 2 → ℂ`; `AEStronglyMeasurable.comp_measurePreserving` on `inducedRepresentation`
+`MemLp.comp_measurePreserving` and `MemLp.aestronglyMeasurable`; `Matrix` gets
+`PseudoMetrizableSpace`/`SecondCountableTopology` from the ForMathlib
+`Topology/Algebra/Group/Matrix.lean` instances (reviewers rejected local `inferInstanceAs` copies); `AEStronglyMeasurable.comp_measurePreserving` on `inducedRepresentation`
 times out unless the function is first rewritten (`funext inducedRepresentation_apply`) as
 `F ∘ (Λ • ·)`; `filter_upwards […] with k hk` must be on one line.
 
@@ -2657,7 +2657,8 @@ Dirac fields of `L²` spin one-half states: `USpinor.lean` section A
 `InducedRepresentationCongr.lean`), section F `norm_chiralBasis_equivFun_uSpinor_le`
 (`≤ √(2 p⁰ / (m c)) ‖ξ‖`, from the density `u†u`), `_le_mul_norm` (`≤ 2 / (m c) ‖p‖ ‖ξ‖`),
 `aestronglyMeasurable_chiralBasis_equivFun_uSpinor` (via `uSpinor_apply_eq_mk`, `chiralBasis_repr_mk`,
-`SpecialLinearGroup.coe_inv` and local matrix metrizable/second-countable instances) and
+`SpecialLinearGroup.coe_inv` and the ForMathlib `Matrix.instPseudoMetrizableSpace` /
+`Matrix.instSecondCountableTopology` instances) and
 `integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor` (moment `n + 1` of `ξ` gives moment `n` of
 the amplitudes; any measure on the orbit). `MomentumSpaceSolutions/PlaneWaveIntegral.lean` (now
 imports `USpinor.lean`) section C `contDiff_planeWaveIntegral` (chiral components `C^N` from the
@@ -2669,6 +2670,45 @@ version can be told apart; the longer suggested name passes 100 characters). Tip
 that file write the orbit as `MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector)`
 (without the ascription an `SMul` instance is stuck); in `USpinor.lean` write `uSpinor c hm k.1`
 (the ascription `(k : Lorentz.Vector)` fails there).
+
+Massless Dirac fields of helicity states: `MasslessMomentum/Basic.lean`
+`timeComponent_toLorentzGroup_smul_masslessMomentum` (`= E / c (‖A.1 0 1‖² + ‖A.1 1 1‖²)`; give
+`(c := c) (E := E)` to `toLorentzGroup_smul_masslessMomentum_eq_iff`, else `E` unifies with the
+time component). `HelicityEquiv.lean` (now imports `StandardLorentzTransformation.lean`) section C:
+`rep_helicityEquiv_symm_apply` (`rep A` of the amplitudes `a` is
+`⟨⟨a.1 • ![A01, A11]⟩, ⟨a.2 • ![star A11, -star A01]⟩⟩`; reuse it instead of computing
+`(A⁻¹)ᴴ`), the densities `star_left_dotProduct_left_rep_helicityEquiv_symm` (`= p⁰ / q⁰ ‖a.1‖²`)
+and `star_dualRight_dotProduct_dualRight_rep_helicityEquiv_symm`, and
+`norm_chiralBasis_equivFun_rep_helicityEquiv_symm_le` (`≤ √(p⁰ / q⁰) ‖a‖`); section D (any
+measurable `L`, any measure): `aestronglyMeasurable_chiralBasis_equivFun_rep_helicityEquiv_symm`
+and `integrable_pow_mul_norm_chiralBasis_equivFun_rep_helicityEquiv_symm` (moments `n` and `n + 1`
+of `ψ` give moment `n`; both are needed, since `‖k‖` can be small on the light cone). These hold for
+every `A` with `A q = p`, so no bound on `lightFrontBoost` was needed. Dirac
+`MomentumSpaceSolutions/PlaneWaveIntegral.lean` section E, `section MasslessHelicity` (with the
+`μ₀` notation): `contDiff_…_inducedRepresentationCongr_helicityEquiv_symm`,
+`diracOperator_…_inducedRepresentationCongr_helicityEquiv_symm` (`= 0`) and
+`dense_contDiff_and_diracOperator_planeWaveIntegral_helicityEquiv_symm_eq_zero` (in
+`Lp ℂ 2 μ₀ × Lp ℂ 2 μ₀`, a pair of helicity states, via `Dense.prod`; any measurable `L`, e.g.
+`lightFrontBoost`). Tips: `simp only [Lorentz.ISL2C.inducedRepresentationCongr_apply]` turns the
+amplitude into `rep (L k) ((helicityEquiv c hE).symm (ψ k))`; a multi-line term inside
+`(by simpa using …)` fails to parse, use a `have` first; `‖(a, b)‖` is `max` (`Prod.norm_def`,
+`max_le_add_of_nonneg`). The same change added the ForMathlib instances
+`Matrix.instSecondCountableTopology` and `Matrix.instPseudoMetrizableSpace`
+(`Topology/Algebra/Group/Matrix.lean`, now imported by `StandardLorentzTransformation.lean`) and
+removed the local `inferInstanceAs` copies from `StandardLorentzTransformation.lean` and
+`USpinor.lean`; the new measurability proof in `HelicityEquiv.lean` uses the instances directly.
+Frontier `Vector/Basic.lean` section A gained `Lorentz.Vector.timeComponent_le_norm`
+(`v.timeComponent ≤ ‖v‖`; reviewers rejected repeating its proof as a local `have`; the
+`HelicityEquiv.lean` and `USpinor.lean` moment bounds now use it). `Dirac/Basic.lean` section A
+gained `chiralBasis_equivFun_apply` (`= ![u.left.val 0, u.left.val 1, u.dualRight.val 0,
+u.dualRight.val 1]`) and `norm_chiralBasis_equivFun_le_of_re_star_dotProduct_le` (both Weyl
+densities, real part, at most `x * r ^ 2`, `0 ≤ r`: every chiral coordinate at most `√x * r`);
+reviewers rejected repeating these steps in the `uSpinor` and helicity bounds, which are now a few
+lines from the density lemmas (for a sum of densities, use Mathlib's `dotProduct_star_self_nonneg`
+with `open scoped ComplexOrder` and `Complex.nonneg_iff`). Reuse them for any spinor bound.
+Docs: write densities in the lemma's Lean form (`star u.left.val ⬝ᵥ u.left.val`, or
+`star φ.val ⬝ᵥ φ.val` once `φ` is named), not `ψ†ψ` or a letter the statement lacks; in
+`Dirac/Basic.lean` `ψ` already names the left-handed spinor.
 
 ## Next steps
 
@@ -2817,9 +2857,10 @@ that file write the orbit as `MulAction.orbit (restricted 3) (restMomentum c m :
    and helicity versions and the covariance of the field of every `L²` state of
    `inducedUnitaryRepresentationSpinOneHalf` (see Done), and so are smooth Dirac solutions for
    `ℂ²` states of finite moments and their density in the massive spin one-half `L²` space (see
-   Done). Next for it: the same density for the massless Dirac (helicity) states (the amplitudes
-   are `rep (lightFrontBoost …)` of the helicity amplitudes; needs a growth bound for
-   `lightFrontBoost`, which is not continuous at the ray along `-z`), and Klein–Gordon for the
+   Done), and so is the same density for the massless Dirac (helicity) states (see Done). Next
+   for it: the massless density stated for the bundled helicity one-particle spaces with their
+   unitary action (e.g. `Lp (WithLp 2 (ℂ × ℂ)) 2 μ₀`, which needs an inner-product spin space for
+   `helicityEquiv`), and Klein–Gordon for the
    chiral components of these dense states (`dAlembertian_planeWaveIntegral` with moment 2). The photon plane-wave integral, its smoothness and Maxwell's equations are done
    (see Done), and so are its real-linearity, its field-strength formula and translations (see
    Done), and so is the Poincaré covariance of its field strength under

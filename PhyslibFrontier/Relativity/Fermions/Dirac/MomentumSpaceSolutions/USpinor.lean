@@ -321,6 +321,7 @@ lemma gamma_inl_zero_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ
 -/
 
 open MeasureTheory
+open scoped ComplexOrder
 
 /-- Let `p` be a four-momentum on the positive-energy mass shell. Each chiral component of the
 Dirac spinor `u(p)` with spin state `ξ` has modulus at most `√(2 p⁰ / (m c)) ‖ξ‖`, with `m` the
@@ -329,25 +330,18 @@ lemma norm_chiralBasis_equivFun_uSpinor_le (hp : p ∈ massShell c m)
     (ξ : EuclideanSpace ℂ (Fin 2)) :
     ‖chiralBasis.equivFun (uSpinor c hm p ξ)‖ ≤
       √(2 * p.timeComponent / (m * c.val)) * ‖ξ‖ := by
-  have hd := star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor hm hp ξ
-  set u := uSpinor c hm p ξ
-  have hS : ‖u.left.val 0‖ ^ 2 + ‖u.left.val 1‖ ^ 2 +
-      (‖u.dualRight.val 0‖ ^ 2 + ‖u.dualRight.val 1‖ ^ 2) =
-      2 * p.timeComponent / (m * c.val) * ‖ξ‖ ^ 2 := by
-    simp only [dotProduct, Fin.sum_univ_two, Pi.star_apply, Complex.star_def,
-      Complex.conj_mul'] at hd
-    exact_mod_cast hd
-  have hc : chiralBasis.equivFun u =
-      ![u.left.val 0, u.left.val 1, u.dualRight.val 0, u.dualRight.val 1] := by
-    rw [Module.Basis.equivFun_apply, ← chiralBasis_repr_mk]
-  rw [← Real.sqrt_sq (norm_nonneg ξ), ← Real.sqrt_mul' _ (sq_nonneg _), ← hS, hc]
-  refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).2 fun i => Real.le_sqrt_of_sq_le ?_
-  fin_cases i <;> simp <;> nlinarith [sq_nonneg ‖u.left.val 0‖, sq_nonneg ‖u.left.val 1‖,
-    sq_nonneg ‖u.dualRight.val 0‖, sq_nonneg ‖u.dualRight.val 1‖]
+  have hd := congrArg Complex.re
+    (star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor hm hp ξ)
+  rw [Complex.add_re, Complex.ofReal_re] at hd
+  have hl := (Complex.nonneg_iff.1 (dotProduct_star_self_nonneg (uSpinor c hm p ξ).left.val)).1
+  have hr :=
+    (Complex.nonneg_iff.1 (dotProduct_star_self_nonneg (uSpinor c hm p ξ).dualRight.val)).1
+  exact norm_chiralBasis_equivFun_le_of_re_star_dotProduct_le _ (norm_nonneg ξ) (by linarith)
+    (by linarith)
 
 /-- Let `p` be a four-momentum on the positive-energy mass shell. Each chiral component of the
-Dirac spinor `u(p)` with spin state `ξ` has modulus at most `2 / (m c) ‖p‖ ‖ξ‖`, with `‖p‖` the
-Euclidean norm of `p`, `m` the mass and `c` the speed of light. -/
+Dirac spinor `u(p)` with spin state `ξ` has modulus at most `2 / (m c) ‖p‖ ‖ξ‖`. Here `‖p‖` is the
+Euclidean norm of `p`. `m` is the mass and `c` the speed of light. -/
 lemma norm_chiralBasis_equivFun_uSpinor_le_mul_norm (hp : p ∈ massShell c m)
     (ξ : EuclideanSpace ℂ (Fin 2)) :
     ‖chiralBasis.equivFun (uSpinor c hm p ξ)‖ ≤ 2 / (m * c.val) * ‖p‖ * ‖ξ‖ := by
@@ -355,9 +349,7 @@ lemma norm_chiralBasis_equivFun_uSpinor_le_mul_norm (hp : p ∈ massShell c m)
   have h1 : m * c.val ≤ p.timeComponent := by
     rw [timeComponent_eq_sqrt_of_mem_massShell hp]
     exact Real.le_sqrt_of_sq_le (le_add_of_nonneg_right (sq_nonneg _))
-  have h2 : p.timeComponent ≤ ‖p‖ := by
-    rw [timeComponent_eq_apply_inl_zero]
-    exact (le_abs_self _).trans (abs_component_le_norm p (Sum.inl 0))
+  have h2 := timeComponent_le_norm p
   have h3 : 1 ≤ 2 * p.timeComponent / (m * c.val) := by
     rw [le_div_iff₀ hmc]
     linarith
@@ -376,10 +368,6 @@ lemma aestronglyMeasurable_chiralBasis_equivFun_uSpinor
       EuclideanSpace ℂ (Fin 2)} (hξ : AEStronglyMeasurable ξ ν) :
     AEStronglyMeasurable (fun k : MulAction.orbit (LorentzGroup.restricted 3) (restMomentum c m) =>
       chiralBasis.equivFun (uSpinor c hm k.1 (ξ k))) ν := by
-  have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin 2) (Fin 2) ℂ) :=
-    inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
-  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
-    inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
   have hB : AEStronglyMeasurable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
       (restMomentum c m) => (standardBoost c hm k).1) ν :=
     ((measurable_coe_standardBoost hm).comp measurable_subtypeVal).aestronglyMeasurable
@@ -401,8 +389,7 @@ lemma aestronglyMeasurable_chiralBasis_equivFun_uSpinor
       ((continuous_apply 1).comp h2).congr fun _ => rfl]
   refine (hg.comp_aestronglyMeasurable (hB.prodMk hξ)).congr (ae_of_all _ fun k => ?_)
   beta_reduce
-  rw [uSpinor_apply_eq_mk, Module.Basis.equivFun_apply, chiralBasis_repr_mk,
-    Matrix.SpecialLinearGroup.coe_inv]
+  rw [uSpinor_apply_eq_mk, chiralBasis_equivFun_apply, Matrix.SpecialLinearGroup.coe_inv]
 
 /-- Let `ξ` be a wave function of spin states on the orbit of the rest momentum, and `n` a
 natural number. If `‖k‖ ^ (n + 1)` times the norm of `ξ k` is integrable, then so is `‖k‖ ^ n`

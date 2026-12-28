@@ -15,8 +15,8 @@ public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 Physlib splits a Lorentz vector into its time component and its spatial part. In this module we
 show how the two parts behave when vectors are added, negated, subtracted and rescaled.
 
-The squared Euclidean norm of a Lorentz vector is the square of its time component plus the
-squared length of its spatial part.
+The time component of a Lorentz vector is at most its Euclidean norm. The squared Euclidean norm
+is the square of the time component plus the squared length of the spatial part.
 
 We then compute the spatial part of the unit vectors. It is zero for the unit vector in the time
 direction. For the unit vector along an axis of space, it is the unit vector along this axis. With
@@ -30,6 +30,7 @@ zero exactly when all its components are.
 ## ii. Key results
 
 - `Lorentz.Vector.timeComponent_add`, `Lorentz.Vector.spatialPart_add` : the parts of a sum.
+- `Lorentz.Vector.timeComponent_le_norm` : the time component is at most the Euclidean norm.
 - `Lorentz.Vector.norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq` : the squared Euclidean
   norm in terms of the time component and the spatial part.
 - `Lorentz.Vector.spatialPart_basis_inr` : the spatial part of the unit vector along an axis of
@@ -89,6 +90,10 @@ lemma timeComponent_sub (v w : Vector d) :
 /-- The time component of a rescaled Lorentz vector. -/
 lemma timeComponent_smul (c : ℝ) (v : Vector d) :
     (c • v).timeComponent = c * v.timeComponent := apply_smul c v _
+
+/-- The time component of a Lorentz vector is at most its Euclidean norm. -/
+lemma timeComponent_le_norm (v : Vector d) : v.timeComponent ≤ ‖v‖ :=
+  (le_abs_self _).trans (abs_component_le_norm v (Sum.inl 0))
 
 /-!
 

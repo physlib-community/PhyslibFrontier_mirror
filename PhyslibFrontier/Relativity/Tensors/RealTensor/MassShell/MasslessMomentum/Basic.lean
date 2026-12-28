@@ -80,6 +80,8 @@ the null rotations act nontrivially give the continuous-spin particles.
 - `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff` : the light-front form of
   `toLorentzGroup_smul_masslessMomentum`, which singles out the matrices that move the momentum
   along the z axis to a given four-momentum.
+- `Lorentz.Vector.timeComponent_toLorentzGroup_smul_masslessMomentum` : the time component
+  reached is `E / c` times the squared norm of the second column of the matrix.
 - `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff` : the lifted little group of the
   momentum along the z axis consists of the lower triangular matrices with a bottom-right entry
   of modulus one.
@@ -438,6 +440,17 @@ lemma toLorentzGroup_smul_masslessMomentum_eq_iff (A : SL(2, ℂ)) (p : Vector 3
       Complex.conj_im] at hre him
     ext μ
     rcases μ with μ | μ <;> fin_cases μ <;> simp [basis_apply] <;> linarith
+
+/-- An `SL(2, ℂ)` matrix `A` moves the momentum of energy `E` along the z axis to a four-momentum of
+time component `E / c` times `‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2`, the squared norm of its second
+column. Here `c` is the speed of light. -/
+lemma timeComponent_toLorentzGroup_smul_masslessMomentum (A : SL(2, ℂ)) :
+    (toLorentzGroup A • masslessMomentum c E (2 : Fin 3)).timeComponent =
+      E / c.val * (‖A.1 0 1‖ ^ 2 + ‖A.1 1 1‖ ^ 2) := by
+  obtain ⟨h1, h2, -⟩ :=
+    (toLorentzGroup_smul_masslessMomentum_eq_iff (c := c) (E := E) A _).1 rfl
+  rw [timeComponent_eq_apply_inl_zero]
+  linear_combination -(h1 + h2) / 2
 
 /-- The spinor of a massless four-momentum with positive light-front momentum. Let `p` be on the
 massless mass shell with `p⁰ + p_z > 0`, where `p⁰` is `p (Sum.inl 0)` and `p_x`, `p_y`, `p_z`

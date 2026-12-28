@@ -60,6 +60,13 @@ For a massless particle the chirality `γ⁵`, written `gamma5`, acts on the fie
 states. A wave function of helicity `-1/2` alone gives a left-handed field, and one of helicity
 `1/2` alone gives a right-handed field.
 
+A massless spin state is a pair of helicity amplitudes, through `Fermion.Dirac.helicityEquiv`.
+The spinor amplitudes then grow at most like the square root of the energy. So a wave function
+of helicity amplitudes with `‖k‖ ^ n` times its norm integrable for every natural number `n`
+gives a field with smooth chiral components. This field solves the massless Dirac equation. A
+one-particle state is a pair of states of the two helicity Hilbert spaces, on the measure
+`d³p / (2 ‖p‖)`. The states whose fields are smooth solutions are dense.
+
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveIntegral` : the plane-wave integral of a spin-1/2 wave function.
@@ -92,6 +99,15 @@ states. A wave function of helicity `-1/2` alone gives a left-handed field, and 
   a massless wave function of helicity `-1 / 2` gives a left-handed field.
 - `Fermion.Dirac.gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_self` :
   a massless wave function of helicity `1 / 2` gives a right-handed field.
+- `Fermion.Dirac.contDiff_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm` : a
+  massless wave function of helicity amplitudes with every `‖k‖ ^ n` times its norm integrable
+  gives a field with smooth chiral components.
+- `Fermion.Dirac.diracOperator_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm` :
+  a massless wave function of helicity amplitudes with integrable norm, and `‖k‖` and `‖k‖ ^ 2`
+  times its norm integrable, gives a solution of the massless Dirac equation.
+- `Fermion.Dirac.dense_contDiff_and_diracOperator_planeWaveIntegral_helicityEquiv_symm_eq_zero` :
+  the massless states, pairs of helicity states, whose fields are smooth solutions of the massless
+  Dirac equation are dense.
 - `Fermion.Dirac.ae_eq_zero_of_planeWaveIntegral_eq_zero` : on the positive-energy mass shell, a
   field that vanishes at time zero comes from a wave function that vanishes almost everywhere,
   when the chiral components of its spinor amplitudes are integrable.
@@ -676,6 +692,112 @@ lemma gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm_eq_
   have h : (fun k => (-(ψ k).1, (ψ k).2)) = ψ :=
     funext fun k => by rw [hψ k, neg_zero, ← hψ k]
   rw [gamma5_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm, h]
+
+section MasslessHelicity
+
+open Lorentz.Vector (masslessMomentum masslessOrbitMeasure minkowskiProduct_masslessMomentum_self
+  timeComponent_pos_of_mem_massShell masslessMomentum_mem_massShell
+  causallyFollows_zero_of_mem_massShell masslessOrbitMeasure_setOf_timeComponent_le_lt_top)
+open scoped ContDiff
+
+variable (hE : 0 < E)
+
+/-- The Lorentz-invariant measure `d³p / (2 ‖p‖)` on the positive-energy massless shell, as used by
+`Lorentz.ISL2C.inducedUnitaryRepresentationHelicity`. Here `p` is the spatial momentum. -/
+local notation "μ₀" => masslessOrbitMeasure
+  (minkowskiProduct_masslessMomentum_self (c := c) (E := E) (2 : Fin 3))
+  (timeComponent_pos_of_mem_massShell (masslessMomentum_mem_massShell hE 2))
+
+/-- Let `ψ` be a wave function of helicity amplitudes on the massless orbit of positive energy `E`.
+Let `‖k‖ ^ n` times its norm be integrable for every natural number `n`. Then the chiral
+components of its Dirac spinor field are smooth. Here `k` is the four-momentum on the orbit and
+`‖k‖` its Euclidean norm. The standard Lorentz transformation `L k` depends measurably on `k`. -/
+lemma contDiff_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm
+    {L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2)}
+    (hL : Measurable fun p => (L p).1)
+    {ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2))}
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ}
+    (hψ : AEStronglyMeasurable ψ ν)
+    (hψ' : ∀ n : ℕ, Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E 2) =>
+      ‖(k : Lorentz.Vector)‖ ^ n * ‖ψ k‖) ν) :
+    ContDiff ℝ ∞ (fun y => chiralBasis.equivFun (planeWaveIntegral ℏ L ν
+      (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE.ne').symm ψ) y)) := by
+  have h₀ := integrable_pow_mul_norm_chiralBasis_equivFun_rep_helicityEquiv_symm hE hL hψ 0
+    (hψ' 0) (hψ' 1)
+  refine contDiff_planeWaveIntegral ℏ L ν ?_ fun n _ => ?_ <;>
+    simp only [Lorentz.ISL2C.inducedRepresentationCongr_apply]
+  · exact (integrable_norm_iff
+      (aestronglyMeasurable_chiralBasis_equivFun_rep_helicityEquiv_symm hE.ne' hL hψ)).1
+      (by simpa using h₀)
+  · exact integrable_pow_mul_norm_chiralBasis_equivFun_rep_helicityEquiv_symm hE hL hψ n (hψ' n)
+      (hψ' (n + 1))
+
+variable {ℏ} in
+/-- Let `ψ` be a wave function of helicity amplitudes on the massless orbit of positive energy `E`.
+Let its norm, and `‖k‖` and `‖k‖ ^ 2` times its norm, be integrable. Then its Dirac spinor field
+solves the massless Dirac equation. Here `k` is the four-momentum on the orbit and `‖k‖` its
+Euclidean norm. `ℏ` is the nonzero reduced Planck constant. The standard Lorentz transformation
+`L k` depends measurably on `k`. -/
+lemma diracOperator_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm
+    (hℏ : ℏ ≠ 0) {L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2)}
+    (hL : Measurable fun p => (L p).1)
+    {ν : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E 2))}
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E 2) → ℂ × ℂ}
+    (hψ : AEStronglyMeasurable ψ ν)
+    (h₀ : Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E 2) =>
+      ‖ψ k‖) ν)
+    (h₁ : Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E 2) =>
+      ‖(k : Lorentz.Vector)‖ * ‖ψ k‖) ν)
+    (h₂ : Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E 2) =>
+      ‖(k : Lorentz.Vector)‖ ^ 2 * ‖ψ k‖) ν) :
+    diracOperator ℏ (planeWaveIntegral ℏ L ν
+      (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE.ne').symm ψ)) = 0 := by
+  have hi := integrable_pow_mul_norm_chiralBasis_equivFun_rep_helicityEquiv_symm hE hL hψ 0
+    (by simpa using h₀) (by simpa using h₁)
+  rw [diracOperator_planeWaveIntegral _ ν hℏ ?_ ?_, zero_mul, Complex.ofReal_zero, zero_smul] <;>
+    simp only [Lorentz.ISL2C.inducedRepresentationCongr_apply]
+  · exact (integrable_norm_iff
+      (aestronglyMeasurable_chiralBasis_equivFun_rep_helicityEquiv_symm hE.ne' hL hψ)).1
+      (by simpa using hi)
+  · have h := integrable_pow_mul_norm_chiralBasis_equivFun_rep_helicityEquiv_symm hE hL hψ 1
+      (by simpa using h₁) h₂
+    simpa using h
+
+variable {ℏ} in
+/-- The states of a massless Dirac particle whose fields have smooth chiral components and solve
+the massless Dirac equation are dense. A state is a pair of states of the two helicity Hilbert
+spaces, of helicity `-1 / 2` and `1 / 2`. The reference momentum has positive energy `E` along the
+z axis. The standard Lorentz transformation `L k` depends measurably on the four-momentum `k`.
+`ℏ` is the nonzero reduced Planck constant. -/
+lemma dense_contDiff_and_diracOperator_planeWaveIntegral_helicityEquiv_symm_eq_zero
+    (hℏ : ℏ ≠ 0) {L : Lorentz.ISL2C.StandardLorentzTransformation (masslessMomentum c E 2)}
+    (hL : Measurable fun p => (L p).1) :
+    Dense {f : Lp ℂ 2 μ₀ × Lp ℂ 2 μ₀ |
+      ContDiff ℝ ∞ (fun y => chiralBasis.equivFun (planeWaveIntegral ℏ L μ₀
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE.ne').symm
+          fun k => (f.1 k, f.2 k)) y)) ∧
+      diracOperator ℏ (planeWaveIntegral ℏ L μ₀
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ L (helicityEquiv c hE.ne').symm
+          fun k => (f.1 k, f.2 k))) = 0} := by
+  have hS := Lorentz.Vector.dense_setOf_forall_integrable_pow_mul_norm (E := ℂ) (ν := μ₀)
+    (causallyFollows_zero_of_mem_massShell (masslessMomentum_mem_massShell hE 2))
+    fun r => (masslessOrbitMeasure_setOf_timeComponent_le_lt_top _ _ r).ne
+  refine (hS.prod hS).mono ?_
+  rintro ⟨f₁, f₂⟩ ⟨h₁, h₂⟩
+  have hψ : AEStronglyMeasurable (fun k => (f₁ k, f₂ k)) μ₀ :=
+    (Lp.aestronglyMeasurable f₁).prodMk (Lp.aestronglyMeasurable f₂)
+  have hψ' (n : ℕ) : Integrable (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E 2) =>
+      ‖(k : Lorentz.Vector)‖ ^ n * ‖(f₁ k, f₂ k)‖) μ₀ :=
+    ((h₁ n).add (h₂ n)).mono' (((Lorentz.Vector.aestronglyMeasurable_norm_orbit _).pow n).mul
+      hψ.norm) (ae_of_all _ fun k => by
+        rw [Real.norm_of_nonneg (by positivity), Pi.add_apply, ← mul_add, Prod.norm_def]
+        exact mul_le_mul_of_nonneg_left (max_le_add_of_nonneg (norm_nonneg _) (norm_nonneg _))
+          (by positivity))
+  exact ⟨contDiff_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm ℏ hE hL hψ hψ',
+    diracOperator_planeWaveIntegral_inducedRepresentationCongr_helicityEquiv_symm hE hℏ hL hψ
+      (by simpa using hψ' 0) (by simpa using hψ' 1) (hψ' 2)⟩
+
+end MasslessHelicity
 
 /-!
 

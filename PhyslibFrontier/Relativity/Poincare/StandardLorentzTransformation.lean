@@ -10,6 +10,7 @@ public import PhyslibFrontier.Relativity.Poincare.WignerElement
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.Topology.Algebra.Group.Matrix
+public import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.Group.Matrix
 /-!
 
 # Standard Lorentz transformations of a momentum orbit
@@ -324,10 +325,6 @@ private lemma aestronglyMeasurable_of_measurable_coe
       (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup}
     (hR : Measurable fun k => ((R k : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ))
     (μ : Measure (MulAction.orbit (restricted 3) q)) : AEStronglyMeasurable R μ := by
-  have : TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin 2) (Fin 2) ℂ) :=
-    inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (Fin 2 → Fin 2 → ℂ))
-  have : SecondCountableTopology (Matrix (Fin 2) (Fin 2) ℂ) :=
-    inferInstanceAs (SecondCountableTopology (Fin 2 → Fin 2 → ℂ))
   have he : Topology.IsEmbedding fun A : (MulAction.stabilizer (restricted 3) q).comap
       toRestrictedLorentzGroup => ((A : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ) :=
     Matrix.SpecialLinearGroup.isClosedEmbedding_val.isEmbedding.comp
