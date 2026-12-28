@@ -23,7 +23,9 @@ transformations. They are the Lorentz transformations that can be built up conti
 identity. They keep the direction of time and the handedness of space.
 
 In this module we find what such a transformation keeps of a Lorentz vector, such as a
-four-momentum. Like every Lorentz transformation, it keeps the Minkowski square `⟪p, p⟫ₘ`. Being
+four-momentum. Like every Lorentz transformation, it keeps the Minkowski square `⟪p, p⟫ₘ`. It
+also keeps Minkowski products. So on an orbit, the components of the four-momenta along a
+four-vector take the same values as along any Lorentz transformation of that four-vector. Being
 orthochronous, it also keeps the sign of the time component of a vector that is not spacelike. For
 a four-momentum this is the sign of the energy. So it keeps the causal future of the origin. These
 are the four-momenta that are not spacelike and have nonnegative energy. A spacelike four-momentum
@@ -51,6 +53,9 @@ of the Lorentz matrix with the same column of the identity matrix.
 
 - `Lorentz.Vector.minkowskiProduct_self_eq_of_mem_orbit` : all vectors of an orbit have the same
   Minkowski square.
+- `Lorentz.Vector.exists_minkowskiProduct_eq_of_mem_orbit` : the components of the four-momenta
+  of an orbit along `a` take the same values as along `b` when `a` is a Lorentz transformation of
+  `b`.
 - `Lorentz.Vector.sign_timeComponent_eq_of_mem_orbit` : all vectors of the orbit of a vector that
   is not spacelike have time components of the same sign.
 - `Lorentz.Vector.timeComponent_pos_of_mem_orbit` : in particular, the orbit of a
@@ -135,6 +140,16 @@ lemma minkowskiProduct_self_eq_of_mem_orbit {p q : Vector d}
     (h : q ∈ MulAction.orbit (restricted d) p) : ⟪q, q⟫ₘ = ⟪p, p⟫ₘ := by
   obtain ⟨Λ, rfl⟩ := MulAction.mem_orbit_iff.mp h
   rw [Subgroup.smul_def, minkowskiProduct_invariant]
+
+/-- If the four-vector `a` is a restricted Lorentz transformation of the four-vector `b`, then
+every component `⟪k, b⟫ₘ` of a four-momentum `k` on the orbit of `q` is also the component
+`⟪k', a⟫ₘ` of some four-momentum `k'` on that orbit. -/
+lemma exists_minkowskiProduct_eq_of_mem_orbit {q a b : Vector d}
+    (hab : a ∈ MulAction.orbit (restricted d) b) (k : MulAction.orbit (restricted d) q) :
+    ∃ k' : MulAction.orbit (restricted d) q, ⟪(k' : Vector d), a⟫ₘ = ⟪(k : Vector d), b⟫ₘ := by
+  obtain ⟨Λ, rfl⟩ := MulAction.mem_orbit_iff.mp hab
+  exact ⟨Λ • k, by
+    rw [MulAction.orbit.coe_smul, Subgroup.smul_def, Subgroup.smul_def, minkowskiProduct_invariant]⟩
 
 /-!
 

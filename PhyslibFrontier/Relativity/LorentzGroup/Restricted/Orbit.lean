@@ -19,6 +19,10 @@ four-momentum. It also keeps the sign of the energy of a four-momentum that is n
 all there is. Two four-momenta lie in the same orbit exactly when they have the same Minkowski
 square and, unless they are spacelike, energies of the same sign. So the six kinds of momentum
 orbit listed in `Tensors/RealTensor/MassShell/MomentumOrbit.lean` are all different.
+In particular, a future timelike four-vector `a` is a Lorentz transformation of the time basis
+vector times `√⟪a, a⟫ₘ`. A spacelike one is a Lorentz transformation of the unit vector along any
+axis of space times `√(-⟪a, a⟫ₘ)`. This reduces questions about the components of four-momenta
+along `a` to the energy or to one momentum component.
 Because these invariants cut out each orbit, every orbit is a measurable set of four-momenta. This
 lets an integral over an orbit be written as an integral over four-momenta.
 
@@ -30,6 +34,10 @@ results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so
 - `Lorentz.Vector.mem_orbit_iff` : in `3 + 1` dimensions, two four-momenta lie in the same orbit
   exactly when they have the same Minkowski square and, unless spacelike, the same sign of energy.
 - `Lorentz.Vector.orbit_eq_orbit_iff` : the same, stated as an equality of orbits.
+- `Lorentz.Vector.mem_orbit_sqrt_smul_basis_inl` : a future timelike four-vector lies in the
+  orbit of a multiple of the time basis vector.
+- `Lorentz.Vector.mem_orbit_sqrt_neg_smul_basis_inr` : a spacelike four-vector lies in the orbit
+  of a multiple of the unit vector along any axis of space.
 - `Lorentz.Vector.measurableSet_orbit` : every momentum orbit is a measurable set, so integrals
   over an orbit are integrals over four-momenta.
 
@@ -99,6 +107,26 @@ lemma orbit_eq_orbit_iff {p q : Vector 3} :
     MulAction.orbit (restricted 3) q = MulAction.orbit (restricted 3) p ↔ ⟪q, q⟫ₘ = ⟪p, p⟫ₘ ∧
       (⟪p, p⟫ₘ < 0 ∨ SignType.sign q.timeComponent = SignType.sign p.timeComponent) := by
   rw [MulAction.orbit_eq_iff, mem_orbit_iff]
+
+/-- In `3 + 1` dimensions, a future timelike four-vector `a` is a proper orthochronous Lorentz
+transformation of the time basis vector times `√⟪a, a⟫ₘ`. -/
+lemma mem_orbit_sqrt_smul_basis_inl {a : Vector 3} (ha : 0 < ⟪a, a⟫ₘ)
+    (ht : 0 < a.timeComponent) :
+    a ∈ MulAction.orbit (restricted 3) (√⟪a, a⟫ₘ • basis (Sum.inl 0)) := by
+  refine mem_orbit_iff.2 ⟨?_, Or.inr ?_⟩
+  · rw [minkowskiProduct_smul_self, minkowskiProduct_basis_inl_self, mul_one, Real.sq_sqrt ha.le]
+  · rw [timeComponent_smul, timeComponent_basis_sum_inl, mul_one, sign_pos ht,
+      sign_pos (Real.sqrt_pos.2 ha)]
+
+/-- In `3 + 1` dimensions, a spacelike four-vector `a` is a proper orthochronous Lorentz
+transformation of the unit vector along any axis `i` of space times `√(-⟪a, a⟫ₘ)`. -/
+lemma mem_orbit_sqrt_neg_smul_basis_inr {a : Vector 3} (ha : ⟪a, a⟫ₘ < 0) (i : Fin 3) :
+    a ∈ MulAction.orbit (restricted 3) (√(-⟪a, a⟫ₘ) • basis (Sum.inr i)) := by
+  have hsq : ⟪√(-⟪a, a⟫ₘ) • (basis (Sum.inr i) : Vector 3), √(-⟪a, a⟫ₘ) • basis (Sum.inr i)⟫ₘ =
+      ⟪a, a⟫ₘ := by
+    rw [minkowskiProduct_smul_self, minkowskiProduct_basis_inr_self,
+      Real.sq_sqrt (neg_nonneg.2 ha.le), mul_neg_one, neg_neg]
+  exact mem_orbit_iff.2 ⟨hsq.symm, Or.inl (hsq.symm ▸ ha)⟩
 
 /-- In `3 + 1` dimensions, every momentum orbit is a measurable set of four-momenta. It is cut out
 by its Minkowski square and, unless spacelike, the sign of its energy. -/

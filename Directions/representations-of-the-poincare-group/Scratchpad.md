@@ -2372,6 +2372,21 @@ spell out "some constant `C` bounds `‖f‖` by `C` times the norm of `(P - r) 
 one letter (`ε`) for a hypothesis's bound variable and the conclusion's tolerance; name the
 measure `μ` in every docstring that writes it.
 
+Spectrum along every timelike and spacelike `a`: `Spectrum.lean` sections C, D (now "The spectrum
+of a massive / massless particle"): `exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure_iff_lt_sqrt`
+(future timelike `a`: bounded below iff `r < √⟪q, q⟫ₘ * √⟪a, a⟫ₘ`), `…_masslessOrbitMeasure_iff_neg`
+(iff `r < 0`); the `basis_inl` lemmas are now their corollaries. Spacelike `a`:
+`not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure` / `_masslessOrbitMeasure`
+(every real `r`) and the spatial-axis corollaries `…_basis_inr_sub_smul_…`. Helpers:
+`Restricted/Basic.lean` `exists_minkowskiProduct_eq_of_mem_orbit` (components along `a` and along
+any `b` with `a` in the orbit of `b` take the same values on an orbit; reuse it to reduce to a
+standard vector), `Restricted/Orbit.lean` `mem_orbit_sqrt_smul_basis_inl` (future timelike `a` is
+in the orbit of `√⟪a, a⟫ₘ • e_t`) and `mem_orbit_sqrt_neg_smul_basis_inr` (spacelike, any axis),
+`Vector/MinkowskiProduct.lean` `minkowskiProduct_basis_inr_left` (`= -w.spatialPart i`) and
+`minkowskiProduct_basis_inr_self` (`= -1`). Tip: `rw [Vector.minkowskiProduct_symm]` without
+arguments rewrites `⟪a, a⟫ₘ` hidden in `√⟪a, a⟫ₘ` (and in dependent subtype proofs); write
+`Vector.minkowskiProduct_symm _ (Vector.basis _)`.
+
 The closure and energy lemmas describe approximate eigenvalues directly. Zero is a spectral limit, not a momentum on the massless orbit.
 
 `ContinuousSpinL2Rep.lean` section B: for finite nonzero invariant measure and nonzero radius,
@@ -2421,10 +2436,13 @@ All three docstrings specify the finite nonzero rotation-invariant circle measur
    Poincaré covariance of the resolvent (see Done), and so are the approximate eigenvalues (limits
    of values `⟪k, a⟫ₘ` for measures positive on open sets) and the real approximate
    eigenvalues of energy divided by the speed of light form the intervals
-   `[√⟪q, q⟫ₘ, ∞)` (massive) and `[0, ∞)` (massless), see Done. Next for them: the essential
+   `[√⟪q, q⟫ₘ, ∞)` (massive) and `[0, ∞)` (massless), see Done. The real approximate eigenvalues along every
+   future timelike `a` (`[√⟪q, q⟫ₘ √⟪a, a⟫ₘ, ∞)` massive, `[0, ∞)` massless) and every spacelike
+   `a` (all of `ℝ`, so every momentum component) are done (see Done). Next for them: future null
+   `a` (on a massive orbit `⟪k, a⟫ₘ` takes every positive value and approaches `0`, so the
+   spectrum is `[0, ∞)`; needs an intermediate-value or explicit boost argument), the essential
    range in general (any `μ`, not only open-positive measures, and complex `z`, so a
-   characterisation "bounded below iff away from the essential range"), the spectrum of the
-   spatial components (all of `ℝ`) and of `P_a` for any future timelike `a`, the
+   characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
    the one-particle space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),

@@ -15,9 +15,10 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
 
 The vector between two events is a difference of Lorentz vectors. In this module we expand the
 Minkowski product of such a difference with itself. We also compute the Minkowski product with the
-unit vector in the time direction, and with a vector in the plane of the time direction and an axis
-of space. Rescaling by a positive factor gives a timelike vector the Minkowski square of any other
-timelike vector, and likewise for spacelike vectors. A vector that is not spacelike and has zero
+unit vector in the time direction, with the unit vector along an axis of space, and with a vector
+in the plane of the time direction and an axis of space. Rescaling by a positive factor gives a
+timelike vector the Minkowski square of any other timelike vector, and likewise for spacelike
+vectors. A vector that is not spacelike and has zero
 time component is zero.
 
 The Minkowski product is linear in each of its two vectors. For the second vector this is `map_add`,
@@ -37,6 +38,8 @@ These are the Poincaré transformations.
 
 - `Lorentz.Vector.minkowskiProduct_basis_inl_self` : the unit vector in the time direction has
   Minkowski square one.
+- `Lorentz.Vector.minkowskiProduct_basis_inr_self` : the unit vector along an axis of space has
+  Minkowski square minus one.
 - `Lorentz.Vector.minkowskiProduct_sub_sub_self` : the Minkowski product of a difference with
   itself.
 - `Lorentz.Vector.minkowskiProduct_basis_add_smul_basis` : the Minkowski product with a vector
@@ -94,6 +97,18 @@ lemma minkowskiProduct_basis_inl_left (w : Vector d) :
 lemma minkowskiProduct_basis_inl_self :
     ⟪(basis (Sum.inl 0) : Vector d), basis (Sum.inl 0)⟫ₘ = 1 := by
   rw [minkowskiProduct_basis_inl_left, timeComponent_basis_sum_inl]
+
+/-- The Minkowski product of the unit vector along the axis `i` of space with a vector is minus
+the component of the vector along that axis. -/
+lemma minkowskiProduct_basis_inr_left (i : Fin d) (w : Vector d) :
+    ⟪basis (Sum.inr i), w⟫ₘ = -w.spatialPart i := by
+  rw [minkowskiProduct_basis_left, minkowskiMatrix.inr_i_inr_i, neg_one_mul,
+    spatialPart_apply_eq_toCoord]
+
+/-- The unit vector along an axis of space has Minkowski square minus one. -/
+lemma minkowskiProduct_basis_inr_self (i : Fin d) :
+    ⟪(basis (Sum.inr i) : Vector d), basis (Sum.inr i)⟫ₘ = -1 := by
+  rw [minkowskiProduct_basis_inr_left, spatialPart_apply_eq_toCoord, basis_apply, ite_eq_left rfl]
 
 /-- The Minkowski product of a vector with the sum of the unit vector in the time direction and a
 multiple of the unit vector along an axis of space. -/
