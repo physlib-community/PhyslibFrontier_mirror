@@ -18,17 +18,23 @@ A massive scalar particle has one complex amplitude at each momentum on the posi
 mass shell. We integrate its squared modulus against the invariant measure `d³p / (2 p⁰)`.
 The standard boosts carry the rest momentum to each point of this shell. Since the little group
 acts trivially, the Wigner rotation drops out. A Lorentz transformation therefore just relabels
-momenta, while a translation multiplies the wave function by a phase.
+momenta, while a translation multiplies the wave function by a phase. Both depend continuously on
+the transformation. A small Poincaré transformation changes each state only a little. So the
+representation is strongly continuous, as Wigner's classification of the unitary representations
+assumes.
 
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZero` : the action of the Poincaré cover.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinZero_eq_smul` : the scalar action formula.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpinZero` : invariance of transition amplitudes.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinZero_ofTranslation_mul_ofSL2C` :
+  strong continuity.
 
 ## iii. Table of contents
 
 - A. The scalar representation on the massive positive-energy mass shell
+- B. Strong continuity
 
 ## iv. References
 
@@ -38,6 +44,10 @@ momenta, while a translation multiplies the wave function by a phase.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Unitary representation, section Formal definitions, strongly continuous
+  unitary representations of a topological group.
+  <https://en.wikipedia.org/wiki/Unitary_representation#Formal_definitions>.
+  [ref: wikipedia_unitary_representation]
 
 -/
 
@@ -110,5 +120,26 @@ lemma inner_inducedUnitaryRepresentationSpinZero (g : ISL2C) (f f' : Lp ℂ 2 μ
     inner ℂ (inducedUnitaryRepresentationSpinZero ℏ c hm g f)
       (inducedUnitaryRepresentationSpinZero ℏ c hm g f') = inner ℂ f f' :=
   inner_inducedUnitaryRepresentation _ _ _ _ _ _ _ g f f'
+
+
+/-!
+
+## B. Strong continuity
+
+-/
+
+/-- A massive scalar state changes continuously with the lift `A` in `SL(2, ℂ)` of a Lorentz
+transformation. -/
+lemma continuous_inducedUnitaryRepresentationSpinZero_ofSL2C (f : Lp ℂ 2 μₘ) :
+    Continuous fun A : SL(2, ℂ) => inducedUnitaryRepresentationSpinZero ℏ c hm (ofSL2C A) f :=
+  continuous_inducedUnitaryRepresentation_trivial_ofSL2C _ _ _ _ f
+
+/-- A massive scalar state transformed by `ofTranslation x.1 * ofSL2C x.2` depends continuously on
+the translation four-vector `x.1` and the lift `x.2` of a Lorentz transformation together. -/
+lemma continuous_inducedUnitaryRepresentationSpinZero_ofTranslation_mul_ofSL2C
+    (f : Lp ℂ 2 μₘ) :
+    Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
+      inducedUnitaryRepresentationSpinZero ℏ c hm (ofTranslation x.1 * ofSL2C x.2) f :=
+  continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C _ _ _ _ f
 
 end Lorentz.ISL2C

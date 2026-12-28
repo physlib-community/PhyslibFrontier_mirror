@@ -2539,6 +2539,31 @@ rejected repeating the rewrite chain, reuse it). Tips: scalar
 (with `neg_mul_neg` simp leaves `-(I * -I)`); for the injectivity rewrite give
 `(a := gammaMatrix p u)` to `.eq_iff`, else it rewrites the wrong side.
 
+Strong continuity for spin zero: `LorentzGroup/Basic.lean` section C
+`instContinuousSMulVector` (`ContinuousSMul (LorentzGroup d) (Vector d)`, via `smul_eq_sum`);
+`Restricted/Basic.lean` a `ContinuousSMul (restricted d) (orbit q)` instance (the
+`MeasurableConstSMul` instance now follows from it); `Restricted/Orbit.lean` `isGδ_orbit`
+(`measurableSet_orbit` is now its corollary) and the instance `instPolishSpaceOrbit`, so every
+measure on an orbit is `InnerRegularCompactLTTop` automatically (Mathlib's
+`instInnerRegularCompactLTTopOfIsCompletelyPseudoMetrizableSpace`); `SL2C/Basic.lean`
+`continuous_toRestrictedLorentzGroup`; `MassiveOrbitEquiv.lean` `continuous_massiveOrbitEquiv_symm`;
+`MassiveOrbitMeasure.lean` instance `isLocallyFiniteMeasure_massiveOrbitMeasure` (via Mathlib's
+`IsLocallyFiniteMeasure.withDensity_ofReal` and `MeasurableEquiv.map_apply`).
+`InducedUnitaryRepresentation.lean` section C `continuous_inducedUnitaryRepresentation_ofTranslation_apply`
+(joint in `(a, f)`, any `D`, via Mathlib's `continuous_prod_of_continuous_lipschitzWith'`), section D
+(trivial `D`): `inducedUnitaryRepresentation_trivial_ofSL2C` (`= Lp.compMeasurePreserving (k ↦
+toRestrictedLorentzGroup A⁻¹ • k)`), `continuous_inducedUnitaryRepresentation_trivial_ofSL2C`
+(`[IsLocallyFiniteMeasure μ]`, via Mathlib's `Continuous.compMeasurePreservingLp` and
+`ContinuousMap.continuous_of_continuous_uncurry`) and
+`continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C` (joint in `(a, A)`).
+`InducedUnitaryRepresentationSpinZero.lean` section B: the two massive spin-zero corollaries.
+Cites Wikipedia Unitary representation `#Formal_definitions` (`wikipedia_unitary_representation`).
+Tips: pass `(Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl)` explicitly to the
+general lemmas (with `_` the `rw` fails); composing the two continuity lemmas with `exact` times
+out, use `.congr fun x => ?_` then `simp only [Function.comp_apply, map_mul, mul_apply_eq_comp]`.
+Docs: reviewers want a term such as "Polish space" defined in the overview with the physics reason
+it is needed, and instance docstrings without a proof sketch.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2571,10 +2596,15 @@ rejected repeating the rewrite chain, reuse it). Tips: scalar
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
    `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
    of the translations and the four-momentum as their generator (on the states with
-   `⟪k, a⟫ₘ f` square integrable) are done (see Done). Next: strong continuity of the Lorentz
-   part `A ↦ inducedUnitaryRepresentation … (ofSL2C A) f` (needs a standard transformation
-   continuous on a set of full measure, e.g. `standardBoost` on the shell, and the Wigner element
-   continuous in `A`). The four-momentum operators `fourMomentumOperator` with their domains,
+   `⟪k, a⟫ₘ f` square integrable) are done (see Done). Strong continuity of the Lorentz part
+   (and of the whole representation, in the coordinates `(a, A)`) is done for spin zero, any
+   locally finite invariant measure, and for the massive scalar (see Done). Next: (i) the massless
+   scalar, which needs `IsLocallyFiniteMeasure (masslessOrbitMeasure …)` (the density `1 / (2 ‖p‖)`
+   is continuous on `{p ≠ 0}`) and a statement for `inducedUnitaryRepresentationHelicity` with
+   `n = 0` (its `D` is `helicityRepresentation c hE 0`, not literally `Representation.trivial`);
+   (ii) nonzero spin, which needs the Wigner element continuous in `A` at almost every momentum
+   (e.g. `standardBoost` is continuous on the shell), then dominated convergence for the spin
+   factor on top of `Continuous.compMeasurePreservingLp`. The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,

@@ -14,12 +14,16 @@ public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMom
 On the orbit of a future timelike momentum `q`, the time component is the positive square
 root of the squared spatial norm plus `⟪q, q⟫ₘ`. Thus spatial momentum gives global coordinates:
 every spatial momentum is the spatial part of exactly one four-momentum of the orbit, its
-on-shell four-momentum (`OnShellMomentum.lean`). The Jacobian of a Lorentz transformation in these
-coordinates is proved there, for massive and massless shells alike.
+on-shell four-momentum (`OnShellMomentum.lean`). These coordinates are continuous both ways, so
+four-momenta of the orbit are close exactly when their spatial momenta are. The Jacobian of a
+Lorentz transformation in these coordinates is proved there, for massive and massless shells
+alike.
 
 ## ii. Key results
 
 - `massiveOrbitEquiv` : spatial momentum parametrizes the orbit measurably.
+- `continuous_massiveOrbitEquiv_symm` : the spatial momentum depends continuously on the
+  four-momentum of the orbit.
 - `exists_timeComponent_massiveOrbitEquiv_eq` : every time component from `√⟪q, q⟫ₘ` (the mass
   times the speed of light) upwards occurs.
 - `bijective_spatialPart_smul_massiveOrbitEquiv` : a restricted Lorentz transformation acts
@@ -99,6 +103,10 @@ lemma massiveOrbitEquiv_symm_apply (k : MulAction.orbit (restricted 3) q) :
 /-- The four-momentum of the orbit depends continuously on its spatial momentum. -/
 lemma continuous_massiveOrbitEquiv : Continuous (massiveOrbitEquiv hm ht) :=
   continuous_induced_rng.2 (continuous_onShellMomentum q)
+
+/-- The spatial momentum of a four-momentum of the orbit depends continuously on it. -/
+lemma continuous_massiveOrbitEquiv_symm : Continuous (massiveOrbitEquiv hm ht).symm :=
+  (spatialCLM 3).continuous.comp continuous_subtypeVal
 
 /-!
 ## B. Lorentz transformations in spatial coordinates

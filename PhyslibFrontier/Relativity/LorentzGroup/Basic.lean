@@ -26,6 +26,8 @@ metric, the corresponding row of the matrix is also that of the identity matrix.
 
 The columns of the matrix of a Lorentz transformation are the images of the basis vectors. So a
 Lorentz transformation is determined by its action on Lorentz vectors, and the action is faithful.
+The transformed four-vector depends continuously on the Lorentz transformation and on the
+four-vector. This is needed for the continuity of the representations of the Poincaré group.
 
 The parity transformation `LorentzGroup.parity` of Physlib reverses the spatial components of a
 four-vector and keeps its time component. Its matrix is the Minkowski matrix. It fixes every
@@ -41,6 +43,8 @@ four-vector along the time axis, such as the four-momentum of a particle at rest
   that of the identity matrix too.
 - `LorentzGroup.instFaithfulSMulVector` : a Lorentz transformation is determined by its action on
   Lorentz vectors.
+- `LorentzGroup.instContinuousSMulVector` : the transformed four-vector depends continuously on
+  the Lorentz transformation and the four-vector.
 - `LorentzGroup.parity_smul_apply` : parity multiplies each component of a four-vector by the
   diagonal entry of the Minkowski matrix.
 - `LorentzGroup.parity_smul_basis_inl` : parity fixes the time axis.
@@ -49,7 +53,7 @@ four-vector along the time axis, such as the four-momentum of a particle at rest
 
 - A. The Minkowski metric in components
 - B. Lorentz transformations fixing a basis vector
-- C. Faithfulness of the action on Lorentz vectors
+- C. The action on Lorentz vectors
 - D. Parity
 
 ## iv. References
@@ -128,7 +132,7 @@ lemma val_apply_eq_of_smul_basis_eq (ν : Fin 1 ⊕ Fin d) (Λ : LorentzGroup d)
 
 /-!
 
-## C. Faithfulness of the action on Lorentz vectors
+## C. The action on Lorentz vectors
 
 -/
 
@@ -137,6 +141,17 @@ instance instFaithfulSMulVector : FaithfulSMul (LorentzGroup d) (Lorentz.Vector 
   eq_of_smul_eq_smul {Λ Λ'} h := Subtype.ext <| Matrix.ext fun μ ν => by
     simpa [smul_eq_sum, basis_apply] using
       congrArg (fun p : Lorentz.Vector d => p μ) (h (basis ν))
+
+/-- The transformed four-vector `Λ • v` depends continuously on the Lorentz transformation `Λ`
+and the four-vector `v` together. -/
+instance instContinuousSMulVector : ContinuousSMul (LorentzGroup d) (Lorentz.Vector d) where
+  continuous_smul := by
+    refine continuous_of_apply _ fun μ => ?_
+    simp only [smul_eq_sum]
+    refine continuous_finsetSum _ fun ν _ => ?_
+    have hΛ : Continuous fun Λ : LorentzGroup d => Λ.1 μ ν :=
+      (continuous_apply ν).comp ((continuous_apply μ).comp continuous_subtypeVal)
+    exact (hΛ.comp continuous_fst).mul ((coordCLM ν).continuous.comp continuous_snd)
 
 /-!
 

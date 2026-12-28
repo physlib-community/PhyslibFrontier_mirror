@@ -47,6 +47,8 @@ Lorentz covariance of the Dirac gamma matrices.
   Pauli matrix fixed under `M ↦ A M Aᵀ`.
 - `Lorentz.SL2C.coe_toRestrictedLorentzGroup` : the two maps to the Lorentz group agree.
 - `Lorentz.SL2C.continuous_toLorentzGroup` : the map to the Lorentz group is continuous.
+- `Lorentz.SL2C.continuous_toRestrictedLorentzGroup` : so is the map to the restricted Lorentz
+  group.
 - `Lorentz.SL2C.toLorentzGroup_smul_eq_of_mem_comap_stabilizer` : a little-group matrix leaves
   its four-vector unchanged.
 - `Lorentz.SL2C.minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer` : a little-group
@@ -119,6 +121,11 @@ lemma continuous_toLorentzGroup : Continuous toLorentzGroup := by
     fun_prop
   refine (Complex.continuous_re.comp h).congr fun A => ?_
   rw [Function.comp_apply, ← toLorentzGroup_eq_trace, Complex.ofReal_re, Function.comp_apply]
+
+/-- The restricted Lorentz transformation `toRestrictedLorentzGroup A` depends continuously on the
+`SL(2, ℂ)` matrix `A`, since `toLorentzGroup A` does. -/
+lemma continuous_toRestrictedLorentzGroup : Continuous toRestrictedLorentzGroup :=
+  continuous_induced_rng.2 continuous_toLorentzGroup
 
 /-- An `SL(2, ℂ)` matrix `A` conjugates the little group of a four-vector `p` in `SL(2, ℂ)` into
 the little group of the transformed four-vector `toLorentzGroup A • p`. If the Lorentz

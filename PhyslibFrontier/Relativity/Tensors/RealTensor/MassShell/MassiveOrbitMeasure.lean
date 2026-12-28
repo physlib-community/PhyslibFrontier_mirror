@@ -22,12 +22,15 @@ shells alike in `OnShellMomentum.lean`. `MasslessOrbitMeasure.lean` is the massl
 Integrals over the orbit are integrals over spatial momenta with the weight `1 / (2 p⁰)`. The
 weight is positive, so the null sets are those of Lebesgue measure in spatial coordinates. This
 turns integrals of plane waves at time zero into spatial Fourier transforms. Since the weight is
-positive, every nonempty open set of four-momenta on the orbit has positive measure.
+positive, every nonempty open set of four-momenta on the orbit has positive measure. Since it is
+continuous, every four-momentum has a neighbourhood of finite measure.
 
 ## ii. Key results
 
 - `massiveOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
 - `isOpenPosMeasure_massiveOrbitMeasure` : nonempty open sets have positive measure.
+- `isLocallyFiniteMeasure_massiveOrbitMeasure` : every four-momentum has a neighbourhood of finite
+  measure.
 - `smulInvariantMeasure_massiveOrbitMeasure` : Lorentz invariance by change of variables.
 - `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
@@ -105,6 +108,24 @@ instance isOpenPosMeasure_massiveOrbitMeasure : (massiveOrbitMeasure hm ht).IsOp
       (ENNReal.ofReal_pos.2 (by positivity)).ne')).isOpenPosMeasure
   exact (continuous_massiveOrbitEquiv hm ht).isOpenPosMeasure_map
     (massiveOrbitEquiv hm ht).surjective
+
+/-- Every four-momentum on the orbit has a neighbourhood of finite measure, since the density of
+the measure in spatial momentum coordinates is continuous. -/
+instance isLocallyFiniteMeasure_massiveOrbitMeasure :
+    IsLocallyFiniteMeasure (massiveOrbitMeasure hm ht) where
+  finiteAtNhds k := by
+    have hf : Continuous fun p : P => 1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)) := by
+      have h : Continuous fun p : P => 2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ) := by fun_prop
+      refine continuous_const.div h fun p => ?_
+      have hp : 0 < 2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ) := by positivity
+      exact hp.ne'
+    obtain ⟨V, hV, hVf⟩ := (IsLocallyFiniteMeasure.withDensity_ofReal (μ := volume) hf).finiteAtNhds
+      ((massiveOrbitEquiv hm ht).symm k)
+    refine ⟨(massiveOrbitEquiv hm ht).symm ⁻¹' V,
+      (continuous_massiveOrbitEquiv_symm hm ht).continuousAt.preimage_mem_nhds hV, ?_⟩
+    rw [massiveOrbitMeasure, MeasurableEquiv.map_apply, ← Set.preimage_comp,
+      MeasurableEquiv.symm_comp_self, Set.preimage_id]
+    exact hVf
 
 /-!
 ## B. Lorentz invariance

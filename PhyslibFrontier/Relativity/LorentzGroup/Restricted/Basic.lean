@@ -37,9 +37,11 @@ four-vector from below. This gives the lower bound on the spectrum of the four-m
 
 These are the invariants of the momentum orbits in Wigner's classification of the particles. The
 file `LorentzGroup/Restricted/Orbit.lean` shows that, in `3 + 1` dimensions, they fix the orbit.
-To change variables in integrals over such an orbit, we show that each restricted Lorentz
-transformation acts measurably on it. We use this when proving invariance of the measure on
-the positive-energy mass shell of a massive or massless particle. The Euclidean norm of the
+A restricted Lorentz transformation acts continuously on the orbit, jointly in the
+transformation and the four-momentum. So each restricted Lorentz transformation acts measurably on
+the orbit, which lets us change variables by it in integrals over the orbit. We use this when
+proving invariance of the measure on the positive-energy mass shell of a massive or massless
+particle. The Euclidean norm of the
 four-momenta is measurable on the orbit too, so that fall-off conditions at large momenta make
 sense. So is the set of four-momenta whose component along a fixed four-vector is bounded. Wave
 functions can be cut off to it. These cut-offs show that the four-momentum operator on the
@@ -71,7 +73,7 @@ of the Lorentz matrix with the same column of the identity matrix.
 
 ## iii. Table of contents
 
-- A. The orbit action, measurability and the Minkowski square
+- A. The orbit action, continuity, measurability and the Minkowski square
 - B. The sign of the time component
 - C. Stabilizers of basis vectors
 
@@ -108,15 +110,23 @@ variable {d : ℕ}
 
 /-!
 
-## A. The orbit action, measurability and the Minkowski square
+## A. The orbit action, continuity, measurability and the Minkowski square
 
 -/
+
+/-- On the orbit of any momentum, the transformed four-momentum depends continuously on the
+restricted Lorentz transformation and the four-momentum together. Continuous representations of
+the Poincaré group on wave functions over the orbit rely on this. -/
+instance (q : Vector d) :
+    ContinuousSMul (restricted d) (MulAction.orbit (restricted d) q) where
+  continuous_smul := continuous_induced_rng.2
+    (continuous_smul.comp (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)))
 
 /-- Each restricted Lorentz transformation acts measurably on the orbit of any momentum. This lets
 us change variables by a Lorentz transformation when integrating over the orbit. -/
 instance (q : Vector d) :
     MeasurableConstSMul (restricted d) (MulAction.orbit (restricted d) q) :=
-  ⟨fun Λ => (((actionCLM Λ.val).continuous.comp continuous_subtypeVal).subtype_mk _).measurable⟩
+  ⟨fun Λ => (continuous_const_smul Λ).measurable⟩
 
 /-- The Euclidean norm `‖k‖` of the four-momentum `k` is an almost everywhere strongly measurable
 function on the orbit, for every measure `ν` on it. Fall-off conditions on wave functions at large

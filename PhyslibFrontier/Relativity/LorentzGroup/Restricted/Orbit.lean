@@ -25,8 +25,14 @@ plus the unit vector along any axis of space. A spacelike one is a Lorentz trans
 unit vector along any axis of space times `√(-⟪a, a⟫ₘ)`. This reduces questions about the
 components of four-momenta along `a` to the energy, to one momentum component, or to their
 difference.
-Because these invariants cut out each orbit, every orbit is a measurable set of four-momenta. This
-lets an integral over an orbit be written as an integral over four-momenta.
+Because these invariants cut out each orbit, every orbit is a countable intersection of open sets
+of four-momenta. So it is a measurable set of four-momenta. This lets an integral over an orbit be
+written as an integral over four-momenta. It also makes the orbit a Polish space. A Polish space
+is a separable space whose topology comes from a complete metric. For every measure on such a
+space, a measurable set of finite measure has compact subsets of measure as close to its own as
+we like. This property, inner regularity, is what is needed to show that a one-particle state
+changes continuously under Lorentz transformations (`InducedUnitaryRepresentation.lean`, via
+Mathlib's `Continuous.compMeasurePreservingLp`).
 
 The proof writes the orbit of a four-momentum as a mass shell or a tachyonic shell, using the
 results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so this module is too.
@@ -51,8 +57,10 @@ results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so
   the component of a four-momentum of the orbit along the four-vector.
 - `Lorentz.Vector.mem_orbit_sqrt_neg_smul_basis_inr` : a spacelike four-vector lies in the orbit
   of a multiple of the unit vector along any axis of space.
+- `Lorentz.Vector.isGδ_orbit` : every momentum orbit is a countable intersection of open sets.
 - `Lorentz.Vector.measurableSet_orbit` : every momentum orbit is a measurable set, so integrals
   over an orbit are integrals over four-momenta.
+- `Lorentz.Vector.instPolishSpaceOrbit` : every momentum orbit is a Polish space.
 
 ## iii. Table of contents
 
@@ -210,27 +218,41 @@ lemma mem_orbit_sqrt_neg_smul_basis_inr {a : Vector 3} (ha : ⟪a, a⟫ₘ < 0) 
       Real.sq_sqrt (neg_nonneg.2 ha.le), mul_neg_one, neg_neg]
   exact mem_orbit_iff.2 ⟨hsq.symm, Or.inl (hsq.symm ▸ ha)⟩
 
-/-- In `3 + 1` dimensions, every momentum orbit is a measurable set of four-momenta. It is cut out
-by its Minkowski square and, unless spacelike, the sign of its energy. -/
-lemma measurableSet_orbit (p : Vector 3) : MeasurableSet (MulAction.orbit (restricted 3) p) := by
-  have hsq : Measurable fun q : Vector 3 => ⟪q, q⟫ₘ := by
+/-- In `3 + 1` dimensions, every momentum orbit is a countable intersection of open sets of
+four-momenta. -/
+lemma isGδ_orbit (p : Vector 3) : IsGδ (MulAction.orbit (restricted 3) p) := by
+  have hsq : Continuous fun q : Vector 3 => ⟪q, q⟫ₘ := by
     have := (minkowskiProduct (d := 3)).continuous₂
     fun_prop
-  have ht : Measurable fun q : Vector 3 => q.timeComponent := by
+  have ht : Continuous fun q : Vector 3 => q.timeComponent := by
     simp only [timeComponent_eq_apply_inl_zero]
-    exact (coordCLM _).continuous.measurable
+    exact (coordCLM _).continuous
   have h : MulAction.orbit (restricted 3) p = {q | ⟪q, q⟫ₘ = ⟪p, p⟫ₘ} ∩ ({_q | ⟪p, p⟫ₘ < 0} ∪
       {q | SignType.sign q.timeComponent = SignType.sign p.timeComponent}) :=
     Set.ext fun q => mem_orbit_iff
   rw [h]
-  refine (measurableSet_eq_fun hsq measurable_const).inter ((MeasurableSet.const _).union ?_)
+  refine (isClosed_eq hsq continuous_const).isGδ.inter (IsGδ.union ?_ ?_)
+  · by_cases h0 : ⟪p, p⟫ₘ < 0
+    · simp only [h0, Set.ofPred_true]
+      exact IsGδ.univ
+    · simp only [h0, Set.ofPred_false]
+      exact IsGδ.empty
   rcases lt_trichotomy p.timeComponent 0 with h0 | h0 | h0
   · simp only [sign_neg h0, sign_eq_neg_one_iff]
-    exact measurableSet_lt ht measurable_const
+    exact (isOpen_lt ht continuous_const).isGδ
   · simp only [h0, sign_zero, sign_eq_zero_iff]
-    exact measurableSet_eq_fun ht measurable_const
+    exact (isClosed_eq ht continuous_const).isGδ
   · simp only [sign_pos h0, sign_eq_one_iff]
-    exact measurableSet_lt measurable_const ht
+    exact (isOpen_lt continuous_const ht).isGδ
+
+/-- In `3 + 1` dimensions, every momentum orbit is a measurable set of four-momenta. -/
+lemma measurableSet_orbit (p : Vector 3) : MeasurableSet (MulAction.orbit (restricted 3) p) :=
+  (isGδ_orbit p).measurableSet
+
+/-- In `3 + 1` dimensions, every momentum orbit is a Polish space, a separable space with a
+complete metric giving its topology. -/
+instance instPolishSpaceOrbit (p : Vector 3) : PolishSpace (MulAction.orbit (restricted 3) p) :=
+  (isGδ_orbit p).polishSpace
 
 end Vector
 
