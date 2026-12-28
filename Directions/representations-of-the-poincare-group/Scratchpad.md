@@ -2413,6 +2413,26 @@ them).
 reviewers rejected the `one_smul` detour through `minkowskiProduct_basis_add_smul_basis`).
 The `r = 0` endpoint comes from the closure (values `r + ε / 2`).
 
+Reversed, past-directed and zero four-vectors: `FourMomentumOperator/Basic.lean` section B
+`mem_domain_fourMomentumOperator_neg_iff`, `fourMomentumOperator_neg` (`P_{-a} f = -P_a f`),
+`mem_domain_fourMomentumOperator_zero` (the domain is everything), `fourMomentumOperator_zero`.
+`Spectrum.lean` new section C (old C, D are now D, E):
+`exists_norm_le_mul_norm_fourMomentumOperator_neg_sub_smul_iff` (any measure: the bound for
+`-a` at `z` iff for `a` at `-z`; reuse it to transfer any spectral statement to `-a`) and
+`exists_norm_le_mul_norm_fourMomentumOperator_zero_sub_smul_iff` (`[NeZero μ]`: iff `z ≠ 0`);
+section D `…_massiveOrbitMeasure_iff_neg_sqrt_lt` (past timelike or null `a`: iff
+`-(√⟪q, q⟫ₘ √⟪a, a⟫ₘ) < r`), section E `…_masslessOrbitMeasure_iff_pos` (iff `0 < r`). Proof
+pattern: `obtain ⟨b, rfl⟩ : ∃ b, a = -b`, `Vector.minkowskiProduct_neg_neg`,
+`Vector.timeComponent_neg`, then the negation iff and the future-directed lemma.
+`SpectrumCondition.lean` (hypothesis `Vector.causallyFollows 0 (-a)` for past causal `a`):
+`re_inner_fourMomentumOperator_le_neg_sqrt_mul_sqrt_mul_norm_sq`, `re_inner_fourMomentumOperator_nonpos`,
+section D `bijective_…_sub_smul_of_neg_sqrt_lt`, `norm_le_mul_norm_…_sub_smul_of_neg_sqrt_lt`
+(via the private `add_sqrt_mul_sqrt_le_norm_minkowskiProduct_sub`). Tips: build the `-a` domain
+element as `⟨(f : Lp E 2 μ), (mem_domain_fourMomentumOperator_neg_iff (E := E) μ (a := a)).2 f.2⟩`
+(without the named arguments it fails to unify); rewrite `minkowskiProduct_neg_neg` before
+`map_neg`, which otherwise splits `⟪-a, -a⟫ₘ`. Docs: write "a four-vector `a` in the causal past
+of the origin" (reviewers read "in its causal past" as the past of `q`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2457,8 +2477,10 @@ The `r = 0` endpoint comes from the closure (values `r + ε / 2`).
    `[√⟪q, q⟫ₘ, ∞)` (massive) and `[0, ∞)` (massless), see Done. The real approximate eigenvalues along every
    future timelike `a` (`[√⟪q, q⟫ₘ √⟪a, a⟫ₘ, ∞)` massive, `[0, ∞)` massless) and every spacelike
    `a` (all of `ℝ`, so every momentum component) are done (see Done). Future null `a`
-   (`[0, ∞)` on both orbits) is done too (see Done). Next for them: past-directed `a` (the
-   operator along `-a` is minus that along `a`; would need a negation lemma), the essential
+   (`[0, ∞)` on both orbits) is done too (see Done). Past-directed `a` and `a = 0`, with the
+   past-directed expectation-value bound and bounded inverse, are done too (see Done), so the
+   real approximate eigenvalues are known along every four-vector on both orbits. Next for
+   them: the essential
    range in general (any `μ`, not only open-positive measures, and complex `z`, so a
    characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for

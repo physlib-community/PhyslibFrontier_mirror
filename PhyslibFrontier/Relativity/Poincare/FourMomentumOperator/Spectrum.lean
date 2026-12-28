@@ -32,9 +32,17 @@ minus the momentum along that axis. For a massive or a massless particle, the re
 eigenvalues of the operator along a future null `a` are all nonnegative numbers. For a massive
 particle zero is only a limit of positive values `⟪k, a⟫ₘ`.
 
-Finally take a spacelike four-vector `a`. For a massive or a massless particle, every real
+Next take a spacelike four-vector `a`. For a massive or a massless particle, every real
 number is an approximate eigenvalue of the operator along `a`. In particular this holds for each
 component of the momentum.
+
+The operator along the reversed four-vector `-a` is minus the operator along `a`. So reversing
+`a` reverses the sign of the approximate eigenvalues. For a past timelike or past null `a` they are
+the numbers at or below `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)` for a massive particle. They are the nonpositive
+numbers for a massless particle. Along the zero four-vector the operator is zero, and its only
+approximate eigenvalue is zero. Every four-vector is future timelike or null, past timelike or
+null, spacelike or zero. So these results give the real approximate eigenvalues along every
+four-vector.
 
 The argument uses approximate eigenvectors. Fix a complex number `z`. Suppose that every set of
 four-momenta `k` of the orbit with `⟪k, a⟫ₘ` near `z` has positive measure. Fix a tolerance
@@ -61,7 +69,8 @@ orbits. The same holds for a massless orbit and a future timelike `a`. A spaceli
 Lorentz transformation of the unit vector along the x axis times `√(-⟪a, a⟫ₘ)`. On both orbits,
 every real number is the momentum along the x axis of a four-momentum of the orbit. For every
 real number `r` below the bounds for a future timelike or future null `a`, the operator minus
-`r` has a bounded inverse, by `SpectrumCondition.lean`.
+`r` has a bounded inverse, by `SpectrumCondition.lean`. That file gives the same for every real
+number above the bound for a past timelike or past null `a`.
 
 ## ii. Key results
 
@@ -73,6 +82,10 @@ real number `r` below the bounds for a future timelike or future null `a`, the o
 - `not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_of_mem_closure` : for a measure
   positive on open sets, every limit of values `⟪k, a⟫ₘ` on the orbit is an approximate
   eigenvalue.
+- `exists_norm_le_mul_norm_fourMomentumOperator_neg_sub_smul_iff` : the approximate eigenvalues
+  along `-a` are minus those along `a`.
+- `exists_norm_le_mul_norm_fourMomentumOperator_zero_sub_smul_iff` : along the zero four-vector,
+  the only approximate eigenvalue is zero, for a nonzero measure on the orbit.
 - `exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure_iff_lt_sqrt` :
   with the massive orbit measure, the real approximate eigenvalues of the operator along a
   future timelike or future null four-vector `a` are exactly the numbers from
@@ -80,6 +93,10 @@ real number `r` below the bounds for a future timelike or future null `a`, the o
 - `exists_norm_le_mul_norm_fourMomentumOperator_basis_inl_sub_smul_massiveOrbitMeasure_iff_lt_sqrt`:
   with the massive orbit measure, the real approximate eigenvalues of the energy divided by the
   speed of light are exactly the numbers from `√⟪q, q⟫ₘ` upwards.
+- `exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure_iff_neg_sqrt_lt` :
+  with the massive orbit measure, the real approximate eigenvalues of the operator along a past
+  timelike or past null four-vector `a` are exactly the numbers up to
+  `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)`.
 - `not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure` : with the
   massive orbit measure, every real number is an approximate eigenvalue of the operator along a
   spacelike four-vector.
@@ -88,6 +105,9 @@ real number `r` below the bounds for a future timelike or future null `a`, the o
   timelike or future null four-vector are exactly the nonnegative numbers.
 - `exists_norm_le_mul_norm_fourMomentumOperator_basis_inl_sub_smul_masslessOrbitMeasure_iff_neg`:
   with the massless orbit measure, the same holds for the energy divided by the speed of light.
+- `exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_masslessOrbitMeasure_iff_pos` : with
+  the massless orbit measure, the real approximate eigenvalues of the operator along a past
+  timelike or past null four-vector are exactly the nonpositive numbers.
 - `not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_masslessOrbitMeasure` : with the
   massless orbit measure, every real number is an approximate eigenvalue of the operator along a
   spacelike four-vector.
@@ -96,8 +116,9 @@ real number `r` below the bounds for a future timelike or future null `a`, the o
 
 - A. Approximate eigenvectors
 - B. Measures positive on open sets
-- C. The spectrum of a massive particle
-- D. The spectrum of a massless particle
+- C. Reversed and zero four-vectors
+- D. The spectrum of a massive particle
+- E. The spectrum of a massless particle
 
 ## iv. References
 
@@ -210,7 +231,49 @@ lemma not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_of_mem_closure [
 
 /-!
 
-## C. The spectrum of a massive particle
+## C. Reversed and zero four-vectors
+
+-/
+
+/-- Reversing the four-vector `a` reverses the sign of the approximate eigenvalues. Take a complex
+number `z`. Some constant `C` bounds the norm of every state `f` of the domain by `C` times the norm
+of the operator along `-a` minus `z` applied to `f`. This holds exactly when some constant does the
+same for the operator along `a` minus `-z`. Here `μ` is the measure on the orbit. -/
+lemma exists_norm_le_mul_norm_fourMomentumOperator_neg_sub_smul_iff {a : SpaceTime 3} (z : ℂ) :
+    (∃ C : ℝ, ∀ f : (fourMomentumOperator (E := E) μ (-a)).domain,
+      ‖(f : Lp E 2 μ)‖ ≤ C * ‖fourMomentumOperator μ (-a) f - z • (f : Lp E 2 μ)‖) ↔
+    ∃ C : ℝ, ∀ f : (fourMomentumOperator (E := E) μ a).domain,
+      ‖(f : Lp E 2 μ)‖ ≤ C * ‖fourMomentumOperator μ a f - (-z) • (f : Lp E 2 μ)‖ := by
+  have key : ∀ (f : Lp E 2 μ) (ha : f ∈ (fourMomentumOperator μ a).domain),
+      ‖fourMomentumOperator μ (-a) ⟨f, (mem_domain_fourMomentumOperator_neg_iff μ).2 ha⟩ -
+        z • f‖ = ‖fourMomentumOperator μ a ⟨f, ha⟩ - (-z) • f‖ := fun f ha => by
+    rw [fourMomentumOperator_neg μ f ha, neg_smul, sub_neg_eq_add, ← norm_neg]
+    congr 1
+    abel
+  refine ⟨fun ⟨C, hC⟩ => ⟨C, fun f => ?_⟩, fun ⟨C, hC⟩ => ⟨C, fun f => ?_⟩⟩
+  · exact (hC ⟨f, (mem_domain_fourMomentumOperator_neg_iff μ).2 f.2⟩).trans_eq
+      (congrArg (C * ·) (key f f.2))
+  · have ha := (mem_domain_fourMomentumOperator_neg_iff μ).1 f.2
+    exact (hC ⟨f, ha⟩).trans_eq (congrArg (C * ·) (key f ha).symm)
+
+/-- The four-momentum operator along the zero four-vector has zero as its only approximate
+eigenvalue. Some constant `C` bounds the norm of every state `f` by `C` times the norm of the
+operator minus `z` applied to `f` exactly when the complex number `z` is nonzero. Here `μ` is a
+nonzero measure on the orbit. -/
+lemma exists_norm_le_mul_norm_fourMomentumOperator_zero_sub_smul_iff [SigmaFinite μ] [NeZero μ]
+    [Nontrivial E] (z : ℂ) :
+    (∃ C : ℝ, ∀ f : (fourMomentumOperator (E := E) μ 0).domain,
+      ‖(f : Lp E 2 μ)‖ ≤ C * ‖fourMomentumOperator μ 0 f - z • (f : Lp E 2 μ)‖) ↔ z ≠ 0 := by
+  refine ⟨fun h hz => not_exists_norm_le_mul_norm_fourMomentumOperator_sub_smul
+    (fun ε hε => ?_) h, fun hz => ⟨‖z‖⁻¹, fun f => ?_⟩⟩
+  · simp only [map_zero, Complex.ofReal_zero, hz, sub_zero, norm_zero, hε, Set.ofPred_true]
+    exact Measure.measure_univ_pos.2 (NeZero.ne μ)
+  · rw [fourMomentumOperator_zero, zero_sub, norm_neg, norm_smul,
+      inv_mul_cancel_left₀ (norm_ne_zero_iff.2 hz)]
+
+/-!
+
+## D. The spectrum of a massive particle
 
 -/
 
@@ -268,6 +331,21 @@ lemma
     (Vector.timeComponent_basis_sum_inl ▸ one_pos) r
   rwa [Vector.minkowskiProduct_basis_inl_self, Real.sqrt_one, mul_one] at h
 
+/-- For a massive particle with reference momentum `q`, take a past timelike or past null
+four-vector `a`. The real approximate eigenvalues of the four-momentum operator along `a` are
+exactly the numbers at or below `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)`. -/
+lemma exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure_iff_neg_sqrt_lt
+    [Nontrivial E] {a : SpaceTime 3} (ha : 0 ≤ ⟪a, a⟫ₘ) (hta : a.timeComponent < 0) (r : ℝ) :
+    (∃ C : ℝ, ∀ f : (fourMomentumOperator (E := E) μₘ a).domain,
+      ‖(f : Lp E 2 μₘ)‖ ≤ C * ‖fourMomentumOperator μₘ a f - (r : ℂ) • (f : Lp E 2 μₘ)‖) ↔
+      -(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ) < r := by
+  obtain ⟨b, rfl⟩ : ∃ b : SpaceTime 3, a = -b := ⟨-a, (neg_neg a).symm⟩
+  rw [Vector.minkowskiProduct_neg_neg] at ha ⊢
+  rw [Vector.timeComponent_neg, neg_lt_zero] at hta
+  rw [exists_norm_le_mul_norm_fourMomentumOperator_neg_sub_smul_iff, ← Complex.ofReal_neg,
+    exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_massiveOrbitMeasure_iff_lt_sqrt hm ht ha
+      hta, neg_lt]
+
 /-- For a massive particle, take a spacelike four-vector `a`. Every real number `r` is an
 approximate eigenvalue of the four-momentum operator along `a`. So no constant `C` bounds the norm
 of every state `f` of the domain by `C` times the norm of the operator minus `r` applied to `f`. -/
@@ -301,7 +379,7 @@ end MassiveOrbit
 
 /-!
 
-## D. The spectrum of a massless particle
+## E. The spectrum of a massless particle
 
 -/
 
@@ -345,6 +423,21 @@ lemma
   exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_masslessOrbitMeasure_iff_neg hm ht
     (Vector.minkowskiProduct_basis_inl_self ▸ zero_le_one)
     (Vector.timeComponent_basis_sum_inl ▸ one_pos) r
+
+/-- For a massless particle, take a past timelike or past null four-vector `a`. The real
+approximate eigenvalues of the four-momentum operator along `a` are exactly the nonpositive
+numbers. -/
+lemma exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_masslessOrbitMeasure_iff_pos
+    [Nontrivial E] {a : SpaceTime 3} (ha : 0 ≤ ⟪a, a⟫ₘ) (hta : a.timeComponent < 0) (r : ℝ) :
+    (∃ C : ℝ, ∀ f : (fourMomentumOperator (E := E) μ₀ a).domain,
+      ‖(f : Lp E 2 μ₀)‖ ≤ C * ‖fourMomentumOperator μ₀ a f - (r : ℂ) • (f : Lp E 2 μ₀)‖) ↔
+      0 < r := by
+  obtain ⟨b, rfl⟩ : ∃ b : SpaceTime 3, a = -b := ⟨-a, (neg_neg a).symm⟩
+  rw [Vector.minkowskiProduct_neg_neg] at ha
+  rw [Vector.timeComponent_neg, neg_lt_zero] at hta
+  rw [exists_norm_le_mul_norm_fourMomentumOperator_neg_sub_smul_iff, ← Complex.ofReal_neg,
+    exists_norm_le_mul_norm_fourMomentumOperator_sub_smul_masslessOrbitMeasure_iff_neg hm ht ha
+      hta, neg_lt_zero]
 
 /-- For a massless particle, take a spacelike four-vector `a`. Every real number `r` is an
 approximate eigenvalue of the four-momentum operator along `a`. So no constant `C` bounds the norm

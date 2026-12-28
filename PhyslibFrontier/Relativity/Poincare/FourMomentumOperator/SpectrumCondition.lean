@@ -32,6 +32,11 @@ resolvent at `r`, as built in `Resolvent.lean`. The four-momentum operator along
 then a bijection from its domain onto the Hilbert space, with a bounded inverse. So `r` is not in
 the spectrum.
 
+Now take a four-vector `a` in the causal past of the origin. The operator along `a` is minus the
+operator along `-a`. So its expectation value in a state `f` is at most
+`-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ) * ‖f‖ ^ 2`, and in particular nonpositive. Every real number above
+`-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)` is outside its spectrum.
+
 Along the time basis vector the four-momentum operator measures the energy divided by the speed of
 light. Its expectation value is then at least `√⟪q, q⟫ₘ` times the squared norm of the state. On a
 massive orbit, `√⟪q, q⟫ₘ` is the product of the mass and the speed of light. So the energy of a
@@ -42,8 +47,12 @@ contains every value from `√⟪q, q⟫ₘ` upwards.
 ## ii. Key results
 
 - `Lorentz.ISL2C.sqrt_mul_sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator` : the lower bound on
-  the expectation value of the four-momentum operator along a causal future four-vector.
+  the expectation value of the four-momentum operator along a four-vector in the causal future of
+  the origin.
 - `Lorentz.ISL2C.re_inner_fourMomentumOperator_nonneg` : this expectation value is nonnegative.
+- `Lorentz.ISL2C.re_inner_fourMomentumOperator_le_neg_sqrt_mul_sqrt_mul_norm_sq` : the upper
+  bound on the expectation value along a four-vector in the causal past of the origin.
+- `Lorentz.ISL2C.re_inner_fourMomentumOperator_nonpos` : this expectation value is nonpositive.
 - `Lorentz.ISL2C.sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator_basis_inl` : the energy is at
   least the rest energy.
 - `Lorentz.ISL2C.bijective_fourMomentumOperator_sub_smul_of_lt` : below the lower bound, the
@@ -51,12 +60,18 @@ contains every value from `√⟪q, q⟫ₘ` upwards.
 - `Lorentz.ISL2C.norm_le_mul_norm_fourMomentumOperator_sub_smul_of_lt` : its inverse is bounded.
 - `Lorentz.ISL2C.bijective_fourMomentumOperator_basis_inl_sub_smul_of_lt` : no energy below the
   rest energy is in the spectrum.
+- `Lorentz.ISL2C.bijective_fourMomentumOperator_sub_smul_of_neg_sqrt_lt` : along a
+  four-vector in the causal past of the origin, above the upper bound, the four-momentum operator
+  minus a real number is a bijection from its domain onto the Hilbert space.
+- `Lorentz.ISL2C.norm_le_mul_norm_fourMomentumOperator_sub_smul_of_neg_sqrt_lt` : its inverse is
+  bounded.
 
 ## iii. Table of contents
 
-- A. The lower bound on the four-momentum
+- A. The bounds on the four-momentum
 - B. The energy
 - C. The spectrum below the lower bound
+- D. The spectrum above the upper bound
 
 ## iv. References
 
@@ -93,7 +108,7 @@ variable {q : Vector 3} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
 
 /-!
 
-## A. The lower bound on the four-momentum
+## A. The bounds on the four-momentum
 
 -/
 
@@ -128,6 +143,29 @@ lemma re_inner_fourMomentumOperator_nonneg (hq : Vector.causallyFollows 0 q) {a 
     0 ≤ RCLike.re (inner ℂ (f : Lp E 2 μ) (fourMomentumOperator μ a f)) :=
   (by positivity : (0 : ℝ) ≤ √⟪q, q⟫ₘ * √⟪a, a⟫ₘ * ‖(f : Lp E 2 μ)‖ ^ 2).trans
     (sqrt_mul_sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator μ hq ha f)
+
+/-- Take a reference momentum `q` in the causal future of the origin, and a four-vector `a` in the
+causal past of the origin. The expectation value of the four-momentum operator along `a`, in a
+state `f` of its domain, is at most `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)` times the squared norm of `f`. -/
+lemma re_inner_fourMomentumOperator_le_neg_sqrt_mul_sqrt_mul_norm_sq
+    (hq : Vector.causallyFollows 0 q) {a : SpaceTime 3} (ha : Vector.causallyFollows 0 (-a))
+    (f : (fourMomentumOperator (E := E) μ a).domain) :
+    RCLike.re (inner ℂ (f : Lp E 2 μ) (fourMomentumOperator μ a f)) ≤
+      -(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ * ‖(f : Lp E 2 μ)‖ ^ 2) := by
+  have h := sqrt_mul_sqrt_mul_norm_sq_le_re_inner_fourMomentumOperator μ hq ha
+    ⟨(f : Lp E 2 μ), (mem_domain_fourMomentumOperator_neg_iff (E := E) μ (a := a)).2 f.2⟩
+  rw [fourMomentumOperator_neg μ (f : Lp E 2 μ) f.2, inner_neg_right,
+    Vector.minkowskiProduct_neg_neg, map_neg] at h
+  linarith
+
+/-- Take a reference momentum `q` in the causal future of the origin, and a four-vector `a` in the
+causal past of the origin. The expectation value of the four-momentum operator along `a`, in a
+state `f` of its domain, is nonpositive. -/
+lemma re_inner_fourMomentumOperator_nonpos (hq : Vector.causallyFollows 0 q) {a : SpaceTime 3}
+    (ha : Vector.causallyFollows 0 (-a)) (f : (fourMomentumOperator (E := E) μ a).domain) :
+    RCLike.re (inner ℂ (f : Lp E 2 μ) (fourMomentumOperator μ a f)) ≤ 0 :=
+  (re_inner_fourMomentumOperator_le_neg_sqrt_mul_sqrt_mul_norm_sq μ hq ha f).trans
+    (neg_nonpos.2 (by positivity))
 
 /-!
 
@@ -200,5 +238,50 @@ lemma bijective_fourMomentumOperator_basis_inl_sub_smul_of_lt (hq : Vector.causa
         fourMomentumOperator μ (Vector.basis (Sum.inl 0)) f - (r : ℂ) • (f : Lp E 2 μ) := by
   refine bijective_fourMomentumOperator_sub_smul_of_lt μ hq Vector.causallyFollows_zero_basis_inl ?_
   rwa [Vector.minkowskiProduct_basis_inl_self, Real.sqrt_one, mul_one]
+
+/-!
+
+## D. The spectrum above the upper bound
+
+-/
+
+/-- Take a reference momentum `q` in the causal future of the origin, and a four-vector `a` in the
+causal past of the origin. A real number `r` keeps a distance of at least
+`r + √⟪q, q⟫ₘ * √⟪a, a⟫ₘ` from the component `⟪k, a⟫ₘ` of every four-momentum `k` on the orbit
+of `q`. -/
+private lemma add_sqrt_mul_sqrt_le_norm_minkowskiProduct_sub (hq : Vector.causallyFollows 0 q)
+    {a : SpaceTime 3} (ha : Vector.causallyFollows 0 (-a)) {r : ℝ}
+    (k : MulAction.orbit (restricted 3) q) :
+    r + √⟪q, q⟫ₘ * √⟪a, a⟫ₘ ≤ ‖(⟪(k : Vector 3), a⟫ₘ : ℂ) - r‖ := by
+  have h := Vector.sqrt_mul_sqrt_le_minkowskiProduct_of_mem_orbit hq ha k.2
+  rw [Vector.minkowskiProduct_neg_neg, map_neg] at h
+  rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
+  exact (by linarith : r + √⟪q, q⟫ₘ * √⟪a, a⟫ₘ ≤ -(⟪(k : Vector 3), a⟫ₘ - r)).trans
+    (neg_le_abs _)
+
+/-- Take a reference momentum `q` in the causal future of the origin, and a four-vector `a` in the
+causal past of the origin. Take a real number `r` above `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)`. Then the
+four-momentum operator along `a` minus `r` is a bijection from its domain onto the one-particle
+Hilbert space. -/
+lemma bijective_fourMomentumOperator_sub_smul_of_neg_sqrt_lt (hq : Vector.causallyFollows 0 q)
+    {a : SpaceTime 3} (ha : Vector.causallyFollows 0 (-a)) {r : ℝ}
+    (hr : -(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ) < r) :
+    Function.Bijective fun f : (fourMomentumOperator (E := E) μ a).domain =>
+      fourMomentumOperator μ a f - (r : ℂ) • (f : Lp E 2 μ) :=
+  bijective_fourMomentumOperator_sub_smul
+    ⟨_, (by linarith), add_sqrt_mul_sqrt_le_norm_minkowskiProduct_sub hq ha⟩
+
+/-- Take a reference momentum `q` in the causal future of the origin, and a four-vector `a` in the
+causal past of the origin. Take a real number `r` above `-(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ)`. Then the
+inverse of the four-momentum operator along `a` minus `r` is bounded. For every state `f` of the
+domain, the norm of `f` is at most `(r + √⟪q, q⟫ₘ * √⟪a, a⟫ₘ)⁻¹` times the norm of the operator
+minus `r` applied to `f`. -/
+lemma norm_le_mul_norm_fourMomentumOperator_sub_smul_of_neg_sqrt_lt
+    (hq : Vector.causallyFollows 0 q) {a : SpaceTime 3} (ha : Vector.causallyFollows 0 (-a))
+    {r : ℝ} (hr : -(√⟪q, q⟫ₘ * √⟪a, a⟫ₘ) < r) (f : (fourMomentumOperator (E := E) μ a).domain) :
+    ‖(f : Lp E 2 μ)‖ ≤
+      (r + √⟪q, q⟫ₘ * √⟪a, a⟫ₘ)⁻¹ * ‖fourMomentumOperator μ a f - (r : ℂ) • (f : Lp E 2 μ)‖ :=
+  norm_le_mul_norm_fourMomentumOperator_sub_smul ((by linarith))
+    (add_sqrt_mul_sqrt_le_norm_minkowskiProduct_sub hq ha) f
 
 end Lorentz.ISL2C
