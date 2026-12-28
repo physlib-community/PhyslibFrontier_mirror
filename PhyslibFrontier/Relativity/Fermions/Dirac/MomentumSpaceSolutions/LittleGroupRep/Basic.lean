@@ -29,18 +29,21 @@ group, `Lorentz.ISL2C.inducedRepresentation`, takes as input.
 At rest, and for nonzero mass, the little group is `SU(2)`. A solution at rest is determined by its
 left-handed Weyl spinor, by `Fermion.Dirac.momentumSpaceSolutionsRestMomentumEquiv`. This map
 intertwines the spin representation with the action `Fermion.LeftHandedWeyl.rep` of `SU(2)` on
-left-handed Weyl spinors, the two-dimensional representation of spin one-half. It is irreducible:
-no subspace of the two spin states other than zero and the whole space is mapped to itself by
-every rotation. Physically, the two spin states of a massive Dirac particle at rest form one
-multiplet of spin one-half.
+left-handed Weyl spinors, the two-dimensional representation of spin one-half. Physically, the
+two spin states of a massive Dirac particle at rest form one multiplet of spin one-half. That the
+spin representation is irreducible is proved in `LittleGroupRep/Irreducible.lean`. It is proved
+at rest and at every momentum of the orbit of the rest momentum. For positive mass, that orbit is
+the whole positive-energy mass shell.
 
 The spin representations at different momenta are related by Lorentz transformations. An
 `SL(2, ℂ)` matrix `A` sends the solutions at `p` to the solutions at the transformed momentum
 `toLorentzGroup A • p`. It conjugates the little group of `p` to that of the transformed momentum,
-and `rep A` intertwines the two spin representations. Every momentum on the positive-energy mass
-shell is a Lorentz transform of the rest momentum, so the spin representation there is a copy of
-the one at rest. Lorentz transformations also commute with the chirality `γ⁵`, written `gamma5`.
-So, for any mass, the little group keeps the chirality of a solution.
+and `rep A` intertwines the two spin representations. This equivalence is
+`Fermion.Dirac.littleGroupRepEquiv`, in `LittleGroupRep/Equiv.lean`. For positive mass, every
+momentum on the positive-energy mass shell is a Lorentz transform of the rest momentum. So the spin
+representation there is a copy of the one at rest. Lorentz transformations also commute with the
+chirality `γ⁵`, written `gamma5`. So, for any mass, the little group keeps the chirality of a
+solution.
 
 For a massless particle the picture changes. Take a particle of nonzero energy `E` moving along
 the z axis, with four-momentum `masslessMomentum c E 2`. Its little group in `SL(2, ℂ)` consists
@@ -51,14 +54,14 @@ spinor and a right-handed part along the spin-up spinor. The little group multip
 picks up the phase `exp(-I λ θ)` under the rotation by the angle `θ` about the direction of
 motion, where `I` is the imaginary unit. So a solution of chirality `s`, with `γ⁵ u = s u`,
 carries the helicity representation `Lorentz.Vector.helicityRepresentation` for `-s`, of helicity
-`s / 2`. For a massless Dirac particle the helicity is half the chirality: the left-handed state
+`s / 2`. For a massless Dirac particle the helicity is half the chirality. The left-handed state
 has helicity `-1 / 2` and the right-handed state `1 / 2`.
 
-So, unlike the massive case at rest, the massless spin representation is not irreducible.
-The little group of any massless four-momentum keeps the chirality of a solution. Both
-chiralities occur at every such momentum, so the left-handed solutions are a subspace that is
-neither zero nor everything. Along the z axis, the only subspaces kept by the little group are
-zero, all solutions, and the solutions of one definite chirality. The rotation by `π` about the
+So, unlike the massive case, the massless spin representation is not irreducible at any momentum
+on the positive-energy massless shell, as proved in `LittleGroupRep/Irreducible.lean`. The little
+group of any massless four-momentum keeps the chirality of a solution. Along the z axis, the only
+subspaces kept by the little group are zero, all solutions, and the solutions of one definite
+chirality. The rotation by `π` about the
 direction of motion multiplies the two helicity amplitudes by the different phases `I` and `-I`,
 which separates them.
 
@@ -68,8 +71,6 @@ which separates them.
   on the solutions of the Dirac equation there.
 - `Fermion.Dirac.momentumSpaceSolutionsRestMomentumEquiv_littleGroupRep_apply` : at rest, the
   spin representation is the action of `SU(2)` on left-handed Weyl spinors.
-- `Fermion.Dirac.isIrreducible_littleGroupRep_restMomentum` : at rest, the spin representation is
-  irreducible.
 - `Fermion.Dirac.coe_littleGroupRep_mul_mul_inv_apply` : Lorentz transformations relate the spin
   representations at different four-momenta.
 - `Fermion.Dirac.gamma5_coe_littleGroupRep_apply_of_gamma5_apply_eq` : for any mass, the little
@@ -78,8 +79,6 @@ which separates them.
   the massless solutions by the helicity phase and its complex conjugate.
 - `Fermion.Dirac.coe_littleGroupRep_masslessMomentum_apply_of_gamma5_apply_eq` : a massless
   solution of chirality `s` has helicity `s / 2`.
-- `Fermion.Dirac.not_isIrreducible_littleGroupRep_of_mem_massShell_zero` : for a massless
-  particle the spin representation is not irreducible.
 - `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv_symm_fst_mem_and_snd_mem` : along
   the z axis, the rotation by `π` separates the two helicity amplitudes.
 - `Fermion.Dirac.momentumSpaceSolutionsMasslessMomentumEquiv_symm_one_zero_mem_of_fst_ne_zero` :
@@ -176,39 +175,6 @@ lemma momentumSpaceSolutionsRestMomentumEquiv_littleGroupRep_apply (hm : m ≠ 0
     (u : momentumSpaceSolutions c m (restMomentum c m)) :
     momentumSpaceSolutionsRestMomentumEquiv c hm (littleGroupRep c m _ A u) =
       LeftHandedWeyl.rep A (momentumSpaceSolutionsRestMomentumEquiv c hm u) := rfl
-
-/-- For nonzero mass, the spin representation at the rest momentum is irreducible: the two spin
-states at rest form a single multiplet of spin one-half. Through
-`momentumSpaceSolutionsRestMomentumEquiv`, a subspace of solutions mapped to itself by the little
-group becomes a subspace of left-handed Weyl spinors mapped to itself by `SU(2)`. That is zero or
-everything, by
-`LeftHandedWeyl.eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem`. -/
-lemma isIrreducible_littleGroupRep_restMomentum (hm : m ≠ 0) :
-    (littleGroupRep c m (restMomentum c m)).IsIrreducible := by
-  set e := momentumSpaceSolutionsRestMomentumEquiv c hm
-  have : Nontrivial (momentumSpaceSolutions c m (restMomentum c m)) :=
-    Module.nontrivial_of_finrank_pos (R := ℂ)
-      (by rw [finrank_momentumSpaceSolutions_restMomentum hm]; omega)
-  refine
-    { exists_pair_ne := ⟨⊥, ⊤, fun h => bot_ne_top (congrArg Subrepresentation.toSubmodule h)⟩
-      eq_bot_or_eq_top := fun W => ?_ }
-  have hP : ∀ M : SL(2, ℂ), M.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ →
-      ∀ ψ ∈ W.toSubmodule.comap e.symm.toLinearMap,
-        LeftHandedWeyl.rep M ψ ∈ W.toSubmodule.comap e.symm.toLinearMap := by
-    intro M hM ψ hψ
-    have h := momentumSpaceSolutionsRestMomentumEquiv_littleGroupRep_apply hm
-      ⟨M, (mem_comap_stabilizer_restMomentum_iff hm M).mpr hM⟩ (e.symm ψ)
-    rw [LinearEquiv.apply_symm_apply] at h
-    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, (e.symm_apply_eq).mpr h.symm]
-    exact W.apply_mem_toSubmodule _ hψ
-  refine
-    (LeftHandedWeyl.eq_bot_or_eq_top_of_forall_mem_specialUnitaryGroup_rep_apply_mem _ hP).imp
-      (fun h => ?_) fun h => ?_ <;> refine Subrepresentation.toSubmodule_injective ?_
-  · refine (Submodule.eq_bot_iff _).mpr fun u hu => (map_eq_zero_iff e e.injective).mp ?_
-    have hu' : e u ∈ W.toSubmodule.comap e.symm.toLinearMap := by simpa using hu
-    rwa [h, Submodule.mem_bot] at hu'
-  · refine Submodule.eq_top_iff'.mpr fun u => ?_
-    simpa using (Submodule.eq_top_iff'.mp h) (e u)
 
 /-!
 
@@ -318,35 +284,6 @@ lemma coe_littleGroupRep_masslessMomentum_apply_of_gamma5_apply_eq (hE : E ≠ 0
 ## E. Massless solutions: the two chirality states are not mixed
 
 -/
-
-/-- For a massless particle, the spin representation is not irreducible, unlike the massive one at
-rest. Take a four-momentum `p` on the positive-energy massless shell, with `c` the speed of light.
-The left-handed solutions at `p`, those with `γ⁵ u = -u`, are mapped to themselves by the little
-group. Here `γ⁵` is the chirality `gamma5`. They are neither zero nor all solutions, since both
-chiralities occur at `p`. Physically, the little group never mixes the two chirality states of a
-massless Dirac particle. -/
-lemma not_isIrreducible_littleGroupRep_of_mem_massShell_zero (hp : p ∈ massShell c 0) :
-    ¬ (littleGroupRep c 0 p).IsIrreducible := by
-  intro h
-  obtain ⟨v, hv, hv0, hγv⟩ := exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq hp (-1)
-  obtain ⟨w, hw, hw0, hγw⟩ := exists_ne_zero_mem_momentumSpaceSolutions_gamma5_apply_eq hp 1
-  let W : Subrepresentation (littleGroupRep c 0 p) :=
-    { toSubmodule :=
-        (Module.End.eigenspace gamma5 (-1)).comap (momentumSpaceSolutions c 0 p).subtype
-      apply_mem_toSubmodule := fun A x hx => by
-        rw [Submodule.mem_comap, Submodule.subtype_apply, Module.End.mem_eigenspace_iff] at hx ⊢
-        exact gamma5_coe_littleGroupRep_apply_of_gamma5_apply_eq A hx }
-  have hW (x : momentumSpaceSolutions c 0 p) : x ∈ W ↔ gamma5 x = (-1 : ℂ) • (x : Dirac) :=
-    Module.End.mem_eigenspace_iff
-  rcases h.eq_bot_or_eq_top W with h' | h'
-  · have hx := (hW ⟨v, hv⟩).mpr (by simpa using hγv)
-    rw [h'] at hx
-    exact hv0 (congrArg Subtype.val ((Submodule.mem_bot ℂ).mp hx))
-  · have hx := (hW ⟨w, hw⟩).mp (h' ▸ Submodule.mem_top)
-    have := HasUniqueDiv.of_isTorsionFree ℂ Dirac
-    simp only [Units.val_one, Int.cast_one, one_smul] at hγw
-    rw [hγw, neg_one_smul] at hx
-    exact hw0 (self_eq_neg.mp hx)
 
 /-- The rotation by `π` about the direction of motion separates the two helicity amplitudes.
 Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed of

@@ -53,6 +53,7 @@ Lorentz covariance of the Dirac gamma matrices.
   matrix keeps the Minkowski product with its four-vector.
 - `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
   groups of the transformed four-vectors.
+- `Lorentz.SL2C.inv_mul_mul_mem_comap_stabilizer` : conjugation by the inverse maps them back.
 - `Lorentz.SL2C.toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul` : the Lorentz
   transformation of a matrix undoes that of its inverse on an orbit.
 - `Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
@@ -131,6 +132,18 @@ lemma mul_mul_inv_mem_comap_stabilizer {A B : SL(2, ℂ)} {p : Lorentz.Vector 3}
   rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hB ⊢
   rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, map_mul, map_mul, mul_smul, mul_smul,
     map_inv, inv_smul_smul, hB]
+
+/-- Conjugation `C ↦ A⁻¹ * C * A` by the inverse of an `SL(2, ℂ)` matrix `A` sends the little group
+of the transformed four-vector `toLorentzGroup A • p` back into the little group of `p`. -/
+lemma inv_mul_mul_mem_comap_stabilizer {A C : SL(2, ℂ)} {p : Lorentz.Vector 3}
+    (hC : C ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      (toLorentzGroup A • p)).comap toRestrictedLorentzGroup) :
+    A⁻¹ * C * A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+      toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff] at hC ⊢
+  rw [map_mul, map_mul, mul_smul, mul_smul, Subgroup.smul_def (toRestrictedLorentzGroup A),
+    coe_toRestrictedLorentzGroup, hC, ← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, map_inv,
+    inv_smul_smul]
 
 /-- The Lorentz transformation `toLorentzGroup A` of a matrix `A` in the little group of a
 four-vector `p` leaves `p` unchanged. -/

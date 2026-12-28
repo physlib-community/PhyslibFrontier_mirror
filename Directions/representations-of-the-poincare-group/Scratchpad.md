@@ -334,7 +334,7 @@ at rest `u.left.val = u.dualRight.val` (`mem_momentumSpaceSolutions_restMomentum
 `obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u` and `Dirac.mk.injEq`; for orbits use `MulAction.mem_orbit_iff` before
 `obtain ⟨Λ, rfl⟩` (otherwise the beta-redex blocks `rw`).
 
-`Relativity/Fermions/Dirac/MomentumSpaceSolutions/LittleGroupRep.lean` (the former
+`Relativity/Fermions/Dirac/MomentumSpaceSolutions/LittleGroupRep.lean` (now `LittleGroupRep/Basic.lean`) (the former
 `Dirac/MomentumSpaceSolutions.lean` is now `MomentumSpaceSolutions/Basic.lean`, unchanged; reviewers
 want a directory's key definition in its `Basic.lean`): `littleGroupRep c m p`,
 the spin representation of the lifted little group of `p` on `momentumSpaceSolutions c m p`, built
@@ -342,7 +342,8 @@ as Mathlib's `Subrepresentation.toRepresentation` of `rep.comp (Subgroup.subtype
 (`coe_littleGroupRep_apply`, `rfl`); `momentumSpaceSolutionsRestMomentumEquiv_littleGroupRep_apply`
 (the rest equivalence intertwines it with `LeftHandedWeyl.rep`, `rfl`; a lemma rather than a
 second definition, to keep one definition per file);
-`isIrreducible_littleGroupRep_restMomentum` (`m ≠ 0`, spin one-half);
+`isIrreducible_littleGroupRep_restMomentum` (`m ≠ 0`, spin one-half; moved to
+`LittleGroupRep/Irreducible.lean`);
 `coe_littleGroupRep_mul_mul_inv_apply` (Lorentz covariance at `⟨A * B * A⁻¹, _⟩`, `⟨rep A u, _⟩`;
 reviewers rejected passing these as hypotheses; lemma names must describe the left side), via the
 new `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` in `SL2C/Basic.lean` (conjugation maps lifted
@@ -1192,7 +1193,7 @@ equation splits into two Weyl equations), `gamma5_apply_mem_momentumSpaceSolutio
 u.dualRight.val 1 = 0`), `momentumSpaceSolutionsMasslessMomentumEquiv c hE : … ≃ₗ[ℂ] ℂ × ℂ`
 (`u ↦ (u.left.val 1, u.dualRight.val 0)`, amplitudes of helicity `-1/2`, `+1/2`; reviewers wanted
 it named, not an inline `let`), `finrank_momentumSpaceSolutions_masslessMomentum` (`= 2`) and
-`_of_mem_massShell_zero`. `LittleGroupRep.lean` section D:
+`_of_mem_massShell_zero`. `LittleGroupRep/Basic.lean` (was `LittleGroupRep.lean`) section D:
 `coe_littleGroupRep_masslessMomentum_apply` (`⟨w • u.left, star w • u.dualRight⟩`, `w` the
 helicity phase) and `coe_littleGroupRep_masslessMomentum_apply_of_gamma5_apply_eq` (`s : ℤˣ`,
 `γ⁵ u = s u`: acts by `helicityRepresentation c hE (-s) A 1`, helicity `s / 2`). Tips: `simp` closes the
@@ -1229,7 +1230,7 @@ Massless Dirac spin representation is reducible: `GammaMatrices.lean` section F
 (`p ∈ massShell c 0`, `s : ℤˣ`: a nonzero solution of chirality `s`, transported from the z axis),
 `gamma5_coe_eq_neg_iff_dualRight_val_zero_eq_zero` and `gamma5_coe_eq_self_iff_left_val_one_eq_zero`
 (z axis: chirality `∓1` iff the other helicity amplitude vanishes; reviewers wanted these named,
-not local `have`s). `LittleGroupRep.lean` section D
+not local `have`s). `LittleGroupRep/Basic.lean` (was `LittleGroupRep.lean`) section D
 `momentumSpaceSolutionsMasslessMomentumEquiv_littleGroupRep_apply` (diagonal action
 `(w a, star w b)` on the helicity amplitudes; reuse it), section C
 `gamma5_coe_littleGroupRep_apply_of_gamma5_apply_eq` (any `m`, `p`; reviewers wanted this general
@@ -1241,7 +1242,8 @@ containing amplitudes `x` contains `(x.1, 0)` and `(0, x.2)`: the lifted rotatio
 of definite helicity, `(1, 0)` / `(0, 1)`, in `W`; reviewers rejected these as local `have`s too,
 and reject "pure state" for it, since every solution is pure; keep docstrings to short sentences),
 `not_isIrreducible_littleGroupRep_of_mem_massShell_zero` (every massless `p`; the invariant
-subspace is `(Module.End.eigenspace gamma5 (-1)).comap subtype`, built inline) and
+subspace is `(Module.End.eigenspace gamma5 (-1)).comap subtype`, built inline; now in
+`LittleGroupRep/Irreducible.lean`) and
 `eq_bot_or_eq_top_or_exists_forall_mem_iff_gamma5_apply_eq` (z axis, `E ≠ 0`: every
 subrepresentation is `⊥`, `⊤` or `{u | γ⁵ u = s u}`; the proof only combines the lemmas above
 through the equivalence to `ℂ × ℂ`). Reviewers reject "chirality lines" as non-standard: write
@@ -2446,6 +2448,28 @@ and `InducedUnitaryRepresentationSpin.lean` `neg_one_pow_eq_of_inducedUnitaryRep
 now use the shared lemma instead of building a nonzero state by hand. Reuse both for any other
 "a central element acts by different scalars" inequivalence.
 
+Spin representations along an orbit: new `SL2C/LittleGroupConj.lean`,
+`Lorentz.SL2C.littleGroupConj A p` (`B ↦ A * B * A⁻¹`, a `MulEquiv` from the lifted little group
+of `p` to that of `toLorentzGroup A • p`; `coe_…_apply`, `coe_…_symm_apply`, both `rfl`), with
+the new `SL2C/Basic.lean` helper `inv_mul_mul_mem_comap_stabilizer`.
+`MomentumSpaceSolutions/LittleGroupRep.lean` is now the directory `LittleGroupRep/` (reviewers
+asked for it): `Basic.lean` (the old file, minus the two irreducibility lemmas), `Equiv.lean` and
+`Irreducible.lean`. `LittleGroupRep/Equiv.lean`: `Fermion.Dirac.littleGroupRepEquiv c m A p :
+(littleGroupRep c m p).Equiv ((littleGroupRep c m (toLorentzGroup A • p)).comp
+(littleGroupConj A p).toMonoidHom)` (`u ↦ rep A u`, explicit inverse `rep A⁻¹`, so `coe_…_apply`
+and `coe_…_symm_apply` are `rfl`), `littleGroupRepEquiv_littleGroupRep_apply`.
+`LittleGroupRep/Irreducible.lean` (all `IsIrreducible` results for `littleGroupRep`, moved there
+unchanged: `isIrreducible_littleGroupRep_restMomentum`,
+`not_isIrreducible_littleGroupRep_of_mem_massShell_zero`; new:)
+`isIrreducible_littleGroupRep_toLorentzGroup_smul_iff`, `isIrreducible_littleGroupRep_of_mem_orbit`
+(`m ≠ 0`, orbit of `restMomentum c m`, either energy sign) and
+`isIrreducible_littleGroupRep_of_mem_massShell` (`0 < m`). ForMathlib
+`RepresentationTheory/Irreducible.lean` section B `Representation.isIrreducible_comp_iff_of_surjective`
+(an `OrderIso` of subrepresentations; reuse it with any `littleGroupConj`). Tip: pass
+`(f := (littleGroupConj A p).toMonoidHom)` explicitly, `MulEquiv.surjective` alone does not unify.
+Cites Wikipedia Group action `#Fixed_points_and_stabilizer_subgroups` (`wikipedia_group_action`);
+Bekaert–Boulanger §3.1 never states that little groups on one orbit are conjugate.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2619,10 +2643,15 @@ now use the shared lemma instead of building a nonzero state by hand. Reuse both
    (Physlib has none).
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
-   (intertwining at rest, irreducibility, covariance) are done (see Done). Possible addition: a
-   bundled `Representation.Equiv` between `littleGroupRep` at `p` and at rest through a standard
-   transformation (needs the conjugation `MulEquiv` of lifted little groups, built from
-   `mul_mul_inv_mem_comap_stabilizer`). The position-space Dirac operator, the Dirac equation
+   (intertwining at rest, irreducibility, covariance) are done, and so are the conjugation
+   `littleGroupConj`, the equivalence `littleGroupRepEquiv` of the spin representations at `p`
+   and `toLorentzGroup A • p`, and irreducibility on the orbit of `restMomentum c m` (`m ≠ 0`;
+   for `m > 0` the whole positive-energy shell; see Done). Docs must not say "every massive
+   orbit": the negative-energy orbits are not covered. Possible
+   additions: the `γ⁵` equivalence of `littleGroupRep c m p` with `littleGroupRep c (-m) p` (so
+   the antiparticle spin representation on the positive-energy shell is irreducible too);
+   transporting the Weyl, helicity and polarization little-group representations with
+   `littleGroupConj` in the same way. The position-space Dirac operator, the Dirac equation
    for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
    The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under
    `inducedRepresentation` with `littleGroupRep`) is done (see Done), and so are the linearity

@@ -405,7 +405,9 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Helicity
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
-import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Basic
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Equiv
+import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.LittleGroupRep.Irreducible
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.USpinor
@@ -497,6 +499,7 @@ import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Helic
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Irreducible
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.OneEquiv
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
+import PhyslibFrontier.Relativity.SL2C.LittleGroupConj
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.MinkowskiProduct
