@@ -2938,6 +2938,27 @@ needs `open scoped Matrix in`; `dif_pos` is deprecated, use `simp only [h, ↓re
 entries off `toHermitianMatrix (Λ • q) = …` use `generalize … = p at h ⊢` (a `set` does not
 rewrite later `have`s), `congrFun (congrFun h 1) 1` and `simp [Matrix.mul_apply, Fin.sum_univ_two]`.
 
+Light-front spin `j`: new `Poincare/InducedUnitaryRepresentationLightFrontSpin.lean`,
+`ISL2C.inducedUnitaryRepresentationLightFrontSpin ℏ c hm n` (`massiveLightFrontBoost`,
+`spinRepresentation c m n`, `μₘ` as in the spin `j` file), `coeFn_…`, `_eq_smul`, `_ofTranslation`,
+`_eq_rotationAxis` (upper triangular Lorentz part with `h11 : … = r * exp((θ / 2) I)`: the spin is
+turned by `spinRepresentation ⟨rotationAxis 2 θ, _⟩` at every momentum; proof `congr 2;
+refine congrArg _ (Subtype.ext ?_)` then the Wigner lemma), `_ofSL2C_boostAxis_two` (pure
+relabelling, via `θ = 0` and `spinRepresentation_rotationAxis`, `NormedSpace.exp_zero`, `map_one`,
+`one_apply_eq_self`), `_ofSL2C_rotationAxis_two`, `_ofSL2C_rotationAxis_two_pi` (any axis, via
+`rotationAxis_two_pi` to reduce to the z axis), `neg_one_pow_eq_of_…_equiv`, `norm_…`, `inner_…`,
+strong continuity. New `Poincare/InducedUnitaryRepresentationLightFrontSpinEquiv.lean`:
+`ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n` (canonical to light-front spin,
+`inducedUnitaryRepresentationEquiv` from `standardBoost` to `massiveLightFrontBoost`; at each `k`
+the Melosh rotation `(massiveLightFrontBoost c hm k)⁻¹ * standardBoost c hm k`, Polyzou eq. (71),
+ar5iv `#S4.E71`), `coeFn_…`, the intertwining lemma (`IntertwiningMap.isIntertwining _ _
+e.toIntertwiningMap g f`, no `LinearMap.congr_fun`), `_symm` (`rfl`), `norm_…`, `inner_…`.
+`MassiveLightFrontBoost.lean` (now imports `StandardBoost.lean`) section E:
+`coe_massiveLightFrontBoost_inv_mul_standardBoost_mem_specialUnitaryGroup` (the Melosh rotation is
+in `SU(2)`) and `massiveLightFrontBoost_eq_standardBoost` (on the shell with `p_x = p_y = 0` the
+two boosts agree, via the uniqueness lemma; give it `(c := c)`, else the speed of light is a stuck
+metavariable).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2999,13 +3020,13 @@ rewrite later `have`s), `congrFun (congrFun h 1) 1` and `simp [Matrix.mul_apply,
    unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
    the one-particle space (`W²` as the second Casimir). The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
-   done (see Done). Next for it: the spin `j` one-particle space with light-front spin
-   (`inducedUnitaryRepresentation` with `massiveLightFrontBoost` and `spinRepresentation`), where
-   boosts along z act by pure relabelling and z rotations by `spinRepresentation` of
-   `rotationAxis 2 θ` (as in `InducedUnitaryRepresentationHelicity.lean` section B), and its
-   unitary equivalence with `inducedUnitaryRepresentationSpin` via
-   `inducedUnitaryRepresentationEquiv` (the Melosh rotation `(L_f p)⁻¹ L_c p` between light-front
-   and canonical spin). Possible additions:
+   done (see Done), and so are the light-front spin `j` one-particle space
+   `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)
+   and its Melosh equivalence `inducedUnitaryRepresentationLightFrontSpinEquiv` with
+   `inducedUnitaryRepresentationSpin` (see Done). Next for it: the explicit Melosh rotation
+   matrix (Polyzou's closed form in `p⁰ + p_z` and the transverse momentum); light-front spin
+   operators (`spinOperator` commutes with the z boosts in this picture); the light-front form of
+   the spin one-half and spin-one realizations. Possible additions:
    the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.
