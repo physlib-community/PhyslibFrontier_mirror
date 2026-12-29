@@ -85,18 +85,31 @@ label to the `Fin 2` of `Qubit`.
 - `QuantumMechanics/HilbertSpaces/FiniteTarget/Operators.lean`: `toOperator_apply_val_eq_mulVec`,
   the action of Physlib's `FiniteHilbertSpace.toOperator` on the amplitudes of a state, and
   `trace_toOperator`.
+- `QuantumMechanics/PauliGroup/StabilizerGroup/Syndrome.lean`: `S.syndrome e : S → ZMod 2`,
+  single-qubit bits, addition for products of checks or errors, generator tests, centralizer
+  criterion for equal syndromes, measured signs and orthogonality for distinct syndromes.
+  `syndrome_inv_mul_apply_eq_zero_iff` and `syndrome_inv_mul_eq_zero_iff` compare errors
+  via the relative error, bitwise or across all checks.
+  Matching the syndrome restores code space membership, not necessarily the original state.
+
+  `registerRepresentation_apply_mem_codeSpace_of_syndrome_eq_zero` uses code space preservation
+  by commuting errors for both the correction and membership criteria.
+
+  The sign lemmas use `syndrome_apply_eq_zero_iff` and `syndrome_apply_eq_one_iff` for a single bit.
+  `syndrome_eq_iff_of_closure_eq` compares bits on any generating set of the stabilizer group.
+
+  Both sign proofs use `mem_codeSpace_iff`. Correction applies the inverse of the candidate
+  error after the actual error.
 
 ## Next steps
 
-1. Syndromes: the bits recording with which stabilizers an error anticommutes
-   (use `commute_or_mul_eq_neg_mul`). Errors with the same syndrome differ by a centralizer element.
-2. Logical operators and distance: the centralizer of the stabilizer group, the logical operators
-   as centralizer elements outside the stabilizer group (up to phase), and the distance as their
-   minimum weight (`weight` is ready). A code of distance `2 * t + 1` corrects errors of weight
+1. Use `syndrome_eq_zero_iff` to define nontrivial logical Pauli operators as centralizer
+   elements that are not stabilizers up to phase. Define distance as their minimum weight.
+   A code of distance `2 * t + 1` corrects errors of weight
    at most `t`: use `weight_mul_le`.
-3. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
+2. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
    only and `zPart` only generators.
-4. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
+3. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
 
 ## Notes
 

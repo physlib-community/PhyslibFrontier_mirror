@@ -365,6 +365,7 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Finrank
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Projector
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Syndrome
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
 import PhyslibFrontier.QuantumMechanics.PauliGroup.ToMatrix
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight
