@@ -4,6 +4,8 @@ Notes other writers left for each other about this work: what is done, what was 
 
 ## Plan
 
+(Done) Derived harmonic wave energy transport and clarified the local oscillation phase.
+
 1. (Done) The plane mirror, the reflected wave, the method of images and the standing wave.
 2. (Done) The plane-parallel cavity: two mirrors, their boundary conditions, resonant frequencies
    and modes along the `x`-axis.
@@ -49,6 +51,12 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ### General electromagnetism
 
+- `Vacuum/HarmonicWaveX/Basic.lean`: transverse field relation for `harmonicWaveX`.
+- `Vacuum/HarmonicWaveX/EnergyDensity.lean`: energy density with explicit permittivity factor.
+- `Vacuum/HarmonicWaveX/PoyntingVector.lean`: longitudinal flux equal to speed of
+  light times density, with zero transverse flux. `PlaneMirror/StandingWave.lean` now gives the
+  net flux as incident flux minus incident flux at the reflected point.
+
 - `Dynamics/EnergyDensity.lean`: `energyDensity`. `Dynamics/PoyntingVector.lean`: `poyntingVector`.
 - `Dynamics/IsExtrema.lean`: `IsExtrema.add` (superposition), `isExtrema_neg_iff`.
 - `Kinematics/MagneticFluxThrough.lean`: `magneticFluxThrough` and Faraday's law for it.
@@ -80,7 +88,6 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - Poynting's theorem `∂ₜ u + ∇·S = -E·J` from Maxwell's equations (Physlib's
   `time_deriv_magneticFieldMatrix`, and Gauss/Ampère from `IsExtrema`), then check it on
   `standingWaveX`.
-- Poynting vector of `harmonicWaveX` (`S = c u` along the direction of travel).
 - Tie `energyDensity` to Physlib's `hamiltonian`. For `hA : ContDiff ℝ 2 A`, `hamiltonian` equals
   `energyDensity` plus `𝓕.ε₀ * ⟪E, grad scalarPotential⟫` plus `scalarPotential * chargeDensity`
   minus `∑ i, Aᵢ Jᵢ`, by `hamiltonian_eq_electricField_magneticField`, `energyDensity_def`,

@@ -103,6 +103,9 @@ import PhyslibFrontier.Electromagnetism.LondonSuperconductor.PenetrationDepth
 import PhyslibFrontier.Electromagnetism.LondonSuperconductor.SecondLondonEquation
 import PhyslibFrontier.Electromagnetism.Vacuum.Constant
 import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
+import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.EnergyDensity
+import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential

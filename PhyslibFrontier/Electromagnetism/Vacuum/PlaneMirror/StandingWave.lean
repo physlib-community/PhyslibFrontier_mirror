@@ -5,10 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Physlib.Electromagnetism.Vacuum.HarmonicWave
 public import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 public import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
 public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
+public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.PoyntingVector
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 /-!
 
@@ -408,6 +408,30 @@ lemma standingWaveX_poyntingVector_zero (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠
   field_simp
   rw [hc]
   field_simp
+
+/-- For the standing wave formed by reflecting a harmonic plane wave at normal incidence
+from a plane mirror, the energy flux equals the incident flux at the observation point
+minus the incident flux at its mirror image. -/
+lemma standingWaveX_poyntingVector_eq_harmonicWaveX_poyntingVector_sub_poyntingVector_reflect
+    (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0)
+    (E₀ φ : Fin d → ℝ) (t : Time) (x : Space d.succ) :
+    (standingWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x =
+      (harmonicWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t x -
+      (harmonicWaveX 𝓕 k E₀ φ).poyntingVector 𝓕 t (normalX.reflect x) := by
+  ext i
+  rw [PiLp.sub_apply]
+  rcases Fin.eq_zero_or_eq_succ i with rfl | ⟨i, rfl⟩
+  · rw [standingWaveX_poyntingVector_zero _ hk, harmonicWaveX_poyntingVector_zero _ hk,
+      harmonicWaveX_poyntingVector_zero _ hk, harmonicWaveX_energyDensity _ hk,
+      harmonicWaveX_energyDensity _ hk, normalX_reflect_apply_zero, ← mul_sub, ← mul_sub,
+      ← Finset.sum_sub_distrib, ← mul_assoc 𝓕.c.val 𝓕.ε₀, mul_comm 𝓕.c.val]
+    refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
+    rw [show k * 𝓕.c * t.val - k * x 0 + φ i = k * 𝓕.c * t.val + φ i - k * x 0 by ring,
+      show k * 𝓕.c * t.val - k * -x 0 + φ i = k * 𝓕.c * t.val + φ i + k * x 0 by ring,
+      Real.cos_sub, Real.cos_add (_ + φ i) (k * x 0), Real.sin_two_mul, Real.sin_two_mul]
+    ring
+  · rw [standingWaveX_poyntingVector_succ, harmonicWaveX_poyntingVector_succ,
+      harmonicWaveX_poyntingVector_succ, sub_zero]
 
 /-- No energy flows across the nodal planes of the electric field or of the magnetic field of
 the standing wave, so the energy stays between neighbouring nodal planes. -/
