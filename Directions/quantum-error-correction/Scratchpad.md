@@ -101,15 +101,22 @@ label to the `Fin 2` of `Qubit`.
   Both sign proofs use `mem_codeSpace_iff`. Correction applies the inverse of the candidate
   error after the actual error.
 
+- `StabilizerGroup/TrivialLogicalPaulis/Basic.lean`: stabilizers up to phase, matching bit-flip
+  and phase-flip patterns against a single stabilizer,
+  and action by a common phase on codewords.
+- `StabilizerGroup/TrivialLogicalPaulis/IsNontrivialLogicalPauli/Basic.lean`: zero syndrome outside this subgroup,
+  invariant under multiplication by trivial logical operators.
+- `StabilizerGroup/TrivialLogicalPaulis/IsNontrivialLogicalPauli/CodeDistance.lean`: minimum nontrivial logical weight in `ℕ∞` (infinity if none),
+  `codeDistance_eq_iff` for finite certificates and correction up to a common phase for
+  matching syndromes with both weights bounded by `t` below half distance.
+
+  The weight and distance proofs use `isNontrivialLogicalPauli_iff_syndrome_eq_zero_and_notMem`.
+
 ## Next steps
 
-1. Use `syndrome_eq_zero_iff` to define nontrivial logical Pauli operators as centralizer
-   elements that are not stabilizers up to phase. Define distance as their minimum weight.
-   A code of distance `2 * t + 1` corrects errors of weight
-   at most `t`: use `weight_mul_le`.
-2. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
+1. CSS codes from two classical binary codes with orthogonal parity checks, built from `xPart`
    only and `zPart` only generators.
-3. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
+2. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
 
 ## Notes
 
