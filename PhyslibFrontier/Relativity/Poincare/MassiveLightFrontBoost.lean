@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
@@ -48,6 +49,11 @@ Its bottom-right entry is a positive number times the phase `exp((θ / 2) I)`. T
 element is the lifted rotation by `θ` about the z axis, the same at every momentum. For example, a
 rotation about the z axis is its own Wigner element.
 
+At each four-momentum on the mass shell the light-front boost and the standard boost differ by a
+lifted rotation, the Melosh rotation. It turns canonical spin into light-front spin. For a
+particle moving along the z axis both boosts are the same boost along the z axis. There the
+Melosh rotation is the identity, and the two spins agree.
+
 Physlib sends a four-momentum `p` to the Hermitian matrix `p⁰ - p⃗·σ⃗`. With the opposite sign,
 used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangular.
 
@@ -73,6 +79,10 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - `Lorentz.ISL2C.continuousAt_coe_massiveLightFrontBoost` : it is continuous along the massive
   orbit.
 - `Lorentz.ISL2C.measurable_coe_massiveLightFrontBoost` : it is measurable.
+- `Lorentz.ISL2C.coe_massiveLightFrontBoost_inv_mul_standardBoost_mem_specialUnitaryGroup` : the
+  Melosh rotation between the light-front boost and the standard boost lies in `SU(2)`.
+- `Lorentz.ISL2C.massiveLightFrontBoost_eq_standardBoost` : along the z axis the light-front boost
+  is the standard boost.
 
 ## iii. Table of contents
 
@@ -80,12 +90,16 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - B. The light-front boost is the unique light-front boost to each momentum
 - C. Wigner elements of upper triangular transformations
 - D. Continuity and measurability
+- E. Comparison with the standard boost
 
 ## iv. References
 
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 4, equation (64),
   the light-front boost of a massive particle in `SL(2, ℂ)`.
-  <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E64>. Section 5.3, after equation (123), the
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E64>. Section 4, equation (71), the generalized
+  Melosh rotations between two choices of boosts, and the Melosh rotation between canonical and
+  light-front spin. <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E71>. Section 5.3, after
+  equation (123), the
   light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
@@ -363,5 +377,48 @@ lemma measurable_coe_massiveLightFrontBoost :
   rw [h]
   exact Measurable.ite (measurableSet_lt measurable_const ((hcoord _).add (hcoord _)))
     (by fun_prop) measurable_const
+
+/-!
+
+## E. Comparison with the standard boost
+
+-/
+
+/-- At every four-momentum `p` on the positive-energy mass shell, the Melosh rotation lies in
+`SU(2)`. It is the inverse of the light-front boost at `p` times the standard boost at `p`. It
+turns canonical spin into light-front spin. -/
+lemma coe_massiveLightFrontBoost_inv_mul_standardBoost_mem_specialUnitaryGroup
+    (hp : p ∈ Vector.massShell c m) :
+    ((massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p).1 ∈
+      Matrix.specialUnitaryGroup (Fin 2) ℂ :=
+  (Vector.mem_comap_stabilizer_restMomentum_iff hm.ne' _).mp
+    ((massiveLightFrontBoost c hm).inv_mul_mem_comap_stabilizer (standardBoost c hm)
+      (by rwa [← Vector.massShell_eq_orbit_restMomentum hm]))
+
+/-- For a four-momentum `p` on the positive-energy mass shell along the z axis, the light-front
+boost is the standard boost. Here the components `p (Sum.inr 0)` and `p (Sum.inr 1)` along the x
+and y axes vanish. So the Melosh rotation is the identity, and canonical and light-front spin
+agree for a particle moving along the z axis. -/
+lemma massiveLightFrontBoost_eq_standardBoost (hp : p ∈ Vector.massShell c m)
+    (hx : p (Sum.inr 0) = 0) (hy : p (Sum.inr 1) = 0) :
+    massiveLightFrontBoost c hm p = standardBoost c hm p := by
+  have hpz := Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 2
+  have hq : (Vector.restMomentum c m : Vector 3) = (m * c.val) • Vector.basis (Sum.inl 0) :=
+    Vector.restMomentum_eq_smul_basis
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  have h := massiveLightFrontBoost_toLorentzGroup_smul_restMomentum (c := c) hm
+    (A := standardBoost c hm p) (r := (√⟪p + Vector.restMomentum c m,
+      p + Vector.restMomentum c m⟫ₘ)⁻¹ * (p (Sum.inl 0) + p (Sum.inr 2) + m * c.val))
+    (by simp [coe_standardBoost hm hp, Vector.toHermitianMatrix_eq_of, hq, hx, hy])
+    (by
+      have : 0 < √⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ :=
+        Real.sqrt_pos.mpr (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp)
+      positivity)
+    (by
+      simp [coe_standardBoost hm hp, Vector.toHermitianMatrix_eq_of, hq]
+      left
+      ring)
+  rwa [(standardBoost c hm).toLorentzGroup_smul_eq
+    (by rwa [← Vector.massShell_eq_orbit_restMomentum hm])] at h
 
 end Lorentz.ISL2C
