@@ -2914,6 +2914,30 @@ CLM algebra with root `mul_apply_eq_comp`, `sub_apply`, `sum_apply`, `smul_apply
 rewriting by `NormedSpace.map_exp`; pull an a.e. statement back along a Lorentz transformation with
 `(measurePreserving_smul _ μ).quasiMeasurePreserving.ae`.
 
+Massive light-front boost: new `Poincare/MassiveLightFrontBoost.lean`,
+`ISL2C.massiveLightFrontBoost c hm` (`0 < m`), an explicit
+`StandardLorentzTransformation (restMomentum c m)`: for `0 < p⁰ + p_z` the upper triangular
+`!![s⁻¹, w / s; 0, s]`, `s = √((p⁰ + p_z) / (m c))`, `w = (-p_x + p_y I) / (m c)`, else `1`
+(Polyzou eq. (64), lower triangular in his sign convention). No special ray: `p⁰ + p_z > 0` on
+the whole shell. Lemmas: `coe_…`, `_of_nonpos`, uniqueness
+`massiveLightFrontBoost_toLorentzGroup_smul_restMomentum` (upper triangular `A`, positive real
+`A.1 1 1`), `_restMomentum` (`= 1`), `wignerElement_massiveLightFrontBoost_eq_rotationAxis`
+(`g.lorentz.1 1 0 = 0`, `g.lorentz.1 1 1 = r * exp((θ / 2) I)`, `0 < r`: Wigner element
+`rotationAxis 2 θ` at every `p` on the shell), `wignerElement_massiveLightFrontBoost` (`= 1`),
+`_ofSL2C_boostAxis_two`, `_ofSL2C_rotationAxis_two`, `continuousOn_…` (on `{0 < p⁰ + p_z}`),
+`continuousAt_…` (every orbit point), `measurable_…`. Helpers:
+`MassShell/Basic.lean` section B `apply_inl_zero_sq_eq_of_mem_massShell` (`p⁰² = (m c)² + ∑ p_i²`)
+and `apply_inl_zero_add_apply_inr_pos_of_mem_massShell` (`m ≠ 0`, any `d`, any axis);
+`ToHermitianMatrix.lean` `toHermitianMatrix_eq_of` (the explicit `!![v⁰ - v_z, -v_x + v_y I;
+-v_x - v_y I, v⁰ + v_z]`; reuse it for entry computations instead of the Pauli sums);
+`RestMomentum/Basic.lean` section C `toHermitianMatrix_toLorentzGroup_smul_restMomentum`
+(`= (m c) • (A Aᴴ)`; reuse it for any explicit massive standard transformation) and
+`toLorentzGroup_smul_restMomentum_eq_of_mem_massShell` (the second column `(w / s, s)` with
+`A.1 1 0 = 0` gives back `p`; `smul_eq` is just this). Tips: in `RestMomentum/Basic.lean` `ᴴ`
+needs `open scoped Matrix in`; `dif_pos` is deprecated, use `simp only [h, ↓reduceDIte]`; to read
+entries off `toHermitianMatrix (Λ • q) = …` use `generalize … = p at h ⊢` (a `set` does not
+rewrite later `have`s), `congrFun (congrFun h 1) 1` and `simp [Matrix.mul_apply, Fin.sum_univ_two]`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2973,8 +2997,16 @@ rewriting by `NormedSpace.map_exp`; pull an a.e. statement back along a Lorentz 
    characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
-   the one-particle space (`W²` as the second Casimir). Possible additions: the massive light-front boost (Polyzou et al. eq. (64)),
-   and the helicity action of rotations about the x and y axes (their Wigner elements depend on
+   the one-particle space (`W²` as the second Casimir). The massive light-front boost
+   `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
+   done (see Done). Next for it: the spin `j` one-particle space with light-front spin
+   (`inducedUnitaryRepresentation` with `massiveLightFrontBoost` and `spinRepresentation`), where
+   boosts along z act by pure relabelling and z rotations by `spinRepresentation` of
+   `rotationAxis 2 θ` (as in `InducedUnitaryRepresentationHelicity.lean` section B), and its
+   unitary equivalence with `inducedUnitaryRepresentationSpin` via
+   `inducedUnitaryRepresentationEquiv` (the Melosh rotation `(L_f p)⁻¹ L_c p` between light-front
+   and canonical spin). Possible additions:
+   the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.
 3. The Pauli–Lubanski vector at fixed momentum, its Lorentz covariance (pseudovector) and its

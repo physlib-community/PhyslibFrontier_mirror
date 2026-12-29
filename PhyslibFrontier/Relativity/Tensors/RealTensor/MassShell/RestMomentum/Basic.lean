@@ -47,6 +47,11 @@ an explicit `SL(2, ℂ)` matrix. Write `P` for the matrix `p⁰ - p⃗·σ⃗` o
 `p + restMomentum c m` therefore gives a square root of `P / (m c)`. This matrix is the boost
 from rest to `p`.
 
+An `SL(2, ℂ)` matrix `A` moves the rest momentum to the four-momentum whose matrix is
+`m c A Aᴴ`. An upper triangular `A` with a positive real bottom-right entry is a light-front boost.
+For each four-momentum `p` on the mass shell there is such an `A` taking the rest momentum to
+`p`, with bottom-right entry `√((p⁰ + p_z) / (m c))`. Here `p_z` is the z component of `p`.
+
 For nonzero mass, the spatial rotations are exactly the transformations in the restricted
 Lorentz group that leave the four-momentum at rest unchanged. They form the massive little group.
 In 3+1 dimensions, the double cover of the restricted Lorentz group is `SL(2, ℂ)`.
@@ -86,6 +91,10 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   four-momentum `p` on the mass shell plus the rest momentum.
 - `Lorentz.Vector.inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self` : that matrix,
   normalized, is a square root of `(p⁰ - p⃗·σ⃗) / (m c)`, the boost from rest to `p`.
+- `Lorentz.Vector.toHermitianMatrix_toLorentzGroup_smul_restMomentum` : an `SL(2, ℂ)` matrix `A`
+  moves the rest momentum to the four-momentum with matrix `m c A Aᴴ`.
+- `Lorentz.Vector.toLorentzGroup_smul_restMomentum_eq_of_mem_massShell` : the upper triangular
+  matrix of the light-front boost takes the rest momentum to `p`.
 - `Lorentz.Vector.stabilizer_restMomentum` : the massive little group consists of rotations.
 - `Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff` : the lifted little group is `SU(2)`.
 - `Lorentz.Vector.rotationAxis_mem_comap_stabilizer_restMomentum` : the lifted rotations about the
@@ -359,6 +368,64 @@ lemma inv_sqrt_smul_toHermitianMatrix_add_restMomentum_mul_self (hm : 0 < m)
   simp only [Complex.coe_algebraMap]
   field_simp
   linear_combination -hsqC
+
+open MatrixGroups in
+open scoped Matrix in
+/-- An `SL(2, ℂ)` matrix `A` moves the rest momentum to the four-momentum whose matrix is `m c`
+times `A Aᴴ`. Here `m` is the mass and `c` the speed of light. -/
+lemma toHermitianMatrix_toLorentzGroup_smul_restMomentum (A : SL(2, ℂ)) :
+    toHermitianMatrix (toLorentzGroup A • restMomentum c m) = (m * c.val) • (A.1 * A.1ᴴ) := by
+  rw [← mul_toHermitianMatrix_mul_conjTranspose, toHermitianMatrix_restMomentum,
+    Matrix.mul_smul, Matrix.mul_one, smul_mul_assoc]
+
+open MatrixGroups Complex in
+open scoped Matrix in
+/-- The light-front boost of a massive particle takes it from rest to the four-momentum `p` on
+the positive-energy mass shell. Here `m > 0` is the mass and `c` the speed of light. Write `p⁰`
+for `p (Sum.inl 0)` and `p_x`, `p_y`, `p_z` for `p (Sum.inr 0)`, `p (Sum.inr 1)`,
+`p (Sum.inr 2)`. Let `s` be `√((p⁰ + p_z) / (m c))` and `w` be `(-p_x + p_y I) / (m c)`. An
+`SL(2, ℂ)` matrix `A` with second column `(w / s, s)` and bottom-left entry zero moves the rest
+momentum to `p`. -/
+lemma toLorentzGroup_smul_restMomentum_eq_of_mem_massShell (hm : 0 < m) {p : Vector 3}
+    (hp : p ∈ massShell c m) (A : SL(2, ℂ)) (h10 : A.1 1 0 = 0)
+    (h01 : A.1 0 1 = (-p (Sum.inr 0) + p (Sum.inr 1) * I) / (m * c.val) /
+      ((√((p (Sum.inl 0) + p (Sum.inr 2)) / (m * c.val)) : ℝ) : ℂ))
+    (h11 : A.1 1 1 = ((√((p (Sum.inl 0) + p (Sum.inr 2)) / (m * c.val)) : ℝ) : ℂ)) :
+    toLorentzGroup A • restMomentum c m = p := by
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  have hplus := apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 2
+  have hshell := apply_inl_zero_sq_eq_of_mem_massShell hp
+  rw [Fin.sum_univ_three] at hshell
+  have hs2 := Real.sq_sqrt (div_pos hplus hmc).le
+  have hs := Real.sqrt_pos.mpr (div_pos hplus hmc)
+  generalize √((p (Sum.inl 0) + p (Sum.inr 2)) / (m * c.val)) = s at hs hs2 h01 h11
+  have hsC : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs.ne'
+  have hmC : (m : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
+  have hcC : (c.val : ℂ) ≠ 0 := ofReal_ne_zero.mpr c.pos.ne'
+  have h00 : A.1 0 0 = (s : ℂ)⁻¹ := by
+    have h := A.2
+    rw [Matrix.det_fin_two, h10, h11, MulZeroClass.mul_zero, sub_zero] at h
+    exact eq_inv_of_mul_eq_one_left h
+  have hs2C : (m : ℂ) * c.val * s ^ 2 = p (Sum.inl 0) + p (Sum.inr 2) := by
+    have h : ((m * c.val * s ^ 2 : ℝ) : ℂ) = ((p (Sum.inl 0) + p (Sum.inr 2) : ℝ) : ℂ) := by
+      rw [hs2, mul_div_cancel₀ _ hmc.ne']
+    exact_mod_cast h
+  have hshellC : (p (Sum.inl 0) : ℂ) ^ 2 = (m * c.val) ^ 2 + p (Sum.inr 0) ^ 2 +
+      p (Sum.inr 1) ^ 2 + p (Sum.inr 2) ^ 2 := by
+    exact_mod_cast (by linarith : p (Sum.inl 0) ^ 2 = (m * c.val) ^ 2 + p (Sum.inr 0) ^ 2 +
+      p (Sum.inr 1) ^ 2 + p (Sum.inr 2) ^ 2)
+  refine toHermitianMatrix_injective ?_
+  rw [toHermitianMatrix_toLorentzGroup_smul_restMomentum, toHermitianMatrix_eq_of p]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, h00, h01, h10, h11]
+  · field_simp
+    linear_combination (norm := ring_nf) (-(p (Sum.inl 0) : ℂ) + p (Sum.inr 2)) * hs2C - hshellC
+    simp [I_sq]
+  · field_simp
+  · field_simp
+    ring
+  · linear_combination hs2C
 
 /-!
 

@@ -36,6 +36,10 @@ mass, the four-momenta on the mass shell are `m c` times the four-velocities. Th
 `MassShell/RestMomentum/Basic.lean` shows that, for a positive mass, the mass shell is the orbit
 of the four-momentum of the particle at rest.
 
+A massive particle moves slower than light. So its light-front momentum `p⁰ + p^i` is positive
+along every spatial axis `i`, where `p⁰` is the time component and `p^i` the component along the
+axis. This makes the light-front boost of a massive particle defined on the whole mass shell.
+
 Negating each four-momentum preserves its Minkowski square but reverses its energy. This gives
 the negative-energy shell. The restricted Lorentz group cannot connect the two energy branches,
 so Wigner's classification must account for their orbits separately.
@@ -57,6 +61,8 @@ masses `m` and `m'`. This is the threshold for producing the pair in a collision
 - `Lorentz.Vector.timeComponent_eq_sqrt_of_mem_massShell` : the energy-momentum relation.
 - `Lorentz.Vector.eq_of_mem_massShell_of_spatialPart_eq` : a four-momentum on the mass shell is
   determined by its spatial part.
+- `Lorentz.Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell` : a massive particle has a
+  positive light-front momentum `p⁰ + p^i` along every axis `i`.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
 - `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
@@ -187,6 +193,28 @@ lemma eq_of_mem_massShell_of_spatialPart_eq (hp : p ∈ massShell c m) (hq : q �
   · rw [timeComponent_sub, timeComponent_eq_sqrt_of_mem_massShell hp,
       timeComponent_eq_sqrt_of_mem_massShell hq, h, sub_self]
   · rw [spatialPart_sub, h, sub_self]
+
+/-- The energy-momentum relation in components. The square of the time component
+`p (Sum.inl 0)` of a four-momentum `p` on the mass shell is `(m c)²` plus the sum of the squares
+of its spatial components `p (Sum.inr i)`. Here `m` is the mass and `c` the speed of light. -/
+lemma apply_inl_zero_sq_eq_of_mem_massShell (hp : p ∈ massShell c m) :
+    p (Sum.inl 0) ^ 2 = (m * c.val) ^ 2 + ∑ i, p (Sum.inr i) ^ 2 := by
+  have h := minkowskiProduct_self_eq_of_mem_massShell hp
+  rw [minkowskiProduct_toCoord] at h
+  simp only [sq] at h ⊢
+  linarith
+
+/-- A particle of nonzero mass `m` has a positive light-front momentum `p⁰ + p^i` along every
+spatial axis `i`. Here `p⁰` is the time component `p (Sum.inl 0)` of its four-momentum `p` and
+`p^i` the component `p (Sum.inr i)` along that axis. -/
+lemma apply_inl_zero_add_apply_inr_pos_of_mem_massShell (hm : m ≠ 0) (hp : p ∈ massShell c m)
+    (i : Fin d) : 0 < p (Sum.inl 0) + p (Sum.inr i) := by
+  have hpos : 0 < p (Sum.inl 0) := timeComponent_pos_of_mem_massShell hp
+  have hsq := apply_inl_zero_sq_eq_of_mem_massShell hp
+  have hmc : 0 < (m * c.val) ^ 2 := by have := c.pos; positivity
+  have hle : p (Sum.inr i) ^ 2 ≤ ∑ j, p (Sum.inr j) ^ 2 :=
+    Finset.single_le_sum (fun j _ => sq_nonneg (p (Sum.inr j))) (Finset.mem_univ i)
+  nlinarith
 
 /-!
 

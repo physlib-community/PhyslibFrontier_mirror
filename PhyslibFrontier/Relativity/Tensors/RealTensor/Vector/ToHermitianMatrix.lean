@@ -45,6 +45,7 @@ Parity reverses the spatial part `v⃗` of the four-vector. So it turns `v⁰ - 
   map.
 - `Lorentz.Vector.toHermitianMatrix_eq_smul_one_sub_vectorMatrix` : the matrix of a four-vector
   written with Physlib's Pauli vector `vectorMatrix`.
+- `Lorentz.Vector.toHermitianMatrix_eq_of` : the entries of the matrix of a four-vector.
 - `Lorentz.Vector.adjugate_toHermitianMatrix` : the adjugate of `v⁰ - v⃗·σ⃗` is `v⁰ + v⃗·σ⃗`.
 - `Lorentz.Vector.isHermitian_toHermitianMatrix` : the matrix of a four-vector is Hermitian.
 - `Lorentz.Vector.toHermitianMatrix_injective` : a four-vector is determined by its matrix.
@@ -116,6 +117,20 @@ Physlib's Pauli vector `vectorMatrix` of its spatial components `v (Sum.inr i)`.
 lemma toHermitianMatrix_eq_smul_one_sub_vectorMatrix (v : Vector 3) :
     toHermitianMatrix v = v (Sum.inl 0) • 1 - vectorMatrix (fun i => v (Sum.inr i)) :=
   sum_pauliSelfAdjoint'_eq_smul_one_sub_vectorMatrix _
+
+/-- The matrix of a four-vector `v` written out entry by entry. Here `v⁰` is `v (Sum.inl 0)` and
+`v_x`, `v_y`, `v_z` are `v (Sum.inr 0)`, `v (Sum.inr 1)`, `v (Sum.inr 2)`. The diagonal entries
+are `v⁰ - v_z` and `v⁰ + v_z`, and the top-right entry is `-v_x + v_y I`. -/
+lemma toHermitianMatrix_eq_of (v : Vector 3) :
+    toHermitianMatrix v = !![(v (Sum.inl 0) - v (Sum.inr 2) : ℂ),
+      -v (Sum.inr 0) + v (Sum.inr 1) * Complex.I; -v (Sum.inr 0) - v (Sum.inr 1) * Complex.I,
+      v (Sum.inl 0) + v (Sum.inr 2)] := by
+  rw [toHermitianMatrix_apply, Fintype.sum_sum_type, Fin.sum_univ_three]
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+    pauliSelfAdjoint'_inl_val, pauliSelfAdjoint'_inr_val, pauliMatrix_inl_zero_eq_one,
+    pauliMatrix_inr_zero, pauliMatrix_inr_one, pauliMatrix_inr_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 /-- The adjugate of the matrix `v⁰ - v⃗·σ⃗` of a four-vector `v` is `∑ μ, v μ • σ μ`, which is
 `v⁰ + v⃗·σ⃗`. -/

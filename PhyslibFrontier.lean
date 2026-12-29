@@ -529,6 +529,7 @@ import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOne
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
 import PhyslibFrontier.Relativity.Poincare.LightFrontBoost
+import PhyslibFrontier.Relativity.Poincare.MassiveLightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
