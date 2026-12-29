@@ -10,6 +10,14 @@ argument order `f p q`, momentum first).
 
 ## Done
 
+- `QuantumMechanics/CCRSystem/DiracCorrespondence.lean`:
+  exact commutator–Poisson bracket identities for linear particle and smeared scalar field
+  observables at arbitrary `ℏ`, and in
+  `Operators/SchrodingerRepresentationField.lean` for the particle Schrödinger operators on
+  Schwartz functions with momentum scaled by `ℏ`
+  (`schrodingerRepresentationFieldCLM_dirac_correspondence`).
+  Both modules link to Dirac, chapter IV, §21, pp. 86–87.
+
 - `WeylSystem/Basic.lean`: commutator `[W(x), W(y)] = -2i sin(ω(x,y)/2) W(x+y)`, group
   commutator `e^{-iω(x,y)}`, exact commutativity for the zero form (`ℏ = 0`), `norm_apply_le_one`,
   `norm_smul_apply_le` (`‖c • W(x)‖ ≤ ‖c‖`), and `inner_apply_apply_apply`
@@ -118,9 +126,7 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Exact Dirac correspondence for CCR systems: for `S : CCRSystem (ℏ • Space.symplecticForm n) 𝒜`,
-   `[S x, S y] = iℏ {A_cl(x), A_cl(y)} • 1` (e.g. a lemma in `CCRSystem/Basic.lean` or a new
-   `CCRSystem/ClassicalLimit.lean`), and the same for the Schrödinger field operators with `ℏ`.
+1. Extend exact correspondence to symmetrically ordered quadratic observables.
 2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of
