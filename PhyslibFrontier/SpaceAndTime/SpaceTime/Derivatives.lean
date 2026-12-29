@@ -39,7 +39,7 @@ differentiated component by component.
 
 ## iii. Table of contents
 
-- A. Derivatives of finite sums
+- A. Derivatives of constant multiples and finite sums
 - B. Derivatives of a scalar field times a constant
 - C. Second derivatives of a field composed with a Lorentz transformation
 - D. Derivatives of fields with several components
@@ -62,7 +62,7 @@ namespace SpaceTime
 
 /-!
 
-## A. Derivatives of finite sums
+## A. Derivatives of constant multiples and finite sums
 
 -/
 
@@ -76,6 +76,12 @@ lemma deriv_finset_sum {d : ℕ} {ι M : Type} [NormedAddCommGroup M] [NormedSpa
   rw [deriv_eq, fderiv_sum fun i hi => hf i hi x, Finset.sum_apply]
   simp only [sum_apply, deriv_eq]
 
+/-- A constant factor passes through a spacetime coordinate derivative. -/
+lemma deriv_const_mul {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f : SpaceTime d → ℝ}
+    (hf : Differentiable ℝ f) : ∂_ μ (fun x => c * f x) = fun x => c * ∂_ μ f x := by
+  funext x
+  rw [deriv_eq, fderiv_const_mul (hf x), smul_apply, smul_eq_mul, deriv_eq]
+
 /-- The derivative along the coordinate `μ` of a finite sum of differentiable real scalar fields
 with constant coefficients `c i` is the sum of their derivatives with the same coefficients. -/
 lemma deriv_sum_const_mul {d : ℕ} {ι : Type} (μ : Fin 1 ⊕ Fin d) (s : Finset ι) (c : ι → ℝ)
@@ -84,7 +90,16 @@ lemma deriv_sum_const_mul {d : ℕ} {ι : Type} (μ : Fin 1 ⊕ Fin d) (s : Fins
   funext x
   rw [deriv_eq, fderiv_fun_sum fun i hi => (hf i hi x).const_mul (c i), sum_apply]
   refine Finset.sum_congr rfl fun i hi => ?_
-  rw [fderiv_const_mul (hf i hi x), smul_apply, smul_eq_mul, deriv_eq]
+  exact congrFun (deriv_const_mul μ (c i) (hf i hi)) x
+
+/-- For scalar fields `f` and `g` and a constant `c`, the coordinate derivative of
+`fun x => f x - c * g x` is the derivative of `f` minus `c` times that of `g` along that axis. -/
+lemma deriv_sub_const_mul {d : ℕ} (μ : Fin 1 ⊕ Fin d) (c : ℝ) {f g : SpaceTime d → ℝ}
+    (hf : Differentiable ℝ f) (hg : Differentiable ℝ g) :
+    ∂_ μ (fun x => f x - c * g x) = fun x => ∂_ μ f x - c * ∂_ μ g x := by
+  funext x
+  rw [deriv_eq, fderiv_fun_sub (hf x) ((hg x).const_mul c), sub_apply,
+    ← deriv_eq, ← deriv_eq, deriv_const_mul μ c hg]
 
 /-!
 
