@@ -550,6 +550,7 @@ import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.ProcaPlaneWaveIntegral
+import PhyslibFrontier.Relativity.Poincare.SpinOneOperator
 import PhyslibFrontier.Relativity.Poincare.SpinOperator
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation

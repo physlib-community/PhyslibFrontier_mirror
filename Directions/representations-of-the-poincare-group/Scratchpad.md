@@ -3055,6 +3055,22 @@ operators). `SpinOneEquiv.lean` section D `spinOneEquiv_toEuclideanCLM_spinOneMa
 (the equivalence turns `spinOneMatrix i` into `spinMatrix 2 i`). Tip: `Fin (2 + 1)` and `Fin 3`
 unify, so the two `toEuclideanCLM` sides typecheck with `(n := Fin (2 + 1))`.
 
+Cartesian spin-one operators on `L²`: new `Poincare/SpinOneOperator.lean`,
+`ISL2C.spinOneOperator μ i` (any orbit, any measure; `compLpL` of
+`toEuclideanCLM (spinOneMatrix i)` on `Lp (EuclideanSpace ℂ (Fin 3)) 2 μ`), `coeFn_…`,
+`inner_…_left`, `isSelfAdjoint_…`, commutation relations, `sum_spinOneOperator_spinOneOperator`
+(`2 • f`), z eigenstates (`spinOneOperator_two_eq_zero_of_ae_eq_smul_single_two`;
+`spinOneOperator_two_eq_smul_of_ae_eq_smul_toLp`: circular `![1, s I, 0]`, `= s • f`; hypotheses `∀ᵐ k, ∃ a, f k = a • v`),
+four-momentum domain and commutation, section D (any `ℏ`, `L`, measurable `hL`, invariant `μ`,
+`m ≠ 0`) `inducedUnitaryRepresentationCongr_spinOneOperator` (the congr equivalence of
+`spinOneEquiv` turns `spinOneOperator μ i` into `spinOperator μ 2 i`), section E (`μₘ`,
+`inducedUnitaryRepresentationSpinOne`): translations commute, the vector-operator law
+`inducedUnitaryRepresentationSpinOne_ofSL2C_spinOneOperator` (proved through the congr
+equivalence from the spin `j` law, injectivity by `EquivLike.injective e`, no pointwise `SO(3)`
+identity needed), `_ofSL2C_axisAngleRotation` (`exp(-(θ I) • ∑ u i • S_i)` after the trivially
+induced action) and `_ofSL2C_rotationAxis`. The pointwise vector law for `spinOneRepresentation`
+is still open (see Next steps 4).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3211,15 +3227,16 @@ unify, so the two `toEuclideanCLM` sides typecheck with `(n := Fin (2 + 1))`.
    identity `adjointAction (toLorentzGroup A) (rotation i) = ∑ j, R j i • rotation j`, now a local
    `have` in `homogeneousPolynomialRepresentation_adjointAction_rotation`, plus spatial blocks of
    block-diagonal products; a proof through `spinOneEquiv` would need its own file, since the
-   statement does not mention the equivalence), and Cartesian spin operators on the spin-one
-   `L²` space (`compLpL` of `toEuclideanCLM (spinOneMatrix i)`), mapped to `spinOperator μ 2 i`
-   by `inducedUnitaryRepresentationCongr` of `spinOneEquiv`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
+   statement does not mention the equivalence; the `L²` version is done, see Done,
+   `spinOneOperator`). The spin operators `spinOperator` on the one-particle space and the
+   Cartesian spin-one operators `spinOneOperator` are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
    generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on
    the one-particle space (canonical spin `S = (Λ_c(P)⁻¹ W) / (m c)`, Polyzou eq. (63)); spin
-   operators for the spin one-half `ℂ²` (`n = 1`) and spin-one vector realizations through
-   `spinOneEquiv`. The continuous-spin
+   operators for the spin one-half `ℂ²` (`n = 1`, already `spinOperator μ 1`; possibly stated
+   with `spinMatrix_eq_half_smul_pauliMatrix` as `σ_i / 2`); `spinOneOperator` with light-front
+   spin (needs a light-front spin-one action). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
