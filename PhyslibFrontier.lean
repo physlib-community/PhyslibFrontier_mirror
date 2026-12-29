@@ -138,6 +138,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricInterv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -161,10 +162,12 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.UnitaryGroup
 import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
+import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.AEEqOfIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
+import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Group.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
@@ -584,6 +587,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasu
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularPolarization
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinIrrep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinL2Rep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityPhase

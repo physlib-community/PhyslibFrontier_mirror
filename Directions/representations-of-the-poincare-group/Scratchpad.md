@@ -3246,6 +3246,33 @@ also reject docstrings that copy out an entry formula (`p (Sum.inr i) p (Sum.inr
 m c))`, `m c S_j + k^j W⁰ / (k⁰ + m c)`): name the physics in words ("the identity plus a term
 along the spatial momentum, as for a pure boost", "the spin along the momentum").
 
+Continuous spin irreducible on `L²`: new `MasslessMomentum/ContinuousSpinIrrep.lean` (the name
+keeps the root import line within 100 characters), any `[ν.IsMulLeftInvariant] [SFinite ν]`, `μ ≠ 0`:
+`ae_eq_zero_or_eq_zero_of_forall_inner_continuousSpinL2Representation_nullRotation`,
+`eq_zero_or_eq_zero_of_forall_ae_continuousSpinL2Representation_axialRotation`,
+`eq_zero_or_eq_zero_of_forall_inner_continuousSpinL2Representation_eq_zero` (`g` orthogonal to all
+transforms of `f`), `topologicalClosure_span_range_continuousSpinL2Representation_eq_top` (every
+nonzero state is cyclic) and `eq_bot_or_eq_top_of_isClosed_of_forall_continuousSpinL2Representation_mem`
+(topological irreducibility, stated with `IsClosed` and invariance: Mathlib's
+`Representation.IsIrreducible` is algebraic and fails on infinite-dimensional Hilbert spaces).
+`ContinuousSpinL2Rep.lean` section B gained `inner_continuousSpinL2Representation_nullRotation`
+(overlap with a null-rotated state as an integral of the phase times `inner ℂ (g u) (f u)`;
+reviewers placed it beside the definition). No Fourier series were needed. New ForMathlib: `Analysis/Fourier/Circle.lean`
+(`Circle.exists_exp_ne_exp`: the phases separate points; `Circle.ae_eq_zero_of_forall_integral_exp_mul_eq_zero`:
+Stone–Weierstrass on the span of the phases, a `StarSubalgebra` built like Mathlib's
+`fourierSubalgebra` but via `StarAlgebra.adjoin` and `StarAlgebra.adjoin_toSubalgebra`, since
+reviewers reject `change`; ForMathlib docs say "characters", not "plane waves"),
+`MeasureTheory/Function/AEEqOfIntegral.lean`
+(`Integrable.ae_eq_zero_of_forall_integral_smul_eq_zero`: zero integrals against all
+`X →ᵇ ℝ≥0` give `f =ᵐ 0`, on any `HasOuterApproxClosed` space; via `IsClosed.apprSeq` and
+Mathlib's `ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero`; reuse it for other
+uniqueness-by-test-functions arguments) and `MeasureTheory/Group/Prod.lean`
+(`lintegral_measure_preimage_mul_right_inter`, `measure_eq_zero_or_measure_eq_zero_of_forall_measure_preimage_mul_right_inter`:
+Tonelli plus left invariance). Tips: Lp representatives are `StronglyMeasurable`
+(`Lp.stronglyMeasurable`), so `{u | f u ≠ 0}` is measurable; every rotation of the circle is the
+square of an axial-rotation phase via `Circle.exp_surjective` and `Circle.exp (-(θ / 2))`;
+`RCLike.inner_apply` turns `inner ℂ a b` into `conj a * b`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3420,10 +3447,9 @@ along the spatial momentum, as for a pure boost", "the spin along the momentum")
    with `spinMatrix_eq_half_smul_pauliMatrix` as `σ_i / 2`); `spinOneOperator` with light-front
    spin (needs a light-front spin-one action). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
-   classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
-   (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
-   it needs the measure-preserving `AddCircle 1 ≃ Circle`; the null-rotation phases separate the
-   directions). Inducing them
+   classification, are done (see Done), and so is their irreducibility on `L²` for `μ ≠ 0`
+   (closed invariant subspaces, see Done). Possible addition: at `μ = 0` the line spanned by `u ^ k`
+   as a closed invariant subspace (reducibility). Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see

@@ -57,6 +57,8 @@ continuous-spin particle (`Lorentz.ISL2C.inducedUnitaryRepresentationContinuousS
   square-integrable states on the circle.
 - `Lorentz.Vector.coeFn_continuousSpinL2Representation` : at almost every direction, it acts by
   `Lorentz.Vector.continuousSpinRepresentation`.
+- `Lorentz.Vector.inner_continuousSpinL2Representation_nullRotation` : the overlap of a state with
+  a null-rotated state is the integral of the plane-wave phase times their pointwise overlap.
 - `Lorentz.Vector.continuousSpinL2Representation_axialRotation_neg_one` : the lifted rotation by
   `2 π` acts by `(-1) ^ n`.
 - `Lorentz.Vector.continuousSpinL2Representation_nullRotation_eq_one_iff` : at nonzero radius
@@ -186,6 +188,22 @@ lemma coeFn_continuousSpinL2Representation_nullRotation (hE : E ≠ 0) (μ : ℝ
       fun u => Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * z).re : ℝ) * Complex.I) * f u := by
   filter_upwards [coeFn_continuousSpinL2Representation hE μ n (nullRotation c hE z) f] with u hu
   rw [hu, continuousSpinRepresentation_nullRotation]
+
+/-- The overlap of a state with a null-rotated state is the integral, over the circle of
+directions, of the plane-wave phase of the null rotation times the pointwise overlap of the two
+states. -/
+lemma inner_continuousSpinL2Representation_nullRotation (hE : E ≠ 0) (μ : ℝ) (n : ℤ) (z : ℂ)
+    (f g : Lp ℂ 2 ν) :
+    inner ℂ g (continuousSpinL2Representation c hE μ n ν (nullRotation c hE z) f) =
+      ∫ u, Complex.exp ((μ * (((u⁻¹ : Circle) : ℂ) * z).re : ℝ) * Complex.I) *
+        inner ℂ (g u) (f u) ∂ν := by
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_continuousSpinL2Representation_nullRotation (c := c) hE μ n z f]
+    with u hu
+  rw [hu]
+  simp only [RCLike.inner_apply]
+  ring
 
 /-- The axial rotation of phase `w` rotates the circle of directions by `w ^ 2`. At almost every
 direction `u`, the new state is `w ^ n` times the old state at `w⁻¹ ^ 2 * u`, with `n` the integer
