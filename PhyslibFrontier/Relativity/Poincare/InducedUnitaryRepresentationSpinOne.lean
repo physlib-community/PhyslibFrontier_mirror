@@ -26,9 +26,10 @@ A Poincaré transformation moves each momentum and turns the polarization vector
 the Wigner element. A translation only multiplies the wave function by a plane-wave phase. For a
 pure rotation the Wigner element is the rotation itself
 (`Lorentz.ISL2C.wignerElement_standardBoost`). So a rotation turns the polarization of a moving
-particle exactly as it turns the polarization of the particle at rest. The lift of a rotation by
-`2 π` is the matrix `-1`. It moves no momentum and turns no polarization vector. So a rotation by
-`2 π` leaves every state unchanged, as it must for a boson.
+particle exactly as it turns the polarization of the particle at rest. The rotation by `θ` about a
+unit vector turns each polarization vector by Rodrigues' formula, at the rotated momentum. The
+lift of a rotation by `2 π` is the matrix `-1`. It moves no momentum and turns no polarization
+vector. So a rotation by `2 π` leaves every state unchanged, as it must for a boson.
 
 The same particle is described by the spin `1` action
 `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 2`. There the spin states at each
@@ -48,8 +49,11 @@ each state only a little, and the representation is strongly continuous.
   rotation matrix of the Wigner element.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem` : a rotation in `SU(2)`
   turns the polarization of a moving particle as it turns that of the particle at rest.
-- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi` : a rotation by
-  `2 π` acts trivially.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_axisAngleRotation` : a rotation
+  about any axis turns the polarization by Rodrigues' formula.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi` and
+  `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne_ofSL2C_axisAngleRotation_two_pi` : a rotation
+  by `2 π`, about a coordinate axis or about any axis, acts trivially.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpinOne` : invariance of transition
   amplitudes.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_two_inducedUnitaryRepresentationCongr` : the
@@ -166,6 +170,36 @@ lemma inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi (i : Fin 3)
     (rotationAxis_mem_comap_stabilizer_restMomentum hm.ne' i _) f] with k hk
   rw [hk, map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
     spinOneRepresentation_rotationAxis_two_pi hm.ne']
+
+open Matrix in
+/-- A rotation about any axis turns the polarization of a massive particle of spin one by
+Rodrigues' formula. Let `u` be a unit vector, and `u'` the same vector with complex components.
+Let `R` be the lifted rotation by the angle `θ` about `u`. Let `w` be the polarization of the
+state at the four-momentum `toRestrictedLorentzGroup R⁻¹ • k`. At almost every `k`, the new
+polarization is `cos θ • w + sin θ • (u' ⨯₃ w) + ((1 - cos θ) * (u' ⬝ᵥ w)) • u'`. -/
+lemma coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_axisAngleRotation (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (θ : ℝ) (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm (ofSL2C (axisAngleRotation u hu θ)) f =ᵐ[μₘ]
+      fun k => WithLp.toLp 2
+        ((Real.cos θ : ℂ) • (f (toRestrictedLorentzGroup (axisAngleRotation u hu θ)⁻¹ • k)).ofLp +
+        (Real.sin θ : ℂ) • ((fun i => (u i : ℂ)) ⨯₃
+          (f (toRestrictedLorentzGroup (axisAngleRotation u hu θ)⁻¹ • k)).ofLp) +
+        (((1 - Real.cos θ : ℝ) : ℂ) * ((fun i => (u i : ℂ)) ⬝ᵥ
+          (f (toRestrictedLorentzGroup (axisAngleRotation u hu θ)⁻¹ • k)).ofLp)) •
+            fun i => (u i : ℂ)) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinOne_ofSL2C_of_mem ℏ c hm
+    ((mem_comap_stabilizer_restMomentum_iff (c := c) hm.ne' _).mpr
+      (axisAngleRotation_mem_specialUnitaryGroup u hu θ)) f] with k hk
+  rw [hk, spinOneRepresentation_axisAngleRotation hm.ne']
+
+/-- A rotation by `2 π` about any axis leaves every massive state of spin one unchanged. Here the
+axis is a unit vector `u`. -/
+lemma inducedUnitaryRepresentationSpinOne_ofSL2C_axisAngleRotation_two_pi (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryRepresentationSpinOne ℏ c hm
+      (ofSL2C (axisAngleRotation u hu (2 * Real.pi))) f = f := by
+  rw [axisAngleRotation_two_pi, ← rotationAxis_two_pi 2,
+    inducedUnitaryRepresentationSpinOne_ofSL2C_rotationAxis_two_pi]
 
 /-!
 

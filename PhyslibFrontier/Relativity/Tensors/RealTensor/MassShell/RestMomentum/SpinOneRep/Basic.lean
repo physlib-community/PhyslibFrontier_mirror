@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
+public import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
@@ -38,6 +39,10 @@ The z axis `EuclideanSpace.single 2 1` is unchanged by rotations about the z axi
 component `J_z = 0`. The circular vectors `![1, s I, 0]`, with the sign `s = ± 1`, pick up the
 phase `exp(-s I θ)` under the rotation by the angle `θ`. So they have `J_z = s`, writing the
 rotation as `exp(-I θ J_z)`. Up to normalization and sign these are the spherical basis vectors.
+The lifted rotation by the angle `θ` about a unit vector `u`, `Lorentz.SL2C.axisAngleRotation`,
+turns a polarization vector `v` by Rodrigues' formula. The new vector is
+`cos θ • v + sin θ • (u ⨯₃ v) + ((1 - cos θ) * (u ⬝ᵥ v)) • u`. It is the same formula as for real
+spatial vectors, applied to complex ones.
 Unlike spin one-half, a rotation by `2 π` leaves every polarization vector unchanged. Its lift is
 `-1` in `SL(2, ℂ)`, whose Lorentz transformation is the identity.
 
@@ -74,6 +79,8 @@ representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the mod
   `J_z = ± 1`.
 - `Lorentz.Vector.spinOneRepresentation_rotationAxis_two_pi` : a rotation by `2 π` acts
   trivially.
+- `Lorentz.Vector.spinOneRepresentation_axisAngleRotation` : a rotation about any axis turns a
+  polarization vector by Rodrigues' formula.
 
 ## iii. Table of contents
 
@@ -91,6 +98,10 @@ representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the mod
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations and their little group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Rodrigues' rotation formula, section Statement (the rotated vector
+  `cos θ v + sin θ (u × v) + (1 - cos θ) (u · v) u`).
+  <https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula#Statement>.
+  [ref: wikipedia_rodrigues_rotation_formula]
 * Wikipedia, Spherical basis, section "Basis definition", the spherical basis vectors.
   <https://en.wikipedia.org/wiki/Spherical_basis#Basis_definition>.
   [ref: wikipedia_spherical_basis]
@@ -250,6 +261,32 @@ lemma spinOneRepresentation_rotationAxis_two_pi (hm : m ≠ 0) (i : Fin 3)
   ext j
   simp [ofLp_spinOneRepresentation_apply, toLorentzGroup_rotationAxis_two_pi, Matrix.mulVec,
     dotProduct, Matrix.one_apply, apply_ite Complex.ofReal]
+
+open Matrix in
+/-- Rodrigues' rotation formula for polarization vectors. Let `u` be a unit vector, and `u'` the
+same vector with complex components. The lifted rotation by the angle `θ` about `u` turns the
+polarization vector `v` into `cos θ • v + sin θ • (u' ⨯₃ v) + ((1 - cos θ) * (u' ⬝ᵥ v)) • u'`.
+The mass is nonzero. -/
+lemma spinOneRepresentation_axisAngleRotation (hm : m ≠ 0) (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (θ : ℝ) (v : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm ⟨axisAngleRotation u hu θ,
+      (mem_comap_stabilizer_restMomentum_iff hm _).mpr
+        (axisAngleRotation_mem_specialUnitaryGroup u hu θ)⟩ v =
+      WithLp.toLp 2 ((Real.cos θ : ℂ) • v.ofLp +
+        (Real.sin θ : ℂ) • ((fun i => (u i : ℂ)) ⨯₃ v.ofLp) +
+        (((1 - Real.cos θ : ℝ) : ℂ) * ((fun i => (u i : ℂ)) ⬝ᵥ v.ofLp)) • fun i => (u i : ℂ)) := by
+  have hM : (Matrix.of fun i j =>
+      ((toLorentzGroup (axisAngleRotation u hu θ)).1 (Sum.inr i) (Sum.inr j) : ℂ)) =
+      (Real.cos θ : ℂ) • 1 + (Real.sin θ : ℂ) • (crossProductMatrix u).map ofRealHom +
+        ((1 - Real.cos θ : ℝ) : ℂ) • vecMulVec (fun i => (u i : ℂ)) fun i => (u i : ℂ) := by
+    ext i j
+    rw [Matrix.of_apply, toLorentzGroup_axisAngleRotation_eq_fromBlocks, fromBlocks_apply₂₂]
+    simp [vecMulVec_apply, Matrix.one_apply, apply_ite Complex.ofReal]
+  ext i
+  rw [ofLp_spinOneRepresentation_apply, hM, add_mulVec, add_mulVec, smul_mulVec, smul_mulVec,
+    smul_mulVec, one_mulVec, crossProductMatrix_map_mulVec, vecMulVec_mulVec, op_smul_eq_smul,
+    smul_smul]
+  rfl
 
 end Vector
 

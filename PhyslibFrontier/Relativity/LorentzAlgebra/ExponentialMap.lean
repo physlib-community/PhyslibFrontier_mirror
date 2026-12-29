@@ -27,7 +27,8 @@ the Pauli–Lubanski vector, give elements of the little group itself.
 We also compute the exponential of the rotation generator `J_i` about the axis `i` (Physlib's
 `rotation i`) in closed form. The relation `J_i³ = -J_i` collects the exponential series into a
 sine and a cosine. This is Rodrigues' formula `exp(θ J_i) = 1 + sin θ J_i + (1 - cos θ) J_i²`,
-the rotation by the angle `θ` about the axis.
+the rotation by the angle `θ` about the axis. The same formula holds for the rotation generator
+`∑ i, u i • J_i` about any unit vector `u`, since its cube is again minus itself.
 
 In the same way, the boost generator `K_i` along the axis `i` (Physlib's `boost i`) satisfies
 `K_i³ = K_i`. Its exponential is `exp(η K_i) = 1 + sinh η K_i + (cosh η - 1) K_i²`. This is the
@@ -42,12 +43,14 @@ axis `i` with velocity `tanh η` times the speed of light. Physlib's velocity-pa
   four-vector exponentiates into the little group of that four-vector.
 - `lorentzAlgebra.exp_smul_rotation` : Rodrigues' formula for the rotation by the angle `θ`
   about a coordinate axis.
+- `lorentzAlgebra.exp_smul_sum_smul_rotation` : Rodrigues' formula for the rotation by the angle
+  `θ` about any unit vector.
 - `lorentzAlgebra.exp_smul_boost` : the boost of rapidity `η` along a coordinate axis.
 
 ## iii. Table of contents
 
 - A. Generators of a little group
-- B. Rotations about a coordinate axis
+- B. Rotations about an axis
 - C. Boosts along a coordinate axis
 
 ## iv. References
@@ -104,7 +107,7 @@ lemma exp_mem_stabilizer_of_mulVec_eq_zero (A : lorentzAlgebra) {p : Lorentz.Vec
 
 /-!
 
-## B. Rotations about a coordinate axis
+## B. Rotations about an axis
 
 -/
 
@@ -116,6 +119,15 @@ lemma exp_smul_rotation (i : Fin 3) (θ : ℝ) :
     NormedSpace.exp (θ • rotation i).1 =
       1 + Real.sin θ • (rotation i).1 + (1 - Real.cos θ) • (rotation i).1 ^ 2 :=
   NormedSpace.exp_smul_of_pow_three_eq_neg (rotation_pow_three i) θ
+
+/-- Let `u` be a unit vector and `K = ∑ i, u i • J_i` the rotation generator about `u`. The
+rotation by the angle `θ` about `u` is `exp(θ K) = 1 + sin θ K + (1 - cos θ) K²`. This is
+Rodrigues' formula. -/
+lemma exp_smul_sum_smul_rotation {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1) (θ : ℝ) :
+    NormedSpace.exp (θ • ∑ i, u i • rotation i).1 =
+      1 + Real.sin θ • (∑ i, u i • rotation i).1 +
+        (1 - Real.cos θ) • (∑ i, u i • rotation i).1 ^ 2 :=
+  NormedSpace.exp_smul_of_pow_three_eq_neg (sum_smul_rotation_pow_three hu) θ
 
 /-!
 

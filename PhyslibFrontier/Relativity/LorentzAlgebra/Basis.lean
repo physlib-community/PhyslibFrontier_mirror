@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.LorentzAlgebra.Basis
+public import PhyslibFrontier.Mathematics.Modules.CrossProductMatrix
 /-!
 
 # Powers of the generators, and linear maps determined by them
@@ -21,6 +22,11 @@ that plane. So `J_i³ = -J_i`.
 This relation is what makes the exponential `exp(θ J_i)` a rotation by the angle `θ`: every power
 of `J_i` past the second is `± J_i` or `± J_i²`, so the exponential series collects into a sine and
 a cosine (`lorentzAlgebra.exp_smul_rotation`).
+
+The same holds about any axis. For a unit vector `u`, the rotation generator about `u` is
+`∑ i, u i • J_i`. On space it is the cross product matrix of `u`, Physlib's
+`Matrix.crossProductMatrix u`, which sends a spatial vector `v` to `u ⨯₃ v`. Its cube is again
+minus itself (`lorentzAlgebra.sum_smul_rotation_pow_three`).
 
 The boost generator `K_i` (`lorentzAlgebra.boost i`) along the axis `i` exchanges the time
 direction with that axis, and annihilates the two other axes. Applying it twice gives back the
@@ -40,6 +46,10 @@ the six generators.
 
 - `lorentzAlgebra.rotation_val_apply` : the entries of a rotation generator.
 - `lorentzAlgebra.rotation_pow_three` : the cube of a rotation generator is minus the generator.
+- `lorentzAlgebra.sum_smul_rotation_val` : the rotation generator about an axis is the cross
+  product matrix of the axis on space.
+- `lorentzAlgebra.sum_smul_rotation_pow_three` : the cube of the rotation generator about a unit
+  axis is minus the generator.
 - `lorentzAlgebra.boost_val_apply` : the entries of a boost generator.
 - `lorentzAlgebra.boost_pow_three` : the cube of a boost generator is the generator.
 - `lorentzAlgebra.eq_sum_sum_minkowskiMatrix_mul_smul_of_boost_of_rotation` : a real-linear map
@@ -101,6 +111,25 @@ lemma rotation_pow_three (i : Fin 3) : (rotation i).1 ^ 3 = -(rotation i).1 := b
   ext μ ν
   fin_cases i <;> rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
     simp [pow_succ, Matrix.mul_apply, Fintype.sum_sum_type, Fin.sum_univ_three, rotationGenerator]
+
+/-- The rotation generator `∑ i, u i • J_i` about the axis `u` annihilates the time direction. On
+space it is the cross product matrix of `u`, which sends a spatial vector `v` to `u ⨯₃ v`. -/
+lemma sum_smul_rotation_val (u : Fin 3 → ℝ) :
+    (∑ i, u i • rotation i).1 = fromBlocks 0 0 0 (crossProductMatrix u) := by
+  ext μ ν
+  rcases μ with μ | μ <;> rcases ν with ν | ν <;> fin_cases μ <;> fin_cases ν <;>
+    simp [Fin.sum_univ_three, rotation_val_apply, -rotation_val, crossProductMatrix]
+
+/-- For a unit vector `u`, the cube of the rotation generator `∑ i, u i • J_i` about `u` is minus
+the generator, as for the rotation generators about the coordinate axes. -/
+lemma sum_smul_rotation_pow_three {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1) :
+    (∑ i, u i • rotation i).1 ^ 3 = -(∑ i, u i • rotation i).1 := by
+  have h : u ⬝ᵥ u = 1 := by simpa [dotProduct, sq] using hu
+  have h3 := crossProductMatrix_pow_three u
+  rw [h, pow_succ, sq] at h3
+  rw [sum_smul_rotation_val, pow_succ, sq, fromBlocks_multiply, fromBlocks_multiply,
+    fromBlocks_neg]
+  simp [h3]
 
 /-!
 

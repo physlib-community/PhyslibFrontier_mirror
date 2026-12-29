@@ -37,7 +37,9 @@ vector under rotations. A rotation by the angle `θ` about a coordinate axis act
 First it moves the four-momenta without turning the spin. This is the action of the induced
 representation with the trivial action on the spin states, the orbital part. Then it turns the
 spin state by `exp(-(θ * I) • S)`, with `S` the spin operator along that axis and `I` the imaginary
-unit. So the spin operator is the spin part of the generator of the rotations.
+unit. The same holds for the rotation by `θ` about any unit vector `u`, with `S` the spin
+component `∑ i, u i • S_i` along `u`. So the spin operator is the spin part of the generator of
+the rotations.
 
 The same massive states can carry light-front spin instead, with the light-front boosts
 `Lorentz.ISL2C.massiveLightFrontBoost`. They then transform by
@@ -63,8 +65,10 @@ operator along the z axis.
   with translations.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_spinOperator` : the spin operators
   transform as a vector under rotations.
-- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis` : a rotation is the
-  exponential of the spin operator after the orbital part.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation` : a rotation about
+  any axis is the exponential of the spin component along the axis after the orbital part.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis` : the same about a
+  coordinate axis.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin_spinOperator` : with light-front
   spin, every light-front boost commutes with every spin operator.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin_spinOperator_two` : with light-front
@@ -302,6 +306,56 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_spinOperator {R : SL(2, ℂ)}
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [h4, Pi.smul_apply, h5, h6]
 
+/-- A rotation about any axis is the exponential of the spin component along the axis after the
+orbital part. Let `f` be a massive state of spin `n / 2` and `u` a unit vector. The lifted rotation
+by the angle `θ` about `u` first moves the four-momenta of `f` without turning its spin. This is the
+induced representation with the trivial action on the spin states. Then it applies
+`exp(-(θ * I) • ∑ i, u i • S_i)`, with `S_i` the spin operator along the coordinate axis `i` and
+`I` the imaginary unit. -/
+lemma inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (θ : ℝ) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C (axisAngleRotation u hu θ)) f =
+      NormedSpace.exp (-(θ * I) • ∑ i, (u i : ℂ) • spinOperator μₘ n i)
+        (inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+          (Representation.trivial ℂ _ _) continuous_snd (fun _ _ => rfl) μₘ
+          (ofSL2C (axisAngleRotation u hu θ)) f) := by
+  have hcont : Continuous (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)) :=
+    LinearMap.continuous_of_finiteDimensional
+      (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)).toAlgEquiv.toLinearMap
+  have hsum : ∑ i, (u i : ℂ) • spinOperator μₘ n i =
+      (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i)).compLpL 2 μₘ := by
+    rw [Fin.sum_univ_three, Fin.sum_univ_three, map_add, map_add, map_smul, map_smul, map_smul,
+      ContinuousLinearMap.add_compLpL, ContinuousLinearMap.add_compLpL,
+      ContinuousLinearMap.smul_compLpL, ContinuousLinearMap.smul_compLpL,
+      ContinuousLinearMap.smul_compLpL]
+    rfl
+  have hexp : NormedSpace.exp (-(θ * I) • ∑ i, (u i : ℂ) • spinOperator μₘ n i) =
+      (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (NormedSpace.exp (-(θ * I) • ∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i))).compLpL
+          2 μₘ := by
+    open scoped Matrix.Norms.Operator in
+    have h := NormedSpace.map_exp _ hcont
+      (-(θ * I) • ∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i)
+    rw [hsum, ← ContinuousLinearMap.smul_compLpL, ← map_smul, ← ContinuousLinearMap.exp_compLpL,
+      ← h]
+    rfl
+  have hA := (mem_comap_stabilizer_restMomentum_iff (c := c) hm.ne' _).mpr
+    (axisAngleRotation_mem_specialUnitaryGroup u hu θ)
+  rw [hexp]
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hA f,
+    ContinuousLinearMap.coeFn_compLpL (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+      (NormedSpace.exp (-(θ * I) • ∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i)))
+      (inducedUnitaryRepresentation ℏ (standardBoost c hm)
+      (measurable_coe_standardBoost hm) (Representation.trivial ℂ _ _) continuous_snd
+      (fun _ _ => rfl) μₘ (ofSL2C (axisAngleRotation u hu θ)) f),
+    coeFn_inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+      (Representation.trivial ℂ _ _) continuous_snd (fun _ _ => rfl) μₘ
+      (ofSL2C (axisAngleRotation u hu θ)) f] with k h1 h2 h3
+  rw [h1, h2, h3, inducedRepresentation_ofSL2C_apply, Representation.trivial_apply,
+    spinRepresentation_axisAngleRotation hm.ne']
+
 /-- A rotation is the exponential of the spin operator after the orbital part. Let `f` be a massive
 state of spin `n / 2`. The lifted rotation by the angle `θ` about the coordinate axis `i` first
 moves the four-momenta of `f` without turning its spin. This is the induced representation with
@@ -314,31 +368,12 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis (i : Fin 3) (θ : ℝ
         (inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
           (Representation.trivial ℂ _ _) continuous_snd (fun _ _ => rfl) μₘ
           (ofSL2C (rotationAxis i θ)) f) := by
-  have hcont : Continuous (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)) :=
-    LinearMap.continuous_of_finiteDimensional
-      (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)).toAlgEquiv.toLinearMap
-  have hexp : NormedSpace.exp (-(θ * I) • spinOperator μₘ n i) =
-      (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
-        (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinMatrix n i))).compLpL 2 μₘ := by
-    open scoped Matrix.Norms.Operator in
-    have h := NormedSpace.map_exp _ hcont (-(θ * I) • lorentzAlgebra.spinMatrix n i)
-    rw [spinOperator, ← ContinuousLinearMap.smul_compLpL, ← map_smul,
-      ← ContinuousLinearMap.exp_compLpL, ← h]
-    rfl
-  rw [hexp]
-  refine Lp.ext ?_
-  filter_upwards [coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n
-      (rotationAxis_mem_comap_stabilizer_restMomentum hm.ne' i θ) f,
-    ContinuousLinearMap.coeFn_compLpL (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
-      (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinMatrix n i)))
-      (inducedUnitaryRepresentation ℏ (standardBoost c hm)
-      (measurable_coe_standardBoost hm) (Representation.trivial ℂ _ _) continuous_snd
-      (fun _ _ => rfl) μₘ (ofSL2C (rotationAxis i θ)) f),
-    coeFn_inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
-      (Representation.trivial ℂ _ _) continuous_snd (fun _ _ => rfl) μₘ
-      (ofSL2C (rotationAxis i θ)) f] with k h1 h2 h3
-  rw [h1, h2, h3, inducedRepresentation_ofSL2C_apply, Representation.trivial_apply,
-    spinRepresentation_rotationAxis hm.ne']
+  rw [← axisAngleRotation_single i (by simp [Pi.single_apply]) θ,
+    inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation]
+  rw [Finset.sum_eq_single i (fun j _ hj => by
+    rw [Pi.single_eq_of_ne hj, Complex.ofReal_zero]
+    exact zero_smul ℂ (spinOperator μₘ n j)) (by simp), Pi.single_eq_same, Complex.ofReal_one,
+    one_smul ℂ (spinOperator μₘ n i)]
 
 /-!
 

@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzAlgebra.ExponentialMap
 public import PhyslibFrontier.Relativity.LorentzAlgebra.LeftHandedWeylRepresentation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.CayleyKlein
@@ -35,7 +36,12 @@ axis. Turning the axis around reverses the sense of rotation.
 The lift is the exponential of the spin one-half matrix of `θ` times the rotation generator
 `∑ i, u i • lorentzAlgebra.rotation i` about the axis. Its Lorentz transformation is therefore the
 exponential of this generator, the rotation by `θ` about `u`. This rotation leaves the axis and
-the time direction unchanged.
+the time direction unchanged. Its matrix on space is Rodrigues' rotation matrix
+`cos θ • 1 + sin θ • crossProductMatrix u + (1 - cos θ) • vecMulVec u u`. Here Physlib's
+`Matrix.crossProductMatrix u` takes the cross product with `u`. The outer product `vecMulVec u u`
+projects onto the axis. So a spatial vector `w` turns into
+`cos θ • w + sin θ • (u ⨯₃ w) + ((1 - cos θ) * (u ⬝ᵥ w)) • u`. This is Rodrigues' rotation
+formula.
 
 A spin rotation `A` in `SU(2)` turns the axis `u` by its rotation. Conjugating the lift about `u`
 by `A` gives the lift about the turned axis. Every unit vector is the image of the z axis under a
@@ -55,6 +61,10 @@ z axis. This is how the spin of a particle of any spin is turned about any axis,
   rotation generator about the axis.
 - `Lorentz.SL2C.toLorentzGroup_axisAngleRotation` : its Lorentz transformation is the exponential
   of the rotation generator about the axis.
+- `Lorentz.SL2C.toLorentzGroup_axisAngleRotation_eq_fromBlocks` : its matrix is Rodrigues'
+  rotation matrix.
+- `Lorentz.SL2C.spatialPart_toLorentzGroup_axisAngleRotation_smul` : Rodrigues' rotation formula
+  for the spatial part of a four-vector.
 - `Lorentz.SL2C.toLorentzGroup_axisAngleRotation_smul_of_apply_inr_eq` : this rotation leaves the
   axis and the time direction unchanged.
 - `Lorentz.SL2C.mul_axisAngleRotation_mul_inv` : a spin rotation conjugates the lift about an axis
@@ -75,6 +85,15 @@ z axis. This is how the spin of a particle of any spin is turned about any axis,
   given by its axis, a unit vector, and its angle).
   <https://en.wikipedia.org/wiki/Axis%E2%80%93angle_representation#Rotation_vector>.
   [ref: wikipedia_axis_angle_representation]
+* Wikipedia contributors, Rodrigues' rotation formula, section Matrix notation (the rotation
+  matrix `I + sin θ K + (1 - cos θ) K²` with `K` the cross product matrix of the axis, and its
+  entries `cos θ δ_ij + (1 - cos θ) k_i k_j - sin θ ε_ijl k_l`).
+  <https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula#Matrix_notation>.
+  [ref: wikipedia_rodrigues_rotation_formula]
+* Wikipedia contributors, Rodrigues' rotation formula, section Statement (the rotated vector
+  `v cos θ + (k × v) sin θ + k (k · v) (1 - cos θ)`).
+  <https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula#Statement>.
+  [ref: wikipedia_rodrigues_rotation_formula]
 * Wikipedia contributors, Pauli matrices, subsection Exponential of a Pauli vector (for a unit
   vector the exponential is `cos + I sin (u⃗·σ⃗)`, an element of `SU(2)`), and its subsection
   Adjoint action (conjugating a Pauli vector by such an exponential rotates its vector).
@@ -250,6 +269,42 @@ lemma toLorentzGroup_axisAngleRotation_mem_rotations (u : Fin 3 → ℝ) (hu : �
     (θ : ℝ) : toLorentzGroup (axisAngleRotation u hu θ) ∈ LorentzGroup.Rotations 3 :=
   toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup
     (axisAngleRotation_mem_specialUnitaryGroup u hu θ)
+
+/-- The Lorentz transformation of the lifted rotation by `θ` about the unit vector `u` is
+Rodrigues' rotation matrix. It keeps the time direction. On space it is
+`cos θ • 1 + sin θ • crossProductMatrix u + (1 - cos θ) • vecMulVec u u`. -/
+lemma toLorentzGroup_axisAngleRotation_eq_fromBlocks (u : Fin 3 → ℝ) (hu : ∑ i, u i ^ 2 = 1)
+    (θ : ℝ) : (toLorentzGroup (axisAngleRotation u hu θ)).1 = fromBlocks 1 0 0
+      (Real.cos θ • 1 + Real.sin θ • crossProductMatrix u + (1 - Real.cos θ) • vecMulVec u u) := by
+  have h : u ⬝ᵥ u = 1 := by simpa [dotProduct, sq] using hu
+  rw [toLorentzGroup_axisAngleRotation, lorentzAlgebra.exp_smul_sum_smul_rotation hu,
+    lorentzAlgebra.sum_smul_rotation_val, sq, fromBlocks_multiply, crossProductMatrix_mul_self, h,
+    ← fromBlocks_one, fromBlocks_smul, fromBlocks_smul, fromBlocks_add, fromBlocks_add]
+  simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, smul_zero, zero_add]
+  congr 1
+  module
+
+/-- Rodrigues' rotation formula. The rotation by `θ` about the unit vector `u` turns the spatial
+part `w` of a four-vector `v` into `cos θ • w + sin θ • (u ⨯₃ w) + ((1 - cos θ) * (u ⬝ᵥ w)) • u`. -/
+lemma spatialPart_toLorentzGroup_axisAngleRotation_smul (u : Fin 3 → ℝ) (hu : ∑ i, u i ^ 2 = 1)
+    (θ : ℝ) (v : Lorentz.Vector 3) : (toLorentzGroup (axisAngleRotation u hu θ) • v).spatialPart =
+      WithLp.toLp 2 (Real.cos θ • v.spatialPart.ofLp + Real.sin θ • (u ⨯₃ v.spatialPart.ofLp) +
+        ((1 - Real.cos θ) * (u ⬝ᵥ v.spatialPart.ofLp)) • u) := by
+  ext i
+  rw [LorentzGroup.spatialPart_rotation_smul
+    ⟨_, toLorentzGroup_axisAngleRotation_mem_rotations u hu θ⟩]
+  have h : (Real.cos θ • 1 + Real.sin θ • crossProductMatrix u +
+      (1 - Real.cos θ) • vecMulVec u u) *ᵥ v.spatialPart.ofLp =
+      Real.cos θ • v.spatialPart.ofLp + Real.sin θ • (u ⨯₃ v.spatialPart.ofLp) +
+        ((1 - Real.cos θ) * (u ⬝ᵥ v.spatialPart.ofLp)) • u := by
+    rw [add_mulVec, add_mulVec, smul_mulVec, smul_mulVec, smul_mulVec, one_mulVec,
+      crossProductMatrix_mulVec, vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
+  have h' := congrFun h i
+  rw [mulVec, dotProduct] at h'
+  refine (Finset.sum_congr rfl fun j _ => ?_).trans (h'.trans rfl)
+  rw [show (toLorentzGroup (axisAngleRotation u hu θ)).1 (Sum.inr i) (Sum.inr j) = _ from
+    congrFun (congrFun (toLorentzGroup_axisAngleRotation_eq_fromBlocks u hu θ) _) _,
+    fromBlocks_apply₂₂]
 
 /-- The rotation by `θ` about the unit vector `u` leaves every four-vector `v` with spatial part
 along the axis unchanged. Here the spatial part of `v` is a real number `r` times `u`. -/

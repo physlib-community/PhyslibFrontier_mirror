@@ -187,6 +187,7 @@ import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.KillingForm
 import PhyslibFrontier.Mathematics.Groups.SpecialUnitary.LieAlgebra.OffDiagonal
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Basic
 import PhyslibFrontier.Mathematics.Groups.U1LieAlgebra.Exponential
+import PhyslibFrontier.Mathematics.Modules.CrossProductMatrix
 import PhyslibFrontier.Mathematics.Modules.SphericalBasisMatrix
 import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.GaugeAlgebra.FermionLabelEquiv

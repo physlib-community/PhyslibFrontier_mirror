@@ -3003,6 +3003,31 @@ along an axis as `(Pi.single i 1 : Fin 3 → ℝ)` in hypotheses (otherwise the 
 `Pi.single` is a metavariable); `I • vectorMatrix u` cubes to minus itself, so
 `NormedSpace.exp_smul_of_pow_three_eq_neg` sums the series.
 
+Rodrigues' formula for rotations about any axis: new `Mathematics/Modules/CrossProductMatrix.lean`
+(mirrors Physlib's file; `Matrix.crossProductMatrix_mul_self` (`= vecMulVec ω ω - (ω ⬝ᵥ ω) • 1`),
+`_pow_three` (`= -(ω ⬝ᵥ ω) • [ω]ₓ`), `_map_mulVec` (mapped by a ring hom into `R`, e.g. `ℂ`, still
+the cross product; use it instead of unfolding `crossProductMatrix` for complex vectors)).
+`LorentzAlgebra/Basis.lean` `sum_smul_rotation_val` (`(∑ u i • J_i).1 = fromBlocks 0 0 0 [u]ₓ`:
+Physlib's `J_i` act on space as `e_i ×`, so active right-handed rotations) and
+`sum_smul_rotation_pow_three` (unit `u`); `ExponentialMap.lean` `exp_smul_sum_smul_rotation`
+(Rodrigues for any unit axis). `AxisAngleRotation.lean` section C
+`toLorentzGroup_axisAngleRotation_eq_fromBlocks` (`fromBlocks 1 0 0 (cos θ • 1 + sin θ • [u]ₓ +
+(1 - cos θ) • vecMulVec u u)`) and `spatialPart_toLorentzGroup_axisAngleRotation_smul`
+(`cos θ • w + sin θ • (u ⨯₃ w) + ((1 - cos θ) * (u ⬝ᵥ w)) • u`). `SpinOneRep/Basic.lean`
+`spinOneRepresentation_axisAngleRotation` (same formula on complex polarizations, `u` cast to
+`ℂ`). `InducedUnitaryRepresentationSpinOne.lean` `coeFn_…_ofSL2C_axisAngleRotation` (a.e.
+formula) and `_axisAngleRotation_two_pi`; `InducedUnitaryRepresentationSpin.lean`
+`_ofSL2C_axisAngleRotation_two_pi`; `SpinOperator.lean`
+`inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation` (`exp(-(θ I) • ∑ u i • S_i)` after the
+trivially induced action; the `rotationAxis` lemma is now its corollary via
+`axisAngleRotation_single`). Tips: Physlib's simp set turns `(toLorentzGroup A).1` into `toMatrix A`
+first, so rewrite with `toLorentzGroup_axisAngleRotation_eq_fromBlocks` by `rw` (after
+`Matrix.of_apply`) before `simp`; `Real.instAdd` is not exposed, so unification of `(M *ᵥ w) i`
+with a `Finset` sum fails: `rw [mulVec, dotProduct] at h` first; on `spinOperator` sums,
+`zero_smul`/`one_smul` need their arguments explicitly (`zero_smul ℂ (spinOperator μₘ n j)`), as
+the instance problem is otherwise stuck; `Matrix.mul_zero` (not `mul_zero`) for block products of
+different shapes.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3149,12 +3174,11 @@ along an axis as `(Pi.single i 1 : Fin 3 → ℝ)` in hypotheses (otherwise the 
    at rest are done (see Done), and so are the covariance `M(A) S_i M(A)⁻¹ = ∑ R_{ji} S_j` for
    `A ∈ SU(2)`, the rotations about every axis as `exp(-I θ S_i)` and the spin operators as a
    vector operator for the little group (see Done), and so are the rotations about an arbitrary
-   unit axis `u` as `exp(-I θ u·S)` (`axisAngleRotation`, see Done). Possible additions: the
-   spatial block of `toLorentzGroup (axisAngleRotation u hu θ)` as Rodrigues' matrix
-   `cos θ δ + (1 - cos θ) u uᵀ + sin θ [u]×` (sign to be checked against Physlib's `J_i`), the
-   action of `axisAngleRotation` on `spinOneRepresentation` (via `spinOneEquiv`), and
-   `inducedUnitaryRepresentationSpin` of `ofSL2C (axisAngleRotation …)` as in the
-   `rotationAxis` case of `SpinOperator.lean`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
+   unit axis `u` as `exp(-I θ u·S)` (`axisAngleRotation`, see Done), and so are Rodrigues'
+   matrix and formula for its Lorentz image, its action on `spinOneRepresentation` and on the
+   spin-one and spin `j` one-particle spaces (see Done). Possible addition: the spin-one matrices
+   in the Cartesian basis, `(S_i)_{jk} = -I ε_{ijk}`, with `spinOneRepresentation` of
+   `axisAngleRotation` as `exp(-I θ u·S)`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
    generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on

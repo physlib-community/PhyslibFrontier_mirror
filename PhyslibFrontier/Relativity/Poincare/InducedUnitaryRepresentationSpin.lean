@@ -52,8 +52,9 @@ each state only a little, and the representation is strongly continuous for ever
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem` : a rotation in `SU(2)`
   turns the spin of a moving particle by `spinRepresentation`, exactly as it turns the spin of the
   particle at rest.
-- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi` : a rotation by
-  `2 π` acts by `(-1) ^ n`.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi` and
+  `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation_two_pi` : a rotation
+  by `2 π`, about a coordinate axis or about any axis, acts by `(-1) ^ n`.
 - `Lorentz.ISL2C.neg_one_pow_eq_of_inducedUnitaryRepresentationSpin_equiv` : equivalent spaces of
   spin `n / 2` and `n' / 2` have the same sign under a full turn.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpin` : invariance of transition amplitudes.
@@ -189,6 +190,15 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi (i : Fin 3)
     Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk hk'
   rw [hk, hk', map_inv, toRestrictedLorentzGroup_rotationAxis_two_pi, inv_one, one_smul,
     spinRepresentation_rotationAxis_two_pi hm.ne', Pi.smul_apply]
+
+/-- A rotation by `2 π` about any axis multiplies every massive state of spin `n / 2` by
+`(-1) ^ n`. Here the axis is a unit vector `u`. -/
+lemma inducedUnitaryRepresentationSpin_ofSL2C_axisAngleRotation_two_pi (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm n
+      (ofSL2C (axisAngleRotation u hu (2 * Real.pi))) f = (-1 : ℂ) ^ n • f := by
+  rw [axisAngleRotation_two_pi, ← rotationAxis_two_pi 2,
+    inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis_two_pi]
 
 /-- Equivalent one-particle spaces of spins `n / 2` and `n' / 2`, for natural numbers `n` and
 `n'`, have the same sign `(-1) ^ n = (-1) ^ n'` under the lifted rotation by `2 π`. Both spaces
