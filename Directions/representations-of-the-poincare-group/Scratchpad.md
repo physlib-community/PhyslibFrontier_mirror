@@ -2789,6 +2789,32 @@ matrices (on `Module.End ℂ` that rewrite fails; reviewers rejected a local `ha
 `IsUnit.of_mul_eq_one _ hU` for matrices; the CLM apply lemmas are root `mul_apply_eq_comp`, then
 `simpa` for sums and scalars.
 
+Massive spin one, the Proca field: new `Poincare/ProcaMomentumSpacePotential/Basic.lean`,
+`Lorentz.ISL2C.procaMomentumSpacePotential L ψ k μ = ∑ i, ψ k i * (toLorentzGroup (L k) •
+basis (Sum.inr i)) μ` (`L : StandardLorentzTransformation (restMomentum c m)`, `ψ : orbit →
+EuclideanSpace ℂ (Fin 3)`, any `L`; `_def` `rfl`), `_add`, `_smul`, `_sub`, at rest with
+`L q = 1` (`_inl_of_apply_eq_one` `= 0`, `_inr_of_apply_eq_one` `= ψ q i`),
+`sum_inv_mul_procaMomentumSpacePotential` (the matrix of `Λ⁻¹` recovers `ψ k j`; reuse it for
+injectivity), `forall_procaMomentumSpacePotential_eq_zero_iff`, the Lorenz condition
+`sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero`, Poincaré covariance
+`procaMomentumSpacePotential_inducedRepresentation` (`m ≠ 0`, any `g`, with
+`spinOneRepresentation`: translation phase times `Λ_g` of the old potential at
+`toRestrictedLorentzGroup g⁻¹.lorentz • k`; exact, no gauge mode), and section D for the field
+components `planeWaveIntegral ℏ ρ (fun k => Ã k μ)`: four-vector field covariance
+`planeWaveIntegral_procaMomentumSpacePotential_inducedRepresentation` (invariant `ρ`, measurable
+`L`, integrable components; via the scalar `planeWaveIntegral_inducedRepresentation_trivial` and
+`memLp_inducedRepresentation` with `p = 1`), Klein–Gordon
+`dAlembertian_planeWaveIntegral_procaMomentumSpacePotential` (`-(m c)² / ℏ²`), position-space
+Lorenz `sum_deriv_planeWaveIntegral_procaMomentumSpacePotential_eq_zero`, and injectivity on
+`massiveOrbitMeasure` (`planeWaveIntegral_procaMomentumSpacePotential_inj`, `0 < m`, `ℏ ≠ 0`).
+Helpers: `LorentzGroup/Rotations.lean` `rotation_smul_basis_inr` (a rotation sends `e_j` to
+`∑ i, R i j • e_i`), `Vector/Representation.lean` `lorentzGroup_smul_basis_apply`
+(`(Λ • basis ν) μ = Λ.1 μ ν`, not `@[simp]`). Proof tips: in the covariance proof, rewrite
+`inducedRepresentation_apply` and `ofLp_spinOneRepresentation_apply` first, then
+`simp only [← MulAction.orbit.coe_smul]` so that `set p := toRestrictedLorentzGroup g⁻¹.lorentz • k`
+catches every occurrence (else `ring` sees two different atoms); the Wigner rotation enters via
+`← coe_littleGroupToRotations hm ⟨wignerElement L g p, _⟩` and `rotation_smul_basis_inr`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2901,9 +2927,17 @@ matrices (on `Module.End ℂ` that rewrite fails; reviewers rejected a local `ha
    `spinOneRepresentation` and its induced `L²` action `inducedUnitaryRepresentationSpinOne`
    with its comparison to `inducedUnitaryRepresentationSpin` for `n = 2` (see Done), and its
    equivalence `polarizationEquiv` with the Proca polarizations at rest,
-   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (see Done). Next for massive
-   spin one: a Proca plane-wave expansion of `inducedUnitaryRepresentationSpinOne` states (massive
-   analogue of the photon expansion, with `⟪k, ε⟫ₘ = 0` and Klein–Gordon mass term). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   `PolarizationSpace.complexLittleGroupRep (restMomentum c m)` (see Done). The Proca
+   momentum-space potential `procaMomentumSpacePotential` with its Lorenz condition and exact
+   covariance, and the field components as plane-wave integrals (four-vector covariance,
+   Klein–Gordon, position-space Lorenz condition, injectivity on `massiveOrbitMeasure`) are done
+   (see Done). Next for massive spin one: (a) finite moments of the potential for `L²` states of
+   `inducedUnitaryRepresentationSpinOne` with `standardBoost` (needs a bound
+   `|(Λ_k e_i) μ| ≤ C (1 + ‖k‖ / (m c))` on the standard boost columns, as for `uSpinor`), and
+   then smooth Proca solutions dense in the one-particle space and the field of `L²` states via
+   `coeFn_inducedUnitaryRepresentationSpinOne`; (b) the Proca equation itself,
+   `∂_μ F^{μν} + (m c / ℏ)² A^ν = 0`, e.g. for the real part as an `ElectromagneticPotential`
+   with Physlib's `toFieldStrength` (it follows from Klein–Gordon and the Lorenz condition). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). Its finite covariance under

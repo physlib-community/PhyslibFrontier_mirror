@@ -32,6 +32,8 @@ the particles.
 
 - `LorentzGroup.rotation_val_inr_inl` : a rotation does not move the time direction into space.
 - `LorentzGroup.rotation_val_inl_inr` : a rotation does not move a spatial direction into time.
+- `LorentzGroup.rotation_smul_basis_inr` : a rotation sends each spatial basis vector to a
+  combination of spatial basis vectors.
 - `LorentzGroup.timeComponent_rotation_smul` : a rotation does not change the time component.
 - `LorentzGroup.spatialPart_rotation_smul` : a rotation acts on the spatial part by the spatial
   block of its matrix.
@@ -89,6 +91,14 @@ row and a spatial column vanishes. -/
 lemma rotation_val_inl_inr (R : Rotations d) (i : Fin d) : R.1.1 (Sum.inl 0) (Sum.inr i) = 0 := by
   simpa [transpose_val] using
     rotation_val_inr_inl ⟨transpose R.1, (transpose_mem_rotations R.1).mpr R.2⟩ i
+
+/-- A rotation sends the spatial basis vector `basis (Sum.inr j)` to a combination of spatial
+basis vectors. The coefficients are the column `j` of the spatial block of its matrix. -/
+lemma rotation_smul_basis_inr (R : Rotations d) (j : Fin d) :
+    R.1 • Lorentz.Vector.basis (Sum.inr j) =
+      ∑ i, R.1.1 (Sum.inr i) (Sum.inr j) • Lorentz.Vector.basis (Sum.inr i) := by
+  rw [Lorentz.Vector.smul_basis, Fintype.sum_sum_type]
+  simp [rotation_val_inl_inr]
 
 /-!
 

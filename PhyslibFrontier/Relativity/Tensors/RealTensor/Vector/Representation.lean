@@ -31,6 +31,8 @@ from it such as the Pauli–Lubanski vector, pick up a sign under improper trans
   transformation does.
 - `Lorentz.Vector.sum_ofReal_mul_ofReal_eq_ofReal_smul_apply` : the components of a Lorentz
   transform, as complex numbers.
+- `Lorentz.Vector.lorentzGroup_smul_basis_apply` : the Lorentz transform of a basis vector is a
+  column of the Lorentz matrix.
 - `Lorentz.Vector.det_rep` : the determinant of the representation is the determinant of the
   Lorentz matrix.
 - `Lorentz.Vector.basis_det_lorentzGroup_smul` : transforming four Lorentz vectors multiplies the
@@ -83,6 +85,12 @@ lemma sum_ofReal_mul_ofReal_eq_ofReal_smul_apply (Λ : LorentzGroup d) (v : Vect
   rw [smul_eq_sum]
   push_cast
   rfl
+
+/-- The Lorentz transform `Λ • basis ν` of the basis vector along the coordinate `ν` is the column
+`ν` of the matrix of `Λ`. Its component `μ` is the entry `Λ μ ν`. -/
+lemma lorentzGroup_smul_basis_apply (Λ : LorentzGroup d) (μ ν : Fin 1 ⊕ Fin d) :
+    (Λ • basis ν) μ = Λ.1 μ ν := by
+  simp [smul_eq_sum, basis_apply]
 
 /-!
 
