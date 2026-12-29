@@ -50,9 +50,14 @@ element is the lifted rotation by `θ` about the z axis, the same at every momen
 rotation about the z axis is its own Wigner element.
 
 At each four-momentum on the mass shell the light-front boost and the standard boost differ by a
-lifted rotation, the Melosh rotation. It turns canonical spin into light-front spin. For a
-particle moving along the z axis both boosts are the same boost along the z axis. There the
-Melosh rotation is the identity, and the two spins agree.
+lifted rotation, the Melosh rotation. It turns canonical spin into light-front spin. Multiplying the
+two boosts out gives its matrix. With `p⁺ = p⁰ + p_z` it is
+
+  `!![p⁺ + m c, p_x - p_y I; -p_x - p_y I, p⁺ + m c] / √(2 p⁺ (p⁰ + m c))`.
+
+Its diagonal entries are real and positive, and its off-diagonal entries carry the transverse
+momentum. For a particle moving along the z axis both boosts are the same boost along the z axis.
+The Melosh rotation is the identity exactly for these momenta.
 
 Physlib sends a four-momentum `p` to the Hermitian matrix `p⁰ - p⃗·σ⃗`. With the opposite sign,
 used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangular.
@@ -83,6 +88,10 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   Melosh rotation between the light-front boost and the standard boost lies in `SU(2)`.
 - `Lorentz.ISL2C.massiveLightFrontBoost_eq_standardBoost` : along the z axis the light-front boost
   is the standard boost.
+- `Lorentz.ISL2C.coe_massiveLightFrontBoost_inv_mul_standardBoost` : the matrix of the Melosh
+  rotation.
+- `Lorentz.ISL2C.massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff` : the Melosh rotation is
+  the identity exactly for momenta along the z axis.
 
 ## iii. Table of contents
 
@@ -98,8 +107,8 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   the light-front boost of a massive particle in `SL(2, ℂ)`.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E64>. Section 4, equation (71), the generalized
   Melosh rotations between two choices of boosts, and the Melosh rotation between canonical and
-  light-front spin. <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E71>. Section 5.3, after
-  equation (123), the
+  light-front spin. <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E71>. The explicit matrix of
+  the Melosh rotation is computed here from this definition. Section 5.3, after equation (123), the
   light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
@@ -420,5 +429,71 @@ lemma massiveLightFrontBoost_eq_standardBoost (hp : p ∈ Vector.massShell c m)
       ring)
   rwa [(standardBoost c hm).toLorentzGroup_smul_eq
     (by rwa [← Vector.massShell_eq_orbit_restMomentum hm])] at h
+
+/-- The matrix of the Melosh rotation at a four-momentum `p` on the positive-energy mass shell. It
+is `!![p⁺ + m c, p_x - p_y I; -p_x - p_y I, p⁺ + m c]` divided by `√(2 p⁺ (p⁰ + m c))`. Here `p⁰`
+is `p (Sum.inl 0)`, `p_x`, `p_y`, `p_z` are `p (Sum.inr 0)`, `p (Sum.inr 1)`, `p (Sum.inr 2)` and
+`p⁺ = p⁰ + p_z` is the light-front momentum. The mass is `m` and `c` is the speed of light. -/
+lemma coe_massiveLightFrontBoost_inv_mul_standardBoost (hp : p ∈ Vector.massShell c m) :
+    ((massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p).1 =
+      ((√(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) : ℝ) : ℂ)⁻¹ •
+        !![(p (Sum.inl 0) + p (Sum.inr 2) + m * c.val : ℂ), p (Sum.inr 0) - p (Sum.inr 1) * I;
+          -p (Sum.inr 0) - p (Sum.inr 1) * I, p (Sum.inl 0) + p (Sum.inr 2) + m * c.val] := by
+  have hpz := Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 2
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  have hsq := Vector.apply_inl_zero_sq_eq_of_mem_massShell hp
+  rw [Fin.sum_univ_three] at hsq
+  have hN := Vector.minkowskiProduct_add_restMomentum_self hp
+  rw [Vector.timeComponent_eq_apply_inl_zero] at hN
+  have hT : √(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) =
+      √((p (Sum.inl 0) + p (Sum.inr 2)) / (m * c.val)) *
+        √⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ := by
+    rw [← Real.sqrt_mul (div_pos hpz hmc).le, hN]
+    congr 1
+    field_simp
+  have hs2 := Real.sq_sqrt (div_pos hpz hmc).le
+  have hs0 := Real.sqrt_pos.mpr (div_pos hpz hmc)
+  have hN0 := Real.sqrt_pos.mpr (Vector.minkowskiProduct_add_restMomentum_self_pos hm hp)
+  rw [hT, SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_inv, coe_massiveLightFrontBoost hm hpz,
+    coe_standardBoost hm hp, adjugate_fin_two_of]
+  generalize √((p (Sum.inl 0) + p (Sum.inr 2)) / (m * c.val)) = s at hs2 hs0 ⊢
+  generalize √⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ = N at hN0 ⊢
+  rw [Vector.toHermitianMatrix_eq_of, Vector.restMomentum_eq_smul_basis]
+  have hsC : (s : ℂ) ≠ 0 := ofReal_ne_zero.mpr hs0.ne'
+  have hNC : (N : ℂ) ≠ 0 := ofReal_ne_zero.mpr hN0.ne'
+  have hmC : (m : ℂ) ≠ 0 := ofReal_ne_zero.mpr hm.ne'
+  have hcC : (c.val : ℂ) ≠ 0 := ofReal_ne_zero.mpr c.pos.ne'
+  have hs : (s : ℂ) ^ 2 * m * c.val = p (Sum.inl 0) + p (Sum.inr 2) := by
+    rw [mul_assoc, ← ofReal_mul, ← ofReal_pow, hs2, ← ofReal_mul, div_mul_cancel₀ _ hmc.ne']
+    push_cast
+    ring
+  have hsqC : (p (Sum.inl 0) : ℂ) ^ 2 =
+      (m * c.val) ^ 2 + (p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2 + p (Sum.inr 2) ^ 2) := by
+    exact_mod_cast hsq
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, Vector.basis_apply] <;> field_simp
+  · linear_combination (p (Sum.inl 0) - p (Sum.inr 2) + m * c.val : ℂ) * hs + hsqC +
+      (p (Sum.inr 1) : ℂ) ^ 2 * I_sq
+  · linear_combination (-p (Sum.inr 0) + p (Sum.inr 1) * I : ℂ) * hs
+  · ring
+
+/-- The Melosh rotation at a four-momentum `p` on the positive-energy mass shell is the identity
+exactly when `p` points along the z axis. That is, when its components `p (Sum.inr 0)` and
+`p (Sum.inr 1)` along the x and y axes vanish. -/
+lemma massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff (hp : p ∈ Vector.massShell c m) :
+    (massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p = 1 ↔
+      p (Sum.inr 0) = 0 ∧ p (Sum.inr 1) = 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have h10 := congrFun (congrFun (congrArg Subtype.val h) 1) 0
+    rw [coe_massiveLightFrontBoost_inv_mul_standardBoost hm hp] at h10
+    have hT : 0 < √(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) :=
+      Real.sqrt_pos.mpr (mul_pos (mul_pos two_pos
+        (Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 2))
+        (add_pos (Vector.timeComponent_pos_of_mem_massShell hp) (mul_pos hm c.pos)))
+    constructor
+    · simpa [hT.ne'] using congrArg Complex.re h10
+    · simpa [hT.ne'] using congrArg Complex.im h10
+  · rw [massiveLightFrontBoost_eq_standardBoost hm hp h.1 h.2, inv_mul_cancel]
 
 end Lorentz.ISL2C

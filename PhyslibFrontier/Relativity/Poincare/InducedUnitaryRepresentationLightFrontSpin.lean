@@ -31,7 +31,8 @@ A Poincaré transformation moves each momentum and turns the spin by its Wigner 
 the little-group element that the transformation induces at a momentum. With light-front spin,
 rotations about the z axis and boosts along it act very simply. Their lifts are upper triangular in
 `SL(2, ℂ)`, and so is every light-front boost. So their Wigner element is the same at every
-momentum. A boost along the z axis only moves the momenta and leaves every spin state unchanged.
+momentum. Every light-front boost, for example a boost along the z axis, only moves the momenta and
+leaves every spin state unchanged.
 A rotation by the angle `θ` about the z axis turns the spin state at every momentum by the same
 lifted rotation. In particular a rotation by `2 π` multiplies every state by `(-1) ^ n`.
 
@@ -46,6 +47,8 @@ the representation is strongly continuous, as for canonical spin.
   with the matrix of the Wigner element in the basis of spin states.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis` : an upper
   triangular Lorentz part turns the spin at every momentum by the same rotation about the z axis.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul` : a
+  light-front boost only moves the momenta.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpin_ofSL2C_boostAxis_two` : a boost
   along the z axis only moves the momenta.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpin_ofSL2C_rotationAxis_two` : a
@@ -170,6 +173,22 @@ lemma coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis {g : ISL2
   rw [massShell_eq_orbit_restMomentum hm]
   exact (toRestrictedLorentzGroup g⁻¹.lorentz • k).2
 
+/-- Let `g` be a Poincaré transformation whose Lorentz part is a light-front boost. That is an upper
+triangular `SL(2, ℂ)` matrix whose bottom-right entry is a positive real number `r`. At every
+momentum `k`, the new spin state is the old one at the momentum
+`toRestrictedLorentzGroup g⁻¹.lorentz • k`, multiplied by the translation phase. So light-front
+boosts only move the momenta and leave the light-front spin unchanged. -/
+lemma coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul {g : ISL2C}
+    (h10 : g.lorentz.1 1 0 = 0) {r : ℝ} (hr : 0 < r) (h11 : g.lorentz.1 1 1 = r)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g f =ᵐ[μₘ] fun k =>
+      (translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) •
+        f (toRestrictedLorentzGroup g⁻¹.lorentz • k) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis ℏ c hm n
+    h10 hr 0 (by rw [h11]; simp) f] with k hk
+  rw [hk, spinRepresentation_rotationAxis hm.ne', Complex.ofReal_zero, zero_mul, neg_zero,
+    zero_smul, NormedSpace.exp_zero, map_one, one_apply_eq_self]
+
 /-- A boost along the z axis only moves the momenta. Its lift is Physlib's `SL2C.boostAxis 2 t`
 with `0 < t`. At every momentum `k` the new spin state is the old one at the momentum
 `toRestrictedLorentzGroup (boostAxis 2 t)⁻¹ • k`. So boosts along the z axis leave the light-front
@@ -178,12 +197,10 @@ lemma coeFn_inducedUnitaryRepresentationLightFrontSpin_ofSL2C_boostAxis_two {t :
     (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
     inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofSL2C (SL2C.boostAxis 2 t ht.ne')) f
       =ᵐ[μₘ] fun k => f (toRestrictedLorentzGroup (SL2C.boostAxis 2 t ht.ne')⁻¹ • k) := by
-  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis ℏ c hm n
-    (g := ofSL2C (SL2C.boostAxis 2 t ht.ne')) (by simp) (inv_pos.mpr ht) 0 (by simp) f]
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul ℏ c hm
+    n (g := ofSL2C (SL2C.boostAxis 2 t ht.ne')) (by simp) (inv_pos.mpr ht) (by simp) f]
     with k hk
-  rw [hk, translationPhase_ofSL2C, Circle.coe_one, one_smul,
-    spinRepresentation_rotationAxis hm.ne', Complex.ofReal_zero, zero_mul, neg_zero, zero_smul,
-    NormedSpace.exp_zero, map_one, one_apply_eq_self, lorentz_inv, lorentz_ofSL2C]
+  rw [hk, translationPhase_ofSL2C, Circle.coe_one, one_smul, lorentz_inv, lorentz_ofSL2C]
 
 /-- A rotation by the angle `θ` about the z axis turns the spin state at every momentum by the
 spin `n / 2` representation of the lifted rotation, exactly as at rest. At every momentum `k` the

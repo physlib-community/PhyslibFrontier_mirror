@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 public import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.Basic
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationLightFrontSpin
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 /-!
 
@@ -38,6 +39,15 @@ representation with the trivial action on the spin states, the orbital part. The
 spin state by `exp(-(θ * I) • S)`, with `S` the spin operator along that axis and `I` the imaginary
 unit. So the spin operator is the spin part of the generator of the rotations.
 
+The same massive states can carry light-front spin instead, with the light-front boosts
+`Lorentz.ISL2C.massiveLightFrontBoost`. They then transform by
+`Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin`. The light-front boosts are the upper
+triangular `SL(2, ℂ)` matrices with a positive real diagonal, for example the boosts along the z
+axis. They only move the four-momenta and leave the spin state unchanged. So with light-front spin
+every light-front boost commutes with every spin operator. A rotation about the z axis turns the
+light-front spin state at every momentum by the same rotation. So it commutes with the spin
+operator along the z axis.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.spinOperator` : the spin operator along a coordinate axis.
@@ -55,6 +65,11 @@ unit. So the spin operator is the spin part of the generator of the rotations.
   transform as a vector under rotations.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis` : a rotation is the
   exponential of the spin operator after the orbital part.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin_spinOperator` : with light-front
+  spin, every light-front boost commutes with every spin operator.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin_spinOperator_two` : with light-front
+  spin, every transformation with an upper triangular Lorentz part commutes with the spin operator
+  along the z axis.
 
 ## iii. Table of contents
 
@@ -62,6 +77,7 @@ unit. So the spin operator is the spin part of the generator of the rotations.
 - B. The spin algebra
 - C. Spin and four-momentum
 - D. Poincaré transformations of the spin
+- E. Light-front spin
 
 ## iv. References
 
@@ -71,6 +87,9 @@ unit. So the spin operator is the spin part of the generator of the rotations.
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.1, equation (111), the
   canonical spin, whose Wigner rotation of a rotation is the rotation itself.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E111>. [ref: polyzou2012_spin]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.3, after equation
+  (123), the light-front boosts form a group and their Wigner rotations are the identity.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 2.5, the massive one-particle states
   and the Wigner rotation. [ref: weinberg1995_qft1]
 * Wikipedia, Angular momentum operator, section Commutation relations.
@@ -320,6 +339,99 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis (i : Fin 3) (θ : ℝ
       (ofSL2C (rotationAxis i θ)) f] with k h1 h2 h3
   rw [h1, h2, h3, inducedRepresentation_ofSL2C_apply, Representation.trivial_apply,
     spinRepresentation_rotationAxis hm.ne']
+
+/-!
+
+## E. Light-front spin
+
+-/
+
+/-- With light-front spin, the spin commutes with translations. Let `f` be a massive state of spin
+`n / 2`. Applying the spin operator along the axis `i` and then translating by the four-vector `a`
+gives the same state as translating first. -/
+lemma inducedUnitaryRepresentationLightFrontSpin_ofTranslation_spinOperator (a : SpaceTime 3)
+    (i : Fin 3) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofTranslation a) (spinOperator μₘ n i f) =
+      spinOperator μₘ n i
+        (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofTranslation a) f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_ofTranslation ℏ c hm n a
+      (spinOperator μₘ n i f),
+    coeFn_spinOperator μₘ n i f,
+    coeFn_spinOperator μₘ n i
+      (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofTranslation a) f),
+    coeFn_inducedUnitaryRepresentationLightFrontSpin_ofTranslation ℏ c hm n a f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, map_smul]
+
+/-- With light-front spin, every light-front boost commutes with every spin operator. Let `g` be a
+Poincaré transformation whose Lorentz part is an upper triangular `SL(2, ℂ)` matrix with a positive
+real bottom-right entry `r`. Transforming the state `S_i f` by `g` gives `S_i` applied to the
+transformed state. Here `S_i` is the spin operator along the axis `i` and `f` a massive state of
+spin `n / 2`. -/
+lemma inducedUnitaryRepresentationLightFrontSpin_spinOperator {g : ISL2C}
+    (h10 : g.lorentz.1 1 0 = 0) {r : ℝ} (hr : 0 < r) (h11 : g.lorentz.1 1 1 = r) (i : Fin 3)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g (spinOperator μₘ n i f) =
+      spinOperator μₘ n i (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul ℏ c hm
+      n h10 hr h11 (spinOperator μₘ n i f),
+    (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μₘ).quasiMeasurePreserving.ae
+      (coeFn_spinOperator μₘ n i f),
+    coeFn_spinOperator μₘ n i (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g f),
+    coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul ℏ c hm n h10 hr h11
+      f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, map_smul]
+
+/-- With light-front spin, a boost along the z axis commutes with every spin operator. Its lift is
+Physlib's `SL2C.boostAxis 2 t` with `0 < t`. Boosting the state `S_i f` gives `S_i` applied to the
+boosted state. Here `S_i` is the spin operator along the axis `i` and `f` a massive state of spin
+`n / 2`. -/
+lemma inducedUnitaryRepresentationLightFrontSpin_ofSL2C_boostAxis_two_spinOperator {t : ℝ}
+    (ht : 0 < t) (i : Fin 3) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofSL2C (SL2C.boostAxis 2 t ht.ne'))
+        (spinOperator μₘ n i f) =
+      spinOperator μₘ n i (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n
+        (ofSL2C (SL2C.boostAxis 2 t ht.ne')) f) :=
+  inducedUnitaryRepresentationLightFrontSpin_spinOperator n ℏ c hm (by simp) (inv_pos.mpr ht)
+    (by simp) i f
+
+/-- With light-front spin, every Poincaré transformation with an upper triangular Lorentz part
+commutes with the spin operator along the z axis. The bottom-right entry of the Lorentz part is a
+positive real number `r` times the phase `exp((θ / 2) I)`. Transforming the state `S_z f` gives
+`S_z` applied to the transformed state. Here `S_z` is the spin operator along the z axis and `f` a
+massive state of spin `n / 2`. -/
+lemma inducedUnitaryRepresentationLightFrontSpin_spinOperator_two {g : ISL2C}
+    (h10 : g.lorentz.1 1 0 = 0) {r : ℝ} (hr : 0 < r) (θ : ℝ)
+    (h11 : g.lorentz.1 1 1 = r * Complex.exp ((θ / 2 : ℝ) * I))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g (spinOperator μₘ n 2 f) =
+      spinOperator μₘ n 2 (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis ℏ c hm n
+      h10 hr θ h11 (spinOperator μₘ n 2 f),
+    (measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μₘ).quasiMeasurePreserving.ae
+      (coeFn_spinOperator μₘ n 2 f),
+    coeFn_spinOperator μₘ n 2 (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n g f),
+    coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_rotationAxis ℏ c hm n h10 hr θ h11 f]
+    with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, map_smul, spinRepresentation_rotationAxis hm.ne',
+    spinRepresentation_rotationAxis hm.ne', ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul,
+    ← map_mul, (((Commute.refl (lorentzAlgebra.spinMatrix n 2)).smul_right
+      (-(θ * I))).exp_right).eq]
+
+/-- With light-front spin, a rotation about the z axis commutes with the spin operator along the z
+axis. Rotating the state `S_z f` by the angle `θ` gives `S_z` applied to the rotated state. Here
+`S_z` is the spin operator along the z axis and `f` a massive state of spin `n / 2`. -/
+lemma inducedUnitaryRepresentationLightFrontSpin_ofSL2C_rotationAxis_two_spinOperator_two (θ : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofSL2C (rotationAxis 2 θ))
+        (spinOperator μₘ n 2 f) =
+      spinOperator μₘ n 2
+        (inducedUnitaryRepresentationLightFrontSpin ℏ c hm n (ofSL2C (rotationAxis 2 θ)) f) :=
+  inducedUnitaryRepresentationLightFrontSpin_spinOperator_two n ℏ c hm
+    (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_zero]) one_pos θ
+    (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_one, ofReal_one, one_mul]) f
 
 end MassiveOrbit
 
