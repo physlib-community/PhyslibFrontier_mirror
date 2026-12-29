@@ -7,6 +7,7 @@ module
 
 public import Physlib.QuantumMechanics.Operators.Commutation
 public import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
 /-!
 
 # The field operators `q·Q + p·P` of the Schrödinger representation
@@ -33,6 +34,10 @@ itself, with `[A(x), A(y)] = iΠ(x, y)` there. Each of these facts follows from 
 fact for Physlib's `𝐱 j` and `𝐩 j`. The representation is
 `CCRRepresentation.schrodingerRepresentation`.
 
+For Dirac’s correspondence we treat the reduced Planck constant `ℏ` as a real parameter.
+To obtain momentum `-iℏ∇`, we multiply the momentum coefficient of each phase-space vector
+by `ℏ` and leave its position coefficient unchanged.
+
 ## ii. Key results
 
 - `schrodingerRepresentationFieldCLM` : `A_S(q, p) = q·Q + p·P` acting on Schwartz functions.
@@ -50,6 +55,8 @@ fact for Physlib's `𝐱 j` and `𝐩 j`. The representation is
 - `schrodingerRepresentationFieldOperator_hasDenseDomain` : this domain is dense.
 - `schrodingerRepresentationFieldOperator_isSymmetric` : `⟨A_S(x) u, v⟩ = ⟨u, A_S(x) v⟩`.
 - `schrodingerRepresentationFieldCLM_commutation` : `[A_S(x), A_S(y)] = iΠ(x, y)`.
+- `schrodingerRepresentationFieldCLM_dirac_correspondence` : with momentum scaled by `ℏ`,
+  the commutator is `iℏ` times the classical Poisson bracket times the identity.
 
 ## iii. Table of contents
 
@@ -59,6 +66,10 @@ fact for Physlib's `𝐱 j` and `𝐩 j`. The representation is
 
 ## iv. References
 
+* P. A. M. Dirac, The Principles of Quantum Mechanics, 4th ed., chapter IV, section 21
+  (Poisson brackets), pp. 86–87.
+  <https://books.google.com/books?id=XehUpGiM6FIC&pg=PA86>
+  [ref: dirac_principles_1958]
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation, with position acting by multiplication
   and momentum by `-i∇`),
@@ -240,6 +251,21 @@ lemma schrodingerRepresentationFieldCLM_commutation (x y : Space n × Space n) :
   refine Finset.sum_congr rfl fun j _ => ?_
   field_simp [ℏ_ofReal_ne_zero]
   ring
+
+open ClassicalMechanics
+
+/-- For any real value of the reduced Planck constant `ℏ`, the commutator on Schwartz
+wavefunctions of two linear combinations of position and
+momentum `-iℏ∇` is `iℏ` times the classical Poisson bracket of the corresponding observables
+times the identity. -/
+lemma schrodingerRepresentationFieldCLM_dirac_correspondence (ℏ : ℝ)
+    (x y : Space n × Space n) (p q : Space n) :
+    ⁅schrodingerRepresentationFieldCLM (x.1, ℏ • x.2),
+      schrodingerRepresentationFieldCLM (y.1, ℏ • y.2)⁆ =
+      (I * ℏ * poissonBracket (linearObservable x) (linearObservable y) p q) •
+        ContinuousLinearMap.id ℂ 𝓢(Space n, ℂ) := by
+  rw [schrodingerRepresentationFieldCLM_commutation, Space.symplecticForm_smul_snd ℏ x y]
+  simp [mul_assoc]
 
 end
 
