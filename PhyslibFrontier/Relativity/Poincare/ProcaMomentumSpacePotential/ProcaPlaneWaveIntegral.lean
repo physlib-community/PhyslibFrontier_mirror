@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOne
 public import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
 /-!
 
@@ -28,6 +29,15 @@ divergence of the field strength is minus the square of the mass times the speed
 by the reduced Planck constant, times the potential. For a massless field this would be Maxwell's
 equations in vacuum.
 
+The real field is real-linear in the wave function. With the invariant measure `d³p / (2 p⁰)` on
+the positive-energy mass shell, it determines the wave function, although it is only the real
+part of the complex Proca field.
+
+The states of the one-particle Hilbert space of a massive spin-one particle have real Proca fields
+too. Under the unitary action of the Poincaré cover, the real field of a state transforms as a
+four-vector field. The states whose real Proca fields are smooth solutions of the Proca equation
+are dense. The real field also determines the state.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.procaPlaneWaveIntegral` : the real Proca field of a massive spin-one
@@ -40,12 +50,24 @@ equations in vacuum.
   Lorenz condition.
 - `ElectromagneticPotential.sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral` : it solves the
   Proca equation.
+- `ElectromagneticPotential.contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm` : it is
+  `N` times continuously differentiable when the wave function has finite moments up to order
+  `N + 1`.
+- `ElectromagneticPotential.procaPlaneWaveIntegral_inj` : it determines the wave function.
+- `ElectromagneticPotential.procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` : the
+  real Proca field of a state transforms as a four-vector field under the unitary action.
+- `dense_contDiff_and_sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral` : the states whose
+  real Proca fields are smooth solutions of the Proca equation are dense.
+- `ElectromagneticPotential.procaPlaneWaveIntegral_coeFn_inj` : the real Proca field determines
+  the state.
 
 ## iii. Table of contents
 
 - A. The real Proca field
 - B. The Klein–Gordon equation and the Lorenz condition
 - C. The Proca equation
+- D. The real field determines the wave function
+- E. The real Proca field of a one-particle state
 
 ## iv. References
 
@@ -66,6 +88,7 @@ namespace Electromagnetism.ElectromagneticPotential
 open SpaceTime Lorentz Lorentz.Vector LorentzGroup MeasureTheory MatrixGroups
 open TensorSpecies.Tensor (toScalar)
 open Lorentz.ISL2C (procaMomentumSpacePotential)
+open scoped ContDiff
 
 variable {c : SpeedOfLight} {m : ℝ}
 
@@ -112,6 +135,47 @@ lemma procaPlaneWaveIntegral_apply_eq_comp
         (fun k => procaMomentumSpacePotential L ψ k μ) :=
   funext fun x => procaPlaneWaveIntegral_apply_apply ℏ L ρ ψ x μ
 
+/-- Massive spin-one wave functions `ψ` and `φ` that agree almost everywhere for the measure `ρ`
+on the orbit have the same real Proca field. -/
+lemma procaPlaneWaveIntegral_congr_ae
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (h : ψ =ᵐ[ρ] φ) :
+    procaPlaneWaveIntegral ℏ L ρ ψ = procaPlaneWaveIntegral ℏ L ρ φ := by
+  ext x μ
+  rw [procaPlaneWaveIntegral_apply_apply, procaPlaneWaveIntegral_apply_apply]
+  refine congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_congr_ae ℏ ρ ?_) x)
+  exact h.mono fun k hk => by simp only [ISL2C.procaMomentumSpacePotential_def, hk]
+
+/-- The real Proca field of the sum of two massive spin-one wave functions `ψ` and `φ` is the sum
+of their real Proca fields. Each component of their momentum-space potentials must be integrable
+for the measure `ρ` on the orbit. -/
+lemma procaPlaneWaveIntegral_add
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hφ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L φ k μ) ρ) :
+    procaPlaneWaveIntegral ℏ L ρ (ψ + φ) =
+      procaPlaneWaveIntegral ℏ L ρ ψ + procaPlaneWaveIntegral ℏ L ρ φ := by
+  ext x μ
+  rw [ElectromagneticPotential.add_apply, Vector.apply_add, procaPlaneWaveIntegral_apply_apply,
+    procaPlaneWaveIntegral_apply_apply, procaPlaneWaveIntegral_apply_apply, ← Complex.add_re]
+  simp only [ISL2C.procaMomentumSpacePotential_add]
+  exact congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_add ℏ ρ (hψ μ) (hφ μ)) x)
+
+/-- The real Proca field of the difference of two massive spin-one wave functions `ψ` and `φ` is
+the difference of their real Proca fields. Each component of their momentum-space potentials must
+be integrable for the measure `ρ` on the orbit. -/
+lemma procaPlaneWaveIntegral_sub
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hφ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L φ k μ) ρ) :
+    procaPlaneWaveIntegral ℏ L ρ (ψ - φ) =
+      procaPlaneWaveIntegral ℏ L ρ ψ - procaPlaneWaveIntegral ℏ L ρ φ := by
+  ext x μ
+  rw [ElectromagneticPotential.sub_apply, Vector.apply_sub, procaPlaneWaveIntegral_apply_apply,
+    procaPlaneWaveIntegral_apply_apply, procaPlaneWaveIntegral_apply_apply, ← Complex.sub_re]
+  simp only [ISL2C.procaMomentumSpacePotential_sub]
+  exact congrArg Complex.re (congrFun (ISL2C.planeWaveIntegral_sub ℏ ρ (hψ μ) (hφ μ)) x)
+
 /-- The real Proca field of a massive spin-one wave function `ψ` transforms as a four-vector
 field. The mass `m` is nonzero. Transform the wave function by the Poincaré transformation `g`,
 through the induced representation of the spin-one representation. The standard Lorentz
@@ -148,6 +212,24 @@ lemma contDiff_procaPlaneWaveIntegral
   refine (contDiff_vector _).mp fun μ => ?_
   rw [procaPlaneWaveIntegral_apply_eq_comp]
   exact Complex.reCLM.contDiff.comp (ISL2C.contDiff_two_planeWaveIntegral ℏ ρ (hψ μ) (hψ₂ μ))
+
+/-- The real Proca field of a massive spin-one wave function `ψ` is `N` times continuously
+differentiable when `ψ` has finite moments up to order `N + 1`. That is, `‖k‖ ^ (n + 1) * ‖ψ k‖`
+is integrable for the measure `ρ` on the orbit, for every natural number `n ≤ N`. Here `k` is the
+four-momentum on the orbit and `‖k‖` its Euclidean norm. The mass `m` is nonzero and the standard
+Lorentz transformations `L` are measurable. -/
+lemma contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm (hm : m ≠ 0)
+    (hL : Measurable fun p => (L p).1) {N : ℕ∞}
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : AEStronglyMeasurable ψ ρ)
+    (hn : ∀ n : ℕ, n ≤ N → Integrable
+      (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ ^ (n + 1) * ‖ψ k‖) ρ) :
+    ContDiff ℝ N (procaPlaneWaveIntegral ℏ L ρ ψ) := by
+  refine (contDiff_vector _).mp fun μ => ?_
+  rw [procaPlaneWaveIntegral_apply_eq_comp]
+  exact Complex.reCLM.contDiff.comp
+    (ISL2C.contDiff_planeWaveIntegral_procaMomentumSpacePotential L hm ℏ ρ hL hψ hn μ)
 
 /-!
 
@@ -221,5 +303,173 @@ lemma sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral
   sum_deriv_toFieldStrength_eval_eq_neg_sq_mul (contDiff_procaPlaneWaveIntegral ℏ L ρ hψ hψ₂)
     (dAlembertian_procaPlaneWaveIntegral_apply ℏ L ρ hψ hψ₂)
     (sum_deriv_procaPlaneWaveIntegral_apply_eq_zero ℏ L ρ hψ hψ₂) x ν
+
+/-!
+
+## D. The real field determines the wave function
+
+A real field mixes the positive-frequency plane waves with their complex conjugates. On the
+positive-energy mass shell the real part of each component still determines its momentum-space
+amplitude (`Lorentz.ISL2C.ae_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero`). The
+momentum-space potential determines the polarization vector at each momentum. So the real Proca
+field determines the wave function.
+
+-/
+
+section MassiveOrbit
+
+variable {ℏ} (hm : 0 < m)
+
+local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+/-- The real Proca field of the massive spin-one wave function `ψ` vanishes if and only if `ψ`
+vanishes almost everywhere. The measure is the invariant measure `d³p / (2 p⁰)` on the
+positive-energy mass shell of the mass `m`. Each component of the momentum-space potential must be
+integrable, and also its norm times `‖k‖`. Here `k` is the four-momentum on the orbit and `‖k‖`
+its Euclidean norm. The reduced Planck constant `ℏ` is nonzero. -/
+lemma procaPlaneWaveIntegral_eq_zero_iff (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) μₘ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L ψ k μ‖)
+      μₘ) :
+    procaPlaneWaveIntegral ℏ L μₘ ψ = 0 ↔ ψ =ᵐ[μₘ] 0 := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have hμ (μ : Fin 1 ⊕ Fin 3) : (fun k => procaMomentumSpacePotential L ψ k μ) =ᵐ[μₘ] 0 :=
+      ISL2C.ae_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero _ _ hℏ (hψ μ) (hψ₁ μ)
+        fun x => by
+          rw [← procaPlaneWaveIntegral_apply_apply, h, zero_apply, Lorentz.Vector.zero_apply]
+    filter_upwards [ae_all_iff.2 hμ] with k hk
+    exact (ISL2C.forall_procaMomentumSpacePotential_eq_zero_iff L ψ k).1 hk
+  · rw [procaPlaneWaveIntegral_congr_ae ℏ L μₘ h]
+    ext x μ
+    rw [procaPlaneWaveIntegral_apply_apply, zero_apply, Lorentz.Vector.zero_apply,
+      ISL2C.planeWaveIntegral_def]
+    simp [ISL2C.procaMomentumSpacePotential_def]
+
+/-- The real Proca field determines the massive spin-one wave function. Two wave functions `ψ` and
+`φ` give the same real Proca field if and only if they agree almost everywhere. The measure is the
+invariant measure `d³p / (2 p⁰)` on the positive-energy mass shell of the mass `m`. Each component
+of both momentum-space potentials must be integrable, and also its norm times `‖k‖`. Here `k` is
+the four-momentum on the orbit and `‖k‖` its Euclidean norm. The reduced Planck constant `ℏ` is
+nonzero. -/
+lemma procaPlaneWaveIntegral_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) μₘ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L ψ k μ‖)
+      μₘ)
+    (hφ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L φ k μ) μₘ)
+    (hφ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L φ k μ‖)
+      μₘ) :
+    procaPlaneWaveIntegral ℏ L μₘ ψ = procaPlaneWaveIntegral ℏ L μₘ φ ↔ ψ =ᵐ[μₘ] φ := by
+  have hd (μ : Fin 1 ⊕ Fin 3) :
+      Integrable (fun k => procaMomentumSpacePotential L (ψ - φ) k μ) μₘ :=
+    ((hψ μ).sub (hφ μ)).congr (ae_of_all _ fun k =>
+      (ISL2C.procaMomentumSpacePotential_sub L ψ φ k μ).symm)
+  have hd₁ (μ : Fin 1 ⊕ Fin 3) : Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L (ψ - φ) k μ‖) μₘ := by
+    refine ((hψ₁ μ).add (hφ₁ μ)).mono' ((aestronglyMeasurable_norm_orbit μₘ).mul
+      (hd μ).aestronglyMeasurable.norm) (ae_of_all _ fun k => ?_)
+    rw [ISL2C.procaMomentumSpacePotential_sub, norm_mul, norm_norm, norm_norm, Pi.add_apply,
+      ← mul_add]
+    exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
+  rw [← sub_eq_zero, ← procaPlaneWaveIntegral_sub ℏ L _ hψ hφ,
+    procaPlaneWaveIntegral_eq_zero_iff L hm hℏ hd hd₁, sub_ae_eq_zero]
+
+/-!
+
+## E. The real Proca field of a one-particle state
+
+The one-particle Hilbert space of a massive particle of spin one is the space of square integrable
+wave functions for the invariant measure `d³p / (2 p⁰)`. The Poincaré cover acts on it by the
+unitary representation `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOne`. The real Proca field
+of a state is the real Proca field of its wave function.
+
+-/
+
+variable (ℏ) in
+/-- The real Proca field of a state of the massive spin-one particle transforms as a four-vector
+field under the unitary action of the Poincaré cover. The mass `m` is positive and `ℏ` is the
+reduced Planck constant. The standard Lorentz transformations are the boosts from rest
+`standardBoost`. The Poincaré transformation `g` in `ISL(2, ℂ)` acts on the state `f`, whose wave
+function is `⇑f`. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean norm. The
+function `‖k‖ * ‖f k‖` is integrable. The real field of the transformed state at the event `x` is
+`toLorentzGroup g.lorentz` applied to the old real field at the event `g⁻¹ • x`. -/
+lemma procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+    (hf : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f k‖) μₘ) (x : SpaceTime 3) :
+    procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) μₘ
+        ⇑(ISL2C.inducedUnitaryRepresentationSpinOne ℏ c hm g f) x =
+      SL2C.toLorentzGroup g.lorentz •
+        procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) μₘ ⇑f (g⁻¹ • x) := by
+  rw [procaPlaneWaveIntegral_congr_ae ℏ _ μₘ
+    (ISL2C.coeFn_inducedUnitaryRepresentationSpinOne ℏ c hm g f)]
+  exact procaPlaneWaveIntegral_inducedRepresentation ℏ _ μₘ hm.ne'
+    (ISL2C.measurable_coe_standardBoost hm) g (ISL2C.integrable_procaMomentumSpacePotential _
+      hm.ne' (ISL2C.measurable_coe_standardBoost hm) (Lp.aestronglyMeasurable f) hf) x
+
+variable (ℏ) in
+/-- The states of a massive particle of spin one whose real Proca fields are smooth solutions of
+the Proca equation are dense in its one-particle Hilbert space. The mass `m` is positive and `ℏ`
+is the reduced Planck constant. The standard Lorentz transformations `L` are measurable. For these
+states, take the field strength of the real Proca field. For each spacetime index `ν`, the sum
+over the spacetime index `μ` of the derivative along `μ` of its components `μ ν` is
+`-(m * c.val / ℏ) ^ 2` times the component `ν` of the real field. Here `c` is the speed of
+light. -/
+lemma dense_contDiff_and_sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral
+    (hL : Measurable fun p => (L p).1) :
+    Dense {f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ |
+      ContDiff ℝ ∞ (procaPlaneWaveIntegral ℏ L μₘ ⇑f) ∧
+        ∀ (x : SpaceTime 3) (ν : Fin 1 ⊕ Fin 3), ∑ μ, ∂_ μ (fun x => toScalar
+          {(procaPlaneWaveIntegral ℏ L μₘ ⇑f).toFieldStrength x | [μ] [ν]}ᵀ) x =
+            -(m * c.val / ℏ) ^ 2 * procaPlaneWaveIntegral ℏ L μₘ ⇑f x ν} := by
+  refine (Lorentz.Vector.dense_setOf_forall_integrable_pow_mul_norm
+    (E := EuclideanSpace ℂ (Fin 3))
+    (causallyFollows_zero_of_mem_massShell (restMomentum_mem_massShell hm))
+    fun r => (massiveOrbitMeasure_setOf_timeComponent_le_lt_top _ _ r).ne).mono fun f hf => ?_
+  have hf' := Lp.aestronglyMeasurable f
+  refine ⟨contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm ℏ L μₘ hm.ne' hL hf'
+    fun n _ => hf (n + 1), fun x ν => ?_⟩
+  exact sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral ℏ L μₘ
+    (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL hf' (by simpa using hf 1))
+    (ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential L hm.ne' hL hf' (n := 2) (hf 3)) x ν
+
+/-- Two states `f` and `f'` of a massive particle of spin one have the same real Proca field only
+if they are equal. The mass `m` is positive and the reduced Planck constant `ℏ` is nonzero. The
+standard Lorentz transformations `L` are measurable. Here `k` is the four-momentum on the orbit and
+`‖k‖` its Euclidean norm. For both states, `‖k‖` and `‖k‖ ^ 2` times the norm of the wave function
+are integrable. -/
+lemma procaPlaneWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0) (hL : Measurable fun p => (L p).1)
+    {f f' : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ}
+    (hf₁ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f k‖) μₘ)
+    (hf₂ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖f k‖) μₘ)
+    (hf₁' : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f' k‖) μₘ)
+    (hf₂' : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖f' k‖) μₘ) :
+    procaPlaneWaveIntegral ℏ L μₘ ⇑f = procaPlaneWaveIntegral ℏ L μₘ ⇑f' ↔ f = f' := by
+  have h (g : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+      (hg₂ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ ^ 2 * ‖g k‖) μₘ) (μ : Fin 1 ⊕ Fin 3) :
+      Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L ⇑g k μ‖) μₘ := by
+    simpa using ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential L hm.ne' hL
+      (Lp.aestronglyMeasurable g) (n := 1) hg₂ μ
+  rw [procaPlaneWaveIntegral_inj L hm hℏ
+    (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL (Lp.aestronglyMeasurable f) hf₁)
+    (h f hf₂)
+    (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL (Lp.aestronglyMeasurable f') hf₁')
+    (h f' hf₂'), Lp.ext_iff]
+
+end MassiveOrbit
 
 end Electromagnetism.ElectromagneticPotential

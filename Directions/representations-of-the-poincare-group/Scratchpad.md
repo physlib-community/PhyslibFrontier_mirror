@@ -2873,6 +2873,27 @@ times `‖k‖²` integrable. Tips: `deriv_const ν 0` for `∂_ ν (0 : SpaceTi
 `smul_zero` is ambiguous in the Proca file (use `_root_.`); `interval_cases n` on `(n : ℕ∞) ≤ 2`
 needs `have : n ≤ 2 := by exact_mod_cast hn` first.
 
+Real Proca field of `L²` states and injectivity: scalar `Poincare/PlaneWaveIntegral.lean` section D
+`exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_massiveOrbitMeasure` (time-zero Fourier
+form on the massive shell, shared by `ae_eq_zero_of_planeWaveIntegral_eq_zero`), new section G
+(old G is now H) `ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero` and
+`ae_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero` (real field zero everywhere,
+`ψ` and `‖k‖ ‖ψ k‖` integrable: `ψ =ᵐ 0`; same proof as the massless one, `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`).
+`ProcaPlaneWaveIntegral.lean`: section A `procaPlaneWaveIntegral_congr_ae`, `_add`, `_sub`,
+`contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm` (moments `≤ N + 1` of `ψ` give `C^N`,
+measurable `L`); section D (`μₘ`) `procaPlaneWaveIntegral_eq_zero_iff` and
+`procaPlaneWaveIntegral_inj` (components of the potential and `‖k‖` times them integrable).
+`ProcaPlaneWaveIntegral.lean` (now imports `InducedUnitaryRepresentationSpinOne.lean`) section E,
+inside `section MassiveOrbit`: `procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` (real
+field of `U g f` is `Λ •` the old at `g⁻¹ • x`, first moment of `f`),
+`dense_contDiff_and_sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral` (smooth real fields
+solving the Proca equation with Physlib's `toFieldStrength` are dense; any measurable `L`) and
+`procaPlaneWaveIntegral_coeFn_inj` (moments 1, 2 of both states). Reviewers rejected these in
+`ProcaMomentumSpacePotential/InducedUnitaryRepresentation.lean`: their statements mention
+`procaPlaneWaveIntegral`, the most downstream definition, so they go under it. A directory
+`ProcaPlaneWaveIntegral/` would push the root import line past 100 characters. In that file write
+`ISL2C.` for the one-particle and potential lemmas, and `SL2C.toLorentzGroup`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2995,10 +3016,11 @@ needs `have : n ≤ 2 := by exact_mod_cast hn` first.
    complex field and for its real part `ElectromagneticPotential.procaPlaneWaveIntegral` with
    Physlib's `toFieldStrength`, with the general equivalence Proca ⇔ Klein–Gordon + Lorenz
    (see Done). Next for massive spin one: (a) possibly the Proca field of every `L²` state as an
-   `L²`/distributional limit, as for spin zero; (b) the real Proca field of `L²` states of
-   `inducedUnitaryRepresentationSpinOne` (dense smooth solutions, as in
-   `ProcaMomentumSpacePotential/InducedUnitaryRepresentation.lean`); (c) the converse, every
-   smooth Proca solution of positive frequency as such an integral. The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   `L²`/distributional limit, as for spin zero; (b) the converse, every
+   smooth Proca solution of positive frequency as such an integral; (c) possibly the field
+   strength of the real Proca field determines the state (the field strength of a non-gauge
+   massive field determines the potential via the Proca equation). The real Proca field of `L²`
+   states (covariance, dense smooth Proca solutions, injectivity) is done (see Done). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). Its finite covariance under
@@ -3055,9 +3077,8 @@ needs `have : n ≤ 2 := by exact_mod_cast hn` first.
    boosts) is done (see Done). Next: other transformations, whose `lightFrontBoost` Wigner element
    has a null-rotation part (e.g. rotations about x or y); the gauge term `b` there is
    `ψ p` times the null-rotation parameter contracted with the polarization, and needs a moment
-   bound on that parameter along the orbit. The
-   massive analogue of the real-field lemma (`ae_eq_zero_of_re_planeWaveIntegral_…` with
-   `massiveOrbitMeasure`, same proof with `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`) would serve a Proca integral.
+   bound on that parameter along the orbit. The massive analogue of the real-field lemma is
+   done (see Done).
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are

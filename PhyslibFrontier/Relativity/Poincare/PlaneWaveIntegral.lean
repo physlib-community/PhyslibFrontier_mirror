@@ -67,6 +67,8 @@ In this module we define the plane-wave integral and prove:
   function, if `‖k‖ * ‖ψ k‖` is integrable too. At time zero the real part only sees the wave
   function at `p` plus the complex conjugate of the wave function at `-p`. Its time derivative
   sees the difference of the two. Real fields, such as the electromagnetic potential, need this;
+- the same holds on the positive-energy mass shell, with the measure `d³p / (2 p⁰)`. Real massive
+  fields, such as the Proca field, need this;
 - the states whose fields are smooth Klein–Gordon solutions are dense. This needs an orbit in the
   causal future of the origin. It also needs a measure that gives finite measure to the
   four-momenta below every energy cut-off. Such states come from cutting a wave function off at a
@@ -113,6 +115,8 @@ under the integral sign.
 - `Lorentz.ISL2C.ae_eq_zero_of_re_planeWaveIntegral_masslessOrbitMeasure_eq_zero` : on the
   positive-energy massless shell, a real field that vanishes everywhere comes from a wave
   function that vanishes almost everywhere.
+- `Lorentz.ISL2C.ae_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero` : the same on the
+  positive-energy mass shell.
 - `Lorentz.ISL2C.dAlembertian_planeWaveIntegral_indicator_timeComponent_le` : take an orbit in
   the causal future of the origin. Cut a square-integrable wave function off at time component
   `r`, a real bound. Its field solves the Klein–Gordon equation. The measure gives finite measure
@@ -135,7 +139,8 @@ under the integral sign.
 - D. The field determines the wave function
 - E. The field determines the wave function on the massless shell
 - F. Real fields on the massless shell
-- G. States of bounded energy
+- G. Real fields on the massive shell
+- H. States of bounded energy
 
 ## iv. References
 
@@ -614,6 +619,28 @@ open Lorentz.Vector (massiveOrbitMeasure massiveOrbitEquiv)
 
 variable {ℏ} (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
 
+open scoped FourierTransform
+
+/-- At each spatial wave vector `w`, the spatial Fourier transform of the wave function `ψ`
+divided by `2 √(‖p‖ ^ 2 + ⟪q, q⟫ₘ)`, for spatial momentum `p`, equals the field at a time-zero
+event. This event depends only on `w` and the reduced Planck constant `ℏ`. Here `q` is the
+future timelike reference momentum of the orbit. Then `√(‖p‖ ^ 2 + ⟪q, q⟫ₘ)` is the time
+component of the four-momentum on the positive-energy mass shell. -/
+lemma exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_massiveOrbitMeasure
+    (hℏ : ℏ ≠ 0) (w : EuclideanSpace ℝ (Fin 3)) :
+    ∃ x : SpaceTime 3, x.timeComponent = 0 ∧ ∀ ψ : MulAction.orbit (restricted 3) q → ℂ,
+      𝓕 (fun p : EuclideanSpace ℝ (Fin 3) =>
+        (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) • ψ (massiveOrbitEquiv hm ht p)) w =
+        planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) ψ x := by
+  obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
+  refine ⟨x, hx0, fun ψ => ?_⟩
+  rw [Real.fourier_eq', planeWaveIntegral_def, Lorentz.Vector.integral_massiveOrbitMeasure]
+  refine integral_congr_ae (ae_of_all _ fun p => ?_)
+  beta_reduce
+  rw [hx, Lorentz.Vector.spatialPart_massiveOrbitEquiv]
+  simp only [Complex.real_smul, smul_eq_mul]
+  ring
+
 /-- The plane-wave integral at time zero determines the wave function on the positive-energy mass
 shell. Here `ψ` is an integrable spin-zero wave function on the orbit of the reference momentum
 `q`. The measure is the invariant measure `d³p / (2 p⁰)` of `Lorentz.Vector.massiveOrbitMeasure`.
@@ -630,14 +657,9 @@ lemma ae_eq_zero_of_planeWaveIntegral_eq_zero (hℏ : ℏ ≠ 0)
     (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) • ψ (massiveOrbitEquiv hm ht p) with hF
   have hFi : Integrable F := (Lorentz.Vector.integrable_massiveOrbitMeasure_iff hm ht).1 hψ
   have hF0 : F =ᵐ[volume] 0 := hFi.ae_eq_zero_of_fourier_eq_zero fun w => by
-    obtain ⟨x, hx0, hx⟩ := SpaceTime.exists_timeComponent_eq_zero_forall_planeWave_eq ℏ hℏ w
-    rw [Real.fourier_eq', ← h x hx0, planeWaveIntegral_def,
-      Lorentz.Vector.integral_massiveOrbitMeasure]
-    refine integral_congr_ae (ae_of_all _ fun p => ?_)
-    beta_reduce
-    rw [hx, Lorentz.Vector.spatialPart_massiveOrbitEquiv, hF]
-    simp only [Complex.real_smul, smul_eq_mul]
-    ring
+    obtain ⟨x, hx0, hx⟩ :=
+      exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_massiveOrbitMeasure hm ht hℏ w
+    exact (hx ψ).trans (h x hx0)
   rw [Filter.EventuallyEq, Lorentz.Vector.ae_massiveOrbitMeasure_iff hm ht]
   filter_upwards [hF0] with p hp
   rw [hF, Pi.zero_apply, smul_eq_zero] at hp
@@ -801,7 +823,86 @@ end MasslessOrbit
 
 /-!
 
-## G. States of bounded energy
+## G. Real fields on the massive shell
+
+The real part of the field also determines the wave function on the positive-energy mass shell.
+The argument is the one for the massless shell. The time component of the four-momentum is now
+`√(‖p‖ ^ 2 + ⟪q, q⟫ₘ)` instead of `‖p‖`, for spatial momentum `p`. Here `q` is the future
+timelike reference momentum of the orbit. The time component is again the same at `p`
+and at `-p`, and it never vanishes. A massive real field, such as the Proca field of a massive
+vector particle, needs this.
+
+-/
+
+section MassiveOrbit
+
+open Lorentz.Vector (massiveOrbitMeasure massiveOrbitEquiv)
+
+variable {ℏ} (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
+
+/-- Let `ψ` be an integrable wave function on the positive-energy mass shell, and let the reduced
+Planck constant be nonzero. If the real part of its field vanishes at time zero, then for almost
+every spatial momentum `p` the wave function at `p` is minus the complex conjugate of the wave
+function at `-p`. -/
+lemma ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero
+    (hℏ : ℏ ≠ 0) {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ (massiveOrbitMeasure hm ht))
+    (h : ∀ x : SpaceTime 3, x.timeComponent = 0 →
+      (planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) ψ x).re = 0) :
+    ∀ᵐ p : EuclideanSpace ℝ (Fin 3),
+      ψ (massiveOrbitEquiv hm ht p) + starRingEnd ℂ (ψ (massiveOrbitEquiv hm ht (-p))) = 0 := by
+  set F : EuclideanSpace ℝ (Fin 3) → ℂ := fun p =>
+    (1 / (2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ))) • ψ (massiveOrbitEquiv hm ht p) with hF
+  have hFi : Integrable F := (Lorentz.Vector.integrable_massiveOrbitMeasure_iff hm ht).1 hψ
+  have h0 := hFi.ae_add_conj_comp_neg_eq_zero_of_re_fourier_eq_zero fun w => by
+    obtain ⟨x, hx0, hx⟩ :=
+      exists_timeComponent_eq_zero_fourier_eq_planeWaveIntegral_massiveOrbitMeasure hm ht hℏ w
+    exact (congrArg Complex.re (hx ψ)).trans (h x hx0)
+  filter_upwards [h0] with p hp
+  simp only [hF, norm_neg, Complex.real_smul, map_mul, Complex.conj_ofReal] at hp
+  rw [← mul_add] at hp
+  have hp0 : 0 < 2 * √(‖p‖ ^ 2 + ⟪q, q⟫ₘ) := by positivity
+  exact (mul_eq_zero.mp hp).resolve_left (by exact_mod_cast (one_div_pos.2 hp0).ne')
+
+/-- A real field built from plane waves on the positive-energy mass shell vanishes everywhere only
+if its wave function vanishes almost everywhere. Here `ψ` is a spin-zero wave function on the
+orbit of the future timelike reference momentum `q`, with the invariant measure `d³p / (2 p⁰)` of
+`Lorentz.Vector.massiveOrbitMeasure`. The four-momentum `k` runs over the orbit. The lemma needs
+`ψ` and `‖k‖ * ‖ψ k‖` to be integrable, and a nonzero reduced Planck constant `ℏ`. -/
+lemma ae_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → ℂ} (hψ : Integrable ψ (massiveOrbitMeasure hm ht))
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ * ‖ψ k‖)
+      (massiveOrbitMeasure hm ht))
+    (h : ∀ x : SpaceTime 3, (planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) ψ x).re = 0) :
+    ψ =ᵐ[massiveOrbitMeasure hm ht] 0 := by
+  have h' (x : SpaceTime 3) : (planeWaveIntegral ℏ (massiveOrbitMeasure hm ht) (fun k =>
+      -(Complex.I / ℏ) * (minkowskiMatrix (Sum.inl 0 : Fin 1 ⊕ Fin 3) (Sum.inl 0) *
+        (k : Vector 3) (Sum.inl 0) : ℝ) * ψ k) x).re = 0 := by
+    rw [← congrFun (deriv_re_planeWaveIntegral ℏ _ (Sum.inl 0) hψ hψ') x]
+    simp only [h, SpaceTime.deriv_const, Pi.zero_apply]
+  have h1 := ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero hm ht
+    hℏ hψ fun x _ => h x
+  have h2 := ae_add_conj_neg_eq_zero_of_re_planeWaveIntegral_massiveOrbitMeasure_eq_zero hm ht
+    hℏ (integrable_neg_I_div_mul_mul ℏ _ (Sum.inl 0) hψ hψ') fun x _ => h' x
+  rw [Filter.EventuallyEq, Lorentz.Vector.ae_massiveOrbitMeasure_iff hm ht]
+  filter_upwards [h1, h2] with p h1 h2
+  simp only [minkowskiMatrix.inl_0_inl_0, one_mul, ← Lorentz.Vector.timeComponent_eq_apply_inl_zero,
+    Lorentz.Vector.timeComponent_massiveOrbitEquiv, norm_neg, map_mul, map_neg, map_div₀,
+    Complex.conj_I, Complex.conj_ofReal] at h2
+  have hr : -(Complex.I / ℏ) * (√(‖p‖ ^ 2 + ⟪q, q⟫ₘ) : ℂ) ≠ 0 := by
+    have : (√(‖p‖ ^ 2 + ⟪q, q⟫ₘ) : ℂ) ≠ 0 := by
+      exact_mod_cast (Real.sqrt_pos.2 (by positivity)).ne'
+    simp [hℏ, this, Complex.I_ne_zero]
+  have h3 : -(Complex.I / ℏ) * (√(‖p‖ ^ 2 + ⟪q, q⟫ₘ) : ℂ) *
+      (2 * ψ (massiveOrbitEquiv hm ht p)) = 0 := by
+    linear_combination h2 + (-(Complex.I / ℏ) * (√(‖p‖ ^ 2 + ⟪q, q⟫ₘ) : ℂ)) * h1
+  exact (mul_eq_zero.1 ((mul_eq_zero.1 h3).resolve_left hr)).resolve_left two_ne_zero
+
+end MassiveOrbit
+
+/-!
+
+## H. States of bounded energy
 
 -/
 
