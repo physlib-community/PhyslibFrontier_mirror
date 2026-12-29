@@ -2959,6 +2959,26 @@ in `SU(2)`) and `massiveLightFrontBoost_eq_standardBoost` (on the shell with `p_
 two boosts agree, via the uniqueness lemma; give it `(c := c)`, else the speed of light is a stuck
 metavariable).
 
+Explicit Melosh rotation and light-front spin operators: `MassiveLightFrontBoost.lean` section E
+`coe_massiveLightFrontBoost_inv_mul_standardBoost` (on the shell, `(L p)⁻¹ * B p` is
+`√(2 p⁺ (p⁰ + m c))⁻¹ • !![p⁺ + m c, p_x - p_y I; -p_x - p_y I, p⁺ + m c]`, `p⁺ = p⁰ + p_z`; proof:
+`adjugate_fin_two_of`, `toHermitianMatrix_eq_of`, `generalize` both square roots, `field_simp`,
+`linear_combination` with `s² m c = p⁺` and the shell relation) and
+`massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff` (identity iff `p_x = p_y = 0`).
+Polyzou gives only the definition (eq. (71)), no closed form; the docs say the matrix is computed
+here. `InducedUnitaryRepresentationLightFrontSpinEquiv.lean`
+`coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_toEuclideanCLM` (`n = 1`: the
+equivalence multiplies the `ℂ²` spin state by that matrix, via `spinRepresentation_one`).
+`InducedUnitaryRepresentationLightFrontSpin.lean`
+`coeFn_inducedUnitaryRepresentationLightFrontSpin_eq_translationPhase_smul` (every light-front
+boost, upper triangular with positive real `g.lorentz.1 1 1 = r`, only relabels and multiplies by
+the translation phase; the z-boost lemma is now its corollary). `SpinOperator.lean` (now imports
+the light-front file) section E: translations, `inducedUnitaryRepresentationLightFrontSpin_spinOperator`
+(every light-front boost commutes with every `spinOperator`), the z-boost corollary,
+`inducedUnitaryRepresentationLightFrontSpin_spinOperator_two` (any upper triangular Lorentz part
+commutes with `S_z`, via Mathlib's `Commute.exp_right` on `spinMatrix n 2`) and the z-rotation
+corollary. Tip: in `SpinOperator.lean` section D/E lemmas take `n` before `ℏ c hm`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3023,10 +3043,12 @@ metavariable).
    done (see Done), and so are the light-front spin `j` one-particle space
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)
    and its Melosh equivalence `inducedUnitaryRepresentationLightFrontSpinEquiv` with
-   `inducedUnitaryRepresentationSpin` (see Done). Next for it: the explicit Melosh rotation
-   matrix (Polyzou's closed form in `p⁰ + p_z` and the transverse momentum); light-front spin
-   operators (`spinOperator` commutes with the z boosts in this picture); the light-front form of
-   the spin one-half and spin-one realizations. Possible additions:
+   `inducedUnitaryRepresentationSpin` (see Done), and so are the explicit Melosh matrix and the
+   light-front spin operators commuting with light-front boosts (see Done). Next for it: the
+   Melosh matrix in Pauli form `(p⁺ + m c + I (p_x σ_y - p_y σ_x)) / √(2 p⁺ (p⁰ + m c))` and its
+   Lorentz image as a rotation about the transverse axis (sign to be checked against Physlib's
+   `p⁰ - p⃗·σ⃗` convention); the canonical spin operators expressed in the light-front picture
+   through the equivalence; the light-front form of the spin one-half and spin-one realizations. Possible additions:
    the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.

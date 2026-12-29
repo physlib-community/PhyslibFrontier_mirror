@@ -29,12 +29,19 @@ commutes with every Poincaré transformation and keeps every inner product. So t
 are unitarily equivalent and give the same transition probabilities. They differ only in how the
 spin of a moving particle is labelled.
 
+For spin one-half the spin states are `ℂ²` and the Melosh rotation acts by its own `2 × 2` matrix.
+With the light-front momentum `k⁺ = k⁰ + k_z` this matrix is
+`!![k⁺ + m c, k_x - k_y I; -k_x - k_y I, k⁺ + m c] / √(2 k⁺ (k⁰ + m c))`. Here `m` is the mass and
+`c` the speed of light.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv` : the unitary equivalence from
   canonical to light-front spin.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv` : at almost every
   momentum it turns the spin state by the Melosh rotation.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_toEuclideanCLM` : for
+  spin one-half it multiplies the spin state by the explicit Melosh matrix.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv_inducedUnitaryRepresentationSpin` :
   it commutes with every Poincaré transformation.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationLightFrontSpinEquiv` : it keeps transition
@@ -99,6 +106,29 @@ lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv
         (massiveLightFrontBoost c hm).inv_mul_mem_comap_stabilizer (standardBoost c hm) k.2⟩
         (f k) :=
   coeFn_inducedUnitaryRepresentationEquiv _ _ _ _ _ _ _ _ _ f
+
+/-- For spin one-half, `n = 1`, the light-front spin state at almost every momentum `k` is the
+canonical spin state multiplied by the explicit Melosh matrix. This matrix is
+`!![k⁺ + m c, k_x - k_y I; -k_x - k_y I, k⁺ + m c]` divided by `√(2 k⁺ (k⁰ + m c))`. Here `k⁰` is
+`k.1 (Sum.inl 0)`, `k_x`, `k_y`, `k_z` are `k.1 (Sum.inr 0)`, `k.1 (Sum.inr 1)`,
+`k.1 (Sum.inr 2)` and `k⁺ = k⁰ + k_z` is the light-front momentum. -/
+lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_toEuclideanCLM
+    (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm 1 f =ᵐ[μₘ] fun k =>
+      Matrix.toEuclideanCLM (n := Fin 2) (𝕜 := ℂ)
+        (((√(2 * (k.1 (Sum.inl 0) + k.1 (Sum.inr 2)) * (k.1 (Sum.inl 0) + m * c.val)) : ℝ) : ℂ)⁻¹ •
+          !![(k.1 (Sum.inl 0) + k.1 (Sum.inr 2) + m * c.val : ℂ),
+            k.1 (Sum.inr 0) - k.1 (Sum.inr 1) * Complex.I;
+            -k.1 (Sum.inr 0) - k.1 (Sum.inr 1) * Complex.I,
+            k.1 (Sum.inl 0) + k.1 (Sum.inr 2) + m * c.val]) (f k) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm 1 f] with k hk
+  have hkp : k.1 ∈ massShell c m := by
+    rw [massShell_eq_orbit_restMomentum hm]
+    exact k.2
+  rw [hk, spinRepresentation_one]
+  refine WithLp.ofLp_injective 2 ?_
+  rw [ofLp_spinOneHalfRepresentation_apply, Matrix.ofLp_toEuclideanCLM,
+    coe_massiveLightFrontBoost_inv_mul_standardBoost hm hkp]
 
 /-- The equivalence commutes with every Poincaré transformation `g`. Transforming a
 canonical-spin state and then passing to light-front spin gives the same as passing to
