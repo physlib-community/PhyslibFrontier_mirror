@@ -19,7 +19,8 @@ direction. In this module we show that their matrices do not mix time and space:
 between the time row or column and a spatial row or column vanish. So a rotation does not change
 the time component of a Lorentz vector, and it acts on the spatial part by the spatial block of its
 matrix. For a four-momentum, this means a rotation does not change the energy, and it rotates the
-momentum. The spatial block keeps the length of every spatial vector.
+momentum. The spatial block keeps the length of every spatial vector, and its rows are
+orthonormal.
 
 In `3 + 1` dimensions a rotation can also turn the z axis into any direction. So every Lorentz
 vector is a rotation of the vector with the same time component and with spatial part of the same
@@ -39,6 +40,8 @@ the particles.
   block of its matrix.
 - `LorentzGroup.sum_sq_sum_rotation_val_mul` : that spatial block does not change the length of a
   spatial vector.
+- `LorentzGroup.sum_rotation_val_mul_rotation_val` : the spatial rows of its matrix are
+  orthonormal.
 - `LorentzGroup.exists_rotation_smul_eq` : in `3 + 1` dimensions, every Lorentz vector is a
   rotation of one with its spatial part along the z axis.
 
@@ -137,6 +140,18 @@ lemma sum_sq_sum_rotation_val_mul (R : Rotations d) (u : Fin d → ℝ) :
     rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hM, one_mulVec, dotProduct_comm]
   simp only [dotProduct, mulVec, sq] at key ⊢
   exact key
+
+open Matrix in
+/-- The spatial rows of the matrix of a rotation are orthonormal. -/
+lemma sum_rotation_val_mul_rotation_val (R : Rotations d) (l i : Fin d) :
+    ∑ j, R.1.1 (Sum.inr l) (Sum.inr j) * R.1.1 (Sum.inr i) (Sum.inr j) =
+      if l = i then 1 else 0 := by
+  have hM : (ofSpecialOrthogonal.symm R).1 * (ofSpecialOrthogonal.symm R).1ᵀ = 1 :=
+    (mem_orthogonalGroup_iff (n := Fin d) (R := ℝ)).mp
+      (mem_specialOrthogonalGroup_iff.mp (ofSpecialOrthogonal.symm R).2).1
+  have h := congrFun (congrFun hM l) i
+  rw [Matrix.mul_apply, Matrix.one_apply] at h
+  exact h
 
 /-!
 

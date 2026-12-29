@@ -33,6 +33,16 @@ orthogonal to the four-momentum in the Minkowski metric. Their Minkowski square 
 `-(m c)² j (j + 1)` at every four-momentum. This is the second Casimir operator of the Poincaré
 group. It gives the spin of the particle. Both facts hold because `Λ` keeps the Minkowski metric.
 
+The entries of `Λ` grow with the four-momentum, but at most linearly. So the Pauli–Lubanski
+matrices grow at most linearly with the four-momentum, for every choice of `L`.
+
+A Poincaré transformation `g` moves a four-momentum `p` of the orbit to a new one. The Wigner
+element is the element of the little group of the rest momentum that `g` induces at `p`. For a
+massive particle it is the Wigner rotation, in the double cover. In the induced representation it
+rotates the spin state at `p` before the state is carried to the new momentum. The Pauli–Lubanski
+matrices are a four-vector operator for this. At the new momentum they act on the rotated spin
+state as the Lorentz part of `g` applied to the rotated Pauli–Lubanski vector at `p`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.pauliLubanskiMatrix` : the Pauli–Lubanski vector in the spin states.
@@ -47,12 +57,19 @@ group. It gives the spin of the particle. Both facts hold because `Λ` keeps the
   `-(m c)² j (j + 1)`.
 - `Lorentz.ISL2C.toEuclideanCLM_pauliLubanskiMatrix_apply` : it acts on a spin state through the
   spin matrices.
+- `Lorentz.ISL2C.norm_toEuclideanCLM_pauliLubanskiMatrix_apply_le` : it grows at most linearly
+  with the four-momentum.
+- `Lorentz.ISL2C.aestronglyMeasurable_toEuclideanCLM_pauliLubanskiMatrix_apply` : it keeps
+  measurable families of spin states measurable.
+- `toEuclideanCLM_pauliLubanskiMatrix_momentumAction_smul_spinRepresentation_apply` :
+  it is a four-vector operator for the induced representation.
 
 ## iii. Table of contents
 
 - A. The Pauli–Lubanski matrices
 - B. Orthogonality to the four-momentum and the square
 - C. The action on spin states
+- D. Lorentz covariance
 
 ## iv. References
 
@@ -66,6 +83,11 @@ group. It gives the spin of the particle. Both facts hold because `Λ` keeps the
   four-momentum.
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Definition>.
   [ref: wikipedia_pauli_lubanski]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equation (13), the little-group element that a Lorentz transformation
+  induces at a four-momentum. Here it is `wignerElement L g p`, for the lifted Poincaré
+  transformation `g` at the four-momentum `p`.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS1>. [ref: bekaert2006_poincare]
 * Wikipedia, Pauli–Lubanski pseudovector, section Massive fields, its square `-m² s (s + 1)` for a
   massive particle of spin `s`.
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
@@ -222,5 +244,81 @@ lemma toEuclideanCLM_pauliLubanskiMatrix_apply (k : Vector 3) (μ : Fin 1 ⊕ Fi
         Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (lorentzAlgebra.spinMatrix n i) v := by
   rw [pauliLubanskiMatrix_def, map_sum]
   simp only [map_smul, sum_apply, smul_apply]
+
+/-- The Pauli–Lubanski matrix of a massive particle grows at most linearly with the four-momentum
+`k` of the orbit. -/
+lemma norm_toEuclideanCLM_pauliLubanskiMatrix_apply_le
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) (μ : Fin 1 ⊕ Fin 3)
+    (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    ‖Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (pauliLubanskiMatrix L n (k : Vector 3) μ) v‖ ≤
+      (∑ i, ‖Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (lorentzAlgebra.spinMatrix n i)‖) *
+        ‖(k : Vector 3)‖ * ‖v‖ := by
+  have hΛ (i : Fin 3) : |m * c.val * (toLorentzGroup (L k)).1 μ (Sum.inr i)| ≤
+      ‖(k : Vector 3)‖ := by
+    rw [abs_mul]
+    refine (abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum _ μ (Sum.inr i)).trans ?_
+    rw [L.toLorentzGroup_smul_eq k.2, timeComponent_eq_apply_inl_zero]
+    exact abs_component_le_norm _ _
+  rw [toEuclideanCLM_pauliLubanskiMatrix_apply, Finset.sum_mul, Finset.sum_mul]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
+  calc _ ≤ ‖(k : Vector 3)‖ * (‖Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (lorentzAlgebra.spinMatrix n i)‖ * ‖v‖) :=
+        mul_le_mul (hΛ i) (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _) (norm_nonneg _)
+    _ = _ := by ring
+
+/-- For measurable standard Lorentz transformations, applying the Pauli–Lubanski matrix at every
+four-momentum to a measurable family of spin states gives a measurable family. -/
+lemma aestronglyMeasurable_toEuclideanCLM_pauliLubanskiMatrix_apply
+    (hL : Measurable fun p => (L p).1) (μ : Fin 1 ⊕ Fin 3)
+    {ρ : MeasureTheory.Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    {F : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) →
+      EuclideanSpace ℂ (Fin (n + 1))} (hF : MeasureTheory.AEStronglyMeasurable F ρ) :
+    MeasureTheory.AEStronglyMeasurable
+      (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+        Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+          (pauliLubanskiMatrix L n (k : Vector 3) μ) (F k)) ρ := by
+  have hΛ := L.aestronglyMeasurable_toLorentzGroup hL ρ
+  simp only [toEuclideanCLM_pauliLubanskiMatrix_apply]
+  refine Finset.aestronglyMeasurable_fun_sum _ fun i _ => ?_
+  have hΛi : Continuous fun Λ : LorentzGroup 3 =>
+      ((m * c.val * Λ.1 μ (Sum.inr i) : ℝ) : ℂ) :=
+    Complex.continuous_ofReal.comp (continuous_const.mul ((continuous_apply _).comp
+      ((continuous_apply μ).comp continuous_subtypeVal)))
+  exact (hΛi.comp_aestronglyMeasurable hΛ).smul
+    ((Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+      (lorentzAlgebra.spinMatrix n i)).continuous.comp_aestronglyMeasurable hF)
+
+/-!
+
+## D. Lorentz covariance
+
+-/
+
+/-- The Pauli–Lubanski vector of a massive particle is a four-vector operator for the induced
+representation, with the Wigner rotation of the Poincaré transformation `g` at the four-momentum
+`p` acting on the spin states. -/
+lemma toEuclideanCLM_pauliLubanskiMatrix_momentumAction_smul_spinRepresentation_apply
+    (hm : m ≠ 0) (g : ISL2C) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) (μ : Fin 1 ⊕ Fin 3)
+    (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (pauliLubanskiMatrix L n (momentumAction.smul g p) μ)
+        (spinRepresentation c m n ⟨_, L.wignerElement_mem_comap_stabilizer g hp⟩ v) =
+      ∑ ν, (((toLorentzGroup g.lorentz).1 μ ν : ℝ) : ℂ) •
+        spinRepresentation c m n ⟨_, L.wignerElement_mem_comap_stabilizer g hp⟩
+          (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (pauliLubanskiMatrix L n p ν) v) := by
+  simp only [toEuclideanCLM_pauliLubanskiMatrix_apply, map_sum, map_smul,
+    spinRepresentation_toEuclideanCLM_spinMatrix_apply (hm := hm), Finset.smul_sum, smul_smul,
+    toLorentzGroup_val_apply_inr_momentumAction_smul L g p
+      (littleGroupToRotations c hm ⟨_, L.wignerElement_mem_comap_stabilizer g hp⟩).2 μ]
+  simp only [Finset.mul_sum, Finset.sum_mul, Complex.ofReal_sum, Finset.sum_smul]
+  conv_lhs => rw [Finset.sum_comm]; enter [2, j]; rw [Finset.sum_comm]
+  conv_lhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun ν _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun i _ => ?_
+  push_cast
+  ring_nf
 
 end Lorentz.ISL2C

@@ -3145,16 +3145,49 @@ Casimir, domain hypotheses as for `P²`). Tips: in this namespace `smul_zero`, `
 want each lemma docstring as one physical sentence ("is symmetric", "is orthogonal to the
 four-momentum"), with no restated sums, entries or domain hypotheses, and no docstring at all on
 technical lemmas such as `mem_domain_…_iff` and `toEuclideanCLM_pauliLubanskiMatrix_apply`.
-Left out for size (planned next change, the code was written and compiled): the growth bound
-`∃ C, ∀ k ∈ orbit, ∀ v, ‖toEuclideanCLM (M k μ) v‖ ≤ C * ‖k‖ * ‖v‖` (via
-`abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum`, `L.toLorentzGroup_smul_eq`,
-`abs_component_le_norm`, `ContinuousLinearMap.le_opNorm`), measurability of
-`k ↦ toEuclideanCLM (M k μ) (F k)` for measurable `L` (via `toEuclideanCLM_pauliLubanskiMatrix_apply`,
-`aestronglyMeasurable_toLorentzGroup`, `Finset.aestronglyMeasurable_fun_sum`), then domain lemmas:
-states with `‖k‖ • f k` in `L²` (`MemLp.of_le_mul (c := |C|)`), states vanishing for `r < ‖k‖`
-(`(Lp.memLp f).const_smul |r|` with a real scalar), the cut-offs `toLp` of
-`{k | ‖k‖ ≤ r}.indicator F`, and the dense domain (copy `dense_domain_fourMomentumOperator` with
-`measurableSet_le ((continuous_norm.comp continuous_subtypeVal).measurable) measurable_const`).
+`PauliLubanskiMatrix.lean` section C: `norm_toEuclideanCLM_pauliLubanskiMatrix_apply_le`
+(`‖M(k) v‖ ≤ (∑ i ‖S_i‖) ‖k‖ ‖v‖`, any `L`) and
+`aestronglyMeasurable_toEuclideanCLM_pauliLubanskiMatrix_apply` (measurable `L`; reviewers moved
+both out of the operator file, since they never mention the operator).
+`PauliLubanskiOperator.lean` section C (dense domain, measurable `L`):
+`mem_domain_pauliLubanskiOperator_of_memLp_norm_smul` (`‖k‖ • f k` in `L²`),
+`mem_domain_…_of_ae_eq_zero_of_lt_norm` (states vanishing for `r < ‖k‖`; in every component's
+domain), `pauliLubanskiOperator_ae_eq_zero_of_lt_norm` (`W^μ` keeps bounded four-momentum, so
+`W²` and `W·P` apply on these states) and `dense_domain_pauliLubanskiOperator`, via
+`Restricted/Basic.lean` section D `Lorentz.Vector.dense_setOf_ae_eq_zero_of_lt_norm` (states of
+bounded Euclidean four-momentum norm are dense, any `d`, any orbit, any measure, explicit `ν`;
+reviewers rejected it in the Pauli–Lubanski file and in `FourMomentumOperator/Basic.lean`, since
+it mentions neither operator; it sits beside `dense_setOf_forall_integrable_pow_mul_norm`). Section D (Poincaré covariance, `hm : m ≠ 0`,
+invariant `ρ`, the representation `inducedUnitaryRepresentation ℏ L hL (spinRepresentation c m n)
+continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm) ρ`):
+`coeFn_inducedUnitaryRepresentation_sum_smul_pauliLubanskiOperator`,
+`inducedUnitaryRepresentation_mem_domain_pauliLubanskiOperator` (needs `f` in all four domains),
+`pauliLubanskiOperator_inducedUnitaryRepresentation` (`W^μ (U g f) = U g (∑ ν, Λ_g μ ν • W^ν f)`),
+and the translation pair `…_ofTranslation_mem_domain_…`, `…_ofTranslation` (one domain suffices).
+Pointwise input: `WignerElement.lean` (now imports frontier `LorentzGroup/Rotations.lean`)
+`toLorentzGroup_val_apply_inr_momentumAction_smul` (any `L`, Wigner
+element a rotation: spatial columns of `Λ_{L(g p)}` from `Λ_g Λ_{L p}` and the transposed rotation
+block; via `lorentz_eq_mul_wignerElement`, `rotation_val_inl_inr` and the new
+`LorentzGroup/Rotations.lean` `sum_rotation_val_mul_rotation_val` (spatial rows of a rotation are
+orthonormal, via `ofSpecialOrthogonal.symm`; reviewers rejected it as a local `have`; in that file
+write `Matrix.mul_apply`, the bare name picks another lemma); reviewers placed it beside
+`wignerElement`, since it never
+mentions the Pauli–Lubanski matrix; massive case: pass
+`(littleGroupToRotations c hm ⟨_, L.wignerElement_mem_comap_stabilizer g hp⟩).2`), and
+`PauliLubanskiMatrix.lean` section D
+`toEuclideanCLM_pauliLubanskiMatrix_momentumAction_smul_spinRepresentation_apply` (via
+`spinRepresentation_toEuclideanCLM_spinMatrix_apply`; its key-results entry drops the prefix).
+Docs: reviewers want technical domain lemmas with one short sentence (no restated hypotheses), and
+"rotates" / "Wigner rotation" for the massive Wigner element, not "turns", and a lemma docstring
+as one sentence ("When …, …"), not a setup sentence followed by the result.
+Tips: the Wigner element in `inducedRepresentation_apply` is at the vector
+`toRestrictedLorentzGroup g⁻¹.lorentz • ↑k`, not the coerced orbit point, so `rw` with the
+pointwise lemma fails; instantiate it as a `have`, rewrite `momentumAction.smul g ↑p = k`
+(`MulAction.orbit.coe_smul, ← momentumAction_smul, momentumAction_smul_inv_smul`) in it, then
+`exact congrArg _ h.symm`; `Sum.inl default` appears after `Fintype.sum_sum_type`, add
+`Fin.default_eq_zero` before `rotation_val_inl_inr`; give the `inducedUnitaryRepresentation`
+lemmas all their arguments in `filter_upwards` (with `_` the `InnerProductSpace` instance is
+stuck).
 
 ## Next steps
 
@@ -3216,9 +3249,9 @@ states with `‖k‖ • f k` in `L²` (`MemLp.of_le_mul (c := |C|)`), states va
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators; the commuting resolvents are done). The massive Pauli–Lubanski
    operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done); next for them:
-   their dense domain (the growth bound and measurability, see Done), Poincaré covariance
-   (`U(g) W^μ U(g)⁻¹ = ∑ ν, Λ_g^{-1}…`: from `lorentz_eq_mul_wignerElement` and
-   `spinRepresentation_toEuclideanCLM_spinMatrix_apply`, the vector-operator law), `W⁰ = k⃗·S⃗` for
+   their dense domain and Poincaré covariance are done (see Done). Next: possibly
+   essential self-adjointness on the states of bounded four-momentum, `W²` and `W·P` restated on
+   that dense set without domain hypotheses, `W⁰ = k⃗·S⃗` for
    `standardBoost` (needs the symmetry of `toLorentzGroup` of a Hermitian matrix, not yet proved)
    and a massless version (`W^μ = λ P^μ` on the helicity spaces). The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is

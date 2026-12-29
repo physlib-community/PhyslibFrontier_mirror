@@ -46,7 +46,9 @@ particle. The Euclidean norm of the
 four-momenta is measurable on the orbit too, so that fall-off conditions at large momenta make
 sense. So is the set of four-momenta whose component along a fixed four-vector is bounded. Wave
 functions can be cut off to it. These cut-offs show that the four-momentum operator on the
-one-particle space has a dense domain. The set of four-momenta whose time component is bounded is
+one-particle space has a dense domain. In the same way, the wave functions that vanish beyond some
+Euclidean norm of the four-momentum are dense among the square-integrable ones. These are the
+states of bounded four-momentum. The set of four-momenta whose time component is bounded is
 measurable as well. The time component is the energy divided by the speed of light. Take an orbit
 in the causal future of the origin, and a measure on it that gives finite measure to this set. A
 square-integrable wave function cut off to the set is integrable. Below the cut-off the Euclidean
@@ -78,6 +80,8 @@ of the Lorentz matrix with the same column of the identity matrix.
   one, or minus itself.
 - `Lorentz.Vector.mem_stabilizer_basis_iff` : a restricted Lorentz transformation fixes a basis
   vector exactly when the corresponding column of its matrix equals that of the identity matrix.
+- `Lorentz.Vector.dense_setOf_ae_eq_zero_of_lt_norm` : the square-integrable wave functions of
+  bounded four-momentum are dense.
 - `Lorentz.Vector.integrable_pow_mul_norm_indicator_timeComponent_le` : take an orbit in the
   causal future of the origin. Let the measure give finite measure to the four-momenta below the
   cut-off. Cut a square-integrable wave function off at bounded energy. It has finite moments.
@@ -90,7 +94,7 @@ of the Lorentz matrix with the same column of the identity matrix.
 - A. The orbit action, continuity, measurability and the Minkowski square
 - B. The sign of the time component
 - C. Stabilizers of basis vectors
-- D. Wave functions of bounded energy
+- D. Wave functions of bounded four-momentum and energy
 
 ## iv. References
 
@@ -270,7 +274,7 @@ lemma mem_stabilizer_basis_iff (ν : Fin 1 ⊕ Fin d) (Λ : restricted d) :
 
 /-!
 
-## D. Wave functions of bounded energy
+## D. Wave functions of bounded four-momentum and energy
 
 -/
 
@@ -279,6 +283,21 @@ section BoundedEnergy
 open MeasureTheory Filter
 
 variable {q : Vector d} {ν : Measure (MulAction.orbit (restricted d) q)}
+
+variable (ν) in
+/-- The states whose wave functions vanish beyond some Euclidean norm of the four-momentum are dense
+in the space `Lp E 2 ν` of square-integrable wave functions on the orbit. -/
+lemma dense_setOf_ae_eq_zero_of_lt_norm {E : Type*} [NormedAddCommGroup E] :
+    Dense {f : Lp E 2 ν | ∃ r : ℝ, ∀ᵐ (k : MulAction.orbit (restricted d) q) ∂ν,
+      r < ‖(k : Vector d)‖ → f k = 0} := by
+  have hS (r : ℕ) : MeasurableSet {k : MulAction.orbit (restricted d) q | ‖(k : Vector d)‖ ≤ r} :=
+    measurableSet_le ((continuous_norm.comp continuous_subtypeVal).measurable) measurable_const
+  refine fun f => mem_closure_of_tendsto (L2.tendsto_toLp_indicator hS
+    (ae_of_all _ fun k => (eventually_ge_atTop ⌈‖(k : Vector d)‖⌉₊).mono
+      fun _ hr => (Nat.le_ceil _).trans (Nat.cast_le.2 hr)) f)
+    (Eventually.of_forall fun r => ⟨r, ?_⟩)
+  filter_upwards [((Lp.memLp f).indicator (hS r).nullMeasurableSet).coeFn_toLp] with k hk hlt
+  rw [hk, Set.indicator_of_notMem (not_le.2 hlt)]
 
 /-- Cut a square-integrable wave function `ψ` on the orbit off at time component `r`, a real
 bound. The result is integrable. Here the measure `ν` gives finite measure to the four-momenta

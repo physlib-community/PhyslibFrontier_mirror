@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.MomentumAction
+public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
@@ -37,6 +38,8 @@ functions.
   between two fixed momenta on the orbit,
   each lifted little-group element is the Wigner element of exactly one lifted Lorentz
   transformation.
+- `Lorentz.ISL2C.toLorentzGroup_val_apply_inr_momentumAction_smul` : the spatial columns of the
+  standard transformation at the new momentum, for a Wigner rotation.
 - `Lorentz.ISL2C.wignerElement_eq_one_iff` : when a transformation does not turn the spin.
 - `Lorentz.ISL2C.wignerElement_eq_iff` : when a transformation turns the spin by a given
   element.
@@ -105,8 +108,9 @@ lemma lorentz_eq_mul_wignerElement (g : ISL2C) (p : Vector 3) :
   simp [wignerElement, mul_assoc]
 
 /-- The Wigner factorization acting on four-vectors. Applying the standard transformation at the
-momentum `p` and then the Lorentz part of `g` is the same as first applying the Wigner element,
-then the standard transformation at the new momentum `momentumAction.smul g p`. For example, a
+momentum `p` and then the Lorentz part of the lifted Poincaré transformation `g` is the same as
+first applying the Wigner element, then the standard transformation at the new momentum
+`momentumAction.smul g p`. For example, a
 polarization `v` at the reference momentum is turned within the little group before it is carried
 to the new momentum. -/
 lemma toLorentzGroup_lorentz_smul_toLorentzGroup_smul (g : ISL2C) (p : Vector 3)
@@ -115,6 +119,34 @@ lemma toLorentzGroup_lorentz_smul_toLorentzGroup_smul (g : ISL2C) (p : Vector 3)
       toLorentzGroup (L (momentumAction.smul g p)) • toLorentzGroup (wignerElement L g p) • v := by
   rw [← mul_smul, ← mul_smul, ← map_mul, ← map_mul]
   conv_lhs => rw [lorentz_eq_mul_wignerElement L g p, inv_mul_cancel_right]
+
+/-- When the Wigner element of the lifted Poincaré transformation `g` at the momentum `p` is a
+rotation, the spatial columns of the standard Lorentz transformation at the new momentum are those
+of the Lorentz part of `g` times the standard Lorentz transformation at `p`, rotated back by the
+Wigner rotation. -/
+lemma toLorentzGroup_val_apply_inr_momentumAction_smul (g : ISL2C) (p : Vector 3)
+    (hR : toLorentzGroup (wignerElement L g p) ∈ Rotations 3) (μ : Fin 1 ⊕ Fin 3) (i : Fin 3) :
+    (toLorentzGroup (L (momentumAction.smul g p))).1 μ (Sum.inr i) =
+      ∑ j, (∑ ν, (toLorentzGroup g.lorentz).1 μ ν * (toLorentzGroup (L p)).1 ν (Sum.inr j)) *
+        (toLorentzGroup (wignerElement L g p)).1 (Sum.inr i) (Sum.inr j) := by
+  set R : Rotations 3 := ⟨_, hR⟩
+  have hR' : toLorentzGroup (wignerElement L g p) = (R : LorentzGroup 3) := rfl
+  have hmul : toLorentzGroup g.lorentz * toLorentzGroup (L p) =
+      toLorentzGroup (L (momentumAction.smul g p)) * toLorentzGroup (wignerElement L g p) := by
+    rw [← map_mul, ← map_mul]
+    conv_lhs => rw [lorentz_eq_mul_wignerElement L g p, inv_mul_cancel_right]
+  have hcol (j : Fin 3) : ∑ ν, (toLorentzGroup g.lorentz).1 μ ν * (toLorentzGroup (L p)).1 ν
+      (Sum.inr j) = ∑ l, (toLorentzGroup (L (momentumAction.smul g p))).1 μ (Sum.inr l) *
+        (R : LorentzGroup 3).1 (Sum.inr l) (Sum.inr j) := by
+    have h := congrFun (congrFun (congrArg Subtype.val hmul) μ) (Sum.inr j)
+    simp only [lorentzGroupIsGroup_mul_coe, Matrix.mul_apply, hR'] at h
+    rw [h, Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero,
+      rotation_val_inl_inr R j, mul_zero, zero_add]
+  simp only [hcol, hR', Finset.sum_mul]
+  rw [Finset.sum_comm]
+  simp only [mul_assoc, ← Finset.mul_sum, sum_rotation_val_mul_rotation_val R, mul_ite, mul_one,
+    mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- The Wigner element of a lifted Poincaré transformation `g` at the momentum `p` is the identity
 exactly when the standard transformation at the new momentum `momentumAction.smul g p` is the
