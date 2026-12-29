@@ -27,6 +27,9 @@ massive vector particle, the Proca field.
 The momentum-space potential is complex-linear in the wave function. It determines the
 polarization vector at each momentum, since the Lorentz transformation `Λ` can be inverted. It
 satisfies the Lorenz condition at each momentum, because at rest its time component vanishes.
+It grows at most linearly with the momentum. Every entry of the matrix of `Λ` is at most its
+time-time entry in absolute value. That entry is `k⁰ / (m c)`, since `Λ` carries the rest momentum
+to `k`. So a wave function with finite moments gives a potential with finite moments.
 
 A Poincaré transformation acts on the wave function through the induced representation of the
 spin-one representation `Lorentz.Vector.spinOneRepresentation`. The momentum-space potential then
@@ -38,14 +41,19 @@ The plane-wave integral of each component is the corresponding component of the 
 spacetime. It transforms as a four-vector field under Poincaré transformations. Each component
 solves the Klein–Gordon equation with the mass `m`. The field satisfies the Lorenz condition in
 spacetime, so its divergence vanishes. These are the two equations that make up the Proca equation
-for a field of mass `m`. With the invariant measure `d³p / (2 p⁰)` on the positive-energy mass
-shell, the field determines the wave function.
+for a field of mass `m`. When the wave function has finite moments, the field is smooth. With
+the invariant measure `d³p / (2 p⁰)` on the positive-energy mass shell, the field determines the
+wave function.
 
 ## ii. Key results
 
 - `Lorentz.ISL2C.procaMomentumSpacePotential` : the momentum-space potential of a massive
   spin-one wave function.
 - `Lorentz.ISL2C.sum_inv_mul_procaMomentumSpacePotential` : it determines the polarization vector.
+- `Lorentz.ISL2C.abs_mul_norm_procaMomentumSpacePotential_le` : it grows at most linearly with
+  the momentum.
+- `Lorentz.ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential` : it has one moment fewer
+  than the wave function.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero` : it satisfies the
   Lorenz condition.
 - `Lorentz.ISL2C.procaMomentumSpacePotential_inducedRepresentation` : it transforms as a
@@ -56,6 +64,8 @@ shell, the field determines the wave function.
   the Proca field solves the Klein–Gordon equation.
 - `Lorentz.ISL2C.sum_deriv_planeWaveIntegral_procaMomentumSpacePotential_eq_zero` : the Proca
   field satisfies the Lorenz condition in spacetime.
+- `Lorentz.ISL2C.contDiff_planeWaveIntegral_procaMomentumSpacePotential` : the Proca field of a
+  wave function with finite moments is smooth.
 - `Lorentz.ISL2C.planeWaveIntegral_procaMomentumSpacePotential_inj` : the Proca field determines
   the wave function.
 
@@ -83,7 +93,7 @@ shell, the field determines the wave function.
 namespace Lorentz.ISL2C
 
 open Lorentz.Vector LorentzGroup MatrixGroups Lorentz.SL2C MeasureTheory
-open scoped Lorentz.Vector
+open scoped Lorentz.Vector ContDiff
 
 variable {c : SpeedOfLight} {m : ℝ}
 
@@ -207,6 +217,93 @@ lemma forall_procaMomentumSpacePotential_eq_zero_iff
   ext j
   rw [← sum_inv_mul_procaMomentumSpacePotential L ψ k j]
   simp [h]
+
+/-- The momentum-space potential of the massive spin-one wave function `ψ` grows at most linearly
+with the momentum. Here `m` is the mass, `c` the speed of light and `k` the four-momentum on the
+orbit, with Euclidean norm `‖k‖`. The product of `|m * c.val|` and the norm of the component `μ` of
+the potential is at most `3 * ‖k‖ * ‖ψ k‖`. -/
+lemma abs_mul_norm_procaMomentumSpacePotential_le
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) (μ : Fin 1 ⊕ Fin 3) :
+    |m * c.val| * ‖procaMomentumSpacePotential L ψ k μ‖ ≤ 3 * ‖(k : Vector 3)‖ * ‖ψ k‖ := by
+  have hΛ (i : Fin 3) :
+      |m * c.val| * |(toLorentzGroup (L k) • basis (Sum.inr i)) μ| ≤ ‖(k : Vector 3)‖ := by
+    rw [lorentzGroup_smul_basis_apply]
+    refine (abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum _ μ (Sum.inr i)).trans ?_
+    rw [L.toLorentzGroup_smul_eq k.2, timeComponent_eq_apply_inl_zero]
+    exact abs_component_le_norm _ _
+  rw [procaMomentumSpacePotential_def]
+  calc _ ≤ |m * c.val| * ∑ i, ‖ψ k i‖ * |(toLorentzGroup (L k) • basis (Sum.inr i)) μ| := by
+        refine mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans_eq ?_) (abs_nonneg _)
+        simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    _ = ∑ i, ‖ψ k i‖ * (|m * c.val| * |(toLorentzGroup (L k) • basis (Sum.inr i)) μ|) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun i _ => by ring
+    _ ≤ ∑ _i : Fin 3, ‖ψ k‖ * ‖(k : Vector 3)‖ :=
+        Finset.sum_le_sum fun i _ => mul_le_mul (PiLp.norm_apply_le _ _) (hΛ i)
+          (by positivity) (norm_nonneg _)
+    _ = 3 * ‖(k : Vector 3)‖ * ‖ψ k‖ := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        push_cast
+        ring
+
+/-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
+four-momentum. Then the component `μ` of the momentum-space potential of a measurable massive
+spin-one wave function `ψ` depends measurably on the momentum. Here measurable means almost
+everywhere strongly measurable for the measure `ρ` on the orbit. -/
+lemma aestronglyMeasurable_procaMomentumSpacePotential (hL : Measurable fun p => (L p).1)
+    {ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : AEStronglyMeasurable ψ ρ) (μ : Fin 1 ⊕ Fin 3) :
+    AEStronglyMeasurable (fun k => procaMomentumSpacePotential L ψ k μ) ρ := by
+  have hΛ := L.aestronglyMeasurable_toLorentzGroup hL ρ
+  simp only [procaMomentumSpacePotential_def, lorentzGroup_smul_basis_apply]
+  refine Finset.aestronglyMeasurable_fun_sum _ fun i _ => ?_
+  have hψi := (EuclideanSpace.proj i : EuclideanSpace ℂ (Fin 3) →L[ℂ] ℂ).continuous
+  have hΛi : Continuous fun Λ : LorentzGroup 3 => ((Λ.1 μ (Sum.inr i) : ℝ) : ℂ) :=
+    Complex.continuous_ofReal.comp ((continuous_apply _).comp
+      ((continuous_apply μ).comp continuous_subtypeVal))
+  exact (hψi.comp_aestronglyMeasurable hψ).mul (hΛi.comp_aestronglyMeasurable hΛ)
+
+/-- The momentum-space potential of a massive spin-one wave function `ψ` has one moment fewer than
+the wave function. The mass `m` is nonzero and the standard Lorentz transformations `L` are
+measurable. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean norm. If
+`‖k‖ ^ (n + 1) * ‖ψ k‖` is integrable for the measure `ρ` on the orbit, so is `‖k‖ ^ n` times the
+norm of each component of the potential. -/
+lemma integrable_pow_mul_norm_procaMomentumSpacePotential (hm : m ≠ 0)
+    (hL : Measurable fun p => (L p).1)
+    {ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : AEStronglyMeasurable ψ ρ) {n : ℕ}
+    (hn : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ (n + 1) * ‖ψ k‖) ρ) (μ : Fin 1 ⊕ Fin 3) :
+    Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ n * ‖procaMomentumSpacePotential L ψ k μ‖) ρ := by
+  have hmc : 0 < |m * c.val| := abs_pos.2 (mul_ne_zero hm c.val_ne_zero)
+  refine (hn.const_mul (3 / |m * c.val|)).mono' (((aestronglyMeasurable_norm_orbit ρ).pow n).mul
+    (aestronglyMeasurable_procaMomentumSpacePotential L hL hψ μ).norm) (ae_of_all _ fun k => ?_)
+  rw [norm_mul, norm_pow, norm_norm, norm_norm, pow_succ]
+  have h := abs_mul_norm_procaMomentumSpacePotential_le L ψ k μ
+  calc _ = ‖(k : Vector 3)‖ ^ n * (|m * c.val| * ‖procaMomentumSpacePotential L ψ k μ‖) /
+        |m * c.val| := by field_simp
+    _ ≤ ‖(k : Vector 3)‖ ^ n * (3 * ‖(k : Vector 3)‖ * ‖ψ k‖) / |m * c.val| := by gcongr
+    _ = _ := by ring
+
+/-- Each component of the momentum-space potential of a massive spin-one wave function `ψ` is
+integrable when `‖k‖ * ‖ψ k‖` is integrable for the measure `ρ` on the orbit. Here `k` is the
+four-momentum on the orbit and `‖k‖` its Euclidean norm. The mass `m` is nonzero and the standard
+Lorentz transformations `L` are measurable. -/
+lemma integrable_procaMomentumSpacePotential (hm : m ≠ 0) (hL : Measurable fun p => (L p).1)
+    {ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : AEStronglyMeasurable ψ ρ)
+    (h₁ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖ψ k‖) ρ) (μ : Fin 1 ⊕ Fin 3) :
+    Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ := by
+  have h := integrable_pow_mul_norm_procaMomentumSpacePotential L hm hL hψ (n := 0)
+    (by simpa using h₁) μ
+  exact (integrable_norm_iff (aestronglyMeasurable_procaMomentumSpacePotential L hL hψ μ)).1
+    (by simpa using h)
 
 /-!
 
@@ -378,6 +475,24 @@ lemma sum_deriv_planeWaveIntegral_procaMomentumSpacePotential_eq_zero (ℏ : ℝ
   rw [h0]
   funext x
   simp [planeWaveIntegral_def]
+
+/-- Each component of the Proca field of a massive spin-one wave function `ψ` is `N` times
+continuously differentiable when `ψ` has finite moments up to order `N + 1`. That is,
+`‖k‖ ^ (n + 1) * ‖ψ k‖` is integrable for the measure `ρ` on the orbit, for every natural number
+`n ≤ N`. Here `k` is the four-momentum on the orbit and `‖k‖` its Euclidean norm. The mass `m` is
+nonzero, `ℏ` is the reduced Planck constant and the standard Lorentz transformations `L` are
+measurable. -/
+lemma contDiff_planeWaveIntegral_procaMomentumSpacePotential (hm : m ≠ 0) (ℏ : ℝ)
+    (ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)))
+    (hL : Measurable fun p => (L p).1) {N : ℕ∞}
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : AEStronglyMeasurable ψ ρ)
+    (hn : ∀ n : ℕ, n ≤ N → Integrable
+      (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ ^ (n + 1) * ‖ψ k‖) ρ) (μ : Fin 1 ⊕ Fin 3) :
+    ContDiff ℝ N (planeWaveIntegral ℏ ρ fun k => procaMomentumSpacePotential L ψ k μ) :=
+  contDiff_planeWaveIntegral ℏ ρ fun n hn' =>
+    integrable_pow_mul_norm_procaMomentumSpacePotential L hm hL hψ (hn n hn') μ
 
 section MassiveOrbit
 

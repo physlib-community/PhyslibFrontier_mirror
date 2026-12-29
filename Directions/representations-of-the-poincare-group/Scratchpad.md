@@ -2815,6 +2815,35 @@ Helpers: `LorentzGroup/Rotations.lean` `rotation_smul_basis_inr` (a rotation sen
 catches every occurrence (else `ring` sees two different atoms); the Wigner rotation enters via
 `← coe_littleGroupToRotations hm ⟨wignerElement L g p, _⟩` and `rotation_smul_basis_inr`.
 
+Smooth Proca fields of `L²` states: `LorentzGroup/Basic.lean` section A
+`abs_val_apply_le_abs_val_inl_inl` (any `d`, any Lorentz `Λ`: `|Λ μ ν| ≤ |Λ 0 0|`, from the row-0
+and column identities of `sum_minkowskiMatrix_mul_mul_eq` for `Λ` and `transpose Λ`; `nlinarith`
+per index case); `RestMomentum/Basic.lean` section B
+`abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum` (`|m c| |Λ μ ν| ≤ |(Λ q)⁰|`, no
+hypotheses). So no explicit boost matrices are needed: the bound holds for every standard
+transformation `L` of `restMomentum`. `StandardLorentzTransformation.lean` section D
+`aestronglyMeasurable_toLorentzGroup` (measurable `L` gives a.e.-strongly measurable
+`k ↦ toLorentzGroup (L k)`; reuse it for any polarization carried along an orbit).
+`ProcaMomentumSpacePotential/Basic.lean`: section A `abs_mul_norm_procaMomentumSpacePotential_le`
+(`|m c| ‖Ã k μ‖ ≤ 3 ‖k‖ ‖ψ k‖`), `aestronglyMeasurable_…`, `integrable_pow_mul_norm_…` (moment
+`n + 1` of `ψ` gives moment `n` of `Ã`, `m ≠ 0`), `integrable_procaMomentumSpacePotential`;
+section D `contDiff_planeWaveIntegral_procaMomentumSpacePotential` (moments `≤ N + 1`). New
+`ProcaMomentumSpacePotential/InducedUnitaryRepresentation.lean` (reviewers rejected these
+one-particle-space results in `Basic.lean`, which must not import
+`InducedUnitaryRepresentationSpinOne.lean`; the name `…SpinOne.lean` would push the root import
+line to 106 characters):
+`planeWaveIntegral_procaMomentumSpacePotential_inducedUnitaryRepresentationSpinOne` (field of
+`U g f` is `Λ` of the old field at `g⁻¹ • x`, first moment of `f` only) and
+`dense_contDiff_and_dAlembertian_and_sum_deriv_planeWaveIntegral_procaMomentumSpacePotential`
+(any measurable `L`; smooth, Klein–Gordon and Lorenz; reviewers rejected a name omitting the
+Lorenz part, so its key-results entry drops the `Lorentz.ISL2C.` prefix to fit 100 characters). `InducedRepresentation.lean` section G
+`integrable_pow_mul_norm_inducedRepresentation` and `InducedUnitaryRepresentation.lean` section A
+`integrable_pow_mul_norm_inducedUnitaryRepresentation` (Poincaré transformations keep every
+moment, via `‖k‖ ≤ ‖actionCLM Λ‖ ‖Λ⁻¹ k‖`; so the finite-moment states form an invariant dense
+subspace for every spin). Tips: a multi-line term inside `(by simpa using …)` fails to parse, use
+a `have`; `Finset.aestronglyMeasurable_fun_sum` for sums of functions; give the matrix-entry map
+`Λ ↦ ((Λ.1 μ ν : ℝ) : ℂ)` a type in a `have` before `comp_aestronglyMeasurable`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2931,11 +2960,10 @@ catches every occurrence (else `ring` sees two different atoms); the Wigner rota
    momentum-space potential `procaMomentumSpacePotential` with its Lorenz condition and exact
    covariance, and the field components as plane-wave integrals (four-vector covariance,
    Klein–Gordon, position-space Lorenz condition, injectivity on `massiveOrbitMeasure`) are done
-   (see Done). Next for massive spin one: (a) finite moments of the potential for `L²` states of
-   `inducedUnitaryRepresentationSpinOne` with `standardBoost` (needs a bound
-   `|(Λ_k e_i) μ| ≤ C (1 + ‖k‖ / (m c))` on the standard boost columns, as for `uSpinor`), and
-   then smooth Proca solutions dense in the one-particle space and the field of `L²` states via
-   `coeFn_inducedUnitaryRepresentationSpinOne`; (b) the Proca equation itself,
+   (see Done), and so are the finite moments of the potential (any measurable `L`), smooth Proca
+   fields, their density in the one-particle space and the covariance of the field of `L²`
+   states (see Done). Next for massive spin one: (a) possibly the Proca field of every `L²`
+   state as an `L²`/distributional limit, as for spin zero; (b) the Proca equation itself,
    `∂_μ F^{μν} + (m c / ℏ)² A^ν = 0`, e.g. for the real part as an `ElectromagneticPotential`
    with Physlib's `toFieldStrength` (it follows from Klein–Gordon and the Lorenz condition). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it

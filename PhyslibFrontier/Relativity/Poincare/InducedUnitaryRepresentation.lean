@@ -34,7 +34,9 @@ explicit choices `Lorentz.ISL2C.standardBoost` and `Lorentz.ISL2C.lightFrontBoos
 representation of the little group must be continuous. It must also be unitary, so that it keeps
 the length of each spin vector. Then a Poincaré transformation keeps the norm of every wave
 function. So it also keeps the inner product of any two wave functions, the transition amplitude
-between the two states. This makes the induced representation unitary.
+between the two states. This makes the induced representation unitary. A Poincaré transformation
+also keeps the moments of a state, the integrals of a power of `‖k‖` times the length of its wave
+function. So the states with finite moments form a subspace carried into itself by the action.
 
 A translation by the four-vector `a` multiplies the wave function at the four-momentum `k` by the
 phase `Circle.exp (⟪k, a⟫ₘ / ℏ)`, the complex number `e^{I ⟪k, a⟫ₘ / ℏ}`. Here `I` is the
@@ -72,6 +74,8 @@ massless orbit away from the ray along the negative z axis, which has measure ze
   induced representation.
 - `Lorentz.ISL2C.norm_inducedUnitaryRepresentation` : it keeps the norm of each state.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentation` : it keeps transition amplitudes.
+- `Lorentz.ISL2C.integrable_pow_mul_norm_inducedUnitaryRepresentation` : it keeps the moments
+  of each state.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_ofTranslation` : translations act
   continuously on each state.
 - `Lorentz.ISL2C.hasDerivAt_inducedUnitaryRepresentation_ofTranslation_smul_zero` : the
@@ -207,6 +211,18 @@ lemma coeFn_inducedUnitaryRepresentation_ofTranslation (a : SpaceTime 3) (f : Lp
   have h := coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation a) f
   filter_upwards [h] with k hk
   rw [hk, inducedRepresentation_ofTranslation_apply]
+
+/-- Every Poincaré transformation `g` keeps the moments of a one-particle state `f`. Here `k` is
+the four-momentum on the orbit, `‖k‖` its Euclidean norm and `n` a natural number. If `‖k‖ ^ n`
+times the norm of the wave function of `f` is integrable, so is `‖k‖ ^ n` times the norm of the
+wave function of the transformed state. -/
+lemma integrable_pow_mul_norm_inducedUnitaryRepresentation (g : ISL2C) (f : Lp E 2 μ) {n : ℕ}
+    (hf : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ ^ n * ‖f k‖) μ) :
+    Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ n * ‖inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f k‖) μ :=
+  (integrable_pow_mul_norm_inducedRepresentation ℏ L hL D hD hD' g (Lp.aestronglyMeasurable f)
+    hf).congr ((coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f).mono
+      fun k hk => by beta_reduce; rw [hk])
 
 /-!
 
