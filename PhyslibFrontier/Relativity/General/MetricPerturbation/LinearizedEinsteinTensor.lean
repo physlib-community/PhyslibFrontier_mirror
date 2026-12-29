@@ -26,11 +26,14 @@ holds in every gauge if it holds in one.
 - `MetricPerturbation.linearizedEinsteinTensor_gaugeTransform` : the linearized Einstein tensor is
   gauge invariant.
 - `MetricPerturbation.linearizedEinsteinTensor_symm` : the linearized Einstein tensor is symmetric.
+- `MetricPerturbation.linearizedEinsteinTensor_eq_zero_iff_linearizedRicciTensor_eq_zero` :
+  the vacuum equation in terms of the linearized Ricci tensor outside two spacetime dimensions.
 
 ## iii. Table of contents
 
 - A. The linearized Einstein tensor
 - B. Gauge invariance
+- C. Trace and vacuum equations
 
 ## iv. References
 
@@ -116,6 +119,59 @@ lemma linearizedEinsteinTensor_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVe
     (gaugeTransform ξ h).linearizedEinsteinTensor x μ ν = h.linearizedEinsteinTensor x μ ν := by
   simp only [linearizedEinsteinTensor, linearizedRicciTensor_gaugeTransform hξ hh,
     linearizedScalarCurvature_gaugeTransform hξ hh]
+
+/-!
+
+## C. Trace and vacuum equations
+
+In two spacetime dimensions the trace of the Einstein tensor vanishes identically.
+In all other dimensions it determines the scalar curvature, so we can recover the Ricci
+tensor from the Einstein tensor even in the presence of matter.
+
+-/
+
+/-- The trace of the linearized Einstein tensor in `d` spatial dimensions is `(1 - d) / 2`
+times the linearized scalar curvature. -/
+lemma sum_minkowskiMatrix_mul_linearizedEinsteinTensor
+    (h : MetricPerturbation d) (x : SpaceTime d) :
+    ∑ μ, η μ μ * h.linearizedEinsteinTensor x μ μ =
+      (1 - (d : ℝ)) / 2 * h.linearizedScalarCurvature x := by
+  have diag (μ : Fin 1 ⊕ Fin d) : η μ μ * (1 / 2 * η μ μ * h.linearizedScalarCurvature x) =
+      1 / 2 * h.linearizedScalarCurvature x := by
+    rw [show η μ μ * (1 / 2 * η μ μ * h.linearizedScalarCurvature x) =
+      η μ μ ^ 2 * (1 / 2 * h.linearizedScalarCurvature x) by ring,
+      minkowskiMatrix.η_apply_sq_eq_one, one_mul]
+  simp only [linearizedEinsteinTensor, mul_sub, diag, Finset.sum_sub_distrib, Finset.sum_const,
+    Finset.card_univ, Fintype.card_sum, Fintype.card_fin, nsmul_eq_mul, Nat.cast_add,
+    Nat.cast_one]
+  rw [← linearizedScalarCurvature]
+  ring
+
+/-- In `d ≠ 1` spatial dimensions, the linearized Ricci tensor equals the linearized Einstein
+tensor minus the Minkowski metric times the trace of the linearized Einstein tensor divided
+by `d - 1`. -/
+lemma linearizedRicciTensor_eq_linearizedEinsteinTensor_sub (h : MetricPerturbation d)
+    (hd : d ≠ 1) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    h.linearizedRicciTensor x μ ν = h.linearizedEinsteinTensor x μ ν -
+      η μ ν / ((d : ℝ) - 1) * ∑ ρ, η ρ ρ * h.linearizedEinsteinTensor x ρ ρ := by
+  have hd' : (d : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hd)
+  rw [sum_minkowskiMatrix_mul_linearizedEinsteinTensor, linearizedEinsteinTensor]
+  field_simp
+  ring
+
+/-- Outside two spacetime dimensions the linearized vacuum Einstein equation at an event
+is equivalent to the vanishing of the linearized Ricci tensor there. -/
+lemma linearizedEinsteinTensor_eq_zero_iff_linearizedRicciTensor_eq_zero
+    (h : MetricPerturbation d) (hd : d ≠ 1)
+    (x : SpaceTime d) :
+    (∀ μ ν, h.linearizedEinsteinTensor x μ ν = 0) ↔
+      ∀ μ ν, h.linearizedRicciTensor x μ ν = 0 := by
+  constructor
+  · intro hG μ ν
+    rw [h.linearizedRicciTensor_eq_linearizedEinsteinTensor_sub hd]
+    simp [hG]
+  · intro hR μ ν
+    simp [linearizedEinsteinTensor, linearizedScalarCurvature, hR]
 
 end MetricPerturbation
 
