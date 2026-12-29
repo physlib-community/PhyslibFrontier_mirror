@@ -9,6 +9,8 @@ public import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Velocity.Basic
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 /-!
 
@@ -62,6 +64,15 @@ orbit.
 The massive orbit is the positive-energy mass shell, so the standard boost is continuous along the
 whole orbit. This makes the one-particle representations built on it strongly continuous.
 
+The Lorentz transformation of the standard boost is the familiar pure boost matrix. Write `p⁰` for
+the time component of `p` and `p^i` for its spatial component `p (Sum.inr i)`. The time-time
+entry is `p⁰ / (m c)`, the Lorentz factor of the moving particle. Its other entries in the time
+row and the time column are `p^i / (m c)`. Its spatial block is the identity plus
+`p^i p^j / (m c (p⁰ + m c))`. So it is a symmetric matrix. It is Physlib's
+`LorentzGroup.generalizedBoost` from the four-velocity at rest to the four-velocity `p / (m c)`.
+The proof uses the identity `V(a) adj(V(x)) V(a) = V(2 ⟪a, x⟫ₘ a - ⟪a, a⟫ₘ x)` for the matrices
+`V` of four-vectors, `Lorentz.Vector.toHermitianMatrix_mul_adjugate_mul_toHermitianMatrix`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.standardBoost` : the standard boost from rest, as standard Lorentz
@@ -86,6 +97,20 @@ whole orbit. This makes the one-particle representations built on it strongly co
 - `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
 - `Lorentz.ISL2C.standardBoost_parity_smul` : at the parity-reflected four-momentum it is the
   inverse of the standard boost.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_smul` : the action of its Lorentz transformation on
+  a four-vector.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost` : its Lorentz transformation is Physlib's
+  generalized boost from rest to the moving four-velocity.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_val_inl_inl` : its time-time entry is the Lorentz
+  factor `p⁰ / (m c)`.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_val_inr_inl` : its time column below the time-time
+  entry is `p^i / (m c)`.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_val_inl_inr` : its time row after the time-time
+  entry is `p^j / (m c)`.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_val_inr_inr` : its spatial block is the identity plus
+  `p^i p^j / (m c (p⁰ + m c))`.
+- `Lorentz.ISL2C.transpose_toLorentzGroup_standardBoost_val` : its Lorentz transformation is a
+  symmetric matrix.
 
 ## iii. Table of contents
 
@@ -94,6 +119,7 @@ whole orbit. This makes the one-particle representations built on it strongly co
 - C. Wigner elements of rotations
 - D. Continuity and measurability
 - E. Parity
+- F. The Lorentz transformation of the standard boost
 
 ## iv. References
 
@@ -106,6 +132,9 @@ whole orbit. This makes the one-particle representations built on it strongly co
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 2.5, the standard boosts of a massive
   particle and the Wigner rotation, which for a rotation is the rotation itself.
   [ref: weinberg1995_qft1]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 2, equation (19), the
+  matrix of the rotationless boost from rest to a four-momentum.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S2.E19>. [ref: polyzou2012_spin]
 * E. P. Wigner, On Unitary Representations of the Inhomogeneous Lorentz Group, Annals Math. 40
   (1939), section 6, part B, p. 190. For every momentum on the orbit, a matrix of determinant
   one is chosen whose Lorentz transformation brings the reference momentum into that momentum.
@@ -392,5 +421,144 @@ lemma standardBoost_parity_smul (p : Vector 3) :
     rw [coe_standardBoost hm (hiff.mpr hp), coe_standardBoost_inv hm hp, hq,
       Vector.minkowskiProduct_invariant, Vector.toHermitianMatrix_parity_smul]
   · rw [standardBoost_of_notMem hm hp, standardBoost_of_notMem hm (mt hiff.mp hp), inv_one]
+
+/-!
+
+## F. The Lorentz transformation of the standard boost
+
+-/
+
+/-- On the positive-energy mass shell, the Lorentz transformation of the standard boost at the
+four-momentum `p` sends a four-vector `x` to a combination of `x`, of `p` plus the rest momentum,
+and of the time basis vector. -/
+lemma toLorentzGroup_standardBoost_smul (hp : p ∈ Vector.massShell c m) (x : Vector 3) :
+    toLorentzGroup (standardBoost c hm p) • x =
+      (⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ)⁻¹ •
+        ((2 * x.timeComponent) • ((2 * (p + Vector.restMomentum c m).timeComponent) •
+          (p + Vector.restMomentum c m) - ⟪p + Vector.restMomentum c m,
+            p + Vector.restMomentum c m⟫ₘ • Vector.basis (Sum.inl 0)) -
+        ((2 * ⟪p + Vector.restMomentum c m, x⟫ₘ) • (p + Vector.restMomentum c m) -
+          ⟪p + Vector.restMomentum c m, p + Vector.restMomentum c m⟫ₘ • x)) := by
+  have hN := Vector.minkowskiProduct_add_restMomentum_self_pos hm hp
+  refine Vector.toHermitianMatrix_injective ?_
+  rw [← mul_toHermitianMatrix_mul_conjTranspose, conjTranspose_standardBoost,
+    coe_standardBoost hm hp]
+  generalize p + Vector.restMomentum c m = a at hN ⊢
+  have hs : ((√⟪a, a⟫ₘ : ℝ) : ℂ)⁻¹ * ((√⟪a, a⟫ₘ : ℝ) : ℂ)⁻¹ = ((⟪a, a⟫ₘ⁻¹ : ℝ) : ℂ) := by
+    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt hN.le, Complex.ofReal_inv]
+  simp only [smul_mul_assoc, mul_smul_comm, smul_smul, hs, Complex.coe_smul]
+  rw [eq_sub_of_add_eq (Vector.toHermitianMatrix_add_adjugate x), mul_sub, sub_mul,
+    Vector.toHermitianMatrix_mul_adjugate_mul_toHermitianMatrix, mul_smul_comm, mul_one,
+    smul_mul_assoc, Vector.toHermitianMatrix_mul_self]
+  simp only [map_sub, map_smul, Vector.toHermitianMatrix_basis, pauliSelfAdjoint'_inl_val,
+    pauliMatrix_inl_zero_eq_one]
+
+/-- On the positive-energy mass shell, the Lorentz transformation of the standard boost at the
+four-momentum `p` is Physlib's generalized boost from the four-velocity at rest to the
+four-velocity `p / (m c)` of the particle of mass `m`, with `c` the speed of light. -/
+lemma toLorentzGroup_standardBoost (hp : p ∈ Vector.massShell c m) :
+    toLorentzGroup (standardBoost c hm p) = generalizedBoost 0
+      ⟨(m * c.val)⁻¹ • p, Vector.inv_smul_mem_velocity_of_mem_massShell hm hp⟩ := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hp0 := Vector.timeComponent_pos_of_mem_massShell hp
+  have h (x : Vector 3) : toLorentzGroup (standardBoost c hm p) • x =
+      generalizedBoost 0 ⟨(m * c.val)⁻¹ • p,
+        Vector.inv_smul_mem_velocity_of_mem_massShell hm hp⟩ • x := by
+    rw [toLorentzGroup_standardBoost_smul hm hp, generalizedBoost_apply_expand,
+      Vector.minkowskiProduct_add_restMomentum_self hp, Vector.minkowskiProduct_symm _ x]
+    simp only [Velocity.coe_zero, Vector.restMomentum_eq_smul_basis, map_add, map_smul,
+      Vector.timeComponent_add, Vector.timeComponent_smul, smul_eq_mul,
+      Vector.minkowskiProduct_basis_inl_left, Vector.minkowskiProduct_basis_right,
+      minkowskiMatrix.inl_0_inl_0, one_mul, ← Vector.timeComponent_eq_apply_inl_zero,
+      Vector.timeComponent_basis_sum_inl]
+    match_scalars <;> field_simp <;> ring
+  exact Subtype.ext (Matrix.ext fun μ ν => by
+    rw [← Vector.lorentzGroup_smul_basis_apply, ← Vector.lorentzGroup_smul_basis_apply, h])
+
+private lemma toLorentzGroup_standardBoost_val_apply (hp : p ∈ Vector.massShell c m)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    (toLorentzGroup (standardBoost c hm p)).1 μ ν = (1 : Matrix (Fin 1 ⊕ Fin 3) (Fin 1 ⊕ Fin 3) ℝ)
+      μ ν + 2 * minkowskiMatrix ν ν * Vector.basis (Sum.inl 0) ν * ((m * c.val)⁻¹ * p μ) -
+      minkowskiMatrix ν ν * (Vector.basis (Sum.inl 0) μ + (m * c.val)⁻¹ * p μ) *
+        (Vector.basis (Sum.inl 0) ν + (m * c.val)⁻¹ * p ν) /
+        (1 + (m * c.val)⁻¹ * p.timeComponent) := by
+  rw [toLorentzGroup_standardBoost hm hp, generalizedBoost_apply_eq_toCoord]
+  simp only [Velocity.coe_zero, Vector.apply_smul, smul_eq_mul, map_smul,
+    Vector.minkowskiProduct_basis_inl_left]
+
+/-- The time-time entry of the Lorentz transformation of the standard boost is the Lorentz factor
+of the boosted particle. -/
+lemma toLorentzGroup_standardBoost_val_inl_inl (hp : p ∈ Vector.massShell c m) :
+    (toLorentzGroup (standardBoost c hm p)).1 (Sum.inl 0) (Sum.inl 0) =
+      p.timeComponent / (m * c.val) := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hp0 := Vector.timeComponent_pos_of_mem_massShell hp
+  rw [toLorentzGroup_standardBoost_val_apply hm hp, ← Vector.timeComponent_eq_apply_inl_zero]
+  simp only [Matrix.one_apply_eq, minkowskiMatrix.inl_0_inl_0, Vector.basis_apply, ↓reduceIte]
+  field_simp
+  ring
+
+/-- The time column of the Lorentz transformation of the standard boost has, below its time-time
+entry, the spatial momentum divided by the mass times the speed of light. -/
+lemma toLorentzGroup_standardBoost_val_inr_inl (hp : p ∈ Vector.massShell c m) (i : Fin 3) :
+    (toLorentzGroup (standardBoost c hm p)).1 (Sum.inr i) (Sum.inl 0) =
+      p (Sum.inr i) / (m * c.val) := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hp0 := Vector.timeComponent_pos_of_mem_massShell hp
+  rw [toLorentzGroup_standardBoost_val_apply hm hp]
+  simp only [Matrix.one_apply, minkowskiMatrix.inl_0_inl_0, Vector.basis_apply, reduceCtorEq,
+    ↓reduceIte]
+  field_simp
+  ring
+
+/-- The time row of the Lorentz transformation of the standard boost has, after its time-time
+entry, the spatial momentum divided by the mass times the speed of light. -/
+lemma toLorentzGroup_standardBoost_val_inl_inr (hp : p ∈ Vector.massShell c m) (j : Fin 3) :
+    (toLorentzGroup (standardBoost c hm p)).1 (Sum.inl 0) (Sum.inr j) =
+      p (Sum.inr j) / (m * c.val) := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hp0 := Vector.timeComponent_pos_of_mem_massShell hp
+  rw [toLorentzGroup_standardBoost_val_apply hm hp, ← Vector.timeComponent_eq_apply_inl_zero]
+  simp only [Matrix.one_apply, minkowskiMatrix.inr_i_inr_i, Vector.basis_apply, reduceCtorEq,
+    ↓reduceIte]
+  field_simp
+  ring
+
+/-- The spatial block of the Lorentz transformation of the standard boost is the identity plus a
+term along the spatial momentum, as for a pure boost. -/
+lemma toLorentzGroup_standardBoost_val_inr_inr (hp : p ∈ Vector.massShell c m) (i j : Fin 3) :
+    (toLorentzGroup (standardBoost c hm p)).1 (Sum.inr i) (Sum.inr j) =
+      (1 : Matrix (Fin 3) (Fin 3) ℝ) i j +
+        p (Sum.inr i) * p (Sum.inr j) / (m * c.val * (p.timeComponent + m * c.val)) := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hp0 := Vector.timeComponent_pos_of_mem_massShell hp
+  rw [toLorentzGroup_standardBoost_val_apply hm hp]
+  simp only [Matrix.one_apply, minkowskiMatrix.inr_i_inr_i, Vector.basis_apply, reduceCtorEq,
+    ↓reduceIte, Sum.inr.injEq]
+  field_simp
+  ring
+
+/-- The Lorentz transformation of the standard boost at every four-momentum `p` is a symmetric
+matrix, as a pure boost is. -/
+lemma transpose_toLorentzGroup_standardBoost_val (p : Vector 3) :
+    (toLorentzGroup (standardBoost c hm p)).1ᵀ = (toLorentzGroup (standardBoost c hm p)).1 := by
+  by_cases hp : p ∈ Vector.massShell c m
+  · refine Matrix.ext fun μ ν => ?_
+    rw [Matrix.transpose_apply]
+    rcases μ with μ | i <;> rcases ν with ν | j
+    · obtain rfl : μ = 0 := Subsingleton.elim _ _
+      obtain rfl : ν = 0 := Subsingleton.elim _ _
+      rfl
+    · obtain rfl : μ = 0 := Subsingleton.elim _ _
+      rw [toLorentzGroup_standardBoost_val_inr_inl hm hp,
+        toLorentzGroup_standardBoost_val_inl_inr hm hp]
+    · obtain rfl : ν = 0 := Subsingleton.elim _ _
+      rw [toLorentzGroup_standardBoost_val_inr_inl hm hp,
+        toLorentzGroup_standardBoost_val_inl_inr hm hp]
+    · rw [toLorentzGroup_standardBoost_val_inr_inr hm hp,
+        toLorentzGroup_standardBoost_val_inr_inr hm hp, Matrix.one_apply, Matrix.one_apply,
+        mul_comm (p (Sum.inr j))]
+      simp only [eq_comm]
+  · rw [standardBoost_of_notMem hm hp, map_one, lorentzGroupIsGroup_one_coe, Matrix.transpose_one]
 
 end Lorentz.ISL2C

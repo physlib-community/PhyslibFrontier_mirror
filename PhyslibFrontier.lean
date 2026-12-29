@@ -616,6 +616,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Co
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
+import PhyslibFrontier.Relativity.Tensors.RealTensor.Velocity.Basic
 import PhyslibFrontier.SpaceAndTime.Space.ArakiWoodsMap
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Basic
 import PhyslibFrontier.SpaceAndTime.Space.Derivatives.Curl

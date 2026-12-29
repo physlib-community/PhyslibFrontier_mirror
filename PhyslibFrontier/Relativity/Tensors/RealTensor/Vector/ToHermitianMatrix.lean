@@ -33,6 +33,12 @@ determinant of `V = toHermitianMatrix v` is the Minkowski square `⟪v, v⟫ₘ`
 four-vector, dividing `V` by `√⟪v, v⟫ₘ` gives a matrix of determinant one, an element of
 `SL(2, ℂ)`.
 
+The adjugate of `V` is `v⁰ + v⃗·σ⃗`, and `V` plus its adjugate is `2 v⁰` times the identity. For two
+four-vectors `a` and `v`, polarizing the determinant gives
+`V(a) adj(V(v)) + V(v) adj(V(a)) = 2 ⟪a, v⟫ₘ`. From this, `V(a) adj(V(v)) V(a)` is the matrix of
+the four-vector `2 ⟪a, v⟫ₘ a - ⟪a, a⟫ₘ v`. Here `V(a)` stands for `toHermitianMatrix a` and
+`adj` for the adjugate.
+
 These facts give the boost from rest to a four-momentum as an explicit `SL(2, ℂ)` matrix,
 `Lorentz.ISL2C.standardBoost`.
 
@@ -53,6 +59,12 @@ Parity reverses the spatial part `v⃗` of the four-vector. So it turns `v⁰ - 
   a four-vector.
 - `Lorentz.Vector.det_toHermitianMatrix` : the determinant of the matrix of a four-vector `v` is
   `⟪v, v⟫ₘ`.
+- `Lorentz.Vector.toHermitianMatrix_add_adjugate` : the matrix of a four-vector `v` plus its
+  adjugate is `2 v⁰` times the identity.
+- `Lorentz.Vector.toHermitianMatrix_mul_adjugate_add_toHermitianMatrix_mul_adjugate` : the
+  polarized determinant `V(a) adj(V(v)) + V(v) adj(V(a)) = 2 ⟪a, v⟫ₘ`.
+- `Lorentz.Vector.toHermitianMatrix_mul_adjugate_mul_toHermitianMatrix` : `V(a) adj(V(v)) V(a)` is
+  the matrix of `2 ⟪a, v⟫ₘ a - ⟪a, a⟫ₘ v`.
 - `Lorentz.Vector.det_inv_sqrt_smul_toHermitianMatrix` : for a timelike four-vector `v`, its
   matrix divided by `√⟪v, v⟫ₘ` has determinant one.
 - `Lorentz.Vector.toHermitianMatrix_parity_smul` : the matrix of the parity-reflected four-vector
@@ -62,7 +74,7 @@ Parity reverses the spatial part `v⃗` of the four-vector. So it turns `v⁰ - 
 
 - A. The matrix of a four-vector
 - B. The matrix is Hermitian and determines the four-vector
-- C. The square and the determinant of the matrix
+- C. The square, the adjugate and the determinant of the matrix
 - D. Parity
 
 ## iv. References
@@ -159,7 +171,7 @@ lemma toHermitianMatrix_injective : Function.Injective toHermitianMatrix := by
 
 /-!
 
-## C. The square and the determinant of the matrix
+## C. The square, the adjugate and the determinant of the matrix
 
 -/
 
@@ -188,6 +200,47 @@ lemma det_toHermitianMatrix (v : Vector 3) : (toHermitianMatrix v).det = (⟪v, 
   rw [toHermitianMatrix_eq_smul_one_sub_vectorMatrix, ← h00, minkowskiProduct_toCoord]
   push_cast
   ring
+
+/-- The matrix `V = toHermitianMatrix v` of a four-vector `v` plus its adjugate is twice the time
+component `v⁰` of `v` times the identity. -/
+lemma toHermitianMatrix_add_adjugate (v : Vector 3) :
+    toHermitianMatrix v + (toHermitianMatrix v).adjugate = (2 * v.timeComponent) • 1 := by
+  rw [adjugate_toHermitianMatrix, sum_pauliMatrix_eq_smul_one_add_vectorMatrix,
+    toHermitianMatrix_eq_smul_one_sub_vectorMatrix, timeComponent_eq_apply_inl_zero]
+  module
+
+/-- For two four-vectors `a` and `v`, the product of the matrix of `a` with the adjugate of the
+matrix of `v`, plus the same with `a` and `v` swapped, is twice their Minkowski product `⟪a, v⟫ₘ`
+times the identity. -/
+lemma toHermitianMatrix_mul_adjugate_add_toHermitianMatrix_mul_adjugate (a v : Vector 3) :
+    toHermitianMatrix a * (toHermitianMatrix v).adjugate +
+      toHermitianMatrix v * (toHermitianMatrix a).adjugate = (2 * ⟪a, v⟫ₘ) • 1 := by
+  rw [adjugate_toHermitianMatrix, adjugate_toHermitianMatrix,
+    sum_pauliMatrix_eq_smul_one_add_vectorMatrix, sum_pauliMatrix_eq_smul_one_add_vectorMatrix,
+    toHermitianMatrix_eq_smul_one_sub_vectorMatrix, toHermitianMatrix_eq_smul_one_sub_vectorMatrix,
+    minkowskiProduct_toCoord]
+  have h := vectorMatrix_anticommutator (fun i => a (Sum.inr i)) (fun i => v (Sum.inr i))
+  have e : (a (Sum.inl 0) • (1 : Matrix (Fin 2) (Fin 2) ℂ) - vectorMatrix fun i => a (Sum.inr i)) *
+        (v (Sum.inl 0) • 1 + vectorMatrix fun i => v (Sum.inr i)) +
+      (v (Sum.inl 0) • 1 - vectorMatrix fun i => v (Sum.inr i)) *
+        (a (Sum.inl 0) • 1 + vectorMatrix fun i => a (Sum.inr i)) =
+      (2 * a (Sum.inl 0) * v (Sum.inl 0)) • 1 -
+        ((vectorMatrix fun i => a (Sum.inr i)) * (vectorMatrix fun i => v (Sum.inr i)) +
+          (vectorMatrix fun i => v (Sum.inr i)) * (vectorMatrix fun i => a (Sum.inr i))) := by
+    simp only [sub_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
+    module
+  rw [e, h, Complex.coe_smul, dotProduct]
+  module
+
+/-- For two four-vectors `a` and `v`, the matrix of `a` times the adjugate of the matrix of `v`
+times the matrix of `a` is the matrix of the four-vector `2 ⟪a, v⟫ₘ a - ⟪a, a⟫ₘ v`. -/
+lemma toHermitianMatrix_mul_adjugate_mul_toHermitianMatrix (a v : Vector 3) :
+    toHermitianMatrix a * (toHermitianMatrix v).adjugate * toHermitianMatrix a =
+      toHermitianMatrix ((2 * ⟪a, v⟫ₘ) • a - ⟪a, a⟫ₘ • v) := by
+  rw [eq_sub_iff_add_eq.mpr
+      (toHermitianMatrix_mul_adjugate_add_toHermitianMatrix_mul_adjugate a v), sub_mul,
+    mul_assoc (toHermitianMatrix v), adjugate_mul, det_toHermitianMatrix, Complex.coe_smul,
+    mul_smul_comm, mul_one, smul_mul_assoc, one_mul, map_sub, map_smul, map_smul]
 
 /-- For a timelike four-vector `v`, the matrix of `v` divided by the square root of the Minkowski
 square `⟪v, v⟫ₘ` has determinant one, so it lies in `SL(2, ℂ)`. -/

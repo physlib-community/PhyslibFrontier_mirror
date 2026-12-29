@@ -3214,6 +3214,38 @@ pointwise lemma fails; instantiate it as a `have`, rewrite `momentumAction.smul 
 lemmas all their arguments in `filter_upwards` (with `_` the `InnerProductSpace` instance is
 stuck).
 
+Lorentz image of the standard boost and canonical Pauli–Lubanski vector: `ToHermitianMatrix.lean`
+section C `toHermitianMatrix_add_adjugate` (`V v + adj V v = 2 v⁰`),
+`toHermitianMatrix_mul_adjugate_add_toHermitianMatrix_mul_adjugate` (polarized determinant, via
+Physlib's `vectorMatrix_anticommutator`) and `toHermitianMatrix_mul_adjugate_mul_toHermitianMatrix`
+(`V a adj(V v) V a = V(2⟪a, v⟫ₘ a - ⟪a, a⟫ₘ v)`; reuse it for any Hermitian `SL(2, ℂ)` matrix
+`X / √⟪a, a⟫ₘ`, writing `V x = 2 x⁰ - adj (V x)`). `StandardBoost.lean` section F (now imports
+frontier `Vector/Representation.lean` and the new `Velocity/Basic.lean`):
+`toLorentzGroup_standardBoost_smul` (action on any `x`, via the identity above; reviewers wanted
+it split out) and `toLorentzGroup_standardBoost` (on the shell,
+`= generalizedBoost 0 ⟨(m c)⁻¹ • p, inv_smul_mem_velocity_of_mem_massShell hm hp⟩`, Physlib's
+pure boost; proof compares actions on every `x` through `toHermitianMatrix_injective`, then
+`generalizedBoost_apply_expand` and `match_scalars <;> field_simp <;> ring`; matrices equal via
+`lorentzGroup_smul_basis_apply`), the entries `_val_inl_inl` (`p⁰ / (m c)`), `_val_inr_inl`,
+`_val_inl_inr` (`p^i / (m c)`), `_val_inr_inr` (`δ_ij + p^i p^j / (m c (p⁰ + m c))`; all from a
+private helper on `generalizedBoost_apply_eq_toCoord`) and
+`transpose_toLorentzGroup_standardBoost_val` (symmetric, every `p`). `PauliLubanskiMatrix.lean`
+(now imports `StandardBoost.lean`) section E: `pauliLubanskiMatrix_standardBoost_inl`
+(`= ∑ i, k^i • S_i`), `_inr` (`m c S_j + (k^j / (k⁰ + m c)) • ∑ i, k^i • S_i`),
+`_inr_of_apply_eq_zero` (transverse axis: as at rest), and for motion along z
+`_inl_of_apply_eq_zero` (`k_z S_z`) and `_inr_two_of_apply_eq_zero` (`k⁰ S_z`). Cites Polyzou et
+al. eq. (19) (ar5iv `#S2.E19`, the canonical boost matrix). New
+`Relativity/Tensors/RealTensor/Velocity/Basic.lean`: `Lorentz.Velocity.coe_zero` (the rest
+four-velocity is `basis (inl 0)`; reviewers rejected local `rfl` haves for it, reuse it). Tips:
+after `fin_cases` on `Fin 1` the index is `(fun i => i) ⟨0, _⟩` and entry lemmas don't rewrite,
+use `obtain rfl : μ = 0 := Subsingleton.elim _ _`; for inner products with the time basis vector
+on the right use `minkowskiProduct_basis_right` with `← timeComponent_eq_apply_inl_zero`.
+Docs: reviewers reject proof reasons in lemma docstrings ("since the trace is `2 v⁰`", "from those
+of the generalized boost"), and want technical private helpers left without a docstring. They
+also reject docstrings that copy out an entry formula (`p (Sum.inr i) p (Sum.inr j) / (m c (p⁰ +
+m c))`, `m c S_j + k^j W⁰ / (k⁰ + m c)`): name the physics in words ("the identity plus a term
+along the spatial momentum, as for a pure boost", "the spin along the momentum").
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3276,9 +3308,10 @@ stuck).
    operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done); next for them:
    their dense domain and Poincaré covariance are done (see Done). Next: possibly
    essential self-adjointness on the states of bounded four-momentum, `W²` and `W·P` restated on
-   that dense set without domain hypotheses, `W⁰ = k⃗·S⃗` for
-   `standardBoost` (needs the symmetry of `toLorentzGroup` of a Hermitian matrix, not yet proved)
-   and a massless version (`W^μ = λ P^μ` on the helicity spaces). The massive light-front boost
+   that dense set without domain hypotheses (the matrix-level canonical-spin formulas
+   `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost` are done, see Done; possibly
+   their operator form on `L²`, e.g. `W⁰` as `∑ i, k^i S_i` a.e., and the helicity operator
+   `W⁰ / |k⃗|`), and a massless version (`W^μ = λ P^μ` on the helicity spaces). The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)

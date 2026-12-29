@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
 public import PhyslibFrontier.Relativity.LorentzGroup.Basic
@@ -43,6 +44,15 @@ rotates the spin state at `p` before the state is carried to the new momentum. T
 matrices are a four-vector operator for this. At the new momentum they act on the rotated spin
 state as the Lorentz part of `g` applied to the rotated Pauli–Lubanski vector at `p`.
 
+For the standard boosts the spin is the canonical spin, and the Pauli–Lubanski vector is explicit.
+Write `k⁰` for the time component of `k`, `k^i` for its spatial component `k (Sum.inr i)` and
+`S_i` for the spin matrix along the axis `i`. The time component is `∑ i, k^i S_i`, the spin
+along the spatial momentum. It is the length of the spatial momentum times the helicity, the spin
+along the direction of motion. The
+spatial component along `j` is `m c S_j` plus `k^j / (k⁰ + m c)` times the time component. For a
+particle moving along the z axis, the transverse components are `m c S_x` and `m c S_y`, as at
+rest. The longitudinal component is `k⁰ S_z`, stretched by the Lorentz factor `k⁰ / (m c)`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.pauliLubanskiMatrix` : the Pauli–Lubanski vector in the spin states.
@@ -63,6 +73,16 @@ state as the Lorentz part of `g` applied to the rotated Pauli–Lubanski vector 
   measurable families of spin states measurable.
 - `toEuclideanCLM_pauliLubanskiMatrix_momentumAction_smul_spinRepresentation_apply` :
   it is a four-vector operator for the induced representation.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inl` : for the standard boosts its time
+  component is the spin along the spatial momentum.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inr` : for the standard boosts its spatial
+  components are `m c` times the spin matrices plus a longitudinal term.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inr_of_apply_eq_zero` : for the standard boosts
+  its components transverse to the momentum are as at rest.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inl_of_apply_eq_zero` : for motion along z its
+  time component is the momentum along z times the spin matrix along z.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inr_two_of_apply_eq_zero` : for motion along z
+  its z component is the time component of the four-momentum times the spin matrix along z.
 
 ## iii. Table of contents
 
@@ -70,12 +90,16 @@ state as the Lorentz part of `g` applied to the rotated Pauli–Lubanski vector 
 - B. Orthogonality to the four-momentum and the square
 - C. The action on spin states
 - D. Lorentz covariance
+- E. The canonical spin
 
 ## iv. References
 
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 4, equation (63), the
   canonical spin as the Pauli–Lubanski vector transformed back to the rest frame.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E63>. [ref: polyzou2012_spin]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 2, equation (19), the
+  matrix of the rotationless boost, whose columns give the canonical Pauli–Lubanski vector.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S2.E19>. [ref: polyzou2012_spin]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 1.2, the quadratic Casimir operators of the Poincaré group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS2>. [ref: bekaert2006_poincare]
@@ -320,5 +344,79 @@ lemma toEuclideanCLM_pauliLubanskiMatrix_momentumAction_smul_spinRepresentation_
     Finset.sum_congr rfl fun i _ => ?_
   push_cast
   ring_nf
+
+/-!
+
+## E. The canonical spin
+
+-/
+
+variable (hm : 0 < m) {k : Vector 3}
+
+/-- For the standard boosts, the time component of the Pauli–Lubanski vector of a massive particle
+is the spin along its spatial momentum. -/
+lemma pauliLubanskiMatrix_standardBoost_inl (hk : k ∈ massShell c m) :
+    pauliLubanskiMatrix (standardBoost c hm) n k (Sum.inl 0) =
+      ∑ i, (k (Sum.inr i) : ℂ) • lorentzAlgebra.spinMatrix n i := by
+  rw [pauliLubanskiMatrix_def]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [toLorentzGroup_standardBoost_val_inl_inr hm hk, mul_div_cancel₀ _ (mul_pos hm c.pos).ne']
+
+/-- For the standard boosts, each spatial component of the Pauli–Lubanski vector of a massive
+particle is its mass times the speed of light times the spin along that axis, plus a term along the
+spatial momentum proportional to the spin along the momentum. -/
+lemma pauliLubanskiMatrix_standardBoost_inr (hk : k ∈ massShell c m) (j : Fin 3) :
+    pauliLubanskiMatrix (standardBoost c hm) n k (Sum.inr j) =
+      ((m * c.val : ℝ) : ℂ) • lorentzAlgebra.spinMatrix n j +
+        ((k (Sum.inr j) / (k.timeComponent + m * c.val) : ℝ) : ℂ) •
+          ∑ i, (k (Sum.inr i) : ℂ) • lorentzAlgebra.spinMatrix n i := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hk0 := timeComponent_pos_of_mem_massShell hk
+  rw [pauliLubanskiMatrix_def, Finset.smul_sum]
+  simp only [toLorentzGroup_standardBoost_val_inr_inr hm hk, mul_add, Complex.ofReal_add, add_smul,
+    Finset.sum_add_distrib, Matrix.one_apply, mul_ite, mul_one, mul_zero, smul_smul]
+  congr 1
+  · rw [Finset.sum_eq_single j (fun i _ hi => by simp [Ne.symm hi]) (by simp)]
+    simp
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    congr 1
+    push_cast
+    field_simp
+
+/-- For the standard boosts, the spatial components of the Pauli–Lubanski vector of a massive
+particle transverse to its momentum are the same as at rest. -/
+lemma pauliLubanskiMatrix_standardBoost_inr_of_apply_eq_zero (hk : k ∈ massShell c m) {j : Fin 3}
+    (hj : k (Sum.inr j) = 0) :
+    pauliLubanskiMatrix (standardBoost c hm) n k (Sum.inr j) =
+      ((m * c.val : ℝ) : ℂ) • lorentzAlgebra.spinMatrix n j := by
+  rw [pauliLubanskiMatrix_standardBoost_inr n hm hk, hj, zero_div, Complex.ofReal_zero, zero_smul,
+    add_zero]
+
+/-- For the standard boosts, the time component of the Pauli–Lubanski vector of a massive particle
+moving along the z axis is its momentum along z times its spin along z. -/
+lemma pauliLubanskiMatrix_standardBoost_inl_of_apply_eq_zero (hk : k ∈ massShell c m)
+    (h0 : k (Sum.inr 0) = 0) (h1 : k (Sum.inr 1) = 0) :
+    pauliLubanskiMatrix (standardBoost c hm) n k (Sum.inl 0) =
+      (k (Sum.inr 2) : ℂ) • lorentzAlgebra.spinMatrix n 2 := by
+  rw [pauliLubanskiMatrix_standardBoost_inl n hm hk, Fin.sum_univ_three, h0, h1]
+  simp
+
+/-- For the standard boosts, the z component of the Pauli–Lubanski vector of a massive particle
+moving along the z axis is its energy divided by the speed of light times its spin along z. -/
+lemma pauliLubanskiMatrix_standardBoost_inr_two_of_apply_eq_zero (hk : k ∈ massShell c m)
+    (h0 : k (Sum.inr 0) = 0) (h1 : k (Sum.inr 1) = 0) :
+    pauliLubanskiMatrix (standardBoost c hm) n k (Sum.inr 2) =
+      (k.timeComponent : ℂ) • lorentzAlgebra.spinMatrix n 2 := by
+  have hM : 0 < m * c.val := mul_pos hm c.pos
+  have hk0 := timeComponent_pos_of_mem_massShell hk
+  have hsq := apply_inl_zero_sq_eq_of_mem_massShell hk
+  rw [Fin.sum_univ_three, h0, h1, ← timeComponent_eq_apply_inl_zero] at hsq
+  rw [pauliLubanskiMatrix_standardBoost_inr n hm hk, Fin.sum_univ_three, h0, h1]
+  simp only [Complex.ofReal_zero, zero_smul, zero_add, smul_smul, ← add_smul]
+  congr 1
+  rw [← Complex.ofReal_mul, ← Complex.ofReal_add]
+  congr 1
+  field_simp
+  linear_combination -hsq
 
 end Lorentz.ISL2C
