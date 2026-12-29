@@ -55,6 +55,13 @@ lemma realPart_apply (μ : Fin 1 ⊕ Fin 3) : realPart p μ = (p.val μ).re := r
 @[simp]
 lemma realPart_ofReal (v : Vector 3) : realPart (ofReal v) = v := rfl
 
+@[simp]
+lemma realPart_lorentzGroupRep (Λ : LorentzGroup 3) :
+    realPart (lorentzGroupRep Λ p) = Λ • realPart p := by
+  apply Vector.ext_of_apply
+  intro μ
+  simp [lorentzGroupRep_eq_sum, Vector.smul_eq_sum]
+
 end ComplexVector
 
 end Lorentz

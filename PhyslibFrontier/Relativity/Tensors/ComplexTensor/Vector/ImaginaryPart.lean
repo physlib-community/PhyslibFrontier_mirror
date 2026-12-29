@@ -90,6 +90,20 @@ lemma mem_range_ofReal_iff : p ∈ Set.range ofReal ↔ imaginaryPart p = 0 := b
   · intro h
     exact ⟨realPart p, ext_realPart_imaginaryPart _ _ rfl ((imaginaryPart_ofReal _).trans h.symm)⟩
 
+variable (Λ : LorentzGroup 3)
+
+/-- The transformed complex four-momentum is reconstructed from its separately transformed
+real and imaginary parts. -/
+lemma lorentzGroupRep_eq_ofReal_add_I_smul_ofReal :
+    lorentzGroupRep Λ p = ofReal (Λ • realPart p) + Complex.I • ofReal (Λ • imaginaryPart p) := by
+  rw [← lorentzGroupRep_ofReal, ← lorentzGroupRep_ofReal, ← map_smul, ← map_add,
+    ofReal_realPart_add_I_smul_ofReal_imaginaryPart]
+
+@[simp]
+lemma imaginaryPart_lorentzGroupRep :
+    imaginaryPart (lorentzGroupRep Λ p) = Λ • imaginaryPart p := by
+  simp [lorentzGroupRep_eq_ofReal_add_I_smul_ofReal]
+
 end ComplexVector
 
 end Lorentz

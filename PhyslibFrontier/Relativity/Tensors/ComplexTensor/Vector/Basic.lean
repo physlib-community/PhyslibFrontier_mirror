@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.Tensors.ComplexTensor.Vector.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
+public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 /-!
 
 # Real Lorentz vectors as complex Lorentz vectors
@@ -67,6 +68,17 @@ lemma ofReal_injective : Function.Injective ofReal := fun p q h =>
 components. -/
 lemma ofReal_eq_inclCongrRealLorentz (p : Vector 3) :
     ofReal p = inclCongrRealLorentz ⟨p.val⟩ := rfl
+
+lemma lorentzGroupRep_eq_sum (Λ : LorentzGroup 3) (p : ComplexVector) (μ : Fin 1 ⊕ Fin 3) :
+    (lorentzGroupRep Λ p).val μ = ∑ ν, (Λ.val μ ν : ℂ) * p.val ν := rfl
+
+/-- The complex representation agrees with the ordinary Lorentz action on real momenta. -/
+@[simp]
+lemma lorentzGroupRep_ofReal (Λ : LorentzGroup 3) (v : Vector 3) :
+    lorentzGroupRep Λ (ofReal v) = ofReal (Λ • v) := by
+  apply ComplexVector.ext
+  funext μ
+  simp [lorentzGroupRep_eq_sum, Vector.smul_eq_sum]
 
 end ComplexVector
 

@@ -60,15 +60,19 @@ they are Minkowski squares of four-momenta.
   `TwoToTwoKinematics.ofRealImaginary` in `OfRealImaginary.lean` recombines conserved parts. `mandelstam_re`,
   `mandelstam_im`, `isOnShell_iff_realPart_imaginaryPart` and `IsOnShell.mandelstam_im` give real equations.
 
+- `ComplexLorentzGroup.lean` defines the full complex group and `ToComplexLorentzGroup.lean`
+  defines `LorentzGroup.toComplexLorentzGroup`. The vector projections commute with real transformations.
+  `ComplexLorentzGroupAction.lean` proves shell and Mandelstam invariance.
+  `RealLorentzGroupAction.lean` gives covariance of embedding, projection and reconstruction.
+  `PhysicalRegion.lean` uses `disjoint_complexLorentzGroup_orbit_map_ofReal_of_mem_physicalRegion`
+  to separate complex Lorentz orbits using the crossed pair’s transfer bound and production threshold.
+
 ## Next steps
 
 1. Optional: show that the physical region is not empty above the threshold, in at least one
    dimension of space (for equal masses in and out, forward scattering
    `ofIncomingOutgoing p₁ p₂ p₁ p₂ rfl` is an example).
-2. Lorentz transformations of `TwoToTwoKinematics ComplexVector`: the action through
-   `ComplexVector.lorentzGroupRep`, its compatibility with `ofReal`, and the invariance of
-   `IsOnShell` and `mandelstam` (from `minkowskiProduct_lorentzGroupRep`). Consider the complex Lorentz group,
-   the complex matrices preserving the metric, at the same time.
+2. Study the connected complex Lorentz subgroup relevant to analytic continuation.
 3. Develop the topology on complex momenta and tube domains using the imaginary parts.
 4. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.

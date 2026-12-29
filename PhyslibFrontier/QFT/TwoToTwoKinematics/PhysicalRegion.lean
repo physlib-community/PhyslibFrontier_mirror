@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -28,7 +28,10 @@ The physical regions are disjoint, because a particle cannot have both signs of 
 positive masses even the values of the Mandelstam variables are different. In the `t`-channel the
 variable `t` is at least `((m 0 + m 2) * c)²`, the threshold for two particles of masses `m 0` and
 `m 2`. In the `s`-channel it is a momentum transfer, which is at most `((m 0 - m 2) * c)²`. Here `c`
-is the speed of light. So the amplitudes of the three processes are functions on separate regions.
+is the speed of light. For positive masses the upper bound on `t` in the `s`-channel lies below
+its lower bound in the `t`-channel. Even a complex Lorentz transformation preserves `t`, so it
+cannot connect these channels.
+The amplitudes of the three processes are functions on separate regions.
 Crossing symmetry says that they are nevertheless boundary values of one analytic function. Its
 proof needs analytic continuation through complex four-momenta.
 
@@ -216,5 +219,20 @@ lemma mandelstam_lt_mandelstam_of_mem_physicalRegion (hi : 0 < m i) (hk : 0 < m 
   have hmass : 0 < m i * m k * c.val ^ 2 := mul_pos (mul_pos hi hk) (pow_pos c.pos 2)
   linarith [mandelstam_le_sq_sub_mul_of_mem_physicalRegion hK hki hkj,
     sq_add_mul_le_mandelstam_of_mem_physicalRegion hK']
+
+open Lorentz.ComplexVector in
+/-- Physical configurations in distinct channels with incoming pairs `i, j` and `i, k` have
+ disjoint complex Lorentz orbits when particles `i` and `k` both have positive mass. -/
+lemma disjoint_complexLorentzGroup_orbit_map_ofReal_of_mem_physicalRegion
+    {P Q : TwoToTwoKinematics (Vector 3)} (hi : 0 < m i) (hk : 0 < m k)
+    (hki : k ≠ i) (hkj : k ≠ j) (hP : P ∈ physicalRegion c m i j)
+    (hQ : Q ∈ physicalRegion c m i k) :
+    Disjoint (MulAction.orbit complexLorentzGroup (P.map ofReal))
+      (MulAction.orbit complexLorentzGroup (Q.map ofReal)) := by
+  refine Set.disjoint_left.mpr fun W hWP hWQ => ?_
+  have h := (mandelstam_eq_of_mem_complexLorentzGroup_orbit _ hWP i k).symm.trans
+    (mandelstam_eq_of_mem_complexLorentzGroup_orbit _ hWQ i k)
+  rw [mandelstam_map_ofReal, mandelstam_map_ofReal, Complex.ofReal_inj] at h
+  exact (mandelstam_lt_mandelstam_of_mem_physicalRegion hi hk hki hkj hP hQ).ne h
 
 end TwoToTwoKinematics
