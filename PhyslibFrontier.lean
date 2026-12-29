@@ -521,6 +521,7 @@ import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
+import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase

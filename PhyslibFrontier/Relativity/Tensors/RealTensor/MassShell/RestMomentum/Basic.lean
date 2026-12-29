@@ -35,6 +35,8 @@ fixes the four-momentum at rest.
 A boost from rest gives the four-momentum of a particle moving with any given four-velocity. So
 every four-momentum on the mass shell is obtained from the four-momentum at rest by a boost. The
 mass shell is therefore the orbit of the four-momentum at rest under the restricted Lorentz group.
+A Lorentz transformation that moves the particle from rest to a time component `p⁰` has
+time-time entry `p⁰ / (m c)`. So all its entries are at most `|p⁰| / |m c|` in absolute value.
 
 For a four-momentum `p` on the mass shell, the sum `p + restMomentum c m` is timelike, with
 Minkowski square `2 m c (p⁰ + m c)`. In 3+1 dimensions this gives the boost from rest to `p` as
@@ -74,6 +76,8 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   a particle moving with any given four-velocity.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
+- `Lorentz.Vector.abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum` : the entries of
+  a Lorentz transformation that moves a particle from rest are bounded by the new energy.
 - `Lorentz.Vector.minkowskiProduct_add_restMomentum_self` : the Minkowski square of a four-momentum
   on the mass shell plus the rest momentum.
 - `Lorentz.Vector.toHermitianMatrix_restMomentum` : at rest the matrix of the four-momentum is
@@ -259,6 +263,22 @@ lemma massShell_eq_orbit_restMomentum (hm : 0 < m) :
   · rintro ⟨Λ, rfl⟩
     exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
       (restMomentum_mem_massShell hm)
+
+/-- A Lorentz transformation `Λ` that moves a particle from rest has every matrix entry
+`Λ.1 μ ν` bounded by the energy it gives the particle. The product of the mass `m`, the speed of
+light `c` and the entry is at most, in absolute value, the time component of the new
+four-momentum. -/
+lemma abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum (Λ : LorentzGroup d)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    |m * c.val| * |Λ.1 μ ν| ≤ |(Λ • (restMomentum c m : Vector d)).timeComponent| := by
+  have h : (Λ • (restMomentum c m : Vector d)).timeComponent =
+      m * c.val * Λ.1 (Sum.inl 0) (Sum.inl 0) := by
+    rw [restMomentum_eq_smul_basis, smul_comm, timeComponent_smul,
+      timeComponent_eq_apply_inl_zero, smul_eq_sum]
+    simp [basis_apply]
+  rw [h, abs_mul (m * c.val)]
+  exact mul_le_mul_of_nonneg_left (LorentzGroup.abs_val_apply_le_abs_val_inl_inl Λ μ ν)
+    (abs_nonneg _)
 
 /-- For a four-momentum `p` on the positive-energy mass shell of mass `m`, the sum of `p` and the
 rest momentum has Minkowski square `2 m c (p⁰ + m c)`, with `c` the speed of light. This fixes

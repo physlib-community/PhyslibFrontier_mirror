@@ -56,7 +56,9 @@ Lorentz-invariant measure on the orbit. The last two sections prepare it. A Poin
 transformation moves the momenta, and the invariant measure is unchanged by this move. So wave
 functions that agree at almost every momentum still do so after the transformation. Suppose the
 standard transformations depend measurably on the momentum, and `D` is continuous and unitary.
-Then measurable wave functions stay measurable, and the `Lᵖ` norm is kept. The same holds for
+Then measurable wave functions stay measurable, and the `Lᵖ` norm is kept. The Euclidean norm of
+a four-momentum grows at most by a fixed factor under a Lorentz transformation. So the moments of
+a wave function, the integrals of a power of `‖k‖` times its length, stay finite. The same holds for
 the change between two measurable choices of standard transformations. The representation on the
 Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 
@@ -82,6 +84,8 @@ Hilbert space itself is `Lorentz.ISL2C.inducedUnitaryRepresentation`.
 - `Lorentz.ISL2C.eLpNorm_inducedRepresentation` : the `Lᵖ` norm of a wave function is kept.
 - `Lorentz.ISL2C.memLp_inducedRepresentation` : square-integrable wave functions stay square
   integrable.
+- `Lorentz.ISL2C.integrable_pow_mul_norm_inducedRepresentation` : wave functions with finite
+  moments keep them.
 - `Lorentz.ISL2C.memLp_inducedRepresentationEquiv` : changing the standard transformations keeps
   wave functions square integrable.
 
@@ -532,6 +536,37 @@ lemma memLp_inducedRepresentation (hL : Measurable fun p => (L p).1)
     μ)).congr_norm
     (aestronglyMeasurable_inducedRepresentation ℏ L hL D hD g hψ.aestronglyMeasurable)
     (ae_of_all _ fun k => (norm_inducedRepresentation_apply ℏ L D hD' g ψ k).symm)
+
+/-- Take a Lorentz-invariant measure `μ` on the orbit. Suppose the matrices of the standard
+Lorentz transformations `L` depend measurably on the four-momentum, and the spin representation
+`D` is continuous and unitary. Then every Poincaré transformation `g` keeps the moments of a
+measurable wave function `ψ`. Here `k` is the four-momentum on the orbit, `‖k‖` its Euclidean norm
+and `n` a natural number. If `‖k‖ ^ n * ‖ψ k‖` is integrable, so is `‖k‖ ^ n` times the norm of
+the transformed wave function at `k`. -/
+lemma integrable_pow_mul_norm_inducedRepresentation (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (g : ISL2C) {ψ : MulAction.orbit (restricted 3) q → E}
+    (hψ : AEStronglyMeasurable ψ μ) {n : ℕ}
+    (hn : Integrable (fun k : MulAction.orbit (restricted 3) q => ‖(k : Vector 3)‖ ^ n * ‖ψ k‖) μ) :
+    Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ n * ‖inducedRepresentation ℏ L D g ψ k‖) μ := by
+  set C := ‖Lorentz.Vector.actionCLM (toLorentzGroup g.lorentz)‖
+  have hΛ := measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz) μ
+  refine ((hΛ.integrable_comp_of_integrable hn).const_mul (C ^ n)).mono'
+    (((Lorentz.Vector.aestronglyMeasurable_norm_orbit μ).pow n).mul
+      (aestronglyMeasurable_inducedRepresentation ℏ L hL D hD g hψ).norm)
+    (ae_of_all _ fun k => ?_)
+  set p := toRestrictedLorentzGroup g⁻¹.lorentz • k
+  have hk : ‖(k : Vector 3)‖ ≤ C * ‖(p : Vector 3)‖ := by
+    conv_lhs => rw [← toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul g.lorentz k,
+      ← Lorentz.Vector.actionCLM_apply]
+    exact (Lorentz.Vector.actionCLM (toLorentzGroup g.lorentz)).le_opNorm _
+  rw [norm_mul, norm_pow, norm_norm, norm_norm, norm_inducedRepresentation_apply ℏ L D hD' g ψ k,
+    Function.comp_apply, ← mul_assoc, ← mul_pow]
+  gcongr
 
 end SquareIntegrable
 

@@ -41,7 +41,8 @@ equivalence.
 
 The one-particle Hilbert space uses integrals over the orbit. There the Wigner elements must
 depend measurably on the momentum. This holds when the matrices of the standard transformations do.
-The turn of the spin frame between two such choices is then measurable too.
+The turn of the spin frame between two such choices is then measurable too. So are the Lorentz
+transformations of the standard transformations, which carry polarizations along the orbit.
 
 The one-particle representation is strongly continuous when the spin turns only a little under a
 Lorentz transformation close to the identity. This holds at each four-momentum where the matrices
@@ -72,6 +73,8 @@ of the standard transformations depend continuously on the four-momentum along t
   standard transformations give measurable Wigner elements in the little group.
 - `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_inv_mul` : the turn of the
   spin frame between two measurable choices is measurable.
+- `Lorentz.ISL2C.StandardLorentzTransformation.aestronglyMeasurable_toLorentzGroup` : measurable
+  standard transformations give measurable Lorentz transformations.
 - `Lorentz.ISL2C.StandardLorentzTransformation.tendsto_wignerElement_ofSL2C` : where the
   standard transformations are continuous, the Wigner element of a Lorentz transformation tends
   to the identity as its lift in `SL(2, ℂ)` does.
@@ -370,6 +373,21 @@ lemma aestronglyMeasurable_inv_mul (L L' : StandardLorentzTransformation q)
         (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
   aestronglyMeasurable_of_measurable_coe
     ((L.measurable_coe_inv_mul L' hL hL').comp measurable_subtypeVal) μ
+
+/-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
+four-momentum. Then so do their Lorentz transformations `toLorentzGroup (L k)`, at the momenta `k`
+of the orbit. Here measurable means almost everywhere strongly measurable for the measure `μ` on
+the orbit. -/
+lemma aestronglyMeasurable_toLorentzGroup (L : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) (μ : Measure (MulAction.orbit (restricted 3) q)) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q => toLorentzGroup (L k)) μ := by
+  have he : Topology.IsEmbedding fun A : SL(2, ℂ) => (A : Matrix (Fin 2) (Fin 2) ℂ) :=
+    Matrix.SpecialLinearGroup.isClosedEmbedding_val.isEmbedding
+  have := he.isInducing.pseudoMetrizableSpace
+  have hA : AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q => L k) μ := by
+    rw [← he.aestronglyMeasurable_comp_iff]
+    exact (hL.comp measurable_subtypeVal).aestronglyMeasurable
+  exact continuous_toLorentzGroup.comp_aestronglyMeasurable hA
 
 /-!
 

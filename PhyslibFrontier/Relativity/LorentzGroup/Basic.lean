@@ -17,6 +17,9 @@ identity, `LorentzGroup.mul_minkowskiMatrix_mul_transpose`. Since the Minkowski 
 diagonal, the identity has a short form in components. It is a sum over one index, with the
 diagonal entry of the Minkowski matrix as the weight. This is the form that appears when the chain
 rule is applied twice to a field composed with a Lorentz transformation, as for the d'Alembertian.
+The same identities bound every entry of the matrix by its time-time entry in absolute value.
+For a boost this entry is the Lorentz factor, so no entry of a boost grows faster than its
+Lorentz factor.
 
 The little group of a four-momentum along a basis vector consists of the Lorentz transformations
 fixing that basis vector. A Lorentz transformation fixes a basis vector exactly when the
@@ -37,6 +40,8 @@ four-vector along the time axis, such as the four-momentum of a particle at rest
 
 - `LorentzGroup.sum_minkowskiMatrix_mul_mul_eq` : the components of a Lorentz transformation,
   weighted by the diagonal of the Minkowski matrix, reproduce the Minkowski matrix.
+- `LorentzGroup.abs_val_apply_le_abs_val_inl_inl` : every entry of a Lorentz transformation is at
+  most its time-time entry in absolute value.
 - `LorentzGroup.smul_basis_eq_basis_iff` : a Lorentz transformation fixes a basis vector exactly
   when the corresponding column of its matrix equals that of the identity matrix.
 - `LorentzGroup.val_apply_eq_of_smul_basis_eq` : the corresponding row of its matrix then equals
@@ -89,6 +94,35 @@ lemma sum_minkowskiMatrix_mul_mul_eq (Λ : LorentzGroup d) (ν ρ : Fin 1 ⊕ Fi
   rw [Matrix.mul_apply, Finset.sum_eq_single μ (fun κ _ h => by
     rw [minkowskiMatrix.off_diag_zero h, mul_zero]) (by simp), Matrix.transpose_apply]
   ring
+
+/-- Every entry `Λ.1 μ ν` of the matrix of a Lorentz transformation `Λ` is at most, in absolute
+value, its time-time entry `Λ.1 (Sum.inl 0) (Sum.inl 0)`. -/
+lemma abs_val_apply_le_abs_val_inl_inl (Λ : LorentzGroup d) (μ ν : Fin 1 ⊕ Fin d) :
+    |Λ.1 μ ν| ≤ |Λ.1 (Sum.inl 0) (Sum.inl 0)| := by
+  have hrow := sum_minkowskiMatrix_mul_mul_eq Λ (Sum.inl 0) (Sum.inl 0)
+  have hcol (κ : Fin 1 ⊕ Fin d) := sum_minkowskiMatrix_mul_mul_eq (transpose Λ) κ κ
+  simp only [transpose_val, Matrix.transpose_apply, Fintype.sum_sum_type, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, minkowskiMatrix.inl_0_inl_0,
+    minkowskiMatrix.inr_i_inr_i, one_mul, neg_one_mul, Finset.sum_neg_distrib,
+    ← sub_eq_add_neg] at hrow hcol
+  have hle (f : Fin d → ℝ) (i : Fin d) : f i * f i ≤ ∑ j, f j * f j :=
+    Finset.single_le_sum (fun j _ => mul_self_nonneg (f j)) (Finset.mem_univ i)
+  rw [← sq_le_sq]
+  rcases μ with μ | j <;> rcases ν with ν | i
+  · rw [Fin.fin_one_eq_zero μ, Fin.fin_one_eq_zero ν]
+  · rw [Fin.fin_one_eq_zero μ]
+    have := hle (fun j => Λ.1 (Sum.inl 0) (Sum.inr j)) i
+    nlinarith
+  · rw [Fin.fin_one_eq_zero ν]
+    have h0 := hcol (Sum.inl 0)
+    simp only [minkowskiMatrix.inl_0_inl_0] at h0
+    have := hle (fun j => Λ.1 (Sum.inr j) (Sum.inl 0)) j
+    nlinarith
+  · have hi := hcol (Sum.inr i)
+    simp only [minkowskiMatrix.inr_i_inr_i] at hi
+    have h1 := hle (fun j => Λ.1 (Sum.inr j) (Sum.inr i)) j
+    have h2 := hle (fun j => Λ.1 (Sum.inl 0) (Sum.inr j)) i
+    nlinarith
 
 /-!
 
