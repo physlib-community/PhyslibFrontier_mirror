@@ -39,19 +39,38 @@
 - `SpaceTime.deriv_sum_const_mul` in `PhyslibFrontier/SpaceAndTime/SpaceTime/Derivatives.lean`: the
   derivative of a contraction `∑ μ, η μ μ * f μ x`.
 
+- `TraceReverse.lean`: trace reversal, its trace, trace negation (`trace_traceReverse_eq_neg`)
+  and involution in four spacetime dimensions,
+  derivatives, wave operator and divergence. Added `SpaceTime.deriv_const_mul`
+  and `SpaceTime.deriv_sub_const_mul`.
+- `Divergence.lean`: `divergence` and its component formula.
+- `General/StressEnergyTensorField.lean` and `LinearizedEinsteinEquation.lean`: the source
+  and field equation independent of gauge.
+- `HarmonicGauge.lean`: harmonic gauge, Ricci, scalar
+  and Einstein tensors in this gauge,
+  and the sourced wave equation equivalence for `c = 1`.
+
+- Harmonic gauge proofs use `linearizedScalarCurvature_eq_sum`, `linearizedEinsteinTensor_apply`
+  and `linearizedEinsteinEquation_iff` for the component formulas.
+
+- Clarified the wave operator subtraction and linked both stress-energy passages on page 11.
+
+- Documented that the source type imposes neither symmetry nor conservation and made the
+  pointwise subtraction in `deriv_sub_const_mul` explicit.
+
 ## Next steps
+- Derive the gauge transformation of the trace-reversed divergence by differentiating
+  `trace_gaugeTransform`, then characterize residual freedom by `□ξ = 0`.
 
 1. The second Bianchi identity `∂_κ R_μνρσ + ∂_ρ R_μνσκ + ∂_σ R_μνκρ = 0`, the contracted identity
    `∂_ν R = 2 ∂^μ R_μν`, and the vanishing divergence of the linearized Einstein tensor. See the tip
    below.
-2. The trace-reversed perturbation `h̄_μν = h_μν - ½ η_μν h`, whose trace is `-h` in four
-   dimensions, and the harmonic gauge condition. How the condition changes under a gauge
-   transformation (`□ξ_ν` appears).
-3. The linearized Einstein equation, and its form `□h̄_μν = -16πG T_μν` in harmonic gauge.
-4. Plane gravitational waves with two transverse traceless polarisations. See
+2. Package the field equation with physical constants and units restored, and derive source
+   conservation from the Bianchi identity.
+3. Plane gravitational waves with two transverse traceless polarisations. See
    `PhyslibFrontier/SpaceAndTime/SpaceTime/PlaneWave.lean`.
-5. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
-6. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
+4. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
+5. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
    `η + ε h`. So far the formula is the definition. It needs Christoffel symbols of a metric in
    coordinates, which Physlib does not have.
 

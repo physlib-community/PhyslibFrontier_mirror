@@ -81,6 +81,11 @@ noncomputable def linearizedEinsteinTensor (h : MetricPerturbation d) (x : Space
     (μ ν : Fin 1 ⊕ Fin d) : ℝ :=
   h.linearizedRicciTensor x μ ν - 1 / 2 * η μ ν * h.linearizedScalarCurvature x
 
+lemma linearizedEinsteinTensor_apply (h : MetricPerturbation d) (x : SpaceTime d)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    h.linearizedEinsteinTensor x μ ν =
+      h.linearizedRicciTensor x μ ν - 1 / 2 * η μ ν * h.linearizedScalarCurvature x := rfl
+
 /-- The Einstein tensor of Minkowski space vanishes. -/
 @[simp]
 lemma linearizedEinsteinTensor_zero (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :

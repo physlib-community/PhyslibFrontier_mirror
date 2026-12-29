@@ -71,6 +71,9 @@ trace of the linearized Ricci tensor. -/
 noncomputable def linearizedScalarCurvature (h : MetricPerturbation d) (x : SpaceTime d) : ℝ :=
   ∑ μ, η μ μ * h.linearizedRicciTensor x μ μ
 
+lemma linearizedScalarCurvature_eq_sum (h : MetricPerturbation d) (x : SpaceTime d) :
+    h.linearizedScalarCurvature x = ∑ μ, η μ μ * h.linearizedRicciTensor x μ μ := rfl
+
 /-- The scalar curvature of Minkowski space vanishes. -/
 @[simp]
 lemma linearizedScalarCurvature_zero (x : SpaceTime d) :
