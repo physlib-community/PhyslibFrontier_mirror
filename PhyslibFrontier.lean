@@ -161,6 +161,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntis
 import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Space.Integrable
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L2Space
+import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Indicator
 import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
@@ -535,6 +536,7 @@ import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.ProcaPlaneWaveIntegral
+import PhyslibFrontier.Relativity.Poincare.SpinOperator
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase

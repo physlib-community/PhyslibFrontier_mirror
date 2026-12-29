@@ -2894,6 +2894,26 @@ solving the Proca equation with Physlib's `toFieldStrength` are dense; any measu
 `ProcaPlaneWaveIntegral/` would push the root import line past 100 characters. In that file write
 `ISL2C.` for the one-particle and potential lemmas, and `SL2C.toLorentzGroup`.
 
+Spin operators on the one-particle space: new `Poincare/SpinOperator.lean`,
+`ISL2C.spinOperator μ n i : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →L[ℂ] …` (any orbit `q`, any
+measure; Mathlib's `ContinuousLinearMap.compLpL` of `Matrix.toEuclideanCLM (spinMatrix n i)`),
+`coeFn_spinOperator`, `inner_spinOperator_left`, `isSelfAdjoint_spinOperator`, the commutation
+relations `spinOperator_spinOperator_sub_spinOperator_spinOperator`, `sum_spinOperator_spinOperator`
+(`j (j + 1)`), `spinOperator_two_of_ae_apply_eq_zero` (z eigenstates), domain and commutation with
+`fourMomentumOperator` (`fourMomentumOperator_spinOperator`), and on `μₘ` with
+`inducedUnitaryRepresentationSpin`: commutes with translations, vector operator under `SU(2)`
+(`inducedUnitaryRepresentationSpin_ofSL2C_spinOperator`) and
+`inducedUnitaryRepresentationSpin_ofSL2C_rotationAxis` (the rotation is `exp(-(θ I) • S_i)` after
+the trivially induced action, the orbital part). New ForMathlib
+`MeasureTheory/Function/LpSpace/Basic.lean`: `ContinuousLinearMap.id_compLpL`, `comp_compLpL`,
+`exp_compLpL` (via `NormedSpace.map_exp_of_mem_ball (𝕂 := 𝕜)`: `map_exp` needs `NormedAlgebra ℚ`,
+which `E →L[𝕜] E` lacks). Cites Polyzou et al. §4 eq. (73) and §5.1 eq. (111). Tips: pointwise
+CLM algebra with root `mul_apply_eq_comp`, `sub_apply`, `sum_apply`, `smul_apply`,
+`one_apply_eq_self` (`ContinuousLinearMap.mul_apply` does not exist); the matrix exponential under
+`Matrix.Norms.Operator` differs only in instances from the default one, close with `rfl` after
+rewriting by `NormedSpace.map_exp`; pull an a.e. statement back along a Lorentz transformation with
+`(measurePreserving_smul _ μ).quasiMeasurePreserving.ae`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3031,10 +3051,14 @@ solving the Proca equation with Physlib's `toFieldStrength` are dense; any measu
    `A ∈ SU(2)`, the rotations about every axis as `exp(-I θ S_i)` and the spin operators as a
    vector operator for the little group (see Done). Still open: rotations about an arbitrary
    unit axis `n` as `exp(-I θ n·S)` (needs a lifted rotation about `n`, e.g. from
-   `exists_cayleyKleinRotation_apply_two`, and `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`),
-   and the spin operators `Matrix.toEuclideanCLM (spinMatrix n i)` on the one-particle space (the
-   spin part of the generators of the rotations in `inducedUnitaryRepresentationSpin`; the
-   orbital part acts on the momentum). The continuous-spin
+   `exists_cayleyKleinRotation_apply_two`, and `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`).
+   The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
+   them: the orbital angular momentum as the generator of the trivially induced rotations (an
+   unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
+   generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on
+   the one-particle space (canonical spin `S = (Λ_c(P)⁻¹ W) / (m c)`, Polyzou eq. (63)); spin
+   operators for the spin one-half `ℂ²` (`n = 1`) and spin-one vector realizations through
+   `spinOneEquiv`. The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so
