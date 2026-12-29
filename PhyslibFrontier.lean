@@ -548,6 +548,8 @@ import PhyslibFrontier.Relativity.Poincare.MassiveLightFrontBoost
 import PhyslibFrontier.Relativity.Poincare.MomentumAction
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
+import PhyslibFrontier.Relativity.Poincare.PauliLubanskiMatrix
+import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.InducedUnitaryRepresentation

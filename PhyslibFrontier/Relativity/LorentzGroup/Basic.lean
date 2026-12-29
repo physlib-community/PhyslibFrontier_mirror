@@ -40,6 +40,8 @@ four-vector along the time axis, such as the four-momentum of a particle at rest
 
 - `LorentzGroup.sum_minkowskiMatrix_mul_mul_eq` : the components of a Lorentz transformation,
   weighted by the diagonal of the Minkowski matrix, reproduce the Minkowski matrix.
+- `LorentzGroup.sum_minkowskiMatrix_mul_mul_eq'` : the same for the columns of a Lorentz
+  transformation.
 - `LorentzGroup.abs_val_apply_le_abs_val_inl_inl` : every entry of a Lorentz transformation is at
   most its time-time entry in absolute value.
 - `LorentzGroup.smul_basis_eq_basis_iff` : a Lorentz transformation fixes a basis vector exactly
@@ -94,6 +96,13 @@ lemma sum_minkowskiMatrix_mul_mul_eq (Λ : LorentzGroup d) (ν ρ : Fin 1 ⊕ Fi
   rw [Matrix.mul_apply, Finset.sum_eq_single μ (fun κ _ h => by
     rw [minkowskiMatrix.off_diag_zero h, mul_zero]) (by simp), Matrix.transpose_apply]
   ring
+
+/-- A Lorentz transformation preserves the Minkowski metric, written with the columns of its
+matrix. -/
+lemma sum_minkowskiMatrix_mul_mul_eq' (Λ : LorentzGroup d) (ν ρ : Fin 1 ⊕ Fin d) :
+    ∑ μ, minkowskiMatrix μ μ * (Λ.1 μ ν * Λ.1 μ ρ) = minkowskiMatrix ν ρ := by
+  simpa only [transpose_val, Matrix.transpose_apply] using
+    sum_minkowskiMatrix_mul_mul_eq (transpose Λ) ν ρ
 
 /-- Every entry `Λ.1 μ ν` of the matrix of a Lorentz transformation `Λ` is at most, in absolute
 value, its time-time entry `Λ.1 (Sum.inl 0) (Sum.inl 0)`. -/

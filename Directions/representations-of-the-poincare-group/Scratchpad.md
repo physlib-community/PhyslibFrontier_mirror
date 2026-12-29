@@ -3121,6 +3121,41 @@ rewrites `Λ` inside the other side, so first rewrite that side into `R *ᵥ u` 
 `⨯₃` binds tighter than `*ᵥ`, so parenthesize `(M *ᵥ a) ⨯₃ (M *ᵥ b)`. Docs say "spin expectation
 value" (for `v` of unit length), not "mean spin".
 
+Pauli–Lubanski vector on the massive one-particle space: new `Poincare/PauliLubanskiMatrix.lean`,
+`ISL2C.pauliLubanskiMatrix L n k μ = ∑ i, (m c Λ.1 μ (inr i) : ℂ) • spinMatrix n i`
+(`Λ = toLorentzGroup (L k)`, any `L : StandardLorentzTransformation (restMomentum c m)`; the
+canonical-spin form, Polyzou eq. (63) read backwards), `_def`,
+`pauliLubanskiMatrix_eq_sum_toMatrix_pauliLubanski` (`Λ` applied to the Lie-algebra `I ρ_n(W^i)`
+at rest; the long lemma name only fits after `open lorentzAlgebra in`, placed before the
+docstring), the rest values (`L k = 1`: time component `0`, spatial `m c S_j`), `isHermitian_…`,
+`W·k = 0` on the orbit (`sum_smul_pauliLubanskiMatrix_eq_zero`, weights `η μμ k μ`) and
+`W² = -(m c)² j (j + 1)` at every `k` (`sum_minkowskiMatrix_smul_pauliLubanskiMatrix_mul_self`;
+proof: `generalize toLorentzGroup (L k) = Λ` after unfolding, then the column identity),
+`toEuclideanCLM_pauliLubanskiMatrix_apply`. Helper `LorentzGroup/Basic.lean`
+`sum_minkowskiMatrix_mul_mul_eq'` (the column version of `sum_minkowskiMatrix_mul_mul_eq`).
+New `Poincare/PauliLubanskiOperator.lean`: `ISL2C.pauliLubanskiOperator ρ L n μ` (measure `ρ`,
+spacetime index `μ`; `LinearPMap` multiplying by `toEuclideanCLM (pauliLubanskiMatrix …)`, domain
+the states keeping square integrability, built like `fourMomentumOperator`), `mem_domain_…_iff`,
+`coeFn_…`, `coeFn_…_eq_sum_spinOperator` (combination of `spinOperator`),
+`isFormalAdjoint_…`, `sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero`
+(`∑ μ, P_{e_μ} (W^μ f) = 0`, no `η`: `P_{e_μ}` multiplies by `k_μ`; reviewers want `_eq_zero` in
+the name) and `sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator` (the second
+Casimir, domain hypotheses as for `P²`). Tips: in this namespace `smul_zero`, `zero_apply` need
+`_root_.`; `ContinuousLinearMap.sum_apply` does not exist, use root `sum_apply`. Docs: reviewers
+want each lemma docstring as one physical sentence ("is symmetric", "is orthogonal to the
+four-momentum"), with no restated sums, entries or domain hypotheses, and no docstring at all on
+technical lemmas such as `mem_domain_…_iff` and `toEuclideanCLM_pauliLubanskiMatrix_apply`.
+Left out for size (planned next change, the code was written and compiled): the growth bound
+`∃ C, ∀ k ∈ orbit, ∀ v, ‖toEuclideanCLM (M k μ) v‖ ≤ C * ‖k‖ * ‖v‖` (via
+`abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum`, `L.toLorentzGroup_smul_eq`,
+`abs_component_le_norm`, `ContinuousLinearMap.le_opNorm`), measurability of
+`k ↦ toEuclideanCLM (M k μ) (F k)` for measurable `L` (via `toEuclideanCLM_pauliLubanskiMatrix_apply`,
+`aestronglyMeasurable_toLorentzGroup`, `Finset.aestronglyMeasurable_fun_sum`), then domain lemmas:
+states with `‖k‖ • f k` in `L²` (`MemLp.of_le_mul (c := |C|)`), states vanishing for `r < ‖k‖`
+(`(Lp.memLp f).const_smul |r|` with a real scalar), the cut-offs `toLp` of
+`{k | ‖k‖ ≤ r}.indicator F`, and the dense domain (copy `dense_domain_fourMomentumOperator` with
+`measurableSet_le ((continuous_norm.comp continuous_subtypeVal).measurable) measurable_const`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3179,8 +3214,13 @@ value" (for `v` of unit length), not "mean spin".
    range in general (any `μ`, not only open-positive measures, and complex `z`, so a
    characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
-   unbounded operators; the commuting resolvents are done), and the Pauli–Lubanski operators on
-   the one-particle space (`W²` as the second Casimir). The massive light-front boost
+   unbounded operators; the commuting resolvents are done). The massive Pauli–Lubanski
+   operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done); next for them:
+   their dense domain (the growth bound and measurability, see Done), Poincaré covariance
+   (`U(g) W^μ U(g)⁻¹ = ∑ ν, Λ_g^{-1}…`: from `lorentz_eq_mul_wignerElement` and
+   `spinRepresentation_toEuclideanCLM_spinMatrix_apply`, the vector-operator law), `W⁰ = k⃗·S⃗` for
+   `standardBoost` (needs the symmetry of `toLorentzGroup` of a Hermitian matrix, not yet proved)
+   and a massless version (`W^μ = λ P^μ` on the helicity spaces). The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)
@@ -3283,8 +3323,7 @@ value" (for `v` of unit length), not "mean spin".
    Cartesian spin-one operators `spinOneOperator` are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
-   generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on
-   the one-particle space (canonical spin `S = (Λ_c(P)⁻¹ W) / (m c)`, Polyzou eq. (63)); spin
+   generators; spin
    operators for the spin one-half `ℂ²` (`n = 1`, already `spinOperator μ 1`; possibly stated
    with `spinMatrix_eq_half_smul_pauliMatrix` as `σ_i / 2`); `spinOneOperator` with light-front
    spin (needs a light-front spin-one action). The continuous-spin
