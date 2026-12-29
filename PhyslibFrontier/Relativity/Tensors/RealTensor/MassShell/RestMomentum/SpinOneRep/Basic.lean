@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import PhyslibFrontier.Relativity.LorentzAlgebra.SpinOneMatrix
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
 public import PhyslibFrontier.Relativity.SL2C.Basic
@@ -40,7 +41,10 @@ component `J_z = 0`. The circular vectors `![1, s I, 0]`, with the sign `s = ± 
 phase `exp(-s I θ)` under the rotation by the angle `θ`. So they have `J_z = s`, writing the
 rotation as `exp(-I θ J_z)`. Up to normalization and sign these are the spherical basis vectors.
 The lifted rotation by the angle `θ` about a unit vector `u`, `Lorentz.SL2C.axisAngleRotation`,
-turns a polarization vector `v` by Rodrigues' formula. The new vector is
+acts by the exponential of `-(θ * I)` times the spin along `u`. The spin along `u` is
+`∑ i, u i • lorentzAlgebra.spinOneMatrix i`, built from the spin-one matrices in the Cartesian
+basis. So these matrices generate the rotations of polarization vectors. Written out, the
+lifted rotation turns a polarization vector `v` by Rodrigues' formula. The new vector is
 `cos θ • v + sin θ • (u ⨯₃ v) + ((1 - cos θ) * (u ⬝ᵥ v)) • u`. It is the same formula as for real
 spatial vectors, applied to complex ones.
 Unlike spin one-half, a rotation by `2 π` leaves every polarization vector unchanged. Its lift is
@@ -79,6 +83,10 @@ representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the mod
   `J_z = ± 1`.
 - `Lorentz.Vector.spinOneRepresentation_rotationAxis_two_pi` : a rotation by `2 π` acts
   trivially.
+- `Lorentz.Vector.spinOneRepresentation_axisAngleRotation_eq_toEuclideanCLM` : the spin along
+  any axis generates the rotations about it.
+- `Lorentz.Vector.spinOneRepresentation_rotationAxis` : the spin-one matrix along each coordinate
+  axis generates the rotations about it.
 - `Lorentz.Vector.spinOneRepresentation_axisAngleRotation` : a rotation about any axis turns a
   polarization vector by Rodrigues' formula.
 
@@ -263,6 +271,45 @@ lemma spinOneRepresentation_rotationAxis_two_pi (hm : m ≠ 0) (i : Fin 3)
     dotProduct, Matrix.one_apply, apply_ite Complex.ofReal]
 
 open Matrix in
+/-- The spin along any axis generates the rotations of polarization vectors about this axis. Let
+`u` be a unit vector. The lifted rotation by the angle `θ` about `u` acts on a polarization vector
+by the exponential of `-(θ * I)` times `∑ i, u i • lorentzAlgebra.spinOneMatrix i`, with `I` the
+imaginary unit. The mass is nonzero. -/
+lemma spinOneRepresentation_axisAngleRotation_eq_toEuclideanCLM (hm : m ≠ 0) (u : Fin 3 → ℝ)
+    (hu : ∑ i, u i ^ 2 = 1) (θ : ℝ) (v : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm ⟨axisAngleRotation u hu θ,
+      (mem_comap_stabilizer_restMomentum_iff hm _).mpr
+        (axisAngleRotation_mem_specialUnitaryGroup u hu θ)⟩ v =
+      Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+        (NormedSpace.exp (-(θ * I) • ∑ i, (u i : ℂ) • lorentzAlgebra.spinOneMatrix i)) v := by
+  rw [spinOneRepresentation_apply, lorentzAlgebra.exp_neg_mul_I_smul_sum_smul_spinOneMatrix hu]
+  congr 2
+  ext i j
+  rw [Matrix.of_apply, toLorentzGroup_axisAngleRotation_eq_fromBlocks, fromBlocks_apply₂₂]
+  simp [vecMulVec_apply, Matrix.one_apply, apply_ite Complex.ofReal]
+
+/-- The spin along each coordinate axis generates the rotations of polarization vectors about this
+axis. The lifted rotation by the angle `θ` about the axis `i` acts on a polarization vector by the
+exponential of `-(θ * I)` times `lorentzAlgebra.spinOneMatrix i`, with `I` the imaginary unit. The
+mass is nonzero. -/
+lemma spinOneRepresentation_rotationAxis (hm : m ≠ 0) (i : Fin 3) (θ : ℝ)
+    (v : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm ⟨rotationAxis i θ,
+      rotationAxis_mem_comap_stabilizer_restMomentum hm i θ⟩ v =
+      Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+        (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinOneMatrix i)) v := by
+  have hu : ∑ j, (Pi.single i 1 : Fin 3 → ℝ) j ^ 2 = 1 := by simp [Pi.single_apply]
+  have h : (⟨rotationAxis i θ, rotationAxis_mem_comap_stabilizer_restMomentum hm i θ⟩ :
+      (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+        toRestrictedLorentzGroup) = ⟨axisAngleRotation (Pi.single i 1) hu θ,
+      (mem_comap_stabilizer_restMomentum_iff hm _).mpr
+        (axisAngleRotation_mem_specialUnitaryGroup _ hu θ)⟩ :=
+    Subtype.ext (axisAngleRotation_single i hu θ).symm
+  rw [h, spinOneRepresentation_axisAngleRotation_eq_toEuclideanCLM,
+    Finset.sum_eq_single i (fun j _ hj => by rw [Pi.single_eq_of_ne hj, ofReal_zero, zero_smul])
+      (by simp), Pi.single_eq_same, ofReal_one, one_smul]
+
+open Matrix in
 /-- Rodrigues' rotation formula for polarization vectors. Let `u` be a unit vector, and `u'` the
 same vector with complex components. The lifted rotation by the angle `θ` about `u` turns the
 polarization vector `v` into `cos θ • v + sin θ • (u' ⨯₃ v) + ((1 - cos θ) * (u' ⬝ᵥ v)) • u'`.
@@ -275,17 +322,11 @@ lemma spinOneRepresentation_axisAngleRotation (hm : m ≠ 0) (u : Fin 3 → ℝ)
       WithLp.toLp 2 ((Real.cos θ : ℂ) • v.ofLp +
         (Real.sin θ : ℂ) • ((fun i => (u i : ℂ)) ⨯₃ v.ofLp) +
         (((1 - Real.cos θ : ℝ) : ℂ) * ((fun i => (u i : ℂ)) ⬝ᵥ v.ofLp)) • fun i => (u i : ℂ)) := by
-  have hM : (Matrix.of fun i j =>
-      ((toLorentzGroup (axisAngleRotation u hu θ)).1 (Sum.inr i) (Sum.inr j) : ℂ)) =
-      (Real.cos θ : ℂ) • 1 + (Real.sin θ : ℂ) • (crossProductMatrix u).map ofRealHom +
-        ((1 - Real.cos θ : ℝ) : ℂ) • vecMulVec (fun i => (u i : ℂ)) fun i => (u i : ℂ) := by
-    ext i j
-    rw [Matrix.of_apply, toLorentzGroup_axisAngleRotation_eq_fromBlocks, fromBlocks_apply₂₂]
-    simp [vecMulVec_apply, Matrix.one_apply, apply_ite Complex.ofReal]
   ext i
-  rw [ofLp_spinOneRepresentation_apply, hM, add_mulVec, add_mulVec, smul_mulVec, smul_mulVec,
-    smul_mulVec, one_mulVec, crossProductMatrix_map_mulVec, vecMulVec_mulVec, op_smul_eq_smul,
-    smul_smul]
+  rw [spinOneRepresentation_axisAngleRotation_eq_toEuclideanCLM, ofLp_toEuclideanCLM,
+    lorentzAlgebra.exp_neg_mul_I_smul_sum_smul_spinOneMatrix hu, add_mulVec, add_mulVec,
+    smul_mulVec, smul_mulVec, smul_mulVec, one_mulVec, crossProductMatrix_map_mulVec,
+    vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
   rfl
 
 end Vector

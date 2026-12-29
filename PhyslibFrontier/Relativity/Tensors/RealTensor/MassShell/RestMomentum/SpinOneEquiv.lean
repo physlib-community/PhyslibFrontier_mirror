@@ -50,6 +50,11 @@ circular polarization vector `![1, -I, 0]` is `√2` times the state of spin com
 agrees with the phases of these vectors under rotations about the z axis, computed in both
 representations.
 
+The spin matrices agree too. The spin-one matrices `lorentzAlgebra.spinOneMatrix i` act on
+polarization vectors, with entries `-I ε_{ijk}`. The equivalence turns them into the spin matrices
+`lorentzAlgebra.spinMatrix 2 i` of spin `1` on spin states. So the spin component along each axis
+is the same observable in both descriptions.
+
 ## ii. Key results
 
 - `Lorentz.Vector.spinOneEquiv` : the equivalence between the spin-one representation on
@@ -63,12 +68,15 @@ representations.
 - `Lorentz.Vector.spinOneEquiv_toLp_one_I_zero` and
   `Lorentz.Vector.spinOneEquiv_toLp_one_neg_I_zero` : the circular polarization vectors
   `![1, I, 0]` and `![1, -I, 0]` have spin component `1` and `-1`.
+- `Lorentz.Vector.spinOneEquiv_toEuclideanCLM_spinOneMatrix_apply` : the equivalence turns the
+  spin-one matrices of polarization vectors into the spin matrices of spin states.
 
 ## iii. Table of contents
 
 - A. The equivalence
 - B. Unitarity
 - C. Polarizations of definite spin
+- D. The spin matrices
 
 ## iv. References
 
@@ -83,6 +91,9 @@ representations.
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations and their little group.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Spin (physics), section Higher spins (the spin matrices of spin one in
+  the basis of spin states).
+  <https://en.wikipedia.org/wiki/Spin_(physics)#Higher_spins>. [ref: wikipedia_spin_physics]
 
 -/
 
@@ -217,6 +228,27 @@ lemma spinOneEquiv_toLp_one_neg_I_zero (hm : m ≠ 0) :
   ext j
   rw [ofLp_spinOneEquiv_apply, Matrix.sphericalBasisMatrix_mulVec_one_neg_I_zero]
   fin_cases j <;> simp
+
+/-!
+
+## D. The spin matrices
+
+-/
+
+/-- The equivalence turns the spin-one matrices of polarization vectors into the spin matrices of
+spin `1` on spin states. Applying the spin-one matrix along the axis `i` to a polarization vector
+and then the equivalence is the same as applying the equivalence first and then the spin matrix
+`lorentzAlgebra.spinMatrix 2 i`. The mass is nonzero. -/
+lemma spinOneEquiv_toEuclideanCLM_spinOneMatrix_apply (hm : m ≠ 0) (i : Fin 3)
+    (w : EuclideanSpace ℂ (Fin 3)) :
+    spinOneEquiv c hm (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+        (lorentzAlgebra.spinOneMatrix i) w) =
+      Matrix.toEuclideanCLM (n := Fin (2 + 1)) (𝕜 := ℂ) (lorentzAlgebra.spinMatrix 2 i)
+        (spinOneEquiv c hm w) := by
+  ext j
+  rw [ofLp_spinOneEquiv_apply, Matrix.ofLp_toEuclideanCLM, Matrix.ofLp_toEuclideanCLM,
+    ofLp_spinOneEquiv_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
+    Matrix.sphericalBasisMatrix_mul_spinOneMatrix]
 
 end Vector
 

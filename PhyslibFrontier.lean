@@ -506,6 +506,7 @@ import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.Covariance
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.MasslessMomentum
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.RestMomentum
 import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.Square
+import PhyslibFrontier.Relativity.LorentzAlgebra.SpinOneMatrix
 import PhyslibFrontier.Relativity.LorentzGroup.Basic
 import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Axis
 import PhyslibFrontier.Relativity.LorentzGroup.Boosts.Basic

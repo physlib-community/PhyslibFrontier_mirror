@@ -3028,6 +3028,33 @@ with a `Finset` sum fails: `rw [mulVec, dotProduct] at h` first; on `spinOperato
 the instance problem is otherwise stuck; `Matrix.mul_zero` (not `mul_zero`) for block products of
 different shapes.
 
+Spin-one matrices in the Cartesian basis: new `Relativity/LorentzAlgebra/SpinOneMatrix.lean`,
+`lorentzAlgebra.spinOneMatrix i = I • Matrix.of fun j k => ((rotation i).1 (inr j) (inr k) : ℂ)`
+(`I` times Physlib's rotation generator on space, i.e. `I` times Wikipedia's `L_i` of the 3D
+rotation group, `#Lie_algebra`, `wikipedia_3d_rotation_group`). Lemmas: `spinOneMatrix_apply`
+(`-I ε_{ijk}` as an `if` on `i + 1`, `i + 2`), the explicit `spinOneMatrix_zero/_one/_two`
+(`!![…]`; use them for computations), `isHermitian_…`, the commutation relations
+`spinOneMatrix_mul_spinOneMatrix_sub_spinOneMatrix_mul_spinOneMatrix`, `sum_spinOneMatrix_mul_self`
+(`= 2 • 1`), `spinOneMatrix_two_mulVec_single_two` (`= 0`), `spinOneMatrix_two_mulVec_one_I_zero`
+(`s • ![1, s I, 0]`), `sum_smul_spinOneMatrix` (`= I • (crossProductMatrix u).map ofRealHom`) and
+Rodrigues `exp_neg_mul_I_smul_sum_smul_spinOneMatrix` (unit `u`; via the ForMathlib
+`exp_smul_of_pow_three_eq_neg` on complex matrices, `← RingHom.mapMatrix_apply, ← map_pow` for
+powers of the mapped cross product matrix, then `← Complex.coe_smul` and `module`).
+`SpinOneRep/Basic.lean` section C: `spinOneRepresentation_axisAngleRotation_eq_toEuclideanCLM`
+(`exp(-(θ I) • ∑ u i • spinOneMatrix i)`; the Rodrigues lemma `spinOneRepresentation_axisAngleRotation`
+now follows from it, so the spatial-block computation appears once) and
+`spinOneRepresentation_rotationAxis` (each coordinate axis, via `axisAngleRotation_single` and a
+`Subtype.ext` equality of little-group elements; `rw` of `rotationAxis` inside `⟨_, proof⟩` fails).
+`SpinOneMatrix.lean` section E `Matrix.sphericalBasisMatrix_mul_spinOneMatrix`
+(`sphericalBasisMatrix * spinOneMatrix i = spinMatrix 2 i * sphericalBasisMatrix`, by entries with
+`field_simp`, `ring_nf` and `√2 ^ 2 = 2`, `I_sq`; reviewers wanted it as its own lemma rather than a
+`have`, then in the `Matrix` namespace (declared as `_root_.Matrix.…` inside `lorentzAlgebra`) and
+in `SpinOneMatrix.lean`, not `SpinOneEquiv.lean`, since it never mentions `spinOneEquiv`; that file
+now imports `SpinMatrix.lean` and `SphericalBasisMatrix.lean`; reuse it for the `L²` spin
+operators). `SpinOneEquiv.lean` section D `spinOneEquiv_toEuclideanCLM_spinOneMatrix_apply`
+(the equivalence turns `spinOneMatrix i` into `spinMatrix 2 i`). Tip: `Fin (2 + 1)` and `Fin 3`
+unify, so the two `toEuclideanCLM` sides typecheck with `(n := Fin (2 + 1))`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3176,9 +3203,17 @@ different shapes.
    vector operator for the little group (see Done), and so are the rotations about an arbitrary
    unit axis `u` as `exp(-I θ u·S)` (`axisAngleRotation`, see Done), and so are Rodrigues'
    matrix and formula for its Lorentz image, its action on `spinOneRepresentation` and on the
-   spin-one and spin `j` one-particle spaces (see Done). Possible addition: the spin-one matrices
-   in the Cartesian basis, `(S_i)_{jk} = -I ε_{ijk}`, with `spinOneRepresentation` of
-   `axisAngleRotation` as `exp(-I θ u·S)`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
+   spin-one and spin `j` one-particle spaces (see Done), and so are the spin-one matrices in the
+   Cartesian basis `spinOneMatrix` with `spinOneRepresentation` of `axisAngleRotation` as
+   `exp(-I θ u·S)` and their match with `spinMatrix 2` through `spinOneEquiv` (see Done). Next
+   for them: the vector-operator law `spinOneRepresentation A (S_i v) = ∑ j, R j i • S_j (…)`
+   (needs `R (a ⨯₃ b) = R a ⨯₃ R b` for `SO(3)`, not in Mathlib or Physlib, or the Lie-algebra
+   identity `adjointAction (toLorentzGroup A) (rotation i) = ∑ j, R j i • rotation j`, now a local
+   `have` in `homogeneousPolynomialRepresentation_adjointAction_rotation`, plus spatial blocks of
+   block-diagonal products; a proof through `spinOneEquiv` would need its own file, since the
+   statement does not mention the equivalence), and Cartesian spin operators on the spin-one
+   `L²` space (`compLpL` of `toEuclideanCLM (spinOneMatrix i)`), mapped to `spinOperator μ 2 i`
+   by `inducedUnitaryRepresentationCongr` of `spinOneEquiv`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
    generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on
