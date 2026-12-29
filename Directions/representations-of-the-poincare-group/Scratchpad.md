@@ -2727,7 +2727,7 @@ there as the Lie-algebra one; via Mathlib's
 `I_smul_toMatrix_homogeneousPolynomialRepresentation_pauliLubanski_restMomentum_inr`
 (`I ρ(W^i)` at rest is `m c` times `S_i`; not in key results, its prefixed name passes 100
 characters). `RestMomentum/SpinRep.lean` (now imports `SpinMatrix.lean`)
-`spinRepresentation_rotationAxis_two` (the little-group action of the z rotation is
+`spinRepresentation_rotationAxis` (now for every axis: the little-group action of the rotation is
 `Matrix.toEuclideanCLM` of that exponential). Cites Wikipedia Angular momentum operator
 (`wikipedia_angular_momentum_operator`, `#Commutation_relations`,
 `#Derivation_using_ladder_operators`, `#Angular_momentum_as_the_generator_of_rotations`). Tips:
@@ -2756,6 +2756,38 @@ is `-n / 2`). `LorentzAlgebra/HasHelicity.lean` gained `HasHelicity.pauliLubansk
 `p μ = 0` annihilate the state; reuse it). The `PauliLubanski` lemmas now live in the directory
 `LorentzAlgebra/PauliLubanski/` (`Basic`, `Covariance`, `MasslessMomentum`, `RestMomentum`,
 `Square`).
+
+Spin as a vector and rotations about every axis: `SL2C/CayleyKlein.lean` section B
+`exists_cayleyKlein_eq_of_mem_specialUnitaryGroup` (every `SU(2)` matrix is the Cayley–Klein
+element of its first column; proof via `star A = adjugate A`, Mathlib's `adjugate_fin_two`) and
+`toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup` (reuse it instead of going through
+`mem_comap_stabilizer_restMomentum_iff`). `SL2C/Basic.lean` (now imports frontier
+`LorentzGroup/Rotations.lean`) `mul_pauliMatrix_mul_conjTranspose_of_mem_rotations`
+(`A σ_j Aᴴ = ∑ i, R i j • σ_i` when `toLorentzGroup A` is a rotation; the `hj` block of
+`RestMomentum/Basic.lean` `mul_sum_pauliMatrix_mul_conjTranspose` now uses it).
+`SL2C/RotationAxis.lean` section D `rotationAxis_one_mul_rotationAxis_two_mul_inv`
+(`R_y(π/2) R_z(θ) R_y(π/2)⁻¹ = R_x(θ)`) and `rotationAxis_zero_mul_rotationAxis_two_mul_inv`
+(`R_x(-π/2) R_z(θ) R_x(-π/2)⁻¹ = R_y(θ)`). `LeftHandedWeylRepresentation.lean`
+`leftHandedWeylRepresentation_injective` (section A, faithful; via
+`toHermitianMatrix_injective` and Mathlib's `Matrix.ext_iff_mulVec`) and section G
+`leftHandedWeylRepresentation_adjointAction_rotation` (`SU(2)` `A`: `ρ_L(Ad J_i) = ∑ j, R j i • ρ_L(J_j)`).
+`HomogeneousPolynomialRepresentation/Basic.lean` section F
+`homogeneousPolynomialRepresentation_adjointAction_rotation` (same for `ρ_n`, via injectivity of
+`ρ_L`, so no Lorentz-algebra lemma about `adjointAction` of rotations was needed).
+`SpinMatrix.lean` section H `sum_toLorentzGroup_smul_spinMatrix` (`∑ j, R j i • S_j =
+M(A) S_i M(A⁻¹)`, `M` the `spinStateBasis` matrix), `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`
+(spin along the turned z axis generates `A R_z(θ) A⁻¹`, via Mathlib's `Matrix.exp_conj`) and
+`exp_neg_mul_I_smul_spinMatrix` (every axis). `RestMomentum/SpinRep.lean`:
+`spinRepresentation_rotationAxis` (every axis; replaces the former `_rotationAxis_two`, which was
+unused) and `spinRepresentation_toEuclideanCLM_spinMatrix_apply` (spin operators are a vector
+operator for the little group). `SpinStateBasis.lean` section A
+`toMatrix_homogeneousPolynomialRepresentation_mul_inv` / `_inv_mul` (the `spinStateBasis`
+matrices of `A` and `A⁻¹` multiply to `1`; reviewers rejected repeating this as local `have`s).
+Tips: `toMatrix (r • f)` for real `r` is `r • toMatrix f` by Mathlib's
+`LinearMapClass.map_smul_of_tower` (use `rw`, `simp` does not fire it), then `Complex.coe_smul` on
+matrices (on `Module.End ℂ` that rewrite fails; reviewers rejected a local `have` for this step);
+`IsUnit.of_mul_eq_one _ hU` for matrices; the CLM apply lemmas are root `mul_apply_eq_comp`, then
+`simpa` for sums and scalars.
 
 ## Next steps
 
@@ -2878,13 +2910,14 @@ is `-n / 2`). `LorentzAlgebra/HasHelicity.lean` gained `HasHelicity.pauliLubansk
    `D(A)` and the single massless helicity `-n / 2` are done (see Done). The spin matrices `spinMatrix` with their
    commutation relations, `S² = j (j + 1)`, ladder entries, the `n = 1` Pauli form, the z rotation
    as `exp(-I θ S_z)` (on `spinStateBasis` matrices and on `spinRepresentation`) and `W^i = m c S_i`
-   at rest are done (see Done). Still open: the x and y rotations as `exp(-I θ S_i)` (needs the
-   derivative of the group representation, or the covariance `D(A) S_i D(A)⁻¹ = ∑ R_{ji} S_j` for
-   `A ∈ SU(2)`, which should now follow from `homogeneousPolynomialRepresentation_adjointAction`
-   and the action of `adjointAction` on the rotation generators, e.g. conjugating `S_z` by the
-   lifted rotation by `π / 2` about y gives `S_x`), and the spin operators
-   `Matrix.toEuclideanCLM (spinMatrix n i)` on the one-particle space (the generators of the
-   rotations in `inducedUnitaryRepresentationSpin`). The continuous-spin
+   at rest are done (see Done), and so are the covariance `M(A) S_i M(A)⁻¹ = ∑ R_{ji} S_j` for
+   `A ∈ SU(2)`, the rotations about every axis as `exp(-I θ S_i)` and the spin operators as a
+   vector operator for the little group (see Done). Still open: rotations about an arbitrary
+   unit axis `n` as `exp(-I θ n·S)` (needs a lifted rotation about `n`, e.g. from
+   `exists_cayleyKleinRotation_apply_two`, and `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`),
+   and the spin operators `Matrix.toEuclideanCLM (spinMatrix n i)` on the one-particle space (the
+   spin part of the generators of the rotations in `inducedUnitaryRepresentationSpin`; the
+   orbital part acts on the momentum). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done). Still to do for them: irreducibility on `L²` for `μ ≠ 0`
    (Haar measure, Fourier series on the circle: Mathlib's `fourierBasis` lives on `AddCircle`, so

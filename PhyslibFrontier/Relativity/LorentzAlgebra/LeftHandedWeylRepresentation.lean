@@ -40,7 +40,7 @@ of the Lorentz algebra.
 The signs follow Physlib's action of `SL(2, ℂ)` on four-vectors. A matrix `A` sends the Hermitian
 matrix `Lorentz.Vector.toHermitianMatrix v` of a four-vector `v` to
 `A * Lorentz.Vector.toHermitianMatrix v * Aᴴ`. The representation is the derivative of this
-action.
+action. It is faithful. Different elements of the Lorentz algebra have different matrices.
 
 With the representation we show the following.
 
@@ -55,6 +55,8 @@ With the representation we show the following.
   only the multiples of the spin-down spinor have a helicity, and it is `-1 / 2`.
 - The representation is Lorentz covariant. Conjugating a generator by the Lorentz transformation
   of an `SL(2, ℂ)` matrix `A` conjugates its matrix by `A`. So helicity is Lorentz invariant.
+  For a spin rotation `A`, an element of `SU(2)`, the rotation generators transform as the
+  components of a vector.
 
 ## ii. Key results
 
@@ -65,6 +67,7 @@ With the representation we show the following.
   generators.
 - `lorentzAlgebra.leftHandedWeylRepresentation_mul_add_mul_conjTranspose` : the representation is
   the infinitesimal version of the action of `SL(2, ℂ)` on four-vectors.
+- `lorentzAlgebra.leftHandedWeylRepresentation_injective` : the representation is faithful.
 - `lorentzAlgebra.pauliLubanskiSquare_leftHandedWeylRepresentation` : the square of the
   Pauli–Lubanski vector gives spin one-half.
 - `lorentzAlgebra.exp_leftHandedWeylRepresentation_smul_rotation` and
@@ -77,6 +80,8 @@ With the representation we show the following.
   left-handed spinor has the single helicity `-1 / 2`.
 - `lorentzAlgebra.leftHandedWeylRepresentation_adjointAction` : the representation is Lorentz
   covariant.
+- `lorentzAlgebra.leftHandedWeylRepresentation_adjointAction_rotation` : under spin rotations the
+  rotation generators transform as a vector.
 - `lorentzAlgebra.hasHelicity_leftHandedWeylRepresentation_toLorentzGroup_smul_iff` : helicity is
   Lorentz invariant.
 
@@ -253,6 +258,17 @@ lemma eq_leftHandedWeylRepresentation_of_trace_eq_zero (X : lorentzAlgebra)
   · linear_combination (e1 + e4) / 2
   · linear_combination (e2 - e5) / 2
   · linear_combination (hD + e6 + e3) / 2
+
+/-- The representation on left-handed Weyl spinors is faithful. Two elements of the Lorentz algebra
+with the same matrix on left-handed Weyl spinors are equal. -/
+lemma leftHandedWeylRepresentation_injective :
+    Function.Injective leftHandedWeylRepresentation := by
+  intro X Y h
+  have hv (v : Lorentz.Vector 3) : X.1 *ᵥ v.val = Y.1 *ᵥ v.val := by
+    have hX := leftHandedWeylRepresentation_mul_add_mul_conjTranspose X v
+    rw [h, leftHandedWeylRepresentation_mul_add_mul_conjTranspose] at hX
+    exact congrArg Lorentz.Vector.val (Lorentz.Vector.toHermitianMatrix_injective hX).symm
+  exact Subtype.ext (Matrix.ext_iff_mulVec.mpr fun w => hv ⟨w⟩)
 
 /-!
 
@@ -646,6 +662,27 @@ lemma leftHandedWeylRepresentation_adjointAction (A : SL(2, ℂ)) (X : lorentzAl
       conjTranspose_mul]
     simp only [mul_assoc, mul_add, add_mul]
     rw [← mul_assoc (A⁻¹).1 A.1, hA, one_mul, ← mul_assoc A.1ᴴ (A⁻¹).1ᴴ, hA', one_mul]
+
+/-- The rotation generators transform as a vector under spin rotations. Let `A` be an `SL(2, ℂ)`
+matrix in `SU(2)`. Conjugate the rotation generator about the axis `i` by the rotation of `A`. On
+left-handed Weyl spinors its matrix is the sum over the axes `j` of the entry in row `j` and column
+`i` of the rotation times the matrix of the rotation generator about the axis `j`. -/
+lemma leftHandedWeylRepresentation_adjointAction_rotation {A : SL(2, ℂ)}
+    (hA : A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) (i : Fin 3) :
+    leftHandedWeylRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i)) =
+      ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) •
+        leftHandedWeylRepresentation (rotation j) := by
+  have hinv : (A⁻¹).1 = A.1ᴴ := by
+    rw [← Lorentz.SL2C.inverse_coe, ← Matrix.star_eq_conjTranspose]
+    exact Matrix.inv_eq_left_inv
+      (Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialUnitaryGroup_iff.mp hA).1)
+  rw [leftHandedWeylRepresentation_adjointAction, hinv, leftHandedWeylRepresentation_rotation,
+    Matrix.mul_smul, Matrix.smul_mul,
+    Lorentz.SL2C.mul_pauliMatrix_mul_conjTranspose_of_mem_rotations
+      (Lorentz.SL2C.toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup hA),
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [leftHandedWeylRepresentation_rotation, smul_comm, Complex.coe_smul]
 
 /-- On left-handed Weyl spinors, the matrix of the component `μ` of the Pauli–Lubanski vector at
 the transform of a four-momentum `p` by an `SL(2, ℂ)` matrix `A` is the Lorentz transform of the

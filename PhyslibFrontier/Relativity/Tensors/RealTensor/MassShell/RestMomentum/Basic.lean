@@ -463,19 +463,8 @@ lemma mul_sum_pauliMatrix_mul_conjTranspose (hm : m ≠ 0)
     A.1.1 * (∑ i, w i • σ (Sum.inr i)) * A.1.1ᴴ = ∑ i, Matrix.mulVec
       (Matrix.of fun i j => ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ)) w i •
         σ (Sum.inr i) := by
-  have hj (j : Fin 3) : A.1.1 * σ (Sum.inr j) * A.1.1ᴴ =
-      ∑ i, ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ) • σ (Sum.inr i) := by
-    have h := mul_toHermitianMatrix_mul_conjTranspose A.1 (basis (Sum.inr j))
-    have h0 := rotation_val_inl_inr (littleGroupToRotations c hm A) j
-    rw [coe_littleGroupToRotations] at h0
-    rw [toHermitianMatrix_basis, toHermitianMatrix_apply] at h
-    simp only [smul_eq_sum, basis_apply, mul_ite, mul_one, mul_zero, ↓reduceIte,
-      Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, zero_smul, zero_add,
-      pauliSelfAdjoint'_inr_val, Finset.sum_ite_eq, Finset.mem_univ, Fin.default_eq_zero, h0,
-      Matrix.mul_neg, Matrix.neg_mul] at h
-    refine neg_injective (h.trans ?_)
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun i _ => by rw [_root_.smul_neg, Complex.coe_smul]
+  have hj (j : Fin 3) := mul_pauliMatrix_mul_conjTranspose_of_mem_rotations
+    (littleGroupToRotations c hm A).2 j
   simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hj,
     Finset.smul_sum, smul_smul, Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.sum_smul]
   rw [Finset.sum_comm]

@@ -52,6 +52,9 @@ unitary spin `j` representation of the massive little group on a Hilbert space,
 - `Lorentz.SL2C.spinStateBasis` : the orthonormal basis of spin states.
 - `Lorentz.SL2C.homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis` : its vectors
   have definite spin along the z axis.
+- `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_mul_inv` and
+  `Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_inv_mul` : the matrices of `A` and
+  `A⁻¹` in this basis are inverse to each other.
 - `spinStateBasis_repr_homogeneousPolynomialRepresentation_spinStateBasis_zero` : the amplitudes of
   a rotated spin-up state (in the namespace `Lorentz.SL2C`, like the other key results).
 - the overlap of two rotated spin-up states, in the namespace `Lorentz.SL2C`:
@@ -160,6 +163,24 @@ lemma homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis (n : �
   rw [spinStateBasis_apply, map_smul,
     homogeneousPolynomialRepresentation_rotationAxis_two_homogeneousSubmoduleFinTwoBasis,
     smul_comm]
+
+/-- The matrix of an `SL(2, ℂ)` matrix `A` in the basis of spin states times the matrix of its
+inverse is the identity. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_mul_inv (n : ℕ) (A : SL(2, ℂ)) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n A) *
+      LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n A⁻¹) = 1 := by
+  rw [← LinearMap.toMatrix_mul, ← map_mul, mul_inv_cancel, map_one, LinearMap.toMatrix_one]
+
+/-- The matrix of the inverse of an `SL(2, ℂ)` matrix `A` in the basis of spin states times the
+matrix of `A` is the identity. -/
+lemma toMatrix_homogeneousPolynomialRepresentation_inv_mul (n : ℕ) (A : SL(2, ℂ)) :
+    LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n A⁻¹) *
+      LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+        (homogeneousPolynomialRepresentation n A) = 1 := by
+  rw [← LinearMap.toMatrix_mul, ← map_mul, inv_mul_cancel, map_one, LinearMap.toMatrix_one]
 
 /-!
 

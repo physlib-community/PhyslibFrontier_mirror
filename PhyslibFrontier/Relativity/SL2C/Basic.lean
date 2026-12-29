@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import Physlib.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
+public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.ToHermitianMatrix
 /-!
 
@@ -39,7 +40,9 @@ Lorentz transformations, which must be continuous to be induced to the Poincaré
 Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. Write
 `V` for the matrix `v⁰ - v⃗·σ⃗` of `v`, in Lean `Lorentz.Vector.toHermitianMatrix v`. The matrix
 `A V Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form used for the
-Lorentz covariance of the Dirac gamma matrices.
+Lorentz covariance of the Dirac gamma matrices. When the Lorentz transformation is a spatial
+rotation, conjugating the Pauli matrix of a spatial axis rotates that axis. The Pauli matrices
+then transform as the components of a vector.
 
 ## ii. Key results
 
@@ -60,6 +63,8 @@ Lorentz covariance of the Dirac gamma matrices.
   transformation of a matrix undoes that of its inverse on an orbit.
 - `Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
   of the transformed four-vector.
+- `Lorentz.SL2C.mul_pauliMatrix_mul_conjTranspose_of_mem_rotations` : a matrix whose Lorentz
+  transformation is a rotation rotates the Pauli matrices as a vector.
 
 ## iii. Table of contents
 
@@ -200,6 +205,26 @@ lemma mul_toHermitianMatrix_mul_conjTranspose (A : SL(2, ℂ)) (v : Lorentz.Vect
     Matrix.smul_mul, h, Finset.smul_sum, smul_smul, Lorentz.Vector.smul_eq_sum, Finset.sum_smul]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => by rw [mul_comm]
+
+open PauliMatrix in
+/-- Let `A` be an `SL(2, ℂ)` matrix whose Lorentz transformation is a spatial rotation. Then `A`
+conjugates the Pauli matrix of the spatial axis `j` into the sum over the axes `i` of the entry in
+row `i` and column `j` of the rotation times the Pauli matrix of the axis `i`. -/
+lemma mul_pauliMatrix_mul_conjTranspose_of_mem_rotations {A : SL(2, ℂ)}
+    (hA : toLorentzGroup A ∈ LorentzGroup.Rotations 3) (j : Fin 3) :
+    A.1 * σ (Sum.inr j) * A.1ᴴ =
+      ∑ i, ((toLorentzGroup A).1 (Sum.inr i) (Sum.inr j) : ℂ) • σ (Sum.inr i) := by
+  have h := mul_toHermitianMatrix_mul_conjTranspose A (Vector.basis (Sum.inr j))
+  have h0 : (toLorentzGroup A).1 (Sum.inl 0) (Sum.inr j) = 0 :=
+    LorentzGroup.rotation_val_inl_inr ⟨toLorentzGroup A, hA⟩ j
+  rw [Vector.toHermitianMatrix_basis, Vector.toHermitianMatrix_apply] at h
+  simp only [Lorentz.Vector.smul_eq_sum, Vector.basis_apply, mul_ite, mul_one, mul_zero,
+    ↓reduceIte, Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, zero_smul,
+    zero_add, pauliSelfAdjoint'_inr_val, Finset.sum_ite_eq, Finset.mem_univ, Fin.default_eq_zero,
+    h0, Matrix.mul_neg, Matrix.neg_mul] at h
+  refine neg_injective (h.trans ?_)
+  rw [← Finset.sum_neg_distrib]
+  exact Finset.sum_congr rfl fun i _ => by rw [_root_.smul_neg, Complex.coe_smul]
 
 end SL2C
 

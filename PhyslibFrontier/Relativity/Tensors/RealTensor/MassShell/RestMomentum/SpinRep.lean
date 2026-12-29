@@ -36,8 +36,10 @@ it to a unitary representation of the Poincaré cover with
 particle of spin `j`.
 
 The lifted rotation by the angle `θ` about the z axis multiplies the basis vector with index `k` by
-the phase `exp(((2 k - n) θ / 2) I)`, with `I` the imaginary unit. This rotation acts by the
-exponential `exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)` of the spin matrix along the z axis.
+the phase `exp(((2 k - n) θ / 2) I)`, with `I` the imaginary unit. More generally, the lifted
+rotation by `θ` about the axis `i` acts by the exponential
+`exp (-(θ * I) • lorentzAlgebra.spinMatrix n i)` of the spin matrix along this axis. The spin
+operators, the spin matrices acting on `ℂⁿ⁺¹`, transform as a vector under the little group.
 A rotation by `2 π` about any coordinate axis multiplies every state by `(-1) ^ n`. So states of
 half-integer spin change sign. No
 subspace other than zero and all of `ℂⁿ⁺¹` is kept by all rotations, so the representation is
@@ -58,8 +60,10 @@ rotation changes. For `n = 2` it is equivalent to the rotation of polarization v
   `Lorentz.Vector.inner_spinRepresentation_apply` : it is unitary.
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_single` : the basis vectors have definite
   spin along the z axis.
-- `Lorentz.Vector.spinRepresentation_rotationAxis_two` : the spin matrix along the z axis
+- `Lorentz.Vector.spinRepresentation_rotationAxis` : the spin matrix along each coordinate axis
   generates the rotations about this axis.
+- `Lorentz.Vector.spinRepresentation_toEuclideanCLM_spinMatrix_apply` : the spin operators
+  transform as a vector under the little group.
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_pi` : a rotation by `2 π` acts by
   `(-1) ^ n`.
 - `Lorentz.Vector.isIrreducible_spinRepresentation` : it is irreducible.
@@ -219,17 +223,40 @@ lemma spinRepresentation_rotationAxis_two_single (hm : m ≠ 0) (θ : ℝ) (k : 
     homogeneousPolynomialRepresentation_rotationAxis_two_spinStateBasis, map_smul,
     WithLp.toLp_smul]
 
-/-- The spin matrix along the z axis generates the rotations about this axis. The lifted rotation by
-the angle `θ` about the z axis acts on a spin state by the matrix
-`exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)`, with `I` the imaginary unit. The mass is
+/-- The spin matrix along each coordinate axis generates the rotations about this axis. The lifted
+rotation by the angle `θ` about the axis `i` acts on a spin state by the matrix
+`exp (-(θ * I) • lorentzAlgebra.spinMatrix n i)`, with `I` the imaginary unit. The mass is
 nonzero. -/
-lemma spinRepresentation_rotationAxis_two (hm : m ≠ 0) (θ : ℝ)
+lemma spinRepresentation_rotationAxis (hm : m ≠ 0) (i : Fin 3) (θ : ℝ)
     (v : EuclideanSpace ℂ (Fin (n + 1))) :
-    spinRepresentation c m n ⟨rotationAxis 2 θ,
-      rotationAxis_mem_comap_stabilizer_restMomentum hm 2 θ⟩ v =
+    spinRepresentation c m n ⟨rotationAxis i θ,
+      rotationAxis_mem_comap_stabilizer_restMomentum hm i θ⟩ v =
       Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
-        (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinMatrix n 2)) v := by
-  rw [spinRepresentation_apply, lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix_two]
+        (NormedSpace.exp (-(θ * I) • lorentzAlgebra.spinMatrix n i)) v := by
+  rw [spinRepresentation_apply, lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix]
+
+/-- The spin operators transform as a vector under the little group. Let `A` be a little-group
+matrix of a particle of nonzero mass. Applying `A` after the spin operator along the axis `i` is
+the same as applying `A` first and then the sum over the axes `j` of the entry in row `j` and
+column `i` of the rotation of `A` times the spin operator along the axis `j`. -/
+lemma spinRepresentation_toEuclideanCLM_spinMatrix_apply (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (i : Fin 3) (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    spinRepresentation c m n A
+        (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (lorentzAlgebra.spinMatrix n i) v) =
+      ∑ j, ((toLorentzGroup A.1).1 (Sum.inr j) (Sum.inr i) : ℂ) •
+        Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (lorentzAlgebra.spinMatrix n j)
+          (spinRepresentation c m n A v) := by
+  have h := congrArg (· * LinearMap.toMatrix (spinStateBasis n) (spinStateBasis n)
+      (homogeneousPolynomialRepresentation n A.1))
+    (lorentzAlgebra.sum_toLorentzGroup_smul_spinMatrix n
+      ((mem_comap_stabilizer_restMomentum_iff hm A.1).mp A.2) i)
+  simp only [Matrix.mul_assoc, toMatrix_homogeneousPolynomialRepresentation_inv_mul,
+    Matrix.mul_one] at h
+  have h' := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) M v) h
+  simp only [map_mul, Finset.sum_mul, map_sum, Matrix.smul_mul, map_smul, mul_apply_eq_comp] at h'
+  rw [spinRepresentation_apply, spinRepresentation_apply]
+  simpa using h'.symm
 
 /-- A rotation by `2 π` about any coordinate axis multiplies every spin state by `(-1) ^ n`. So
 the states of integer spin come back to themselves after a full turn, and the states of

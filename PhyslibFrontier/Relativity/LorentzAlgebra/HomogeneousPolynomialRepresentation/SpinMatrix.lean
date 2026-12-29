@@ -41,6 +41,13 @@ rotation by the angle `θ` about the z axis to the matrix `exp (-(θ * I) • sp
 rest, the spatial components of the Pauli–Lubanski vector are the mass times the speed of light
 times the spin.
 
+The spin is a vector. Conjugating the spin matrices by the matrix of a spin rotation `A`, an
+element of `SU(2)`, rotates them by the rotation of `A`. A rotation that turns the z axis into
+another axis therefore turns the spin matrix along the z axis into the spin matrix along that axis.
+With the lifted rotations by `π / 2` about the y axis and by `-π / 2` about the x axis, this shows
+that the spin matrix along every coordinate axis generates the rotations about it. The lifted
+rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) • spinMatrix n i)`.
+
 ## ii. Key results
 
 - `lorentzAlgebra.spinMatrix` : the spin matrix along a coordinate axis.
@@ -59,6 +66,10 @@ times the spin.
   half the Pauli matrices.
 - `lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix_two` : the spin matrix along the z axis
   generates the rotations about this axis.
+- `lorentzAlgebra.sum_toLorentzGroup_smul_spinMatrix` : the spin matrices transform as a vector
+  under spin rotations.
+- `lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix` : the spin matrix along each coordinate axis
+  generates the rotations about this axis.
 
 ## iii. Table of contents
 
@@ -69,6 +80,7 @@ times the spin.
 - E. The raising and lowering matrices
 - F. Spin one-half
 - G. Rotations and the Pauli–Lubanski vector
+- H. Spin rotations of the spin matrices
 
 ## iv. References
 
@@ -91,7 +103,7 @@ times the spin.
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-open Matrix Complex PauliMatrix
+open Matrix Complex PauliMatrix MatrixGroups
 
 namespace lorentzAlgebra
 
@@ -314,11 +326,72 @@ lemma I_smul_toMatrix_homogeneousPolynomialRepresentation_pauliLubanski_restMome
         (homogeneousPolynomialRepresentation n
           (pauliLubanski (Lorentz.Vector.restMomentum c m) (Sum.inr i))) =
       (m * c.val : ℂ) • spinMatrix n i := by
-  have h : (m * c.val) • homogeneousPolynomialRepresentation n (rotation i) =
-      ((m * c.val : ℝ) : ℂ) • homogeneousPolynomialRepresentation n (rotation i) :=
-    LinearMap.ext fun f => by rw [LinearMap.smul_apply, LinearMap.smul_apply, Complex.coe_smul]
-  rw [pauliLubanski_restMomentum_inr, map_smul, h, map_smul, spinMatrix, smul_comm]
+  rw [pauliLubanski_restMomentum_inr, map_smul, LinearMapClass.map_smul_of_tower, spinMatrix,
+    smul_comm, ← Complex.coe_smul]
   push_cast
   rfl
+
+/-!
+
+## H. Spin rotations of the spin matrices
+
+-/
+/-- The spin matrices of a particle of spin `n / 2` transform as a vector under spin rotations. Let
+`A` be an `SL(2, ℂ)` matrix in `SU(2)`. The sum over the axes `j` of the entry in row `j` and column
+`i` of its rotation times the spin matrix along the axis `j` is the spin matrix along the axis `i`
+conjugated by the matrix of `A` on the spin states. -/
+lemma sum_toLorentzGroup_smul_spinMatrix (n : ℕ) {A : SL(2, ℂ)}
+    (hA : A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) (i : Fin 3) :
+    ∑ j, ((Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) : ℂ) • spinMatrix n j =
+      LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+          (Lorentz.SL2C.homogeneousPolynomialRepresentation n A) * spinMatrix n i *
+        LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+          (Lorentz.SL2C.homogeneousPolynomialRepresentation n A⁻¹) := by
+  have h := congrArg (LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n)
+    (Lorentz.SL2C.spinStateBasis n))
+    ((homogeneousPolynomialRepresentation_adjointAction n A (rotation i)).symm.trans
+      (homogeneousPolynomialRepresentation_adjointAction_rotation n hA i))
+  simp only [LinearMap.toMatrix_mul, map_sum] at h
+  rw [spinMatrix, Matrix.mul_smul, Matrix.smul_mul, h, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun j _ => by
+    rw [spinMatrix, smul_comm, Complex.coe_smul, LinearMapClass.map_smul_of_tower]
+
+/-- The spin component along a turned z axis generates the rotations about that axis. Let `A` be
+an `SL(2, ℂ)` matrix in `SU(2)`. Its rotation turns the z axis into the axis given by the column
+`2` of the rotation. Take the exponential of `-(θ * I)` times the spin matrix along this axis, with
+`I` the imaginary unit. It is the matrix on the spin states of the lifted rotation by the angle
+`θ` about the z axis, conjugated by `A`. -/
+lemma exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix (n : ℕ) {A : SL(2, ℂ)}
+    (hA : A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) (θ : ℝ) :
+    NormedSpace.exp (-(θ * I) • ∑ j, ((Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr 2) :
+        ℂ) • spinMatrix n j) =
+      LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+        (Lorentz.SL2C.homogeneousPolynomialRepresentation n
+          (A * Lorentz.SL2C.rotationAxis 2 θ * A⁻¹)) := by
+  have hU := Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_mul_inv n A
+  rw [sum_toLorentzGroup_smul_spinMatrix n hA, ← Matrix.smul_mul, ← Matrix.mul_smul,
+    ← Matrix.inv_eq_right_inv hU, Matrix.exp_conj _ _ (IsUnit.of_mul_eq_one _ hU),
+    Matrix.inv_eq_right_inv hU, exp_neg_mul_I_smul_spinMatrix_two, ← LinearMap.toMatrix_mul,
+    ← LinearMap.toMatrix_mul, ← map_mul, ← map_mul]
+
+/-- The spin matrix along each coordinate axis generates the rotations about that axis. The
+exponential `exp (-(θ * I) • spinMatrix n i)`, with `I` the imaginary unit, is the matrix of the
+lifted rotation by the angle `θ` about the axis `i` on the spin states of spin `n / 2`. -/
+lemma exp_neg_mul_I_smul_spinMatrix (n : ℕ) (i : Fin 3) (θ : ℝ) :
+    NormedSpace.exp (-(θ * I) • spinMatrix n i) =
+      LinearMap.toMatrix (Lorentz.SL2C.spinStateBasis n) (Lorentz.SL2C.spinStateBasis n)
+        (Lorentz.SL2C.homogeneousPolynomialRepresentation n (Lorentz.SL2C.rotationAxis i θ)) := by
+  match i with
+  | 0 =>
+    have h := exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix n
+      (Lorentz.SL2C.rotationAxis_mem_specialUnitaryGroup 1 (Real.pi / 2)) θ
+    simpa [Lorentz.SL2C.toLorentzGroup_rotationAxis_inr_inr, Fin.sum_univ_three,
+      Lorentz.SL2C.rotationAxis_one_mul_rotationAxis_two_mul_inv] using h
+  | 1 =>
+    have h := exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix n
+      (Lorentz.SL2C.rotationAxis_mem_specialUnitaryGroup 0 (-(Real.pi / 2))) θ
+    simpa [Lorentz.SL2C.toLorentzGroup_rotationAxis_inr_inr, Fin.sum_univ_three,
+      Lorentz.SL2C.rotationAxis_zero_mul_rotationAxis_two_mul_inv] using h
+  | 2 => exact exp_neg_mul_I_smul_spinMatrix_two n θ
 
 end lorentzAlgebra

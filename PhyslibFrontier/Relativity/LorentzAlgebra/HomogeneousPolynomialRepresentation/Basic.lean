@@ -59,9 +59,10 @@ Wigner's classification of massive particles. For a massless particle the square
 
 The representation of the Lorentz algebra is covariant under the group representation. Take an
 `SL(2, ℂ)` matrix `A` and its Lorentz transformation. Conjugating an element of the Lorentz algebra
-by this Lorentz transformation conjugates its action on the spin states by the action of `A`. The
-helicity of massless spin `n / 2` states, which uses this covariance, is in the module
-`HomogeneousPolynomialRepresentation.HasHelicity`.
+by this Lorentz transformation conjugates its action on the spin states by the action of `A`. When
+`A` is a spin rotation, an element of `SU(2)`, the rotation generators transform as the components
+of a vector. The helicity of massless spin `n / 2` states, which uses this covariance, is in the
+module `HomogeneousPolynomialRepresentation.HasHelicity`.
 
 ## ii. Key results
 
@@ -90,6 +91,8 @@ helicity of massless spin `n / 2` states, which uses this covariance, is in the 
   element of the Lorentz algebra in the basis of spin states.
 - `lorentzAlgebra.homogeneousPolynomialRepresentation_adjointAction` : the representation is
   covariant under the group representation of `SL(2, ℂ)`.
+- `lorentzAlgebra.homogeneousPolynomialRepresentation_adjointAction_rotation` : under spin
+  rotations the rotation generators transform as a vector.
 
 ## iii. Table of contents
 
@@ -520,5 +523,23 @@ lemma homogeneousPolynomialRepresentation_adjointAction (n : ℕ) (A : SL(2, ℂ
         aeval S p * (X 0 * h0 + X 1 * h1)
     · linear_combination (C (A.1 0 1) * X 0 + C (A.1 1 1) * X 1) * hp +
         aeval S p * (X 0 * h0 + X 1 * h1)
+
+/-- The rotation generators on the spin `n / 2` states transform as a vector under spin rotations.
+Let `A` be an `SL(2, ℂ)` matrix in `SU(2)`. Conjugate the rotation generator about the axis `i` by
+the rotation of `A`. It acts as the sum over the axes `j` of the entry in row `j` and column `i` of
+the rotation times the rotation generator about the axis `j`. -/
+lemma homogeneousPolynomialRepresentation_adjointAction_rotation (n : ℕ) {A : SL(2, ℂ)}
+    (hA : A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) (i : Fin 3) :
+    homogeneousPolynomialRepresentation n
+        (adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i)) =
+      ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) •
+        homogeneousPolynomialRepresentation n (rotation j) := by
+  have h : adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i) =
+      ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) • rotation j := by
+    refine leftHandedWeylRepresentation_injective ?_
+    rw [leftHandedWeylRepresentation_adjointAction_rotation hA, map_sum]
+    simp only [map_smul]
+  rw [h, map_sum]
+  simp only [map_smul]
 
 end lorentzAlgebra
