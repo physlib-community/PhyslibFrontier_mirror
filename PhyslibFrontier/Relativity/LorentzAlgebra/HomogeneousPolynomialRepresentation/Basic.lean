@@ -534,12 +534,8 @@ lemma homogeneousPolynomialRepresentation_adjointAction_rotation (n : ℕ) {A : 
         (adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i)) =
       ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) •
         homogeneousPolynomialRepresentation n (rotation j) := by
-  have h : adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i) =
-      ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) • rotation j := by
-    refine leftHandedWeylRepresentation_injective ?_
-    rw [leftHandedWeylRepresentation_adjointAction_rotation hA, map_sum]
-    simp only [map_smul]
-  rw [h, map_sum]
+  rw [adjointAction_rotation
+    (Lorentz.SL2C.toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup hA), map_sum]
   simp only [map_smul]
 
 end lorentzAlgebra

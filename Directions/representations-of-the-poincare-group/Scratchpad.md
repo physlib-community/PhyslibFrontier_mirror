@@ -2772,8 +2772,8 @@ element of its first column; proof via `star A = adjugate A`, Mathlib's `adjugat
 `toHermitianMatrix_injective` and Mathlib's `Matrix.ext_iff_mulVec`) and section G
 `leftHandedWeylRepresentation_adjointAction_rotation` (`SU(2)` `A`: `ρ_L(Ad J_i) = ∑ j, R j i • ρ_L(J_j)`).
 `HomogeneousPolynomialRepresentation/Basic.lean` section F
-`homogeneousPolynomialRepresentation_adjointAction_rotation` (same for `ρ_n`, via injectivity of
-`ρ_L`, so no Lorentz-algebra lemma about `adjointAction` of rotations was needed).
+`homogeneousPolynomialRepresentation_adjointAction_rotation` (same for `ρ_n`; now a one-line
+corollary of `lorentzAlgebra.adjointAction_rotation`, see below).
 `SpinMatrix.lean` section H `sum_toLorentzGroup_smul_spinMatrix` (`∑ j, R j i • S_j =
 M(A) S_i M(A⁻¹)`, `M` the `spinStateBasis` matrix), `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`
 (spin along the turned z axis generates `A R_z(θ) A⁻¹`, via Mathlib's `Matrix.exp_conj`) and
@@ -3068,8 +3068,39 @@ four-momentum domain and commutation, section D (any `ℏ`, `L`, measurable `hL`
 `inducedUnitaryRepresentationSpinOne_ofSL2C_spinOneOperator` (proved through the congr
 equivalence from the spin `j` law, injectivity by `EquivLike.injective e`, no pointwise `SO(3)`
 identity needed), `_ofSL2C_axisAngleRotation` (`exp(-(θ I) • ∑ u i • S_i)` after the trivially
-induced action) and `_ofSL2C_rotationAxis`. The pointwise vector law for `spinOneRepresentation`
-is still open (see Next steps 4).
+induced action) and `_ofSL2C_rotationAxis`.
+
+Rotations and the cross product, spin one as a vector operator: new ForMathlib
+`LinearAlgebra/CrossProduct.lean`, `Matrix.mulVec_cross_mulVec` (`(M a) ⨯₃ (M b) = (adj M)ᵀ (a ⨯₃
+b)`, any commutative ring, `adjugate_fin_three` brute force) and
+`Matrix.mulVec_cross_of_transpose_mul_self_eq_one` (`Mᵀ M = 1`, `det M = 1`: `M` commutes with
+`⨯₃`; stated with these hypotheses, not `specialOrthogonalGroup`, so it applies to real rotations
+mapped to `ℂ`, where Mathlib's `orthogonalGroup` would pick the complex star). New ForMathlib
+`LinearAlgebra/UnitaryGroup.lean`: `Matrix.transpose_map_mul_map_of_mem_orthogonalGroup` and
+`Matrix.det_map_of_mem_specialOrthogonalGroup` (an `SO(n)` matrix mapped by a ring hom, e.g. the
+little-group rotation read in `ℂ`; reviewers rejected repeating these as local `have`s). Mathematics
+`Modules/CrossProductMatrix.lean` section C `Matrix.mul_crossProductMatrix_mul_transpose`
+(`R [ω]ₓ Rᵀ = [R ω]ₓ`, `R ∈ specialOrthogonalGroup (Fin 3) ℝ`; membership via
+`(mem_orthogonalGroup_iff' _ _)`, explicit arguments). `AdjointAction.lean` section E (now imports
+Physlib's `LorentzGroup/Rotations.lean` and frontier `Basis.lean`):
+`adjointAction_sum_smul_rotation` (`Λ ∈ Rotations 3`: `Λ (∑ u i • J_i) Λ⁻¹ = ∑ i, (R u) i • J_i`,
+`R` the spatial block; proof writes `Λ.1 = fromBlocks 1 0 0 R`, `(Λ⁻¹).1 = fromBlocks 1 0 0 Rᵀ` via
+`ofSpecialOrthogonal.apply_symm_apply` and `map_inv`) and `adjointAction_rotation` (coordinate
+axes; reuse it). `SpinOneMatrix.lean` section D (old D, E are now E, F)
+`star_dotProduct_spinOneMatrix_mulVec` (`star v ⬝ᵥ (S_i v) = I (v ⨯₃ star v) i`, the spin
+expectation value) and `_ofReal` (linear polarizations: zero); section E
+`map_mul_sum_smul_spinOneMatrix_mul_transpose` (`R (u·S) Rᵀ = (R u)·S`, `R` real `SO(3)` mapped to
+`ℂ`) and `map_mul_spinOneMatrix_mul_transpose`. `SpinOneRep/Basic.lean` section D: the pointwise
+vector-operator law `spinOneRepresentation_toEuclideanCLM_spinOneMatrix_apply` (same form as the
+spin `j` one), the spin along `u` `…_sum_smul_spinOneMatrix_apply`, `spinOneRepresentation_toLp_cross`
+(the little group keeps `v ⨯₃ w`) and `star_dotProduct_spinOneMatrix_mulVec_spinOneRepresentation`
+(the spin expectation value turns with the rotation). Tips: the rotation matrix of `A` is
+`ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)`, whose entries are defeq to the spatial
+block of `toLorentzGroup A`; state intermediate matrix identities with its entries and close the
+final goal with `exact` (simp/`simpa` do not see the defeq); a `rw` of `Λ.1 = fromBlocks …` also
+rewrites `Λ` inside the other side, so first rewrite that side into `R *ᵥ u` by a `rfl` `have`;
+`⨯₃` binds tighter than `*ᵥ`, so parenthesize `(M *ᵥ a) ⨯₃ (M *ᵥ b)`. Docs say "spin expectation
+value" (for `v` of unit length), not "mean spin".
 
 ## Next steps
 
@@ -3222,13 +3253,11 @@ is still open (see Next steps 4).
    spin-one and spin `j` one-particle spaces (see Done), and so are the spin-one matrices in the
    Cartesian basis `spinOneMatrix` with `spinOneRepresentation` of `axisAngleRotation` as
    `exp(-I θ u·S)` and their match with `spinMatrix 2` through `spinOneEquiv` (see Done). Next
-   for them: the vector-operator law `spinOneRepresentation A (S_i v) = ∑ j, R j i • S_j (…)`
-   (needs `R (a ⨯₃ b) = R a ⨯₃ R b` for `SO(3)`, not in Mathlib or Physlib, or the Lie-algebra
-   identity `adjointAction (toLorentzGroup A) (rotation i) = ∑ j, R j i • rotation j`, now a local
-   `have` in `homogeneousPolynomialRepresentation_adjointAction_rotation`, plus spatial blocks of
-   block-diagonal products; a proof through `spinOneEquiv` would need its own file, since the
-   statement does not mention the equivalence; the `L²` version is done, see Done,
-   `spinOneOperator`). The spin operators `spinOperator` on the one-particle space and the
+   for them: possibly the spin expectation value of a polarization state in the `L²` space (the
+   pointwise vector-operator law, the cross product and the expectation value
+   `I (v ⨯₃ star v)` are done, see Done); possibly a direct proof of
+   `inducedUnitaryRepresentationSpinOne_ofSL2C_spinOneOperator` from the pointwise law. The spin
+   operators `spinOperator` on the one-particle space and the
    Cartesian spin-one operators `spinOneOperator` are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost

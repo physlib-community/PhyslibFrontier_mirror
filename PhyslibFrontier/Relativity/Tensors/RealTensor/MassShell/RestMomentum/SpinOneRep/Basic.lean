@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.UnitaryGroup
 public import PhyslibFrontier.Relativity.LorentzAlgebra.SpinOneMatrix
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
@@ -50,6 +51,15 @@ spatial vectors, applied to complex ones.
 Unlike spin one-half, a rotation by `2 π` leaves every polarization vector unchanged. Its lift is
 `-1` in `SL(2, ℂ)`, whose Lorentz transformation is the identity.
 
+The spin operators transform as a vector under the little group. A little-group matrix `A` turns
+the spin along an axis `u` into the spin along the rotated axis. This rotated axis is the spatial
+block of `toLorentzGroup A` applied to `u`. In particular the spin-one matrix along a coordinate
+axis becomes a combination of the three spin-one matrices, with the entries of this block as
+coefficients. The little group also keeps the cross product of two polarization vectors, since a
+rotation commutes with the cross product. The spin expectation value of a polarization vector `v`
+is `I (v ⨯₃ star v)` (`lorentzAlgebra.star_dotProduct_spinOneMatrix_mulVec`). So it turns with
+the rotation.
+
 The representation is defined for nonzero mass only. For zero mass the rest momentum is the zero
 four-vector, and its little group is the whole of `SL(2, ℂ)`.
 
@@ -89,12 +99,21 @@ representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the mod
   axis generates the rotations about it.
 - `Lorentz.Vector.spinOneRepresentation_axisAngleRotation` : a rotation about any axis turns a
   polarization vector by Rodrigues' formula.
+- `Lorentz.Vector.spinOneRepresentation_toEuclideanCLM_sum_smul_spinOneMatrix_apply` : the little
+  group turns the spin along an axis into the spin along the rotated axis.
+- `Lorentz.Vector.spinOneRepresentation_toEuclideanCLM_spinOneMatrix_apply` : the spin operators
+  transform as a vector under the little group.
+- `Lorentz.Vector.spinOneRepresentation_toLp_cross` : the little group keeps the cross product of
+  polarization vectors.
+- `Lorentz.Vector.star_dotProduct_spinOneMatrix_mulVec_spinOneRepresentation` : the spin
+  expectation value of a polarization vector turns with the rotation.
 
 ## iii. Table of contents
 
 - A. The spin-one representation
 - B. Continuity and unitarity
 - C. Spin rotations
+- D. The spin as a vector operator
 
 ## iv. References
 
@@ -113,6 +132,10 @@ representations are equivalent, by `Lorentz.Vector.polarizationEquiv` in the mod
 * Wikipedia, Spherical basis, section "Basis definition", the spherical basis vectors.
   <https://en.wikipedia.org/wiki/Spherical_basis#Basis_definition>.
   [ref: wikipedia_spherical_basis]
+* Wikipedia contributors, Cross product, section Algebraic properties (a rotation matrix `R`
+  commutes with the cross product, `(R a) × (R b) = R (a × b)`).
+  <https://en.wikipedia.org/wiki/Cross_product#Algebraic_properties>.
+  [ref: wikipedia_cross_product]
 
 -/
 
@@ -328,6 +351,94 @@ lemma spinOneRepresentation_axisAngleRotation (hm : m ≠ 0) (u : Fin 3 → ℝ)
     smul_mulVec, smul_mulVec, smul_mulVec, one_mulVec, crossProductMatrix_map_mulVec,
     vecMulVec_mulVec, op_smul_eq_smul, smul_smul]
   rfl
+
+/-!
+
+## D. The spin as a vector operator
+
+-/
+
+open scoped Matrix in
+/-- A little-group matrix `A` turns the spin along a vector `u` into the spin along the rotated
+vector. The rotated vector is the spatial block of `toLorentzGroup A` applied to `u`. The mass is
+nonzero. -/
+lemma spinOneRepresentation_toEuclideanCLM_sum_smul_spinOneMatrix_apply (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (u : Fin 3 → ℝ) (v : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm A (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+        (∑ i, (u i : ℂ) • lorentzAlgebra.spinOneMatrix i) v) =
+      Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ)
+        (∑ i, ((∑ j, (toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) * u j : ℝ) : ℂ) •
+          lorentzAlgebra.spinOneMatrix i) (spinOneRepresentation c hm A v) := by
+  set R := ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)
+  have h : R.1.map ofRealHom * (∑ i, (u i : ℂ) • lorentzAlgebra.spinOneMatrix i) =
+      (∑ i, ((R.1 *ᵥ u) i : ℂ) • lorentzAlgebra.spinOneMatrix i) * R.1.map ofRealHom := by
+    rw [← lorentzAlgebra.map_mul_sum_smul_spinOneMatrix_mul_transpose R.2 u,
+      Matrix.mul_assoc _ _ (R.1.map _),
+      Matrix.transpose_map_mul_map_of_mem_orthogonalGroup R.2.1 ofRealHom, Matrix.mul_one]
+  have h' := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) M v) h
+  simp only [map_mul, mul_apply_eq_comp] at h'
+  rw [spinOneRepresentation_apply, spinOneRepresentation_apply, of_toLorentzGroup_inr_inr_eq_map hm]
+  exact h'
+
+/-- The spin operators transform as a vector under the little group. A little-group matrix `A`
+turns the spin-one matrix along the axis `i` into the sum over the axes `j` of the entry of
+`toLorentzGroup A` in row `j` and column `i` times the spin-one matrix along the axis `j`. The
+mass is nonzero. -/
+lemma spinOneRepresentation_toEuclideanCLM_spinOneMatrix_apply (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (i : Fin 3) (v : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm A
+        (Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) (lorentzAlgebra.spinOneMatrix i) v) =
+      ∑ j, ((toLorentzGroup A.1).1 (Sum.inr j) (Sum.inr i) : ℂ) •
+        Matrix.toEuclideanCLM (n := Fin 3) (𝕜 := ℂ) (lorentzAlgebra.spinOneMatrix j)
+          (spinOneRepresentation c hm A v) := by
+  have h := spinOneRepresentation_toEuclideanCLM_sum_smul_spinOneMatrix_apply hm A
+    (Pi.single i 1) v
+  simp only [Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ↓reduceIte, apply_ite Complex.ofReal, ofReal_one, ofReal_zero, ite_smul, one_smul, zero_smul,
+    map_sum, map_smul] at h
+  exact h
+
+open scoped Matrix in
+/-- The little group keeps the cross product of two polarization vectors `v` and `w`. A
+little-group matrix sends `v ⨯₃ w` to the cross product of the images of `v` and `w`. The mass is
+nonzero. -/
+lemma spinOneRepresentation_toLp_cross (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (v w : EuclideanSpace ℂ (Fin 3)) :
+    spinOneRepresentation c hm A (WithLp.toLp 2 (v.ofLp ⨯₃ w.ofLp)) =
+      WithLp.toLp 2 ((spinOneRepresentation c hm A v).ofLp ⨯₃
+        (spinOneRepresentation c hm A w).ofLp) := by
+  set R := ofSpecialOrthogonal.symm (littleGroupToRotations c hm A)
+  ext k
+  rw [ofLp_spinOneRepresentation_apply, ofLp_spinOneRepresentation_apply,
+    ofLp_spinOneRepresentation_apply, of_toLorentzGroup_inr_inr_eq_map hm]
+  exact congrFun (Matrix.mulVec_cross_of_transpose_mul_self_eq_one
+    (Matrix.transpose_map_mul_map_of_mem_orthogonalGroup R.2.1 ofRealHom)
+    (Matrix.det_map_of_mem_specialOrthogonalGroup R.2 ofRealHom) _ _) k
+
+open scoped Matrix in
+/-- The spin expectation value of a polarization vector `v` turns with the rotation of a
+little-group matrix `A`. Along the axis `i` the new value is the sum over the axes `j` of the entry
+of `toLorentzGroup A` in row `i` and column `j` times the value for `v` along the axis `j`. Here
+the value along an axis is `star v ⬝ᵥ (lorentzAlgebra.spinOneMatrix j *ᵥ v)`. The mass is
+nonzero. -/
+lemma star_dotProduct_spinOneMatrix_mulVec_spinOneRepresentation (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (v : EuclideanSpace ℂ (Fin 3)) (i : Fin 3) :
+    star (spinOneRepresentation c hm A v).ofLp ⬝ᵥ
+        (lorentzAlgebra.spinOneMatrix i *ᵥ (spinOneRepresentation c hm A v).ofLp) =
+      ∑ j, ((toLorentzGroup A.1).1 (Sum.inr i) (Sum.inr j) : ℂ) *
+        (star v.ofLp ⬝ᵥ (lorentzAlgebra.spinOneMatrix j *ᵥ v.ofLp)) := by
+  have hs : star (spinOneRepresentation c hm A v).ofLp =
+      (spinOneRepresentation c hm A (WithLp.toLp 2 (star v.ofLp))).ofLp := by
+    ext k
+    simp [ofLp_spinOneRepresentation_apply, Matrix.mulVec, dotProduct]
+  rw [lorentzAlgebra.star_dotProduct_spinOneMatrix_mulVec, hs, ← WithLp.ofLp_toLp 2 (_ ⨯₃ _),
+    ← spinOneRepresentation_toLp_cross, ofLp_spinOneRepresentation_apply]
+  simp only [lorentzAlgebra.star_dotProduct_spinOneMatrix_mulVec]
+  simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm]
 
 end Vector
 

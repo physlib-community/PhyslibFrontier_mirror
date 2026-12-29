@@ -5,7 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Physlib.Mathematics.Modules.CrossProductMatrix
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
 /-!
 
 # Powers of the cross product matrix
@@ -19,7 +21,8 @@ In this module we compute its square and its cube. The square is the vector trip
 matrix itself, since `[ω]ₓ` sends `ω` to zero. For a unit vector `ω` the cube is therefore
 `-[ω]ₓ`, which sums the exponential series of `θ [ω]ₓ` into Rodrigues' formula. We also show
 that `[ω]ₓ` acts as the cross product on vectors with entries in another commutative ring, such as
-complex vectors.
+complex vectors. Finally, a rotation matrix `R` conjugates `[ω]ₓ` into the cross product matrix of
+the rotated vector `R *ᵥ ω`, since rotations commute with the cross product.
 
 ## ii. Key results
 
@@ -27,11 +30,14 @@ complex vectors.
 - `Matrix.crossProductMatrix_pow_three` : the cube of `[ω]ₓ` is `-(ω ⬝ᵥ ω) • [ω]ₓ`.
 - `Matrix.crossProductMatrix_map_mulVec` : mapped into another commutative ring, `[ω]ₓ` still acts
   as the cross product with `ω`.
+- `Matrix.mul_crossProductMatrix_mul_transpose` : for a rotation matrix `R`,
+  `R * [ω]ₓ * Rᵀ = [R *ᵥ ω]ₓ`.
 
 ## iii. Table of contents
 
 - A. The square and the cube of the cross product matrix
 - B. The cross product with vectors over another ring
+- C. Conjugation by rotation matrices
 
 ## iv. References
 
@@ -43,6 +49,10 @@ complex vectors.
   `a × (b × c) = (a · c) b - (a · b) c`, which gives the square of `[ω]ₓ`).
   <https://en.wikipedia.org/wiki/Triple_product#Vector_triple_product>.
   [ref: wikipedia_triple_product]
+* Wikipedia contributors, Cross product, section Algebraic properties (rotation matrices commute
+  with the cross product, `(R a) × (R b) = R (a × b)`).
+  <https://en.wikipedia.org/wiki/Cross_product#Algebraic_properties>.
+  [ref: wikipedia_cross_product]
 
 -/
 
@@ -84,5 +94,21 @@ lemma crossProductMatrix_map_mulVec {R : Type*} [CommRing R] (f : ℝ →+* R) (
   funext i
   fin_cases i <;>
     simp [crossProductMatrix, mulVec, dotProduct, Fin.sum_univ_three, cross_apply] <;> ring
+
+/-!
+
+## C. Conjugation by rotation matrices
+
+-/
+
+/-- Conjugating the cross product matrix of `ω` by a rotation matrix `R` gives the cross product
+matrix of the rotated vector `R *ᵥ ω`. -/
+lemma mul_crossProductMatrix_mul_transpose {R : Matrix (Fin 3) (Fin 3) ℝ}
+    (hR : R ∈ specialOrthogonalGroup (Fin 3) ℝ) (ω : Fin 3 → ℝ) :
+    R * crossProductMatrix ω * Rᵀ = crossProductMatrix (R *ᵥ ω) := by
+  refine ext_iff_mulVec.mpr fun v => ?_
+  rw [← mulVec_mulVec, ← mulVec_mulVec, crossProductMatrix_mulVec, crossProductMatrix_mulVec,
+    mulVec_cross_of_transpose_mul_self_eq_one ((mem_orthogonalGroup_iff' _ _).mp hR.1) hR.2,
+    mulVec_mulVec, (mem_orthogonalGroup_iff _ _).mp hR.1, one_mulVec]
 
 end Matrix

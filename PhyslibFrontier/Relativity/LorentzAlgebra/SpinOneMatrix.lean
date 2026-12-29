@@ -30,12 +30,17 @@ They are Hermitian, so each spin component is an observable. They obey the angul
 commutation relations. The square of the total spin is `2 = j (j + 1)` times the identity, for
 `j = 1`. The polarization vector along the z axis has spin component `0` along this axis. The
 circular polarization vectors `![1, s * I, 0]`, with the sign `s = ± 1`, have spin component `s`.
+For a polarization vector `v` of unit length, `star v ⬝ᵥ (spinOneMatrix i *ᵥ v)` is the
+expectation value of the spin along the axis `i`. It is the component `i` of `I (v ⨯₃ star v)`.
+So a linear polarization, a vector with real components, has spin expectation value zero.
 
 For a unit vector `u`, the spin along `u` is `∑ i, u i • spinOneMatrix i`. It is `I` times the
 cross product matrix of `u`. So the exponential `exp (-(θ * I) • ∑ i, u i • spinOneMatrix i)` is
 the exponential of `θ` times this cross product matrix. Its value is Rodrigues' rotation matrix
 for the rotation by the angle `θ` about `u`. In this sense the spin matrices generate the
-rotations of polarization vectors.
+rotations of polarization vectors. Conversely, a rotation matrix `R` turns the spin along `u` into
+the spin along the rotated axis `R *ᵥ u`, by conjugation with `R`. So the spin-one matrices
+transform as the components of a vector.
 
 The spin matrices of spin `1` in the basis of spin states, `lorentzAlgebra.spinMatrix 2`, are the
 same matrices after the change to the spherical basis. This change of basis is the unitary matrix
@@ -55,10 +60,18 @@ basis, the amplitudes of spin component `1`, `0` and `-1` along the z axis.
 - `lorentzAlgebra.spinOneMatrix_two_mulVec_single_two` and
   `lorentzAlgebra.spinOneMatrix_two_mulVec_one_I_zero` : the polarization vector along the z axis
   and the circular polarization vectors have definite spin along the z axis.
+- `lorentzAlgebra.star_dotProduct_spinOneMatrix_mulVec` : the spin expectation value of a
+  polarization vector `v` is `I (v ⨯₃ star v)`.
+- `lorentzAlgebra.star_dotProduct_spinOneMatrix_mulVec_ofReal` : a linear polarization has spin
+  expectation value zero.
 - `lorentzAlgebra.sum_smul_spinOneMatrix` : the spin along a vector `u` is `I` times the cross
   product matrix of `u`.
 - `lorentzAlgebra.exp_neg_mul_I_smul_sum_smul_spinOneMatrix` : the spin along a unit vector
   generates Rodrigues' rotation matrix about it.
+- `lorentzAlgebra.map_mul_sum_smul_spinOneMatrix_mul_transpose` : a rotation matrix `R` turns the
+  spin along `u` into the spin along `R *ᵥ u`.
+- `lorentzAlgebra.map_mul_spinOneMatrix_mul_transpose` : under rotations the spin-one matrices
+  transform as a vector.
 - `Matrix.sphericalBasisMatrix_mul_spinOneMatrix` : the change to the spherical basis turns the
   spin-one matrices into the spin matrices of spin `1` on spin states.
 
@@ -67,8 +80,9 @@ basis, the amplitudes of spin component `1`, `0` and `-1` along the z axis.
 - A. The spin-one matrices
 - B. The commutation relations and the total spin
 - C. Polarizations of definite spin along the z axis
-- D. Rotations
-- E. The spin matrices of spin states
+- D. The spin expectation value of a polarization vector
+- E. Rotations
+- F. The spin matrices of spin states
 
 ## iv. References
 
@@ -94,6 +108,10 @@ basis, the amplitudes of spin component `1`, `0` and `-1` along the z axis.
 * Wikipedia contributors, Spin (physics), section Higher spins (the spin matrices of spin one in
   the basis of spin states).
   <https://en.wikipedia.org/wiki/Spin_(physics)#Higher_spins>. [ref: wikipedia_spin_physics]
+* Wikipedia contributors, Cross product, section Algebraic properties (a rotation matrix `R`
+  commutes with the cross product, `(R a) × (R b) = R (a × b)`).
+  <https://en.wikipedia.org/wiki/Cross_product#Algebraic_properties>.
+  [ref: wikipedia_cross_product]
 
 -/
 
@@ -208,7 +226,30 @@ lemma spinOneMatrix_two_mulVec_one_I_zero (s : ℤˣ) :
 
 /-!
 
-## D. Rotations
+## D. The spin expectation value of a polarization vector
+
+-/
+
+/-- For a polarization vector `v`, the quantity `star v ⬝ᵥ (spinOneMatrix i *ᵥ v)` is the
+component `i` of `I (v ⨯₃ star v)`, with `I` the imaginary unit. For `v` of unit length it is the
+expectation value of the spin along the coordinate axis `i`. -/
+lemma star_dotProduct_spinOneMatrix_mulVec (v : Fin 3 → ℂ) (i : Fin 3) :
+    star v ⬝ᵥ (spinOneMatrix i *ᵥ v) = I * (v ⨯₃ star v) i := by
+  match i with
+  | 0 => simp [spinOneMatrix_zero, mulVec, dotProduct, cross_apply, Fin.sum_univ_three]; ring
+  | 1 => simp [spinOneMatrix_one, mulVec, dotProduct, cross_apply, Fin.sum_univ_three]; ring
+  | 2 => simp [spinOneMatrix_two, mulVec, dotProduct, cross_apply, Fin.sum_univ_three]; ring
+
+/-- A linear polarization, a polarization vector with real components `w`, has spin expectation
+value zero along every coordinate axis `i`. -/
+lemma star_dotProduct_spinOneMatrix_mulVec_ofReal (w : Fin 3 → ℝ) (i : Fin 3) :
+    star (fun j => (w j : ℂ)) ⬝ᵥ (spinOneMatrix i *ᵥ fun j => (w j : ℂ)) = 0 := by
+  have h : star (fun j => (w j : ℂ)) = fun j => (w j : ℂ) := funext fun j => by simp
+  rw [star_dotProduct_spinOneMatrix_mulVec, h, cross_self, Pi.zero_apply, mul_zero]
+
+/-!
+
+## E. Rotations
 
 -/
 
@@ -246,9 +287,29 @@ lemma exp_neg_mul_I_smul_sum_smul_spinOneMatrix {u : Fin 3 → ℝ} (hu : ∑ i,
     ← Complex.coe_smul]
   module
 
+/-- A rotation matrix `R` turns the spin along a vector `u` into the spin along the rotated vector
+`R *ᵥ u`. The rotation acts on the spin-one matrices by conjugation, with `R` read as a complex
+matrix. -/
+lemma map_mul_sum_smul_spinOneMatrix_mul_transpose {R : Matrix (Fin 3) (Fin 3) ℝ}
+    (hR : R ∈ specialOrthogonalGroup (Fin 3) ℝ) (u : Fin 3 → ℝ) :
+    R.map ofRealHom * (∑ i, (u i : ℂ) • spinOneMatrix i) * (R.map ofRealHom)ᵀ =
+      ∑ i, ((R *ᵥ u) i : ℂ) • spinOneMatrix i := by
+  rw [sum_smul_spinOneMatrix, sum_smul_spinOneMatrix, Matrix.mul_smul, Matrix.smul_mul,
+    ← transpose_map, ← Matrix.map_mul, ← Matrix.map_mul, mul_crossProductMatrix_mul_transpose hR]
+
+/-- The spin-one matrices transform as a vector under rotations. Conjugating the spin-one matrix
+along the axis `i` by a rotation matrix `R` gives the sum over the axes `j` of the entry of `R` in
+row `j` and column `i` times the spin-one matrix along the axis `j`. -/
+lemma map_mul_spinOneMatrix_mul_transpose {R : Matrix (Fin 3) (Fin 3) ℝ}
+    (hR : R ∈ specialOrthogonalGroup (Fin 3) ℝ) (i : Fin 3) :
+    R.map ofRealHom * spinOneMatrix i * (R.map ofRealHom)ᵀ =
+      ∑ j, (R j i : ℂ) • spinOneMatrix j := by
+  simpa [Pi.single_apply, mulVec_single_one] using
+    map_mul_sum_smul_spinOneMatrix_mul_transpose hR (Pi.single i 1)
+
 /-!
 
-## E. The spin matrices of spin states
+## F. The spin matrices of spin states
 
 -/
 
