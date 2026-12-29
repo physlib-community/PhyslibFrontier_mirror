@@ -91,6 +91,17 @@ starting at `0`, so it matches `nᵣ + κ.natAbs = n + 1` (`levelIndex 3 n = n +
 Hypotheses used: `|H.fineStructureConstant c| < 1`, `κ ≠ 0`, and `H.k ≠ 0` for strict
 inequalities.
 
+Section G of `DiracEnergyLevel.lean` now gives closed forms for the ground state and all
+three first excited levels, strict P ordering and the normalized P splitting limit. The exact
+`diracEnergyLevel_zero_neg_two_sub_one_one_eq_rydbergEnergy_mul_sq_div`
+rationalizes the splitting twice. For `|α| < 1`
+the splitting lies between `Ry * α ^ 2 / 16` and `Ry * α ^ 2 / 16 + 2 * Ry * α ^ 4`.
+
+The private denominator estimate uses `x = α²` and gives `1 ≤ D ≤ 16` and `16 - D ≤ 32 x`.
+
+The exact gap and denominator bounds share the three square identities in the private
+`diracEnergyLevel_zero_neg_two_and_one_one_eq_mul_sqrt_and_radical_sq_eq` lemma.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
@@ -100,17 +111,7 @@ inequalities.
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. The named low-lying states (the last two were checked to compile and left out only for
-   size):
-   - the leading `2P_{3/2}`–`2P_{1/2}` splitting `Ry α² / 16`, the case `(0, -2)`, `(1, 1)`
-     of `tendsto_diracEnergyLevel_sub_diracEnergyLevel_div_fineStructureConstant_sq`;
-   - closed forms of the `n = 2` levels, `E(2S_{1/2}) = m c² √((1 + √(1 - α²)) / 2)` and
-     `E(2P_{3/2}) = m c² √(1 - α² / 4)` (the second is `diracEnergyLevel_zero`);
-   - the ground state `diracEnergyLevel c 0 (-1) = m c² √(1 - α²)` for `|α| < 1` (rewrite
-     with `diracEnergyLevel_zero`, then `simp`);
-   - `2P_{1/2}` below `2P_{3/2}`, `diracEnergyLevel c 1 1 < diracEnergyLevel c 0 (-2)`
-     (`diracEnergyLevel_lt_of_natAbs_lt` with `one_ne_zero` and two `by decide`).
-3. The Lamb shift itself. Define the shifted levels as Dirac level plus a radiative correction,
+2. The Lamb shift itself. Define the shifted levels as Dirac level plus a radiative correction,
    and the Lamb shift as the `2S_{1/2}`–`2P_{1/2}` difference. Leading order for S states:
    Bethe's formula `ΔE = (4 α (Zα)⁴ m c² / (3 π n³)) (ln(1 / (Zα)²) - ln k₀ + 19/30)`, or
    the estimate `ΔE = (2 π Zα / 3) ⟨r²⟩ |ψ(0)|²` (Eides–Grotch–Shelyuto, section V,
@@ -124,9 +125,9 @@ inequalities.
    `fineStructureConstant` is `Zα`; the radiative `α` (coupling of the electron to the
    radiation field) is the same number only for `Z = 1`. A hydrogen-like ion needs `Z` or the
    radiative `α` as a separate input.
-4. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
+3. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
-5. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
+4. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
    (radial equation), and the shift from first-order perturbation theory. Neither exists yet;
    the levels are currently definitions, as Physlib's Bohr levels in `Rydberg.lean` are.
 

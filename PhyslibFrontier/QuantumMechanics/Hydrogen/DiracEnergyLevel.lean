@@ -67,6 +67,9 @@ potential is not proved here. Nothing in this module depends on that Hamiltonian
     and `κ'` and the same principal quantum number `nᵣ + |κ|`. In the same limit
     `(E - E') / α ^ 2` tends to `Ry (1 / |κ'| - 1 / |κ|) / (nᵣ + |κ|) ^ 3`.
 
+- `HydrogenAtom.diracEnergyLevel_zero_neg_two_sub_one_one_eq_rydbergEnergy_mul_sq_div` :
+    an exact formula for the `2P_{3/2}`–`2P_{1/2}` splitting.
+
 ## iii. Table of contents
 
 - A. The Dirac levels
@@ -75,6 +78,7 @@ potential is not proved here. Nothing in this module depends on that Hamiltonian
 - D. Comparison with the Bohr levels
 - E. The non-relativistic limit
 - F. The fine-structure correction
+- G. The ground state and the first excited states
 
 ## iv. References
 
@@ -583,6 +587,188 @@ lemma tendsto_diracEnergyLevel_sub_diracEnergyLevel_div_fineStructureConstant_sq
     ring
   rw [hval] at hlim
   exact hlim.congr fun c => by ring
+
+/-!
+## G. The ground state and the first excited states
+
+The two P levels give a scale for comparison with the Lamb shift. Their energies agree
+through second order in the fine-structure constant `α` in units of the rest energy.
+Rationalizing the difference twice gives a numerator `Ry * α ^ 2` without subtracting nearly
+equal energies. The Rydberg energy `Ry` is half the rest energy times `α ^ 2`, so the
+splitting in rest-energy units carries a factor of `α ^ 4`.
+-/
+
+/-- The Dirac ground state `1S_{1/2}` has energy equal to the rest energy times
+`√(1 - α ^ 2)` when the fine-structure constant `α` satisfies `|α| < 1`. -/
+lemma diracEnergyLevel_zero_neg_one (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 0 (-1) = H.m * (c : ℝ) ^ 2 * √(1 - H.fineStructureConstant c ^ 2) := by
+  rw [H.diracEnergyLevel_zero c hα (by decide : (-1 : ℤ) ≠ 0)]
+  simp
+
+/-- The Dirac energy of `2P_{1/2}` is the rest energy times
+`√((1 + √(1 - α ^ 2)) / 2)` when the fine-structure constant `α` satisfies `|α| < 1`. -/
+lemma diracEnergyLevel_one_one (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 1 1 =
+      H.m * (c : ℝ) ^ 2 * √((1 + √(1 - H.fineStructureConstant c ^ 2)) / 2) := by
+  rw [H.diracEnergyLevel_eq_mul_sqrt c
+    (H.diracEffectivePrincipalQuantumNumber_pos c hα 1 one_ne_zero),
+    diracEffectivePrincipalQuantumNumber_eq]
+  simp only [Nat.cast_one, Int.cast_one, one_pow]
+  congr 2
+  have hs := Real.sq_sqrt (sub_nonneg.mpr ((sq_lt_one_iff_abs_lt_one _).mpr hα).le)
+  apply (div_eq_iff (by positivity)).mpr
+  linear_combination -(1 + √(1 - H.fineStructureConstant c ^ 2)) / 2 * hs
+
+/-- The Dirac energy of `2S_{1/2}` is the rest energy times
+`√((1 + √(1 - α ^ 2)) / 2)` when the fine-structure constant `α` satisfies `|α| < 1`. -/
+lemma diracEnergyLevel_one_neg_one (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 1 (-1) =
+      H.m * (c : ℝ) ^ 2 * √((1 + √(1 - H.fineStructureConstant c ^ 2)) / 2) := by
+  rw [diracEnergyLevel_one_neg_one_eq_one_one, diracEnergyLevel_one_one H c hα]
+
+/-- The Dirac energy of `2P_{3/2}` is the rest energy times
+`√(1 - α ^ 2 / 4)` when the fine-structure constant `α` satisfies `|α| < 1`. -/
+lemma diracEnergyLevel_zero_neg_two (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 0 (-2) =
+      H.m * (c : ℝ) ^ 2 * √(1 - H.fineStructureConstant c ^ 2 / 4) := by
+  rw [H.diracEnergyLevel_zero c hα (by decide : (-2 : ℤ) ≠ 0)]
+  norm_num
+
+/-- In a nonzero Coulomb potential `2P_{1/2}` lies below `2P_{3/2}` when
+the fine-structure constant `α` satisfies `|α| < 1`. -/
+lemma diracEnergyLevel_one_one_lt_zero_neg_two (hk : H.k ≠ 0)
+    (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 1 1 < H.diracEnergyLevel c 0 (-2) :=
+  H.diracEnergyLevel_lt_of_natAbs_lt c hk hα one_ne_zero (by decide) (by decide)
+
+private lemma diracEnergyLevel_zero_neg_two_and_one_one_eq_mul_sqrt_and_radical_sq_eq
+    (hα : |H.fineStructureConstant c| < 1) :
+    let x := H.fineStructureConstant c ^ 2
+    let s := √(1 - x)
+    let u := √(1 - x / 4)
+    let v := √((1 + s) / 2)
+    H.diracEnergyLevel c 0 (-2) = H.m * (c : ℝ) ^ 2 * u ∧
+      H.diracEnergyLevel c 1 1 = H.m * (c : ℝ) ^ 2 * v ∧
+      s ^ 2 = 1 - x ∧ u ^ 2 = 1 - x / 4 ∧ v ^ 2 = (1 + s) / 2 := by
+  intro x s u v
+  have hx : x < 1 := (sq_lt_one_iff_abs_lt_one _).mpr hα
+  exact ⟨H.diracEnergyLevel_zero_neg_two c hα, H.diracEnergyLevel_one_one c hα,
+    Real.sq_sqrt (by linarith), Real.sq_sqrt (by linarith), Real.sq_sqrt (by positivity)⟩
+
+/-- When the fine-structure constant `α` satisfies `|α| < 1`, the Dirac energy of `2P_{3/2}`
+minus that of `2P_{1/2}` equals the Rydberg energy times `α ^ 2` divided by
+`2 * (1 + √(1 - α ^ 2)) ^ 2 * (√(1 - α ^ 2 / 4) + √((1 + √(1 - α ^ 2)) / 2))`. -/
+lemma diracEnergyLevel_zero_neg_two_sub_one_one_eq_rydbergEnergy_mul_sq_div
+    (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1 =
+      H.rydbergEnergy * H.fineStructureConstant c ^ 2 /
+        (2 * (1 + √(1 - H.fineStructureConstant c ^ 2)) ^ 2 *
+          (√(1 - H.fineStructureConstant c ^ 2 / 4) +
+            √((1 + √(1 - H.fineStructureConstant c ^ 2)) / 2))) := by
+  set x := H.fineStructureConstant c ^ 2
+  set s := √(1 - x)
+  set u := √(1 - x / 4)
+  set v := √((1 + s) / 2)
+  obtain ⟨huE, hvE, hs, hu, hv⟩ :=
+    H.diracEnergyLevel_zero_neg_two_and_one_one_eq_mul_sqrt_and_radical_sq_eq c hα
+  rw [huE, hvE, H.rydbergEnergy_eq_mul_fineStructureConstant_sq c, ← mul_sub]
+  have hdiff : (u - v) * (u + v) = (1 - s) ^ 2 / 4 := by
+    linear_combination hu - hv - hs / 4
+  have hprod : (1 - s) * (1 + s) = x := by linarith
+  apply (eq_div_iff (by positivity)).mpr
+  calc
+    _ = H.m * (c : ℝ) ^ 2 * 2 * (1 + s) ^ 2 * ((u - v) * (u + v)) := by ring
+    _ = H.m * (c : ℝ) ^ 2 / 2 * ((1 - s) * (1 + s)) ^ 2 := by rw [hdiff]; ring
+    _ = _ := by rw [hprod]; ring
+
+private lemma diracEnergyLevel_zero_neg_two_sub_one_one_denominator_bounds
+    (hα : |H.fineStructureConstant c| < 1) :
+    let x := H.fineStructureConstant c ^ 2
+    let s := √(1 - x)
+    let u := √(1 - x / 4)
+    let v := √((1 + s) / 2)
+    let D := 2 * (1 + s) ^ 2 * (u + v)
+    H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1 = H.rydbergEnergy * x / D ∧
+      1 ≤ D ∧ D ≤ 16 ∧ 16 - D ≤ 32 * x := by
+  intro x s u v D
+  have hx : x < 1 := (sq_lt_one_iff_abs_lt_one _).mpr hα
+  have hx₀ : 0 ≤ x := sq_nonneg _
+  obtain ⟨_, _, hs, hu, hv⟩ :=
+    H.diracEnergyLevel_zero_neg_two_and_one_one_eq_mul_sqrt_and_radical_sq_eq c hα
+  have hs₀ : 0 ≤ s := Real.sqrt_nonneg _
+  have hs₁ : s ≤ 1 := by nlinarith
+  have hs₂ : 1 - x ≤ s := by nlinarith
+  have hu₀ : 0 ≤ u := Real.sqrt_nonneg _
+  have hv₀ : 0 ≤ v := Real.sqrt_nonneg _
+  have hu₁ : u ≤ 1 := by nlinarith
+  have hv₁ : v ≤ 1 := by nlinarith
+  have huv : 1 ≤ u + v := by nlinarith
+  have huv' : 2 - 2 * x ≤ u + v := by nlinarith
+  have hD : 1 ≤ D := by
+    calc
+      _ ≤ 2 * (1 + s) ^ 2 * 1 := by nlinarith
+      _ ≤ D := by dsimp only [D]; gcongr
+  have hD' : D ≤ 16 := by
+    calc
+      D ≤ 2 * (1 + 1 : ℝ) ^ 2 * (1 + 1) := by dsimp only [D]; gcongr
+      _ = 16 := by norm_num
+  have herror : 16 - D ≤ 32 * x := by
+    have hsq : 4 - (1 + s) ^ 2 ≤ 4 * x := by nlinarith
+    calc
+      _ = 2 * (4 - (1 + s) ^ 2) * (u + v) + 8 * (2 - (u + v)) := by ring
+      _ ≤ 2 * (4 * x) * 2 + 8 * (2 * x) := by gcongr <;> linarith
+      _ = _ := by ring
+  exact ⟨H.diracEnergyLevel_zero_neg_two_sub_one_one_eq_rydbergEnergy_mul_sq_div c hα,
+    hD, hD', herror⟩
+
+/-- The Dirac splitting of `2P_{3/2}` and `2P_{1/2}` is at least `Ry * α ^ 2 / 16`, where
+`Ry` is the Rydberg energy and the fine-structure constant satisfies `|α| < 1`. -/
+lemma rydbergEnergy_mul_fineStructureConstant_sq_div_le_diracEnergyLevel_zero_neg_two_sub_one_one
+    (hα : |H.fineStructureConstant c| < 1) :
+    H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 16 ≤
+      H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1 := by
+  obtain ⟨hgap, hD, hD', _⟩ :=
+    H.diracEnergyLevel_zero_neg_two_sub_one_one_denominator_bounds c hα
+  rw [hgap]
+  have hRy := H.rydbergEnergy_nonneg
+  exact div_le_div_of_nonneg_left (by positivity) (by linarith) hD'
+
+/-- The Dirac splitting of `2P_{3/2}` and `2P_{1/2}` is at most
+`Ry * α ^ 2 / 16 + 2 * Ry * α ^ 4`, where `Ry` is the Rydberg energy and the fine-structure
+constant `α` satisfies `|α| < 1`. -/
+lemma
+  diracEnergyLevel_zero_neg_two_sub_one_one_le_rydbergEnergy_mul_fineStructureConstant_sq_div_add
+    (hα : |H.fineStructureConstant c| < 1) :
+    H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1 ≤
+      H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 16 +
+        2 * H.rydbergEnergy * H.fineStructureConstant c ^ 4 := by
+  rw [show H.fineStructureConstant c ^ 4 = (H.fineStructureConstant c ^ 2) ^ 2 by ring]
+  set x := H.fineStructureConstant c ^ 2
+  have hx₀ : 0 ≤ x := sq_nonneg _
+  let D := 2 * (1 + √(1 - x)) ^ 2 * (√(1 - x / 4) + √((1 + √(1 - x)) / 2))
+  obtain ⟨hgap, hD, _, herror⟩ :=
+    H.diracEnergyLevel_zero_neg_two_sub_one_one_denominator_bounds c hα
+  have hRy := H.rydbergEnergy_nonneg
+  rw [hgap]
+  apply (div_le_iff₀ (by linarith : 0 < D)).mpr
+  have h : 16 ≤ D + 32 * x * D := by nlinarith
+  linear_combination H.rydbergEnergy * x / 16 * h
+
+/-- For a nonzero Coulomb potential, the Dirac splitting of `2P_{3/2}` and `2P_{1/2}` divided
+by the square of the fine-structure constant tends to one sixteenth of the Rydberg energy
+as the speed of light tends to infinity. -/
+lemma tendsto_diracEnergyLevel_zero_neg_two_sub_one_one_div_fineStructureConstant_sq
+    (hk : H.k ≠ 0) :
+    Tendsto (fun c : SpeedOfLight =>
+        (H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1) /
+          H.fineStructureConstant c ^ 2)
+      (comap SpeedOfLight.val atTop) (𝓝 (H.rydbergEnergy / 16)) := by
+  have h := H.tendsto_diracEnergyLevel_sub_diracEnergyLevel_div_fineStructureConstant_sq
+    hk (by decide : (-2 : ℤ) ≠ 0) (one_ne_zero : (1 : ℤ) ≠ 0)
+    (nᵣ := 0) (nᵣ' := 1) (by decide)
+  norm_num at h
+  rw [show H.rydbergEnergy * (1 / 2) / 8 = H.rydbergEnergy / 16 by ring] at h
+  simpa using h
 
 end
 end HydrogenAtom
