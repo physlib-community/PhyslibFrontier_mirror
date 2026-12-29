@@ -12,8 +12,8 @@ they are Minkowski squares of four-momenta.
 
 ## Done
 
-- `PhyslibFrontier/QFT/TwoToTwoKinematics/Basic.lean`: the structure `TwoToTwoKinematics d`
-  (`momentum : Fin 4 → Lorentz.Vector d`, `sum_momentum : ∑ i, momentum i = 0`), the three
+- `PhyslibFrontier/QFT/TwoToTwoKinematics/Basic.lean`: the structure `TwoToTwoKinematics V`
+  (`momentum : Fin 4 → V`, `sum_momentum : ∑ i, momentum i = 0`), the three
   pairings of conservation (`momentum_zero_add_momentum_one` etc.), the constructor
   `ofIncomingOutgoing p₁ p₂ p₃ p₄ h` from the textbook convention `p₁ + p₂ = p₃ + p₄`, the
   relabelling action of `Equiv.Perm (Fin 4)` (`(σ • K).momentum (σ i) = K.momentum i`) and the
@@ -45,32 +45,31 @@ they are Minkowski squares of four-momenta.
   `ComplexVector.minkowskiProduct`, bilinear over `ℂ` with no conjugation. Proved: the form in
   components, symmetry, invariance under `ComplexVector.lorentzGroupRep`, and agreement with the
   real product.
-- `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/Basic.lean`: the structure
-  `ComplexTwoToTwoKinematics`, the pairings of conservation, the relabelling action, and the
-  injective map `ofReal` from `TwoToTwoKinematics 3`. Its range is the kinematics with four real
-  four-momenta (`mem_range_ofReal_iff`).
-- `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/Mandelstam.lean`: the complex
-  invariants `K.mandelstam i j : ℂ`, their second forms from conservation, their sum
-  (`mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three`), their behaviour under
-  relabelling, and agreement with the real ones (`mandelstam_ofReal`).
+- Use `TwoToTwoKinematics ComplexVector` in the same QFT folder. `map ComplexVector.ofReal`
+  embeds real kinematics (`map_injective`, `mem_range_map_iff`, `mandelstam_map_ofReal`).
+  `HasMinkowskiProduct` supplies the shared bilinear form for Mandelstam invariants.
+- `IsOnShell.lean` shares the checked `FourMomentumSpace` assumptions between the definition
+  and lemmas. `algebraMap ℝ R` maps the real mass-shell value into the scalar ring.
+  `isOnShell_iff_complexVector_minkowskiProduct` states the complex condition in both directions.
+  Relabelling, the Mandelstam sum and pair products hold also for complex momenta.
+  `isOnShell_map_ofReal_iff` recovers the real shell. The documentation explains how the
+  scalar map lets the same real masses enter both equations.
 
 ## Next steps
 
 1. Optional: show that the physical region is not empty above the threshold, in at least one
    dimension of space (for equal masses in and out, forward scattering
    `ofIncomingOutgoing p₁ p₂ p₁ p₂ rfl` is an example).
-2. Lorentz transformations of `ComplexTwoToTwoKinematics`: the action through
+2. Lorentz transformations of `TwoToTwoKinematics ComplexVector`: the action through
    `ComplexVector.lorentzGroupRep`, its compatibility with `ofReal`, and the invariance of
-   `mandelstam` (from `minkowskiProduct_lorentzGroupRep`). Consider the complex Lorentz group,
+   `IsOnShell` and `mandelstam` (from `minkowskiProduct_lorentzGroupRep`). Consider the complex Lorentz group,
    the complex matrices preserving the metric, at the same time.
-3. The complex mass shell `ComplexTwoToTwoKinematics.IsOnShell c m`, `kᵢ² = (mᵢ c)²`: relabelling,
-   `s + t + u = ∑ i, (m i * c)²`, and `(ofReal K).IsOnShell c m ↔ K.IsOnShell c m`.
-4. The real and imaginary parts of a complex four-momentum and of its Minkowski square
+3. The real and imaginary parts of a complex four-momentum and of its Minkowski square
    (`(p + i q)² = p² - q² + 2 i p·q`), needed for tubes such as `Im k` in the forward cone.
    `ComplexVector` has no topology or norm in Physlib yet; analyticity will need one.
-5. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
+4. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
-6. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
+5. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
 
@@ -82,9 +81,6 @@ they are Minkowski squares of four-momenta.
   other way round.
 - `open Lorentz Vector` also opens the root `Vector` namespace, which makes `add_comm` and
   `sub_eq_add_neg` ambiguous. Use `open Lorentz Lorentz.Vector` and `_root_.add_comm`.
-- `ComplexTwoToTwoKinematics` is not built from `TwoToTwoKinematics`, so its folder is
-  `PhyslibFrontier/QFT/ComplexTwoToTwoKinematics/`, beside the real one. Put further files on the
-  complex kinematics there.
 - Physlib's `ComplexVector` is for three dimensions of space only, so the complex kinematics are
   too, while the real ones are for any `d`.
 - Name a lemma about `s + t + u` after the three invariants (`mandelstam_zero_one_add_...`), not
