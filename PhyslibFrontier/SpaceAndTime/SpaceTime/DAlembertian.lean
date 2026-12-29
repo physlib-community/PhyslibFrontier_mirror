@@ -45,6 +45,8 @@ divergence vanishes identically, since derivatives commute.
 - `SpaceTime.dAlembertian_const_smul` : the d'Alembertian commutes with constant factors.
 - `SpaceTime.dAlembertian_finset_sum` : the d'Alembertian of a finite sum of fields is the sum of
   their d'Alembertians.
+- `SpaceTime.dAlembertian_sub` : the d'Alembertian of a difference of fields is the difference of
+  their d'Alembertians.
 - `SpaceTime.dAlembertian_comp_sub`, `SpaceTime.dAlembertian_comp_add` : the d'Alembertian is
   invariant under translations.
 - `SpaceTime.dAlembertian_comp_lorentz_action` : the d'Alembertian is invariant under Lorentz
@@ -130,6 +132,16 @@ lemma dAlembertian_finset_sum {ι : Type} (s : Finset ι) {f : ι → SpaceTime 
   refine Finset.sum_congr rfl fun μ _ => ?_
   rw [deriv_finset_sum μ s fun i hi => (hf i hi).differentiable (by norm_num),
     deriv_finset_sum μ s fun i hi => differentiable_deriv μ (f i) (hf i hi), Finset.smul_sum]
+
+/-- The d'Alembertian of the difference of two fields is the difference of their
+d'Alembertians. -/
+lemma dAlembertian_sub {f g : SpaceTime d → M} (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g) :
+    dAlembertian (f - g) = dAlembertian f - dAlembertian g := by
+  have h := dAlembertian_finset_sum Finset.univ (f := ![f, (-1 : ℝ) • g])
+    fun i _ => by fin_cases i; exacts [hf, hg.const_smul (-1 : ℝ)]
+  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
+  rw [sub_eq_add_neg, ← neg_one_smul ℝ g, h, dAlembertian_const_smul _ hg, neg_one_smul,
+    ← sub_eq_add_neg]
 
 /-- The d'Alembertian of a twice continuously differentiable field followed by a continuous linear
 map `T` is the d'Alembertian of the field followed by `T`. For example, the real part of a

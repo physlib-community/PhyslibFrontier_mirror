@@ -2881,9 +2881,9 @@ form on the massive shell, shared by `ae_eq_zero_of_planeWaveIntegral_eq_zero`),
 `ψ` and `‖k‖ ‖ψ k‖` integrable: `ψ =ᵐ 0`; same proof as the massless one, `p⁰ = √(‖p‖² + ⟪q, q⟫ₘ)`).
 `ProcaPlaneWaveIntegral.lean`: section A `procaPlaneWaveIntegral_congr_ae`, `_add`, `_sub`,
 `contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm` (moments `≤ N + 1` of `ψ` give `C^N`,
-measurable `L`); section D (`μₘ`) `procaPlaneWaveIntegral_eq_zero_iff` and
+measurable `L`); section E (`μₘ`) `procaPlaneWaveIntegral_eq_zero_iff` and
 `procaPlaneWaveIntegral_inj` (components of the potential and `‖k‖` times them integrable).
-`ProcaPlaneWaveIntegral.lean` (now imports `InducedUnitaryRepresentationSpinOne.lean`) section E,
+`ProcaPlaneWaveIntegral.lean` (now imports `InducedUnitaryRepresentationSpinOne.lean`) section F,
 inside `section MassiveOrbit`: `procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` (real
 field of `U g f` is `Λ •` the old at `g⁻¹ • x`, first moment of `f`),
 `dense_contDiff_and_sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral` (smooth real fields
@@ -2893,6 +2893,31 @@ solving the Proca equation with Physlib's `toFieldStrength` are dense; any measu
 `procaPlaneWaveIntegral`, the most downstream definition, so they go under it. A directory
 `ProcaPlaneWaveIntegral/` would push the root import line past 100 characters. In that file write
 `ISL2C.` for the one-particle and potential lemmas, and `SL2C.toLorentzGroup`.
+
+Field strength of the real Proca field: `ProcaPlaneWaveIntegral.lean` section A
+`differentiable_procaPlaneWaveIntegral` (first moment of the potential); section D (new; the old
+sections D, E are now E, F) `toFieldStrength_procaPlaneWaveIntegral_inducedRepresentation` (tensor covariance, via the exact
+potential covariance, Physlib's `toFieldStrength_equivariant` and the new general
+`toFieldStrength_comp_sub`, no split into translation and Lorentz parts) and
+`dAlembertian_toFieldStrength_eval_procaPlaneWaveIntegral` (moments `≤ 3` of the potential);
+section G (inside `MassiveOrbit`, `μₘ`): `toFieldStrength_procaPlaneWaveIntegral_inj`,
+`ae_eq_of_procaPlaneWaveIntegral_eq_gaugeTransform` (no gauge freedom),
+`toFieldStrength_procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` (moments 1, 2 of
+`f`) and `toFieldStrength_procaPlaneWaveIntegral_coeFn_inj` (moments 1, 3 of `f`; moment 2 of
+the potential needs moment 3 of the state). The file now imports Physlib's
+`Kinematics/GaugeTransformation.lean`. General helpers in `Kinematics/FieldStrength.lean`:
+`eq_of_toFieldStrength_eq_of_sum_deriv_toFieldStrength_eval_eq` (two Proca solutions with the same
+nonzero `κ` and field strength are equal), `dAlembertian_toFieldStrength_eval` (`C³`, Klein–Gordon
+components give a Klein–Gordon field strength), section D `toFieldStrength_comp_sub` (field
+strength of `⟨fun y => A (y - a)⟩` at `x` is that of `A` at `x - a`; proved componentwise with
+Physlib's `deriv_comp_sub`; reuse it for any translation, e.g. a potential-level photon lemma);
+`SpaceTime/DAlembertian.lean` `dAlembertian_sub`. Tips: in `FieldStrength.lean` the bare
+`contDiff_deriv` resolves to the potential's lemma, write `SpaceTime.contDiff_deriv`;
+`ContDiff.const_smul` gives the `fun y => a • f y` form, so state the `a • f` form in a `have`
+before `dAlembertian_sub`; `ext y μ` on potentials, then the covariance lemma and `rfl` for
+Physlib's `action_val`. Docs: reviewers want each lemma docstring as one physical sentence (e.g.
+"transforms as a tensor field under Poincaré transformations"), with no restated formula,
+moment conditions, `ℏ ≠ 0`, measure or smoothness hypotheses; leave those to the statement.
 
 Spin operators on the one-particle space: new `Poincare/SpinOperator.lean`,
 `ISL2C.spinOperator μ n i : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →L[ℂ] …` (any orbit `q`, any
@@ -3330,10 +3355,11 @@ stuck).
    Physlib's `toFieldStrength`, with the general equivalence Proca ⇔ Klein–Gordon + Lorenz
    (see Done). Next for massive spin one: (a) possibly the Proca field of every `L²` state as an
    `L²`/distributional limit, as for spin zero; (b) the converse, every
-   smooth Proca solution of positive frequency as such an integral; (c) possibly the field
-   strength of the real Proca field determines the state (the field strength of a non-gauge
-   massive field determines the potential via the Proca equation). The real Proca field of `L²`
-   states (covariance, dense smooth Proca solutions, injectivity) is done (see Done). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   smooth Proca solution of positive frequency as such an integral. The real Proca field of `L²`
+   states (covariance, dense smooth Proca solutions, injectivity) is done, and so is its field
+   strength (tensor covariance, Klein–Gordon, it determines the wave function and the state, no
+   gauge freedom; see Done). Possible addition: the dense set of states whose field strengths
+   are smooth Klein–Gordon solutions (needs moments up to 4 of the state). The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). Its finite covariance under
@@ -3422,8 +3448,8 @@ stuck).
    its real-linearity in `ψ` and its injectivity for `E > 0`, also at the level of the
    gauge-invariant field strength (see Done). Next: the potential-level statement (new expansion = transformed old one plus an
    explicit gauge transformation, a finite sum of Physlib `gaugeTransform`s via
-   `harmonicWave_add_smul`); a general translation lemma for `toFieldStrength` of `x ↦ A (x - a)`
-   (Physlib has none).
+   `harmonicWave_add_smul`). The general translation lemma for `toFieldStrength` of
+   `x ↦ A (x - a)` is done (`toFieldStrength_comp_sub`, see Done).
    Poincaré invariance of `dAlembertian` is done (see Done). Spin 1/2: the gamma-matrix covariance is done.
    The momentum-space solutions and their little-group spin representation `littleGroupRep`
    (intertwining at rest, irreducibility, covariance) are done, and so are the conjugation

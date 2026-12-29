@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Physlib.Electromagnetism.Kinematics.GaugeTransformation
 public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOne
 public import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
@@ -38,6 +39,12 @@ too. Under the unitary action of the Poincaré cover, the real field of a state 
 four-vector field. The states whose real Proca fields are smooth solutions of the Proca equation
 are dense. The real field also determines the state.
 
+The field strength of the real field transforms as a tensor field, and each of its components
+solves the Klein–Gordon equation. Unlike the field strength of the photon, it determines the
+potential, through the Proca equation. So the field strength determines the wave function and the
+state as well. Two real Proca fields that differ by a gauge transformation come from the same wave
+function, so a massive vector field has no gauge freedom.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.procaPlaneWaveIntegral` : the real Proca field of a massive spin-one
@@ -53,6 +60,10 @@ are dense. The real field also determines the state.
 - `ElectromagneticPotential.contDiff_procaPlaneWaveIntegral_of_integrable_pow_mul_norm` : it is
   `N` times continuously differentiable when the wave function has finite moments up to order
   `N + 1`.
+- `ElectromagneticPotential.toFieldStrength_procaPlaneWaveIntegral_inducedRepresentation` : its
+  field strength transforms as a tensor field under Poincaré transformations.
+- `ElectromagneticPotential.dAlembertian_toFieldStrength_eval_procaPlaneWaveIntegral` : each
+  component of its field strength solves the Klein–Gordon equation.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_inj` : it determines the wave function.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` : the
   real Proca field of a state transforms as a four-vector field under the unitary action.
@@ -60,20 +71,33 @@ are dense. The real field also determines the state.
   real Proca fields are smooth solutions of the Proca equation are dense.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_coeFn_inj` : the real Proca field determines
   the state.
+- `ElectromagneticPotential.toFieldStrength_procaPlaneWaveIntegral_inj` : the field strength of
+  the real Proca field determines the wave function.
+- `ElectromagneticPotential.ae_eq_of_procaPlaneWaveIntegral_eq_gaugeTransform` : real Proca fields
+  that differ by a gauge transformation come from the same wave function.
+- `toFieldStrength_procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` : the field strength
+  of the real Proca field of a state transforms as a tensor field under the unitary action.
+- `ElectromagneticPotential.toFieldStrength_procaPlaneWaveIntegral_coeFn_inj` : the field strength
+  of the real Proca field determines the state.
 
 ## iii. Table of contents
 
 - A. The real Proca field
 - B. The Klein–Gordon equation and the Lorenz condition
 - C. The Proca equation
-- D. The real field determines the wave function
-- E. The real Proca field of a one-particle state
+- D. The field strength
+- E. The real field determines the wave function
+- F. The real Proca field of a one-particle state
+- G. The field strength determines the state
 
 ## iv. References
 
 * Wikipedia, Proca action, section "Equation". The Proca equation, and its split into the Lorenz
   condition and the Klein–Gordon equation for each component.
   <https://en.wikipedia.org/wiki/Proca_action#Equation>. [ref: wikipedia_proca_action]
+* Wikipedia, Proca action, section "Gauge fixing". For nonzero mass the Proca field is not
+  invariant under the gauge transformations of electromagnetism.
+  <https://en.wikipedia.org/wiki/Proca_action#Gauge_fixing>. [ref: wikipedia_proca_action]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.2, massive representations. A massive field satisfies the Klein–Gordon
   equation.
@@ -198,6 +222,19 @@ lemma procaPlaneWaveIntegral_inducedRepresentation (hm : m ≠ 0)
     Complex.re_sum]
   simp only [Complex.re_ofReal_mul, procaPlaneWaveIntegral_apply_apply]
 
+/-- The real Proca field of a massive spin-one wave function is differentiable. -/
+lemma differentiable_procaPlaneWaveIntegral
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L ψ k μ‖)
+      ρ) :
+    Differentiable ℝ (procaPlaneWaveIntegral ℏ L ρ ψ) := by
+  refine (differentiable_vector _).mp fun μ => ?_
+  rw [procaPlaneWaveIntegral_apply_eq_comp]
+  exact Complex.reCLM.differentiable.comp
+    (ISL2C.differentiable_planeWaveIntegral ℏ ρ (hψ μ) (hψ₁ μ))
+
 /-- The real Proca field of a massive spin-one wave function `ψ` is twice continuously
 differentiable. This needs every component of the momentum-space potential to be integrable for
 the measure `ρ` on the orbit, and also its modulus times `‖k‖ ^ 2`. Here `k` is the four-momentum
@@ -306,7 +343,66 @@ lemma sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral
 
 /-!
 
-## D. The real field determines the wave function
+## D. The field strength
+
+The field strength of the real Proca field is Physlib's `toFieldStrength`. It transforms as a
+tensor field under Poincaré transformations of the wave function. Each of its components solves
+the Klein–Gordon equation with the mass `m`.
+
+-/
+
+/-- The field strength of the real Proca field of a massive spin-one wave function transforms as a
+tensor field under Poincaré transformations. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_inducedRepresentation (hm : m ≠ 0)
+    [SMulInvariantMeasure (restricted 3)
+      (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) ρ]
+    (hL : Measurable fun p => (L p).1) (g : ISL2C)
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential L ψ k μ‖)
+      ρ) (x : SpaceTime 3) :
+    (procaPlaneWaveIntegral ℏ L ρ
+        (ISL2C.inducedRepresentation ℏ L (spinOneRepresentation c hm) g ψ)).toFieldStrength x =
+      SL2C.toLorentzGroup g.lorentz •
+        (procaPlaneWaveIntegral ℏ L ρ ψ).toFieldStrength (g⁻¹ • x) := by
+  have hg (y : SpaceTime 3) :
+      g⁻¹ • y = (SL2C.toLorentzGroup g.lorentz)⁻¹ • (y - g.translation) := by
+    rw [ISL2C.smul_def, ISL2C.lorentz_inv, ISL2C.translation_inv, map_inv, smul_sub,
+      sub_eq_add_neg]
+  have hA : procaPlaneWaveIntegral ℏ L ρ
+      (ISL2C.inducedRepresentation ℏ L (spinOneRepresentation c hm) g ψ) =
+      ⟨fun y => (SL2C.toLorentzGroup g.lorentz • procaPlaneWaveIntegral ℏ L ρ ψ)
+        (y - g.translation)⟩ := by
+    ext y μ
+    rw [procaPlaneWaveIntegral_inducedRepresentation ℏ L ρ hm hL g hψ y, hg]
+    rfl
+  rw [hA, toFieldStrength_comp_sub,
+    toFieldStrength_equivariant _ _ (differentiable_procaPlaneWaveIntegral ℏ L ρ hψ hψ₁), hg]
+
+/-- Each component of the field strength of the real Proca field of a massive spin-one wave
+function solves the Klein–Gordon equation with the mass `m`. -/
+lemma dAlembertian_toFieldStrength_eval_procaPlaneWaveIntegral
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hψ₃ : ∀ n : ℕ, n ≤ 3 → ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ n * ‖procaMomentumSpacePotential L ψ k μ‖)
+      ρ) (μ ν : Fin 1 ⊕ Fin 3) :
+    dAlembertian (fun x => toScalar
+        {(procaPlaneWaveIntegral ℏ L ρ ψ).toFieldStrength x | [μ] [ν]}ᵀ) =
+      (-(m * c.val / ℏ) ^ 2) • fun x => toScalar
+        {(procaPlaneWaveIntegral ℏ L ρ ψ).toFieldStrength x | [μ] [ν]}ᵀ := by
+  have hC : ContDiff ℝ 3 (procaPlaneWaveIntegral ℏ L ρ ψ) := by
+    refine (contDiff_vector _).mp fun σ => ?_
+    rw [procaPlaneWaveIntegral_apply_eq_comp]
+    exact Complex.reCLM.contDiff.comp
+      (ISL2C.contDiff_planeWaveIntegral ℏ ρ fun n hn => hψ₃ n (by exact_mod_cast hn) σ)
+  exact dAlembertian_toFieldStrength_eval hC
+    (dAlembertian_procaPlaneWaveIntegral_apply ℏ L ρ hψ (hψ₃ 2 (by norm_num))) μ ν
+
+/-!
+
+## E. The real field determines the wave function
 
 A real field mixes the positive-frequency plane waves with their complex conjugates. On the
 positive-energy mass shell the real part of each component still determines its momentum-space
@@ -384,7 +480,7 @@ lemma procaPlaneWaveIntegral_inj (hℏ : ℏ ≠ 0)
 
 /-!
 
-## E. The real Proca field of a one-particle state
+## F. The real Proca field of a one-particle state
 
 The one-particle Hilbert space of a massive particle of spin one is the space of square integrable
 wave functions for the invariant measure `d³p / (2 p⁰)`. The Poincaré cover acts on it by the
@@ -469,6 +565,108 @@ lemma procaPlaneWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0) (hL : Measurable fun p
     (h f hf₂)
     (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL (Lp.aestronglyMeasurable f') hf₁')
     (h f' hf₂'), Lp.ext_iff]
+
+/-!
+
+## G. The field strength determines the state
+
+The field strength of the real Proca field determines the field itself, through the Proca
+equation. So it determines the wave function and the state too. In particular two real Proca
+fields that differ by a gauge transformation come from the same wave function. A massive vector
+field has no gauge freedom.
+
+-/
+
+/-- The field strength of the real Proca field determines the massive spin-one wave function. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_inj (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) μₘ)
+    (hψ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L ψ k μ‖)
+      μₘ)
+    (hφ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L φ k μ) μₘ)
+    (hφ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L φ k μ‖)
+      μₘ) :
+    (procaPlaneWaveIntegral ℏ L μₘ ψ).toFieldStrength =
+      (procaPlaneWaveIntegral ℏ L μₘ φ).toFieldStrength ↔ ψ =ᵐ[μₘ] φ := by
+  have h₁ {χ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) →
+      EuclideanSpace ℂ (Fin 3)}
+      (hχ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L χ k μ) μₘ)
+      (hχ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+        (restMomentum c m : Vector 3) =>
+          ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L χ k μ‖) μₘ) (μ : Fin 1 ⊕ Fin 3) :=
+    (hχ μ).mul_norm_of_integrable_sq_mul_norm (aestronglyMeasurable_norm_orbit μₘ) (hχ₂ μ)
+  rw [← procaPlaneWaveIntegral_inj L hm hℏ hψ (h₁ hψ hψ₂) hφ (h₁ hφ hφ₂)]
+  refine ⟨fun h => ?_, fun h => by rw [h]⟩
+  exact eq_of_toFieldStrength_eq_of_sum_deriv_toFieldStrength_eval_eq
+    (div_ne_zero (mul_ne_zero hm.ne' c.val_ne_zero) hℏ)
+    (sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral ℏ L μₘ hψ hψ₂)
+    (sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral ℏ L μₘ hφ hφ₂) h
+
+/-- Two massive spin-one wave functions whose real Proca fields differ by a gauge transformation
+agree almost everywhere. -/
+lemma ae_eq_of_procaPlaneWaveIntegral_eq_gaugeTransform (hℏ : ℏ ≠ 0)
+    {ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) μₘ)
+    (hψ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L ψ k μ‖)
+      μₘ)
+    (hφ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L φ k μ) μₘ)
+    (hφ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L φ k μ‖)
+      μₘ)
+    {χ : SpaceTime 3 → ℝ} (hχ : ContDiff ℝ 2 χ)
+    (h : procaPlaneWaveIntegral ℏ L μₘ ψ = gaugeTransform χ (procaPlaneWaveIntegral ℏ L μₘ φ)) :
+    ψ =ᵐ[μₘ] φ := by
+  refine (toFieldStrength_procaPlaneWaveIntegral_inj L hm hℏ hψ hψ₂ hφ hφ₂).mp
+    (funext fun x => ?_)
+  rw [h, toFieldStrength_gaugeTransform _ _
+    ((contDiff_procaPlaneWaveIntegral ℏ L _ hφ hφ₂).differentiable (by simp)) hχ]
+
+variable (ℏ) in
+/-- The field strength of the real Proca field of a state of the massive spin-one particle
+transforms as a tensor field under the unitary action of the Poincaré cover. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+    (hf₁ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f k‖) μₘ)
+    (hf₂ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖f k‖) μₘ) (x : SpaceTime 3) :
+    (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) μₘ
+        ⇑(ISL2C.inducedUnitaryRepresentationSpinOne ℏ c hm g f)).toFieldStrength x =
+      SL2C.toLorentzGroup g.lorentz •
+        (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) μₘ ⇑f).toFieldStrength
+          (g⁻¹ • x) := by
+  have hL := ISL2C.measurable_coe_standardBoost (c := c) hm
+  have hf := Lp.aestronglyMeasurable f
+  have h₁ := ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential _ hm.ne' hL hf (n := 1) hf₂
+  rw [procaPlaneWaveIntegral_congr_ae ℏ _ μₘ
+    (ISL2C.coeFn_inducedUnitaryRepresentationSpinOne ℏ c hm g f)]
+  exact toFieldStrength_procaPlaneWaveIntegral_inducedRepresentation ℏ _ μₘ hm.ne' hL g
+    (ISL2C.integrable_procaMomentumSpacePotential _ hm.ne' hL hf hf₁) (by simpa using h₁) x
+
+/-- Two states of a massive particle of spin one have the same field strength of their real Proca
+fields only if they are equal. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0)
+    (hL : Measurable fun p => (L p).1) {f f' : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ}
+    (hf₁ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f k‖) μₘ)
+    (hf₃ : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ 3 * ‖f k‖) μₘ)
+    (hf₁' : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ * ‖f' k‖) μₘ)
+    (hf₃' : Integrable (fun k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) =>
+      ‖(k : Vector 3)‖ ^ 3 * ‖f' k‖) μₘ) :
+    (procaPlaneWaveIntegral ℏ L μₘ ⇑f).toFieldStrength =
+      (procaPlaneWaveIntegral ℏ L μₘ ⇑f').toFieldStrength ↔ f = f' := by
+  rw [toFieldStrength_procaPlaneWaveIntegral_inj L hm hℏ
+    (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL (Lp.aestronglyMeasurable f) hf₁)
+    (ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential L hm.ne' hL
+      (Lp.aestronglyMeasurable f) (n := 2) hf₃)
+    (ISL2C.integrable_procaMomentumSpacePotential L hm.ne' hL (Lp.aestronglyMeasurable f') hf₁')
+    (ISL2C.integrable_pow_mul_norm_procaMomentumSpacePotential L hm.ne' hL
+      (Lp.aestronglyMeasurable f') (n := 2) hf₃'), Lp.ext_iff]
 
 end MassiveOrbit
 

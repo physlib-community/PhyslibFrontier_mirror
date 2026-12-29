@@ -15,7 +15,7 @@ public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 ## i. Overview
 
 The field strength of an electromagnetic potential is `ElectromagneticPotential.toFieldStrength`
-in Physlib. This module adds three kinds of results about it.
+in Physlib. This module adds four kinds of results about it.
 
 A field strength is determined by its components `F^{μν}`. So two field strengths can be compared
 component by component.
@@ -31,6 +31,13 @@ Here `κ` is the mass times the speed of light divided by the reduced Planck con
 potential solves the Klein–Gordon equation with the same `κ`. The potential also satisfies the
 Lorenz condition, so its divergence vanishes. The Lorenz condition follows from the Proca
 equation, because the divergence of the divergence of the field strength vanishes.
+
+A solution of the Proca equation with nonzero `κ` is determined by its field strength. The
+equation gives the potential as a multiple of the divergence of the field strength. If each
+component of a potential solves the Klein–Gordon equation, so does each component of its field
+strength.
+
+Shifting a potential in spacetime shifts its field strength in the same way.
 
 ## ii. Key results
 
@@ -48,12 +55,19 @@ equation, because the divergence of the divergence of the field strength vanishe
   equation and the Lorenz condition give the Proca equation.
 - `ElectromagneticPotential.forall_sum_deriv_toFieldStrength_eval_eq_iff` : for nonzero mass the
   Proca equation is equivalent to the Klein–Gordon equation and the Lorenz condition.
+- `ElectromagneticPotential.eq_of_toFieldStrength_eq_of_sum_deriv_toFieldStrength_eval_eq` :
+  for nonzero mass a solution of the Proca equation is determined by its field strength.
+- `ElectromagneticPotential.dAlembertian_toFieldStrength_eval` : the field strength of a solution
+  of the Klein–Gordon equation solves it too.
+- `ElectromagneticPotential.toFieldStrength_comp_sub` : the field strength of a translated
+  potential is the translated field strength.
 
 ## iii. Table of contents
 
 - A. The components of the field strength
 - B. Finite superpositions
 - C. The divergence of the field strength and the Proca equation
+- D. Translations
 
 ## iv. References
 
@@ -228,5 +242,60 @@ lemma forall_sum_deriv_toFieldStrength_eval_eq_iff {A : ElectromagneticPotential
   rw [sum_deriv_toFieldStrength_eval hA2, hlor,
     show ∂_ ν (0 : SpaceTime d → ℝ) = 0 from deriv_const ν 0] at h'
   simpa using h'
+
+open TensorSpecies Tensor in
+/-- For nonzero mass, a solution of the Proca equation is determined by its field strength. -/
+lemma eq_of_toFieldStrength_eq_of_sum_deriv_toFieldStrength_eval_eq
+    {A B : ElectromagneticPotential d} {κ : ℝ} (hκ : κ ≠ 0)
+    (hA : ∀ x ν, ∑ μ, ∂_ μ (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) x =
+      -κ ^ 2 * A x ν)
+    (hB : ∀ x ν, ∑ μ, ∂_ μ (fun x => toScalar {B.toFieldStrength x | [μ] [ν]}ᵀ) x =
+      -κ ^ 2 * B x ν)
+    (h : A.toFieldStrength = B.toFieldStrength) : A = B := by
+  ext x ν
+  have h' := hA x ν
+  rw [h, hB x ν] at h'
+  exact (mul_left_cancel₀ (neg_ne_zero.2 (pow_ne_zero 2 hκ)) h').symm
+
+open TensorSpecies Tensor in
+/-- The field strength of a potential whose components solve the Klein–Gordon equation solves it
+too. -/
+lemma dAlembertian_toFieldStrength_eval {A : ElectromagneticPotential d} (hA : ContDiff ℝ 3 A)
+    {κ : ℝ} (hbox : ∀ ν, dAlembertian (fun y => A y ν) = (-κ ^ 2) • fun y => A y ν)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    dAlembertian (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) =
+      (-κ ^ 2) • fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ := by
+  have hc (σ : Fin 1 ⊕ Fin d) : ContDiff ℝ 3 (fun y => A y σ) := (contDiff_vector A).2 hA σ
+  have hd (σ τ : Fin 1 ⊕ Fin d) : ContDiff ℝ 2 (∂_ σ (fun y => A y τ)) :=
+    SpaceTime.contDiff_deriv σ _ (n := 2) (hc τ)
+  have hbox' (σ τ : Fin 1 ⊕ Fin d) :
+      dAlembertian (∂_ σ (fun y => A y τ)) = (-κ ^ 2) • ∂_ σ (fun y => A y τ) := by
+    rw [← deriv_dAlembertian σ (hc τ), hbox τ,
+      deriv_const_smul σ _ ((hc τ).differentiable (by norm_num))]
+  have hs (σ τ : Fin 1 ⊕ Fin d) :
+      ContDiff ℝ 2 (minkowskiMatrix σ σ • ∂_ σ (fun y => A y τ)) :=
+    (hd σ τ).const_smul (minkowskiMatrix σ σ)
+  rw [toFieldStrength_eval_eq_smul_deriv_sub_smul_deriv (hA.differentiable (by norm_num)),
+    dAlembertian_sub (hs μ ν) (hs ν μ),
+    dAlembertian_const_smul _ (hd μ ν), dAlembertian_const_smul _ (hd ν μ), hbox', hbox',
+    smul_sub, smul_comm (minkowskiMatrix μ μ), smul_comm (minkowskiMatrix ν ν)]
+
+/-!
+
+## D. Translations
+
+-/
+
+open TensorSpecies Tensor in
+/-- The field strength of a translated potential is the translated field strength. -/
+lemma toFieldStrength_comp_sub (A : ElectromagneticPotential d) (a x : SpaceTime d) :
+    (⟨fun y => A (y - a)⟩ : ElectromagneticPotential d).toFieldStrength x =
+      A.toFieldStrength (x - a) := by
+  refine toFieldStrength_apply_eq_iff.mpr fun μ ν => ?_
+  rw [toFieldStrength_eval_apply_eq_single, toFieldStrength_eval_apply_eq_single]
+  have h (σ : Fin 1 ⊕ Fin d) :
+      ∂_ σ (⟨fun y => A (y - a)⟩ : ElectromagneticPotential d) x = ∂_ σ A (x - a) :=
+    congrFun (deriv_comp_sub σ A a) x
+  rw [h, h]
 
 end Electromagnetism.ElectromagneticPotential
