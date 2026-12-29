@@ -553,6 +553,7 @@ import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
+import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
 import PhyslibFrontier.Relativity.SL2C.Basic
 import PhyslibFrontier.Relativity.SL2C.BoostAxis
 import PhyslibFrontier.Relativity.SL2C.CayleyKlein

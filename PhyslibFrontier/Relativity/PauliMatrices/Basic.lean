@@ -37,6 +37,7 @@ components. Physicists write this matrix `v⁰ + v⃗·σ⃗`.
 - `PauliMatrix.pauliMatrix_inr_add_one_mul_inr_add_two` : the Pauli matrices of two axes, in
   cyclic order, multiply to the imaginary unit times the Pauli matrix of the third axis.
 - `PauliMatrix.pauliMatrix_pow_three` : the cube of a Pauli matrix is the Pauli matrix.
+- `PauliMatrix.vectorMatrix_eq_sum` : the Pauli vector as a sum over the axes.
 - `PauliMatrix.vectorMatrix_zero`, `PauliMatrix.vectorMatrix_add`,
   `PauliMatrix.vectorMatrix_sub` and `PauliMatrix.vectorMatrix_smul` : the Pauli vector is linear
   in the three-vector.
@@ -106,6 +107,11 @@ lemma pauliMatrix_pow_three (μ : Fin 1 ⊕ Fin 3) : σ μ ^ 3 = σ μ := by
 ## B. The Pauli vector of a three-vector
 
 -/
+
+/-- The Pauli vector of a three-vector `a` is the sum over the axes `i` of the component `a i`
+times the Pauli matrix of that axis. -/
+lemma vectorMatrix_eq_sum (a : Fin 3 → ℝ) : vectorMatrix a = ∑ i, (a i : ℂ) • σ (Sum.inr i) :=
+  rfl
 
 /-- The Pauli vector of the zero three-vector is the zero matrix. -/
 @[simp]

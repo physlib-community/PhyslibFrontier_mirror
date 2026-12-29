@@ -2979,6 +2979,30 @@ the light-front file) section E: translations, `inducedUnitaryRepresentationLigh
 commutes with `S_z`, via Mathlib's `Commute.exp_right` on `spinMatrix n 2`) and the z-rotation
 corollary. Tip: in `SpinOperator.lean` section D/E lemmas take `n` before `ℏ c hm`.
 
+Rotations about any axis: new `Relativity/SL2C/AxisAngleRotation.lean`,
+`Lorentz.SL2C.axisAngleRotation u hu θ` (`u : Fin 3 → ℝ`, `hu : ∑ i, u i ^ 2 = 1`; the
+Cayley–Klein element with matrix `cos (θ / 2) - I sin (θ / 2) (vectorMatrix u)`,
+`coe_axisAngleRotation`; the name is Wikipedia's "axis–angle representation"). Lemmas:
+`_mem_specialUnitaryGroup`, `_congr` (equal axes, any proofs), `_single` (`= rotationAxis i θ`),
+`_neg_axis`, `_add`, `_zero_angle`, `_neg`, `_two_pi`, `_add_two_pi`, `coe_axisAngleRotation_eq_exp`
+(`= exp ρ_L(θ • ∑ u i • rotation i)`), `toLorentzGroup_axisAngleRotation` (`= exp (θ • ∑ u_i J_i)`),
+`_mem_rotations`, `toLorentzGroup_axisAngleRotation_smul_of_apply_inr_eq` (fixes every `v` with
+spatial part `r • u`, via `Commute` with `vectorMatrix u` and unitarity),
+`mul_axisAngleRotation_mul_inv` (`A ∈ SU(2)` turns the axis by its spatial block) and
+`exists_mul_rotationAxis_two_mul_inv_eq` (conjugate of `rotationAxis 2 θ` by an `SU(2)` `A` with
+column 2 equal to `u`; reuse it to reduce any axis to z). `RestMomentum/SpinRep.lean`
+`spinRepresentation_axisAngleRotation` (`exp(-(θ I) • ∑ u i • spinMatrix n i)`) and
+`_axisAngleRotation_two_pi`. Helpers: `LorentzGroup/Rotations.lean`
+`sum_sq_sum_rotation_val_mul` (the spatial block keeps lengths; via `ofSpecialOrthogonal.symm`,
+whose matrix is defeq to the spatial block), `PauliMatrices/Basic.lean` `vectorMatrix_eq_sum`
+(use it instead of unfolding `vectorMatrix`), `SL2C/Basic.lean`
+`mul_vectorMatrix_mul_conjTranspose_of_mem_rotations`, `SL2C/CayleyKlein.lean`
+`coe_inv_of_mem_specialUnitaryGroup` (`(A⁻¹).1 = A.1ᴴ` in `SU(2)`; the Weyl file's
+`leftHandedWeylRepresentation_adjointAction_rotation` now uses it). Tips: write the unit vector
+along an axis as `(Pi.single i 1 : Fin 3 → ℝ)` in hypotheses (otherwise the type family of
+`Pi.single` is a metavariable); `I • vectorMatrix u` cubes to minus itself, so
+`NormedSpace.exp_smul_of_pow_three_eq_neg` sums the series.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3124,10 +3148,13 @@ corollary. Tip: in `SpinOperator.lean` section D/E lemmas take `n` before `ℏ c
    as `exp(-I θ S_z)` (on `spinStateBasis` matrices and on `spinRepresentation`) and `W^i = m c S_i`
    at rest are done (see Done), and so are the covariance `M(A) S_i M(A)⁻¹ = ∑ R_{ji} S_j` for
    `A ∈ SU(2)`, the rotations about every axis as `exp(-I θ S_i)` and the spin operators as a
-   vector operator for the little group (see Done). Still open: rotations about an arbitrary
-   unit axis `n` as `exp(-I θ n·S)` (needs a lifted rotation about `n`, e.g. from
-   `exists_cayleyKleinRotation_apply_two`, and `exp_neg_mul_I_smul_sum_toLorentzGroup_smul_spinMatrix`).
-   The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
+   vector operator for the little group (see Done), and so are the rotations about an arbitrary
+   unit axis `u` as `exp(-I θ u·S)` (`axisAngleRotation`, see Done). Possible additions: the
+   spatial block of `toLorentzGroup (axisAngleRotation u hu θ)` as Rodrigues' matrix
+   `cos θ δ + (1 - cos θ) u uᵀ + sin θ [u]×` (sign to be checked against Physlib's `J_i`), the
+   action of `axisAngleRotation` on `spinOneRepresentation` (via `spinOneEquiv`), and
+   `inducedUnitaryRepresentationSpin` of `ofSL2C (axisAngleRotation …)` as in the
+   `rotationAxis` case of `SpinOperator.lean`. The spin operators `spinOperator` on the one-particle space are done (see Done). Next for
    them: the orbital angular momentum as the generator of the trivially induced rotations (an
    unbounded operator, `t ↦ T(R_i(t))` is strongly continuous), so `J = L + S`; the boost
    generators; the relation `I ρ(W^i) = m c S_i` at rest lifted to the Pauli–Lubanski operators on

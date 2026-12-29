@@ -19,7 +19,7 @@ direction. In this module we show that their matrices do not mix time and space:
 between the time row or column and a spatial row or column vanish. So a rotation does not change
 the time component of a Lorentz vector, and it acts on the spatial part by the spatial block of its
 matrix. For a four-momentum, this means a rotation does not change the energy, and it rotates the
-momentum.
+momentum. The spatial block keeps the length of every spatial vector.
 
 In `3 + 1` dimensions a rotation can also turn the z axis into any direction. So every Lorentz
 vector is a rotation of the vector with the same time component and with spatial part of the same
@@ -37,6 +37,8 @@ the particles.
 - `LorentzGroup.timeComponent_rotation_smul` : a rotation does not change the time component.
 - `LorentzGroup.spatialPart_rotation_smul` : a rotation acts on the spatial part by the spatial
   block of its matrix.
+- `LorentzGroup.sum_sq_sum_rotation_val_mul` : that spatial block does not change the length of a
+  spatial vector.
 - `LorentzGroup.exists_rotation_smul_eq` : in `3 + 1` dimensions, every Lorentz vector is a
   rotation of one with its spatial part along the z axis.
 
@@ -121,6 +123,20 @@ lemma spatialPart_rotation_smul (R : Rotations d) (p : Lorentz.Vector d) (i : Fi
   rw [Lorentz.Vector.spatialPart_apply_eq_toCoord, Lorentz.Vector.smul_eq_sum,
     Fintype.sum_sum_type]
   simp [rotation_val_inr_inl]
+
+open Matrix in
+/-- A rotation does not change the length of a spatial vector. Turn the vector `u` by the spatial
+block of the rotation. The sum of the squares of its components stays the same. -/
+lemma sum_sq_sum_rotation_val_mul (R : Rotations d) (u : Fin d → ℝ) :
+    ∑ i, (∑ j, R.1.1 (Sum.inr i) (Sum.inr j) * u j) ^ 2 = ∑ i, u i ^ 2 := by
+  set M := (ofSpecialOrthogonal.symm R).1
+  have hM : Mᵀ * M = 1 :=
+    (mem_orthogonalGroup_iff' (n := Fin d) (R := ℝ)).mp
+      (mem_specialOrthogonalGroup_iff.mp (ofSpecialOrthogonal.symm R).2).1
+  have key : (M *ᵥ u) ⬝ᵥ (M *ᵥ u) = u ⬝ᵥ u := by
+    rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hM, one_mulVec, dotProduct_comm]
+  simp only [dotProduct, mulVec, sq] at key ⊢
+  exact key
 
 /-!
 

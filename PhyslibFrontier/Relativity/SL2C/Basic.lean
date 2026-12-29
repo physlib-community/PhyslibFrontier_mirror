@@ -42,7 +42,8 @@ Finally, we write the defining property of `toLorentzGroup A` for a whole four-v
 `A V Aᴴ` is the matrix of the Lorentz-transformed four-vector. This is the form used for the
 Lorentz covariance of the Dirac gamma matrices. When the Lorentz transformation is a spatial
 rotation, conjugating the Pauli matrix of a spatial axis rotates that axis. The Pauli matrices
-then transform as the components of a vector.
+then transform as the components of a vector. So conjugating the Pauli vector `a⃗·σ⃗` of a
+three-vector rotates `a⃗`.
 
 ## ii. Key results
 
@@ -65,6 +66,8 @@ then transform as the components of a vector.
   of the transformed four-vector.
 - `Lorentz.SL2C.mul_pauliMatrix_mul_conjTranspose_of_mem_rotations` : a matrix whose Lorentz
   transformation is a rotation rotates the Pauli matrices as a vector.
+- `Lorentz.SL2C.mul_vectorMatrix_mul_conjTranspose_of_mem_rotations` : such a matrix rotates the
+  three-vector of a Pauli vector.
 
 ## iii. Table of contents
 
@@ -225,6 +228,19 @@ lemma mul_pauliMatrix_mul_conjTranspose_of_mem_rotations {A : SL(2, ℂ)}
   refine neg_injective (h.trans ?_)
   rw [← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun i _ => by rw [_root_.smul_neg, Complex.coe_smul]
+
+/-- Let `A` be an `SL(2, ℂ)` matrix whose Lorentz transformation is a spatial rotation. Then `A`
+conjugates the Pauli vector of a real three-vector `a` into the Pauli vector of `a` turned by the
+spatial block of the rotation. -/
+lemma mul_vectorMatrix_mul_conjTranspose_of_mem_rotations {A : SL(2, ℂ)}
+    (hA : toLorentzGroup A ∈ LorentzGroup.Rotations 3) (a : Fin 3 → ℝ) :
+    A.1 * vectorMatrix a * A.1ᴴ =
+      vectorMatrix (fun i => ∑ j, (toLorentzGroup A).1 (Sum.inr i) (Sum.inr j) * a j) := by
+  simp only [vectorMatrix_eq_sum, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul,
+    Matrix.smul_mul, mul_pauliMatrix_mul_conjTranspose_of_mem_rotations hA, Finset.smul_sum,
+    smul_smul, Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_smul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by rw [mul_comm]
 
 end SL2C
 

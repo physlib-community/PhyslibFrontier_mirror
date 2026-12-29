@@ -672,11 +672,8 @@ lemma leftHandedWeylRepresentation_adjointAction_rotation {A : SL(2, ℂ)}
     leftHandedWeylRepresentation (adjointAction (Lorentz.SL2C.toLorentzGroup A) (rotation i)) =
       ∑ j, (Lorentz.SL2C.toLorentzGroup A).1 (Sum.inr j) (Sum.inr i) •
         leftHandedWeylRepresentation (rotation j) := by
-  have hinv : (A⁻¹).1 = A.1ᴴ := by
-    rw [← Lorentz.SL2C.inverse_coe, ← Matrix.star_eq_conjTranspose]
-    exact Matrix.inv_eq_left_inv
-      (Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialUnitaryGroup_iff.mp hA).1)
-  rw [leftHandedWeylRepresentation_adjointAction, hinv, leftHandedWeylRepresentation_rotation,
+  rw [leftHandedWeylRepresentation_adjointAction,
+    Lorentz.SL2C.coe_inv_of_mem_specialUnitaryGroup hA, leftHandedWeylRepresentation_rotation,
     Matrix.mul_smul, Matrix.smul_mul,
     Lorentz.SL2C.mul_pauliMatrix_mul_conjTranspose_of_mem_rotations
       (Lorentz.SL2C.toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup hA),

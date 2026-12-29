@@ -17,9 +17,10 @@ Physlib's `Lorentz.SL2C.cayleyKlein a b h` is the `SL(2, ℂ)` matrix
 `h` says that `normSq a + normSq b = 1`. Its Lorentz transformation is a rotation, and every
 rotation arises this way. These matrices are the spin rotations, the
 elements of `SU(2)`, the double cover of the rotation group. Physlib proves that they are unitary.
-Here we record that they lie in `SU(2)`. We also record their matrix, so that proofs need not
-unfold the definition. Conversely, every element of `SU(2)` is a Cayley–Klein element. So the
-Lorentz transformation of every spin rotation is a spatial rotation.
+Here we record that they lie in `SU(2)`, where the inverse is the conjugate transpose. We also
+record their matrix, so that proofs need not unfold the definition. Conversely, every element of
+`SU(2)` is a Cayley–Klein element. So the Lorentz transformation of every spin rotation is a
+spatial rotation.
 
 Two of them are used for spin one-half. `cayleyKlein I 0` is `!![I, 0; 0, -I]`, a lift of the
 rotation by `π` about the z axis. `cayleyKlein 0 (-1)` is `!![0, 1; -1, 0]`, a lift of the
@@ -30,6 +31,8 @@ rotation matrices `diag(-1, -1, 1)` and `diag(-1, 1, -1)` of the two.
 
 - `Lorentz.SL2C.coe_cayleyKlein` : the matrix of a Cayley–Klein element.
 - `Lorentz.SL2C.cayleyKlein_mem_specialUnitaryGroup` : a Cayley–Klein element lies in `SU(2)`.
+- `Lorentz.SL2C.coe_inv_of_mem_specialUnitaryGroup` : the inverse of an element of `SU(2)` is its
+  conjugate transpose.
 - `Lorentz.SL2C.exists_cayleyKlein_eq_of_mem_specialUnitaryGroup` : every element of `SU(2)` is
   a Cayley–Klein element.
 - `Lorentz.SL2C.toLorentzGroup_mem_rotations_of_mem_specialUnitaryGroup` : the Lorentz
@@ -72,6 +75,15 @@ lemma cayleyKlein_mem_specialUnitaryGroup (a b : ℂ) (h : normSq a + normSq b =
     (cayleyKlein a b h).1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ :=
   Matrix.mem_specialUnitaryGroup_iff.mpr
     ⟨cayleyKlein_mem_unitaryGroup a b h, (cayleyKlein a b h).2⟩
+
+open scoped Matrix in
+/-- The inverse of an `SL(2, ℂ)` matrix in `SU(2)`, a spin rotation, is its conjugate
+transpose. -/
+lemma coe_inv_of_mem_specialUnitaryGroup {A : SL(2, ℂ)}
+    (hA : A.1 ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ) : (A⁻¹).1 = A.1ᴴ := by
+  rw [← inverse_coe, ← Matrix.star_eq_conjTranspose]
+  exact Matrix.inv_eq_left_inv
+    (Matrix.mem_unitaryGroup_iff'.mp (Matrix.mem_specialUnitaryGroup_iff.mp hA).1)
 
 /-!
 
