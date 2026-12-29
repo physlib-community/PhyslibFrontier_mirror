@@ -34,7 +34,8 @@
 - `LinearizedScalarCurvature.lean`: `linearizedScalarCurvature`, gauge invariance, and
   `linearizedScalarCurvature_eq`, which says `R = ∂^μ ∂^ν h_μν - □h.trace`.
 - `LinearizedEinsteinTensor.lean`: `linearizedEinsteinTensor`, additivity, symmetry and gauge
-  invariance.
+  invariance, the trace in arbitrary dimension, recovery of Ricci from Einstein and the
+  equivalence of the vacuum equations for `d ≠ 1`.
 - `SpaceTime.deriv_sum_const_mul` in `PhyslibFrontier/SpaceAndTime/SpaceTime/Derivatives.lean`: the
   derivative of a contraction `∑ μ, η μ μ * f μ x`.
 
@@ -42,8 +43,7 @@
 
 1. The second Bianchi identity `∂_κ R_μνρσ + ∂_ρ R_μνσκ + ∂_σ R_μνκρ = 0`, the contracted identity
    `∂_ν R = 2 ∂^μ R_μν`, and the vanishing divergence of the linearized Einstein tensor. See the tip
-   below. Also the trace `η^μν G_μν = (1 - d) / 2 R`, so that `G_μν` vanishes at an event exactly
-   when `R_μν` does, unless `d = 1`.
+   below.
 2. The trace-reversed perturbation `h̄_μν = h_μν - ½ η_μν h`, whose trace is `-h` in four
    dimensions, and the harmonic gauge condition. How the condition changes under a gauge
    transformation (`□ξ_ν` appears).
