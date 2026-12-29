@@ -265,4 +265,31 @@ lemma mandelstam_map_ofReal (K : TwoToTwoKinematics (Vector 3)) (i j : Fin 4) :
     minkowskiForm_complexVector_apply, ComplexVector.minkowskiProduct_ofReal,
     mandelstam_eq_minkowskiProduct]
 
+open ComplexVector
+
+variable (Z : TwoToTwoKinematics ComplexVector) (i j : Fin 4)
+
+/-- The real part of a Mandelstam invariant is the difference of the invariants of the real
+and imaginary momenta. -/
+lemma mandelstam_re : (Z.mandelstam i j).re =
+    (Z.map realPart).mandelstam i j - (Z.map imaginaryPart).mandelstam i j := by
+  rw [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply,
+    ComplexVector.minkowskiProduct_re, mandelstam_eq_minkowskiProduct,
+    mandelstam_eq_minkowskiProduct]
+  simp only [map_add, map_momentum]
+
+/-- The imaginary part of a Mandelstam invariant is twice the Minkowski product of the
+real and imaginary parts of the sum of the two four-momenta. -/
+lemma mandelstam_im : (Z.mandelstam i j).im =
+    2 * ⟪realPart (Z.momentum i + Z.momentum j), imaginaryPart (Z.momentum i + Z.momentum j)⟫ₘ := by
+  rw [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply,
+    ComplexVector.minkowskiProduct_self_im]
+
+/-- A Mandelstam invariant is real exactly when the real and imaginary parts of the sum
+of the two four-momenta are Minkowski-orthogonal. -/
+lemma mandelstam_im_eq_zero_iff : (Z.mandelstam i j).im = 0 ↔
+    ⟪realPart (Z.momentum i + Z.momentum j), imaginaryPart (Z.momentum i + Z.momentum j)⟫ₘ = 0 := by
+  rw [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply,
+    ComplexVector.minkowskiProduct_self_im_eq_zero_iff]
+
 end TwoToTwoKinematics

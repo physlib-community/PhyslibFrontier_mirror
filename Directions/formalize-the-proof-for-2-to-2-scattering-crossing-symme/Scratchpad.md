@@ -55,6 +55,11 @@ they are Minkowski squares of four-momenta.
   `isOnShell_map_ofReal_iff` recovers the real shell. The documentation explains how the
   scalar map lets the same real masses enter both equations.
 
+- `RealPart.lean` and `ImaginaryPart.lean` define the complex vector projections. The latter
+  proves reconstruction. `MinkowskiProduct.lean` splits the product into real equations.
+  `TwoToTwoKinematics.ofRealImaginary` in `OfRealImaginary.lean` recombines conserved parts. `mandelstam_re`,
+  `mandelstam_im`, `isOnShell_iff_realPart_imaginaryPart` and `IsOnShell.mandelstam_im` give real equations.
+
 ## Next steps
 
 1. Optional: show that the physical region is not empty above the threshold, in at least one
@@ -64,9 +69,7 @@ they are Minkowski squares of four-momenta.
    `ComplexVector.lorentzGroupRep`, its compatibility with `ofReal`, and the invariance of
    `IsOnShell` and `mandelstam` (from `minkowskiProduct_lorentzGroupRep`). Consider the complex Lorentz group,
    the complex matrices preserving the metric, at the same time.
-3. The real and imaginary parts of a complex four-momentum and of its Minkowski square
-   (`(p + i q)² = p² - q² + 2 i p·q`), needed for tubes such as `Im k` in the forward cone.
-   `ComplexVector` has no topology or norm in Physlib yet; analyticity will need one.
+3. Develop the topology on complex momenta and tube domains using the imaginary parts.
 4. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
 5. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the

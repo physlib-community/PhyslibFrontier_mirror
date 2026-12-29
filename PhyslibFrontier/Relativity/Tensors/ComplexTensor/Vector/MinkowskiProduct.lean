@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic
+public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ImaginaryPart
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 /-!
 
@@ -34,6 +34,7 @@ On real vectors it is the real Minkowski product, and Lorentz transformations pr
 - A. The Minkowski product
 - B. Lorentz invariance
 - C. Real Lorentz vectors
+- D. Real and imaginary parts
 
 ## iv. References
 
@@ -129,6 +130,59 @@ lemma minkowskiProduct_ofReal (p q : Vector 3) :
     minkowskiProduct (ofReal p) (ofReal q) = ⟪p, q⟫ₘ := by
   rw [minkowskiProduct_eq_val, Vector.minkowskiProduct_toCoord]
   simp
+
+/-!
+
+## D. Real and imaginary parts
+
+The imaginary parts contribute with a minus sign to the real part of the product because
+neither vector is conjugated.
+
+-/
+
+variable (p q : ComplexVector)
+
+/-- The real part of the complex Minkowski product is the Minkowski product of the real
+parts minus the Minkowski product of the imaginary parts. -/
+lemma minkowskiProduct_re :
+    (minkowskiProduct p q).re =
+      ⟪realPart p, realPart q⟫ₘ - ⟪imaginaryPart p, imaginaryPart q⟫ₘ := by
+  simp only [minkowskiProduct_eq_val, Vector.minkowskiProduct_toCoord,
+    realPart_apply, imaginaryPart_apply,
+    Complex.sub_re, Complex.re_sum, Complex.mul_re, Finset.sum_sub_distrib]
+  ring
+
+/-- The imaginary part of the complex Minkowski product sums the real Minkowski products
+pairing the real part of each vector with the imaginary part of the other. -/
+lemma minkowskiProduct_im :
+    (minkowskiProduct p q).im =
+      ⟪realPart p, imaginaryPart q⟫ₘ + ⟪imaginaryPart p, realPart q⟫ₘ := by
+  simp only [minkowskiProduct_eq_val, Vector.minkowskiProduct_toCoord,
+    realPart_apply, imaginaryPart_apply,
+    Complex.sub_im, Complex.im_sum, Complex.mul_im, Finset.sum_add_distrib]
+  ring
+
+/-- The imaginary part of a four-momentum’s Minkowski square is twice the Minkowski
+product of its real and imaginary parts. -/
+lemma minkowskiProduct_self_im :
+    (minkowskiProduct p p).im = 2 * ⟪realPart p, imaginaryPart p⟫ₘ := by
+  rw [minkowskiProduct_im, Vector.minkowskiProduct_symm (imaginaryPart p), two_mul]
+
+/-- A four-momentum has real Minkowski square exactly when its real and imaginary parts
+are Minkowski-orthogonal. -/
+lemma minkowskiProduct_self_im_eq_zero_iff :
+    (minkowskiProduct p p).im = 0 ↔ ⟪realPart p, imaginaryPart p⟫ₘ = 0 := by
+  simp [minkowskiProduct_self_im]
+
+/-- A four-momentum has a prescribed real Minkowski square exactly when its real and
+imaginary parts are Minkowski-orthogonal and the Minkowski square of the real part minus
+that of the imaginary part equals the prescribed value. -/
+lemma minkowskiProduct_self_eq_ofReal_iff (s : ℝ) :
+    minkowskiProduct p p = (s : ℂ) ↔
+      ⟪realPart p, realPart p⟫ₘ - ⟪imaginaryPart p, imaginaryPart p⟫ₘ = s ∧
+        ⟪realPart p, imaginaryPart p⟫ₘ = 0 := by
+  rw [Complex.ext_iff, Complex.ofReal_re, Complex.ofReal_im, minkowskiProduct_re,
+    minkowskiProduct_self_im_eq_zero_iff]
 
 end ComplexVector
 

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Tactic.Variable
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.OfRealImaginary
 public import Physlib.Relativity.SpeedOfLight
 /-!
 
@@ -48,6 +49,7 @@ four-momenta.
 - A. The on-shell condition
 - B. Relabellings and Lorentz transformations
 - C. The Mandelstam variables
+- D. Real equations for the complex mass shell
 
 ## iv. References
 
@@ -176,5 +178,59 @@ lemma IsOnShell.two_mul_minkowskiProduct_momentum (hK : K.IsOnShell c m) (i j : 
     2 * ⟪K.momentum i, K.momentum j⟫ₘ =
       K.mandelstam i j - (m i * c.val) ^ 2 - (m j * c.val) ^ 2 :=
   hK.two_mul_minkowskiForm_momentum i j
+
+/-!
+
+## D. Real equations for the complex mass shell
+
+For each particle the imaginary momentum must be Minkowski-orthogonal to the real momentum.
+This removes the diagonal terms from the imaginary part of each Mandelstam invariant.
+
+-/
+
+open ComplexVector
+
+variable {Z : TwoToTwoKinematics ComplexVector}
+
+/-- Complex kinematics are on shell exactly when each particle’s four-momentum has
+Minkowski-orthogonal real and imaginary parts and the Minkowski square of the real part
+minus that of the imaginary part equals the squared mass times the squared speed of light. -/
+lemma isOnShell_iff_realPart_imaginaryPart : Z.IsOnShell c m ↔ ∀ i,
+    ⟪realPart (Z.momentum i), realPart (Z.momentum i)⟫ₘ -
+      ⟪imaginaryPart (Z.momentum i), imaginaryPart (Z.momentum i)⟫ₘ =
+      (m i * c.val) ^ 2 ∧ ⟪realPart (Z.momentum i), imaginaryPart (Z.momentum i)⟫ₘ = 0 := by
+  simp only [isOnShell_iff_complexVector_minkowskiProduct,
+    ComplexVector.minkowskiProduct_self_eq_ofReal_iff]
+
+/-- The conserved real and imaginary momenta give on-shell complex kinematics exactly when,
+for each particle `i`, the two momenta are Minkowski-orthogonal and the Minkowski square of
+the real momentum minus that of the imaginary momentum equals `(m i * c.val) ^ 2` for mass
+`m i` and speed of light `c`. -/
+lemma isOnShell_ofRealImaginary_iff (P Q : TwoToTwoKinematics (Vector 3)) :
+    (ofRealImaginary P Q).IsOnShell c m ↔ ∀ i,
+      ⟪P.momentum i, P.momentum i⟫ₘ - ⟪Q.momentum i, Q.momentum i⟫ₘ = (m i * c.val) ^ 2 ∧
+        ⟪P.momentum i, Q.momentum i⟫ₘ = 0 := by
+  simp [isOnShell_iff_realPart_imaginaryPart, ofRealImaginary_momentum]
+
+/-- On shell the real and imaginary parts of each four-momentum are Minkowski-orthogonal. -/
+lemma IsOnShell.minkowskiProduct_realPart_imaginaryPart_eq_zero (hZ : Z.IsOnShell c m) (i : Fin 4) :
+    ⟪realPart (Z.momentum i), imaginaryPart (Z.momentum i)⟫ₘ = 0 :=
+  (isOnShell_iff_realPart_imaginaryPart.mp hZ i).2
+
+/-- On shell the imaginary part of a Mandelstam invariant is twice the sum of the Minkowski
+products pairing the real part of each particle’s four-momentum with the imaginary part of
+the other particle’s four-momentum. -/
+lemma IsOnShell.mandelstam_im (hZ : Z.IsOnShell c m) (i j : Fin 4) :
+    (Z.mandelstam i j).im = 2 * (⟪realPart (Z.momentum i), imaginaryPart (Z.momentum j)⟫ₘ +
+      ⟪realPart (Z.momentum j), imaginaryPart (Z.momentum i)⟫ₘ) := by
+  rw [TwoToTwoKinematics.mandelstam_im, map_add realPart, map_add imaginaryPart,
+    map_add (Vector.minkowskiProduct _),
+    Vector.minkowskiProduct_symm _ (imaginaryPart (Z.momentum i)),
+    Vector.minkowskiProduct_symm _ (imaginaryPart (Z.momentum j)),
+    map_add (Vector.minkowskiProduct _), map_add (Vector.minkowskiProduct _)]
+  simp only [Vector.minkowskiProduct_symm (imaginaryPart _),
+    hZ.minkowskiProduct_realPart_imaginaryPart_eq_zero,
+    zero_add, add_zero]
+  ring
 
 end TwoToTwoKinematics
