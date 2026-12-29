@@ -4,6 +4,10 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Basic
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Kink
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Mass
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Potential
 import PhyslibFrontier.ClassicalFieldTheory.ScalarField.Basic
 import PhyslibFrontier.ClassicalFieldTheory.ScalarField.SmearedField
 import PhyslibFrontier.ClassicalMechanics.AnisotropicHarmonicOscillator.AxisPhasor

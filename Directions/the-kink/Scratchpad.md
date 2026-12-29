@@ -1,0 +1,3 @@
+Done: ClassicalFieldTheory/PhiFour/Basic, Potential, Mass and Kink give the double well, both vacua, curvature and mass, translated kink, vacuum limits, positive Bogomolny equation and static equation. Mass cites Evslin for the quadratic fluctuation term and vacuum mass.
+
+Next: for C¹ finite-energy profiles prove the integrated Bogomolny bound and characterize equality with a single global sign. Relate the cross term to the field-space integral using endpoint limits. Then prove kink integrability and saturation and evaluate both energy formulas. Along the kink the cubic primitive √(coupling/2) (v²φ − φ³/3) works by abs_kink_lt_vacuumAmplitude and deriv_kink.
