@@ -40,10 +40,11 @@ vector at rest, and the standard Lorentz transformation carries the turned vecto
 The plane-wave integral of each component is the corresponding component of the Proca field in
 spacetime. It transforms as a four-vector field under Poincaré transformations. Each component
 solves the Klein–Gordon equation with the mass `m`. The field satisfies the Lorenz condition in
-spacetime, so its divergence vanishes. These are the two equations that make up the Proca equation
-for a field of mass `m`. When the wave function has finite moments, the field is smooth. With
-the invariant measure `d³p / (2 p⁰)` on the positive-energy mass shell, the field determines the
-wave function.
+spacetime, so its divergence vanishes. Together they give the Proca equation for a field of mass
+`m`. The divergence of its field strength is minus the square of the mass times the speed of light
+divided by the reduced Planck constant, times the field. When the wave function has finite
+moments, the field is smooth. With the invariant measure `d³p / (2 p⁰)` on the positive-energy
+mass shell, the field determines the wave function.
 
 ## ii. Key results
 
@@ -64,6 +65,8 @@ wave function.
   the Proca field solves the Klein–Gordon equation.
 - `Lorentz.ISL2C.sum_deriv_planeWaveIntegral_procaMomentumSpacePotential_eq_zero` : the Proca
   field satisfies the Lorenz condition in spacetime.
+- `sum_deriv_smul_deriv_sub_smul_deriv_planeWaveIntegral_procaMomentumSpacePotential` : the
+  Proca field solves the Proca equation.
 - `Lorentz.ISL2C.contDiff_planeWaveIntegral_procaMomentumSpacePotential` : the Proca field of a
   wave function with finite moments is smooth.
 - `Lorentz.ISL2C.planeWaveIntegral_procaMomentumSpacePotential_inj` : the Proca field determines
@@ -433,7 +436,7 @@ lemma planeWaveIntegral_procaMomentumSpacePotential_inducedRepresentation (hm : 
 
 /-- Each component of the Proca field of a massive spin-one wave function `ψ` solves the
 Klein–Gordon equation with the mass `m`. The d'Alembertian sends the component `μ` to
-`-(m * c.val) ^ 2 / ℏ ^ 2` times itself. Here `c` is the speed of light and `ℏ` the reduced Planck
+`-((m * c.val) ^ 2 / ℏ ^ 2)` times itself. Here `c` is the speed of light and `ℏ` the reduced Planck
 constant. This needs the component `μ` of the momentum-space potential to be integrable for the
 measure `ρ` on the orbit, and also its modulus times `‖k‖ ^ 2`, where `k` is the four-momentum on
 the orbit. -/
@@ -493,6 +496,35 @@ lemma contDiff_planeWaveIntegral_procaMomentumSpacePotential (hm : m ≠ 0) (ℏ
     ContDiff ℝ N (planeWaveIntegral ℏ ρ fun k => procaMomentumSpacePotential L ψ k μ) :=
   contDiff_planeWaveIntegral ℏ ρ fun n hn' =>
     integrable_pow_mul_norm_procaMomentumSpacePotential L hm hL hψ (hn n hn') μ
+
+/-- The Proca field of a massive spin-one wave function `ψ` solves the Proca equation with the
+mass `m`. Its field strength has components `minkowskiMatrix μ μ` times the derivative along `μ` of
+the component `ν`, minus `minkowskiMatrix ν ν` times the derivative along `ν` of the component `μ`.
+Here `μ` and `ν` are spacetime indices. The divergence of the field strength is
+`-((m * c.val) ^ 2 / ℏ ^ 2)` times the component `ν` of the field. Here `c` is the speed of light
+and `ℏ` the reduced Planck constant. This needs every component of the momentum-space potential to
+be integrable for the measure `ρ` on the orbit, and also its modulus times `‖k‖ ^ 2`, where `k` is
+the four-momentum on the orbit. -/
+lemma sum_deriv_smul_deriv_sub_smul_deriv_planeWaveIntegral_procaMomentumSpacePotential (ℏ : ℝ)
+    (ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)))
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable (fun k => procaMomentumSpacePotential L ψ k μ) ρ)
+    (hψ₂ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖procaMomentumSpacePotential L ψ k μ‖)
+      ρ) (ν : Fin 1 ⊕ Fin 3) :
+    ∑ μ, SpaceTime.deriv μ (minkowskiMatrix μ μ • SpaceTime.deriv μ (planeWaveIntegral ℏ ρ
+        fun k => procaMomentumSpacePotential L ψ k ν) - minkowskiMatrix ν ν •
+        SpaceTime.deriv ν (planeWaveIntegral ℏ ρ fun k => procaMomentumSpacePotential L ψ k μ)) =
+      (-((m * c.val) ^ 2 / ℏ ^ 2)) •
+        planeWaveIntegral ℏ ρ fun k => procaMomentumSpacePotential L ψ k ν := by
+  have hψ₁ (μ : Fin 1 ⊕ Fin 3) := (hψ μ).mul_norm_of_integrable_sq_mul_norm
+    (aestronglyMeasurable_norm_orbit ρ) (hψ₂ μ)
+  rw [SpaceTime.sum_deriv_smul_deriv_sub_smul_deriv
+      fun μ => contDiff_two_planeWaveIntegral ℏ ρ (hψ μ) (hψ₂ μ),
+    dAlembertian_planeWaveIntegral_procaMomentumSpacePotential L ℏ ρ ν (hψ ν) (hψ₂ ν),
+    sum_deriv_planeWaveIntegral_procaMomentumSpacePotential_eq_zero L ℏ ρ hψ hψ₁]
+  rw [show SpaceTime.deriv ν (0 : SpaceTime 3 → ℂ) = 0 from SpaceTime.deriv_const ν 0,
+    _root_.smul_zero, sub_zero]
 
 section MassiveOrbit
 

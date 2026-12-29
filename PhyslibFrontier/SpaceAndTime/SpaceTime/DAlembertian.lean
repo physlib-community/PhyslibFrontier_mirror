@@ -33,6 +33,12 @@ is shifted. It is also invariant under Lorentz transformations, since they prese
 metric. So a solution of the Klein–Gordon equation
 composed with a Lorentz transformation is again a solution, with the same mass.
 
+The d'Alembertian also appears in the field equations of a vector field, such as the
+electromagnetic four-potential or the Proca field of a massive spin-one particle. Take a
+four-potential given by its components. The divergence of its field strength is the d'Alembertian
+of the potential, minus the gradient of the divergence of the potential. The divergence of this
+divergence vanishes identically, since derivatives commute.
+
 ## ii. Key results
 
 - `SpaceTime.dAlembertian` : the d'Alembertian of a field on spacetime.
@@ -45,12 +51,17 @@ composed with a Lorentz transformation is again a solution, with the same mass.
   transformations.
 - `SpaceTime.dAlembertian_comp_lorentz_action_eq_smul` : the Klein–Gordon equation is Lorentz
   invariant.
+- `SpaceTime.sum_deriv_smul_deriv_sub_smul_deriv` : the divergence of the field strength of a
+  four-potential, in terms of its d'Alembertian and its divergence.
+- `SpaceTime.sum_deriv_sum_deriv_smul_deriv_sub_smul_deriv_eq_zero` : the divergence of the
+  divergence of the field strength vanishes.
 
 ## iii. Table of contents
 
 - A. The d'Alembertian
 - B. Linearity
 - C. Poincaré invariance
+- D. The divergence of a field strength
 
 ## iv. References
 
@@ -63,6 +74,9 @@ composed with a Lorentz transformation is again a solution, with the same mass.
   equation with the mostly minus metric. [ref: peskin_schroeder_qft]
 * Wikipedia, D'Alembert operator, introduction, the Lorentz invariance of the d'Alembertian.
   <https://en.wikipedia.org/wiki/D%27Alembert_operator>. [ref: wikipedia_dalembert_operator]
+* Wikipedia, Proca action, section "Equation". The divergence of the field strength of a
+  four-potential is its d'Alembertian minus the gradient of its divergence.
+  <https://en.wikipedia.org/wiki/Proca_action#Equation>. [ref: wikipedia_proca_action]
 
 -/
 
@@ -117,6 +131,17 @@ lemma dAlembertian_finset_sum {ι : Type} (s : Finset ι) {f : ι → SpaceTime 
   rw [deriv_finset_sum μ s fun i hi => (hf i hi).differentiable (by norm_num),
     deriv_finset_sum μ s fun i hi => differentiable_deriv μ (f i) (hf i hi), Finset.smul_sum]
 
+/-- The d'Alembertian of a twice continuously differentiable field followed by a continuous linear
+map `T` is the d'Alembertian of the field followed by `T`. For example, the real part of a
+complex field has the real part of its d'Alembertian. -/
+lemma dAlembertian_clm_comp {N : Type} [NormedAddCommGroup N] [NormedSpace ℝ N] (T : M →L[ℝ] N)
+    {f : SpaceTime d → M} (hf : ContDiff ℝ 2 f) :
+    dAlembertian (T ∘ f) = T ∘ dAlembertian f := by
+  funext x
+  simp only [dAlembertian_apply, Function.comp_apply,
+    deriv_clm_comp _ T (hf.differentiable (by norm_num)),
+    deriv_clm_comp _ T (differentiable_deriv _ f hf), map_sum, map_smul]
+
 /-!
 
 ## C. Poincaré invariance
@@ -162,5 +187,79 @@ lemma dAlembertian_comp_lorentz_action_eq_smul {f : SpaceTime d → M} (hf : Con
   funext x
   rw [dAlembertian_comp_lorentz_action hf Λ x, h]
   rfl
+
+/-!
+
+## D. The divergence of a field strength
+
+-/
+
+/-- The derivative along the coordinate `μ` of the d'Alembertian of a three times continuously
+differentiable field is the d'Alembertian of its derivative along `μ`. -/
+lemma deriv_dAlembertian (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} (hf : ContDiff ℝ 3 f) :
+    ∂_ μ (dAlembertian f) = dAlembertian (∂_ μ f) := by
+  have h2 : ContDiff ℝ 2 f := hf.of_le (by norm_num)
+  have hd (ν : Fin 1 ⊕ Fin d) : ContDiff ℝ 2 (∂_ ν f) := contDiff_deriv ν f (n := 2) hf
+  simp only [dAlembertian]
+  rw [deriv_finset_sum μ _ fun ν _ =>
+    (differentiable_deriv ν (∂_ ν f) (hd ν)).const_smul (minkowskiMatrix ν ν)]
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [deriv_const_smul μ _ (differentiable_deriv ν (∂_ ν f) (hd ν)),
+    deriv_commute μ ν (∂_ ν f) (hd ν), deriv_commute μ ν f h2]
+
+/-- The divergence of the field strength of a four-potential. The potential is given by its
+twice continuously differentiable components `A μ`, for each spacetime index `μ`. Its field strength
+has components `minkowskiMatrix μ μ • ∂_ μ (A ν) - minkowskiMatrix ν ν • ∂_ ν (A μ)`. Their sum of
+derivatives along `μ` is the d'Alembertian of `A ν`, minus `minkowskiMatrix ν ν` times the
+derivative along `ν` of the divergence `∑ μ, ∂_ μ (A μ)` of the potential. -/
+lemma sum_deriv_smul_deriv_sub_smul_deriv {A : Fin 1 ⊕ Fin d → SpaceTime d → M}
+    (hA : ∀ μ, ContDiff ℝ 2 (A μ)) (ν : Fin 1 ⊕ Fin d) :
+    ∑ μ, ∂_ μ (minkowskiMatrix μ μ • ∂_ μ (A ν) - minkowskiMatrix ν ν • ∂_ ν (A μ)) =
+      dAlembertian (A ν) - minkowskiMatrix ν ν • ∂_ ν (∑ μ, ∂_ μ (A μ)) := by
+  have hd (μ σ : Fin 1 ⊕ Fin d) : Differentiable ℝ (∂_ σ (A μ)) :=
+    differentiable_deriv σ (A μ) (hA μ)
+  have hterm (μ : Fin 1 ⊕ Fin d) :
+      ∂_ μ (minkowskiMatrix μ μ • ∂_ μ (A ν) - minkowskiMatrix ν ν • ∂_ ν (A μ)) =
+        minkowskiMatrix μ μ • ∂_ μ (∂_ μ (A ν)) -
+          minkowskiMatrix ν ν • ∂_ ν (∂_ μ (A μ)) := by
+    rw [sub_eq_add_neg, ← neg_smul, deriv_add μ _ _ ((hd ν μ).const_smul _)
+      ((hd μ ν).const_smul _), deriv_const_smul μ _ (hd ν μ), deriv_const_smul μ _ (hd μ ν),
+      deriv_commute μ ν (A μ) (hA μ), neg_smul, ← sub_eq_add_neg]
+  rw [Finset.sum_congr rfl fun μ _ => hterm μ, Finset.sum_sub_distrib,
+    deriv_finset_sum ν _ fun μ _ => hd μ μ, Finset.smul_sum]
+  rfl
+
+/-- The divergence of the divergence of the field strength of a four-potential vanishes. The
+potential is given by its three times continuously differentiable components `A μ`, for each
+spacetime index `μ`. Its field strength has components
+`minkowskiMatrix μ μ • ∂_ μ (A ν) - minkowskiMatrix ν ν • ∂_ ν (A μ)`. This is why a source of
+the field strength must be a conserved current. -/
+lemma sum_deriv_sum_deriv_smul_deriv_sub_smul_deriv_eq_zero
+    {A : Fin 1 ⊕ Fin d → SpaceTime d → M} (hA : ∀ μ, ContDiff ℝ 3 (A μ)) :
+    ∑ ν, ∂_ ν (∑ μ, ∂_ μ (minkowskiMatrix μ μ • ∂_ μ (A ν) -
+      minkowskiMatrix ν ν • ∂_ ν (A μ))) = 0 := by
+  have hA2 (μ : Fin 1 ⊕ Fin d) : ContDiff ℝ 2 (A μ) := (hA μ).of_le (by norm_num)
+  have hdA (μ σ : Fin 1 ⊕ Fin d) : ContDiff ℝ 2 (∂_ σ (A μ)) :=
+    contDiff_deriv σ (A μ) (n := 2) (hA μ)
+  have hD : ContDiff ℝ 2 (∑ μ, ∂_ μ (A μ)) := by
+    rw [show (∑ μ, ∂_ μ (A μ)) = fun x => ∑ μ, ∂_ μ (A μ) x from
+      funext fun x => Finset.sum_apply _ _ _]
+    exact ContDiff.sum fun μ _ => hdA μ μ
+  have hbox (ν : Fin 1 ⊕ Fin d) : Differentiable ℝ (dAlembertian (A ν)) := by
+    simp only [dAlembertian]
+    exact Differentiable.sum fun μ _ => ((contDiff_deriv μ (∂_ μ (A ν)) (n := 1)
+      (hdA ν μ)).differentiable one_ne_zero).const_smul _
+  have hdD (ν : Fin 1 ⊕ Fin d) : Differentiable ℝ (∂_ ν (∑ μ, ∂_ μ (A μ))) :=
+    differentiable_deriv ν _ hD
+  simp only [sum_deriv_smul_deriv_sub_smul_deriv hA2]
+  calc _ = ∑ ν, (dAlembertian (∂_ ν (A ν)) -
+        minkowskiMatrix ν ν • ∂_ ν (∂_ ν (∑ μ, ∂_ μ (A μ)))) := by
+        refine Finset.sum_congr rfl fun ν _ => ?_
+        rw [sub_eq_add_neg, ← neg_smul, deriv_add ν _ _ (hbox ν) ((hdD ν).const_smul _),
+          deriv_const_smul ν _ (hdD ν), deriv_dAlembertian ν (hA ν), neg_smul,
+          ← sub_eq_add_neg]
+    _ = 0 := by
+        rw [Finset.sum_sub_distrib, ← dAlembertian_finset_sum _ fun ν _ => hdA ν ν, sub_eq_zero]
+        rfl
 
 end SpaceTime

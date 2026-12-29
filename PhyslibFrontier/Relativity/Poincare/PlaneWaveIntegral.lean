@@ -586,6 +586,22 @@ lemma contDiff_planeWaveIntegral {N : ℕ∞} {ψ : MulAction.orbit (restricted 
   rw [he.integrable_map_iff]
   simpa [Function.comp_def, hf] using hψ n hn
 
+/-- The plane-wave integral of an integrable wave function `ψ` is twice continuously
+differentiable when `‖k‖ ^ 2 * ‖ψ k‖` is integrable too. These are the hypotheses of the
+Klein–Gordon equation `dAlembertian_planeWaveIntegral`. Here `k` is the four-momentum on the orbit
+and `‖k‖` its Euclidean norm. -/
+lemma contDiff_two_planeWaveIntegral {ψ : MulAction.orbit (restricted 3) q → ℂ}
+    (hψ : Integrable ψ ν)
+    (hψ₂ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Vector 3)‖ ^ 2 * ‖ψ k‖) ν) :
+    ContDiff ℝ 2 (planeWaveIntegral ℏ ν ψ) := by
+  refine contDiff_planeWaveIntegral ℏ ν fun n hn => ?_
+  have hn' : n ≤ 2 := by exact_mod_cast hn
+  interval_cases n
+  · simpa using hψ.norm
+  · simpa using hψ.mul_norm_of_integrable_sq_mul_norm (Vector.aestronglyMeasurable_norm_orbit ν) hψ₂
+  · exact hψ₂
+
 /-!
 
 ## D. The field determines the wave function

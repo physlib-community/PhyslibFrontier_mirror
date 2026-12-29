@@ -7,6 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Kinematics.FieldStrength
 public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 /-!
 
 # The field strength of an electromagnetic potential
@@ -14,13 +15,22 @@ public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 ## i. Overview
 
 The field strength of an electromagnetic potential is `ElectromagneticPotential.toFieldStrength`
-in Physlib. This module adds two kinds of results about it.
+in Physlib. This module adds three kinds of results about it.
 
 A field strength is determined by its components `F^{μν}`. So two field strengths can be compared
 component by component.
 
 The field strength is linear in the potential. Physlib shows this for the sum of two potentials,
 and here it is extended to finite superpositions, such as sums of plane waves.
+
+The divergence of the field strength is the d'Alembertian of the potential minus the gradient of
+the divergence of the potential. This gives the Proca equation, the field equation of a massive
+vector field. It says that the divergence of the field strength is `-κ ^ 2` times the potential.
+Here `κ` is the mass times the speed of light divided by the reduced Planck constant. For nonzero
+`κ` the Proca equation holds exactly when two simpler equations hold. Each component of the
+potential solves the Klein–Gordon equation with the same `κ`. The potential also satisfies the
+Lorenz condition, so its divergence vanishes. The Lorenz condition follows from the Proca
+equation, because the divergence of the divergence of the field strength vanishes.
 
 ## ii. Key results
 
@@ -33,11 +43,17 @@ and here it is extended to finite superpositions, such as sums of plane waves.
   differentiable potentials is the sum of their field strengths.
 - `ElectromagneticPotential.toFieldStrength_eval_sum` : the same for each component of the field
   strength.
+- `ElectromagneticPotential.sum_deriv_toFieldStrength_eval` : the divergence of the field strength.
+- `ElectromagneticPotential.sum_deriv_toFieldStrength_eval_eq_neg_sq_mul` : the Klein–Gordon
+  equation and the Lorenz condition give the Proca equation.
+- `ElectromagneticPotential.forall_sum_deriv_toFieldStrength_eval_eq_iff` : for nonzero mass the
+  Proca equation is equivalent to the Klein–Gordon equation and the Lorenz condition.
 
 ## iii. Table of contents
 
 - A. The components of the field strength
 - B. Finite superpositions
+- C. The divergence of the field strength and the Proca equation
 
 ## iv. References
 
@@ -45,6 +61,9 @@ and here it is extended to finite superpositions, such as sums of plane waves.
   antisymmetrized derivative of the four-potential, linear in the potential.
   <https://en.wikipedia.org/wiki/Electromagnetic_tensor#Definition>.
   [ref: wikipedia_electromagnetic_tensor]
+* Wikipedia, Proca action, section "Equation". The Proca equation, and its split into the Lorenz
+  condition and the Klein–Gordon equation for each component.
+  <https://en.wikipedia.org/wiki/Proca_action#Equation>. [ref: wikipedia_proca_action]
 
 -/
 
@@ -122,5 +141,92 @@ lemma toFieldStrength_eval_sum {ι : Type*} (s : Finset ι) (A : ι → Electrom
       ∑ i ∈ s, toScalar {(A i).toFieldStrength x | [μ] [ν]}ᵀ := by
   rw [toFieldStrength_sum s A hA x]
   simp only [map_sum]
+
+/-!
+
+## C. The divergence of the field strength and the Proca equation
+
+-/
+
+open SpaceTime
+
+open TensorSpecies Tensor in
+/-- Each component `μ ν` of the field strength of a differentiable potential `A`, as a field on
+spacetime, is `minkowskiMatrix μ μ` times the derivative along `μ` of the component `ν` of the
+potential, minus `minkowskiMatrix ν ν` times the derivative along `ν` of its component `μ`. -/
+lemma toFieldStrength_eval_eq_smul_deriv_sub_smul_deriv {A : ElectromagneticPotential d}
+    (hA : Differentiable ℝ A) (μ ν : Fin 1 ⊕ Fin d) :
+    (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) =
+      minkowskiMatrix μ μ • ∂_ μ (fun x => A x ν) -
+        minkowskiMatrix ν ν • ∂_ ν (fun x => A x μ) := by
+  funext x
+  rw [toFieldStrength_eval_apply_eq_single, deriv_apply_eq μ ν A hA,
+    deriv_apply_eq ν μ A hA]
+  rfl
+
+open TensorSpecies Tensor in
+/-- The divergence of the field strength of a twice continuously differentiable potential `A` is
+the d'Alembertian of its component `ν` minus `minkowskiMatrix ν ν` times the derivative along `ν`
+of the divergence of `A`. Here `ν` is a spacetime index. -/
+lemma sum_deriv_toFieldStrength_eval {A : ElectromagneticPotential d} (hA : ContDiff ℝ 2 A)
+    (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    ∑ μ, ∂_ μ (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) x =
+      dAlembertian (fun y => A y ν) x -
+        minkowskiMatrix ν ν * ∂_ ν (∑ μ, ∂_ μ (fun y => A y μ)) x := by
+  simp only [toFieldStrength_eval_eq_smul_deriv_sub_smul_deriv
+    (hA.differentiable (by norm_num))]
+  rw [← Finset.sum_apply, sum_deriv_smul_deriv_sub_smul_deriv
+    (fun μ => (contDiff_vector A).2 hA μ) ν]
+  rfl
+
+open TensorSpecies Tensor in
+/-- A twice continuously differentiable potential `A` whose components solve the Klein–Gordon
+equation and which satisfies the Lorenz condition solves the Proca equation. The Klein–Gordon
+equation says that the d'Alembertian of each component is `-κ ^ 2` times the component. Here `κ`
+is a real number, the mass times the speed of light divided by the reduced Planck constant. The
+Lorenz condition says that the divergence of the potential vanishes. The Proca equation says that
+the divergence of the field strength is `-κ ^ 2` times the potential. -/
+lemma sum_deriv_toFieldStrength_eval_eq_neg_sq_mul {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ 2 A) {κ : ℝ}
+    (hbox : ∀ ν, dAlembertian (fun y => A y ν) = (-κ ^ 2) • fun y => A y ν)
+    (hlor : ∑ μ, ∂_ μ (fun y => A y μ) = 0) (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    ∑ μ, ∂_ μ (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) x = -κ ^ 2 * A x ν := by
+  rw [sum_deriv_toFieldStrength_eval hA, hbox, hlor,
+    show ∂_ ν (0 : SpaceTime d → ℝ) = 0 from deriv_const ν 0]
+  simp
+
+open TensorSpecies Tensor in
+/-- The Proca equation for a three times continuously differentiable potential `A` holds exactly
+when its components solve the Klein–Gordon equation and it satisfies the Lorenz condition. The
+Proca equation says that the divergence of the field strength is `-κ ^ 2` times the potential.
+Here `κ` is a nonzero real number, the mass times the speed of light divided by the reduced
+Planck constant. The Lorenz condition says that the divergence of the potential vanishes. -/
+lemma forall_sum_deriv_toFieldStrength_eval_eq_iff {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ 3 A) {κ : ℝ} (hκ : κ ≠ 0) :
+    (∀ x ν, ∑ μ, ∂_ μ (fun x => toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ) x =
+      -κ ^ 2 * A x ν) ↔
+      (∀ ν, dAlembertian (fun y => A y ν) = (-κ ^ 2) • fun y => A y ν) ∧
+        ∑ μ, ∂_ μ (fun y => A y μ) = 0 := by
+  have hA2 : ContDiff ℝ 2 A := hA.of_le (by norm_num)
+  have hc (μ : Fin 1 ⊕ Fin d) : ContDiff ℝ 3 (fun y => A y μ) := (contDiff_vector A).2 hA μ
+  refine ⟨fun h => ?_, fun ⟨hbox, hlor⟩ => sum_deriv_toFieldStrength_eval_eq_neg_sq_mul hA2 hbox
+    hlor⟩
+  have hF (ν : Fin 1 ⊕ Fin d) : ∑ μ, ∂_ μ (minkowskiMatrix μ μ • ∂_ μ (fun y => A y ν) -
+      minkowskiMatrix ν ν • ∂_ ν (fun y => A y μ)) = (-κ ^ 2) • fun y => A y ν := by
+    funext x
+    rw [Pi.smul_apply, smul_eq_mul, ← h x ν, Finset.sum_apply]
+    simp only [toFieldStrength_eval_eq_smul_deriv_sub_smul_deriv
+      (hA.differentiable (by norm_num))]
+  have h0 := sum_deriv_sum_deriv_smul_deriv_sub_smul_deriv_eq_zero hc
+  simp only [hF, deriv_const_smul _ _ ((hc _).differentiable (by norm_num)),
+    ← Finset.smul_sum] at h0
+  have hlor : ∑ μ, ∂_ μ (fun y => A y μ) = 0 :=
+    (smul_eq_zero.1 h0).resolve_left (neg_ne_zero.2 (pow_ne_zero 2 hκ))
+  refine ⟨fun ν => ?_, hlor⟩
+  funext x
+  have h' := h x ν
+  rw [sum_deriv_toFieldStrength_eval hA2, hlor,
+    show ∂_ ν (0 : SpaceTime d → ℝ) = 0 from deriv_const ν 0] at h'
+  simpa using h'
 
 end Electromagnetism.ElectromagneticPotential

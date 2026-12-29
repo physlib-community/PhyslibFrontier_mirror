@@ -2844,6 +2844,35 @@ subspace for every spin). Tips: a multi-line term inside `(by simpa using …)` 
 a `have`; `Finset.aestronglyMeasurable_fun_sum` for sums of functions; give the matrix-entry map
 `Λ ↦ ((Λ.1 μ ν : ℝ) : ℂ)` a type in a `have` before `comp_aestronglyMeasurable`.
 
+The Proca equation: `SpaceTime/DAlembertian.lean` section D (any `d`, values in any real normed
+space, potential as a family `A : Fin 1 ⊕ Fin d → SpaceTime d → M` of components):
+`deriv_dAlembertian` (`C³`), `sum_deriv_smul_deriv_sub_smul_deriv` (`∑ μ, ∂_μ (η μμ • ∂_μ A ν -
+η νν • ∂_ν A μ) = □ A ν - η νν • ∂_ν (∑ μ, ∂_μ A μ)`, `C²`) and
+`sum_deriv_sum_deriv_smul_deriv_sub_smul_deriv_eq_zero` (its divergence vanishes, `C³`); section B
+`dAlembertian_clm_comp` (e.g. real parts). `Kinematics/FieldStrength.lean` section C (now imports
+`DAlembertian.lean`): `toFieldStrength_eval_eq_smul_deriv_sub_smul_deriv` (Physlib's `F^{μν}` as
+that function), `sum_deriv_toFieldStrength_eval`, `sum_deriv_toFieldStrength_eval_eq_neg_sq_mul`
+(Klein–Gordon with `-κ ^ 2` + Lorenz give Proca, `C²`) and
+`forall_sum_deriv_toFieldStrength_eval_eq_iff` (`C³`, `κ ≠ 0`: Proca iff Klein–Gordon and Lorenz).
+`ProcaMomentumSpacePotential/Basic.lean` section D
+`sum_deriv_smul_deriv_sub_smul_deriv_planeWaveIntegral_procaMomentumSpacePotential` (the complex
+Proca field solves Proca with `-(m c)² / ℏ²`). Scalar `PlaneWaveIntegral.lean`
+`contDiff_two_planeWaveIntegral` (`ψ` and `‖k‖² ‖ψ k‖` integrable give `C²`; reuse it with the
+Klein–Gordon hypotheses). New `Poincare/ProcaMomentumSpacePotential/ProcaPlaneWaveIntegral.lean`
+(reviewers rejected it in `Electromagnetism/Vacuum/`: it is built from
+`procaMomentumSpacePotential`, and a Proca field is not a vacuum Maxwell field):
+`ElectromagneticPotential.procaPlaneWaveIntegral ℏ L ρ ψ` (real part of the Proca field as a
+Physlib potential, like the photon's `planeWaveIntegral`), `_apply_apply` (`rfl`),
+`_apply_eq_comp` (component = `reCLM ∘` complex component; use it instead of `rfl`),
+`procaPlaneWaveIntegral_inducedRepresentation` (four-vector covariance, `Λ • A (g⁻¹ • x)`),
+`contDiff_procaPlaneWaveIntegral` (`C²`), `dAlembertian_procaPlaneWaveIntegral_apply`,
+`sum_deriv_procaPlaneWaveIntegral_apply_eq_zero` and the Proca equation with Physlib's field
+strength `sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral` (`-(m * c.val / ℏ) ^ 2`).
+Hypotheses everywhere: components of `procaMomentumSpacePotential` integrable and their modulus
+times `‖k‖²` integrable. Tips: `deriv_const ν 0` for `∂_ ν (0 : SpaceTime d → ℝ) = 0` (via `show`);
+`smul_zero` is ambiguous in the Proca file (use `_root_.`); `interval_cases n` on `(n : ℕ∞) ≤ 2`
+needs `have : n ≤ 2 := by exact_mod_cast hn` first.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -2962,10 +2991,14 @@ a `have`; `Finset.aestronglyMeasurable_fun_sum` for sums of functions; give the 
    Klein–Gordon, position-space Lorenz condition, injectivity on `massiveOrbitMeasure`) are done
    (see Done), and so are the finite moments of the potential (any measurable `L`), smooth Proca
    fields, their density in the one-particle space and the covariance of the field of `L²`
-   states (see Done). Next for massive spin one: (a) possibly the Proca field of every `L²`
-   state as an `L²`/distributional limit, as for spin zero; (b) the Proca equation itself,
-   `∂_μ F^{μν} + (m c / ℏ)² A^ν = 0`, e.g. for the real part as an `ElectromagneticPotential`
-   with Physlib's `toFieldStrength` (it follows from Klein–Gordon and the Lorenz condition). The Lie-algebra side `homogeneousPolynomialRepresentation` with
+   states (see Done), and so is the Proca equation `∂_μ F^{μν} = -(m c / ℏ)² A^ν`, for the
+   complex field and for its real part `ElectromagneticPotential.procaPlaneWaveIntegral` with
+   Physlib's `toFieldStrength`, with the general equivalence Proca ⇔ Klein–Gordon + Lorenz
+   (see Done). Next for massive spin one: (a) possibly the Proca field of every `L²` state as an
+   `L²`/distributional limit, as for spin zero; (b) the real Proca field of `L²` states of
+   `inducedUnitaryRepresentationSpinOne` (dense smooth solutions, as in
+   `ProcaMomentumSpacePotential/InducedUnitaryRepresentation.lean`); (c) the converse, every
+   smooth Proca solution of positive frequency as such an integral. The Lie-algebra side `homogeneousPolynomialRepresentation` with
    `W² = j (j + 1) ⟪p, p⟫ₘ` at every four-momentum is done (see Done); still open there: that it
    is the derivative of the group representation (e.g. `exp` of it is the substitution by
    `exp ρ_L(Y)`), the right-handed analogue `(0, j)` (`a = I`). Its finite covariance under
