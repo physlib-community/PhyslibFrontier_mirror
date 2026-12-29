@@ -302,6 +302,8 @@ import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
 import PhyslibFrontier.QFT.FermionRepresentation.Trivial
+import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
+import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ContractEdge
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.DeleteEdge
@@ -318,6 +320,7 @@ import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinem
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.TwoForestMomentumSquared
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.LoopNumber
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ToSimpleGraph
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator
 import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
