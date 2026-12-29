@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.Basic
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedTimelikeCurve
 /-!
 

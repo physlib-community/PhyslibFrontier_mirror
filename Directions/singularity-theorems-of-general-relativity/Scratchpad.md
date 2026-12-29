@@ -90,7 +90,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   `T.IsFutureDirectedCurveOn γ s`, a `C^1` curve on `s` with future-directed velocity (so causal);
   parts of curves (`mono`), an increasing change of parameter (`comp`), a curve run backwards is
   future-directed for `-T` (`comp_neg`).
-- `Relativity/General/LorentzianMetric/TimeOrientation/CausalFuture.lean`: `T.causalFuture p`
+- `Relativity/General/LorentzianMetric/TimeOrientation/CausalFuture/Basic.lean`: `T.causalFuture p`
   (`J⁺`) and `T.causalPast p` (`J⁻`, defined as the causal future for `-T`);
   transitivity; later events of a future-directed curve are in the causal future of earlier ones;
   `mem_causalPast_iff`.
@@ -98,12 +98,25 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   (`mono`, `comp`, `comp_neg`); `exists_isFutureDirectedTimelikeCurveOn_of_convex` (straight lines
   in a chart are timelike curves); `eventually_exists_isFutureDirectedTimelikeCurveOn` (the end of
   a timelike curve can be bent to reach every nearby event).
-- `.../TimeOrientation/ChronologicalFuture.lean`: `T.chronologicalFuture p` (`I⁺`) and
+- `.../TimeOrientation/ChronologicalFuture/Basic.lean`: `T.chronologicalFuture p` (`I⁺`) and
   `T.chronologicalPast p` (`I⁻`); `I⁺ ⊆ J⁺`; transitivity; `I⁺` and `I⁻` are open.
 - For these, in `TimeOrientation/Basic.lean`: the future-directed timelike vectors are open in the
   tangent bundle, also in chart coordinates. In `LorentzianMetric/Basic.lean`:
   `continuous_inner_along`. In `VelocityWithin.lean`: `velocityWithin_map` (velocity of `f ∘ γ`)
   and `hasDerivWithinAt_extChartAt_comp`.
+
+- `TimeOrientation/ChronologicalFuture/IsAchronal.lean`: subsets, reversal, singletons, uniqueness of a timelike
+  crossing, closure and achronal boundaries of sets containing their chronological future.
+- `TimeOrientation/ChronologicalFuture/ChronologicalFutureOfSet/FutureHorismos/Basic.lean`: `futureHorismos A`, achronality criterion. Achronality of the horismos, signal segments on it and idempotence for
+  achronal sets use explicit push-up hypotheses.
+- `TimeOrientation/ChronologicalFuture/ChronologicalFutureOfSet/FutureHorismos/IsFutureTrappedSet.lean`: closed achronal sets with compact horismos
+  (nonemptiness separate). Compactness follows directly from closed inclusion in the horismos.
+  The horismos is itself future trapped under timelike-last push-up in Hausdorff spacetimes.
+
+- Added `causalFutureOfSet`, `chronologicalFutureOfSet` and membership lemmas. The two
+  push-up hypotheses `HasCausalTimelikePushUp` and `HasTimelikeCausalPushUp` and both set
+  futures have separate modules. `CausalFutureOfSet` sits under `TimeOrientation/CausalFuture`.
+  `IsAchronal.nonempty_futureHorismos` needs only nonemptiness.
 
 ## Next steps
 
@@ -119,15 +132,8 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone, and
    `chronologicalFuture` with `Lorentz.Vector.interiorFutureLightCone`
    (`Relativity/Causality/InteriorFutureLightCone.lean`).
-3. Achronal sets, best done next (about 150 lines).
-   `TimeOrientation/IsAchronal.lean`: `T.IsAchronal A := ∀ p ∈ A, ∀ q ∈ A, q ∉ T.chronologicalFuture
-   p`, with `mono`; achronal for `-T` iff for `T`; `{p}` is achronal iff `p ∉ I⁺(p)`; a timelike
-   curve meets an achronal set at most once; the closure of an achronal set is achronal (`I⁺`, `I⁻`
-   are open); and the boundary of `⋃ p ∈ A, I⁺(p)` is achronal (if `r ∈ I⁺(q)` with `q`, `r` on the
-   boundary, then `I⁻(r)` is a neighbourhood of `q`, so it meets `I⁺(A)`, so `r ∈ I⁺(A)`, which is
-   open). Sources: Steinbauer, Section 3.3; O'Neill, Chapter 14.
-   Later: the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`), so that the boundary
-   of `I⁺(A)` is the boundary of `J⁺(A)` and `interior (J⁺(p)) = I⁺(p)`. It is much harder than
+3. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
+   Then show that the boundary of `I⁺(A)` is the boundary of `J⁺(A)` and `interior (J⁺(p)) = I⁺(p)`. It is much harder than
    openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,
    Proposition 46), or one works in normal neighbourhoods, which need geodesics (step 4).
 4. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
@@ -137,7 +143,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 5. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-6. The future horismos `J⁺(A) \ I⁺(A)` and future trapped sets (they need step 3),
+6. Relate the horismos to the boundary of the causal future under global hyperbolicity, develop
    trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
@@ -154,8 +160,8 @@ allows it, the lemmas take a timelike vector).
   `map_sub` and `inner_smul_right` work.
 - The files import in the order `Basic`, `IsTimelike`, `IsNull`, `IsCausal`, `IsSpacelike`,
   `TimeCone`, `CausalCone`, `TimeOrientation/Basic`, `TimeOrientation/FutureDirectedCurve`,
-  `TimeOrientation/CausalFuture`, `TimeOrientation/FutureDirectedTimelikeCurve`,
-  `TimeOrientation/ChronologicalFuture`. A lemma about two of these
+  `TimeOrientation/CausalFuture/Basic`, `TimeOrientation/FutureDirectedTimelikeCurve`,
+  `TimeOrientation/ChronologicalFuture/Basic`. A lemma about two of these
   goes in the later file.
 - For a closure, `ContinuousWithinAt.mem_closure` along the path `c ↦ c • v + w` with `c` in
   `Set.Ioi 0` avoids sequences, see `IsTimelike.closure_timeCone`.
