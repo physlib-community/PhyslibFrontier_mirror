@@ -34,6 +34,11 @@ With the light-front momentum `k⁺ = k⁰ + k_z` this matrix is
 `!![k⁺ + m c, k_x - k_y I; -k_x - k_y I, k⁺ + m c] / √(2 k⁺ (k⁰ + m c))`. Here `m` is the mass and
 `c` the speed of light.
 
+The Melosh rotation at `k` is a rotation about the axis `k⃗ × ẑ`, perpendicular to the momentum and
+to the z axis. Its angle is `θ = 2 arctan (√(k_x² + k_y²) / (k⁺ + m c))`. So for every spin the
+equivalence turns the spin state at `k` by `exp(-(θ * I) • ∑ i, u i • S_i)`. Here `u` is a unit
+vector along `k⃗ × ẑ`, `S_i` the spin matrix along the axis `i` and `I` the imaginary unit.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv` : the unitary equivalence from
@@ -42,6 +47,8 @@ With the light-front momentum `k⁺ = k⁰ + k_z` this matrix is
   momentum it turns the spin state by the Melosh rotation.
 - `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_toEuclideanCLM` : for
   spin one-half it multiplies the spin state by the explicit Melosh matrix.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_exp` : for every spin
+  it applies the exponential of the spin component along the axis `k⃗ × ẑ`.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv_inducedUnitaryRepresentationSpin` :
   it commutes with every Poincaré transformation.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationLightFrontSpinEquiv` : it keeps transition
@@ -129,6 +136,27 @@ lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_toEuclideanCLM
   refine WithLp.ofLp_injective 2 ?_
   rw [ofLp_spinOneHalfRepresentation_apply, Matrix.ofLp_toEuclideanCLM,
     coe_massiveLightFrontBoost_inv_mul_standardBoost hm hkp]
+
+/-- At almost every momentum `k`, passing to light-front spin turns the spin state by the
+exponential of the spin component along the axis of the Melosh rotation. -/
+lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_exp
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    ∀ᵐ k ∂μₘ, ∀ u : Fin 3 → ℝ, ∑ i, u i ^ 2 = 1 →
+      √(k.1 (Sum.inr 0) ^ 2 + k.1 (Sum.inr 1) ^ 2) • u =
+        ![k.1 (Sum.inr 1), -k.1 (Sum.inr 0), 0] →
+      inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f k =
+        Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) (NormedSpace.exp
+          (-((2 * Real.arctan (√(k.1 (Sum.inr 0) ^ 2 + k.1 (Sum.inr 1) ^ 2) /
+            (k.1 (Sum.inl 0) + k.1 (Sum.inr 2) + m * c.val)) : ℝ) * Complex.I) •
+            ∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i)) (f k) := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f] with k hk
+  intro u hu hpu
+  have hkp : k.1 ∈ massShell c m := by
+    rw [massShell_eq_orbit_restMomentum hm]
+    exact k.2
+  rw [hk, ← spinRepresentation_axisAngleRotation hm.ne' u hu]
+  exact congrArg (fun A => spinRepresentation c m n A (f k)) (Subtype.ext
+    (massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation hm hkp u hu hpu))
 
 /-- The equivalence commutes with every Poincaré transformation `g`. Transforming a
 canonical-spin state and then passing to light-front spin gives the same as passing to

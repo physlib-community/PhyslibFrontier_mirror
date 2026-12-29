@@ -2979,6 +2979,25 @@ the light-front file) section E: translations, `inducedUnitaryRepresentationLigh
 commutes with `S_z`, via Mathlib's `Commute.exp_right` on `spinMatrix n 2`) and the z-rotation
 corollary. Tip: in `SpinOperator.lean` section D/E lemmas take `n` before `ℏ c hm`.
 
+Melosh rotation about a transverse axis: `MassiveLightFrontBoost.lean` (now imports
+`SL2C/AxisAngleRotation.lean`) section F: `coe_massiveLightFrontBoost_inv_mul_standardBoost_eq_smul_sub`
+(Pauli form `N⁻¹ • ((p⁺ + m c) • 1 - I • vectorMatrix ![p_y, -p_x, 0])`, `N = √(2 p⁺ (p⁰ + m c))`;
+the sign is checked: `![p_y, -p_x, 0]` is `p⃗ × ẑ`),
+`massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation` (any unit `u` with
+`√(p_x² + p_y²) • u = ![p_y, -p_x, 0]`: Melosh = `axisAngleRotation u hu (2 * arctan (√(p_x² + p_y²)
+/ (p⁺ + m c)))`; via Mathlib's `Real.cos_arctan`, `Real.sin_arctan` and `N² = (p⁺ + m c)² + p_⊥²`),
+`exists_…_eq_axisAngleRotation` (such `u` exists; for `p_⊥ = 0` any unit vector) and
+`toLorentzGroup_…_smul_of_apply_inr_eq` (the Lorentz image fixes the axis `r • ![p_y, -p_x, 0]`).
+`InducedUnitaryRepresentationLightFrontSpinEquiv.lean`
+`coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_eq_exp` (every spin: a.e. the equivalence
+applies `exp(-(θ I) • ∑ u i • spinMatrix n i)`, via `spinRepresentation_axisAngleRotation`).
+`SpinOperator.lean` (now imports the equivalence file) section F
+`coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator` (`e (S_i f) =ᵐ ∑ j, R_{ji}(k) •
+S_j (e f)`, `R` the Lorentz image of the Melosh rotation at `k`, via
+`spinRepresentation_toEuclideanCLM_spinMatrix_apply`) and `…_of_apply_inr_eq_zero` (momenta along
+z: the two spins agree). Tip: in a statement `∀ (u) (hu : …), …` where `hu` is unused the linter
+warns; write `∀ u, … → …`. A `nlinarith [...]` hint list split over two lines fails to parse.
+
 Rotations about any axis: new `Relativity/SL2C/AxisAngleRotation.lean`,
 `Lorentz.SL2C.axisAngleRotation u hu θ` (`u : Fin 3 → ℝ`, `hu : ∑ i, u i ^ 2 = 1`; the
 Cayley–Klein element with matrix `cos (θ / 2) - I sin (θ / 2) (vectorMatrix u)`,
@@ -3167,11 +3186,14 @@ value" (for `v` of unit length), not "mean spin".
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)
    and its Melosh equivalence `inducedUnitaryRepresentationLightFrontSpinEquiv` with
    `inducedUnitaryRepresentationSpin` (see Done), and so are the explicit Melosh matrix and the
-   light-front spin operators commuting with light-front boosts (see Done). Next for it: the
-   Melosh matrix in Pauli form `(p⁺ + m c + I (p_x σ_y - p_y σ_x)) / √(2 p⁺ (p⁰ + m c))` and its
-   Lorentz image as a rotation about the transverse axis (sign to be checked against Physlib's
-   `p⁰ - p⃗·σ⃗` convention); the canonical spin operators expressed in the light-front picture
-   through the equivalence; the light-front form of the spin one-half and spin-one realizations. Possible additions:
+   light-front spin operators commuting with light-front boosts (see Done), and so are the Melosh
+   rotation as `axisAngleRotation` about `p⃗ × ẑ` and the canonical spin operators in the
+   light-front picture (pointwise a.e., see Done). Next for it: possibly the explicit Rodrigues
+   matrix of the Melosh rotation in momentum components (`cos θ = ((p⁺ + m c)² - p_⊥²) / (2 p⁺
+   (p⁰ + m c))`, `sin θ = 2 (p⁺ + m c) p_⊥ / (2 p⁺ (p⁰ + m c))`); the light-front spin operators
+   as bounded operators on the canonical space (`e⁻¹ ∘ S_i ∘ e`, a multiplication operator by
+   the momentum-dependent matrix); the light-front form of the spin one-half and spin-one
+   realizations. Possible additions:
    the helicity action of rotations about the x and y axes (their Wigner elements depend on
    the momentum, unlike the z axis). Also irreducibility of the induced representation for
    irreducible `D`.

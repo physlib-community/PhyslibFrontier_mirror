@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 public import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationLightFrontSpin
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationLightFrontSpinEquiv
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 /-!
 
@@ -50,6 +51,14 @@ every light-front boost commutes with every spin operator. A rotation about the 
 light-front spin state at every momentum by the same rotation. So it commutes with the spin
 operator along the z axis.
 
+Passing from canonical to light-front spin,
+`Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpinEquiv`, turns the spin state at each
+momentum `k` by the Melosh rotation. This is a rotation about the axis `k⃗ × ẑ`. So a canonical
+spin operator, carried over to light-front spin, is at each momentum a combination of the
+light-front spin operators. The coefficients are the entries of the rotation matrix of the Melosh
+rotation at that momentum. For momenta along the z axis the Melosh rotation is the identity, and
+the two spins agree.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.spinOperator` : the spin operator along a coordinate axis.
@@ -74,6 +83,10 @@ operator along the z axis.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationLightFrontSpin_spinOperator_two` : with light-front
   spin, every transformation with an upper triangular Lorentz part commutes with the spin operator
   along the z axis.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator` : a
+  canonical spin operator in the light-front picture is turned by the Melosh rotation.
+- `coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator_of_apply_inr_eq_zero` : for
+  momenta along the z axis canonical and light-front spin agree.
 
 ## iii. Table of contents
 
@@ -82,6 +95,7 @@ operator along the z axis.
 - C. Spin and four-momentum
 - D. Poincaré transformations of the spin
 - E. Light-front spin
+- F. Canonical spin in the light-front picture
 
 ## iv. References
 
@@ -91,6 +105,9 @@ operator along the z axis.
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.1, equation (111), the
   canonical spin, whose Wigner rotation of a rotation is the rotation itself.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E111>. [ref: polyzou2012_spin]
+* Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 4, equation (71), the
+  Melosh rotation between canonical and light-front spin.
+  <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E71>. [ref: polyzou2012_spin]
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.3, after equation
   (123), the light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
@@ -467,6 +484,47 @@ lemma inducedUnitaryRepresentationLightFrontSpin_ofSL2C_rotationAxis_two_spinOpe
   inducedUnitaryRepresentationLightFrontSpin_spinOperator_two n ℏ c hm
     (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_zero]) one_pos θ
     (by rw [lorentz_ofSL2C, coe_rotationAxis_two_one_one, ofReal_one, one_mul]) f
+
+/-!
+
+## F. Canonical spin in the light-front picture
+
+-/
+
+/-- The canonical spin operators, carried over to light-front spin, are the light-front spin
+operators turned by the Melosh rotation at each momentum. -/
+lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator (i : Fin 3)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n (spinOperator μₘ n i f) =ᵐ[μₘ]
+      fun k => ∑ j, ((toLorentzGroup ((massiveLightFrontBoost c hm k)⁻¹ *
+          standardBoost c hm k)).1 (Sum.inr j) (Sum.inr i) : ℂ) •
+        spinOperator μₘ n j (inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f) k := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n
+      (spinOperator μₘ n i f),
+    coeFn_spinOperator μₘ n i f,
+    ae_all_iff.2 fun j => coeFn_spinOperator μₘ n j
+      (inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f),
+    coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f] with k h1 h2 h3 h4
+  rw [h1, h2, spinRepresentation_toEuclideanCLM_spinMatrix_apply hm.ne']
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [h3 j, h4]
+
+/-- For momenta along the z axis, a canonical spin operator carried over to light-front spin is
+the same light-front spin operator. -/
+lemma coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator_of_apply_inr_eq_zero
+    (i : Fin 3) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    ∀ᵐ k ∂μₘ, k.1 (Sum.inr 0) = 0 → k.1 (Sum.inr 1) = 0 →
+      inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n (spinOperator μₘ n i f) k =
+        spinOperator μₘ n i (inducedUnitaryRepresentationLightFrontSpinEquiv ℏ c hm n f) k := by
+  filter_upwards [coeFn_inducedUnitaryRepresentationLightFrontSpinEquiv_spinOperator n ℏ c hm i f]
+    with k hk hx hy
+  have hkp : k.1 ∈ massShell c m := by
+    rw [massShell_eq_orbit_restMomentum hm]
+    exact k.2
+  rw [hk, (massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff hm hkp).2 ⟨hx, hy⟩, map_one,
+    Finset.sum_eq_single i (fun j _ hj => by simp [hj])
+      (by simp)]
+  simp
 
 end MassiveOrbit
 

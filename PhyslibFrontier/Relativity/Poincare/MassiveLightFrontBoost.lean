@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
@@ -59,6 +60,15 @@ Its diagonal entries are real and positive, and its off-diagonal entries carry t
 momentum. For a particle moving along the z axis both boosts are the same boost along the z axis.
 The Melosh rotation is the identity exactly for these momenta.
 
+In terms of Pauli matrices the Melosh rotation is
+`(p⁺ + m c) • 1 - I • vectorMatrix ![p_y, -p_x, 0]` divided by `√(2 p⁺ (p⁰ + m c))`, with `I` the
+imaginary unit. Here `PauliMatrix.vectorMatrix` gives the matrix `u⃗·σ⃗` of a three-vector `u`,
+with `σ⃗` the Pauli matrices. The three-vector `![p_y, -p_x, 0]` is `p⃗ × ẑ`. So the Melosh
+rotation is a rotation about the axis `p⃗ × ẑ`, perpendicular to the momentum and to the z axis.
+Its angle is `θ = 2 arctan (√(p_x² + p_y²) / (p⁺ + m c))`. In
+`SL(2, ℂ)` it is the lifted rotation `Lorentz.SL2C.axisAngleRotation` by this angle about a unit
+vector along `p⃗ × ẑ`. Its Lorentz transformation leaves this axis and the time direction unchanged.
+
 Physlib sends a four-momentum `p` to the Hermitian matrix `p⁰ - p⃗·σ⃗`. With the opposite sign,
 used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangular.
 
@@ -92,6 +102,14 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   rotation.
 - `Lorentz.ISL2C.massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff` : the Melosh rotation is
   the identity exactly for momenta along the z axis.
+- `Lorentz.ISL2C.coe_massiveLightFrontBoost_inv_mul_standardBoost_eq_smul_sub` : the matrix of
+  the Melosh rotation in terms of Pauli matrices.
+- `Lorentz.ISL2C.massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation` : the Melosh
+  rotation is the lifted rotation about a unit vector along `p⃗ × ẑ`.
+- `Lorentz.ISL2C.exists_massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation` : such
+  a unit vector exists at every momentum.
+- `Lorentz.ISL2C.toLorentzGroup_massiveLightFrontBoost_inv_mul_standardBoost_smul_of_apply_inr_eq` :
+  its Lorentz transformation leaves the axis `p⃗ × ẑ` unchanged.
 
 ## iii. Table of contents
 
@@ -100,6 +118,7 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
 - C. Wigner elements of upper triangular transformations
 - D. Continuity and measurability
 - E. Comparison with the standard boost
+- F. The Melosh rotation about a transverse axis
 
 ## iv. References
 
@@ -111,6 +130,15 @@ used by Polyzou, Glöckle and Witała, the light-front boosts are lower triangul
   the Melosh rotation is computed here from this definition. Section 5.3, after equation (123), the
   light-front boosts form a group and their Wigner rotations are the identity.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E123>. [ref: polyzou2012_spin]
+* Wikipedia contributors, Pauli matrices, subsection Exponential of a Pauli vector (the lifted
+  rotation `cos (θ / 2) - I sin (θ / 2) (u⃗·σ⃗)` about the unit vector `u`, against which the
+  Melosh matrix is compared here).
+  <https://en.wikipedia.org/wiki/Pauli_matrices#Exponential_of_a_Pauli_vector>.
+  [ref: wikipedia_pauli_matrices]
+* Wikipedia contributors, Axis–angle representation, section Rotation vector (a rotation given by
+  its axis and its angle).
+  <https://en.wikipedia.org/wiki/Axis%E2%80%93angle_representation#Rotation_vector>.
+  [ref: wikipedia_axis_angle_representation]
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.1, equation (10), the standard Lorentz transformations.
   <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
@@ -495,5 +523,113 @@ lemma massiveLightFrontBoost_inv_mul_standardBoost_eq_one_iff (hp : p ∈ Vector
     · simpa [hT.ne'] using congrArg Complex.re h10
     · simpa [hT.ne'] using congrArg Complex.im h10
   · rw [massiveLightFrontBoost_eq_standardBoost hm hp h.1 h.2, inv_mul_cancel]
+
+
+/-!
+
+## F. The Melosh rotation about a transverse axis
+
+-/
+
+/-- The Melosh rotation at a four-momentum `p` on the positive-energy mass shell is a combination
+of the identity and the Pauli matrices of the transverse vector `p⃗ × ẑ`. -/
+lemma coe_massiveLightFrontBoost_inv_mul_standardBoost_eq_smul_sub (hp : p ∈ Vector.massShell c m) :
+    ((massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p).1 =
+      ((√(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) : ℝ) : ℂ)⁻¹ •
+        (((p (Sum.inl 0) + p (Sum.inr 2) + m * c.val : ℝ) : ℂ) • 1 -
+          I • PauliMatrix.vectorMatrix ![p (Sum.inr 1), -p (Sum.inr 0), 0]) := by
+  rw [coe_massiveLightFrontBoost_inv_mul_standardBoost hm hp, PauliMatrix.vectorMatrix_eq_sum,
+    Fin.sum_univ_three, PauliMatrix.pauliMatrix_inr_zero, PauliMatrix.pauliMatrix_inr_one,
+    PauliMatrix.pauliMatrix_inr_two]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;> ring_nf <;> simp [I_sq]
+
+/-- The Melosh rotation at a four-momentum `p` on the positive-energy mass shell is a rotation
+about the axis `p⃗ × ẑ`, perpendicular to the momentum and to the z axis. -/
+lemma massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation
+    (hp : p ∈ Vector.massShell c m) (u : Fin 3 → ℝ) (hu : ∑ i, u i ^ 2 = 1)
+    (hpu : √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) • u = ![p (Sum.inr 1), -p (Sum.inr 0), 0]) :
+    (massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p =
+      axisAngleRotation u hu (2 * Real.arctan (√(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) /
+        (p (Sum.inl 0) + p (Sum.inr 2) + m * c.val))) := by
+  have hpz := Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 2
+  have hsq := Vector.apply_inl_zero_sq_eq_of_mem_massShell hp
+  rw [Fin.sum_univ_three] at hsq
+  have hmc : 0 < m * c.val := mul_pos hm c.pos
+  have ha : 0 < p (Sum.inl 0) + p (Sum.inr 2) + m * c.val := by linarith
+  have hN : 0 < 2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val) := by
+    have := Vector.timeComponent_pos_of_mem_massShell hp
+    rw [Vector.timeComponent_eq_apply_inl_zero] at this
+    positivity
+  have ht := Real.sq_sqrt (add_nonneg (sq_nonneg (p (Sum.inr 0))) (sq_nonneg (p (Sum.inr 1))))
+  refine Subtype.ext ?_
+  rw [coe_massiveLightFrontBoost_inv_mul_standardBoost_eq_smul_sub hm hp, coe_axisAngleRotation,
+    ← hpu, PauliMatrix.vectorMatrix_smul, mul_div_cancel_left₀ _ two_ne_zero, Real.cos_arctan,
+    Real.sin_arctan]
+  generalize √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) = t at ht ⊢
+  generalize hA : p (Sum.inl 0) + p (Sum.inr 2) + m * c.val = a at ha ⊢
+  have hS : √(1 + (t / a) ^ 2) =
+      √(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) / a := by
+    rw [← Real.sqrt_sq ha.le, ← Real.sqrt_div' _ (sq_nonneg a), Real.sqrt_sq ha.le]
+    congr 1
+    rw [← hA]
+    field_simp
+    linear_combination ht - hsq
+  have hN0 := Real.sqrt_pos.mpr hN
+  rw [hS]
+  generalize √(2 * (p (Sum.inl 0) + p (Sum.inr 2)) * (p (Sum.inl 0) + m * c.val)) = N at hN0 ⊢
+  have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha.ne'
+  have hNC : (N : ℂ) ≠ 0 := ofReal_ne_zero.mpr hN0.ne'
+  rw [smul_sub, smul_smul, smul_smul, smul_smul]
+  congr 2
+  · push_cast
+    field_simp
+  · push_cast
+    field_simp
+
+/-- At every four-momentum `p` on the positive-energy mass shell, the Melosh rotation is a lifted
+rotation about a unit vector `u` along `p⃗ × ẑ`. -/
+lemma exists_massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation
+    (hp : p ∈ Vector.massShell c m) :
+    ∃ (u : Fin 3 → ℝ) (hu : ∑ i, u i ^ 2 = 1),
+      √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) • u = ![p (Sum.inr 1), -p (Sum.inr 0), 0] ∧
+      (massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p =
+        axisAngleRotation u hu (2 * Real.arctan (√(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) /
+          (p (Sum.inl 0) + p (Sum.inr 2) + m * c.val))) := by
+  have ht := Real.sq_sqrt (add_nonneg (sq_nonneg (p (Sum.inr 0))) (sq_nonneg (p (Sum.inr 1))))
+  have hpu : ∃ (u : Fin 3 → ℝ) (_ : ∑ i, u i ^ 2 = 1),
+      √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) • u = ![p (Sum.inr 1), -p (Sum.inr 0), 0] := by
+    by_cases h0 : √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) = 0
+    · have hxy : p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2 = 0 := by rw [← ht, h0]; ring
+      have hx : p (Sum.inr 0) = 0 := by nlinarith [sq_nonneg (p (Sum.inr 1))]
+      have hy : p (Sum.inr 1) = 0 := by nlinarith [sq_nonneg (p (Sum.inr 0))]
+      refine ⟨![1, 0, 0], by simp [Fin.sum_univ_three], ?_⟩
+      rw [h0, hx, hy, zero_smul]
+      ext i
+      fin_cases i <;> simp
+    · refine ⟨(√(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2))⁻¹ •
+        ![p (Sum.inr 1), -p (Sum.inr 0), 0], ?_,
+        by rw [smul_smul, mul_inv_cancel₀ h0, one_smul]⟩
+      simp only [Fin.sum_univ_three, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+      field_simp
+      linear_combination -ht
+  obtain ⟨u, hu, hpu⟩ := hpu
+  exact ⟨u, hu, hpu,
+    massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation hm hp u hu hpu⟩
+
+/-- The Lorentz transformation of the Melosh rotation at a four-momentum `p` on the positive-energy
+mass shell leaves the axis `p⃗ × ẑ` and the time direction unchanged. -/
+lemma toLorentzGroup_massiveLightFrontBoost_inv_mul_standardBoost_smul_of_apply_inr_eq
+    (hp : p ∈ Vector.massShell c m) {v : Vector 3} {r : ℝ}
+    (hv : ∀ i, v (Sum.inr i) = r * ![p (Sum.inr 1), -p (Sum.inr 0), 0] i) :
+    toLorentzGroup ((massiveLightFrontBoost c hm p)⁻¹ * standardBoost c hm p) • v = v := by
+  obtain ⟨u, hu, hpu, h⟩ := exists_massiveLightFrontBoost_inv_mul_standardBoost_eq_axisAngleRotation
+    hm hp
+  rw [h]
+  refine toLorentzGroup_axisAngleRotation_smul_of_apply_inr_eq u hu _
+    (r := r * √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2)) fun i => ?_
+  rw [hv, ← hpu, Pi.smul_apply, smul_eq_mul, mul_assoc]
 
 end Lorentz.ISL2C
