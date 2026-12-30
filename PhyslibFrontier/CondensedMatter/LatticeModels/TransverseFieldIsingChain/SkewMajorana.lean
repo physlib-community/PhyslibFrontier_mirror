@@ -26,6 +26,7 @@ parity, so even states require antiperiodic fermions and odd states periodic fer
 ## iii. Table of contents
 
 - A. Jordan–Wigner strings and bonds
+- B. Majorana anticommutation relations
 
 ## iv. References
 
@@ -56,7 +57,8 @@ lemma majoranaOperator_mul_skewMajorana (i : Fin n) :
 lemma skewMajorana_eq_pauliZ_mul_spinParity (i : Fin n) :
     skewMajorana i = pauliZ i * spinParity (Finset.Iic i) := by
   ext ψ S
-  simp [skewMajorana, majoranaOperator_apply, pauliX_apply, spinParity_apply, pauliZ_apply]
+  simp [skewMajorana, majoranaOperator_apply, pauliX_apply, spinParity_apply,
+    spinParitySign_eq, pauliZ_apply]
   have h := jordanWignerSign_symmDiff_of_le (le_refl i) S
   rw [← h, jordanWignerSign]
   generalize S ∆ {i} = T
@@ -94,5 +96,56 @@ lemma skewMajorana_last_mul_majoranaOperator_zero (n : ℕ) :
     simp [majoranaOperator_apply, jordanWignerSign, pauliZ_apply]
   rw [skewMajorana_eq_pauliZ_mul_spinParity, h, h₀, mul_assoc,
     spinParity_mul_pauliZ (Finset.mem_univ _), mul_neg, mul_assoc]
+
+/-! ## B. Majorana anticommutation relations -/
+
+lemma skewMajorana_mul_majoranaOperator (i : Fin n) :
+    skewMajorana i * majoranaOperator i = -pauliX i := by
+  have h := congrArg star (majoranaOperator_mul_skewMajorana i)
+  rw [star_mul, star_skewMajorana, star_majoranaOperator, neg_mul, pauliX,
+    star_spinParity] at h
+  exact neg_eq_iff_eq_neg.mp h
+
+/-- The skew-adjoint Majorana at each site squares to minus the identity. -/
+lemma skewMajorana_mul_self (i : Fin n) : skewMajorana i * skewMajorana i = -1 := by
+  conv => rhs; rw [← spinParity_mul_self ({i} : Finset (Fin n))]
+  calc
+    _ = skewMajorana i * (majoranaOperator i * pauliX i) := rfl
+    _ = _ := by rw [← mul_assoc, skewMajorana_mul_majoranaOperator, neg_mul]; rfl
+
+/-- A self-adjoint Majorana and a skew-adjoint Majorana anticommute even at the same site. -/
+lemma skewMajorana_majoranaOperator_anticommutation (i j : Fin n) :
+    skewMajorana i * majoranaOperator j + majoranaOperator j * skewMajorana i = 0 := by
+  by_cases h : i = j
+  · subst j
+    rw [skewMajorana_mul_majoranaOperator, majoranaOperator_mul_skewMajorana, neg_add_cancel]
+  rw [skewMajorana, mul_assoc, (pauliX_commute_majoranaOperator h).eq,
+    ← mul_assoc, ← mul_assoc, ← add_mul, majoranaOperator_anticommutation, ite_eq_right h, zero_mul]
+
+/-- The anticommutator of two skew-adjoint Majoranas is minus twice the site delta. -/
+lemma skewMajorana_anticommutation (i j : Fin n) :
+    skewMajorana i * skewMajorana j + skewMajorana j * skewMajorana i =
+      if i = j then -2 else 0 := by
+  by_cases h : i = j
+  · subst j
+    rw [ite_eq_left rfl, skewMajorana_mul_self, ← neg_add, one_add_one_eq_two]
+  have hc : Commute (pauliX j) (skewMajorana i) :=
+    (pauliX_commute_majoranaOperator (Ne.symm h)).mul_right (spinParity_commute_pauliX {j} i)
+  calc
+    _ = (skewMajorana i * majoranaOperator j + majoranaOperator j * skewMajorana i) *
+        pauliX j := by
+      rw [add_mul, mul_assoc, mul_assoc, ← hc.eq, ← mul_assoc (majoranaOperator j)]
+      rfl
+    _ = _ := by rw [skewMajorana_majoranaOperator_anticommutation, zero_mul, ite_eq_right h]
+
+lemma skewMajorana_occupationState (i : Fin n) (S : Finset (Fin n)) :
+    skewMajorana i (occupationState S) =
+      (if i ∈ S then (-1 : ℂ) else 1) • majoranaOperator i (occupationState S) := by
+  have h : pauliX i (occupationState S) =
+      (if i ∈ S then (-1 : ℂ) else 1) • occupationState S := by
+    ext T
+    by_cases hi : i ∈ S <;> by_cases ht : T = S <;>
+      simp [pauliX_apply, occupationState_apply, ht, hi]
+  by_cases hi : i ∈ S <;> simp [skewMajorana, h, hi]
 
 end Physlib.CondensedMatter.TransverseFieldIsingChain

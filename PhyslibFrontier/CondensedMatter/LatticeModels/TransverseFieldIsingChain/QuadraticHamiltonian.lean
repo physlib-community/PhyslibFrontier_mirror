@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.FermionBoundary.Basic
-public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.SkewMajorana
+public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.AnnihilationOperator
 public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.SpinHamiltonian
 
 /-!
@@ -56,5 +56,24 @@ lemma spinHamiltonian_apply_eq_quadraticHamiltonian (ψ : FermionicFockSpace (Fi
   simp only [spinHamiltonian, quadraticHamiltonian, skewMajorana_mul_majoranaOperator_succ,
     majoranaOperator_mul_skewMajorana, skewMajorana_last_mul_majoranaOperator_zero]
   cases b <;> simp [FermionBoundary.boundarySign] at hψ ⊢ <;> simp [hψ]
+
+/-- The site-fermion Hamiltonian consists of nearest-neighbor hopping and pairing terms
+and a field term proportional to the occupation relative to half filling. -/
+lemma quadraticHamiltonian_in_terms_of_annihilationOperator :
+    C.quadraticHamiltonian b n =
+      (-C.exchangeEnergy : ℝ) •
+        ((∑ i : Fin n,
+          (star (annihilationOperator i.castSucc) - annihilationOperator i.castSucc) *
+          (star (annihilationOperator i.succ) + annihilationOperator i.succ)) +
+          b.boundarySign •
+            ((star (annihilationOperator (Fin.last n)) - annihilationOperator (Fin.last n)) *
+              (star (annihilationOperator 0) + annihilationOperator 0))) -
+      (C.fieldRatio * C.exchangeEnergy) •
+        (∑ i : Fin (n + 1), (1 - (2 : ℂ) •
+          (star (annihilationOperator i) * annihilationOperator i))) := by
+  simp only [quadraticHamiltonian, majoranaOperator_mul_skewMajorana,
+    pauliX_eq_one_sub_two_smul]
+  simp only [majoranaOperator_eq_star_add_annihilationOperator,
+    skewMajorana_eq_star_sub_annihilationOperator]
 
 end Physlib.CondensedMatter.TransverseFieldIsingChain

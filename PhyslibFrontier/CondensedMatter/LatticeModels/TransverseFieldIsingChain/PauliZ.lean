@@ -76,17 +76,8 @@ lemma spinParity_mul_pauliZ {R : Finset (Fin n)} {i : Fin n} (hi : i ∈ R) :
     spinParity R * pauliZ i = -(pauliZ i * spinParity R) := by
   ext ψ S
   simp [spinParity_apply, pauliZ_apply]
-  by_cases h : i ∈ S
-  · have e : S ∩ R = insert i ((S ∆ {i}) ∩ R) := by
-      ext; simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_symmDiff,
-        Finset.mem_singleton]; grind
-    rw [e, Finset.card_insert_of_notMem (by simp [Finset.mem_symmDiff, h]), pow_succ]
-    ring
-  · have e : (S ∆ {i}) ∩ R = insert i (S ∩ R) := by
-      ext; simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_symmDiff,
-        Finset.mem_singleton]; grind
-    rw [e, Finset.card_insert_of_notMem (by simp [h]), pow_succ]
-    ring
+  rw [spinParitySign_symmDiff hi]
+  ring
 
 /-- Each Ising exchange bond preserves total transverse spin parity. -/
 lemma spinParity_commute_pauliZ_mul_pauliZ (i j : Fin n) :
@@ -100,6 +91,7 @@ lemma majoranaOperator_eq_spinParity_mul_pauliZ (i : Fin n) :
     majoranaOperator i = spinParity (Finset.Iio i) * pauliZ i := by
   ext ψ S
   have h : S ∩ Finset.Iio i = S.filter (· < i) := by ext; simp
-  simp [majoranaOperator_apply, spinParity_apply, pauliZ_apply, h, jordanWignerSign]
+  simp [majoranaOperator_apply, spinParity_apply, spinParitySign_eq, pauliZ_apply,
+    h, jordanWignerSign]
 
 end Physlib.CondensedMatter.TransverseFieldIsingChain

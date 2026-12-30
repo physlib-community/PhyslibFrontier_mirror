@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.SpinParitySign
 public import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.MajoranaOperator
 
 /-!
@@ -46,30 +47,39 @@ variable {n : ℕ}
 def spinParity (R : Finset (Fin n)) :
     FermionicFockSpace (Fin n) →L[ℂ] FermionicFockSpace (Fin n) :=
   LinearIsometry.toContinuousLinearMap <| LinearMap.isometryOfInner
-    { toFun ψ := ⟨fun S => (-1) ^ (S ∩ R).card * ψ S, by
+    { toFun ψ := ⟨fun S => spinParitySign R S * ψ S, by
         apply (memℓp_gen_iff (by simp)).2
-        simpa using (memℓp_gen_iff (by simp)).1 (lp.memℓp ψ)⟩
+        simpa [spinParitySign_eq] using (memℓp_gen_iff (by simp)).1 (lp.memℓp ψ)⟩
       map_add' ψ φ := by ext S; exact mul_add _ _ _
       map_smul' c ψ := by ext S; simp [mul_left_comm] }
     fun ψ φ => by
       rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
       refine tsum_congr fun S => ?_
       simp only [LinearMap.coe_mk, AddHom.coe_mk, lp.coe_mk, RCLike.inner_apply, map_mul,
-        map_pow, map_neg, map_one]
+        spinParitySign_eq, map_pow, map_neg, map_one]
       rw [mul_mul_mul_comm, ← mul_pow, neg_mul_neg, one_mul, one_pow, one_mul]
 
 lemma spinParity_apply (R : Finset (Fin n)) (ψ : FermionicFockSpace (Fin n)) (S : Finset (Fin n)) :
-    spinParity R ψ S = (-1) ^ (S ∩ R).card * ψ S := rfl
+    spinParity R ψ S = spinParitySign R S * ψ S := rfl
 
 @[simp]
 lemma star_spinParity (R : Finset (Fin n)) : star (spinParity R) = spinParity R := by
   refine ((ContinuousLinearMap.eq_adjoint_iff _ _).2 fun ψ φ => ?_).symm
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   refine tsum_congr fun S => ?_
-  simp [spinParity_apply, mul_assoc, mul_left_comm]
+  simp [spinParity_apply, spinParitySign_eq, mul_assoc, mul_left_comm]
 
 lemma spinParity_mul_self (R : Finset (Fin n)) : spinParity R * spinParity R = 1 := by
   ext ψ S
-  simp [spinParity_apply, ← mul_assoc, ← mul_pow]
+  simp [spinParity_apply, spinParitySign_eq, ← mul_assoc, ← mul_pow]
+
+/-- The Majorana operator reverses total spin parity. -/
+lemma spinParity_mul_majoranaOperator (i : Fin n) :
+    spinParity Finset.univ * majoranaOperator i =
+      -(majoranaOperator i * spinParity Finset.univ) := by
+  ext ψ S
+  simp [spinParity_apply, majoranaOperator_apply]
+  rw [spinParitySign_symmDiff (Finset.mem_univ i)]
+  ring
 
 end Physlib.CondensedMatter.TransverseFieldIsingChain
