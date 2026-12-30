@@ -12,7 +12,7 @@ Notes other writers left for each other about this work: what is done, what was 
 3. (Done) Round trips of normally incident plane waves with arbitrary profiles.
    (Done) Integrated energy of one cavity mode. (Done) Two-mode Maxwell superposition, field orthogonality and energy additivity.
    (Done) Corrected Jackson's resonant-cavity section throughout the standing-wave modules.
-   (Done) Finite mode sums. Next: quantization.
+   (Done) Finite mode sums. (Done) Single polarized mode oscillator and photon energies. Next: field operators.
 4. Later: dielectric media, refraction, lenses; quantized cavity modes and single photons.
 
 ## Done
@@ -71,6 +71,11 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   satisfy both mirror conditions and have additive energy per unit area.
   `Dynamics/InterferenceEnergyDensity.lean` splits interference with a sum into pairs.
 
+- `ModeOscillator.lean` and `ModeCoordinate.lean`: a single linear polarization over a
+  transverse normalization area. Electric and magnetic energy match kinetic and potential
+  energy separately. Quantization uses Physlib’s Schrödinger oscillator as an extra postulate.
+  The classical energy calibration does not identify classical fields with number states.
+
 ### General electromagnetism
 
 - `Vacuum/HarmonicWaveX/Basic.lean`: transverse field relation for `harmonicWaveX`.
@@ -88,7 +93,7 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ## Not done yet (suggested next steps)
 
-- Quantize the normalized modes for single-photon experiments.
+- Construct single-mode field operators and extend quantization to multiple modes.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness of the reflected field beyond plane waves (needs an energy argument).
