@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Fermions.Weyl.Metric
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
 public import PhyslibFrontier.Relativity.PauliMatrices.Basic
 /-!
 
@@ -90,6 +91,30 @@ lemma metricRaw_mul_metricRaw : metricRaw * metricRaw = -1 := by
 lemma map_star_metricRaw : metricRaw.map star = metricRaw := by
   ext j k
   fin_cases j <;> fin_cases k <;> simp [metricRaw]
+
+open Matrix in
+/-- Flipping a two-component spinor `v` twice, each time by taking the complex conjugate `star` and
+multiplying by the spinor metric `metricRaw`, gives minus the spinor. -/
+lemma metricRaw_mulVec_star_metricRaw_mulVec_star (v : Fin 2 → ℂ) :
+    metricRaw *ᵥ star (metricRaw *ᵥ star v) = -v := by
+  rw [star_mulVec_eq_map_star_mulVec, map_star_metricRaw, star_star, mulVec_mulVec,
+    metricRaw_mul_metricRaw, neg_mulVec, one_mulVec]
+
+open Matrix in
+/-- The spinor metric `metricRaw` applied to the complex conjugate of the first basis spinor gives
+minus the second basis spinor. -/
+lemma metricRaw_mulVec_star_single_zero :
+    metricRaw *ᵥ star (Pi.single 0 1 : Fin 2 → ℂ) = -Pi.single 1 1 := by
+  ext j
+  fin_cases j <;> simp [metricRaw, mulVec, dotProduct, Fin.sum_univ_two]
+
+open Matrix in
+/-- The spinor metric `metricRaw` applied to the complex conjugate of the second basis spinor gives
+the first basis spinor. -/
+lemma metricRaw_mulVec_star_single_one :
+    metricRaw *ᵥ star (Pi.single 1 1 : Fin 2 → ℂ) = Pi.single 0 1 := by
+  ext j
+  fin_cases j <;> simp [metricRaw, mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- For a four-vector `v`, the spinor metric `metricRaw` turns the complex conjugate of the block
 `∑ μ, v μ • σ μ` of the slash of `v` into its other block

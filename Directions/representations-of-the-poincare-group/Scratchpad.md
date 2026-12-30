@@ -3335,6 +3335,33 @@ helicity by vanishing of the other amplitude, injective intertwiners and unique 
 
 Done: `PolarizationSpace/Transport.lean` and `ComplexTransport.lean` transport real and complex classes and intertwine conjugate little groups. `PhotonHelicityEquiv.lean` section C carries the unique decomposition and definite helicity criterion along the orbit. The criterion now names the vanishing circular amplitude for each helicity. Next: compare different choices of transport.
 
+Charge conjugation of spin states: new `Fermions/Dirac/MomentumSpaceSolutions/ChargeConjugationEquiv.lean`
+(not under `LittleGroupRep/`: the root import line would pass 100 characters; the definition
+itself only mentions `momentumSpaceSolutions`, like `SpinOneHalfEquiv.lean`),
+`Fermion.Dirac.chargeConjugationEquiv c m p : momentumSpaceSolutions c m p ≃ₗ⋆[ℂ]
+momentumSpaceSolutions c (-m) p` (antilinear, Mathlib's `≃ₗ⋆[ℂ]`; `coe_…_apply`, `coe_…_symm_apply`
+are `rfl`), `chargeConjugationEquiv_littleGroupRep_apply` (intertwines the spin representations
+for `m` and `-m`), `_littleGroupRepEquiv_apply`, `_littleGroupRepGamma5Equiv_apply` (`C γ⁵ = -γ⁵ C`,
+both sides in `momentumSpaceSolutions c (-(-m)) p`), `gamma5_coe_chargeConjugationEquiv_of_gamma5_apply_eq`
+(chirality `a` goes to `-star a`), at rest `coe_chargeConjugationEquiv_spinOneHalfEquiv_symm_apply`
+(`rfl`), `littleGroupRepGamma5Equiv_symm_chargeConjugationEquiv_spinOneHalfEquiv_symm_apply`
+(`γ⁵ C` is the spin flip `ξ ↦ metricRaw *ᵥ star ξ`), its `u`-form
+`spinOneHalfEquiv_littleGroupRepGamma5Equiv_symm_chargeConjugationEquiv_apply`, `_single_zero`
+(spin up ↦ minus spin down), `_single_one`, and the massless helicity reversal
+`coe_littleGroupRep_chargeConjugationEquiv_of_gamma5_apply_eq` (chirality `s`, helicity `s / 2`,
+goes to `helicityRepresentation c hE s`, helicity `-s / 2`; the statement has
+`littleGroupRep c (-0) _`, since `-0 = 0` is not definitional for reals). Helpers:
+`Weyl/Metric.lean` section B (now imports the ForMathlib `ConjTranspose.lean`)
+`metricRaw_mulVec_star_metricRaw_mulVec_star` (flip twice is `-1`, Kramers),
+`metricRaw_mulVec_star_single_zero` / `_one`; `RestMomentum/SpinOneHalfRep.lean` section B (now
+imports frontier `Weyl/Metric.lean`) `spinOneHalfRepresentation_toLp_metricRaw_mulVec_star` (the
+spin flip commutes with the little group, `m ≠ 0`, via Physlib's `metricRaw_comm_star`,
+`inverse_coe` and `coe_inv_of_mem_specialUnitaryGroup`). Tips: `EuclideanSpace.single` has
+`PiLp.ofLp_single`; `inv_zpow'` is ambiguous with `Matrix.inv_zpow'` under `open Matrix`; conjugating
+`w ^ (-s)` for `w : Circle`: `map_zpow₀, ← Circle.coe_inv_eq_conj, Circle.coe_inv,
+_root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop the
+`Fermion.Dirac.` prefix and say so.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3357,11 +3384,13 @@ Done: `PolarizationSpace/Transport.lean` and `ComplexTransport.lean` transport r
    (`uSpinor`) and the antiparticle spinors `v(p)` (`vSpinor`, with `v̄ v`, `v†v`, `ū v = 0`) are
    done (see Done); possible additions: positive definiteness of the boost matrices (parity
    on `u`, `v`, `u†(p) v(p̃) = 0` and charge conjugation `chargeConjugation` relating `u` and `v`
-   are done, see Done), charge conjugation as an antilinear equivalence of the spin
-   representations `littleGroupRep c m p` and `littleGroupRep c (-m) p` (it commutes with `rep`,
-   so with the little group) and on `spinOneHalfRepresentation` (`ξ ↦ -ε ξ*` commutes with
-   `SU(2)`), the Majorana condition `C u = u`,
-   negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
+   are done, see Done; so is charge conjugation as the antilinear `chargeConjugationEquiv`
+   intertwining `littleGroupRep c m p` and `littleGroupRep c (-m) p`, and the spin flip on
+   `spinOneHalfRepresentation`, see Done), charge conjugation of position-space Dirac fields
+   (`D (C ψ) = C (D ψ)`, so `C ψ` solves the same Dirac equation; needs `∂_μ` of
+   `star ∘ coordinates`), an antiunitary spin flip on every `spinRepresentation c m n`
+   (square `(-1) ^ n`), the Majorana condition `C ψ = ψ` for fields (in momentum space it
+   only allows `u = 0` for nonzero mass), negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
    `uSpinor` in the Dirac plane-wave integral of `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
