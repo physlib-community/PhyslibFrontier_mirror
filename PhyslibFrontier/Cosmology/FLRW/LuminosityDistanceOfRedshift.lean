@@ -39,6 +39,8 @@ The luminosity distance and the angular diameter distance `d_A` obey the Etherin
 
 ## iv. References
 
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (11) (the distance law at
+  small redshift), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E11. [ref: Hogg1999]
 * D. W. Hogg, Distance measures in cosmology, section 7. Equation (20) defines `d_L`,
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S7.E20. Equation (21) relates it to `d_M` and
   `d_A`, https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S7.E21. [ref: Hogg1999]
@@ -62,7 +64,8 @@ variable {U : FLRW} {t₀ : PresentTime U}
 
 variable (U) in
 /-- The luminosity distance `d_L = (1 + z) d_M` to a source observed at the present time `t₀` with
-  redshift `z`, where `d_M` is the transverse comoving distance. -/
+  redshift `z`, where `d_M` is the transverse comoving distance
+  (Hogg, equation (21) [ref: Hogg1999]). -/
 noncomputable def luminosityDistanceOfRedshift (c : SpeedOfLight) (t₀ : PresentTime U) (z : ℝ) :
     ℝ :=
   (1 + z) * U.transverseComovingDistanceOfRedshift c t₀ z
@@ -80,7 +83,7 @@ lemma luminosityDistanceOfRedshift_zero (c : SpeedOfLight) (t₀ : PresentTime U
 -/
 
 /-- The Etherington relation, that the luminosity distance to a source of redshift `z > -1` is
-  `(1 + z)²` times its angular diameter distance. -/
+  `(1 + z)²` times its angular diameter distance (Hogg, equation (21) [ref: Hogg1999]). -/
 lemma luminosityDistanceOfRedshift_eq_one_add_sq_mul_angularDiameterDistanceOfRedshift
     (c : SpeedOfLight) (t₀ : PresentTime U) {z : ℝ} (hz : -1 < z) :
     U.luminosityDistanceOfRedshift c t₀ z
@@ -95,10 +98,9 @@ lemma luminosityDistanceOfRedshift_eq_one_add_sq_mul_angularDiameterDistanceOfRe
 
 -/
 
-/-- The luminosity distance to a source that emits at the time `t` is `√(L / (4π F))`, where `F` is
-  the flux received from its luminosity `L`. The condition `0 ≤ r(χ)` can only fail in a closed
-  universe, where the light has travelled more than half way round space. Here `χ` is the distance
-  in comoving coordinates travelled by the light and `r` accounts for the curvature of space. -/
+/-- For a source at nonnegative transverse comoving distance, the luminosity distance is
+  `√(L / (4π F))` in terms of its luminosity `L` and the received energy flux `F`
+  (Hogg, equation (20) [ref: Hogg1999]). -/
 lemma luminosityDistanceOfRedshift_redshift_eq_sqrt_div_energyFlux (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I) (htt₀ : t ≤ t₀) {L : ℝ} (hL : 0 < L)
     (hr : 0 ≤ U.transverseComovingDistance (U.comovingDistance c t t₀)) :
@@ -117,7 +119,8 @@ lemma luminosityDistanceOfRedshift_redshift_eq_sqrt_div_energyFlux (hexp : U.IsE
 -/
 
 /-- The luminosity distance to a source of small redshift `z` is `c z / H₀` at leading order, where
-  `c` is the speed of light and `H₀` is the Hubble constant. -/
+  `c` is the speed of light and `H₀` is the Hubble constant
+  (Hogg, equation (11) [ref: Hogg1999]). -/
 lemma luminosityDistanceOfRedshift_sub_isLittleO (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     (fun z => U.luminosityDistanceOfRedshift c t₀ z - c * z / presentHubbleParameter U t₀)
