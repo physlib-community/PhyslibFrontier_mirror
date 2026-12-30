@@ -98,14 +98,14 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   for time `t` is `freeEvolution` for `-t` in normal coordinates
   (`AnisotropicHarmonicOscillator.normalCoordinates_phaseSpaceFlow`).
 
+- `StatisticalMechanics/BoseEinsteinOccupation.lean`: positive occupations, balance equation,
+  Boltzmann ratio, coth factor and cold limit. `Space/ThermalCovariance.lean`: weighted covariance
+  and convergence to vacuum. `WeylSystem/IsQuasiFree/ThermalCovariance.lean`: KMS on Weyl operators,
+  one doubled vacuum for all positive temperatures, convergence of finite Weyl correlations.
+
 ## Next steps
 
-1. Bose–Einstein occupation numbers, e.g. `StatisticalMechanics/BoseEinsteinOccupation.lean`:
-   `ρ = 1/(e^{βε} - 1)` for `βε > 0`, equivalent to `ρ (e^{βε} - 1) = 1`; `1 + 2ρ = coth(βε/2)`
-   (the thermal covariance); the zero-temperature limit. Then existence of free thermal states:
-   `exists_isQuasiFree_leftArakiWoods_schrodingerRepresentation` with these `ρ_i`, and
-   `IsQuasiFree.isKMSOnWeylOperators`.
-   With it, the converse (Thm 9.4 (12)): KMS forces `ρ_i (e^{βε_i} - 1) = 1`. By
+1. Prove the converse (Thm 9.4 (12)): KMS forces `ρ_i (e^{βε_i} - 1) = 1`. By
    `Complex.eqOn_of_isBounded_strip` the continuation is `e^{-freeTwoPointFunction}` times the
    one-point functions, so `e^{-G_{x,y}(iβ)} = e^{-G_{y,x}(0)}`. Take `x = (e_i, 0)` and
    `y = (e_i, 0)` for the equation, and `y = (0, π e_i)` to exclude `e^{βε_i} = 1`.

@@ -423,6 +423,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsKMSOnWeylOperators
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.IsKMSOnWeylOperators
+import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.ThermalCovariance
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.UncertaintyRelation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Vacuum
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.WickRule
@@ -648,10 +649,12 @@ import PhyslibFrontier.SpaceAndTime.Space.FreeEvolution
 import PhyslibFrontier.SpaceAndTime.Space.FreeTwoPointFunction
 import PhyslibFrontier.SpaceAndTime.Space.OccupationCovariance
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
+import PhyslibFrontier.SpaceAndTime.Space.ThermalCovariance
 import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
+import PhyslibFrontier.StatisticalMechanics.BoseEinsteinOccupation
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsState
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
