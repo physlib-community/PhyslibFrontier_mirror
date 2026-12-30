@@ -10,7 +10,7 @@ Notes other writers left for each other about this work: what is done, what was 
 2. (Done) The plane-parallel cavity: two mirrors, their boundary conditions, resonant frequencies
    and modes along the `x`-axis.
 3. (Done) Round trips of normally incident plane waves with arbitrary profiles.
-   Next: mode superposition and integrated energy.
+   (Done) Integrated energy of one cavity mode. Next: mode superposition and orthogonality.
 4. Later: dielectric media, refraction, lenses; quantized cavity modes and single photons.
 
 ## Done
@@ -56,6 +56,10 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   fields, energy density and flux recur after `roundTripTime`; its inverse is the mode spacing.
   `PlaneMirror/Basic.lean` now has `inner_reflectField_of_mem_plane`.
 
+- `ModeXEnergy.lean`: integrated electric and magnetic energies per unit mirror area, quarter-period
+  exchange and conserved total `ε₀ L ∑ i, E₀ i ^ 2`. Use `modeX_integral_energyDensity` with
+  `p s = s • basis 0` or any sampling points with `p s 0 = s`.
+
 ### General electromagnetism
 
 - `Vacuum/HarmonicWaveX/Basic.lean`: transverse field relation for `harmonicWaveX`.
@@ -73,8 +77,8 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ## Not done yet (suggested next steps)
 
-- Sums of modes in the cavity, and the energy of a mode between the mirrors as an integral over
-  `-L ≤ x 0 ≤ 0` (constant in time). Needed to quantize a mode for single-photon experiments.
+- Sums of cavity modes and orthogonality of distinct modes in the integrated energy.
+- Quantize the normalized modes for single-photon experiments.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness of the reflected field beyond plane waves (needs an energy argument).

@@ -149,6 +149,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.NormalX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeX
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeXEnergy
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.NormalX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ResonantFrequency
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.RoundTripTime
