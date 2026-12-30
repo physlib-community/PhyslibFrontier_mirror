@@ -203,6 +203,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.LpSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -562,6 +563,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
+import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Fourier
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.PositionMoments
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.SmoothVectors
 import PhyslibFrontier.QuantumMechanics.WeylSystem.ShiftAverage
