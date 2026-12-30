@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import PhyslibFrontier.QuantumMechanics.Hydrogen.DiracEffectivePrincipalQuantumNumber
 /-!
 
@@ -181,6 +182,17 @@ lemma diracEnergyLevel_eq_mul_sqrt {nᵣ : ℕ} {κ : ℤ}
     field_simp
   rw [diracEnergyLevel_eq, h, Real.sqrt_inv, div_inv_eq_mul]
 
+/-- The Dirac energy in units of the rest energy is the effective principal quantum
+number divided by its sum in quadrature with the fine-structure constant. -/
+lemma diracEnergyLevel_eq_mul_div_sqrt {nᵣ : ℕ} {κ : ℤ}
+    (hN : 0 < H.diracEffectivePrincipalQuantumNumber c nᵣ κ) :
+    H.diracEnergyLevel c nᵣ κ = H.m * (c : ℝ) ^ 2 *
+      (H.diracEffectivePrincipalQuantumNumber c nᵣ κ /
+        √(H.diracEffectivePrincipalQuantumNumber c nᵣ κ ^ 2 +
+          H.fineStructureConstant c ^ 2)) := by
+  rw [H.diracEnergyLevel_eq_mul_sqrt c hN, Real.sqrt_div (sq_nonneg _),
+    Real.sqrt_sq hN.le]
+
 /-- Without radial excitation the Dirac level is `E = m c ^ 2 √(1 - α ^ 2 / κ ^ 2)`, with
 `m c ^ 2` the rest energy. This holds when the fine-structure constant `α` satisfies `|α| < 1`
 and the Dirac quantum number `κ` is nonzero. -/
@@ -293,6 +305,93 @@ lemma diracEnergyLevel_lt_of_natAbs_lt (hk : H.k ≠ 0) (hα : |H.fineStructureC
   H.diracEnergyLevel_lt_of_diracEffectivePrincipalQuantumNumber_lt c hk
     (H.diracEffectivePrincipalQuantumNumber_pos c hα nᵣ hκ)
     (H.diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt c hk hα hκ hn h)
+
+/-- A Dirac energy difference equals the separation of effective principal quantum numbers
+weighted by the energy slope at an intermediate effective principal quantum number. -/
+lemma diracEnergyLevel_sub_eq_two_mul_rydbergEnergy_div_mul (hk : H.k ≠ 0)
+    {nᵣ nᵣ' : ℕ} {κ κ' : ℤ} (hN : 0 < H.diracEffectivePrincipalQuantumNumber c nᵣ κ)
+    (hlt : H.diracEffectivePrincipalQuantumNumber c nᵣ κ <
+      H.diracEffectivePrincipalQuantumNumber c nᵣ' κ') :
+    ∃ x ∈ Set.Ioo (H.diracEffectivePrincipalQuantumNumber c nᵣ κ)
+        (H.diracEffectivePrincipalQuantumNumber c nᵣ' κ'),
+      H.diracEnergyLevel c nᵣ' κ' - H.diracEnergyLevel c nᵣ κ =
+        2 * H.rydbergEnergy / √(x ^ 2 + H.fineStructureConstant c ^ 2) ^ 3 *
+          (H.diracEffectivePrincipalQuantumNumber c nᵣ' κ' -
+            H.diracEffectivePrincipalQuantumNumber c nᵣ κ) := by
+  let f := fun x : ℝ => x / √(x ^ 2 + H.fineStructureConstant c ^ 2)
+  let g := fun x : ℝ => H.fineStructureConstant c ^ 2 /
+    √(x ^ 2 + H.fineStructureConstant c ^ 2) ^ 3
+  have hd (x : ℝ) : HasDerivAt f (g x) x := by
+    have ha := pow_two_pos_of_ne_zero (H.fineStructureConstant_ne_zero c hk)
+    have hp := add_pos_of_nonneg_of_pos (sq_nonneg x) ha
+    have hs := Real.sqrt_pos.mpr hp
+    have hx := hasDerivAt_id' x
+    have hr := (((hx.pow 2).add_const (H.fineStructureConstant c ^ 2)).sqrt hp.ne')
+    dsimp [f, g]
+    convert hx.div hr hs.ne' using 1
+    norm_num
+    field_simp
+    nlinarith [Real.sq_sqrt hp.le]
+  obtain ⟨x, hx, he⟩ := exists_hasDerivAt_eq_slope f g hlt
+    (continuous_iff_continuousAt.mpr fun x => (hd x).continuousAt).continuousOn (fun x _ => hd x)
+  refine ⟨x, hx, ?_⟩
+  rw [H.diracEnergyLevel_eq_mul_div_sqrt c (hN.trans hlt),
+    H.diracEnergyLevel_eq_mul_div_sqrt c hN, ← mul_sub,
+    H.rydbergEnergy_eq_mul_fineStructureConstant_sq c]
+  rw [eq_div_iff (sub_pos.mpr hlt).ne'] at he
+  dsimp [f, g] at he
+  rw [← he]
+  ring
+
+/-- Within a principal shell the Dirac fine-structure splitting is bounded below
+by its leading weak-coupling term. -/
+lemma rydbergEnergy_mul_sq_div_mul_le_diracEnergyLevel_sub (hk : H.k ≠ 0)
+    (hα : |H.fineStructureConstant c| < 1) {nᵣ nᵣ' : ℕ} {κ κ' : ℤ} (hκ : κ ≠ 0)
+    (hn : nᵣ + κ.natAbs = nᵣ' + κ'.natAbs) (h : κ.natAbs < κ'.natAbs) :
+    H.rydbergEnergy * H.fineStructureConstant c ^ 2 / (nᵣ' + |(κ' : ℝ)|) ^ 3 *
+        (1 / |(κ : ℝ)| - 1 / |(κ' : ℝ)|) ≤
+      H.diracEnergyLevel c nᵣ' κ' - H.diracEnergyLevel c nᵣ κ := by
+  have hκ' : κ' ≠ 0 := Int.natAbs_ne_zero.mp (by omega)
+  have hN := H.diracEffectivePrincipalQuantumNumber_pos c hα nᵣ hκ
+  have hlt := H.diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt c hk hα hκ hn h
+  obtain ⟨x, hx, he⟩ := H.diracEnergyLevel_sub_eq_two_mul_rydbergEnergy_div_mul c hk hN hlt
+  have hx0 := hN.trans hx.1
+  have hb : √(x ^ 2 + H.fineStructureConstant c ^ 2) ≤ nᵣ' + |(κ' : ℝ)| := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity, le_trans ?_
+      (H.diracEffectivePrincipalQuantumNumber_sq_add_fineStructureConstant_sq_le_add_abs_sq
+        c hα nᵣ' hκ')⟩
+    gcongr
+    exact hx.2.le
+  have hr := H.rydbergEnergy_pos hk
+  have hp : 0 < |(κ' : ℝ)| := abs_pos.mpr (by exact_mod_cast hκ')
+  rw [he]
+  calc
+    _ = 2 * H.rydbergEnergy / (nᵣ' + |(κ' : ℝ)|) ^ 3 *
+        (H.fineStructureConstant c ^ 2 / 2 * (1 / |(κ : ℝ)| - 1 / |(κ' : ℝ)|)) := by ring
+    _ ≤ _ := by
+      apply mul_le_mul _ (H.fineStructureConstant_sq_mul_le_diracEffectivePrincipalQuantumNumber_sub
+        c hα hκ hn h) (by
+          have hi : 0 < |(κ : ℝ)| := abs_pos.mpr (by exact_mod_cast hκ)
+          have hj : |(κ : ℝ)| < |(κ' : ℝ)| := by
+            simpa [Nat.cast_natAbs] using (Nat.cast_lt (α := ℝ)).mpr h
+          exact mul_nonneg (by positivity) (sub_nonneg.mpr (one_div_le_one_div_of_le hi hj.le)))
+        (by positivity)
+      gcongr
+
+/-- The Dirac P splitting in every excited shell is at least half the Rydberg energy
+ times the squared fine-structure constant divided by the cube of the principal quantum number. -/
+lemma rydbergEnergy_mul_sq_div_le_diracEnergyLevel_sub_of_neg_two (hk : H.k ≠ 0)
+    (hα : |H.fineStructureConstant c| < 1) (nᵣ : ℕ) :
+    H.rydbergEnergy * H.fineStructureConstant c ^ 2 / (2 * (nᵣ + 2 : ℝ) ^ 3) ≤
+      H.diracEnergyLevel c nᵣ (-2) - H.diracEnergyLevel c (nᵣ + 1) 1 := by
+  have h := H.rydbergEnergy_mul_sq_div_mul_le_diracEnergyLevel_sub c hk hα
+    (nᵣ := nᵣ + 1) (nᵣ' := nᵣ) (κ' := -2) (by decide : (1 : ℤ) ≠ 0)
+    (by simp) (by decide)
+  norm_num at h
+  rw [diracEnergyLevel_neg]
+  refine le_trans ?_ h
+  rw [mul_comm 2, ← div_div, div_eq_mul_one_div _ 2]
 
 /-!
 ## D. Comparison with the Bohr levels

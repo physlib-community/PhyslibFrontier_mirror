@@ -245,6 +245,57 @@ lemma diracEffectivePrincipalQuantumNumber_lt_of_natAbs_lt (hk : H.k ≠ 0)
   linarith [H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ hκ,
     H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ' hκ']
 
+/-- At fixed principal quantum number the separation of effective principal quantum
+numbers is at least its leading weak-coupling value. -/
+lemma fineStructureConstant_sq_mul_le_diracEffectivePrincipalQuantumNumber_sub
+    (hα : |H.fineStructureConstant c| < 1) {nᵣ nᵣ' : ℕ} {κ κ' : ℤ} (hκ : κ ≠ 0)
+    (hn : nᵣ + κ.natAbs = nᵣ' + κ'.natAbs) (h : κ.natAbs < κ'.natAbs) :
+    H.fineStructureConstant c ^ 2 / 2 * (1 / |(κ : ℝ)| - 1 / |(κ' : ℝ)|) ≤
+      H.diracEffectivePrincipalQuantumNumber c nᵣ' κ' -
+        H.diracEffectivePrincipalQuantumNumber c nᵣ κ := by
+  have hκ' : κ' ≠ 0 := Int.natAbs_ne_zero.mp (by omega)
+  have hn' : (nᵣ : ℝ) + |(κ : ℝ)| = nᵣ' + |(κ' : ℝ)| := by
+    simpa [Nat.cast_natAbs] using congrArg (Nat.cast : ℕ → ℝ) hn
+  let i := |(κ : ℝ)|
+  let j := |(κ' : ℝ)|
+  let a := H.diracEffectivePrincipalQuantumNumber c 0 κ
+  let b := H.diracEffectivePrincipalQuantumNumber c 0 κ'
+  have hi : 0 < i := abs_pos.mpr (by exact_mod_cast hκ)
+  have hij : i < j := by
+    simpa [i, j, Nat.cast_natAbs] using (Nat.cast_lt (α := ℝ)).mpr h
+  have hj := hi.trans hij
+  have ha : 0 < a := H.diracEffectivePrincipalQuantumNumber_pos c hα 0 hκ
+  have hb : 0 < b := H.diracEffectivePrincipalQuantumNumber_pos c hα 0 hκ'
+  have hai : a ≤ i := H.diracEffectivePrincipalQuantumNumber_zero_le_abs c κ
+  have hbj : b ≤ j := H.diracEffectivePrincipalQuantumNumber_zero_le_abs c κ'
+  have hd : j - i ≤ b - a := by
+    apply le_of_mul_le_mul_right _ (add_pos hb ha)
+    calc
+      _ ≤ (j - i) * (j + i) := by gcongr
+      _ = (b - a) * (b + a) := by
+        dsimp [i, j, a, b]
+        rw [mul_comm, mul_comm (_ - _) _, ← sq_sub_sq, ← sq_sub_sq, sq_abs, sq_abs,
+          H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ,
+          H.diracEffectivePrincipalQuantumNumber_zero_sq c hα hκ']
+        ring
+  calc
+    _ = H.fineStructureConstant c ^ 2 * (2 * (j - i)) / ((i + i) * (j + j)) := by
+      dsimp [i, j] at *
+      field_simp
+      ring
+    _ ≤ H.fineStructureConstant c ^ 2 * (j + b - (i + a)) / ((i + a) * (j + b)) := by
+      have : 0 ≤ j - i := sub_nonneg.mpr hij.le
+      have : 0 ≤ j + b - (i + a) := by linarith
+      gcongr
+      linarith
+    _ = H.fineStructureConstant c ^ 2 / (i + a) - H.fineStructureConstant c ^ 2 / (j + b) := by
+      field_simp
+    _ = _ := by
+      dsimp [i, j, a, b]
+      rw [← H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ hκ,
+        ← H.add_abs_sub_diracEffectivePrincipalQuantumNumber c hα nᵣ' hκ']
+      linarith
+
 /-!
 ## D. The non-relativistic limit
 

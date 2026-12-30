@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.Complex.ExponentialBounds
 public import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicEnergyLevel
 /-!
 
@@ -116,6 +118,45 @@ lemma tendsto_leadingLogarithmicLambShift_div_diracEnergyLevel_sub (hk : H.k ≠
   simp only [Pi.div_apply]
   rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection,
     div_div_div_cancel_right₀ (pow_ne_zero 2 (H.fineStructureConstant_ne_zero c hk))]
+
+/-- Near the hydrogen coupling the leading logarithmic Lamb shift lies between
+11.9 and 12.3 percent of the leading fine-structure term for the first excited P splitting. -/
+lemma leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div_mem_Ioo
+    (hlo : 1 / 138 ≤ H.fineStructureConstant c)
+    (hhi : H.fineStructureConstant c ≤ 1 / 137) :
+    H.leadingLogarithmicLambShift c /
+        (H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 16) ∈ Set.Ioo 0.119 0.123 := by
+  rw [leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div]
+  have ha : 0 < H.fineStructureConstant c := by linarith
+  have hmax : (H.fineStructureConstant c)⁻¹ ≤ (138 : ℝ) := by
+    rw [← one_div, div_le_iff₀ ha]
+    linarith
+  have hmin : (137 : ℝ) ≤ (H.fineStructureConstant c)⁻¹ := by
+    rw [← one_div, le_div_iff₀ ha]
+    linarith
+  have hp : log 128 = 7 * log 2 := by
+    rw [show (128 : ℝ) = 2 ^ 7 by norm_num, log_pow]
+    norm_num
+  have hl : 4.85 < log (H.fineStructureConstant c)⁻¹ := by
+    refine lt_of_lt_of_le ?_ (log_le_log (by norm_num : (0 : ℝ) < 128)
+      (by linarith : (128 : ℝ) ≤ (H.fineStructureConstant c)⁻¹))
+    linarith [log_two_gt_d9]
+  have hu : log (H.fineStructureConstant c)⁻¹ < 4.94 := by
+    have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 138 / 128)
+    rw [log_div (by norm_num) (by norm_num)] at h
+    exact lt_of_le_of_lt (log_le_log (by positivity) hmax) (by linarith [log_two_lt_d9])
+  constructor
+  · rw [lt_div_iff₀ (by positivity)]
+    calc
+      _ ≤ 0.119 * (3 * 3.15 : ℝ) := by gcongr; exact pi_lt_d2.le
+      _ < 32 * (1 / 138 : ℝ) * 4.85 := by norm_num
+      _ ≤ _ := by gcongr
+  · rw [div_lt_iff₀ (by positivity)]
+    have : 0 ≤ log (H.fineStructureConstant c)⁻¹ := by linarith
+    calc
+      _ ≤ 32 * (1 / 137 : ℝ) * 4.94 := by gcongr
+      _ < 0.123 * (3 * 3.14 : ℝ) := by norm_num
+      _ ≤ _ := by gcongr; exact pi_gt_d2.le
 
 end
 end HydrogenAtom

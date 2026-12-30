@@ -125,6 +125,14 @@ formula used in the positivity proof and the conversion to Bohr units.
 `coulombContactShift_one_neg_one_sub_one_one_eq_leadingLogarithmicLambShift` identifies
  the 2S–2P contact shift difference with the leading logarithmic Lamb shift.
 
+Section C of both Dirac files now bounds within-shell separations below by their
+leading terms via the effective number separation and energy derivative. The P gap
+is at least Ry α²/(2 p³) for principal quantum number p ≥ 2. Section C of
+`LeadingLogarithmicEnergyLevel` proves uniform smallness relative to this gap as c grows.
+`LeadingLogarithmicLambShift` bounds the shift relative to the leading P gap term;
+`LeadingLogarithmicEnergyLevelOrdering` puts every excited S level between its P partners
+with the shift below 12.3 percent of the gap for 137 ≤ 1/α ≤ 138 (leading log only).
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
