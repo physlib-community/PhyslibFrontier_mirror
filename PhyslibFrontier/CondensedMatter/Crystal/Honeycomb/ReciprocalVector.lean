@@ -98,4 +98,17 @@ lemma sum_zsmul_honeycombReciprocalVector (m : Fin 2 → ℤ) :
   ext i
   fin_cases i <;> simp [Fin.sum_univ_two, ← Int.cast_smul_eq_zsmul ℝ] <;> ring
 
+/-- A displacement is a translation of the honeycomb lattice exactly when its scalar products
+with both reciprocal primitive vectors are integer multiples of `2π`. -/
+lemma mem_range_vector_honeycomb_iff (ha : a ≠ 0) {x : EuclideanSpace ℝ (Fin 2)} :
+    x ∈ Set.range (honeycomb a).vector ↔
+      ∀ i, ∃ m : ℤ, ⟪honeycombReciprocalVector a i, x⟫ = 2 * π * m :=
+  (isReciprocalBasis_honeycomb ha).mem_range_vector_iff (isSpaceFilling_honeycomb ha)
+
+/-- The reciprocal primitive vectors of graphene form a real basis of the plane. -/
+lemma exists_basis_honeycombReciprocalVector (ha : a ≠ 0) :
+    ∃ A : Module.Basis (Fin 2) ℝ (EuclideanSpace ℝ (Fin 2)),
+      ∀ i, A i = honeycombReciprocalVector a i :=
+  (isReciprocalBasis_honeycomb ha).exists_basis (isSpaceFilling_honeycomb ha)
+
 end Physlib.CondensedMatter.Crystal.Embedding
