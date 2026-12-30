@@ -150,6 +150,14 @@ lemma exists_monotone_sub_monotone (f : localObservables V) :
     spinObservable_apply, smul_eq_mul]
   exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun x _ => toReal_monotone (h x)) hC
 
+/-- Linear expectations on local observables agree if they agree on increasing ones. -/
+lemma linearMap_eq_of_eq_on_monotone {ω η : localObservables V →ₗ[ℝ] ℝ}
+    (h : ∀ f : localObservables V, Monotone f.1 → ω f = η f) : ω = η := by
+  apply LinearMap.ext
+  intro f
+  obtain ⟨g, k, hg, hk, rfl⟩ := exists_monotone_sub_monotone f
+  rw [map_sub, map_sub, h g hg, h k hk]
+
 end IsingSpin
 
 end Physlib.CondensedMatter

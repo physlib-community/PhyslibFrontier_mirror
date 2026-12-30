@@ -164,20 +164,21 @@
   `Mathematics/ForMathlib/Trigonometry/Tanh.lean` the inequalities `Real.tanh_nonneg_iff` and
   `Real.tanh_add_sub_tanh_sub_le`.
 
+- `.../ExpectationValue/IsGibbsState.lean`: DLR states on local observables, convexity,
+  comparison with the minus and plus states, extremality, the uniqueness criterion and
+  high-temperature uniqueness (including the square lattice), and convergence for arbitrary
+  boundary conditions under uniqueness. `IsingSpin.linearMap_eq_of_eq_on_monotone` extends equality
+  from increasing observables. These are functionals, not yet probability measures.
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
    number of bonds with opposite spins. This is the starting point of the Peierls argument.
-3. Represent the plus and minus states by probability measures on `V → IsingSpin` (for example by
-   the Riesz–Markov–Kakutani theorem, or a Kolmogorov extension).
-4. Infinite-volume Gibbs measures (DLR equations). Physlib's `ProbabilisticTheory.LocalNet` and
-   `LocalNet.CompatibleStates` can describe them as states on quasilocal observables, with the
-   regions `Finset V` ordered by inclusion. Then show every Gibbs state lies between the minus
-   and plus states (Georgii–Häggström–Maes, equation (15)), so that
-   `constantBoundaryState_down_eq_up_iff` becomes a criterion for a unique Gibbs state
-   (Theorem 4.15).
+3. Represent normalised positive linear functionals on local observables by unique probability
+   measures on configurations (e.g. Kolmogorov extension), including both constant boundary states.
+4. Prove equivalence of `IsGibbsState` to the measure DLR equations and transfer uniqueness.
 5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
    boundary spins in the inverse temperature. This gives a critical inverse temperature.
 6. Phase diagram on the square lattice: distinct plus and minus states at low temperature
