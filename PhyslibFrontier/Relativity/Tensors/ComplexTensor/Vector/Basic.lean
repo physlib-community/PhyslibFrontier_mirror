@@ -44,6 +44,8 @@ namespace Lorentz
 
 namespace ComplexVector
 
+lemma neg_val_apply (p : ComplexVector) (μ : Fin 1 ⊕ Fin 3) : (-p).val μ = -p.val μ := rfl
+
 /-!
 
 ## A. Real vectors as complex vectors

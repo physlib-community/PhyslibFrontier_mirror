@@ -77,6 +77,11 @@ they are Minkowski squares of four-momenta.
   and invariants. Real rapidity invariance extends on a connected analytic domain at fixed
   angle. This does not connect distinct channels.
 
+- `RapidityMomentum.lean` and `ForwardScattering.lean` give an entire on-shell family at
+  zero transfer with masses `(m,n,m,n)`. For positive masses the strip edges are physical
+  s and u configurations. Inside, for positive real rapidity part, Im s > 0 and Im u < 0.
+  This is not amplitude analyticity. A further kinematic step is nonzero transfer.
+
 ## Next steps
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.

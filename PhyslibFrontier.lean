@@ -362,6 +362,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
 import PhyslibFrontier.QFT.TwoToTwoKinematics.BoostRotation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.CenterOfMassScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
+import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QFT.TwoToTwoKinematics.OfRealImaginary
@@ -612,6 +613,7 @@ import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.BoostRotation
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroup
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ImaginaryPart
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.MinkowskiProduct
+import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.RapidityMomentum
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.RealPart
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ToComplexLorentzGroup
 import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
