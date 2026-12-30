@@ -186,6 +186,39 @@ section
 
 variable {m n z}
 
+include hm hn in
+/-- At fixed transfer the distance in the s plane to the zero-rapidity endpoint
+is proportional to the difference of the hyperbolic cosine of the real rapidity
+and the cosine of the imaginary rapidity. -/
+lemma norm_mandelstam_fixedTransferScattering_sub_mandelstam_fixedTransferScattering_zero (z : ℂ) :
+    ‖(fixedTransferScattering c m n q z).mandelstam 0 1 -
+      (fixedTransferScattering c m n q 0).mandelstam 0 1‖ =
+      2 * (transverseMass m q * c.val) * (transverseMass n q * c.val) *
+        (Real.cosh z.re - Real.cos z.im) := by
+  rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh,
+    mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, Complex.cosh_zero,
+    add_sub_add_left_eq_sub, ← mul_sub, norm_mul, Complex.norm_real, Real.norm_of_nonneg
+      (two_mul_transverseMass_mul_transverseMass_pos c q hm hn).le]
+  rw [Complex.norm_cosh_sub_one]
+
+include hm hn in
+/-- At fixed transfer the distance in the s plane to the crossed endpoint at
+imaginary rapidity π is proportional to the sum of the hyperbolic cosine of the
+real rapidity and the cosine of the imaginary rapidity. -/
+lemma norm_mandelstam_fixedTransferScattering_sub_mandelstam_fixedTransferScattering_pi_mul_I
+    (z : ℂ) :
+    ‖(fixedTransferScattering c m n q z).mandelstam 0 1 -
+      (fixedTransferScattering c m n q (π * Complex.I)).mandelstam 0 1‖ =
+      2 * (transverseMass m q * c.val) * (transverseMass n q * c.val) *
+        (Real.cosh z.re + Real.cos z.im) := by
+  have hp : Complex.cosh (π * Complex.I) = -1 := by
+    rw [Complex.cosh_mul_I, Complex.cos_pi]
+  rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh,
+    mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, hp,
+    add_sub_add_left_eq_sub, ← mul_sub, sub_neg_eq_add, norm_mul, Complex.norm_real,
+    Real.norm_of_nonneg (two_mul_transverseMass_mul_transverseMass_pos c q hm hn).le]
+  rw [Complex.norm_cosh_add_one]
+
 lemma hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one (w : ℂ) :
     HasStrictDerivAt (fun v => (fixedTransferScattering c m n q v).mandelstam 0 1)
       (↑(2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)) * Complex.sinh w) w := by

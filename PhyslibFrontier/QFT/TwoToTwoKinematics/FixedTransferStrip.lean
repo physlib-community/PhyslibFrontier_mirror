@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidityExtension
 /-!
 
 # Physical boundary points of the fixed-transfer rapidity strip
@@ -35,12 +35,16 @@ image is open there or that an amplitude is analytic along it.
 - `TwoToTwoKinematics.bijOn_mandelstam_zero_one_fixedTransferStrip` gives the s coordinate.
 - `TwoToTwoKinematics.bijOn_mandelstam_zero_three_fixedTransferStrip` gives the u coordinate.
 
+- `TwoToTwoKinematics.bijOn_mandelstam_zero_one_closure_fixedTransferStrip` identifies
+  the closed momentum strip with the closed upper half-plane via the s invariant.
+
 ## iii. Table of contents
 
 - A. The image of the open half-strip
 - B. Constraints on the closure
 - C. Physical boundary points
 - D. Mandelstam coordinates
+- E. The closed momentum strip
 
 ## iv. References
 
@@ -237,6 +241,65 @@ lemma bijOn_mandelstam_zero_three_fixedTransferStrip :
     refine ⟨K, hK, ?_⟩
     dsimp only at he ⊢
     linear_combination hsum K hK - he
+/-!
+
+## E. The closed momentum strip
+
+-/
+
+include hm hn
+
+/-- For positive masses the extended rapidity reconstructs the momenta from the
+s invariant throughout the closure of the fixed-transfer strip. -/
+lemma fixedTransferScattering_fixedTransferRapidityExtension_mandelstam
+    {K : TwoToTwoKinematics ComplexVector} (hK : K ∈ closure (fixedTransferStrip c m n q)) :
+    fixedTransferScattering c m n q (fixedTransferRapidityExtension c m n q
+      (K.mandelstam 0 1)) = K := by
+  apply closure_minimal (s := fixedTransferStrip c m n q)
+    (t := {L | fixedTransferScattering c m n q (fixedTransferRapidityExtension c m n q
+      (L.mandelstam 0 1)) = L}) _ _ hK
+  · intro L hL
+    obtain ⟨w, hw, rfl⟩ := (mem_fixedTransferStrip_iff c q).mp hL
+    exact congrArg (fixedTransferScattering c m n q)
+      (fixedTransferRapidityExtension_mandelstam c q hm hn hw.1.le (Ioo_subset_Icc_self hw.2))
+  · exact isClosed_eq ((continuous_fixedTransferScattering c m n q).comp
+      ((continuous_fixedTransferRapidityExtension c q).comp (continuous_mandelstam 0 1)))
+      continuous_id
+
+/-- For positive masses the s invariant maps the closure of the fixed-transfer
+momentum strip bijectively onto the closed upper half-plane. -/
+lemma bijOn_mandelstam_zero_one_closure_fixedTransferStrip :
+    BijOn (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 1)
+      (closure (fixedTransferStrip c m n q)) {v | 0 ≤ v.im} := by
+  have h := bijOn_mandelstam_zero_one_fixedTransferStrip c q hm hn
+  let f := fixedTransferScattering c m n q ∘ fixedTransferRapidityExtension c m n q
+  have hf : Continuous f := (continuous_fixedTransferScattering c m n q).comp
+    (continuous_fixedTransferRapidityExtension c q)
+  have hinv := @fixedTransferScattering_fixedTransferRapidityExtension_mandelstam c m n q hm hn
+  refine ⟨?_, ?_, ?_⟩
+  · exact closure_minimal (fun _ hK => le_of_lt (h.mapsTo hK))
+      (isClosed_le continuous_const (Complex.continuous_im.comp (continuous_mandelstam 0 1)))
+  · intro K hK L hL he
+    exact (hinv hK).symm.trans ((congrArg f he).trans (hinv hL))
+  · intro v hv
+    have hv' : v ∈ closure {w : ℂ | 0 < w.im} := by
+      have ht : Continuous (fun y : ℝ => (v.re : ℂ) + y * Complex.I) := by fun_prop
+      rw [← Complex.re_add_im v]
+      apply closure_mono (s := (fun y : ℝ => (v.re : ℂ) + y * Complex.I) '' Ioi 0)
+      · rintro _ ⟨y, hy, rfl⟩
+        simpa using hy
+      · exact image_closure_subset_closure_image ht ⟨v.im, by rwa [closure_Ioi], rfl⟩
+    have he : MapsTo f {w | 0 < w.im} (fixedTransferStrip c m n q) := by
+      intro w hw
+      obtain ⟨K, hK, rfl⟩ := h.surjOn hw
+      exact (show f (K.mandelstam 0 1) = K from hinv (subset_closure hK)).symm ▸ hK
+    refine ⟨f v, he.closure hf hv', ?_⟩
+    exact closure_minimal (s := {w : ℂ | 0 < w.im})
+      (t := {w | (f w).mandelstam 0 1 = w}) (fun w hw => by
+        obtain ⟨K, hK, rfl⟩ := h.surjOn hw
+        exact congrArg (fun L : TwoToTwoKinematics ComplexVector => L.mandelstam 0 1)
+          (hinv (subset_closure hK)))
+      (isClosed_eq ((continuous_mandelstam 0 1).comp hf) continuous_id) hv'
 
 end
 
