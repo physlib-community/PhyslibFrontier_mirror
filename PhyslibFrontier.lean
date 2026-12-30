@@ -597,6 +597,7 @@ import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.SelfAdjoint
 import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.Spectrum
 import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.SpectrumCondition
 import PhyslibFrontier.Relativity.Poincare.ISL2C
+import PhyslibFrontier.Relativity.Poincare.InducedHelicityDecomposition
 import PhyslibFrontier.Relativity.Poincare.InducedHelicityMode
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr

@@ -166,6 +166,17 @@ lemma range_inducedHelicityMode_ne_top (k : ℤ) :
 
 -/
 
+lemma inner_inducedHelicityMode_eq_inner_compLp (k : ℤ) (f : Lp ℂ 2 μ₀)
+    (F : Lp (Lp ℂ 2 ν) 2 μ₀) :
+    inner ℂ (inducedHelicityMode c hE n ν k f) F =
+      inner ℂ f ((innerSL ℂ (helicityBasis c ν hE.ne' n k)).compLp F) := by
+  rw [L2.inner_def, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [(innerSL ℂ (helicityBasis c ν hE.ne' n k)).coeFn_compLp F,
+    coeFn_inducedHelicityMode c hE n ν k f] with p hp hq
+  rw [hq, hp, inner_smul_left, RCLike.inner_apply]
+  exact mul_comm _ _
+
 /-- A zero-radius state orthogonal to a helicity sector has no amplitude in that mode at
 almost every momentum. -/
 lemma ae_helicityBasis_repr_eq_zero_of_forall_inner_inducedHelicityMode_eq_zero (k : ℤ)
@@ -173,12 +184,9 @@ lemma ae_helicityBasis_repr_eq_zero_of_forall_inner_inducedHelicityMode_eq_zero 
     ∀ᵐ p ∂μ₀, (helicityBasis c ν hE.ne' n).repr (F p) k = 0 := by
   let T := innerSL ℂ (helicityBasis c ν hE.ne' n k)
   have he : T.compLp F = 0 := by
-    rw [← inner_self_eq_zero (𝕜 := ℂ), ← h (T.compLp F), L2.inner_def, L2.inner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [T.coeFn_compLp F, coeFn_inducedHelicityMode c hE n ν k (T.compLp F)]
-      with p hp hq
-    rw [hq, hp, inner_smul_left, RCLike.inner_apply]
-    exact mul_comm _ _
+    rw [← inner_self_eq_zero (𝕜 := ℂ)]
+    exact (inner_inducedHelicityMode_eq_inner_compLp c hE n ν k (T.compLp F) F).symm.trans
+      (h (T.compLp F))
   have ht := T.coeFn_compLp F
   rw [he] at ht
   filter_upwards [ht, Lp.coeFn_zero ℂ 2 μ₀] with p hp hz
@@ -204,5 +212,15 @@ lemma topologicalClosure_span_range_inducedHelicityMode_eq_top :
   rw [Pi.zero_apply, map_zero]
   ext k
   exact hp k
+
+/-- The zero-radius one-particle space is the Hilbert direct sum of its helicity sectors. -/
+lemma isHilbertSum_inducedHelicityMode :
+    IsHilbertSum ℂ (fun _ : ℤ => Lp ℂ 2 μ₀) (inducedHelicityMode c hE n ν) := by
+  refine IsHilbertSum.mk (fun _ _ h => inner_inducedHelicityMode_eq_zero c hE n ν h) ?_
+  rw [← topologicalClosure_span_range_inducedHelicityMode_eq_top c hE n ν]
+  apply Submodule.topologicalClosure_mono
+  refine Submodule.span_le.2 ?_
+  rintro _ ⟨_, ⟨k, rfl⟩, f, rfl⟩
+  exact Submodule.mem_iSup_of_mem k ⟨f, rfl⟩
 
 end Lorentz.ISL2C
