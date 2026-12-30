@@ -63,7 +63,8 @@ Done: Matrix.Kronecker bundles both subsystem ⋆-homomorphisms and gives kronec
 
 Done: Hadamard §B gives `norm_le_of_isBounded_strip` and `exists_tendstoUniformlyOn_strip` for both signs and coinciding edges. KMSState §H proves `isKMSState_of_dense` (strip test on a dense set of evolved operators), `isKMSState_iff_of_dense_isEntireAnalytic` (identity on a dense invariant set in both arguments) and `isKMSState_iff_of_dense` (assuming density of all entire analytic operators).
 
+Done: DynamicalSystem/GaussianSmearing and EntireAnalytic prove density of entire analytic operators using a fixed Gaussian with scaled orbit τ (ε * s) A and complex center z. KMSState now gives isKMSState_iff_extend_mul_apply without a density hypothesis and isKMSState_iff_gaussianSmearing for explicit Gaussian tests. The latter requires every complex center.
+Done: `gaussianSmearingIntegrand` names the unnormalized integrand used in the norm and integrability estimates.
 Next:
-2. Density of entire analytic operators: Gaussian smoothing `Bₙ = √(n/π) ∫ e^{-n s²} τ_s B ds` (Bochner integral in 𝒜), Bratteli–Robinson 1, Prop. 2.5.22.
 3. Optional: extend the two-system results to `nsmul n 𝓒` (n copies).
 4. Further structure of the set of KMS states: closedness (weak*), extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.

@@ -68,7 +68,8 @@ An operator is entire analytic if its evolution in real time extends to an analy
 complex time. For such an operator `B` the analytic continuation of `ω(A (τ t B))` is explicit,
 and the KMS condition becomes an identity. Moving `B` from the left to the right of `A` evolves `B`
 for the imaginary time `iℏβ`. It suffices to test this identity on a dense set of entire analytic
-operators preserved by real time evolution. Norm approximation gives uniform approximation of
+operators preserved by real time evolution. Gaussian averages at nonzero scales form such a set.
+Norm approximation gives uniform approximation of
 correlations on both edges because real time evolution preserves operator norms. The maximum
 principle then gives uniform approximation throughout the strip.
 
@@ -91,6 +92,8 @@ principle then gives uniform approximation throughout the strip.
   the KMS states at `β` to themselves.
 * `CStarDynamicalSystem.IsKMSState.extend_mul_apply` says that in a KMS state, moving an entire
   analytic operator from the left to the right of another evolves it for the time `iℏβ`.
+* `CStarDynamicalSystem.isKMSState_iff_extend_mul_apply` gives the imaginary-time identity
+  criterion for every C⋆-dynamical system.
 * `CStarDynamicalSystem.isKMSState_iff_of_dense_isEntireAnalytic` characterizes equilibrium by
   the imaginary-time identity on a dense invariant set of entire analytic operators.
 * `CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic` says that the identity
@@ -451,6 +454,35 @@ lemma isKMSState_iff_of_dense (hd : Dense {B : 𝒜 | τ.IsEntireAnalytic B}) :
   refine ⟨fun h A _ _ hf hfB => h.extend_mul_apply A hf hfB, fun h => ?_⟩
   exact (isKMSState_iff_of_dense_isEntireAnalytic hd
     (fun t _ hB => IsEntireAnalytic.apply hB t) (fun _ hB => hB)).mpr fun A _ B _ => h A B
+
+/-- A state is KMS at inverse temperature `β` exactly when moving any entire analytic operator
+from left to right in a correlation evolves it for the imaginary KMS time. -/
+lemma isKMSState_iff_extend_mul_apply :
+    τ.IsKMSState β ω ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
+      ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) :=
+  isKMSState_iff_of_dense τ.dense_isEntireAnalytic
+
+/-- A state is KMS exactly when, for every complex center and nonzero smearing time scale,
+moving any Gaussian average from left to right past any operator in a correlation shifts
+its center by the imaginary KMS time measured in units of the smearing time scale. -/
+lemma isKMSState_iff_gaussianSmearing :
+    τ.IsKMSState β ω ↔ ∀ (A B : 𝒜) (ε : ℝ), ε ≠ 0 → ∀ z : ℂ,
+      ω.extend (A * τ.gaussianSmearing B ε (z + I * ℏ * β / ε)) =
+        ω.extend (τ.gaussianSmearing B ε z * A) := by
+  constructor
+  · exact fun h A B ε hε z => h.extend_mul_apply A
+      (τ.differentiable_gaussianSmearing_add_div B ε z) (τ.gaussianSmearing_add_div B ε hε z)
+  · intro h
+    refine isKMSState_of_dense τ.dense_gaussianSmearing fun A C hC => ?_
+    obtain ⟨B, ε, hε, rfl⟩ := hC
+    have hf := τ.differentiable_gaussianSmearing_add_div B ε 0
+    have hg := τ.gaussianSmearing_add_div B ε hε 0
+    have ha := State.differentiable_extend_mul ω A hf
+    refine ⟨_, ha.differentiableOn, ha.continuous.continuousOn,
+      isBounded_extend_mul_of_differentiable ω A hf hg _, fun t => ?_, fun t => ?_⟩
+    · rw [hg]
+    · rw [← hg, add_div, ← add_assoc]
+      exact h A B ε hε _
 
 /-- Let every operator be entire analytic, as in a system with finitely many energy levels. Then
 a state `ω` is a KMS state at inverse temperature `β` if moving any operator `B` from the left to

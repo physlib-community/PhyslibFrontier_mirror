@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Calculus.Deriv.Star
 public import Mathlib.Analysis.Complex.CauchyIntegral
-public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Basic
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.GaussianSmearing
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
 
 /-!
@@ -49,12 +49,15 @@ time is bounded on every horizontal strip of complex times.
 * `CStarDynamicalSystem.isBounded_extend_mul_of_differentiable` says that correlations in a state
   with an entire analytic operator evolved in complex time are bounded on every horizontal strip.
 
+* `CStarDynamicalSystem.dense_isEntireAnalytic` gives norm density for every system.
+
 ## iii. Table of contents
 
 - A. Entire analytic operators
 - B. Evolution in complex time
 - C. The ⋆-algebra of entire analytic operators
 - D. Correlations in a state
+- E. Density of entire analytic operators
 
 ## iv. References
 
@@ -202,5 +205,20 @@ lemma isBounded_extend_mul_of_differentiable [PartialOrder 𝒜] [StarOrderedRin
   rintro _ ⟨z, hz, rfl⟩
   exact (hC _).trans (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
     (mul_le_mul_of_nonneg_left (hD _ ⟨z, hz, rfl⟩) (norm_nonneg _))) C.2)
+
+/-! ## E. Density of entire analytic operators -/
+
+variable (τ)
+
+/-- Gaussian smearing at any nonzero scale gives an entire analytic operator. -/
+lemma isEntireAnalytic_gaussianSmearing (A : 𝒜) (ε : ℝ) (hε : ε ≠ 0) (z : ℂ) :
+    τ.IsEntireAnalytic (τ.gaussianSmearing A ε z) :=
+  ⟨_, τ.differentiable_gaussianSmearing_add_div A ε z, τ.gaussianSmearing_add_div A ε hε z⟩
+
+/-- Every operator can be approximated in norm by entire analytic operators. -/
+lemma dense_isEntireAnalytic : Dense {B : 𝒜 | τ.IsEntireAnalytic B} := by
+  apply τ.dense_gaussianSmearing.mono
+  rintro _ ⟨B, δ, hδ, rfl⟩
+  exact τ.isEntireAnalytic_gaussianSmearing B δ hδ 0
 
 end CStarDynamicalSystem
