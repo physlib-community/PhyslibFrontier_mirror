@@ -77,10 +77,15 @@ import PhyslibFrontier.Cosmology.FLRW.CurvatureDensityParameter
 import PhyslibFrontier.Cosmology.FLRW.EnergyFlux
 import PhyslibFrontier.Cosmology.FLRW.HubbleParameterOfRedshift
 import PhyslibFrontier.Cosmology.FLRW.IsExpandingUntil
+import PhyslibFrontier.Cosmology.FLRW.LinearGrowth.Basic
+import PhyslibFrontier.Cosmology.FLRW.LinearGrowth.Completeness
+import PhyslibFrontier.Cosmology.FLRW.LinearGrowth.GrowthWronskian
+import PhyslibFrontier.Cosmology.FLRW.LinearGrowth.PowerMode
 import PhyslibFrontier.Cosmology.FLRW.LuminosityDistanceOfRedshift
 import PhyslibFrontier.Cosmology.FLRW.PresentHubbleParameter
 import PhyslibFrontier.Cosmology.FLRW.Redshift
 import PhyslibFrontier.Cosmology.FLRW.SpecificCases.EinsteinDeSitter
+import PhyslibFrontier.Cosmology.FLRW.SpecificCases.PowerLaw
 import PhyslibFrontier.Cosmology.FLRW.TimeOfRedshift
 import PhyslibFrontier.Cosmology.FLRW.TransverseComovingDistance
 import PhyslibFrontier.Cosmology.FLRW.TransverseComovingDistanceOfRedshift
