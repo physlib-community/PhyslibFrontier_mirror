@@ -64,6 +64,8 @@ rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) �
   and lowering matrices.
 - `lorentzAlgebra.spinMatrix_eq_half_smul_pauliMatrix` : for spin one-half the spin matrices are
   half the Pauli matrices.
+- `lorentzAlgebra.sum_smul_spinMatrix_one_mul_self` : for spin one-half the square of the spin
+  component along a vector `u` is a quarter of the squared length of `u`.
 - `lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix_two` : the spin matrix along the z axis
   generates the rotations about this axis.
 - `lorentzAlgebra.sum_toLorentzGroup_smul_spinMatrix` : the spin matrices transform as a vector
@@ -290,6 +292,19 @@ lemma spinMatrix_eq_half_smul_pauliMatrix (i : Fin 3) :
   | 2 =>
     rw [spinMatrix_two, Matrix.smul_apply, pauliMatrix_inr_two]
     fin_cases l <;> fin_cases k <;> norm_num
+
+/-- For spin one-half, the square of the spin component along a real three-vector `u` is a quarter
+of the squared length of `u`. -/
+lemma sum_smul_spinMatrix_one_mul_self (u : Fin 3 → ℝ) :
+    (∑ i, (u i : ℂ) • spinMatrix 1 i) * (∑ i, (u i : ℂ) • spinMatrix 1 i) =
+      ((∑ i, u i ^ 2) / 4 : ℂ) • 1 := by
+  have h : ∑ i, (u i : ℂ) • spinMatrix 1 i = (1 / 2 : ℂ) • vectorMatrix u := by
+    simp only [spinMatrix_eq_half_smul_pauliMatrix, smul_comm (u _ : ℂ) (1 / 2 : ℂ),
+      ← Finset.smul_sum, vectorMatrix_eq_sum]
+  rw [h, Matrix.smul_mul, Matrix.mul_smul, vectorMatrix_sq, smul_smul, ← Complex.coe_smul,
+    smul_smul]
+  push_cast
+  ring_nf
 
 /-!
 
