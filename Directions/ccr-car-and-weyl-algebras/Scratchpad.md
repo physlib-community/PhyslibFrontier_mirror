@@ -100,16 +100,20 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    smooth-vector invariance under polynomial position weights, absolute integrability,
    finite radial moments and smooth Fourier integrals with bounded derivatives.
 
+   `WeylSystem/SchrodingerRepresentation/Fourier.lean`: Fourier covariance by density from
+   smooth vectors, Fourier invariance of that domain, frequency moments, smooth representatives,
+   bounded derivatives of radial polynomial weights times the wavefunction and rapid decay at
+   order zero. Uses `MeasureTheory.Lp.fourier_ae_eq` in `ForMathlib/Analysis/Fourier/LpSpace.lean`.
+
 ## Next steps
 
 1. The converse inclusion for the Schrödinger representation: every smooth vector of
    `WeylSystem.schrodingerRepresentation` is a Schwartz function. With
    `WeylSystem.schwartzSubmodule_le_smoothVectors_schrodingerRepresentation` and
    `CCRRepresentation.ext` this gives
-   `ofWeylSystem` of it `= CCRRepresentation.schrodingerRepresentation`. Next prove Fourier transport of smooth vectors
-   (account for Mathlib's factor of `2π`) and identify the integral with the L² transform a.e.
-   Apply the bounded derivative estimates to polynomially weighted vectors in the Fourier
-   picture to get rapid decay of all derivatives.
+   `ofWeylSystem` of it `= CCRRepresentation.schrodingerRepresentation`. Use the product rule
+   and induction on derivative order to move the radial weights outside the derivatives
+   in `exists_norm_iteratedFDeriv_one_add_norm_sq_pow_mul_le_of_mem_smoothVectors`.
 
 ## Notes
 
