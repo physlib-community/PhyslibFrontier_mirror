@@ -294,31 +294,7 @@ lemma IsSpanningTree.contractEdge [Finite V] [Finite E] {e : E} (hdiag : ¬ (G.e
   have hS_card := hS.isTree.ncard_edgeSet_add_one
   rw [G.ncard_edgeSet_toSimpleGraph_insert_val hS.not_isDiag_ends hS.injOn_ends] at hS_card
   have hT_card : T.ncard + 1 = Nat.card (Quot (G.contractEdgeRel e)) := by omega
-  have hlow := hconn.card_vert_le_card_edgeSet_add_one
-  rw [Nat.card_coe_set_eq] at hlow
-  have hmid : ((G.contractEdge e).toSimpleGraph T).edgeSet.ncard ≤
-      ((G.contractEdge e).ends '' T).ncard := by
-    rw [edgeSet_toSimpleGraph]
-    exact Set.ncard_le_ncard Set.sdiff_subset
-  have htop : ((G.contractEdge e).ends '' T).ncard ≤ T.ncard := Set.ncard_image_le
-  have hedge_eq : ((G.contractEdge e).toSimpleGraph T).edgeSet.ncard = T.ncard := by omega
-  have himg_eq : ((G.contractEdge e).ends '' T).ncard = T.ncard := by omega
-  have hsdiff_eq : ((G.contractEdge e).ends '' T \ Sym2.diagSet) =
-      (G.contractEdge e).ends '' T := by
-    refine Set.eq_of_subset_of_ncard_le Set.sdiff_subset ?_ (Set.toFinite _)
-    rw [← edgeSet_toSimpleGraph, hedge_eq, himg_eq]
-  have hnot_diag : ∀ e' ∈ T, ¬ ((G.contractEdge e).ends e').IsDiag := by
-    intro e' he' hd
-    have hmem : (G.contractEdge e).ends e' ∈ (G.contractEdge e).ends '' T \ Sym2.diagSet := by
-      rw [hsdiff_eq]
-      exact ⟨e', he', rfl⟩
-    exact hmem.2 hd
-  have hinj : Set.InjOn (G.contractEdge e).ends T :=
-    Set.injOn_of_ncard_image_eq himg_eq (Set.toFinite T)
-  have htree : ((G.contractEdge e).toSimpleGraph T).IsTree :=
-    SimpleGraph.isTree_iff_connected_and_card.mpr
-      ⟨hconn, by rw [Nat.card_coe_set_eq, hedge_eq, hT_card]⟩
-  exact ⟨hnot_diag, hinj, htree⟩
+  exact IsSpanningTree.of_connected_of_ncard_add_one hconn hT_card
 
 /-- For a non-self-loop edge, a set of remaining internal edges is a spanning tree after
 contraction exactly when adding that edge gives a spanning tree of the original Feynman graph. -/

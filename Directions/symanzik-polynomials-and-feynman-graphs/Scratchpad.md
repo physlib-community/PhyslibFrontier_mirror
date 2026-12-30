@@ -104,13 +104,19 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   (`firstSymanzikPolynomial_eq_sum_X_of_loopNumber_eq_one`,
   `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`).
 
+- `IsSpanningTree.lean`: `IsSpanningTree.of_connected_of_ncard_add_one`, factored out of
+  `IsSpanningTree.contractEdge` and reused for cycles.
+- `Cycle.lean`: `cycle n` on `Fin n` for positive `n`, connectivity after one cut,
+  loop number one, classification of spanning trees and two-forests by complement size,
+  and `firstSymanzikPolynomial_cycle` (sum of all parameters).
+- `Kinematics/TwoForestMomentumSquared.lean`: bubble cut momentum.
+- `Kinematics/MasslessSecondSymanzikPolynomial.lean` and `Kinematics/SecondSymanzikPolynomial.lean`: pair expansion for the massless and full second polynomials
+  of a cycle, including explicit bubble formulas with independent masses.
+
 ## Next steps
 
-1. More on `𝒰`, in `FirstSymanzikPolynomial.lean` or new files beside it:
-   - examples: define the concrete one-loop `n`-cycle Feynman graph with `n` propagators and prove
-     every `{e}ᶜ` is a spanning tree (giving `𝒰 = ∑ x_i` via
-     `firstSymanzikPolynomial_eq_sum_X_of_forall_isSpanningTree_compl`); the two-loop two-point
-     graph of Fig. 4 has `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
+1. More on `𝒰`: compute it for the two-loop two-point
+   graph of Fig. 4: `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
 2. More on `ℱ`:
    - edge contraction on `FeynmanGraph.Kinematics` (summing external momenta at the merged vertex)
      and the deletion-contraction recurrence for `ℱ₀` and `ℱ`;
@@ -132,7 +138,4 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `∑ T ∈ {T : Finset E | G.IsSpanningTree T}`.
 - The definition of `firstSymanzikPolynomial` uses `open Classical in`. Start proofs about it
   with `classical`.
-- The arXiv PDF is not readable by the web fetch tool. Use
-  `https://ar5iv.labs.arxiv.org/html/1002.3458`, whose section anchors are `#S2`, `#S4`, etc.
-  Give each cited section its own reference item with its own link (eq. 23 is in `#S4`, eq. 70
-  in `#S6`, positivity of `𝒰` in `#S3`).
+- Equations (27)–(31) are all on page 10 of the arXiv PDF.

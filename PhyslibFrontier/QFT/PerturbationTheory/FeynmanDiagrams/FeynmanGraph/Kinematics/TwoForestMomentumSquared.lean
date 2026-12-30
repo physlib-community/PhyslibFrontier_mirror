@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.Basic
-public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsSpanningTwoForest
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Cycle
 /-!
 
 # Cut momentum squared of a spanning 2-forest
@@ -40,12 +40,13 @@ vanishes for zero external momenta. It is invariant under simultaneous Lorentz t
 ## iii. Table of contents
 
 - A. External momentum squared across a spanning 2-forest
+- B. The bubble
 
 ## iv. References
 
 * Bogner and Weinzierl, Feynman graph polynomials, section 4, eqs. (29)–(30), the squared
   momentum flowing through the cut lines of a spanning 2-forest.
-  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+  <https://arxiv.org/pdf/1002.3458#page=10>. [ref: bogner_weinzierl_2010]
 
 -/
 
@@ -143,5 +144,28 @@ lemma twoForestMomentumSquared_lorentz_smul [Fintype V] (F : Set E) (Λ : Lorent
       K.twoForestMomentumSquared F := by
   classical
   simp only [twoForestMomentumSquared, Lorentz.Vector.minkowskiProduct_invariant]
+
+/-!
+
+## B. The bubble
+
+-/
+
+variable {B : Kinematics (Fin 2) (Fin 2) d}
+
+/-- The squared cut momentum of a bubble is minus the Minkowski product of the two
+incoming external momenta. -/
+lemma twoForestMomentumSquared_empty_of_cycle_two (h : B.toFeynmanGraph = cycle 2) :
+    B.twoForestMomentumSquared ∅ = -⟪B.externalMomentum 0, B.externalMomentum 1⟫ₘ := by
+  classical
+  have hf : B.IsSpanningTwoForest ∅ := by
+    simpa [h, isSpanningTwoForest_cycle_iff] using
+      (show (cycle 2).IsSpanningTwoForest (↑(∅ : Finset (Fin 2))) by
+        rw [isSpanningTwoForest_cycle_iff]; simp)
+  have hg : B.toSimpleGraph ∅ = ⊥ := by
+    ext i j
+    simp [toSimpleGraph_adj]
+  rw [B.twoForestMomentumSquared_eq_neg_minkowskiProduct hf 0]
+  simp [Finset.sum_filter, Fin.sum_univ_two, hg, SimpleGraph.reachable_bot]
 
 end FeynmanGraph.Kinematics

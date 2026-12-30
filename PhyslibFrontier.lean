@@ -339,6 +339,7 @@ import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ContractEdge
+import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Cycle
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.DeleteEdge
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.FirstSymanzikPolynomial
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsConnected

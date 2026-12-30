@@ -109,6 +109,37 @@ lemma IsSpanningTree.card_add_one [Fintype V] {T : Finset E} (hT : G.IsSpanningT
 lemma IsSpanningTree.isConnected {T : Set E} (hT : G.IsSpanningTree T) : G.IsConnected :=
   .of_toSimpleGraph_connected hT.isTree.connected
 
+/-- A set of internal edges joining all vertices is a spanning tree if it has one fewer
+edge than the number of vertices. -/
+lemma IsSpanningTree.of_connected_of_ncard_add_one [Finite V] [Finite E] {T : Set E}
+    (hconn : (G.toSimpleGraph T).Connected) (hT_card : T.ncard + 1 = Nat.card V) :
+    G.IsSpanningTree T := by
+  have hlow := hconn.card_vert_le_card_edgeSet_add_one
+  rw [Nat.card_coe_set_eq] at hlow
+  have hmid : (G.toSimpleGraph T).edgeSet.ncard ≤
+      (G.ends '' T).ncard := by
+    rw [edgeSet_toSimpleGraph]
+    exact Set.ncard_le_ncard Set.sdiff_subset
+  have htop : (G.ends '' T).ncard ≤ T.ncard := Set.ncard_image_le
+  have hedge_eq : (G.toSimpleGraph T).edgeSet.ncard = T.ncard := by omega
+  have himg_eq : (G.ends '' T).ncard = T.ncard := by omega
+  have hsdiff_eq : (G.ends '' T \ Sym2.diagSet) =
+      G.ends '' T := by
+    refine Set.eq_of_subset_of_ncard_le Set.sdiff_subset ?_ (Set.toFinite _)
+    rw [← edgeSet_toSimpleGraph, hedge_eq, himg_eq]
+  have hnot_diag : ∀ e' ∈ T, ¬ (G.ends e').IsDiag := by
+    intro e' he' hd
+    have hmem : G.ends e' ∈ G.ends '' T \ Sym2.diagSet := by
+      rw [hsdiff_eq]
+      exact ⟨e', he', rfl⟩
+    exact hmem.2 hd
+  have hinj : Set.InjOn G.ends T :=
+    Set.injOn_of_ncard_image_eq himg_eq (Set.toFinite T)
+  have htree : (G.toSimpleGraph T).IsTree :=
+    SimpleGraph.isTree_iff_connected_and_card.mpr
+      ⟨hconn, by rw [Nat.card_coe_set_eq, hedge_eq, hT_card]⟩
+  exact ⟨hnot_diag, hinj, htree⟩
+
 /-- A connected Feynman graph has a spanning tree. -/
 lemma IsConnected.exists_isSpanningTree (hG : G.IsConnected) : ∃ T, G.IsSpanningTree T := by
   obtain ⟨H, hle, hH⟩ := hG.exists_isTree_le

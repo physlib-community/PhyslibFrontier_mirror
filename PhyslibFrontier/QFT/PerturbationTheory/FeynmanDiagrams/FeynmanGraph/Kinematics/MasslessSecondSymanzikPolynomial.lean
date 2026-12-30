@@ -48,6 +48,7 @@ each Feynman parameter, and nonnegative in the Euclidean region.
 - A. The massless second Symanzik polynomial
 - B. Degrees in the Feynman parameters
 - C. Nonnegativity in the Euclidean region
+- D. One-loop cycles and the bubble
 
 ## iv. References
 
@@ -62,7 +63,7 @@ each Feynman parameter, and nonnegative in the Euclidean region.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
 * Bogner and Weinzierl, Feynman graph polynomials, section 4, eq. (31), the massless second
   Symanzik polynomial as a sum over spanning 2-forests and its degrees in the Feynman parameters.
-  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+  <https://arxiv.org/pdf/1002.3458#page=10>. [ref: bogner_weinzierl_2010]
 
 -/
 
@@ -180,5 +181,48 @@ lemma eval_masslessSecondSymanzikPolynomial_nonneg [Fintype V] [Fintype E]
   rw [map_mul, eval_C, map_prod]
   refine mul_nonneg (neg_nonneg.mpr (hK F (Finset.mem_filter.mp hF).2)) ?_
   exact Finset.prod_nonneg fun e _ => by simpa using hx e
+
+/-!
+
+## D. One-loop cycles and the bubble
+
+-/
+
+open scoped Lorentz.Vector
+
+variable {n : ℕ} [NeZero n] {K : Kinematics (Fin n) (Fin n) d}
+
+/-- The massless second Symanzik polynomial of a cycle sums the products of pairs of
+Feynman parameters weighted by minus the squared momentum across each cut. -/
+lemma masslessSecondSymanzikPolynomial_of_cycle (h : K.toFeynmanGraph = cycle n) :
+    K.masslessSecondSymanzikPolynomial =
+      ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard 2,
+        C (-K.twoForestMomentumSquared (Sᶜ : Finset (Fin n))) * ∏ e ∈ S, X e := by
+  classical
+  rw [masslessSecondSymanzikPolynomial_eq_sum]
+  refine Finset.sum_nbij (fun F => Fᶜ) ?_ ?_ ?_ ?_
+  · intro F hF
+    have ht := (Finset.mem_filter.mp hF).2
+    rw [h, isSpanningTwoForest_cycle_iff] at ht
+    exact Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ht⟩
+  · exact compl_injective.injOn
+  · intro S hS
+    refine ⟨Sᶜ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, compl_compl S⟩
+    rw [h, isSpanningTwoForest_cycle_iff, compl_compl]
+    exact (Finset.mem_powersetCard.mp hS).2
+  · intro F _
+    rw [compl_compl]
+
+variable {B : Kinematics (Fin 2) (Fin 2) d}
+
+/-- The massless second Symanzik polynomial of a bubble is the product of both Feynman
+parameters and the Minkowski product of the incoming momenta. -/
+lemma masslessSecondSymanzikPolynomial_of_cycle_two (h : B.toFeynmanGraph = cycle 2) :
+    B.masslessSecondSymanzikPolynomial =
+      C ⟪B.externalMomentum 0, B.externalMomentum 1⟫ₘ * (X 0 * X 1) := by
+  have hp : (Finset.univ : Finset (Fin 2)).powersetCard 2 = {Finset.univ} := by
+    simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin 2))
+  rw [masslessSecondSymanzikPolynomial_of_cycle h, hp, Finset.sum_singleton]
+  simp [twoForestMomentumSquared_empty_of_cycle_two h, Fin.prod_univ_two]
 
 end FeynmanGraph.Kinematics

@@ -47,6 +47,7 @@ positivity in the Euclidean region.
 - A. The second Symanzik polynomial
 - B. Degrees in the Feynman parameters
 - C. Positivity in the Euclidean region
+- D. One-loop cycles and the bubble
 
 ## iv. References
 
@@ -61,7 +62,7 @@ positivity in the Euclidean region.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
 * Bogner and Weinzierl, Feynman graph polynomials, section 4, eqs. (27)–(28), the second Symanzik
   polynomial as the sum of its massless and mass parts and its homogeneity degree.
-  <https://ar5iv.labs.arxiv.org/html/1002.3458#S4>. [ref: bogner_weinzierl_2010]
+  <https://arxiv.org/pdf/1002.3458#page=10>. [ref: bogner_weinzierl_2010]
 
 -/
 
@@ -170,5 +171,36 @@ lemma eval_secondSymanzikPolynomial_pos [Fintype V] [Fintype E]
   exact add_pos_of_nonneg_of_pos
     (K.eval_masslessSecondSymanzikPolynomial_nonneg hK fun e => (hx e).le)
     (mul_pos (hconn.eval_firstSymanzikPolynomial_pos hx) (K.eval_massTerm_pos hm hx))
+
+/-!
+
+## D. One-loop cycles and the bubble
+
+-/
+
+open scoped Lorentz.Vector
+
+variable {n : ℕ} [NeZero n] {K : Kinematics (Fin n) (Fin n) d}
+
+/-- The mass contribution to the second Symanzik polynomial of a cycle is the mass term
+multiplied by the sum of all Feynman parameters. -/
+lemma secondSymanzikPolynomial_of_cycle (h : K.toFeynmanGraph = cycle n) :
+    K.secondSymanzikPolynomial =
+      (∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard 2,
+        C (-K.twoForestMomentumSquared (Sᶜ : Finset (Fin n))) * ∏ e ∈ S, X e) +
+      (∑ e : Fin n, X e) * K.massTerm := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_cycle h, h,
+    firstSymanzikPolynomial_cycle]
+
+variable {B : Kinematics (Fin 2) (Fin 2) d}
+
+/-- The second Symanzik polynomial of a bubble combines the momentum contribution with
+both propagator masses. -/
+lemma secondSymanzikPolynomial_of_cycle_two (h : B.toFeynmanGraph = cycle 2) :
+    B.secondSymanzikPolynomial =
+      C ⟪B.externalMomentum 0, B.externalMomentum 1⟫ₘ * (X 0 * X 1) +
+      (X 0 + X 1) * (C (B.mass 0 ^ 2) * X 0 + C (B.mass 1 ^ 2) * X 1) := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_cycle_two h, h,
+    firstSymanzikPolynomial_cycle, massTerm, Fin.sum_univ_two, Fin.sum_univ_two]
 
 end FeynmanGraph.Kinematics
