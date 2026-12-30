@@ -29,6 +29,16 @@ where both particles are at rest. Energies throughout are divided by the speed o
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group),
+  Review of Particle Physics (2018), “Kinematics”,
+  [§47.4.2, Two-body decays](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=3),
+  equations (47.16) and (47.17). [ref: ParticleDataGroup:2018ovx]
+
+The rest frame of the decaying particle is the centre-of-mass frame of the pair.
+In the Particle Data Group formulas with `c = 1`, the parent mass corresponds to `w`.
+Here the time component is energy divided by `c`, so the daughter masses enter the
+formulas as `m * c.val` and `n * c.val`.
+
 -/
 
 @[expose] public section
@@ -46,13 +56,16 @@ variable {d : ℕ} {c : SpeedOfLight} {m n w : ℝ}
 -/
 
 /-- The time component of the first four-momentum for masses `m` and `n` and total
-centre-of-mass energy `w` times the speed of light `c`. -/
+centre-of-mass energy `w * c.val`. This is the first daughter's energy in the Particle
+Data Group two-body decay formula divided by the speed of light [ref: ParticleDataGroup:2018ovx]. -/
 def centerOfMassTimeComponent (c : SpeedOfLight) (m n w : ℝ) : ℝ :=
   (w ^ 2 + (m * c.val) ^ 2 - (n * c.val) ^ 2) / (2 * w)
 
 /-- The first four-momentum of a pair of masses `m` and `n` in their centre-of-mass frame,
 with spatial momentum along axis `i`. The total energy divided by the speed of light `c` is
-`w`. The physical domain is at or above the two-particle threshold. -/
+`w`. The physical domain is at or above the two-particle threshold.
+The momentum magnitude follows the Particle Data Group two-body decay kinematics
+[ref: ParticleDataGroup:2018ovx]. -/
 def centerOfMassMomentum (i : Fin d) (c : SpeedOfLight) (m n w : ℝ) : Vector d :=
   centerOfMassTimeComponent c m n w • basis (Sum.inl 0) +
     √(centerOfMassTimeComponent c m n w ^ 2 - (m * c.val) ^ 2) • basis (Sum.inr i)
@@ -72,7 +85,8 @@ lemma mul_le_centerOfMassTimeComponent (hm : 0 < m) (hn : 0 < n)
   have h : n * c.val ≤ w - m * c.val := by linarith
   nlinarith [pow_le_pow_left₀ (mul_pos hn c.pos).le h 2]
 
-/-- In the centre-of-mass frame the particles have equal squared spatial momenta. -/
+/-- In the centre-of-mass frame the particles have equal squared spatial momenta
+(Particle Data Group, “Two-body decays” [ref: ParticleDataGroup:2018ovx]). -/
 lemma centerOfMassTimeComponent_sq_sub_eq (c : SpeedOfLight) (m n : ℝ) (hw : w ≠ 0) :
     centerOfMassTimeComponent c m n w ^ 2 - (m * c.val) ^ 2 =
       centerOfMassTimeComponent c n m w ^ 2 - (n * c.val) ^ 2 := by
