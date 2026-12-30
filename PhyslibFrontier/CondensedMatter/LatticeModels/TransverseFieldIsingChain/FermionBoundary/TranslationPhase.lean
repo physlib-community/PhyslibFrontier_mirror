@@ -45,6 +45,14 @@ variable (b : FermionBoundary) {n : ℕ}
 def translationPhase (k : Fin (n + 1)) : ℂ :=
   Complex.exp (b.momentum n k * Complex.I)
 
+lemma translationPhase_re (k : Fin (n + 1)) :
+    (b.translationPhase k).re = cos (b.momentum n k) := by
+  simp [translationPhase, Complex.exp_re]
+
+lemma translationPhase_im (k : Fin (n + 1)) :
+    (b.translationPhase k).im = sin (b.momentum n k) := by
+  simp [translationPhase, Complex.exp_im]
+
 lemma translationPhase_ne_zero (k : Fin (n + 1)) : b.translationPhase k ≠ 0 :=
   Complex.exp_ne_zero _
 

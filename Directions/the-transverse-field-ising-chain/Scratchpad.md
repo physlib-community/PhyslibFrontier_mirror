@@ -13,4 +13,6 @@ Done in FermionBoundary.TranslationPhase, FourierKernel and MomentumAnnihilation
 
 Done in FermionBoundary (OppositeMode, MomentumAnnihilationOperator, MomentumBond and MomentumHamiltonian): opposite modes, Fourier transform of Majorana bonds and field, self-adjoint momentum Hamiltonian on both grids and equality on physical parity sectors.
 
-Next: use momentumBond_eq to separate occupation and pairing coefficients, then perform the fermionic Bogoliubov rotation, connect energies to Dispersion and prove operator diagonalization with physical parity constraints.
+Done in Dispersion.Momentum and FermionBoundary (TranslationPhase, MomentumBlock and BogoliubovAngle): self-adjoint blocks summed over the full grid, normal and pairing terms, dispersion and rotation angle identities including the branch cut. Use momentumBlock_eq_dispersion_smul with particle amplitude cos θ and hole amplitude i sin θ.
+
+Next: rotate momentum fermions, prove CAR and diagonalize the blocks with dispersion energies on physical parity sectors.
