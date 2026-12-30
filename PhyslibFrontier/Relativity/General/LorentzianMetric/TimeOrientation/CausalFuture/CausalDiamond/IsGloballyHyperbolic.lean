@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Topology.Maps.Proper.Basic
-public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.CausalDiamond.Basic
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.CausalDiamond.CausalDiamondOfSets
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.ChronologicalFutureOfSet.FutureHorismos.IsFutureTrappedSet
 /-!
 
@@ -31,11 +31,18 @@ it inside a compact family of light rays in the Penrose argument.
 - `LorentzianMetric.TimeOrientation.IsGloballyHyperbolic.isClosed_futureHorismos` :
   closedness of the future horismos of a compact set.
 
+- `LorentzianMetric.TimeOrientation.IsGloballyHyperbolic.isCompact_causalDiamondOfSets` :
+  compactness for compact endpoint sets.
+- `IsGloballyHyperbolic.isFutureTrappedSet_iff_exists_finset_chronologicalPast_cover` :
+  a finite receiver criterion for trapping.
+
 ## iii. Table of contents
 
 - A. Global hyperbolicity
 - B. Closedness of the causal relation
 - C. Compact sources
+- D. Diamonds between compact sets
+- E. Bounds on the future horismos
 
 ## iv. References
 
@@ -209,6 +216,68 @@ lemma isFutureTrappedSet_of_futureHorismos_subset {A K : Set M} (hA : IsCompact 
     (hach : T.IsAchronal A) (hK : IsCompact K) (hsub : T.futureHorismos A ⊆ K) :
     T.IsFutureTrappedSet A :=
   ⟨hA.isClosed, hach, hK.of_isClosed_subset (h.isClosed_futureHorismos hA) hsub⟩
+
+/-!
+
+## D. Diamonds between compact sets
+
+-/
+
+variable {A B : Set M}
+
+/-- In a globally hyperbolic spacetime the diamond between compact sets is compact. -/
+lemma isCompact_causalDiamondOfSets (hA : IsCompact A) (hB : IsCompact B) :
+    IsCompact (T.causalDiamondOfSets A B) := by
+  obtain ⟨s, t, hsub⟩ := T.exists_finset_causalDiamond_cover hA hB
+  exact (s.isCompact_biUnion fun p _ ↦ t.isCompact_biUnion fun q _ ↦
+    h.isCompact_causalDiamond p q).of_isClosed_subset
+      ((h.isClosed_causalFutureOfSet hA).inter (h.neg.isClosed_causalFutureOfSet hB)) hsub
+
+/-- In a globally hyperbolic spacetime every compact region has a compact causally convex
+neighbourhood bounded by finite sets of emitters and receivers. -/
+lemma exists_isCompact_causalDiamondOfSets_with_subset_interior (hA : IsCompact A) :
+    ∃ s t : Finset M, IsCompact (T.causalDiamondOfSets s t) ∧
+      A ⊆ interior (T.causalDiamondOfSets s t) := by
+  obtain ⟨s, hs⟩ := T.exists_finset_chronologicalFuture_cover hA
+  obtain ⟨t, ht⟩ := (-T).exists_finset_chronologicalFuture_cover hA
+  refine ⟨s, t, h.isCompact_causalDiamondOfSets s.finite_toSet.isCompact t.finite_toSet.isCompact,
+    fun x hx ↦ ?_⟩
+  obtain ⟨p, hp, hpx⟩ := mem_iUnion₂.mp (hs hx)
+  obtain ⟨q, hq, hqx⟩ := mem_iUnion₂.mp (ht hx)
+  apply mem_interior_iff_mem_nhds.mpr
+  refine Filter.mem_of_superset (((T.isOpen_chronologicalFuture p).inter
+    (T.isOpen_chronologicalPast q)).mem_nhds ⟨hpx, hqx⟩) fun y hy ↦ ?_
+  exact mem_causalDiamondOfSets_iff.mpr ⟨p, hp, q, hq,
+    T.chronologicalFuture_subset_causalFuture p hy.1,
+    T.chronologicalPast_subset_causalPast q hy.2⟩
+
+/-!
+
+## E. Bounds on the future horismos
+
+-/
+
+/-- In a globally hyperbolic spacetime a compact achronal set is future trapped if its
+future horismos lies in the causal past of a compact set. -/
+lemma isFutureTrappedSet_of_futureHorismos_subset_causalPast (hA : IsCompact A)
+    (hach : T.IsAchronal A) (hB : IsCompact B)
+    (hsub : T.futureHorismos A ⊆ (-T).causalFutureOfSet B) : T.IsFutureTrappedSet A :=
+  h.isFutureTrappedSet_of_futureHorismos_subset hA hach (h.isCompact_causalDiamondOfSets hA hB)
+    fun _ hx ↦ ⟨hx.1, hsub hx⟩
+
+/-- In a globally hyperbolic spacetime a compact achronal set is future trapped exactly
+when finitely many receivers can collect timelike signals from its entire future horismos. -/
+lemma isFutureTrappedSet_iff_exists_finset_chronologicalPast_cover
+    (hA : IsCompact A) (hach : T.IsAchronal A) :
+    T.IsFutureTrappedSet A ↔
+      ∃ t : Finset M, T.futureHorismos A ⊆ ⋃ q ∈ t, T.chronologicalPast q := by
+  constructor
+  · exact fun ht ↦ (-T).exists_finset_chronologicalFuture_cover ht.isCompact_futureHorismos
+  · rintro ⟨t, ht⟩
+    apply h.isFutureTrappedSet_of_futureHorismos_subset_causalPast hA hach t.finite_toSet.isCompact
+    intro x hx
+    obtain ⟨q, hq, hxq⟩ := mem_iUnion₂.mp (ht hx)
+    exact mem_causalFutureOfSet_iff.mpr ⟨q, hq, T.chronologicalPast_subset_causalPast q hxq⟩
 
 end IsGloballyHyperbolic
 

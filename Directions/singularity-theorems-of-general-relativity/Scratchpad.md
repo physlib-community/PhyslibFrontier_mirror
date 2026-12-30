@@ -127,28 +127,33 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   (Hausdorff, boundaryless). With causal-timelike push-up the compact-source horismos is the
   chronological frontier. Compact containment suffices for trapping compact achronal sets.
 
+- `ChronologicalFuture/Basic.lean`: finite covers. `CausalDiamond/CausalDiamondOfSets.lean`: causal convex hulls.
+  `CausalDiamond/IsGloballyHyperbolic.lean`: compact diamonds for compact
+  endpoint sets, compact diamond neighbourhoods and the finite receiver criterion for trapping.
+
+- `causalDiamondOfSets_idempotent` simplifies the causal convex hull of a diamond.
+
 ## Next steps
 
-1. Extend compact diamonds to compact endpoint sets.
-2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
+1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
    Mathlib's `riemannianMetricVectorSpace`. Give it the time orientation of the constant field
    `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone, and
    `chronologicalFuture` with `Lorentz.Vector.interiorFutureLightCone`
    (`Relativity/Causality/InteriorFutureLightCone.lean`).
-3. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
+2. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
    Then show that the boundary of `I⁺(A)` is the boundary of `J⁺(A)` and `interior (J⁺(p)) = I⁺(p)`. It is much harder than
    openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,
-   Proposition 46), or one works in normal neighbourhoods, which need geodesics (step 4).
-4. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
+   Proposition 46), or one works in normal neighbourhoods, which need geodesics (step 3).
+3. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-5. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
+4. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-6. Relate the horismos to the boundary of the causal future under global hyperbolicity, develop
+5. Relate the horismos to the boundary of the causal future under global hyperbolicity, develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
