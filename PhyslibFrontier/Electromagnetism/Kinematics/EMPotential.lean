@@ -52,4 +52,9 @@ lemma sum_apply {ι : Type*} (s : Finset ι) (A : ι → ElectromagneticPotentia
     (x : SpaceTime d) : (∑ i ∈ s, A i) x = ∑ i ∈ s, A i x :=
   map_sum (AddMonoidHom.mk' (fun A : ElectromagneticPotential d => A x) (fun _ _ => rfl)) A s
 
+lemma sum_val {ι : Type*} (s : Finset ι) (A : ι → ElectromagneticPotential d) :
+    (∑ i ∈ s, A i).val = ∑ i ∈ s, (A i).val := by
+  funext x
+  rw [sum_apply, Finset.sum_apply]
+
 end Electromagnetism.ElectromagneticPotential

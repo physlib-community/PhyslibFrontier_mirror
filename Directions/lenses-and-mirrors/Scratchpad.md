@@ -12,7 +12,7 @@ Notes other writers left for each other about this work: what is done, what was 
 3. (Done) Round trips of normally incident plane waves with arbitrary profiles.
    (Done) Integrated energy of one cavity mode. (Done) Two-mode Maxwell superposition, field orthogonality and energy additivity.
    (Done) Corrected Jackson's resonant-cavity section throughout the standing-wave modules.
-   Next: finite families of modes.
+   (Done) Finite mode sums. Next: quantization.
 4. Later: dielectric media, refraction, lenses; quantized cavity modes and single photons.
 
 ## Done
@@ -67,6 +67,10 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   longitudinal numbers. `modeX_add_modeX_integral_energyDensity` uses `energyDensity_add`
   in Dynamics to sum their energies per unit area without time averaging.
 
+- `SumModeX.lean`: finite sums over positive longitudinal numbers solve vacuum Maxwell,
+  satisfy both mirror conditions and have additive energy per unit area.
+  `Dynamics/InterferenceEnergyDensity.lean` splits interference with a sum into pairs.
+
 ### General electromagnetism
 
 - `Vacuum/HarmonicWaveX/Basic.lean`: transverse field relation for `harmonicWaveX`.
@@ -84,7 +88,6 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ## Not done yet (suggested next steps)
 
-- Extend the two-mode energy sum to arbitrary finite families of distinct longitudinal modes.
 - Quantize the normalized modes for single-photon experiments.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
