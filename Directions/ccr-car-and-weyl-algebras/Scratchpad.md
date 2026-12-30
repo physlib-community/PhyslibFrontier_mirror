@@ -96,16 +96,20 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    label changes to algebra isomorphisms, characterizes unitary implementation on Hilbert
    spaces and computes fermion parity, line and hyperplane reflections and their products.
 
+   `WeylSystem/SchrodingerRepresentation/PositionMoments.lean`: full position generators,
+   smooth-vector invariance under polynomial position weights, absolute integrability,
+   finite radial moments and smooth Fourier integrals with bounded derivatives.
+
 ## Next steps
 
 1. The converse inclusion for the Schrödinger representation: every smooth vector of
    `WeylSystem.schrodingerRepresentation` is a Schwartz function. With
    `WeylSystem.schwartzSubmodule_le_smoothVectors_schrodingerRepresentation` and
    `CCRRepresentation.ext` this gives
-   `ofWeylSystem` of it `= CCRRepresentation.schrodingerRepresentation`. Idea: for a smooth vector `ψ`
-   all products of `Q_j` and `P_j` applied to `ψ` are in `L²`. Physlib's `SobolevSubmodule` and
-   Mathlib's `MemSobolev.fourier_memL1` should then give a smooth representative whose derivatives
-   decay rapidly.
+   `ofWeylSystem` of it `= CCRRepresentation.schrodingerRepresentation`. Next prove Fourier transport of smooth vectors
+   (account for Mathlib's factor of `2π`) and identify the integral with the L² transform a.e.
+   Apply the bounded derivative estimates to polynomially weighted vectors in the Fourier
+   picture to get rapid decay of all derivatives.
 
 ## Notes
 
