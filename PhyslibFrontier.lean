@@ -532,6 +532,7 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsCausal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
+import PhyslibFrontier.Relativity.General.LorentzianMetric.ProperTime
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeCone
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.Basic

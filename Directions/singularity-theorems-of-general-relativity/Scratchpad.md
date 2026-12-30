@@ -118,13 +118,12 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   futures have separate modules. `CausalFutureOfSet` sits under `TimeOrientation/CausalFuture`.
   `IsAchronal.nonempty_futureHorismos` needs only nonemptiness.
 
+- `LorentzianMetric/ProperTime.lean`: proper time of causal tangent displacements, normalization,
+  reverse Cauchy-Schwarz and triangle inequalities with equality on a ray, including finite
+  broken paths. Added finite sums and positive proportionality to `CausalCone.lean`.
+
 ## Next steps
 
-1. The length `√(-g.inner x v v)` of a timelike vector (the proper time), as its own definition,
-   and the reverse triangle inequality in a time cone (O'Neill, Chapter 5, Corollary 31). It
-   follows from `IsTimelike.inner_self_mul_inner_self_le_inner_sq` and
-   `inner_neg_of_mem_timeCone_of_mem_timeCone`. Not needed for the Penrose theorem, only for
-   the theorems on timelike geodesics.
 2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of

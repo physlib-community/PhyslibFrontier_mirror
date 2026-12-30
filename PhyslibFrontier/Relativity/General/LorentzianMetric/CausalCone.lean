@@ -255,10 +255,49 @@ lemma add_mem_causalCone (hu : g.IsTimelike u) (hv : v ∈ g.causalCone u)
       (isCausal_of_mem_causalCone hw).inner_self_nonpos,
       inner_nonpos_of_mem_causalCone_of_mem_causalCone hu hv hw]
 
+/-- Two nonparallel lightlike displacements in one causal cone have a timelike sum. -/
+lemma IsNull.isTimelike_add_of_not_exists_eq_smul (hv : g.IsNull v) (hw : g.IsNull w)
+    (hu : g.IsTimelike u) (hv' : v ∈ g.causalCone u) (hw' : w ∈ g.causalCone u)
+    (h : ¬ ∃ c : ℝ, w = c • v) : g.IsTimelike (v + w) := by
+  have hneg := inner_neg_of_mem_causalCone_of_mem_causalCone hu hv' hw'
+    (fun c hc => h ⟨c, hc⟩)
+  rw [isTimelike_iff, inner_add_add_self, hv.inner_self_eq_zero, hw.inner_self_eq_zero,
+    zero_add, add_zero]
+  exact mul_neg_of_pos_of_neg (by norm_num) hneg
+
 /-- The causal cone of a timelike vector is convex. -/
 lemma IsTimelike.convex_causalCone (hv : g.IsTimelike v) : Convex ℝ (g.causalCone v) :=
   convex_iff_forall_pos.mpr fun _ hw _ hz _ _ ha hb _ =>
     add_mem_causalCone hv (smul_mem_causalCone ha hw) (smul_mem_causalCone hb hz)
+
+lemma exists_pos_eq_smul_of_mem_causalCone (hv : v ∈ g.causalCone u)
+    (hw : w ∈ g.causalCone u) (h : ∃ c : ℝ, w = c • v) : ∃ c : ℝ, 0 < c ∧ w = c • v := by
+  obtain ⟨c, rfl⟩ := h
+  refine ⟨c, ?_, rfl⟩
+  have hneg := inner_neg_of_mem_causalCone hw
+  rw [inner_smul_right] at hneg
+  exact lt_of_not_ge fun hc => hneg.not_ge (mul_nonneg_of_nonpos_of_nonpos hc hv.2.le)
+
+variable {ι : Type*} {s : Finset ι} {f : ι → TangentSpace I x}
+
+/-- Appending a causal broken path to a displacement in the same cone leaves the total
+in that cone. -/
+lemma add_sum_mem_causalCone (hu : g.IsTimelike u) (hv : v ∈ g.causalCone u)
+    (hf : ∀ i ∈ s, f i ∈ g.causalCone u) : v + ∑ i ∈ s, f i ∈ g.causalCone u := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using hv
+  | @insert i s hi ih =>
+    rw [Finset.sum_insert hi, add_left_comm]
+    exact add_mem_causalCone hu (hf i (Finset.mem_insert_self _ _))
+      (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
+
+lemma sum_mem_causalCone (hu : g.IsTimelike u) (hs : s.Nonempty)
+    (hf : ∀ i ∈ s, f i ∈ g.causalCone u) : ∑ i ∈ s, f i ∈ g.causalCone u := by
+  classical
+  obtain ⟨i, hi⟩ := hs
+  rw [← Finset.add_sum_erase _ _ hi]
+  exact add_sum_mem_causalCone hu (hf i hi) fun j hj => hf j (Finset.mem_of_mem_erase hj)
 
 /-!
 
