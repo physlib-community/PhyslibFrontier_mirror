@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.AffineMap
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Tactic.FieldSimp
-public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator
+public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.Basic
 /-!
 
 # Feynman parametrisation
