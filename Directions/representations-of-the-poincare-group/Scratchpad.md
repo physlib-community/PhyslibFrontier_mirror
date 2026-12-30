@@ -3284,6 +3284,10 @@ topological irreducibility iff nonzero radius).
 the normalized modes as a Hilbert basis, with Fourier coefficients, reconstruction, Parseval,
 the diagonal action and multiplicity one at zero radius.
 
+`Poincare/InducedHelicityMode.lean`: normalized helicity embeddings on the light cone intertwine
+the full action at zero radius. Their closed proper invariant ranges are mutually orthogonal
+and together span a dense subspace (test against the internal Fourier coefficient via `innerSL`).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3459,8 +3463,8 @@ the diagonal action and multiplicity one at zero radius.
    spin (needs a light-front spin-one action). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done), and so is their irreducibility on `L²` for `μ ≠ 0`
-   (closed invariant subspaces, see Done). Next at zero radius:
-   lifting the helicity embeddings to the induced spaces. Inducing them
+   (closed invariant subspaces, see Done). Possible addition at zero radius:
+   norm-convergent reconstruction from the sector projections. Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see
