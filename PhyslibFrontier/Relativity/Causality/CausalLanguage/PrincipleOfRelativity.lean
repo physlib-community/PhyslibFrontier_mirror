@@ -7,6 +7,7 @@ module
 
 public import Physlib.Relativity.Special.ProperTime
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
+public import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeReparametrization
 /-!
 
 # The principle of relativity in the causal language
@@ -31,6 +32,9 @@ Two familiar notions can therefore not be expressed by cause and effect alone. T
 proper time between two events, because cause and effect do not fix a unit of time. The second is
 absolute simultaneity, because all pairs of spacelike separated events satisfy the same formulas.
 
+For triples there is a further obstruction in one spatial dimension. Even the midpoint of a
+segment of an inertial worldline cannot be identified by a causal formula.
+
 ## ii. Key results
 
 - `SpaceTime.realize_const_iff` : a causal formula about one event is true for every event or for
@@ -44,6 +48,8 @@ absolute simultaneity, because all pairs of spacelike separated events satisfy t
   a given positive proper time passes between two events.
 - `SpaceTime.not_exists_formula_realize_iff_time_eq` : with at least one dimension of space, no
   causal formula expresses that two events are simultaneous.
+- `SpaceTime.not_exists_formula_realize_iff_add_eq_add_of_mem_interiorFutureLightCone` :
+  the causal language cannot define timelike midpoints in one spatial dimension.
 
 ## iii. Table of contents
 
@@ -51,6 +57,7 @@ absolute simultaneity, because all pairs of spacelike separated events satisfy t
 - B. Formulas about two events
 - C. Proper time cannot be expressed
 - D. Absolute simultaneity cannot be expressed
+- E. Timelike midpoints in one spatial dimension
 
 ## iv. References
 
@@ -197,5 +204,27 @@ lemma not_exists_formula_realize_iff_time_eq (c : SpeedOfLight) :
     (hspacelike (t := 0) (by norm_num)) (hspacelike (t := 1 / 2) (by norm_num))).mp
       ((hφ _ _).mpr (by ext; simp [basis_apply])))
   simpa [basis_apply] using congrArg Time.val h
+
+/-!
+
+## E. Timelike midpoints in one spatial dimension
+
+-/
+
+/-- In one spatial dimension no causal formula recognizes the midpoint of every timelike
+segment. -/
+lemma not_exists_formula_realize_iff_add_eq_add_of_mem_interiorFutureLightCone :
+    ¬ ∃ φ : Language.causal.Formula (Fin 3), ∀ p q m : SpaceTime 1,
+      q ∈ interiorFutureLightCone p → (φ.Realize ![p, q, m] ↔ p + q = m + m) := by
+  rintro ⟨φ, hφ⟩
+  obtain ⟨k, p, q, m, hq, hm, hne⟩ := exists_lightConeReparametrization_not_preserving_midpoint
+  let e := lightConeReparametrization k k
+  have hv : e ∘ ![p, q, m] = ![e p, e q, e m] := by
+    funext i
+    fin_cases i <;> rfl
+  apply hne
+  apply (hφ _ _ _ ((map_mem_interiorFutureLightCone_iff e).mpr hq)).mp
+  rw [← hv]
+  exact (StrongHomClass.realize_formula e φ).mpr ((hφ _ _ _ hq).mpr hm)
 
 end SpaceTime

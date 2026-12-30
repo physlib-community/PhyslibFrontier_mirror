@@ -109,6 +109,12 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   automorphisms preserve inertial proper time ratios, and preserving one positive reading suffices
   for membership in the Poincaré subgroup.
 
+- `Causality/LightConeCoordinates.lean` identifies causal order in one spatial dimension with
+  product order. `CausalLanguage/LightConeReparametrization.lean` lifts increasing bijections
+  independently and exhibits a failure of timelike midpoint preservation. This proves
+  `dilationLorentzTranslationSubgroup_one_ne_top` in `DilationLorentzTranslationSubgroup.lean`
+  and nondefinability of timelike midpoints in `PrincipleOfRelativity.lean`.
+
 ## Next
 
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
@@ -118,9 +124,6 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
 
 ## Not done yet
 
-- The counterexample to Alexandrov-Zeeman for `SpaceTime 1` (Giulini, section 5.2): stretch the two
-  light cone coordinates with an increasing bijection of the real numbers. State it as
-  `dilationLorentzTranslationSubgroup 1 ≠ ⊤`.
 - The version for double cones, without time orientation (Giulini, Theorem 5).
 - Section 3 of Giulini as an axiom system of its own: homogeneity, isotropy and boosts give the
   Lorentz or the Galilei group. It needs sentences about velocities and real numbers, so a language

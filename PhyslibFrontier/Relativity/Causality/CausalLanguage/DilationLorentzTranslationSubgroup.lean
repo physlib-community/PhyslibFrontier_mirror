@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
+public import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeReparametrization
 /-!
 
 # The orthochronous Poincaré group with dilations
@@ -25,7 +26,8 @@ orthochronous Poincaré group with dilations.
 With at least two dimensions of space this subgroup is the whole group. This is the theorem of
 Alexandrov and Zeeman, stated for groups. So the symmetry group of cause and effect is the
 orthochronous Poincaré group with dilations. With a single dimension of space the theorem fails,
-and there are other automorphisms (Giulini, section 5.2). These are not formalized here.
+and there are other automorphisms (Giulini, section 5.2). In particular, an automorphism can
+fail to preserve the midpoint of a timelike segment.
 
 ## ii. Key results
 
@@ -36,6 +38,8 @@ and there are other automorphisms (Giulini, section 5.2). These are not formaliz
   transformation, followed by a dilation and a translation.
 - `SpaceTime.dilationLorentzTranslationSubgroup_eq_top` : with at least two dimensions of space,
   every automorphism of the causal order lies in the orthochronous Poincaré group with dilations.
+- `SpaceTime.dilationLorentzTranslationSubgroup_one_ne_top` : in one dimension of space the
+  orthochronous Poincaré group with dilations is a proper subgroup of the causal automorphisms.
 
 ## iii. Table of contents
 
@@ -114,5 +118,24 @@ lemma dilationLorentzTranslationSubgroup_eq_top :
     dilationLorentzTranslationSubgroup (d + 2) = ⊤ :=
   Subgroup.eq_top_iff' _ |>.mpr fun g =>
     mem_dilationLorentzTranslationSubgroup_iff.mpr (alexandrov_zeeman_theorem g)
+
+/-- The orthochronous Poincaré group with dilations preserves midpoints. -/
+lemma map_add_map_eq_map_add_map_of_mem_dilationLorentzTranslationSubgroup
+    {e : SpaceTime d ≃[Language.causal] SpaceTime d}
+    (he : e ∈ dilationLorentzTranslationSubgroup d) {p q m : SpaceTime d}
+    (h : p + q = m + m) : e p + e q = e m + e m := by
+  obtain ⟨c, hc, Λ, hΛ, a, rfl⟩ := mem_dilationLorentzTranslationSubgroup_iff.mp he
+  simp only [dilationLorentzTranslation_apply]
+  rw [add_add_add_comm, add_add_add_comm _ a _ a, ← _root_.smul_add,
+    ← Lorentz.Vector.smul_add, h, Lorentz.Vector.smul_add, _root_.smul_add]
+
+/-- In one spatial dimension the orthochronous Poincaré group with dilations does not contain
+all causal automorphisms. -/
+lemma dilationLorentzTranslationSubgroup_one_ne_top :
+    dilationLorentzTranslationSubgroup 1 ≠ ⊤ := by
+  intro h
+  obtain ⟨k, p, q, m, _, hm, hne⟩ := exists_lightConeReparametrization_not_preserving_midpoint
+  exact hne (map_add_map_eq_map_add_map_of_mem_dilationLorentzTranslationSubgroup
+    (by rw [h]; exact Subgroup.mem_top _) hm)
 
 end SpaceTime

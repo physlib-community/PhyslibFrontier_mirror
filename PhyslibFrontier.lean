@@ -573,6 +573,7 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationFactor
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslationSubgroup
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FutureLightCone
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeReparametrization
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.OrthochronousPoincareSubgroup
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.PrincipleOfRelativity
@@ -582,6 +583,7 @@ import PhyslibFrontier.Relativity.Causality.CausallyFollows
 import PhyslibFrontier.Relativity.Causality.CausallyRelated
 import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
 import PhyslibFrontier.Relativity.Causality.InteriorFutureLightCone
+import PhyslibFrontier.Relativity.Causality.LightConeCoordinates
 import PhyslibFrontier.Relativity.Fermions.Dirac.Basic
 import PhyslibFrontier.Relativity.Fermions.Dirac.ChargeConjugation
 import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
