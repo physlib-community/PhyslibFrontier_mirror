@@ -17,7 +17,7 @@ For elastic scattering at fixed momentum transfer the s invariant is affine in
 the hyperbolic cosine of the relative rapidity. For positive masses we invert
 this relation on the upper half-plane. The branch has positive real part and
 imaginary part between zero and π. Its limits on the two physical rays recover
-real scattering in the s and u channels. We exclude the endpoints where the
+real scattering in the s and u channels. Section C also treats the endpoints where the
 derivative of the forward map vanishes.
 
 This change of variable concerns kinematics only. It does not establish
@@ -26,13 +26,15 @@ analyticity of a scattering amplitude.
 ## ii. Key results
 
 - `TwoToTwoKinematics.analyticOnNhd_fixedTransferRapidity` gives the analytic branch.
-- `TwoToTwoKinematics.tendsto_fixedTransferRapidity` controls its physical limits.
+- `TwoToTwoKinematics.tendsto_fixedTransferRapidity_nhdsWithin_of_nonneg` includes both endpoints.
 
 ## iii. Table of contents
 
 - A. The inverse branch
-- B. Limits and analyticity
-- C. Scattering in the s coordinate
+- B. Comparison with the continuous extension
+- C. Limits on the closed half-strip
+- D. Positive real rapidity and analyticity
+- E. Scattering in the s coordinate
 
 ## iv. References
 
@@ -87,32 +89,79 @@ lemma mandelstam_fixedTransferRapidity (hs : 0 < s.im) :
 
 /-!
 
-## B. Limits and analyticity
+## B. Comparison with the continuous extension
 
 -/
 
-private lemma fixedTransferRapidity_eventually_eq (hz : 0 < z.re) (hi : z.im ∈ Icc 0 π) :
-    ∀ᶠ w in 𝓝 z, 0 < ((fixedTransferScattering c m n q w).mandelstam 0 1).im →
-      fixedTransferRapidity c m n q ((fixedTransferScattering c m n q w).mandelstam 0 1) = w := by
-  have hp := Real.pi_pos
-  filter_upwards [Complex.continuous_re.continuousAt.eventually (lt_mem_nhds hz),
-    Complex.continuous_im.continuousAt.eventually
-      (Ioo_mem_nhds (show -π < z.im by linarith [hi.1])
-        (show z.im < 2 * π by linarith [hi.2]))] with w hw hb
-  intro h
-  rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, Complex.add_im,
-    Complex.ofReal_im, zero_add, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, add_zero, Complex.cosh_im] at h
-  have hs := pos_of_mul_pos_right (pos_of_mul_pos_right h
-    (two_mul_transverseMass_mul_transverseMass_pos c q hm hn).le)
-    (Real.sinh_nonneg_iff.mpr (le_of_lt hw))
-  apply fixedTransferRapidity_mandelstam c q hm hn hw
-  refine ⟨lt_of_not_ge fun h₀ => hs.not_ge
-    (Real.sin_nonpos_of_nonpos_of_neg_pi_le h₀ hb.1.le), lt_of_not_ge fun hπ => ?_⟩
-  have h' := Real.sin_nonneg_of_nonneg_of_le_pi (sub_nonneg.mpr hπ)
-    (show w.im - π ≤ π by linarith [hb.2])
-  rw [Real.sin_sub_pi] at h'
-  linarith
+/-- The continuous extension agrees with the holomorphic fixed-transfer rapidity
+for positive masses in the upper s half-plane. -/
+lemma fixedTransferRapidityExtension_eqOn :
+    EqOn (fixedTransferRapidityExtension c m n q) (fixedTransferRapidity c m n q)
+      {v | 0 < v.im} := by
+  intro v hv
+  obtain ⟨hr, hi⟩ := fixedTransferRapidity_mem c q hm hn hv
+  have h := fixedTransferRapidityExtension_mandelstam c q hm hn hr.le (Ioo_subset_Icc_self hi)
+  rwa [mandelstam_fixedTransferRapidity c q hm hn hv] at h
+
+/-!
+
+## C. Limits on the closed half-strip
+
+-/
+
+/-- For positive masses at fixed transfer, as the Mandelstam invariant s approaches its value
+at a target rapidity from the upper half-plane, the inverse rapidity approaches that rapidity
+from inside the open right half-strip between imaginary parts zero and π, even when the target
+rapidity lies on the boundary of the half-strip. -/
+lemma tendsto_fixedTransferRapidity_nhdsWithin_of_nonneg (hz : 0 ≤ z.re)
+    (hi : z.im ∈ Icc 0 π) :
+    Tendsto (fixedTransferRapidity c m n q)
+      (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1))
+      (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) := by
+  refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+  · have ht := (continuous_fixedTransferRapidityExtension (m := m) (n := n) c q).tendsto
+      ((fixedTransferScattering c m n q z).mandelstam 0 1)
+    rw [fixedTransferRapidityExtension_mandelstam c q hm hn hz hi] at ht
+    exact (ht.mono_left nhdsWithin_le_nhds).congr'
+      (eventually_mem_nhdsWithin.mono fun _ hv => fixedTransferRapidityExtension_eqOn c q hm hn hv)
+  · filter_upwards [self_mem_nhdsWithin] with v hv
+    exact fixedTransferRapidity_mem c q hm hn hv
+
+/-- For positive masses at fixed transfer, a function of relative rapidity tends to a given
+limit from inside the right half-strip between imaginary parts zero and π exactly when the
+same function expressed in the Mandelstam invariant s tends to that limit from the upper
+half-plane at the value of s for the target rapidity. -/
+lemma tendsto_comp_fixedTransferRapidity_iff_of_nonneg {X : Type*} [TopologicalSpace X]
+    (hz : 0 ≤ z.re) (hi : z.im ∈ Icc 0 π) (F : ℂ → X) (a : X) :
+    Tendsto (F ∘ fixedTransferRapidity c m n q)
+      (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1)) (𝓝 a) ↔
+    Tendsto F (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) (𝓝 a) := by
+  refine ⟨fun h => ?_, fun h => h.comp
+    (tendsto_fixedTransferRapidity_nhdsWithin_of_nonneg c q hm hn hz hi)⟩
+  have hd := hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one
+    (m := m) (n := n) c q z
+  have ht := hd.hasDerivAt.continuousAt.continuousWithinAt.tendsto_nhdsWithin
+    (bijOn_mandelstam_fixedTransferScattering_zero_one c q hm hn).mapsTo
+  apply (h.comp ht).congr'
+  filter_upwards [self_mem_nhdsWithin] with w hw
+  exact congrArg F (fixedTransferRapidity_mandelstam c q hm hn hw.1 hw.2)
+
+/-- For positive masses, as the Mandelstam invariant s approaches its value at a target
+rapidity from the upper half-plane, the fixed-transfer momenta approach those at that
+rapidity anywhere in the closed right half-strip between imaginary parts zero and π. -/
+lemma tendsto_fixedTransferScattering_fixedTransferRapidity_of_nonneg (hz : 0 ≤ z.re)
+    (hi : z.im ∈ Icc 0 π) :
+    Tendsto (fixedTransferScattering c m n q ∘ fixedTransferRapidity c m n q)
+      (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1))
+      (𝓝 (fixedTransferScattering c m n q z)) :=
+  (tendsto_comp_fixedTransferRapidity_iff_of_nonneg c q hm hn hz hi _ _).mpr
+    (continuous_fixedTransferScattering c m n q).continuousWithinAt
+
+/-!
+
+## D. Positive real rapidity and analyticity
+
+-/
 
 /-- For any target rapidity with positive real part and imaginary part between zero and π
 inclusive, the relative rapidity obtained by inverting the fixed-transfer s invariant for
@@ -120,16 +169,9 @@ positive masses approaches the target
 as s approaches its corresponding value from the upper half-plane. -/
 lemma tendsto_fixedTransferRapidity (hz : 0 < z.re) (hi : z.im ∈ Icc 0 π) :
     Tendsto (fixedTransferRapidity c m n q)
-      (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1)) (𝓝 z) := by
-  have hd := hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one
-    (m := m) (n := n) c q z
-  have hne := deriv_mandelstam_fixedTransferScattering_zero_one_ne_zero c q hm hn hz
-  rw [hd.hasDerivAt.deriv] at hne
-  intro U hU
-  rw [mem_map, mem_nhdsWithin_iff_eventually]
-  rw [← hd.map_nhds_eq hne, eventually_map]
-  filter_upwards [fixedTransferRapidity_eventually_eq c q hm hn hz hi, hU] with w hw hu
-  exact fun h => Set.mem_preimage.mpr ((hw h).symm ▸ hu)
+      (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1)) (𝓝 z) :=
+  (tendsto_fixedTransferRapidity_nhdsWithin_of_nonneg c q hm hn hz.le hi).mono_right
+    nhdsWithin_le_nhds
 
 /-- For positive masses the fixed-transfer relative rapidity is continuous as a
 function of the s invariant in the upper half-plane. -/
@@ -159,7 +201,7 @@ lemma analyticOnNhd_fixedTransferRapidity :
 
 /-!
 
-## C. Scattering in the s coordinate
+## E. Scattering in the s coordinate
 
 -/
 
@@ -189,10 +231,8 @@ as s approaches its corresponding value from the upper half-plane. -/
 lemma tendsto_fixedTransferRapidity_nhdsWithin (hz : 0 < z.re) (hi : z.im ∈ Icc 0 π) :
     Tendsto (fixedTransferRapidity c m n q)
       (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1))
-      (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) := by
-  refine tendsto_nhdsWithin_iff.mpr ⟨tendsto_fixedTransferRapidity c q hm hn hz hi, ?_⟩
-  filter_upwards [self_mem_nhdsWithin] with v hv
-  exact fixedTransferRapidity_mem c q hm hn hv
+      (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) :=
+  tendsto_fixedTransferRapidity_nhdsWithin_of_nonneg c q hm hn hz.le hi
 
 /-- For positive masses at fixed transfer, at any rapidity with positive real part and
 imaginary part from zero to π inclusive, a quantity has a given limit from inside the open
@@ -202,15 +242,8 @@ lemma tendsto_comp_fixedTransferRapidity_iff (hz : 0 < z.re) (hi : z.im ∈ Icc 
     (F : ℂ → ℂ) (a : ℂ) :
     Tendsto (F ∘ fixedTransferRapidity c m n q)
       (𝓝[{v : ℂ | 0 < v.im}] ((fixedTransferScattering c m n q z).mandelstam 0 1)) (𝓝 a) ↔
-    Tendsto F (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) (𝓝 a) := by
-  refine ⟨fun h => ?_, fun h => h.comp (tendsto_fixedTransferRapidity_nhdsWithin c q hm hn hz hi)⟩
-  have hd := hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one
-    (m := m) (n := n) c q z
-  have ht := hd.hasDerivAt.continuousAt.continuousWithinAt.tendsto_nhdsWithin
-    (bijOn_mandelstam_fixedTransferScattering_zero_one c q hm hn).mapsTo
-  apply (h.comp ht).congr'
-  filter_upwards [self_mem_nhdsWithin] with w hw
-  exact congrArg F (fixedTransferRapidity_mandelstam c q hm hn hw.1 hw.2)
+    Tendsto F (𝓝[{w : ℂ | 0 < w.re ∧ w.im ∈ Ioo 0 π}] z) (𝓝 a) :=
+  tendsto_comp_fixedTransferRapidity_iff_of_nonneg c q hm hn hz.le hi F a
 
 /-- For positive masses the boundary limit of the elastic parametrization
 `fixedTransferScattering` from the upper s half-plane gives the physical s-channel
@@ -234,6 +267,7 @@ lemma tendsto_fixedTransferScattering_fixedTransferRapidity_add_pi_mul_I {x : �
   apply (continuous_fixedTransferScattering c m n q).continuousAt.tendsto.comp
   exact tendsto_fixedTransferRapidity c q hm hn (by simpa using hx)
     (by simp [Real.pi_pos.le])
+
 
 end
 

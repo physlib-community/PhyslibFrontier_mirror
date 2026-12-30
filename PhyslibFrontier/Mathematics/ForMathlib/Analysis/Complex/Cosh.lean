@@ -76,11 +76,33 @@ lemma cosh_eq_cosh_iff_exp_eq {z w : ℂ} :
 
 -/
 
+lemma cosh_re (z : ℂ) : (cosh z).re = Real.cosh z.re * Real.cos z.im := by
+  conv_lhs => rw [← re_add_im z, cosh_add, cosh_mul_I, sinh_mul_I,
+    ← ofReal_cosh, ← ofReal_sinh, ← ofReal_cos, ← ofReal_sin]
+  simp [-ofReal_cos]
+
 lemma cosh_im (z : ℂ) : (cosh z).im = Real.sinh z.re * Real.sin z.im := by
   conv_lhs => rw [← re_add_im z, cosh_add, cosh_mul_I, sinh_mul_I,
     ← ofReal_cosh, ← ofReal_sinh, ← ofReal_cos, ← ofReal_sin]
   simp only [mul_im, mul_re, add_im, ofReal_im, ofReal_re, I_re, I_im, zero_mul, mul_zero,
     mul_one, zero_add, add_zero]
+
+lemma norm_cosh_sub_one (z : ℂ) : ‖cosh z - 1‖ = Real.cosh z.re - Real.cos z.im := by
+  apply (sq_eq_sq₀ (norm_nonneg _) (sub_nonneg.mpr
+    ((Real.cos_le_one _).trans (Real.one_le_cosh _)))).mp
+  rw [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
+    Complex.one_re, Complex.one_im, Complex.cosh_re, Complex.cosh_im]
+  linear_combination -(Real.sin z.im ^ 2) * Real.cosh_sq_sub_sinh_sq z.re +
+    (Real.cosh z.re ^ 2 - 1) * Real.sin_sq_add_cos_sq z.im
+
+lemma norm_cosh_add_one (z : ℂ) : ‖cosh z + 1‖ = Real.cosh z.re + Real.cos z.im := by
+  have h : 0 ≤ Real.cosh z.re + Real.cos z.im := by
+    linarith [Real.one_le_cosh z.re, Real.neg_one_le_cos z.im]
+  apply (sq_eq_sq₀ (norm_nonneg _) h).mp
+  rw [Complex.sq_norm, Complex.normSq_apply, Complex.add_re, Complex.add_im,
+    Complex.one_re, Complex.one_im, Complex.cosh_re, Complex.cosh_im]
+  linear_combination -(Real.sin z.im ^ 2) * Real.cosh_sq_sub_sinh_sq z.re +
+    (Real.cosh z.re ^ 2 - 1) * Real.sin_sq_add_cos_sq z.im
 
 lemma injOn_cosh : InjOn cosh {z : ℂ | 0 < z.re ∧ z.im ∈ Ioo 0 π} := by
   rintro z ⟨hz, hz₀, hzπ⟩ w ⟨hw, hw₀, hwπ⟩ he

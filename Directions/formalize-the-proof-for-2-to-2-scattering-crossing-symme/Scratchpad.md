@@ -107,9 +107,14 @@ they are Minkowski squares of four-momenta.
   The limit lemmas specify the target range and compare approaches within the open rapidity
   half-strip and the upper s half-plane. The limit docstrings identify the fixed-transfer s map.
 
+- `FixedTransferRapidityExtension.lean` extends the branch continuously using distances to
+  the two endpoints. Limit transfer holds on the whole closed right half-strip, even at
+  zero and iπ. `FixedTransferStrip.lean` proves the s invariant is bijective from the closure of the momentum strip onto
+  the closed upper half-plane. This still concerns only the elastic family.
+  The distance lemma names identify both invariants and the limit docs specify both approaches.
+  The inverse limit docstring distinguishes the target rapidity from its s value.
+
 ## Next steps
-Handle the two endpoints at zero real rapidity separately: the forward derivative vanishes
-so the local inverse argument does not apply.
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
 2. Develop tube domains using the imaginary parts.
