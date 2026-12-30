@@ -189,6 +189,15 @@ def map {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[
 lemma map_apply {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (π : A →⋆ₐ[ℂ] A') (x : V) :
     B.map π x = π (B x) := rfl
 
+lemma map_lift {D : Type*} [Ring D] [StarRing D] [Algebra ℂ D] (π : A →⋆ₐ[ℂ] D)
+    (p : FreeAlgebra ℂ V) :
+    π (FreeAlgebra.lift ℂ (fun x => B x) p) =
+      FreeAlgebra.lift ℂ (fun x => B.map π x) p := by
+  have h : π.toAlgHom.comp (FreeAlgebra.lift ℂ fun x => B x) =
+      FreeAlgebra.lift ℂ fun x => B.map π x :=
+    FreeAlgebra.hom_ext (funext fun x => by simp)
+  exact DFunLike.congr_fun h p
+
 /-- Two CAR systems for the same labels act together on pairs of observables, with fields
 `x ↦ (B(x), B'(x))`. -/
 def prod {A' : Type*} [Ring A'] [StarRing A'] [Algebra ℂ A'] (B' : CARSystem g A') :

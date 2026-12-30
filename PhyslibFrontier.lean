@@ -177,6 +177,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
+import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.Lift
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.IntegralCurve
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.SmoothEmbedding
@@ -394,6 +395,8 @@ import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
 import PhyslibFrontier.QuantumMechanics.CARSystem.Faithful
 import PhyslibFrontier.QuantumMechanics.CARSystem.FiniteDimensional
 import PhyslibFrontier.QuantumMechanics.CARSystem.FockSpaceMajoranaRepresentation
+import PhyslibFrontier.QuantumMechanics.CARSystem.GeneratedAlgebra
+import PhyslibFrontier.QuantumMechanics.CARSystem.IsCARAlgebra
 import PhyslibFrontier.QuantumMechanics.CARSystem.MajoranaMonomial
 import PhyslibFrontier.QuantumMechanics.CARSystem.ModeTwirl
 import PhyslibFrontier.QuantumMechanics.CARSystem.OfHilbertBasis
