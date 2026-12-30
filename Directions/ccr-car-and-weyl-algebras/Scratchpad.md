@@ -92,6 +92,10 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `WeylSystem/SchrodingerRepresentation/SmoothVectors.lean`: `stone_von_neumann_polynomialOperator`
    on smooth vectors and graph inclusion from the Schwartz domain.
 
+   CAR representation transport: `CARSystem/CARAlgebra/OrthogonalEquiv.lean` lifts orthogonal
+   label changes to algebra isomorphisms, characterizes unitary implementation on Hilbert
+   spaces and computes fermion parity, line and hyperplane reflections and their products.
+
 ## Next steps
 
 1. The converse inclusion for the Schrödinger representation: every smooth vector of
