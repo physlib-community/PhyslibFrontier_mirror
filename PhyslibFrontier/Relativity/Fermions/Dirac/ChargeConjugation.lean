@@ -15,33 +15,24 @@ public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 
 ## i. Overview
 
-Charge conjugation exchanges a particle and its antiparticle. On a Dirac spinor it is the map
-`u ↦ -i γ² u*` of Peskin and Schroeder. Here `u*` is the complex conjugate of the spinor. The
-matrix `γ²` is the gamma matrix of the y axis, Physlib's `Fermion.Dirac.gamma (Sum.inr 1)`. In
-Lean the map is `-I • gamma (Sum.inr 1)` applied to the complex conjugate spinor. We call it
-`Fermion.Dirac.chargeConjugation`. It is antilinear. A complex multiple of a spinor goes to the
-complex conjugate multiple of its charge conjugate.
+Charge conjugation exchanges particle and antiparticle spinors. We use the convention
+`u ↦ -i γ² u*` of Peskin and Schroeder. Here `u*` denotes componentwise complex conjugation
+and `γ²` is the gamma matrix along the y axis, `gamma (Sum.inr 1)`.
 
-A Dirac fermion is a left-handed Weyl spinor `ψ` together with a dual right-handed one `χ`.
-Write `ε` for Physlib's spinor metric `Fermion.metricRaw`, the matrix `!![0, 1; -1, 0]`. Then the
-charge conjugate has the left-handed component `-ε χ*` and the dual right-handed component
-`ε ψ*`. So charge conjugation exchanges the two chiralities. Applying it twice gives back the
-spinor, since `ε` squares to minus the identity.
+In the Weyl basis, a Dirac spinor consists of a left-handed spinor `ψ` and a dual right-handed
+spinor `χ`. Charge conjugation sends this pair to `(-ε χ*, ε ψ*)`, where `ε` is the spinor
+metric `Fermion.metricRaw`. Thus it exchanges the two chiralities.
 
-The complex conjugate of a left-handed spinor transforms like a dual right-handed one, once it is
-multiplied by `ε`, and conversely. So charge conjugation commutes with the action of every
-`SL(2, ℂ)` matrix on Dirac spinors. It anticommutes with the slash `v̸` of every real four-vector
-`v`, which is `gammaMatrix v`. In the momentum-space Dirac equation it therefore changes the sign
-of the mass term. This is why it maps the particle spinors `u(p)` to the antiparticle spinors
-`v(p)`, as shown in the modules on these spinors. Charge conjugation also anticommutes with the
-chirality `γ⁵`, which is `gamma5`. So it maps left-handed spinors to right-handed ones.
+Charge conjugation commutes with proper orthochronous Lorentz transformations but anticommutes
+with the slash of a real four-momentum. This reverses the relative sign between the momentum
+and mass terms in the momentum-space Dirac equation. For the action on particle and antiparticle
+spinors with specified spin states, see `MomentumSpaceSolutions/VSpinor.lean`.
 
 ## ii. Key results
 
 - `Fermion.Dirac.chargeConjugation` : charge conjugation of Dirac spinors.
-- `Fermion.Dirac.chargeConjugation_mk_eq_neg_I_smul_gamma` : it is `-I • gamma (Sum.inr 1)`
-  applied to the complex conjugate spinor `⟨⟨star ψ.val⟩, ⟨star χ.val⟩⟩`, with `ψ` and `χ` the
-  left-handed and dual right-handed components.
+- `Fermion.Dirac.chargeConjugation_mk_eq_neg_I_smul_gamma` : the gamma matrix formula in the
+  Weyl basis.
 - `Fermion.Dirac.chargeConjugation_chargeConjugation` : applying it twice gives back the spinor.
 - `Fermion.Dirac.chargeConjugation_rep_apply` : it commutes with the action of `SL(2, ℂ)`.
 - `Fermion.Dirac.chargeConjugation_gammaMatrix_apply` : it anticommutes with the slash of a
@@ -71,9 +62,7 @@ chirality `γ⁵`, which is `gamma5`. So it maps left-handed spinors to right-ha
 
 @[expose] public section
 
-namespace Fermion
-
-namespace Dirac
+namespace Fermion.Dirac
 
 open Matrix MatrixGroups Complex PauliMatrix
 
@@ -83,11 +72,7 @@ open Matrix MatrixGroups Complex PauliMatrix
 
 -/
 
-/-- Charge conjugation of Dirac spinors, the map exchanging particles and antiparticles. The
-charge conjugate of the Dirac fermion with left-handed spinor `ψ` and dual right-handed spinor
-`χ` has the left-handed spinor `-(metricRaw *ᵥ star χ.val)` and the dual right-handed spinor
-`metricRaw *ᵥ star ψ.val`. Here `metricRaw` is the spinor metric and `star` is complex
-conjugation. The map is antilinear. -/
+/-- The antilinear map exchanging particle and antiparticle Dirac spinors in the Weyl basis. -/
 noncomputable def chargeConjugation : Dirac →ₗ⋆[ℂ] Dirac where
   toFun u := ⟨⟨-(metricRaw *ᵥ star u.dualRight.val)⟩, ⟨metricRaw *ᵥ star u.left.val⟩⟩
   map_add' u v := by
@@ -103,8 +88,8 @@ noncomputable def chargeConjugation : Dirac →ₗ⋆[ℂ] Dirac where
 lemma chargeConjugation_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     chargeConjugation ⟨ψ, χ⟩ = ⟨⟨-(metricRaw *ᵥ star χ.val)⟩, ⟨metricRaw *ᵥ star ψ.val⟩⟩ := rfl
 
-/-- Charge conjugation applies `-I • gamma (Sum.inr 1)`, the gamma matrix of the y axis times
-`-I`, to the complex conjugate spinor. -/
+/-- Charge conjugation acts on the complex conjugate Dirac spinor by the y-axis gamma matrix
+multiplied by minus the imaginary unit. -/
 lemma chargeConjugation_mk_eq_neg_I_smul_gamma (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     chargeConjugation ⟨ψ, χ⟩ = -I • gamma (Sum.inr 1) ⟨⟨star ψ.val⟩, ⟨star χ.val⟩⟩ := by
   rw [chargeConjugation_mk, apply_mk_of_toMatrix_eq_fromBlocks (gamma_toMatrix_eq_fromBlocks _),
@@ -127,8 +112,7 @@ lemma chargeConjugation_chargeConjugation (u : Dirac) :
 
 -/
 
-/-- Charge conjugation commutes with the action `rep A` of every `SL(2, ℂ)` matrix `A` on Dirac
-spinors. -/
+/-- Charge conjugation commutes with the action of the spin group `SL(2, ℂ)` on Dirac spinors. -/
 lemma chargeConjugation_rep_apply (A : SL(2, ℂ)) (u : Dirac) :
     chargeConjugation (rep A u) = rep A (chargeConjugation u) := by
   obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u
@@ -143,7 +127,7 @@ lemma chargeConjugation_rep_apply (A : SL(2, ℂ)) (u : Dirac) :
 
 -/
 
-/-- Charge conjugation anticommutes with the slash `gammaMatrix v` of a real four-vector `v`. -/
+/-- Charge conjugation anticommutes with the Dirac slash of any real four-vector. -/
 lemma chargeConjugation_gammaMatrix_apply (v : Lorentz.Vector) (u : Dirac) :
     chargeConjugation (gammaMatrix v u) = -gammaMatrix v (chargeConjugation u) := by
   obtain ⟨ψ, χ⟩ := u
@@ -153,13 +137,11 @@ lemma chargeConjugation_gammaMatrix_apply (v : Lorentz.Vector) (u : Dirac) :
     metricRaw_mul_map_star_sum_minkowskiMatrix_mul_smul_pauliMatrix v,
     ← mulVec_mulVec, ← mulVec_mulVec, mulVec_neg, neg_neg]
 
-/-- Charge conjugation anticommutes with the chirality `gamma5`. -/
+/-- Charge conjugation anticommutes with the Dirac chirality operator. -/
 lemma chargeConjugation_gamma5_apply (u : Dirac) :
     chargeConjugation (gamma5 u) = -gamma5 (chargeConjugation u) := by
   obtain ⟨ψ, χ⟩ := u
   simp only [gamma5_apply_mk, chargeConjugation_mk, neg_mk, LeftHandedWeyl.val_neg, star_neg,
     mulVec_neg, DualRightHandedWeyl.neg_mk, neg_neg]
 
-end Dirac
-
-end Fermion
+end Fermion.Dirac
