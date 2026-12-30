@@ -28,6 +28,7 @@ first excited S level still lies below the upper P level.
 
 - A. Lifting the Dirac degeneracy
 - B. Ordering of the first excited levels
+- C. Uniform bounds across excited shells
 
 ## iv. References
 
@@ -118,6 +119,67 @@ lemma eventually_leadingLogarithmicEnergyLevel_one_neg_one_lt_zero_neg_two (hk :
   have hr := div_pos (H.rydbergEnergy_pos hk.ne') (by norm_num : (0 : ℝ) < 16)
   filter_upwards [h.eventually (lt_mem_nhds hr)] with c hc
   exact sub_pos.mp ((div_pos_iff_of_pos_right (pow_pos (H.fineStructureConstant_pos c hk) 2)).mp hc)
+
+/-!
+## C. Uniform bounds across excited shells
+
+The Dirac P splitting has an inverse cube lower bound with the same dependence on
+principal quantum number as the leading logarithmic S correction. Thus one comparison
+at the scale of the ground state correction suffices for every excited shell.
+-/
+
+/-- A bound on the leading logarithmic ground state correction gives a uniform bound
+on the S shift as a fraction of the Dirac P splitting in every excited shell. -/
+lemma leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub
+    (hk : 0 < H.k) (hα : H.fineStructureConstant c < 1) {ε : ℝ} (hε : 0 < ε)
+    (h : H.leadingLogarithmicCorrection c 0 (-1) <
+      ε * (H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 2)) (nᵣ : ℕ) :
+    H.leadingLogarithmicEnergyLevel c (nᵣ + 1) (-1) -
+        H.leadingLogarithmicEnergyLevel c (nᵣ + 1) 1 <
+      ε * (H.diracEnergyLevel c nᵣ (-2) - H.diracEnergyLevel c (nᵣ + 1) 1) := by
+  have ha : |H.fineStructureConstant c| < 1 := by
+    rwa [abs_of_pos (H.fineStructureConstant_pos c hk)]
+  rw [leadingLogarithmicEnergyLevel_neg_one_sub_one,
+    leadingLogarithmicCorrection_neg_one_eq_zero_neg_one_div, Nat.cast_add, Nat.cast_one]
+  refine lt_of_lt_of_le ?_ (mul_le_mul_of_nonneg_left
+    (H.rydbergEnergy_mul_sq_div_le_diracEnergyLevel_sub_of_neg_two c hk.ne' ha nᵣ) hε.le)
+  refine (div_lt_div_of_pos_right h (by positivity : 0 < (nᵣ + 1 + 1 : ℝ) ^ 3)).trans_eq ?_
+  rw [← div_div]
+  ring
+
+/-- In the nonrelativistic limit the leading logarithmic S shift becomes smaller than
+any positive fraction of the Dirac P splitting simultaneously in all excited shells. -/
+lemma eventually_forall_leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub
+    (hk : 0 < H.k) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ c : SpeedOfLight in comap SpeedOfLight.val atTop, ∀ nᵣ : ℕ,
+      H.leadingLogarithmicEnergyLevel c (nᵣ + 1) (-1) -
+          H.leadingLogarithmicEnergyLevel c (nᵣ + 1) 1 <
+        ε * (H.diracEnergyLevel c nᵣ (-2) - H.diracEnergyLevel c (nᵣ + 1) 1) := by
+  have hp := mul_pos hε (half_pos (H.rydbergEnergy_pos hk.ne'))
+  have hl := H.tendsto_leadingLogarithmicCorrection_div_fineStructureConstant_sq 0 (-1)
+  filter_upwards [H.eventually_abs_fineStructureConstant_lt_one,
+    hl.eventually_lt_const hp] with c ha hc
+  apply H.leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub c hk
+    ((le_abs_self _).trans_lt ha) hε
+  exact ((div_lt_iff₀ (pow_pos (H.fineStructureConstant_pos c hk) 2)).mp hc).trans_eq (by ring)
+
+/-- If the leading logarithmic ground state correction is below half the Rydberg energy
+ times the squared fine-structure constant, every excited S level lies between its P partners
+ in the leading logarithmic approximation. -/
+lemma leadingLogarithmicEnergyLevel_neg_one_mem_Ioo_of_leadingLogarithmicCorrection_lt
+    (hk : 0 < H.k) (hα : H.fineStructureConstant c < 1)
+    (h : H.leadingLogarithmicCorrection c 0 (-1) <
+      H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 2) (nᵣ : ℕ) :
+    H.leadingLogarithmicEnergyLevel c (nᵣ + 1) (-1) ∈ Set.Ioo
+      (H.leadingLogarithmicEnergyLevel c (nᵣ + 1) 1)
+      (H.leadingLogarithmicEnergyLevel c nᵣ (-2)) := by
+  have hg := H.leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub
+    c hk hα one_pos (by rwa [one_mul]) nᵣ
+  refine ⟨H.leadingLogarithmicEnergyLevel_one_lt_neg_one c _ hk hα, ?_⟩
+  rw [leadingLogarithmicEnergyLevel_eq_diracEnergyLevel_of_ne_neg_one H c nᵣ (by decide)]
+  rw [one_mul, leadingLogarithmicEnergyLevel_eq_diracEnergyLevel_of_ne_neg_one H c (nᵣ + 1)
+    (by decide : (1 : ℤ) ≠ -1), sub_lt_sub_iff_right] at hg
+  exact hg
 
 end
 end HydrogenAtom

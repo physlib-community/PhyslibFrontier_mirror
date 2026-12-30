@@ -6,8 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicLambShift
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 
 # The leading logarithmic Lamb shift relative to the P splitting
@@ -187,43 +185,16 @@ lemma leadingLogarithmicLambShiftRatio_mem_Ioo (hk : 0 < H.k)
     (hlo : 1 / 138 ≤ H.fineStructureConstant c)
     (hhi : H.fineStructureConstant c ≤ 1 / 137) :
     H.leadingLogarithmicLambShiftRatio c ∈ Set.Ioo 0.118 0.123 := by
-  have hlog : 4.85 < log (H.fineStructureConstant c)⁻¹ ∧
-      log (H.fineStructureConstant c)⁻¹ < 4.94 := by
-    have ha : 0 < H.fineStructureConstant c := by linarith
-    have hmin : (137 : ℝ) ≤ (H.fineStructureConstant c)⁻¹ := by
-      rw [← one_div, le_div_iff₀ ha]
-      linarith
-    have hmax : (H.fineStructureConstant c)⁻¹ ≤ (138 : ℝ) := by
-      rw [← one_div, div_le_iff₀ ha]
-      linarith
-    have hp : log 128 = 7 * log 2 := by
-      rw [show (128 : ℝ) = 2 ^ 7 by norm_num, log_pow]
-      norm_num
-    constructor
-    · refine lt_of_lt_of_le ?_ (log_le_log (by norm_num : (0 : ℝ) < 128)
-        (by linarith : (128 : ℝ) ≤ (H.fineStructureConstant c)⁻¹))
-      linarith [log_two_gt_d9]
-    · have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 138 / 128)
-      rw [log_div (by norm_num) (by norm_num)] at h
-      exact lt_of_le_of_lt (log_le_log (by positivity) hmax) (by linarith [log_two_lt_d9])
-  obtain ⟨hl, hu⟩ := hlog
+  have h := H.leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div_mem_Ioo c hlo hhi
+  rw [leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div] at h
   obtain ⟨hmin, hmax⟩ := H.leadingLogarithmicLambShiftRatio_bounds c hk (by linarith)
   have ha := H.fineStructureConstant_pos c hk
-  constructor
-  · refine lt_of_lt_of_le ?_ hmin
-    rw [div_div, lt_div_iff₀ (by positivity)]
-    calc
-      _ ≤ 0.118 * (3 * 3.15 * (1 + 32 * (1 / 137 : ℝ) ^ 2)) := by
-        gcongr
-        exact pi_lt_d2.le
-      _ < 32 * (1 / 138 : ℝ) * 4.85 := by norm_num
-      _ ≤ _ := by gcongr
-  · refine lt_of_le_of_lt hmax ?_
-    rw [div_lt_iff₀ (by positivity)]
-    calc
-      _ ≤ 32 * (1 / 137 : ℝ) * 4.94 := by gcongr
-      _ < 0.123 * (3 * 3.14 : ℝ) := by norm_num
-      _ ≤ _ := by gcongr; exact pi_gt_d2.le
+  refine ⟨lt_of_lt_of_le ?_ hmin, hmax.trans_lt h.2⟩
+  rw [lt_div_iff₀ (by positivity)]
+  calc
+    _ ≤ 0.118 * (1 + 32 * (1 / 137 : ℝ) ^ 2) := by gcongr
+    _ < 0.119 := by norm_num
+    _ < _ := h.1
 
 end
 end HydrogenAtom

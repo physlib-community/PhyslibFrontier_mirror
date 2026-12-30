@@ -8,12 +8,13 @@ module
 public import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicLambShiftRatio
 /-!
 
-# Ordering of the first excited levels of hydrogen
+# Ordering of excited hydrogen levels
 
 ## i. Overview
 
 We characterize the ordering of the first excited levels in the leading logarithmic
-model by comparing the Lamb shift with the Dirac P splitting.
+model by comparing the Lamb shift with the Dirac P splitting. Near the hydrogen
+coupling the S shift stays below 12.3 percent of the P splitting in every excited shell.
 
 ## ii. Key results
 
@@ -24,6 +25,7 @@ model by comparing the Lamb shift with the Dirac P splitting.
 ## iii. Table of contents
 
 - A. Ordering at finite coupling
+- B. All excited shells near the hydrogen coupling
 
 ## iv. References
 
@@ -69,6 +71,45 @@ lemma leadingLogarithmicEnergyLevel_one_neg_one_mem_Ioo (hk : 0 < H.k)
   have ha : H.fineStructureConstant c < 1 := by linarith
   exact (H.leadingLogarithmicEnergyLevelOrdering_iff c hk ha).mpr
     ((H.leadingLogarithmicLambShiftRatio_mem_Ioo c hk hlo hhi).2.trans (by norm_num))
+
+/-!
+## B. All excited shells near the hydrogen coupling
+-/
+
+/-- For inverse fine-structure constant between 137 and 138 the leading logarithmic S shift
+is less than 12.3 percent of the Dirac P splitting in every excited shell. -/
+lemma leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub_of_bounds
+    (hk : 0 < H.k) (hlo : 1 / 138 ≤ H.fineStructureConstant c)
+    (hhi : H.fineStructureConstant c ≤ 1 / 137) (nᵣ : ℕ) :
+    H.leadingLogarithmicEnergyLevel c (nᵣ + 1) (-1) -
+        H.leadingLogarithmicEnergyLevel c (nᵣ + 1) 1 <
+      0.123 * (H.diracEnergyLevel c nᵣ (-2) - H.diracEnergyLevel c (nᵣ + 1) 1) := by
+  apply H.leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub c hk
+    (by linarith) (by norm_num) _ nᵣ
+  have h := (H.leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div_mem_Ioo c hlo hhi).2
+  have hr := H.rydbergEnergy_pos hk.ne'
+  have ha := H.fineStructureConstant_pos c hk
+  rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection_zero_neg_one_div,
+    div_lt_iff₀ (by positivity)] at h
+  linarith
+
+/-- For inverse fine-structure constant between 137 and 138 the leading logarithmic
+approximation puts every excited S level strictly between its P partners. -/
+lemma leadingLogarithmicEnergyLevel_neg_one_mem_Ioo (hk : 0 < H.k)
+    (hlo : 1 / 138 ≤ H.fineStructureConstant c)
+    (hhi : H.fineStructureConstant c ≤ 1 / 137) (nᵣ : ℕ) :
+    H.leadingLogarithmicEnergyLevel c (nᵣ + 1) (-1) ∈ Set.Ioo
+      (H.leadingLogarithmicEnergyLevel c (nᵣ + 1) 1)
+      (H.leadingLogarithmicEnergyLevel c nᵣ (-2)) := by
+  have hl := H.leadingLogarithmicEnergyLevel_one_lt_neg_one c (nᵣ + 1) hk (by linarith)
+  have hg := H.leadingLogarithmicEnergyLevel_neg_one_sub_one_lt_mul_diracEnergyLevel_sub_of_bounds
+    c hk hlo hhi nᵣ
+  refine ⟨hl, ?_⟩
+  rw [leadingLogarithmicEnergyLevel_eq_diracEnergyLevel_of_ne_neg_one H c nᵣ
+    (by decide : (-2 : ℤ) ≠ -1)]
+  rw [leadingLogarithmicEnergyLevel_eq_diracEnergyLevel_of_ne_neg_one H c (nᵣ + 1)
+    (by decide : (1 : ℤ) ≠ -1)] at hl hg
+  linarith
 
 end
 end HydrogenAtom
