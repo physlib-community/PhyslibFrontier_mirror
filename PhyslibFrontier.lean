@@ -186,6 +186,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.SmoothSeries
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Cosh
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace

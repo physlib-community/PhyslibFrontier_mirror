@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Cosh
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
 /-!
 
@@ -18,6 +19,9 @@ half-strip between imaginary rapidities zero and π. This image is connected.
 For positive masses it avoids real momenta, but its closure meets both the
 physical s-channel and the physical u-channel, even at zero real rapidity.
 
+For positive masses the s invariant parametrizes this image bijectively over the
+upper half-plane. The u invariant does the same over the lower half-plane.
+
 The boundary here is in conserved momentum space. We do not assert that the
 image is open there or that an amplitude is analytic along it.
 
@@ -29,11 +33,15 @@ image is open there or that an amplitude is analytic along it.
   `TwoToTwoKinematics.fixedTransferScattering_add_pi_mul_I_mem_frontier_fixedTransferStrip`
   place both physical edges on its boundary.
 
+- `TwoToTwoKinematics.bijOn_mandelstam_zero_one_fixedTransferStrip` gives the s coordinate.
+- `TwoToTwoKinematics.bijOn_mandelstam_zero_three_fixedTransferStrip` gives the u coordinate.
+
 ## iii. Table of contents
 
 - A. The image of the open half-strip
 - B. Constraints on the closure
 - C. Physical boundary points
+- D. Mandelstam coordinates
 
 ## iv. References
 
@@ -70,6 +78,15 @@ lemma isConnected_fixedTransferStrip : IsConnected (fixedTransferStrip c m n q) 
     (continuous_fixedTransferScattering_ofReal_add_mul_I c m n q).continuousOn
 
 variable {m n} {K : TwoToTwoKinematics ComplexVector}
+
+lemma mem_fixedTransferStrip_iff : K ∈ fixedTransferStrip c m n q ↔
+    ∃ z : ℂ, (0 < z.re ∧ z.im ∈ Ioo 0 π) ∧ fixedTransferScattering c m n q z = K := by
+  constructor
+  · rintro ⟨⟨x, y⟩, h, rfl⟩
+    refine ⟨x + y * Complex.I, ?_, rfl⟩
+    simpa using (show 0 < x ∧ y ∈ Ioo 0 π from h)
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨(z.re, z.im), hz, congrArg (fixedTransferScattering c m n q) (Complex.re_add_im z)⟩
 
 /-- For positive masses at fixed transfer, the s-channel and u-channel Mandelstam invariants
 have positive and negative imaginary parts, respectively, when the relative rapidity has
@@ -157,6 +174,86 @@ lemma fixedTransferScattering_add_pi_mul_I_mem_frontier_fixedTransferStrip {x : 
       (right_mem_Icc.mpr Real.pi_pos.le)
   · exact image_subset_range _ _
       (fixedTransferScattering_add_pi_mul_I_mem_image_physicalRegion c q hm hn x)
+
+/-!
+
+## D. Mandelstam coordinates
+
+-/
+
+include hm hn in
+/-- For positive masses at fixed transfer the s invariant maps the elastic momentum
+image of relative rapidities with positive real part and imaginary part strictly between
+zero and π bijectively onto the upper half-plane. -/
+lemma bijOn_mandelstam_zero_one_fixedTransferStrip :
+    BijOn (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 1)
+      (fixedTransferStrip c m n q) {s | 0 < s.im} := by
+  let a := (transverseMass m q * c.val) ^ 2 + (transverseMass n q * c.val) ^ 2
+  let b := 2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)
+  have hb : 0 < b := by
+    have := c.pos
+    have := transverseMass_pos q hm
+    have := transverseMass_pos q hn
+    dsimp [b]
+    positivity
+  have hb' := Complex.ofReal_ne_zero.mpr hb.ne'
+  refine ⟨fun _ h => (mandelstam_im_pos_and_neg_of_mem_fixedTransferStrip c q hm hn h).1, ?_, ?_⟩
+  · intro K hK L hL he
+    obtain ⟨z, hz, rfl⟩ := (mem_fixedTransferStrip_iff c q).mp hK
+    obtain ⟨w, hw, rfl⟩ := (mem_fixedTransferStrip_iff c q).mp hL
+    simp only [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh,
+      add_right_inj] at he
+    exact congrArg _ (Complex.injOn_cosh hz hw (mul_left_cancel₀ hb' he))
+  · intro s hs
+    have hp : 0 < ((s - a) / (b : ℂ)).im := by
+      rw [Complex.div_ofReal_im, Complex.sub_im, Complex.ofReal_im, sub_zero]
+      exact div_pos hs hb
+    obtain ⟨z, hz, he⟩ := Complex.bijOn_cosh.surjOn hp
+    refine ⟨_, (mem_fixedTransferStrip_iff c q).mpr ⟨z, hz, rfl⟩, ?_⟩
+    dsimp only
+    rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, he,
+      mul_div_cancel₀ _ hb', add_sub_cancel]
+
+/-- The sum of the s and u invariants is fixed by the masses and transverse
+momentum on the closure of the elastic momentum image of relative rapidities with
+positive real part and imaginary part strictly between zero and π. -/
+lemma mandelstam_zero_one_add_mandelstam_zero_three_of_mem_closure_fixedTransferStrip
+    (hK : K ∈ closure (fixedTransferStrip c m n q)) :
+    K.mandelstam 0 1 + K.mandelstam 0 3 =
+      Complex.ofReal ((∑ i : Fin 4, (![m, n, m, n] i * c.val) ^ 2) + (2 * (q * c.val)) ^ 2) := by
+  obtain ⟨hs, ht⟩ := closure_fixedTransferStrip_subset c m n q hK
+  have h := IsOnShell.mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three hs
+  rw [show K.mandelstam 0 2 = _ from ht] at h
+  rw [show algebraMap ℝ ℂ = Complex.ofRealHom from rfl, Complex.ofRealHom_eq_coe] at h
+  rw [Complex.ofReal_add, Complex.ofReal_pow, Complex.ofReal_mul, Complex.ofReal_ofNat]
+  linear_combination h
+
+include hm hn in
+/-- For positive masses at fixed transfer the u invariant maps the elastic momentum
+image of relative rapidities with positive real part and imaginary part strictly between
+zero and π bijectively onto the lower half-plane. -/
+lemma bijOn_mandelstam_zero_three_fixedTransferStrip :
+    BijOn (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 3)
+      (fixedTransferStrip c m n q) {u | u.im < 0} := by
+  have hs := bijOn_mandelstam_zero_one_fixedTransferStrip c q hm hn
+  let a := (∑ i : Fin 4, (![m, n, m, n] i * c.val) ^ 2) + (2 * (q * c.val)) ^ 2
+  have hsum : ∀ L ∈ fixedTransferStrip c m n q,
+      L.mandelstam 0 1 + L.mandelstam 0 3 = (a : ℂ) := fun _ h =>
+    mandelstam_zero_one_add_mandelstam_zero_three_of_mem_closure_fixedTransferStrip c q
+      (subset_closure h)
+  refine ⟨fun _ h => (mandelstam_im_pos_and_neg_of_mem_fixedTransferStrip c q hm hn h).2, ?_, ?_⟩
+  · intro K hK L hL he
+    apply hs.injOn hK hL
+    dsimp only at he ⊢
+    exact add_right_cancel ((hsum K hK).trans ((hsum L hL).symm.trans (by rw [he])))
+  · intro u hu
+    have hp : 0 < ((a : ℂ) - u).im := by
+      rw [Complex.sub_im, Complex.ofReal_im, sub_pos]
+      exact hu
+    obtain ⟨K, hK, he⟩ := hs.surjOn hp
+    refine ⟨K, hK, ?_⟩
+    dsimp only at he ⊢
+    linear_combination hsum K hK - he
 
 end
 

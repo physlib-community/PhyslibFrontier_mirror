@@ -93,7 +93,15 @@ they are Minkowski squares of four-momenta.
   The strip lemmas document the rapidity bounds and identify the s and u edges at imaginary
   rapidities zero and π, respectively.
 
+- `FixedTransferStrip.lean` section D uses `Complex.bijOn_cosh` to prove that s and u
+  separately parametrize the elastic strip image bijectively over the upper and lower
+  half-planes respectively for positive masses. Their sum is constant even on the closure.
+  Uniqueness is only within this family, not on the whole shell.
+
 ## Next steps
+
+For analytic applications of these coordinates, establish holomorphic inverse rapidity
+on the open half-plane and control its limits on both physical rays.
 
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.

@@ -171,6 +171,16 @@ lemma mandelstam_fixedTransferScattering_zero_one :
   simp [mandelstam_eq_minkowskiForm, fixedTransferScattering_momentum,
     forwardScattering_momentum, transverseRapidityMomentum_add_neg]
 
+/-- The s invariant in elastic scattering is affine in the hyperbolic cosine of
+relative rapidity at fixed transfer. -/
+lemma mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh :
+    (fixedTransferScattering c m n q z).mandelstam 0 1 =
+      ↑((transverseMass m q * c.val) ^ 2 + (transverseMass n q * c.val) ^ 2) +
+      ↑(2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)) * Complex.cosh z := by
+  rw [mandelstam_fixedTransferScattering_zero_one, mandelstam_forwardScattering_zero_one]
+  push_cast
+  ring
+
 /-- In elastic scattering with reversed transverse momenta, the transfer invariant
 is minus the square of twice the incoming transverse momentum. -/
 lemma mandelstam_fixedTransferScattering_zero_two :
