@@ -96,6 +96,11 @@ argument order `f p q`, momentum first).
     the ground state `Ω` that carries out the flow (identity if there is none), with coherent states
     following the classical trajectory.
 
+- `CCRSystem/SymmetricProduct.lean`: exact Dirac correspondence for quadratic monomials
+  against linear and quadratic monomials for particles and smeared fields. The classical
+  product rules in section C of `LinearObservable.lean` and `SmearedField.lean` match the
+  commutators term by term under symmetric ordering.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -126,7 +131,7 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Extend exact correspondence to symmetrically ordered quadratic observables.
+1. Extend the quadratic monomial identities by linearity to finite sums.
 2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of

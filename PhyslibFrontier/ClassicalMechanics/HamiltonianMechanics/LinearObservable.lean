@@ -37,6 +37,7 @@ momentum `p` first and the position `q` second.
 
 - A. Linear observables
 - B. Poisson brackets of linear observables
+- C. Products of linear observables
 
 ## iv. References
 
@@ -100,5 +101,45 @@ lemma poissonBracket_linearObservable (x y : X × X) (p q : X) :
     (hasGradientAt_linearObservable_position x p q)
     (hasGradientAt_linearObservable_momentum y p q)
     (hasGradientAt_linearObservable_position y p q)
+
+/-!
+
+## C. Products of linear observables
+
+-/
+
+/-- The Poisson bracket of a quadratic monomial with a linear observable is linear. -/
+lemma poissonBracket_mul_linearObservable (x y z : X × X) (p q : X) :
+    poissonBracket (fun p q => linearObservable x p q * linearObservable y p q)
+      (linearObservable z) p q =
+      poissonBracket (linearObservable x) (linearObservable z) p q * linearObservable y p q +
+      poissonBracket (linearObservable y) (linearObservable z) p q * linearObservable x p q := by
+  rw [poissonBracket_mul_left (linearObservable x) (linearObservable y) _ p q
+    (hasGradientAt_linearObservable_momentum x p q).differentiableAt
+    (hasGradientAt_linearObservable_momentum y p q).differentiableAt
+    (hasGradientAt_linearObservable_position x p q).differentiableAt
+    (hasGradientAt_linearObservable_position y p q).differentiableAt,
+    mul_comm (linearObservable x p q)]
+
+/-- The Poisson bracket of two quadratic monomials pairs each factor of the first with
+one factor of the second and multiplies their bracket by the two remaining factors. -/
+lemma poissonBracket_mul_linearObservable_mul_linearObservable (x y z w : X × X) (p q : X) :
+    poissonBracket (fun p q => linearObservable x p q * linearObservable y p q)
+      (fun p q => linearObservable z p q * linearObservable w p q) p q =
+      poissonBracket (linearObservable x) (linearObservable z) p q *
+        (linearObservable y p q * linearObservable w p q) +
+      poissonBracket (linearObservable y) (linearObservable z) p q *
+        (linearObservable x p q * linearObservable w p q) +
+      poissonBracket (linearObservable x) (linearObservable w) p q *
+        (linearObservable y p q * linearObservable z p q) +
+      poissonBracket (linearObservable y) (linearObservable w) p q *
+        (linearObservable x p q * linearObservable z p q) := by
+  rw [poissonBracket_mul_right _ (linearObservable z) (linearObservable w) p q
+    (hasGradientAt_linearObservable_momentum z p q).differentiableAt
+    (hasGradientAt_linearObservable_momentum w p q).differentiableAt
+    (hasGradientAt_linearObservable_position z p q).differentiableAt
+    (hasGradientAt_linearObservable_position w p q).differentiableAt,
+    poissonBracket_mul_linearObservable, poissonBracket_mul_linearObservable]
+  ring
 
 end ClassicalMechanics

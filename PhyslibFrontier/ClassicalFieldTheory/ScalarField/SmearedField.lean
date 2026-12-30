@@ -41,6 +41,7 @@ The Poisson bracket of two smeared fields is the symplectic form of their test f
 
 - A. Smeared fields
 - B. Poisson brackets of smeared fields
+- C. Products of smeared fields
 
 ## iv. References
 
@@ -72,6 +73,11 @@ the field with coefficient vector `(f, g)`. The momentum `π` is the first argum
 noncomputable def smearedField (x : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) (π φ : Space d →₂[volume] ℝ) :
     ℝ :=
   ClassicalMechanics.linearObservable (x.1.toLp 2, x.2.toLp 2) π φ
+
+/-- A smeared field is a linear observable with the two test functions as coefficients. -/
+lemma smearedField_eq_linearObservable (x : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) :
+    smearedField x = ClassicalMechanics.linearObservable
+      (x.1.toLp 2 volume, x.2.toLp 2 volume) := rfl
 
 /-- The smeared field of a pair `x = (f, g)` of test functions is `∫ f φ + ∫ g π`, for the field `φ`
 and its canonical momentum `π`. -/
@@ -106,5 +112,43 @@ lemma poissonBracket_smearedField (x y : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ
     ClassicalMechanics.poissonBracket (smearedField x) (smearedField y) π φ =
       symplecticForm d x y :=
   ClassicalMechanics.poissonBracket_linearObservable _ _ π φ
+
+/-!
+
+## C. Products of smeared fields
+
+-/
+
+open ClassicalMechanics
+
+/-- The Poisson bracket of a product of two smeared fields with a third is linear in the
+field and its momentum. -/
+lemma poissonBracket_mul_smearedField
+    (x y z : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))
+    (π φ : Space d →₂[volume] ℝ) :
+    poissonBracket (fun π φ => smearedField x π φ * smearedField y π φ)
+      (smearedField z) π φ =
+      poissonBracket (smearedField x) (smearedField z) π φ * smearedField y π φ +
+      poissonBracket (smearedField y) (smearedField z) π φ * smearedField x π φ := by
+  simp only [smearedField_eq_linearObservable]
+  exact poissonBracket_mul_linearObservable _ _ _ π φ
+
+/-- The Poisson bracket of two products of two smeared fields each is a sum over the
+four ways to pair a field from each product. -/
+lemma poissonBracket_mul_smearedField_mul_smearedField
+    (x y z w : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))
+    (π φ : Space d →₂[volume] ℝ) :
+    poissonBracket (fun π φ => smearedField x π φ * smearedField y π φ)
+      (fun π φ => smearedField z π φ * smearedField w π φ) π φ =
+      poissonBracket (smearedField x) (smearedField z) π φ *
+        (smearedField y π φ * smearedField w π φ) +
+      poissonBracket (smearedField y) (smearedField z) π φ *
+        (smearedField x π φ * smearedField w π φ) +
+      poissonBracket (smearedField x) (smearedField w) π φ *
+        (smearedField y π φ * smearedField z π φ) +
+      poissonBracket (smearedField y) (smearedField w) π φ *
+        (smearedField x π φ * smearedField z π φ) := by
+  simp only [smearedField_eq_linearObservable]
+  exact poissonBracket_mul_linearObservable_mul_linearObservable _ _ _ _ π φ
 
 end ScalarField

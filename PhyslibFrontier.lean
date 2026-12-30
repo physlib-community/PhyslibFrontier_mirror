@@ -362,6 +362,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.DiracCorrespondence
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
+import PhyslibFrontier.QuantumMechanics.CCRSystem.SymmetricProduct
 import PhyslibFrontier.QuantumMechanics.HarmonicOscillator.BosonicMode
 import PhyslibFrontier.QuantumMechanics.HarmonicOscillator.QuantumEvolution
 import PhyslibFrontier.QuantumMechanics.HilbertSpaces.FermionicFockSpace.Basic
