@@ -2,7 +2,6 @@ Done: QFT/PerturbationTheory/CombinedDenominator proves the two-line identity, a
 
 Done: SchwingerKernel proves joint integrability and both integration formulas. ScalarPropagator/PowerIntegral gives the unnormalised loop integral. DimensionalMasterIntegral proves the normalised master integral for d < 2n, defines its real-dimensional continuation and extracts the squared-line pole at fixed positive Δ.
 
-Next: complete the square for the scalar bubble, justify momentum and parameter exchange, and integrate the pole coefficient. Use mul_dimensionalMasterIntegral_two for a continuous extension after multiplying by ε; the fixed-Δ limit alone does not justify exchanging limit and integration.
 
 The independent scalarPropagator is in ScalarPropagator/Basic. CombinedDenominator/Basic uses AffineMap.lineMap for hasDerivAt_combinedDenominator. Normalisation uses combinedDenominator_self.
 
@@ -11,3 +10,7 @@ Done: both parameter identities document the weights and denominators. The power
 Done: updated propagator imports and shared schwingerGammaArgument_pos across the three convergence arguments.
 
 Done: documented the gamma product, Gaussian factor and explicit convergence thresholds.
+
+Done: ScalarBubble combines two positive squared masses, completes the square and proves joint integrability for d < 4. DimensionalIntegral connects the momentum integral to the real-dimensional definition and proves the integrated pole coefficient by continuity. All requested cases are covered.
+
+Done: EffectiveMassSquared documents the parameter-dependent momentum shift. EffectiveMassSquared also collects continuity results. Kernel proves joint integrability. Integrand groups both parameter identities.
