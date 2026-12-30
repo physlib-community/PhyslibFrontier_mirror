@@ -37,6 +37,7 @@ condition of thermal equilibrium.
 
 - A. The two-point function
 - B. The time shift by an imaginary time
+- C. Detailed balance from single-mode correlations
 
 ## iv. References
 
@@ -123,6 +124,20 @@ lemma freeTwoPointFunction_ofReal (t : ℝ) :
   simp only [I_sq, I_pow_three]
   ring
 
+/-- Scaling the first field scales the two-point function at every complex time. -/
+lemma freeTwoPointFunction_smul_left (r : ℝ) (z : ℂ) :
+    freeTwoPointFunction ρ ε (r • x) y z = r * freeTwoPointFunction ρ ε x y z := by
+  simp only [freeTwoPointFunction_apply, Prod.smul_fst, Prod.smul_snd, smul_apply,
+    ofReal_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- Scaling the second field scales the two-point function at every complex time. -/
+lemma freeTwoPointFunction_smul_right (r : ℝ) (z : ℂ) :
+    freeTwoPointFunction ρ ε x (r • y) z = r * freeTwoPointFunction ρ ε x y z := by
+  simp only [freeTwoPointFunction_apply, Prod.smul_fst, Prod.smul_snd, smul_apply,
+    ofReal_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
 /-!
 
 ## B. The time shift by an imaginary time
@@ -155,6 +170,64 @@ lemma freeTwoPointFunction_add_I_mul {β : ℝ}
   linear_combination
     ((x.1 i - I * x.2 i) * (y.1 i + I * y.2 i) * cexp (ε i * t * I) / 2) * h' +
     ((x.1 i + I * x.2 i) * (y.1 i - I * y.2 i) * cexp (-(ε i * t) * I) / 2) * h
+
+/-!
+
+## C. Detailed balance from single-mode correlations
+
+-/
+
+/-- The position autocorrelation of one oscillator is a weighted sum of positive- and
+negative-frequency terms. -/
+lemma freeTwoPointFunction_basis_zero_basis_zero (i : Fin n) (z : ℂ) :
+    freeTwoPointFunction ρ ε (basis i, 0) (basis i, 0) z =
+      ((1 + ρ i) * cexp (ε i * z * I) + ρ i * cexp (-(ε i * z) * I)) / 2 := by
+  rw [freeTwoPointFunction_apply, Finset.sum_eq_single i]
+  · simp
+  · intro j _ hj
+    simp [basis_apply, Ne.symm hj]
+  · simp
+
+/-- The position-momentum correlation of one oscillator is proportional to the difference of
+the two frequency terms in its position autocorrelation. -/
+lemma freeTwoPointFunction_basis_zero_zero_basis (i : Fin n) (z : ℂ) :
+    freeTwoPointFunction ρ ε (basis i, 0) (0, basis i) z =
+      I * (((1 + ρ i) * cexp (ε i * z * I) - ρ i * cexp (-(ε i * z) * I)) / 2) := by
+  rw [freeTwoPointFunction_apply, Finset.sum_eq_single i]
+  · simp
+    ring
+  · intro j _ hj
+    simp [basis_apply, Ne.symm hj]
+  · simp
+
+/-- Interchanging position and momentum reverses the sign of their free correlation. -/
+lemma freeTwoPointFunction_zero_basis_basis_zero (i : Fin n) (z : ℂ) :
+    freeTwoPointFunction ρ ε (0, basis i) (basis i, 0) z =
+      -freeTwoPointFunction ρ ε (basis i, 0) (0, basis i) z := by
+  simp only [freeTwoPointFunction_apply, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp only [zero_apply, ofReal_zero, zero_sub, mul_neg, mul_zero, add_zero, neg_mul,
+    zero_add, sub_zero]
+  ring
+
+variable {ρ ε}
+
+/-- Each oscillator obeys detailed balance if the field two-point function at the imaginary
+time set by the inverse temperature equals the equal-time correlation in reversed field order. -/
+lemma mul_exp_sub_one_eq_one_of_freeTwoPointFunction_I_mul {β : ℝ}
+    (h : ∀ x y, freeTwoPointFunction ρ ε x y (I * β) = freeTwoPointFunction ρ ε y x 0)
+    (i : Fin n) : (ρ i : ℝ) * (Real.exp (β * ε i) - 1) = 1 := by
+  have hq := h (basis i, 0) (basis i, 0)
+  have hp := h (basis i, 0) (0, basis i)
+  rw [freeTwoPointFunction_zero_basis_basis_zero] at hp
+  have hz : -((ε i : ℂ) * (I * β)) * I = β * ε i := by
+    linear_combination -(ε i : ℂ) * β * I_sq
+  simp only [freeTwoPointFunction_basis_zero_basis_zero, freeTwoPointFunction_basis_zero_zero_basis,
+    hz, mul_zero, neg_zero, zero_mul, exp_zero] at hq hp
+  rw [← mul_neg] at hp
+  have he : (ρ i : ℂ) * (cexp (β * ε i) - 1) = 1 := by
+    linear_combination hq - mul_left_cancel₀ I_ne_zero hp
+  exact_mod_cast he
 
 end
 

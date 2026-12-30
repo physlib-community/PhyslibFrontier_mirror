@@ -28,13 +28,16 @@ compare the thermal state directly with a vacuum even in a different representat
   gives the KMS condition on Weyl operators.
 - `WeylSystem.exists_isQuasiFree_isKMSOnWeylOperators_leftArakiWoods` : simultaneous realisation
   of all positive temperatures in the doubled Schrödinger representation.
+- `WeylSystem.IsQuasiFree.thermalCovariance_of_isKMSOnWeylOperators` : equilibrium fixes the
+  covariance among states with occupation covariance.
 - `WeylSystem.IsQuasiFree.tendsto_inner_prod_thermalCovariance_atTop` : convergence of arbitrary
   finite Weyl correlations to vacuum correlations.
 
 ## iii. Table of contents
 
 - A. Thermal equilibrium in the doubled system
-- B. Zero-temperature limit
+- B. Thermal covariance from equilibrium
+- C. Zero-temperature limit
 
 ## iv. References
 
@@ -50,7 +53,7 @@ compare the thermal state directly with a vacuum even in a different representat
 namespace QuantumMechanics.WeylSystem
 
 open Complex Filter
-open scoped InnerProductSpace Topology
+open scoped InnerProductSpace Topology NNReal
 
 variable {n : ℕ} {ε : Fin n → ℝ} {β : ℝ}
 variable? {H : Type*} [QuantumHilbertSpace H] =>
@@ -98,15 +101,30 @@ lemma exists_isQuasiFree_isKMSOnWeylOperators_leftArakiWoods (hε : ∀ i, 0 < �
 
 /-!
 
-## B. Zero-temperature limit
+## B. Thermal covariance from equilibrium
+
+-/
+
+variable {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)} {Ω : H}
+  {ρ : Fin n → ℝ≥0}
+
+/-- A quasi-free equilibrium state with occupation covariance has thermal covariance. -/
+lemma IsQuasiFree.thermalCovariance_of_isKMSOnWeylOperators
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω)
+    (hk : W.IsKMSOnWeylOperators Ω ε β) : W.IsQuasiFree (Space.thermalCovariance ε β) Ω := by
+  rw [(h.isKMSOnWeylOperators_iff_boseEinsteinOccupation.mp hk).2] at h
+  exact h
+
+/-!
+
+## C. Zero-temperature limit
 
 -/
 
 variable? {K : Type*} [QuantumHilbertSpace K] =>
   {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-variable {W : WeylSystem (Space.symplecticForm n) (H →L[ℂ] H)} {Ω : H}
-  {U : ℝ → WeylSystem (Space.symplecticForm n) (K →L[ℂ] K)} {Ψ : ℝ → K}
+variable {U : ℝ → WeylSystem (Space.symplecticForm n) (K →L[ℂ] K)} {Ψ : ℝ → K}
 
 /-- The thermal expectation of each Weyl operator tends to its vacuum expectation as the
 temperature tends to zero. -/

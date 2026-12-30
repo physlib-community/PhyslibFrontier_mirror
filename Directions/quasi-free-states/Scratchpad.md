@@ -109,20 +109,24 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   for both representations at every occupation. This constructs the group, not its generator.
   The cyclic extensionality lemma in `Basic.lean` uses `QuantumHilbertSpace` only for the source.
 
+- KMS converse for occupation covariance: `IsQuasiFree.isKMSOnWeylOperators_iff` in
+  `IsQuasiFree/IsKMSOnWeylOperators.lean`. Strip uniqueness and differentiation in amplitude
+  give field exchange; position and momentum probes isolate the occupation term in
+  `FreeTwoPointFunction.lean` (`mul_exp_sub_one_eq_one_of_freeTwoPointFunction_I_mul`).
+  `IsQuasiFree/IsKMSOnWeylOperators.lean` also gives positivity of
+  each `β ε_i`, Bose–Einstein classification and uniqueness of finite Weyl correlations.
+  `IsQuasiFree/ThermalCovariance.lean` recovers thermal covariance.
+
 ## Next steps
 
-1. Prove the converse (Thm 9.4 (12)): KMS forces `ρ_i (e^{βε_i} - 1) = 1`. By
-   `Complex.eqOn_of_isBounded_strip` the continuation is `e^{-freeTwoPointFunction}` times the
-   one-point functions, so `e^{-G_{x,y}(iβ)} = e^{-G_{y,x}(0)}`. Take `x = (e_i, 0)` and
-   `y = (e_i, 0)` for the equation, and `y = (0, π e_i)` to exclude `e^{βε_i} = 1`.
-2. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
+1. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
    Also Araki–Woods for infinitely many modes, on a general phase space.
-3. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
+2. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
    needs `⟨Ψ, W(y)Ψ⟩` from the moments, for example from the convergent series of `‖Φ(y)ⁿΨ‖`.
-4. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
+3. Quasi-free states as states on `WeylAlgebra` (Physlib `ProbabilisticTheory.State` needs a
    `PartialOrder`/`StarOrderedRing` on the algebra), and then `IsKMSState` for the thermal state:
    `IsKMSOnWeylOperators` is for Weyl operators only. Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
-5. Fermionic quasi-free states for `CARSystem` (the CAR part of Section 9), then Araki–Wyss.
-6. Example in the Schrödinger representation: the Gaussian ground state wavefunction.
+4. Fermionic quasi-free states for `CARSystem` (the CAR part of Section 9), then Araki–Wyss.
+5. Example in the Schrödinger representation: the Gaussian ground state wavefunction.

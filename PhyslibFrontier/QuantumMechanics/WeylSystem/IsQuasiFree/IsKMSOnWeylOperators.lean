@@ -5,9 +5,11 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsKMSOnWeylOperators
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.Basic
 public import PhyslibFrontier.SpaceAndTime.Space.FreeTwoPointFunction
+public import PhyslibFrontier.StatisticalMechanics.BoseEinsteinOccupation
 /-!
 
 # The KMS condition in quasi-free states
@@ -19,8 +21,8 @@ inverse temperature `β` is expressed by the KMS condition, `WeylSystem.IsKMSOnW
 
 Let `Ω` be a quasi-free state where oscillator `i` holds `ρ_i` quanta on average. It is stationary,
 and its correlations are given by the two-point function `Space.freeTwoPointFunction`. We show that
-it satisfies the KMS condition if `ρ_i (e^{β ε_i} - 1) = 1` for every oscillator. This is the
-Bose–Einstein distribution of the quanta.
+it satisfies the KMS condition exactly when `ρ_i (e^{β ε_i} - 1) = 1` for every oscillator.
+This is the Bose–Einstein distribution of the quanta.
 
 ## ii. Key results
 
@@ -28,11 +30,15 @@ Bose–Einstein distribution of the quanta.
 - `WeylSystem.IsQuasiFree.inner_apply_mul_apply_freeEvolution` : the correlations at real times.
 - `WeylSystem.IsQuasiFree.isKMSOnWeylOperators` : the free thermal states satisfy the KMS
   condition.
+- `WeylSystem.IsQuasiFree.isKMSOnWeylOperators_iff` : the converse for occupation covariance.
+- `WeylSystem.IsQuasiFree.inner_prod_eq_of_isKMSOnWeylOperators` : uniqueness of equilibrium
+  correlations among quasi-free states with occupation covariance.
 
 ## iii. Table of contents
 
 - A. Correlations in a quasi-free state
 - B. Thermal equilibrium
+- C. Recovering occupations from the KMS condition
 
 ## iv. References
 
@@ -119,6 +125,106 @@ lemma IsQuasiFree.isKMSOnWeylOperators (h : W.IsQuasiFree (Space.occupationCovar
     fun t => (h.inner_apply_mul_apply_freeEvolution ε t x y).symm, fun t => ?_⟩
   dsimp only
   rw [h.inner_apply_freeEvolution_mul_apply, Space.freeTwoPointFunction_add_I_mul x y hρ]
+
+/-!
+
+## C. Recovering occupations from the KMS condition
+
+-/
+
+variable {ε : Fin n → ℝ} {β : ℝ}
+
+/-- In a quasi-free KMS state of free oscillators, shifting time by the inverse temperature
+in the imaginary direction exchanges the two Weyl operators in their correlation divided by
+the product of their one-point expectations. -/
+lemma IsQuasiFree.exp_neg_freeTwoPointFunction_add_I_mul
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω)
+    (hk : W.IsKMSOnWeylOperators Ω ε β) (x y : Space n × Space n) (t : ℝ) :
+    cexp (-Space.freeTwoPointFunction ρ ε x y (t + I * β)) =
+      cexp (-Space.freeTwoPointFunction ρ ε y x (-t)) := by
+  obtain ⟨F, hd, hc, hb, h₀, hβ⟩ := hk x y
+  have hg := ((Space.differentiable_freeTwoPointFunction ρ ε x y).neg.cexp).const_mul
+    (⟪Ω, W x Ω⟫_ℂ * ⟪Ω, W y Ω⟫_ℂ)
+  have he := Complex.eqOn_of_isBounded_strip hd hc hb hg.differentiableOn
+    hg.continuous.continuousOn (Space.isBounded_image_mul_exp_neg_freeTwoPointFunction ρ ε x y _ β)
+    (fun s => (h₀ s).trans (h.inner_apply_mul_apply_freeEvolution ε s x y))
+  have ht := he (show (t : ℂ) + I * β ∈ im ⁻¹' Set.uIcc 0 β by simp)
+  rw [hβ, h.inner_apply_freeEvolution_mul_apply] at ht
+  have hn : ⟪Ω, W x Ω⟫_ℂ * ⟪Ω, W y Ω⟫_ℂ ≠ 0 := by
+    rw [h, h]
+    exact mul_ne_zero (exp_ne_zero _) (exp_ne_zero _)
+  exact mul_left_cancel₀ hn ht.symm
+
+/-- The KMS condition on Weyl operators implies the imaginary-time exchange identity for the
+field two-point function in a quasi-free state of free oscillators. -/
+lemma IsQuasiFree.freeTwoPointFunction_add_I_mul
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω)
+    (hk : W.IsKMSOnWeylOperators Ω ε β) (x y : Space n × Space n) (t : ℝ) :
+    Space.freeTwoPointFunction ρ ε x y (t + I * β) = Space.freeTwoPointFunction ρ ε y x (-t) := by
+  have he : (fun r : ℝ => cexp (-(r * Space.freeTwoPointFunction ρ ε x y (t + I * β)))) =
+      (fun r : ℝ => cexp (-(r * Space.freeTwoPointFunction ρ ε y x (-t)))) := by
+    funext r
+    simpa only [Space.freeTwoPointFunction_smul_left, Space.freeTwoPointFunction_smul_right]
+      using h.exp_neg_freeTwoPointFunction_add_I_mul hk (r • x) y t
+  have hd (c : ℂ) : HasDerivAt (fun r : ℝ => cexp (-(r * c))) (-c) 0 := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).ofReal_comp.mul_const c).neg.cexp
+  have hx := hd (Space.freeTwoPointFunction ρ ε x y (t + I * β))
+  rw [he] at hx
+  exact neg_injective (hx.unique (hd _))
+
+/-- A quasi-free state with occupation covariance satisfies the KMS condition on Weyl
+operators exactly when every mode obeys Bose–Einstein detailed balance. -/
+lemma IsQuasiFree.isKMSOnWeylOperators_iff
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω) :
+    W.IsKMSOnWeylOperators Ω ε β ↔ ∀ i, (ρ i : ℝ) * (Real.exp (β * ε i) - 1) = 1 := by
+  refine ⟨fun hk => Space.mul_exp_sub_one_eq_one_of_freeTwoPointFunction_I_mul ?_,
+    h.isKMSOnWeylOperators⟩
+  intro x y
+  simpa using h.freeTwoPointFunction_add_I_mul hk x y 0
+
+/-- In a quasi-free equilibrium state with occupation covariance the product of inverse
+ temperature and frequency is strictly positive for every oscillator. -/
+lemma IsQuasiFree.mul_pos_of_isKMSOnWeylOperators
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω)
+    (hk : W.IsKMSOnWeylOperators Ω ε β) (i : Fin n) : 0 < β * ε i := by
+  rw [← Real.one_lt_exp_iff, ← sub_pos]
+  by_contra! hn
+  have he := mul_nonpos_of_nonneg_of_nonpos (ρ i).coe_nonneg hn
+  rw [h.isKMSOnWeylOperators_iff.mp hk i] at he
+  exact one_pos.not_ge he
+
+/-- Among quasi-free states with occupation covariance, the KMS condition singles out the
+Bose–Einstein occupations at strictly positive dimensionless energies. -/
+lemma IsQuasiFree.isKMSOnWeylOperators_iff_boseEinsteinOccupation
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω) :
+    W.IsKMSOnWeylOperators Ω ε β ↔
+      (∀ i, 0 < β * ε i) ∧ ρ = fun i => boseEinsteinOccupation (β * ε i) := by
+  constructor
+  · intro hk
+    have hp := h.mul_pos_of_isKMSOnWeylOperators hk
+    exact ⟨hp, funext fun i => ((boseEinsteinOccupation_eq_iff (hp i) _).mpr
+      (h.isKMSOnWeylOperators_iff.mp hk i)).symm⟩
+  · rintro ⟨hp, rfl⟩
+    exact h.isKMSOnWeylOperators fun i => (boseEinsteinOccupation_eq_iff (hp i) _).mp rfl
+
+variable? {K : Type*} [QuantumHilbertSpace K] =>
+  {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
+
+/-- At fixed frequencies and inverse temperature all quasi-free KMS states with occupation
+covariance agree on finite Weyl correlations, even in different representations. -/
+lemma IsQuasiFree.inner_prod_eq_of_isKMSOnWeylOperators
+    {W' : WeylSystem (Space.symplecticForm n) (K →L[ℂ] K)} {Ω' : K} {ρ' : Fin n → ℝ≥0}
+    (h : W.IsQuasiFree (Space.occupationCovariance ρ) Ω)
+    (h' : W'.IsQuasiFree (Space.occupationCovariance ρ') Ω')
+    (hk : W.IsKMSOnWeylOperators Ω ε β) (hk' : W'.IsKMSOnWeylOperators Ω' ε β)
+    {m : ℕ} (x : Fin m → Space n × Space n) :
+    ⟪Ω, (List.ofFn fun i => W (x i)).prod Ω⟫_ℂ =
+      ⟪Ω', (List.ofFn fun i => W' (x i)).prod Ω'⟫_ℂ := by
+  simp only [prod_ofFn_apply, smul_apply, inner_smul_right]
+  have he := (h.isKMSOnWeylOperators_iff_boseEinsteinOccupation.mp hk).2.trans
+    (h'.isKMSOnWeylOperators_iff_boseEinsteinOccupation.mp hk').2.symm
+  subst ρ'
+  rw [h, h']
 
 end WeylSystem
 
