@@ -65,6 +65,16 @@ noncomputable def traceReverse (h : MetricPerturbation d) : MetricPerturbation d
 lemma traceReverse_apply (h : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
     h.traceReverse x μ ν = h x μ ν - 1 / 2 * η μ ν * h.trace x := rfl
 
+/-- Trace reversal subtracts the Minkowski metric times the gauge parameter's divergence
+from the usual gauge shift of the metric perturbation. -/
+lemma traceReverse_gaugeTransform (ξ : SpaceTime d → Lorentz.CoVector d)
+    (h : MetricPerturbation d) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    (gaugeTransform ξ h).traceReverse x μ ν = h.traceReverse x μ ν +
+      ∂_ μ (fun y => ξ y ν) x + ∂_ ν (fun y => ξ y μ) x -
+      η μ ν * ∑ ρ, η ρ ρ * ∂_ ρ (fun y => ξ y ρ) x := by
+  rw [traceReverse_apply, gaugeTransform_apply, trace_gaugeTransform, traceReverse_apply]
+  ring
+
 @[simp]
 lemma traceReverse_zero : (0 : MetricPerturbation d).traceReverse = 0 := by
   ext
@@ -163,5 +173,20 @@ lemma divergence_traceReverse (hh : ContDiff ℝ 1 h.val)
   · intro μ _ hμ
     simp [minkowskiMatrix.off_diag_zero hμ]
   · simp
+
+/-- A gauge transformation shifts the divergence of the trace-reversed perturbation by
+  the wave operator applied to the gauge parameter. -/
+lemma divergence_traceReverse_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
+    (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ)) (hh : ContDiff ℝ 1 h.val)
+    (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    (gaugeTransform ξ h).traceReverse.divergence x ν =
+      h.traceReverse.divergence x ν + dAlembertian (fun y => ξ y ν) x := by
+  rw [divergence_traceReverse (contDiff_gaugeTransform hξ hh), divergence_traceReverse hh,
+    deriv_trace_gaugeTransform hξ hh, divergence_apply, divergence_apply, dAlembertian_apply]
+  simp only [deriv_trace hh, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
+    smul_eq_mul]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [deriv_gaugeTransform hξ hh, deriv_commute μ ν _ (hξ μ)]
+  ring
 
 end GeneralRelativity.MetricPerturbation

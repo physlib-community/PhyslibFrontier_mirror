@@ -106,6 +106,25 @@ lemma contDiff_trace {h : MetricPerturbation d} {n : WithTop ℕ∞} (hh : ContD
     ContDiff ℝ n h.trace :=
   trace_eq_sum h ▸ ContDiff.sum fun μ _ => contDiff_const.mul (contDiff_component hh μ μ)
 
+lemma deriv_trace {h : MetricPerturbation d} (hh : ContDiff ℝ 1 h.val) (x : SpaceTime d)
+    (ν : Fin 1 ⊕ Fin d) :
+    ∂_ ν h.trace x = ∑ μ, η μ μ * ∂_ ν (fun y => h y μ μ) x := by
+  rw [trace_eq_sum, deriv_sum_const_mul ν _ _ fun μ _ =>
+    (contDiff_component hh μ μ).differentiable one_ne_zero]
+
+/-- The gradient of the metric perturbation's trace shifts by twice the gradient of the
+  gauge parameter's divergence. -/
+lemma deriv_trace_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
+    {h : MetricPerturbation d} (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 1 h.val) (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    ∂_ ν (gaugeTransform ξ h).trace x = ∂_ ν h.trace x +
+      2 * ∑ μ, η μ μ * ∂_ ν (∂_ μ (fun y => ξ y μ)) x := by
+  rw [deriv_trace (contDiff_gaugeTransform hξ hh), deriv_trace hh, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [deriv_gaugeTransform hξ hh]
+  ring
+
 /-- The second derivatives of the trace of a twice continuously differentiable metric perturbation
 are the traces of its second derivatives. -/
 lemma deriv_deriv_trace {h : MetricPerturbation d} (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d)

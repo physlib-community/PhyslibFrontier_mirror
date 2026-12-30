@@ -22,6 +22,8 @@ perturbation.
 ## ii. Key results
 
 - `MetricPerturbation.HarmonicGauge` : zero divergence of the trace reversal.
+- `MetricPerturbation.harmonicGauge_gaugeTransform_iff` : wave equation for gauge fixing.
+- `MetricPerturbation.HarmonicGauge.gaugeTransform_iff` : residual gauge freedom.
 - `MetricPerturbation.HarmonicGauge.linearizedEinsteinTensor_eq` : the wave form of the
   linearized Einstein tensor.
 - `MetricPerturbation.HarmonicGauge.linearizedEinsteinEquation_iff_dAlembertian_traceReverse_eq` :
@@ -31,6 +33,7 @@ perturbation.
 
 - A. The gauge condition
 - B. Curvature in harmonic gauge
+- C. Gauge fixing and residual gauge freedom
 
 ## iv. References
 
@@ -129,5 +132,109 @@ lemma HarmonicGauge.linearizedEinsteinEquation_iff_dAlembertian_traceReverse_eq
   constructor <;> intro he
   · linear_combination -2 * he
   · linear_combination -1 / 2 * he
+
+/-!
+
+## C. Gauge fixing and residual gauge freedom
+
+-/
+
+variable {ξ : SpaceTime d → Lorentz.CoVector d}
+
+/-- A transformation puts the metric perturbation in harmonic gauge exactly when the gauge
+parameter solves the wave equation sourced by minus the divergence of the trace reversal. -/
+lemma harmonicGauge_gaugeTransform_iff (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 1 h.val) :
+    (gaugeTransform ξ h).HarmonicGauge ↔ ∀ x ν,
+      dAlembertian (fun y => ξ y ν) x = -h.traceReverse.divergence x ν := by
+  rw [harmonicGauge_iff_divergence_traceReverse_eq_zero]
+  refine forall_congr' fun x => forall_congr' fun ν => ?_
+  rw [divergence_traceReverse_gaugeTransform hξ hh, add_comm, add_eq_zero_iff_eq_neg]
+
+/-- A transformation preserves harmonic gauge exactly when its parameter satisfies the
+homogeneous wave equation. -/
+lemma HarmonicGauge.gaugeTransform_iff (hg : h.HarmonicGauge)
+    (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ)) (hh : ContDiff ℝ 1 h.val) :
+    (gaugeTransform ξ h).HarmonicGauge ↔ ∀ x ν, dAlembertian (fun y => ξ y ν) x = 0 := by
+  simp only [harmonicGauge_gaugeTransform_iff hξ hh, hg _ _, neg_zero]
+
+/-- A residual transformation removes the trace in harmonic gauge exactly when its parameter's
+ divergence cancels half the trace of the metric perturbation. -/
+lemma HarmonicGauge.gaugeTransform_trace_eq_zero_iff (hg : h.HarmonicGauge)
+    (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ)) (hh : ContDiff ℝ 1 h.val) :
+    (gaugeTransform ξ h).HarmonicGauge ∧ (gaugeTransform ξ h).trace = 0 ↔
+      (∀ x ν, dAlembertian (fun y => ξ y ν) x = 0) ∧
+      ∀ x, ∑ μ, η μ μ * ∂_ μ (fun y => ξ y μ) x = -(1 / 2) * h.trace x := by
+  rw [hg.gaugeTransform_iff hξ hh, funext_iff]
+  refine and_congr_right fun _ => forall_congr' fun x => ?_
+  rw [trace_gaugeTransform, Pi.zero_apply]
+  constructor <;> intro he
+  · linear_combination he / 2
+  · linear_combination 2 * he
+
+/-- In harmonic gauge a traceless perturbation has vanishing spacetime divergence. -/
+lemma HarmonicGauge.divergence_eq_zero_of_trace_eq_zero (hg : h.HarmonicGauge)
+    (ht : h.trace = 0) (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) : h.divergence x ν = 0 := by
+  rw [harmonicGauge_iff_divergence_traceReverse_eq_zero, traceReverse_of_trace_eq_zero ht] at hg
+  exact hg x ν
+
+/-- After fixing harmonic gauge the linearized Einstein equation for the original perturbation
+is equivalent to the sourced wave equation for the transformed trace reversal. -/
+lemma linearizedEinsteinEquation_iff_dAlembertian_traceReverse_gaugeTransform_eq
+    (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ)) (hh : ContDiff ℝ 2 h.val)
+    (hw : ∀ x ν, dAlembertian (fun y => ξ y ν) x = -h.traceReverse.divergence x ν)
+    (G : ℝ) (T : StressEnergyTensorField d) :
+    h.LinearizedEinsteinEquation G T ↔ ∀ x μ ν,
+      dAlembertian (fun y => (gaugeTransform ξ h).traceReverse y μ ν) x =
+        -16 * Real.pi * G * T.val x μ ν := by
+  have hg := (harmonicGauge_gaugeTransform_iff (ξ := ξ)
+    (fun μ => (hξ μ).of_le (by norm_num)) (hh.of_le (by simp))).mpr hw
+  rw [← linearizedEinsteinEquation_gaugeTransform_iff hξ hh]
+  exact hg.linearizedEinsteinEquation_iff_dAlembertian_traceReverse_eq
+    (contDiff_gaugeTransform hξ hh) G T
+
+/-- Residual transformations in harmonic gauge leave the d’Alembertian of the trace-reversed
+metric perturbation unchanged. -/
+lemma HarmonicGauge.dAlembertian_traceReverse_gaugeTransform (hg : h.HarmonicGauge)
+    (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ)) (hh : ContDiff ℝ 2 h.val)
+    (hw : ∀ x ν, dAlembertian (fun y => ξ y ν) x = 0)
+    (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    dAlembertian (fun y => (gaugeTransform ξ h).traceReverse y μ ν) x =
+      dAlembertian (fun y => h.traceReverse y μ ν) x := by
+  have hg' := (hg.gaugeTransform_iff (ξ := ξ)
+    (fun α => (hξ α).of_le (by norm_num)) (hh.of_le (by simp))).mpr hw
+  have he := linearizedEinsteinTensor_gaugeTransform hξ hh x μ ν
+  rw [hg'.linearizedEinsteinTensor_eq (contDiff_gaugeTransform hξ hh),
+    hg.linearizedEinsteinTensor_eq hh] at he
+  linear_combination -2 * he
+
+/-- Applying the wave operator componentwise gives the same result for any two gauge parameters
+that put the same metric perturbation in harmonic gauge. -/
+lemma dAlembertian_eq_of_harmonicGauge_gaugeTransform {ζ : SpaceTime d → Lorentz.CoVector d}
+    (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ)) (hζ : ∀ μ, ContDiff ℝ 2 (fun x => ζ x μ))
+    (hh : ContDiff ℝ 1 h.val) (hgξ : (gaugeTransform ξ h).HarmonicGauge)
+    (hgζ : (gaugeTransform ζ h).HarmonicGauge) (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    dAlembertian (fun y => ξ y ν) x = dAlembertian (fun y => ζ y ν) x := by
+  rw [(harmonicGauge_gaugeTransform_iff hξ hh).mp hgξ,
+    (harmonicGauge_gaugeTransform_iff hζ hh).mp hgζ]
+
+/-- A residual transformation that removes the trace turns a solution of the linearized Einstein
+equation in harmonic gauge into a divergence-free perturbation satisfying the sourced wave
+equation without trace reversal. -/
+lemma HarmonicGauge.divergence_eq_zero_and_dAlembertian_gaugeTransform_eq
+    (hg : h.HarmonicGauge) (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 2 h.val) (hw : ∀ x ν, dAlembertian (fun y => ξ y ν) x = 0)
+    (ht : ∀ x, ∑ μ, η μ μ * ∂_ μ (fun y => ξ y μ) x = -(1 / 2) * h.trace x)
+    {G : ℝ} {T : StressEnergyTensorField d} (he : h.LinearizedEinsteinEquation G T) :
+    (∀ x ν, (gaugeTransform ξ h).divergence x ν = 0) ∧
+    ∀ x μ ν, dAlembertian (fun y => gaugeTransform ξ h y μ ν) x =
+      -16 * Real.pi * G * T.val x μ ν := by
+  obtain ⟨hg', ht'⟩ := (hg.gaugeTransform_trace_eq_zero_iff (ξ := ξ)
+    (fun μ => (hξ μ).of_le (by norm_num)) (hh.of_le (by simp))).mpr ⟨hw, ht⟩
+  refine ⟨hg'.divergence_eq_zero_of_trace_eq_zero ht', ?_⟩
+  have he' := (hg'.linearizedEinsteinEquation_iff_dAlembertian_traceReverse_eq
+    (contDiff_gaugeTransform hξ hh) G T).mp
+    ((linearizedEinsteinEquation_gaugeTransform_iff hξ hh G T).mpr he)
+  rwa [traceReverse_of_trace_eq_zero ht'] at he'
 
 end GeneralRelativity.MetricPerturbation

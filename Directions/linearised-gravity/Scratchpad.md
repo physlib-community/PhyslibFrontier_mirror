@@ -58,9 +58,12 @@
 - Documented that the source type imposes neither symmetry nor conservation and made the
   pointwise subtraction in `deriv_sub_const_mul` explicit.
 
+- Gauge fixing: first derivatives in `GaugeTransformation.lean` and `Trace.lean`, the shift of
+  trace-reversed divergence in `TraceReverse.lean`, and gauge invariance of the sourced equation
+  in `LinearizedEinsteinEquation.lean`. `HarmonicGauge.lean` characterizes gauge fixing, residual
+  freedom and trace removal, and derives the transformed wave equations given a gauge parameter.
+
 ## Next steps
-- Derive the gauge transformation of the trace-reversed divergence by differentiating
-  `trace_gaugeTransform`, then characterize residual freedom by `□ξ = 0`.
 
 1. The second Bianchi identity `∂_κ R_μνρσ + ∂_ρ R_μνσκ + ∂_σ R_μνκρ = 0`, the contracted identity
    `∂_ν R = 2 ∂^μ R_μν`, and the vanishing divergence of the linearized Einstein tensor. See the tip

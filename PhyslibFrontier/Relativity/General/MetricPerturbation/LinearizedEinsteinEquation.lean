@@ -57,4 +57,11 @@ lemma linearizedEinsteinEquation_iff (h : MetricPerturbation d) (G : ℝ)
     h.LinearizedEinsteinEquation G T ↔
       ∀ x μ ν, h.linearizedEinsteinTensor x μ ν = 8 * Real.pi * G * T.val x μ ν := Iff.rfl
 
+/-- A gauge transformation preserves the linearized Einstein equation with the same source. -/
+lemma linearizedEinsteinEquation_gaugeTransform_iff {ξ : SpaceTime d → Lorentz.CoVector d}
+    {h : MetricPerturbation d} (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 2 h.val) (G : ℝ) (T : StressEnergyTensorField d) :
+    (gaugeTransform ξ h).LinearizedEinsteinEquation G T ↔ h.LinearizedEinsteinEquation G T := by
+  simp only [linearizedEinsteinEquation_iff, linearizedEinsteinTensor_gaugeTransform hξ hh]
+
 end GeneralRelativity.MetricPerturbation
