@@ -6,9 +6,11 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Complex.Hadamard
+public import Mathlib.Analysis.Complex.PhragmenLindelof
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
-# Bounded analytic functions on a strip vanishing on the real axis
+# Boundary values of bounded analytic functions on a strip
 
 ## i. Overview
 
@@ -23,7 +25,13 @@ vertical strip, with the real axis as one of its edges. There the bound on `f` i
 three-lines theorem bounds `f` by zero inside the strip. Continuity then gives zero on the other
 edge too.
 
+Uniform approximation on both edges also controls the whole strip. This holds for functions
+with values in any complex Banach space, for either ordering of the edge heights.
+
 ## ii. Key results
+
+- `Complex.exists_tendstoUniformlyOn_strip` gives uniform convergence on the strip from the
+  uniform Cauchy condition on its edges.
 
 - `Complex.eqOn_zero_of_isBounded_strip` : a bounded analytic function on the strip vanishing on
   the real axis vanishes on the strip.
@@ -33,6 +41,7 @@ edge too.
 ## iii. Table of contents
 
 - A. Uniqueness on a strip
+- B. Uniform approximation on the two edges
 
 ## iv. References
 
@@ -129,5 +138,75 @@ lemma eqOn_of_isBounded_strip {f g : ℂ → ℂ} {a : ℝ}
   intro z hz
   exact sub_eq_zero.mp (eqOn_zero_of_isBounded_strip (hfd.sub hgd) (hfc.sub hgc) hb
     (fun x => sub_eq_zero.mpr (h₀ x)) hz)
+
+/-! ## B. Uniform approximation on the two edges -/
+
+open Filter Topology
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- A common bound on the two edges of a horizontal strip bounds a bounded analytic function
+throughout the strip, including when the strip degenerates to a line. -/
+lemma norm_le_of_isBounded_strip {f : ℂ → E} {a b C : ℝ}
+    (hd : DifferentiableOn ℂ f (im ⁻¹' uIoo a b)) (hc : ContinuousOn f (im ⁻¹' uIcc a b))
+    (hb : Bornology.IsBounded (f '' (im ⁻¹' uIcc a b)))
+    (ha : ∀ z : ℂ, z.im = a → ‖f z‖ ≤ C) (hb' : ∀ z : ℂ, z.im = b → ‖f z‖ ≤ C)
+    {z : ℂ} (hz : z.im ∈ uIcc a b) : ‖f z‖ ≤ C := by
+  have hlo : ∀ w : ℂ, w.im = min a b → ‖f w‖ ≤ C := by
+    rcases le_total a b with h | h
+    · rwa [min_eq_left h]
+    · rwa [min_eq_right h]
+  have hhi : ∀ w : ℂ, w.im = max a b → ‖f w‖ ≤ C := by
+    rcases le_total a b with h | h
+    · rwa [max_eq_right h]
+    · rwa [max_eq_left h]
+  have hs : im ⁻¹' uIoo a b ⊆ im ⁻¹' uIcc a b := preimage_mono Ioo_subset_Icc_self
+  refine PhragmenLindelof.horizontal_strip ⟨hd, hc.mono (closure_minimal hs
+    (isClosed_Icc.preimage continuous_im))⟩ ?_ hlo hhi hz.1 hz.2
+  obtain ⟨D, hD⟩ := isBounded_iff_forall_norm_le.mp hb
+  refine ⟨_, sub_one_lt _, 0, Asymptotics.IsBigO.of_bound D ?_⟩
+  filter_upwards [mem_inf_of_right (mem_principal_self (im ⁻¹' uIoo a b))] with w hw
+  simpa using hD (f w) ⟨w, hs hw, rfl⟩
+
+variable [CompleteSpace E]
+
+/-- Uniformly Cauchy boundary values on both edges give uniform convergence on the closed
+strip to a bounded continuous function analytic in its interior. -/
+lemma exists_tendstoUniformlyOn_strip {F : ℕ → ℂ → E} {a b : ℝ}
+    (hd : ∀ n, DifferentiableOn ℂ (F n) (im ⁻¹' uIoo a b))
+    (hc : ∀ n, ContinuousOn (F n) (im ⁻¹' uIcc a b))
+    (hb : ∀ n, Bornology.IsBounded (F n '' (im ⁻¹' uIcc a b)))
+    (he : UniformCauchySeqOn F atTop {z : ℂ | z.im = a ∨ z.im = b}) :
+    ∃ f : ℂ → E, DifferentiableOn ℂ f (im ⁻¹' uIoo a b) ∧
+      ContinuousOn f (im ⁻¹' uIcc a b) ∧ Bornology.IsBounded (f '' (im ⁻¹' uIcc a b)) ∧
+      TendstoUniformlyOn F f atTop (im ⁻¹' uIcc a b) := by
+  have h : UniformCauchySeqOn F atTop (im ⁻¹' uIcc a b) := by
+    refine Metric.uniformCauchySeqOn_iff.mpr fun ε hε => ?_
+    obtain ⟨N, hN⟩ := Metric.uniformCauchySeqOn_iff.mp he _ (half_pos hε)
+    refine ⟨N, fun m hm n hn z hz => ?_⟩
+    have hbound := hN m hm n hn
+    simp only [dist_eq_norm] at hbound ⊢
+    refine lt_of_le_of_lt (norm_le_of_isBounded_strip ((hd m).sub (hd n))
+      ((hc m).sub (hc n)) ?_ (fun w hw => (hbound w (Or.inl hw)).le)
+      (fun w hw => (hbound w (Or.inr hw)).le) hz) (half_lt_self hε)
+    obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (hb m)
+    obtain ⟨D, hD⟩ := isBounded_iff_forall_norm_le.mp (hb n)
+    refine isBounded_iff_forall_norm_le.mpr ⟨C + D, ?_⟩
+    rintro _ ⟨w, hw, rfl⟩
+    exact (norm_sub_le _ _).trans (add_le_add (hC _ ⟨w, hw, rfl⟩) (hD _ ⟨w, hw, rfl⟩))
+  let f := fun z => limUnder atTop (fun n => F n z)
+  have hu : TendstoUniformlyOn F f atTop (im ⁻¹' uIcc a b) :=
+    h.tendstoUniformlyOn_of_tendsto fun _ hz =>
+      tendsto_nhds_limUnder (cauchy_iff_exists_le_nhds.mp (h.cauchy_map hz))
+  have hs : im ⁻¹' uIoo a b ⊆ im ⁻¹' uIcc a b := preimage_mono Ioo_subset_Icc_self
+  refine ⟨f, (hu.mono hs).tendstoLocallyUniformlyOn.differentiableOn (Eventually.of_forall hd)
+    (isOpen_Ioo.preimage continuous_im),
+    hu.continuousOn (Eventually.of_forall hc).frequently, ?_, hu⟩
+  obtain ⟨n, hn⟩ := (Metric.tendstoUniformlyOn_iff.mp hu 1 one_pos).exists
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (hb n)
+  refine isBounded_iff_forall_norm_le.mpr ⟨1 + C, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  rw [← dist_zero_right]
+  exact (dist_triangle _ _ _).trans (add_le_add (hn z hz).le (by simpa using hC _ ⟨z, hz, rfl⟩))
 
 end Complex

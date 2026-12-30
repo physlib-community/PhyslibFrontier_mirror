@@ -61,9 +61,9 @@ Done (independent systems; Physlib's `𝓒 + 𝓒1`, microstates `ι × ι1`, op
 
 Done: Matrix.Kronecker bundles both subsystem ⋆-homomorphisms and gives kronecker_induction_on. HeisenbergDynamics intertwines both maps. CanonicalEnsemble/KMSState §B generalizes uniqueness to proportionality for linear functionals; §C uses it on B ↦ ρ(A ⊗ₖ B). isKMSState_add_iff characterizes joint KMS by KMS marginals and factorization for every real β. GibbsState §E identifies both comaps as Gibbs states.
 
-Next, not started:
+Done: Hadamard §B gives `norm_le_of_isBounded_strip` and `exists_tendstoUniformlyOn_strip` for both signs and coinciding edges. KMSState §H proves `isKMSState_of_dense` (strip test on a dense set of evolved operators), `isKMSState_iff_of_dense_isEntireAnalytic` (identity on a dense invariant set in both arguments) and `isKMSState_iff_of_dense` (assuming density of all entire analytic operators).
 
-1. Converse in general (Bratteli–Robinson Def. 5.3.1 ⇔ Prop. 5.3.7): if the entire analytic operators are dense and `ω(A f(iℏβ)) = ω(BA)` holds for them, then ω is KMS. Plan: approximate `B` by entire analytic `Bₙ`. The maximum principle on the strip (Mathlib `PhragmenLindelof.horizontal_strip`, bounded case) bounds `Fₙ - Fₘ` by `C‖A‖‖Bₙ - Bₘ‖`, so `Fₙ` converges uniformly. The limit is analytic by `TendstoLocallyUniformlyOn.differentiableOn`. The case `β = 0` (strip is a line) needs separate handling.
+Next:
 2. Density of entire analytic operators: Gaussian smoothing `Bₙ = √(n/π) ∫ e^{-n s²} τ_s B ds` (Bochner integral in 𝒜), Bratteli–Robinson 1, Prop. 2.5.22.
 3. Optional: extend the two-system results to `nsmul n 𝓒` (n copies).
 4. Further structure of the set of KMS states: closedness (weak*), extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.

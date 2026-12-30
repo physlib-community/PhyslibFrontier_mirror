@@ -67,8 +67,10 @@ the first.
 An operator is entire analytic if its evolution in real time extends to an analytic function of
 complex time. For such an operator `B` the analytic continuation of `ω(A (τ t B))` is explicit,
 and the KMS condition becomes an identity. Moving `B` from the left to the right of `A` evolves `B`
-for the imaginary time `iℏβ`. When every operator is entire analytic, as for a system with finitely
-many energy levels, this identity is equivalent to the KMS condition.
+for the imaginary time `iℏβ`. It suffices to test this identity on a dense set of entire analytic
+operators preserved by real time evolution. Norm approximation gives uniform approximation of
+correlations on both edges because real time evolution preserves operator norms. The maximum
+principle then gives uniform approximation throughout the strip.
 
 ## ii. Key results
 
@@ -89,7 +91,9 @@ many energy levels, this identity is equivalent to the KMS condition.
   the KMS states at `β` to themselves.
 * `CStarDynamicalSystem.IsKMSState.extend_mul_apply` says that in a KMS state, moving an entire
   analytic operator from the left to the right of another evolves it for the time `iℏβ`.
-* `CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic` says that this identity
+* `CStarDynamicalSystem.isKMSState_iff_of_dense_isEntireAnalytic` characterizes equilibrium by
+  the imaginary-time identity on a dense invariant set of entire analytic operators.
+* `CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic` says that the identity
   characterizes the KMS states when every operator is entire analytic.
 
 ## iii. Table of contents
@@ -101,6 +105,7 @@ many energy levels, this identity is equivalent to the KMS condition.
 - E. Mixtures of KMS states
 - F. Symmetries of the dynamics
 - G. The KMS condition on entire analytic operators
+- H. Testing equilibrium on a dense set
 
 ## iv. References
 
@@ -360,6 +365,93 @@ lemma IsKMSState.extend_mul_apply (h : τ.IsKMSState β ω) (A : 𝒜) {B : 𝒜
   simpa using h.apply_add_eq_extend_evolution_mul hd.differentiableOn hd.continuous.continuousOn
     (isBounded_extend_mul_of_differentiable ω A hf hfB _) (fun t => by simp only [hfB]) 0
 
+/-! ## H. Testing equilibrium on a dense set -/
+
+open Filter Topology ComplexOrder
+
+/-- It suffices to check the KMS strip condition when the evolved operator belongs to a
+norm-dense set. -/
+lemma isKMSState_of_dense {s : Set 𝒜} (hs : Dense s)
+    (h : ∀ A : 𝒜, ∀ B ∈ s, ∃ F : ℂ → ℂ,
+      DifferentiableOn ℂ F (im ⁻¹' Set.uIoo 0 (ℏ * β)) ∧
+      ContinuousOn F (im ⁻¹' Set.uIcc 0 (ℏ * β)) ∧
+      Bornology.IsBounded (F '' (im ⁻¹' Set.uIcc 0 (ℏ * β))) ∧
+      (∀ t : ℝ, F t = ω.extend (A * τ t B)) ∧
+      ∀ t : ℝ, F (t + I * ℏ * β) = ω.extend (τ t B * A)) :
+    τ.IsKMSState β ω := by
+  intro A B
+  obtain ⟨X, hX, hlim⟩ := mem_closure_iff_seq_limit.mp (hs B)
+  choose F hd hc hb h₀ h₁ using fun n => h A (X n) (hX n)
+  have he : UniformCauchySeqOn F atTop {z : ℂ | z.im = 0 ∨ z.im = ℏ * β} := by
+    obtain ⟨C, hC⟩ := PositiveLinearMap.exists_norm_apply_le ω.extend
+    refine Metric.uniformCauchySeqOn_iff.mpr fun ε hε => ?_
+    have ht : Tendsto (fun x : ℝ => (C : ℝ) * (‖A‖ * x)) (𝓝 0) (𝓝 0) := by
+      convert (continuous_const.mul (continuous_const.mul continuous_id) :
+        Continuous (fun x : ℝ => (C : ℝ) * (‖A‖ * x))).tendsto 0 using 2
+      simp
+    obtain ⟨δ, hδ, hδε⟩ := Metric.tendsto_nhds_nhds.mp ht ε hε
+    obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hlim.cauchySeq δ hδ
+    refine ⟨N, fun m hm n hn z hz => ?_⟩
+    have hlt : (C : ℝ) * (‖A‖ * ‖X m - X n‖) < ε := by
+      have hmn := hN m hm n hn
+      rw [dist_eq_norm] at hmn
+      exact lt_of_le_of_lt (le_abs_self _) (by
+        simpa only [dist_zero_right, Real.norm_eq_abs] using
+          hδε (x := ‖X m - X n‖) (by simpa using hmn))
+    rw [dist_eq_norm]
+    rcases hz with hz | hz
+    · have he : z = (z.re : ℂ) := Complex.ext rfl hz
+      rw [he, h₀, h₀, ← map_sub, ← mul_sub, ← map_sub]
+      exact lt_of_le_of_lt ((hC _).trans (mul_le_mul_of_nonneg_left
+        ((norm_mul_le _ _).trans_eq (by rw [StarAlgEquiv.norm_map])) C.2)) hlt
+    · have he : z = (z.re : ℂ) + I * ℏ * β := Complex.ext (by simp) (by simp [hz])
+      rw [he, h₁, h₁, ← map_sub, ← sub_mul, ← map_sub]
+      exact lt_of_le_of_lt ((hC _).trans (mul_le_mul_of_nonneg_left
+        ((norm_mul_le _ _).trans_eq (by rw [StarAlgEquiv.norm_map, mul_comm])) C.2)) hlt
+  obtain ⟨G, hGd, hGc, hGb, hu⟩ := exists_tendstoUniformlyOn_strip hd hc hb he
+  have ht (t : ℝ) := ((map_continuous (τ t)).tendsto B).comp hlim
+  refine ⟨G, hGd, hGc, hGb, fun t => ?_, fun t => ?_⟩
+  · have hg := hu.tendsto_at (x := (t : ℂ)) (by simp)
+    simp only [h₀] at hg
+    exact tendsto_nhds_unique hg (((map_continuous ω.extend).tendsto _).comp
+      (tendsto_const_nhds.mul (ht t)))
+  · have hg := hu.tendsto_at (x := (t : ℂ) + I * ℏ * β) (by simp)
+    simp only [h₁] at hg
+    exact tendsto_nhds_unique hg (((map_continuous ω.extend).tendsto _).comp
+      ((ht t).mul tendsto_const_nhds))
+
+/-- On a norm-dense set of entire analytic operators preserved by real time evolution, a state
+is KMS at inverse temperature `β` exactly when moving an operator from left to right in a
+correlation evolves it for the imaginary time `iℏβ`. -/
+lemma isKMSState_iff_of_dense_isEntireAnalytic {s : Set 𝒜} (hs : Dense s)
+    (hinv : ∀ t : ℝ, Set.MapsTo (τ t) s s) (ha : ∀ B ∈ s, τ.IsEntireAnalytic B) :
+    τ.IsKMSState β ω ↔ ∀ A ∈ s, ∀ B ∈ s, ∀ f : ℂ → 𝒜, Differentiable ℂ f →
+      (∀ t : ℝ, f t = τ t B) → ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) := by
+  refine ⟨fun h A _ _ _ _ hf hfB => h.extend_mul_apply A hf hfB, fun h => ?_⟩
+  have hall (A : 𝒜) (B : 𝒜) (hB : B ∈ s) (g : ℂ → 𝒜) (hg : Differentiable ℂ g)
+      (hgB : ∀ t : ℝ, g t = τ t B) : ω.extend (A * g (I * ℏ * β)) = ω.extend (B * A) := by
+    have he : Set.EqOn (fun X => ω.extend (X * g (I * ℏ * β)))
+        (fun X => ω.extend (B * X)) s := fun X hX => h X hX B hB g hg hgB
+    exact he.closure ((map_continuous ω.extend).comp (continuous_id.mul continuous_const))
+      ((map_continuous ω.extend).comp (continuous_const.mul continuous_id)) (hs A)
+  refine isKMSState_of_dense hs fun A B hB => ?_
+  obtain ⟨f, hf, hfB⟩ := ha B hB
+  have hd := ω.differentiable_extend_mul A hf
+  refine ⟨fun z => ω.extend (A * f z), hd.differentiableOn, hd.continuous.continuousOn,
+    isBounded_extend_mul_of_differentiable ω A hf hfB _, fun t => by simp only [hfB], fun t => ?_⟩
+  rw [← hall A (τ t B) (hinv t hB) (fun z => f (z + t)) (hf.comp (differentiable_id.add_const _))
+    (fun s => by rw [← ofReal_add, hfB, apply_add]), add_comm]
+
+/-- When entire analytic operators are norm-dense, a state is KMS at inverse temperature `β`
+exactly when moving any entire analytic operator from left to right in a correlation evolves it
+for the imaginary time `iℏβ`. -/
+lemma isKMSState_iff_of_dense (hd : Dense {B : 𝒜 | τ.IsEntireAnalytic B}) :
+    τ.IsKMSState β ω ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
+      ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) := by
+  refine ⟨fun h A _ _ hf hfB => h.extend_mul_apply A hf hfB, fun h => ?_⟩
+  exact (isKMSState_iff_of_dense_isEntireAnalytic hd
+    (fun t _ hB => IsEntireAnalytic.apply hB t) (fun _ hB => hB)).mpr fun A _ B _ => h A B
+
 /-- Let every operator be entire analytic, as in a system with finitely many energy levels. Then
 a state `ω` is a KMS state at inverse temperature `β` if moving any operator `B` from the left to
 the right of any operator `A` evolves `B` for the imaginary time `iℏβ`. -/
@@ -367,13 +459,7 @@ lemma isKMSState_of_forall_isEntireAnalytic (hτ : ∀ B : 𝒜, τ.IsEntireAnal
     (h : ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
       ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A)) :
     τ.IsKMSState β ω := by
-  intro A B
-  obtain ⟨f, hf, hfB⟩ := hτ B
-  have hd := ω.differentiable_extend_mul A hf
-  refine ⟨fun z => ω.extend (A * f z), hd.differentiableOn, hd.continuous.continuousOn,
-    isBounded_extend_mul_of_differentiable ω A hf hfB _, fun t => by simp only [hfB], fun t => ?_⟩
-  rw [← h A (τ t B) (fun z => f (z + t)) (hf.comp (differentiable_id.add_const _))
-    (fun s => by rw [← ofReal_add, hfB, apply_add]), add_comm]
+  exact (isKMSState_iff_of_dense (fun B => subset_closure (hτ B))).mpr h
 
 /-- Let every operator be entire analytic, as in a system with finitely many energy levels. Then
 the KMS states at inverse temperature `β` are the states in which moving any operator `B` from the
