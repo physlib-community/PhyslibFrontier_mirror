@@ -44,6 +44,7 @@ the book of O'Neill, where they are piecewise smooth.
 - A. The chronological future
 - B. The chronological past
 - C. Openness
+- D. Nearby events
 
 ## iv. References
 
@@ -172,6 +173,46 @@ variable (T) in
 /-- The chronological past of an event is open. -/
 lemma isOpen_chronologicalPast (p : M) : IsOpen (T.chronologicalPast p) :=
   (-T).isOpen_chronologicalFuture p
+
+/-!
+
+## D. Nearby events
+
+-/
+
+variable (T) [I.Boundaryless]
+
+/-- Every neighbourhood of an event contains an event in its chronological future. -/
+lemma self_mem_closure_chronologicalFuture (p : M) : p ∈ closure (T.chronologicalFuture p) := by
+  refine mem_closure_iff.mpr fun S hS hp ↦ ?_
+  set φ := extChartAt I p
+  set w : E := T p
+  have hinv : φ.symm (φ p) = p := φ.left_inv (mem_extChartAt_source p)
+  obtain ⟨U, hU, V, hV, hUV⟩ := mem_prod_iff.mp
+    (T.eventually_isTimelike_and_isFutureDirected_extChartAt_symm p (w := w)
+      (T.isTimelike p) (T.isFutureDirected_apply p))
+  have ht : φ.target ∈ 𝓝 (φ p) := extChartAt_target_mem_nhds p
+  rw [nhdsWithin_eq_nhds.mpr ht] at hU
+  have hs : φ.symm ⁻¹' S ∈ 𝓝 (φ p) :=
+    (continuousAt_extChartAt_symm p).preimage_mem_nhds (hS.mem_nhds (hinv.symm ▸ hp))
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (inter_mem hU (inter_mem ht hs))
+  have hlim : Tendsto (fun t : ℝ ↦ φ p + t • w) (𝓝[>] 0) (𝓝 (φ p)) := by
+    have hc : Continuous (fun t : ℝ ↦ φ p + t • w) := by fun_prop
+    simpa only [zero_smul, add_zero] using
+      (hc.continuousWithinAt (x := 0) (s := Ioi 0)).tendsto
+  obtain ⟨t, ht0, hy⟩ := (eventually_mem_nhdsWithin.and
+    (hlim.eventually (Metric.ball_mem_nhds _ hr))).exists
+  have ht' : 0 < t := ht0
+  obtain ⟨σ, hσ, h₀, h₁⟩ := exists_isFutureDirectedTimelikeCurveOn_of_convex (T := T)
+    (x := p) (convex_ball _ _) (fun _ h ↦ (hball h).2.1) ht' (Metric.mem_ball_self hr) hy
+    fun y h ↦ hUV (mk_mem_prod (hball h).1 (by
+      simp only [sub_zero, add_sub_cancel_left, inv_smul_smul₀ ht'.ne']
+      exact mem_of_mem_nhds hV))
+  exact ⟨_, (hball hy).2.2, Relation.TransGen.single ⟨σ, 0, t, ht', hσ, h₀.trans hinv, h₁⟩⟩
+
+/-- Every neighbourhood of an event contains an event in its chronological past. -/
+lemma self_mem_closure_chronologicalPast (p : M) : p ∈ closure (T.chronologicalPast p) :=
+  (-T).self_mem_closure_chronologicalFuture p
 
 end TimeOrientation
 
