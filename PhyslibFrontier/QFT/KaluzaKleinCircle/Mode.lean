@@ -50,6 +50,10 @@ variable (K : KaluzaKleinCircle)
 amplitude at the origin. -/
 def mode (n : ℤ) (y : ℝ) : ℂ := AddCircle.fourier n (y : AddCircle K.period)
 
+@[simp]
+lemma norm_mode (n : ℤ) (y : ℝ) : ‖K.mode n y‖ = 1 :=
+  Circle.norm_coe _
+
 lemma mode_eq (n : ℤ) (y : ℝ) :
     K.mode n y = Complex.exp (I * K.momentum n * y) := by
   rw [mode, AddCircle.fourier_coe_apply]

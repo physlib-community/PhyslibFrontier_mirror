@@ -1,3 +1,5 @@
-Done: QFT/KaluzaKleinCircle/ (Basic, Momentum, Mode, Mass and Amplitude) derives momentum quantization, the mass tower, the second derivative eigenvalue and conjugate amplitudes at fixed spacetime point. It also gives reconstruction for summable amplitudes and uniqueness for unordered expansions.
+Done: QFT/KaluzaKleinCircle/ derives periodic momentum quantization, the mass tower, circle eigenvalues, reconstruction and uniqueness. RegularExpansion.lean and WaveEquation.lean prove the massless wave equation iff all four-dimensional Klein–Gordon equations for RegularExpansion, including the radius formula, zero mode and reality condition. The expansion assumes summable derivative bounds along each coordinate line; differentiation of the series is proved, not assumed. No remaining steps.
 
-Next: introduce the four-dimensional wave operator and the periodic field on spacetime times AddCircle K.period. Prove the five-dimensional wave equation iff the mode Klein–Gordon equations under explicit regularity conditions. One route is to justify differentiating the expansion twice and apply eq_zero_iff_of_hasSum to the wave residual. Alternatively project derivatives onto amplitudes and use Fourier completeness.
+Done: CoordinateProfile.lean and WaveResidual.lean now pair each definition with its lemma. Clarified the circle derivative and radius equivalence.
+
+Done: matched the three metric convention references to the existing BibTeX author.

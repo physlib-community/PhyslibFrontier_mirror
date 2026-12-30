@@ -162,6 +162,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.SmoothSeries
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Hadamard
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.PeriodicStrip
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpace
@@ -345,6 +346,9 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.Basic
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Mass
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Mode
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
+import PhyslibFrontier.QFT.KaluzaKleinCircle.RegularExpansion
+import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveEquation
+import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveResidual
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.DimensionalMasterIntegral
@@ -690,9 +694,12 @@ import PhyslibFrontier.SpaceAndTime.Space.OccupationCovariance
 import PhyslibFrontier.SpaceAndTime.Space.SymplecticForm
 import PhyslibFrontier.SpaceAndTime.Space.ThermalCovariance
 import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
+import PhyslibFrontier.SpaceAndTime.SpaceTime.CoordinateProfile
 import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
+import PhyslibFrontier.SpaceAndTime.SpaceTime.SecondPartial
+import PhyslibFrontier.SpaceAndTime.SpaceTime.WaveOperator
 import PhyslibFrontier.StatisticalMechanics.BoseEinsteinOccupation
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsState
