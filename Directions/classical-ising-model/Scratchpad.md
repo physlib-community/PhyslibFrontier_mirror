@@ -170,12 +170,16 @@
   boundary conditions under uniqueness. `IsingSpin.linearMap_eq_of_eq_on_monotone` extends equality
   from increasing observables. These are functionals, not yet probability measures.
 
+- `IsingModel/BrokenBonds.lean`, `BoundaryBonds.lean` and `CanonicalEnsemble/PeierlsBound.lean`: energy in terms of
+  broken bonds, removal of a wall by flipping its interior, and finite-volume Peierls bounds
+  for one prescribed boundary and for a cover by such boundaries (`peierls_bound_of_cover`).
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
-2. Contours: the energy is `-I.coupling * (I.bonds Λ).card` plus `2 * I.coupling` times the
-   number of bonds with opposite spins. This is the starting point of the Peierls argument.
+2. On the square lattice cover the down-spin event with plus boundary spins by outer contours,
+   count possible interiors by perimeter and use `peierls_bound_of_cover` for a uniform estimate.
 3. Represent normalised positive linear functionals on local observables by unique probability
    measures on configurations (e.g. Kolmogorov extension), including both constant boundary states.
 4. Prove equivalence of `IsGibbsState` to the measure DLR equations and transfer uniqueness.

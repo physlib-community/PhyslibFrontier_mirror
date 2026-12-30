@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.BrokenBonds
+import Mathlib.Tactic.Ring
+/-!
+
+# Boundary bonds in the Ising model
+
+## i. Overview
+
+If every bond crossing the boundary of a set of sites is broken, reversing the spins
+in the set removes precisely those broken bonds. The set need not be connected or have
+uniform spins. This allows other domain walls inside it in the Peierls argument.
+
+## ii. Key results
+
+- `IsingModel.boundaryBonds` : bonds crossing the boundary of a finite set.
+- `IsingModel.brokenBonds_ite_neg` : removal of a domain wall by a spin flip.
+- `IsingModel.energy_sub_energy_ite_neg` : energy cost of the domain wall.
+
+## iii. Table of contents
+
+- A. Bonds crossing a boundary
+- B. Removal of a domain wall
+
+## iv. References
+
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
+  Section 2.5 (finite-region Hamiltonian), <https://arxiv.org/pdf/math/9905031#page=8>.
+  [ref: georgii_haggstrom_maes_1999]
+
+-/
+
+@[expose] public section
+
+namespace Physlib.CondensedMatter.IsingModel
+
+open IsingSpin
+
+variable {V : Type*} [DecidableEq V] (I : IsingModel V) (Λ A : Finset V) (σ : V → IsingSpin)
+
+/-! ## A. Bonds crossing a boundary -/
+
+/-- The bonds with exactly one end in the set of sites `A`. -/
+noncomputable def boundaryBonds : Finset (Sym2 V) :=
+  I.brokenBonds A fun x => if x ∈ A then up else down
+
+variable {I A} in
+lemma mk_mem_boundaryBonds {x y : V} :
+    s(x, y) ∈ I.boundaryBonds A ↔ I.graph.Adj x y ∧ ¬ (x ∈ A ↔ y ∈ A) := by
+  rw [boundaryBonds, mk_mem_brokenBonds, mk_mem_bonds]
+  by_cases hx : x ∈ A <;> by_cases hy : y ∈ A <;> simp [hx, hy]
+
+variable {I Λ A σ}
+
+/-- A domain wall along a boundary means that spins across every crossing bond disagree. -/
+lemma boundaryBonds_subset_brokenBonds_iff (hA : A ⊆ Λ) :
+    I.boundaryBonds A ⊆ I.brokenBonds Λ σ ↔
+      ∀ x ∈ A, ∀ y ∉ A, I.graph.Adj x y → σ x ≠ σ y := by
+  constructor
+  · intro h x hx y hy hxy
+    exact (mk_mem_brokenBonds.mp (h (mk_mem_boundaryBonds.mpr
+      ⟨hxy, fun he => hy (he.mp hx)⟩))).2
+  · intro h e he
+    induction e using Sym2.ind with
+    | _ x y =>
+      obtain ⟨hxy, hne⟩ := mk_mem_boundaryBonds.mp he
+      rw [mk_mem_brokenBonds, mk_mem_bonds]
+      by_cases hx : x ∈ A
+      · exact ⟨⟨hxy, .inl (hA hx)⟩, h x hx y (by tauto) hxy⟩
+      · have hy : y ∈ A := by tauto
+        exact ⟨⟨hxy, .inr (hA hy)⟩, (h y hy x hx hxy.symm).symm⟩
+
+/-! ## B. Removal of a domain wall -/
+
+/-- Reversing the spins inside a boundary of broken bonds removes just those broken bonds. -/
+lemma brokenBonds_ite_neg (hA : A ⊆ Λ) (h : I.boundaryBonds A ⊆ I.brokenBonds Λ σ) :
+    I.brokenBonds Λ (fun x => if x ∈ A then -σ x else σ x) =
+      I.brokenBonds Λ σ \ I.boundaryBonds A := by
+  have hop := (boundaryBonds_subset_brokenBonds_iff hA).mp h
+  have heq (x y : V) (hx : x ∈ A) (hy : y ∉ A) (hxy : I.graph.Adj x y) : -σ x = σ y := by
+    have hn := hop x hx y hy hxy
+    revert hn
+    cases σ x <;> cases σ y <;> simp
+  ext e
+  induction e using Sym2.ind with
+  | _ x y =>
+    rw [Finset.mem_sdiff, mk_mem_brokenBonds, mk_mem_brokenBonds, mk_mem_boundaryBonds,
+      mk_mem_bonds]
+    by_cases hxy : I.graph.Adj x y
+    · by_cases hx : x ∈ A <;> by_cases hy : y ∈ A
+      · simp [hx, hy]
+      · simp [hx, hy, hxy, heq x y hx hy hxy]
+      · simp [hx, hy, hxy, heq y x hy hx hxy.symm]
+      · simp [hx, hy]
+    · simp [hxy]
+
+/-- Removing a domain wall lowers the energy by twice the coupling per crossing bond
+in a ferromagnet. -/
+lemma energy_sub_energy_ite_neg (hA : A ⊆ Λ) (h : I.boundaryBonds A ⊆ I.brokenBonds Λ σ) :
+    I.energy Λ σ - I.energy Λ (fun x => if x ∈ A then -σ x else σ x) =
+      2 * I.coupling * (I.boundaryBonds A).card := by
+  rw [energy_eq_card_brokenBonds, energy_eq_card_brokenBonds, brokenBonds_ite_neg hA h,
+    Finset.card_sdiff_of_subset h, Nat.cast_sub (Finset.card_le_card h)]
+  ring
+
+end Physlib.CondensedMatter.IsingModel
