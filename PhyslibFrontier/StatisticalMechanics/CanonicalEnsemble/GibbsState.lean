@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Matrix.Order
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ExtremeKMSState
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.KMSState
 
 /-!
@@ -153,6 +154,12 @@ lemma isKMSState_iff_eq_gibbsState :
     𝓒.heisenbergDynamics.IsKMSState (T.β kB) ω ↔ ω = 𝓒.gibbsState kB T :=
   ⟨fun h => 𝓒.eq_of_isKMSState h (𝓒.isKMSState_gibbsState kB T),
     fun h => h ▸ 𝓒.isKMSState_gibbsState kB T⟩
+
+/-- The finite Gibbs state is extremal among equilibrium states at its inverse temperature. -/
+lemma isExtremeKMSState_gibbsState :
+    𝓒.heisenbergDynamics.IsExtremeKMSState (T.β kB) (𝓒.gibbsState kB T) :=
+  (𝓒.isKMSState_gibbsState kB T).isExtremeKMSState_of_unique
+    fun _ => (𝓒.isKMSState_iff_eq_gibbsState kB T).mp
 
 /-! ## D. Symmetries of the dynamics -/
 
