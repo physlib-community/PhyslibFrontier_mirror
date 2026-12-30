@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.AnnihilationOperator
-public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.FermionBoundary.FourierKernel
+public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.FermionBoundary.OppositeMode
 
 /-!
 # Momentum fermions of the transverse-field Ising chain
@@ -38,6 +38,8 @@ The operators act on the full Fock space because a single fermion changes parity
 
 namespace Physlib.CondensedMatter.TransverseFieldIsingChain.FermionBoundary
 
+open QuantumMechanics FermionicFockSpace
+
 variable (b : FermionBoundary) {n : ℕ}
 
 /-! ## A. Fourier transform and inversion -/
@@ -65,6 +67,30 @@ lemma star_annihilationOperator_eq_sum (i : Fin (n + 1)) :
     star (annihilationOperator i) =
       ∑ k, star (b.fourierKernel k i) • star (b.momentumAnnihilationOperator k) := by
   simpa only [star_sum, star_smul] using congrArg star (b.annihilationOperator_eq_sum i)
+
+/-- The Fourier component of the skew Majorana combines creation and annihilation
+at opposite momenta. -/
+lemma sum_fourierKernel_smul_skewMajorana (k : Fin (n + 1)) :
+    ∑ j, b.fourierKernel k j • skewMajorana j =
+      star (b.momentumAnnihilationOperator k) -
+        b.momentumAnnihilationOperator (b.oppositeMode k) := by
+  rw [star_momentumAnnihilationOperator]
+  simp only [skewMajorana_eq_star_sub_annihilationOperator, smul_sub, Finset.sum_sub_distrib,
+    momentumAnnihilationOperator, fourierKernel_oppositeMode,
+    star_star]
+
+/-- The inverse Fourier transform of the Majorana modes recovers the site Majorana. -/
+lemma majoranaOperator_eq_sum (j : Fin (n + 1)) :
+    majoranaOperator j = ∑ k, b.fourierKernel k j •
+      (star (b.momentumAnnihilationOperator (b.oppositeMode k)) +
+        b.momentumAnnihilationOperator k) := by
+  rw [majoranaOperator_eq_star_add_annihilationOperator, b.star_annihilationOperator_eq_sum,
+    b.annihilationOperator_eq_sum]
+  simp only [smul_add, Finset.sum_add_distrib]
+  congr 1
+  rw [← b.sum_oppositeMode (fun k => star (b.fourierKernel k j) •
+    star (b.momentumAnnihilationOperator k))]
+  simp only [fourierKernel_oppositeMode, star_star]
 
 /-- The Fourier transform preserves the total fermion number. -/
 lemma sum_star_mul_momentumAnnihilationOperator :
