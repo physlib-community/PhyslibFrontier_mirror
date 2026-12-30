@@ -114,9 +114,15 @@ they are Minkowski squares of four-momenta.
   The distance lemma names identify both invariants and the limit docs specify both approaches.
   The inverse limit docstring distinguishes the target rapidity from its s value.
 
+- `ComplexLorentzGroupTopology.lean` proves continuity of the group operations and action,
+  and places the boost-rotation family (including total reversal) in the identity component.
+  `ConnectedLorentzSaturation.lean` shows that saturation preserves connectedness. For the
+  massive elastic strip each s value labels one orbit and both edge orbits lie in the frontier.
+
 ## Next steps
 
-1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
+1. Use the orbit criterion to descend invariant scalar amplitudes on the saturated strip to s.
+   General orbit classification outside this family remains open.
 2. Develop tube domains using the imaginary parts.
 3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.

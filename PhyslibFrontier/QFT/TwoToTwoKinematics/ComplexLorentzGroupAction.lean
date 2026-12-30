@@ -5,8 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
-public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroup
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.Topology
+public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroupTopology
 /-!
 
 # Lorentz transformations of complex scattering momenta
@@ -55,6 +55,13 @@ variable {c : SpeedOfLight} {m : Fin 4 → ℝ}
 @[simp]
 lemma momentum_complexLorentzGroup_smul (i : Fin 4) :
     (L • Z).momentum i = L.val (Z.momentum i) := rfl
+
+instance : ContinuousSMul complexLorentzGroup (TwoToTwoKinematics ComplexVector) where
+  continuous_smul := by
+    refine continuous_iff_momentum.mpr fun i => ?_
+    simp only [momentum_complexLorentzGroup_smul]
+    exact continuous_complexLorentzGroup_apply continuous_fst
+      ((continuous_momentum i).comp continuous_snd)
 
 /-- The choice of particle labels is independent of the Lorentz transformation. -/
 instance : SMulCommClass complexLorentzGroup (Equiv.Perm (Fin 4))
