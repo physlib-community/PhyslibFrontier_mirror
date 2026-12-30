@@ -271,6 +271,16 @@ lemma helicityRepresentation_injective (hE : E ≠ 0) :
   rw [← Circle.exp_intCast_mul, mul_div_cancel₀ _ hk] at h2
   exact Circle.exp_pi_ne_one h2
 
+/-- The little-group action on a nonzero amplitude determines its helicity label. -/
+lemma eq_of_forall_helicityRepresentation_apply_eq (hE : E ≠ 0) {n m : ℤ} {a : ℂ}
+    (ha : a ≠ 0) (h : ∀ A, helicityRepresentation c hE n A a =
+      helicityRepresentation c hE m A a) : n = m := by
+  apply helicityRepresentation_injective (c := c) hE
+  ext A
+  have hA := h A
+  simp only [helicityRepresentation_apply] at hA ⊢
+  rw [mul_right_cancel₀ ha hA]
+
 /-- The helicity representations are irreducible: the only subspaces of the one-dimensional
 state space are zero and everything. -/
 lemma isIrreducible_helicityRepresentation (hE : E ≠ 0) (n : ℤ) :
