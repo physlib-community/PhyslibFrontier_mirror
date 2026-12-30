@@ -119,6 +119,17 @@ variable {c c' : ℝ} {Λ Λ' : LorentzGroup d} {a a' : SpaceTime d}
 lemma dilationLorentzTranslation_apply (hc : 0 < c) (hΛ : LorentzGroup.IsOrthochronous Λ)
     (p : SpaceTime d) : dilationLorentzTranslation hc hΛ a p = c • Λ • p + a := rfl
 
+/-- A Lorentz transformation followed by a positive dilation and a translation multiplies
+squared spacetime intervals by the square of the dilation factor. -/
+lemma minkowskiProduct_dilationLorentzTranslation_sub_self (hc : 0 < c)
+    (hΛ : LorentzGroup.IsOrthochronous Λ) (p q : SpaceTime d) :
+    ⟪dilationLorentzTranslation hc hΛ a p - dilationLorentzTranslation hc hΛ a q,
+      dilationLorentzTranslation hc hΛ a p - dilationLorentzTranslation hc hΛ a q⟫ₘ =
+      c ^ 2 * ⟪p - q, p - q⟫ₘ := by
+  rw [dilationLorentzTranslation_apply, dilationLorentzTranslation_apply,
+    add_sub_add_right_eq_sub, ← _root_.smul_sub, ← Lorentz.Vector.smul_sub,
+    minkowskiProduct_smul_self, minkowskiProduct_invariant]
+
 /-- A dilation, an orthochronous Lorentz transformation and a translation together determine the
 automorphism `dilationLorentzTranslation`. Conversely, the automorphism determines each of them. -/
 lemma dilationLorentzTranslation_inj (hc : 0 < c) (hc' : 0 < c')

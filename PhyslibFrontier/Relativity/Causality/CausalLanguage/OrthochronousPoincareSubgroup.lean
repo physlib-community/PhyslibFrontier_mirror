@@ -95,14 +95,8 @@ one. -/
 lemma dilationLorentzTranslation_mem_orthochronousPoincareSubgroup_iff {c : ℝ} (hc : 0 < c)
     {Λ : LorentzGroup d} (hΛ : LorentzGroup.IsOrthochronous Λ) (a : SpaceTime d) :
     dilationLorentzTranslation hc hΛ a ∈ orthochronousPoincareSubgroup d ↔ c = 1 := by
-  have h (p q : SpaceTime d) :
-      ⟪dilationLorentzTranslation hc hΛ a p - dilationLorentzTranslation hc hΛ a q,
-        dilationLorentzTranslation hc hΛ a p - dilationLorentzTranslation hc hΛ a q⟫ₘ =
-        c ^ 2 * ⟪p - q, p - q⟫ₘ := by
-    rw [dilationLorentzTranslation_apply, dilationLorentzTranslation_apply,
-      add_sub_add_right_eq_sub, ← _root_.smul_sub, ← Lorentz.Vector.smul_sub,
-      minkowskiProduct_smul_self, minkowskiProduct_invariant]
-  simp only [mem_orthochronousPoincareSubgroup_iff, h]
+  simp only [mem_orthochronousPoincareSubgroup_iff,
+    minkowskiProduct_dilationLorentzTranslation_sub_self]
   refine ⟨fun hmem => ?_, fun hc1 p q => by rw [hc1, one_pow, one_mul]⟩
   have h1 := hmem (basis (Sum.inl 0)) 0
   rw [sub_zero, minkowskiProduct_basis_inl_self, mul_one] at h1

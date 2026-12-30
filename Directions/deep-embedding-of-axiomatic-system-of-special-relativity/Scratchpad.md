@@ -101,12 +101,16 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   `exists_pos_minkowskiProduct_smul_self_eq` rescales a vector to a given Minkowski square of the
   same sign.
 
+- `DilationFactor.lean`: `dilationFactor` maps the group with dilations onto the positive reals.
+  Its kernel is the orthochronous Poincaré group. For an orthochronous Poincaré transformation
+  combined with a dilation, the ratio of transformed to original positive inertial proper time
+  gives the dilation factor.
+- `ProperTimeComparison.lean`: In at least two spatial dimensions all causal
+  automorphisms preserve inertial proper time ratios, and preserving one positive reading suffices
+  for membership in the Poincaré subgroup.
+
 ## Next
 
-- The dilation factor as a group hom from `dilationLorentzTranslationSubgroup d` to the positive
-  reals (well defined by `dilationLorentzTranslation_inj`), with kernel
-  `orthochronousPoincareSubgroup d` (see
-  `dilationLorentzTranslation_mem_orthochronousPoincareSubgroup_iff`).
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
