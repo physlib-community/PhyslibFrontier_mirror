@@ -1,0 +1,2 @@
+Done: defined additive charge selection on two-body amplitudes, proved dense extension and the quadratic momentum obstruction. Next: derive selection from operator symmetry, connect density to analyticity, classify general generators and establish splitting. A faithful challenge needs asymptotic states and regularity hypotheses first.
+The pointwise selection rule lives in RespectsCharge.lean, separate from the kinematic charge defect.
