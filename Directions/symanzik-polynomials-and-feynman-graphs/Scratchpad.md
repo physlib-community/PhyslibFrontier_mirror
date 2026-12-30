@@ -113,6 +113,10 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
 - `Kinematics/MasslessSecondSymanzikPolynomial.lean` and `Kinematics/SecondSymanzikPolynomial.lean`: pair expansion for the massless and full second polynomials
   of a cycle, including explicit bubble formulas with independent masses.
 
+- `IsTerminalForm.lean`: terminal cases of deletion-contraction (section 6), unique tree,
+  bridge criterion, single cuts and self-loop product for `𝒰`. In `Kinematics/`, the Euclidean
+  criterion on tree cuts and formulas for `ℱ₀` and `ℱ` in terminal form and at tree level.
+
 ## Next steps
 
 1. More on `𝒰`: compute it for the two-loop two-point

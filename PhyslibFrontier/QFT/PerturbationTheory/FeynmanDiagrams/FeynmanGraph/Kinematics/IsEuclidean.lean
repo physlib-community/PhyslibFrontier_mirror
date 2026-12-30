@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.IsTerminalForm
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.TwoForestMomentumSquared
 /-!
 
@@ -54,5 +55,16 @@ variable (K) in
 squared of every spanning 2-forest is nonpositive. -/
 def IsEuclidean [Fintype V] : Prop :=
   ∀ F : Set E, K.IsSpanningTwoForest F → K.twoForestMomentumSquared F ≤ 0
+
+/-- For a terminal form the Euclidean region is determined by the momentum squares
+of the individual tree cuts. -/
+lemma isEuclidean_iff_of_isTerminalForm [Fintype V] [Fintype E] {T : Set E}
+    (h : K.IsTerminalForm T) : K.IsEuclidean ↔
+      ∀ e ∈ T, K.twoForestMomentumSquared (T \ {e}) ≤ 0 := by
+  constructor
+  · exact fun hk e he => hk _ (h.isSpanningTree.isSpanningTwoForest_diff_singleton he)
+  · intro hc F hf
+    obtain ⟨e, he, rfl⟩ := h.isSpanningTwoForest_iff.mp hf
+    exact hc e he
 
 end FeynmanGraph.Kinematics
