@@ -115,6 +115,10 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   `dilationLorentzTranslationSubgroup_one_ne_top` in `DilationLorentzTranslationSubgroup.lean`
   and nondefinability of timelike midpoints in `PrincipleOfRelativity.lean`.
 
+- `CausalLanguage/ThreeLightDirections.lean` separates one from at least two spatial dimensions
+  by a sentence requiring three incomparable receptions per flash. `Incompleteness.lean` proves
+  `causalTheory.not_isComplete`. Geometry in `LightConeCoordinates` and `CausallyRelated`.
+
 ## Next
 
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
@@ -129,7 +133,7 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   Lorentz or the Galilei group. It needs sentences about velocities and real numbers, so a language
   with a second kind of object (numbers), as in the first-order axioms of Andréka, Madarász and
   Németi. Connect it to `LorentzGroup.boost` and Physlib's `GalileanGroup`.
-- `causalTheory` does not single out Minkowski spacetime. Axioms for the dimension, and for inertial
+- `causalTheory` does not single out Minkowski spacetime. Axioms for exact dimensions above one, and for inertial
   observers and clocks, are missing.
 - Existing results not yet derived from axioms: `SpaceTime.properTime`, the twin paradox, time
   dilation and length contraction. The causal language has no unit of time
