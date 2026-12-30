@@ -6,6 +6,9 @@ Done in SpinParity, PauliX, PauliZ, SpinHamiltonian, SkewMajorana, FermionBounda
 
 Done in SkewMajorana, AnnihilationOperator and QuadraticHamiltonian: paired Majorana relations, ladder CAR, occupation, parity reversal and site-fermion Hamiltonian identities.
 
-Next: Fourier transform on the two momentum grids, fermionic Bogoliubov rotation and operator diagonalization with physical parity constraints. Connect the mode energies to Dispersion.
 
 Done in SpinParitySign and SpinParity: spinParitySign gives the regional parity eigenvalue used in operator action and spin flips. The spin flip identity sits beside spinParitySign_eq.
+
+Done in FermionBoundary.TranslationPhase, FourierKernel and MomentumAnnihilationOperator: translation phases, normalized plane waves, orthogonality and completeness, momentum fermions with inversion, number conservation, CAR and parity reversal.
+
+Next: transform the quadratic Hamiltonian, pairing opposite momenta on each grid. Then perform the fermionic Bogoliubov rotation, connect energies to Dispersion and prove operator diagonalization with physical parity constraints.
