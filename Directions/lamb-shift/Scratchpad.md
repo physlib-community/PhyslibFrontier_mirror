@@ -115,6 +115,16 @@ so `LeadingLogarithmicEnergyLevelOrdering.lean` places 2S between the P levels v
 ordering criterion. The error bounds cover the approximation
 of the Dirac denominator only, not missing radiative corrections.
 
+`BohrRadius`, `ContactDensity`, `LeadingLogarithmicElectronMeanSquareRadius` and
+`CoulombContactShift` now recover the correction and splitting from the contact formula,
+taking the density and radiative radius as inputs.
+
+`leadingLogarithmicElectronMeanSquareRadius_eq` gives the reduced Compton wavelength
+formula used in the positivity proof and the conversion to Bohr units.
+
+`coulombContactShift_one_neg_one_sub_one_one_eq_leadingLogarithmicLambShift` identifies
+ the 2S–2P contact shift difference with the leading logarithmic Lamb shift.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
@@ -124,11 +134,10 @@ of the Dirac denominator only, not missing radiative corrections.
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. Derive the leading logarithmic estimate from the contact interaction in eqs. (28)–(30).
-   Use the electron charge smearing radius, not the bound state radius. Extend beyond
+2. Derive the radiative radius and the contact interaction itself from QED. Extend beyond
    leading log with vacuum polarization and Bethe logarithms. For ions keep the radiative
    coupling separate from the Coulomb coupling.
-3. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
+3. Derive the contact density from the wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
 4. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
    (radial equation), and the shift from first-order perturbation theory. Neither exists yet;
