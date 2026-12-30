@@ -113,6 +113,15 @@ lemma isExtrema_neg_iff {𝓕 : FreeSpace} {A : ElectromagneticPotential d}
   · simpa [h₁] using h.smul (-1) hA.neg (J := -J) hJ.neg
   · simpa [h₂] using h.smul (-1) hA hJ
 
+/-- The zero potential solves the vacuum Maxwell equations. -/
+lemma isExtrema_zero (𝓕 : FreeSpace) : IsExtrema 𝓕 (0 : ElectromagneticPotential d) 0 := by
+  have hA : ContDiff ℝ ∞ (0 : ElectromagneticPotential d) := contDiff_zero_fun
+  have hJ : ContDiff ℝ ∞ (0 : LorentzCurrentDensity d) := contDiff_zero_fun
+  rw [isExtrema_iff_toFieldStrength_eval _ hA _ hJ]
+  intro x ν
+  simp only [SpaceTime.deriv_eq, toFieldStrength_eval_apply]
+  simp
+
 end ElectromagneticPotential
 
 end Electromagnetism

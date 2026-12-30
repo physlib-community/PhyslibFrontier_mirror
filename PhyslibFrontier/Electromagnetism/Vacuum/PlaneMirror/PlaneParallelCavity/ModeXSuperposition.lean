@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Electromagnetism.Dynamics.InterferenceEnergyDensity
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeXEnergy
 
 /-!
@@ -160,13 +161,18 @@ lemma modeX_orthogonal :
   · simp only [ht, intervalIntegral.integral_div, intervalIntegral.integral_add (hc _) (hc _),
       hsub, hadd, add_zero, zero_div, mul_zero]
 
-/-- The stored energy per unit mirror area of two distinct longitudinal modes is the
-sum of their individual energies per unit area at every instant. -/
-lemma modeX_add_modeX_integral_energyDensity :
-    (∫ s in -L..0, (modeX 𝓕 L hL m E φ + modeX 𝓕 L hL n F ψ).energyDensity 𝓕 t (p s)) =
-      𝓕.ε₀ * L * (∑ i, E i ^ 2) + 𝓕.ε₀ * L * (∑ i, F i ^ 2) := by
-  have hu := modeX_intervalIntegrable_energyDensity 𝓕 hL hm E φ t hp
-  have hv := modeX_intervalIntegrable_energyDensity 𝓕 hL hn F ψ t hp
+omit hmn in
+lemma modeX_intervalIntegrable_interferenceEnergyDensity :
+    IntervalIntegrable (fun s => interferenceEnergyDensity 𝓕 (modeX 𝓕 L hL m E φ)
+      (modeX 𝓕 L hL n F ψ) t (p s)) MeasureTheory.volume (-L) 0 := by
+  simp only [interferenceEnergyDensity_def, modeX_inner_electricField 𝓕 hL hm hn,
+    modeX_sum_magneticFieldMatrix_mul 𝓕 hL hm hn, hp]
+  exact Continuous.intervalIntegrable (by fun_prop) _ _
+
+/-- The interference energy per unit mirror area of distinct longitudinal modes vanishes. -/
+lemma modeX_integral_interferenceEnergyDensity :
+    (∫ s in -L..0, interferenceEnergyDensity 𝓕 (modeX 𝓕 L hL m E φ)
+      (modeX 𝓕 L hL n F ψ) t (p s)) = 0 := by
   have hE : IntervalIntegrable (fun s => 𝓕.ε₀ *
       ⟪(modeX 𝓕 L hL m E φ).electricField 𝓕.c t (p s),
         (modeX 𝓕 L hL n F ψ).electricField 𝓕.c t (p s)⟫_ℝ) MeasureTheory.volume (-L) 0 := by
@@ -179,13 +185,24 @@ lemma modeX_add_modeX_integral_energyDensity :
     simp only [modeX_sum_magneticFieldMatrix_mul 𝓕 hL hm hn, hp]
     exact Continuous.intervalIntegrable (by fun_prop) _ _
   obtain ⟨he, hb⟩ := modeX_orthogonal 𝓕 hL hm hn E φ F ψ t hmn hp
-  have h := hu.add hv
-  simp only [energyDensity_add 𝓕 ((modeX_contDiff 𝓕 hL m E φ).differentiable (by simp))
-    ((modeX_contDiff 𝓕 hL n F ψ).differentiable (by simp))]
-  rw [intervalIntegral.integral_add (h.add hE) hB, intervalIntegral.integral_add h hE,
-    intervalIntegral.integral_add hu hv,
-    modeX_integral_energyDensity 𝓕 hL hm E φ t hp, modeX_integral_energyDensity 𝓕 hL hn F ψ t hp,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, he, hb]
+  simp only [interferenceEnergyDensity_def]
+  rw [intervalIntegral.integral_add hE hB, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, he, hb]
   ring
+
+/-- The stored energy per unit mirror area of two distinct longitudinal modes is the
+sum of their individual energies per unit area at every instant. -/
+lemma modeX_add_modeX_integral_energyDensity :
+    (∫ s in -L..0, (modeX 𝓕 L hL m E φ + modeX 𝓕 L hL n F ψ).energyDensity 𝓕 t (p s)) =
+      𝓕.ε₀ * L * (∑ i, E i ^ 2) + 𝓕.ε₀ * L * (∑ i, F i ^ 2) := by
+  have hu := modeX_intervalIntegrable_energyDensity 𝓕 hL hm E φ t hp
+  have hv := modeX_intervalIntegrable_energyDensity 𝓕 hL hn F ψ t hp
+  have hw := modeX_intervalIntegrable_interferenceEnergyDensity 𝓕 hL hm hn E φ F ψ t hp
+  simp only [energyDensity_add_eq_add_interferenceEnergyDensity 𝓕 t _
+    ((modeX_contDiff 𝓕 hL m E φ).differentiable (by simp))
+    ((modeX_contDiff 𝓕 hL n F ψ).differentiable (by simp))]
+  rw [intervalIntegral.integral_add (hu.add hv) hw, intervalIntegral.integral_add hu hv,
+    modeX_integral_energyDensity 𝓕 hL hm E φ t hp, modeX_integral_energyDensity 𝓕 hL hn F ψ t hp,
+    modeX_integral_interferenceEnergyDensity 𝓕 hL hm hn E φ F ψ t hmn hp, add_zero]
 
 end Electromagnetism.PlaneParallelCavity

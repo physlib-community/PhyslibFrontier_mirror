@@ -119,6 +119,14 @@ lemma magneticFieldMatrix_add {d : ℕ} {c : SpeedOfLight} {A B : Electromagneti
   simp only [magneticFieldMatrix_eq, Pi.add_apply]
   exact toFieldStrength_eval_add _ _ _ hA hB _ _
 
+@[simp]
+lemma magneticFieldMatrix_zero_potential {d : ℕ} (c : SpeedOfLight) :
+    (0 : ElectromagneticPotential d).magneticFieldMatrix c = 0 := by
+  have h : Differentiable ℝ (0 : ElectromagneticPotential d) := differentiable_const _
+  have he := magneticFieldMatrix_add (c := c) h h
+  rw [zero_add] at he
+  exact (add_left_cancel (he.symm.trans (add_zero _).symm))
+
 end ElectromagneticPotential
 
 end Electromagnetism

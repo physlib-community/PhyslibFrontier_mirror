@@ -128,6 +128,7 @@ import PhyslibFrontier.Cosmology.SingleFieldInflation.SlowRollEta
 import PhyslibFrontier.Cosmology.SingleFieldInflation.SpectralIndex
 import PhyslibFrontier.Cosmology.SingleFieldInflation.TensorToScalarRatio
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
+import PhyslibFrontier.Electromagnetism.Dynamics.InterferenceEnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
@@ -159,6 +160,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.N
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ResonantFrequency
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.RoundTripTime
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SumModeX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition

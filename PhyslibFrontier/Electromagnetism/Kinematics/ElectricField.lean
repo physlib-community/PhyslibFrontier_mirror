@@ -66,6 +66,14 @@ lemma electricField_add {c : SpeedOfLight} {A B : ElectromagneticPotential d}
     electricField_eq_toFieldStrength_eval _ _ _ _ hA,
     electricField_eq_toFieldStrength_eval _ _ _ _ hB, mul_add]
 
+@[simp]
+lemma electricField_zero_potential (c : SpeedOfLight) :
+    (0 : ElectromagneticPotential d).electricField c = 0 := by
+  have h : Differentiable ℝ (0 : ElectromagneticPotential d) := differentiable_const _
+  have he := electricField_add (c := c) h h
+  rw [zero_add] at he
+  exact (add_left_cancel (he.symm.trans (add_zero _).symm))
+
 end ElectromagneticPotential
 
 end Electromagnetism
