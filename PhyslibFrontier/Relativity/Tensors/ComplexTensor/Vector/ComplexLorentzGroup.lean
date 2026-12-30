@@ -56,6 +56,11 @@ lemma mem_complexLorentzGroup_iff (L : ComplexVector ≃ₗ[ℂ] ComplexVector) 
 lemma minkowskiProduct_complexLorentzGroup_apply (L : complexLorentzGroup) (p q : ComplexVector) :
     minkowskiProduct (L.val p) (L.val q) = minkowskiProduct p q := L.property p q
 
+/-- Moving a complex Lorentz transformation across the Minkowski product inverts it. -/
+lemma minkowskiProduct_complexLorentzGroup_inv_apply (M : complexLorentzGroup)
+    (u v : ComplexVector) : minkowskiProduct ((M⁻¹).val u) v = minkowskiProduct u (M.val v) := by
+  simpa using (minkowskiProduct_complexLorentzGroup_apply M (M.val.symm u) v).symm
+
 end
 
 end Lorentz.ComplexVector
