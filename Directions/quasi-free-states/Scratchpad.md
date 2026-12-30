@@ -51,7 +51,7 @@ and the sharp bound is `|ω(x, y)| ≤ √η(x, x) √η(y, y)` (his 9.3(2) has 
   `IsQuasiFree.exists_linearIsometryEquiv` (cyclic quasi-free states of two Weyl systems with the
   same `η(y, y)`: a unitary `U` with `U Ψ = Ψ'`, `U W(x) = W'(x) U`), `isUnitarilyEquivalent`,
   `exists_linearIsometryEquiv_apply_comp` (`U Ψ = Ψ'`, `U W(x) = W(S x) U` when
-  `η'(S y, S y) = η(y, y)`), `exists_linearIsometryEquiv_apply_eq_self` (`S` keeps `η`: `U Ψ = Ψ`),
+  `η'(S y, S y) = η(y, y)`), specialise to the same vector when `S` keeps `η`,
   `..._of_isIrreducible`. Section J: squeeze operator
   `exists_linearIsometryEquiv_isQuasiFree_vacuumCovariance_compl₁₂`. The general step is
   `WeylSystem.exists_linearIsometryEquiv_of_inner_apply_eq` in `IsUnitarilyEquivalent.lean`
@@ -103,17 +103,18 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   and convergence to vacuum. `WeylSystem/IsQuasiFree/ThermalCovariance.lean`: KMS on Weyl operators,
   one doubled vacuum for all positive temperatures, convergence of finite Weyl correlations.
 
+- `WeylSystem/IsFreeEvolution.lean`: unique strongly continuous free evolution fixing a cyclic
+  quasi-free vector with invariant covariance. `Space.freeEvolution_arakiWoodsMap` intertwines
+  opposite rotations with the original evolution; one doubled Schrödinger vacuum and group work
+  for both representations at every occupation. This constructs the group, not its generator.
+  The cyclic extensionality lemma in `Basic.lean` uses `QuantumHilbertSpace` only for the source.
+
 ## Next steps
 
 1. Prove the converse (Thm 9.4 (12)): KMS forces `ρ_i (e^{βε_i} - 1) = 1`. By
    `Complex.eqOn_of_isBounded_strip` the continuation is `e^{-freeTwoPointFunction}` times the
    one-point functions, so `e^{-G_{x,y}(iβ)} = e^{-G_{y,x}(0)}`. Take `x = (e_i, 0)` and
    `y = (e_i, 0)` for the equation, and `y = (0, π e_i)` to exclude `e^{βε_i} = 1`.
-   Also the unitary that carries out the free evolution in the Araki–Woods representation: the
-   mirror modes rotate backwards (the Liouvillean of Thm 9.4 (11)). `arakiWoodsMap` should
-   intertwine `freeEvolution ε` with the evolution of the doubled system with energies `(ε, -ε)`,
-   and then `exists_linearIsometryEquiv_apply_eq_self` gives the unitary for the irreducible
-   Schrödinger representation of the doubled system.
 2. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
    Also Araki–Woods for infinitely many modes, on a general phase space.
 3. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This

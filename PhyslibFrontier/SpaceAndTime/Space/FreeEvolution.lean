@@ -91,6 +91,13 @@ lemma freeEvolution_apply_fst (ε : Fin n → ℝ) (t : ℝ) (x : Space n × Spa
 lemma freeEvolution_apply_snd (ε : Fin n → ℝ) (t : ℝ) (x : Space n × Space n) (i : Fin n) :
     (freeEvolution ε t x).2 i = sin (ε i * t) * x.1 i + cos (ε i * t) * x.2 i := rfl
 
+/-- A phase-space vector evolves continuously in time under the free dynamics. -/
+@[fun_prop]
+lemma continuous_freeEvolution (ε : Fin n → ℝ) (x : Space n × Space n) :
+    Continuous fun t => freeEvolution ε t x := by
+  refine Continuous.prodMk (mk_continuous.comp ?_) (mk_continuous.comp ?_) <;>
+    apply continuous_pi <;> intro i <;> fun_prop
+
 /-- Evolving for no time changes nothing. -/
 @[simp]
 lemma freeEvolution_zero (ε : Fin n → ℝ) (x : Space n × Space n) : freeEvolution ε 0 x = x := by

@@ -411,6 +411,24 @@ lemma norm_linearCombination_apply_eq {H : Type*} [NormedAddCommGroup H] [InnerP
   simp only [@norm_eq_sqrt_re_inner ℂ, Finsupp.linearCombination_apply, Finsupp.sum_inner,
     Finsupp.inner_sum, inner_smul_left, inner_smul_right, inner_apply_apply, h]
 
+section
+
+variable? {H : Type*} [QuantumHilbertSpace H] =>
+  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Unitaries agreeing on all Weyl translates of a cyclic vector agree everywhere. -/
+lemma linearIsometryEquiv_ext_of_denseRange_linearCombination
+    {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
+    {W : WeylSystem ω (H →L[ℂ] H)} {Ω : H}
+    (hd : DenseRange (Finsupp.linearCombination ℂ fun x => W x Ω))
+    {S T : H ≃ₗᵢ[ℂ] H'} (h : ∀ x, S (W x Ω) = T (W x Ω)) : S = T := by
+  ext ψ
+  refine hd.induction_on (p := fun φ => S φ = T φ) ψ
+    (isClosed_eq S.continuous T.continuous) fun c => ?_
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul, h]
+
+end
+
 /-- For an antisymmetric form, Weyl operators on a Hilbert space preserve the norm of every state,
 since they are unitary. -/
 lemma norm_apply_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

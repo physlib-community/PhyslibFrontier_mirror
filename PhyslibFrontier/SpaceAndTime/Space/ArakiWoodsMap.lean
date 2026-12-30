@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.SpaceAndTime.Space.FreeEvolution
 public import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 /-!
 
@@ -74,6 +75,14 @@ def arakiWoodsMap (a b : Fin n → ℝ) :
     ext i <;> refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
       simp [-Fin.natAdd_eq_addNat] <;> ring
 
+lemma arakiWoodsMap_apply_fst (a b : Fin n → ℝ) (x : Space n × Space n) (i : Fin (n + n)) :
+    (arakiWoodsMap a b x).1 i =
+      Fin.append (fun j => a j * x.1 j) (fun j => b j * x.1 j) i := rfl
+
+lemma arakiWoodsMap_apply_snd (a b : Fin n → ℝ) (x : Space n × Space n) (i : Fin (n + n)) :
+    (arakiWoodsMap a b x).2 i =
+      Fin.append (fun j => a j * x.2 j) (fun j => -(b j * x.2 j)) i := rfl
+
 /-!
 
 ## B. The symplectic form and the vacuum covariance
@@ -86,8 +95,9 @@ negatively. -/
 lemma symplecticForm_arakiWoodsMap (a b c d : Fin n → ℝ) (x y : Space n × Space n) :
     symplecticForm (n + n) (arakiWoodsMap a b x) (arakiWoodsMap c d y) =
       ∑ i, (a i * c i - b i * d i) * (x.1 i * y.2 i - x.2 i * y.1 i) := by
-  simp only [symplecticForm_apply, inner_eq_sum, Fin.sum_univ_add, arakiWoodsMap,
-    LinearMap.coe_mk, AddHom.coe_mk, Fin.append_left, Fin.append_right, ← Finset.sum_add_distrib,
+  simp only [symplecticForm_apply, inner_eq_sum, Fin.sum_univ_add, arakiWoodsMap_apply_fst,
+    arakiWoodsMap_apply_snd, Fin.append_left, Fin.append_right,
+    ← Finset.sum_add_distrib,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
@@ -96,9 +106,20 @@ the Araki–Woods map with the weights `a` and `b`. The mirror modes add to the 
 lemma vacuumCovariance_arakiWoodsMap_self (a b : Fin n → ℝ) (x : Space n × Space n) :
     vacuumCovariance (n + n) (arakiWoodsMap a b x) (arakiWoodsMap a b x) =
       ∑ i, (a i ^ 2 + b i ^ 2) * (x.1 i * x.1 i + x.2 i * x.2 i) := by
-  simp only [vacuumCovariance_apply, inner_eq_sum, Fin.sum_univ_add, arakiWoodsMap,
-    LinearMap.coe_mk, AddHom.coe_mk, Fin.append_left, Fin.append_right, ← Finset.sum_add_distrib]
+  simp only [vacuumCovariance_apply, inner_eq_sum, Fin.sum_univ_add, arakiWoodsMap_apply_fst,
+    arakiWoodsMap_apply_snd, Fin.append_left, Fin.append_right,
+    ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- Free evolution gives the same result before or after applying the Araki–Woods map when
+the mirror modes rotate backwards. -/
+lemma freeEvolution_arakiWoodsMap (ε a b : Fin n → ℝ) (t : ℝ) (x : Space n × Space n) :
+    freeEvolution (Fin.append ε (-ε)) t (arakiWoodsMap a b x) =
+      arakiWoodsMap a b (freeEvolution ε t x) := by
+  ext i <;> refine Fin.addCases (fun i => ?_) (fun i => ?_) i <;>
+    simp only [freeEvolution_apply_fst, freeEvolution_apply_snd, arakiWoodsMap_apply_fst,
+      arakiWoodsMap_apply_snd, Fin.append_left, Fin.append_right, Pi.neg_apply, neg_mul,
+      Real.cos_neg, Real.sin_neg] <;> ring
 
 end
 
