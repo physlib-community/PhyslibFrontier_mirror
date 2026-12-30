@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Physlib.Relativity.SpeedOfLight
+public import Mathlib.Analysis.Real.Sqrt
+/-!
+
+# Transverse mass
+
+## i. Overview
+
+For motion along a chosen longitudinal axis, transverse momentum contributes to
+the energy even when longitudinal momentum vanishes.
+
+## ii. Key results
+
+- `Lorentz.transverseMass_neg` gives invariance under transverse momentum reversal.
+
+## iii. Table of contents
+
+- A. Transverse mass
+
+## iv. References
+
+-/
+
+@[expose] public section
+
+namespace Lorentz
+
+noncomputable section
+
+open scoped Real
+
+/-!
+
+## A. Transverse mass
+
+-/
+
+/-- Transverse mass for rest mass `m`, where `q` is the transverse momentum divided
+by the speed of light. -/
+def transverseMass (m q : ℝ) : ℝ := √(m ^ 2 + q ^ 2)
+
+variable (m q : ℝ)
+
+@[simp]
+lemma transverseMass_neg : transverseMass m (-q) = transverseMass m q := by
+  simp [transverseMass]
+
+lemma transverseMass_sq : transverseMass m q ^ 2 = m ^ 2 + q ^ 2 :=
+  Real.sq_sqrt (by positivity)
+
+lemma transverseMass_pos {m : ℝ} (hm : 0 < m) : 0 < transverseMass m q := by
+  exact Real.sqrt_pos.2 (by positivity)
+
+end
+
+end Lorentz

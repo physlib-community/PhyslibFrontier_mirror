@@ -80,9 +80,14 @@ they are Minkowski squares of four-momenta.
 - `RapidityMomentum.lean` and `ForwardScattering.lean` give an entire on-shell family at
   zero transfer with masses `(m,n,m,n)`. For positive masses the strip edges are physical
   s and u configurations. Inside, for positive real rapidity part, Im s > 0 and Im u < 0.
-  This is not amplitude analyticity. A further kinematic step is nonzero transfer.
+  This is not amplitude analyticity.
+
+- `TransverseMass.lean`, `TransverseRapidityMomentum.lean` and `FixedTransferScattering.lean` extend the elastic
+  strip to fixed transfer `t = -(2 q c)²`. The s invariant reduces to forward scattering
+  at transverse masses. Both physical edges and interior signs hold for positive masses.
 
 ## Next steps
+
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
 2. Develop the topology on complex momenta and tube domains using the imaginary parts.
