@@ -105,15 +105,18 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    bounded derivatives of radial polynomial weights times the wavefunction and rapid decay at
    order zero. Uses `MeasureTheory.Lp.fourier_ae_eq` in `ForMathlib/Analysis/Fourier/LpSpace.lean`.
 
+   `WeylSystem/SchrodingerRepresentation/SchwartzSubmodule.lean`: smooth vectors equal
+   the Schwartz submodule, `ofWeylSystem_schrodingerRepresentation` identifies the CCR
+   representations, and `stone_von_neumann_schwartzSubmodule` transports polynomial graphs
+   on exactly that domain. Uses the weighted derivative criterion in
+   `Mathematics/ForMathlib/Analysis/Distribution/SchwartzSpace.lean`.
+
 ## Next steps
 
-1. The converse inclusion for the Schrödinger representation: every smooth vector of
-   `WeylSystem.schrodingerRepresentation` is a Schwartz function. With
-   `WeylSystem.schwartzSubmodule_le_smoothVectors_schrodingerRepresentation` and
-   `CCRRepresentation.ext` this gives
-   `ofWeylSystem` of it `= CCRRepresentation.schrodingerRepresentation`. Use the product rule
-   and induction on derivative order to move the radial weights outside the derivatives
-   in `exists_norm_iteratedFDeriv_one_add_norm_sq_pow_mul_le_of_mem_smoothVectors`.
+1. Connect the abstract polynomial CCR algebra faithfully to concrete Schrödinger operators:
+   prove injectivity of the Schrödinger polynomial representation, e.g. by normal ordering
+   and repeated commutators with position and momentum.
+2. Stone's exponential notation is still encoded by the generator relation (see below).
 
 ## Notes
 
