@@ -66,6 +66,8 @@ Done: Hadamard §B gives `norm_le_of_isBounded_strip` and `exists_tendstoUniform
 Done: DynamicalSystem/GaussianSmearing and EntireAnalytic prove density of entire analytic operators using a fixed Gaussian with scaled orbit τ (ε * s) A and complex center z. KMSState now gives isKMSState_iff_extend_mul_apply without a density hypothesis and isKMSState_iff_gaussianSmearing for explicit Gaussian tests. The latter requires every complex center.
 Done: `gaussianSmearingIntegrand` names the unnormalized integrand used in the norm and integrability estimates.
 Done: State.expectation embeds states into the pointwise function space with compact range. KMSState §I proves joint closedness, weak-star compactness, closedness of the inverse temperatures admitting equilibrium and continuity under uniqueness.
+Done: ExtremeKMSState characterizes extremality by mixtures, proves existence, coexistence, weak-star generation and selection of extremal phases at both ends of the interval of real expectations. GibbsState proves finite Gibbs extremality.
+Done: documented the fixed inverse temperature in the extremality and expectation results.
 Next:
 3. Optional: extend the two-system results to `nsmul n 𝓒` (n copies).
-4. Further structure of the set of KMS states: extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.
+4. Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).

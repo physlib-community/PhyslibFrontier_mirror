@@ -103,6 +103,14 @@ lemma expectation_apply (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
     expectation 𝒜 ω A = ω.extend A := rfl
 
 variable (𝒜) in
+lemma expectation_mix (ρ σ : (ofCStarAlgebra 𝒜).State) (t : unitInterval) :
+    expectation 𝒜 (Channel.mix ρ σ t) =
+      (t : ℝ) • expectation 𝒜 ρ + (1 - (t : ℝ)) • expectation 𝒜 σ := by
+  funext A
+  simp only [Pi.add_apply, Pi.smul_apply, expectation_apply, Complex.real_smul]
+  rw [extend_mix, Complex.ofReal_sub, Complex.ofReal_one]
+
+variable (𝒜) in
 lemma expectation_injective : Function.Injective (expectation 𝒜) := by
   intro ω ρ h
   apply (complexEquiv 𝒜).injective

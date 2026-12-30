@@ -565,6 +565,17 @@ lemma isCompact_isKMSState (β : ℝ) :
   (State.isCompact_range_expectation 𝒜).of_isClosed_subset (τ.isClosed_isKMSState β)
     (Set.image_subset_range _ _)
 
+/-- At fixed inverse temperature, equilibrium expectation values form a convex set
+in the space of functions on operators. -/
+lemma convex_expectation_isKMSState (β : ℝ) :
+    Convex ℝ (State.expectation 𝒜 '' {ω | τ.IsKMSState β ω}) := by
+  rw [convex_iff_segment_subset]
+  rintro _ ⟨ρ, hρ, rfl⟩ _ ⟨σ, hσ, rfl⟩ x hx
+  rw [segment_symm, segment_eq_image] at hx
+  obtain ⟨s, hs, rfl⟩ := hx
+  exact ⟨Channel.mix ρ σ ⟨s, hs⟩, IsKMSState.mix hρ hσ _, by
+    rw [State.expectation_mix, add_comm]⟩
+
 /-- Equilibrium states over a compact set of inverse temperatures form a weak-star compact set. -/
 lemma isCompact_isKMSState_of_isCompact {s : Set ℝ} (hs : IsCompact s) :
     IsCompact (State.expectation 𝒜 '' {ω | ∃ β ∈ s, τ.IsKMSState β ω}) := by
