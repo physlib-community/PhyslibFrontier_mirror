@@ -3279,6 +3279,11 @@ the ranges are closed proper invariant lines. `ContinuousSpinIrrep.lean` section
 `forall_eq_bot_or_eq_top_of_continuousSpinL2Representation_iff` (finite nonzero invariant measure:
 topological irreducibility iff nonzero radius).
 
+`HelicityMode.lean` section C proves completeness via ForMathlib `Analysis/Fourier/Circle.lean`
+(`ae_eq_zero_of_forall_integral_zpow_mul_eq_zero` for any measure). `HelicityBasis.lean` bundles
+the normalized modes as a Hilbert basis, with Fourier coefficients, reconstruction, Parseval,
+the diagonal action and multiplicity one at zero radius.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3454,8 +3459,8 @@ topological irreducibility iff nonzero radius).
    spin (needs a light-front spin-one action). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done), and so is their irreducibility on `L²` for `μ ≠ 0`
-   (closed invariant subspaces, see Done). Next at zero radius: completeness of the Fourier modes
-   and lifting the helicity embeddings to the induced spaces. Inducing them
+   (closed invariant subspaces, see Done). Next at zero radius:
+   lifting the helicity embeddings to the induced spaces. Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see
