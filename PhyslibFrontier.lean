@@ -421,7 +421,8 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegionMandelstamRange
 import PhyslibFrontier.QFT.TwoToTwoKinematics.RealLorentzGroupAction
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Topology
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
-import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
+import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra.Basic
+import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra.OrthogonalEquiv
 import PhyslibFrontier.QuantumMechanics.CARSystem.ExtendOfDenseRange
 import PhyslibFrontier.QuantumMechanics.CARSystem.Faithful
 import PhyslibFrontier.QuantumMechanics.CARSystem.FiniteDimensional

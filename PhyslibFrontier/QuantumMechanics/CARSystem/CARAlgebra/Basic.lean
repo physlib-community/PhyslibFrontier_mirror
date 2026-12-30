@@ -148,6 +148,13 @@ lemma hom_ext {π ρ : CARAlgebra V →⋆ₐ[ℂ] A} (h : ∀ x, π (carSystem 
   exact Completion.ext' (Y := A) (map_continuous π) (map_continuous ρ)
     (DFunLike.congr_fun hpoly) a
 
+variable {W : Type} [NormedAddCommGroup W] [InnerProductSpace ℝ W] in
+/-- An isomorphism of CAR algebras is determined by its action on the Majorana fields. -/
+lemma equiv_ext {e f : CARAlgebra V ≃⋆ₐ[ℂ] CARAlgebra W}
+    (h : ∀ x, e (carSystem V x) = f (carSystem V x)) : e = f := by
+  have he : e.toStarAlgHom = f.toStarAlgHom := hom_ext h
+  exact StarAlgEquiv.ext fun a => DFunLike.congr_fun he a
+
 /-- The universal property of the CAR algebra: every CAR system `B` in a C*-algebra is the image of
 the fields of the CAR algebra under exactly one unital *-homomorphism. -/
 lemma existsUnique_lift : ∃! π : CARAlgebra V →⋆ₐ[ℂ] A, ∀ x, π (carSystem V x) = B x :=
