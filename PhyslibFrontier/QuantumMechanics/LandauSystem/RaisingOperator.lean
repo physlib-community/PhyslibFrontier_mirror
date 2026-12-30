@@ -82,4 +82,24 @@ lemma loweringOperator_commutation_raisingOperator (h : 0 < S.charge * S.field) 
   ring_nf
   simp [I_sq]
 
+/-- For a positive product of charge and magnetic field, the product of the cyclotron
+raising and lowering operators counts the quanta of kinetic energy above the zero-point
+energy. -/
+lemma momentumScale_sq_smul_raisingOperator_mul_loweringOperator (h : 0 < S.charge * S.field) :
+    (S.momentumScale : ℂ) ^ 2 • (S.raisingOperator * S.loweringOperator) =
+      S.kineticMomentum 0 ^ 2 + S.kineticMomentum 1 ^ 2 -
+        ((ℏ.val : ℂ) * S.charge * S.field) • 1 := by
+  have hs : (S.momentumScale : ℂ) ≠ 0 := ofReal_ne_zero.mpr (S.momentumScale_pos h).ne'
+  rw [raisingOperator, loweringOperator, smul_mul_assoc, mul_smul_comm, smul_smul,
+    smul_smul, mul_assoc, ← mul_inv, ← sq, mul_inv_cancel₀ (pow_ne_zero 2 hs), one_smul]
+  have hc := S.kineticMomentum_commutation
+  rw [Ring.lie_def] at hc
+  rw [sub_mul, mul_add, smul_mul_assoc, mul_add, mul_smul_comm, mul_smul_comm,
+    smul_add, smul_smul, I_mul_I, neg_one_smul, sq, sq]
+  have hi := congrArg (I • ·) hc
+  rw [smul_sub, smul_smul, ← mul_assoc, ← mul_assoc, ← mul_assoc, I_mul_I, neg_one_mul,
+    neg_mul, neg_mul, neg_smul] at hi
+  rw [sub_eq_add_neg, sub_eq_add_neg, ← hi]
+  abel
+
 end QuantumMechanics.LandauSystem

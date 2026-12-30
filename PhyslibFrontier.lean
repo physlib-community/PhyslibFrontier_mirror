@@ -352,6 +352,7 @@ import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.Reversib
 import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
 import PhyslibFrontier.QFT.BosonicMode.Basic
 import PhyslibFrontier.QFT.BosonicMode.BogoliubovTransformation
+import PhyslibFrontier.QFT.BosonicMode.NumberSpectrum
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
 import PhyslibFrontier.QFT.FermionRepresentation.AntisymmetricSquare
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
@@ -472,7 +473,10 @@ import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicEnergyLevelOr
 import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicLambShift
 import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicLambShiftRatio
 import PhyslibFrontier.QuantumMechanics.LandauSystem.Basic
+import PhyslibFrontier.QuantumMechanics.LandauSystem.CyclotronFrequency
 import PhyslibFrontier.QuantumMechanics.LandauSystem.CyclotronMode
+import PhyslibFrontier.QuantumMechanics.LandauSystem.EnergyLevel
+import PhyslibFrontier.QuantumMechanics.LandauSystem.Hamiltonian
 import PhyslibFrontier.QuantumMechanics.LandauSystem.KineticMomentum
 import PhyslibFrontier.QuantumMechanics.LandauSystem.LoweringOperator
 import PhyslibFrontier.QuantumMechanics.LandauSystem.MomentumScale
