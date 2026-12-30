@@ -117,6 +117,13 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   each `β ε_i`, Bose–Einstein classification and uniqueness of finite Weyl correlations.
   `IsQuasiFree/ThermalCovariance.lean` recovers thermal covariance.
 
+- `QuantumMechanics/CARSystem/IsQuasiFree.lean`: fermionic quasi-free vectors (Section 10.1),
+  signed Wick recursion on lists, odd and four-point functions, determination
+  by the imaginary part of `CARSystem.twoPointFunction`, restriction along label maps and vacuum criteria via annihilators or
+  phase partners (`isQuasiFree_of_apply_eq_I_smul`). `CARSystem/TwoPointFunction.lean` gives
+  the general covariance bound and vacuum value. `CARSystem/Basic.lean` gives
+  `inner_annihilation_prod` for single contractions.
+
 ## Next steps
 
 1. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
@@ -128,5 +135,5 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
    `IsKMSOnWeylOperators` is for Weyl operators only. Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
-4. Fermionic quasi-free states for `CARSystem` (the CAR part of Section 9), then Araki–Wyss.
+4. Apply the CAR vacuum criterion to Fock space, then construct Araki–Wyss (Section 10.2).
 5. Example in the Schrödinger representation: the Gaussian ground state wavefunction.
