@@ -146,13 +146,15 @@
   three bonds, bipartition, adjacency from A to B, both neighbour finsets, degree three,
   minimum distance and equality precisely for neighbours. Opposite-label squared distance and same-label bound in `Honeycomb/Basic`.
 
+- `PeriodicGraph/TightBindingModel.lean`: uniform real hopping, label energies, site and Bloch
+  neighbour sums, zero-wave-vector row sum and even bands. `Honeycomb/TightBindingModel.lean`:
+  `honeycombTightBindingModel V t`, both rows and all entries for any embedding.
+  Use `sum_honeycomb_unitCell` from `Honeycomb/Basic` to expand sums over the two labels.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
-3. The tight-binding model of a periodic graph, with an on-site energy for each label of the unit
-   cell and the matrix element `-t` between neighbours. `PeriodicGraph` gives the translation
-   invariance (`adj_vadd`) and the finite range (`locallyFinite`).
-4. Graphene: the model of step 3 on `honeycombNearestNeighbourGraph`, its Bloch Hamiltonian, the bands
+4. Graphene: specialise `honeycombTightBindingModel` to zero on-site energies and derive the bands
    `±t |Σⱼ exp (I * ⟪k, δⱼ⟫)|` and Eq. (6), the degeneracy at `K` and `K'`, and the Dirac cone with
    Fermi velocity `3ta/2`.
 5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is

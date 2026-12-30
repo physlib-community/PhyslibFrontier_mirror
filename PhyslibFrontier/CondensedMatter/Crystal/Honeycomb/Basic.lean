@@ -89,6 +89,13 @@ instance : DecidableEq honeycomb.UnitCell := inferInstanceAs (DecidableEq Honeyc
 /-- A cell of the honeycomb crystal has finitely many sites. -/
 instance : Fintype honeycomb.UnitCell := inferInstanceAs (Fintype HoneycombSublattice)
 
+lemma sum_honeycomb_unitCell {M : Type*} [AddCommMonoid M] (f : honeycomb.UnitCell → M) :
+    ∑ i, f i = f HoneycombSublattice.A + f HoneycombSublattice.B := by
+  let F : HoneycombSublattice → M := f
+  have h : (Finset.univ : Finset HoneycombSublattice) = {.A, .B} := by decide
+  exact (congrArg (fun s : Finset HoneycombSublattice => ∑ i ∈ s, F i) h).trans
+    (by simp; rfl)
+
 namespace Embedding
 
 /-! ## B. The honeycomb lattice in the plane -/
