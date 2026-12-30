@@ -60,6 +60,8 @@ each state only a little, and the representation is strongly continuous.
   action on polarization vectors is the spin `1` action on spin states.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinOne_ofTranslation_mul_ofSL2C` :
   strong continuity.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinOne_apply` :
+  joint continuity in the element of the Poincaré cover and the state.
 
 ## iii. Table of contents
 
@@ -265,5 +267,13 @@ lemma continuous_inducedUnitaryRepresentationSpinOne_ofTranslation_mul_ofSL2C
       inducedUnitaryRepresentationSpinOne ℏ c hm (ofTranslation x.1 * ofSL2C x.2) f :=
   continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
     (ae_of_all _ (continuousAt_coe_standardBoost hm)) f
+
+/-- A massive state of spin one transformed by an element of the Poincaré cover depends
+continuously on the element and the state together. -/
+lemma continuous_inducedUnitaryRepresentationSpinOne_apply :
+    Continuous fun x : ISL2C × Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ =>
+      inducedUnitaryRepresentationSpinOne ℏ c hm x.1 x.2 :=
+  continuous_inducedUnitaryRepresentation_apply _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm))
 
 end Lorentz.ISL2C

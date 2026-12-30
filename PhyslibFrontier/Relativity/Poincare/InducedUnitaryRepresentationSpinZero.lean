@@ -30,6 +30,8 @@ assumes.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationSpinZero` : invariance of transition amplitudes.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinZero_ofTranslation_mul_ofSL2C` :
   strong continuity.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationSpinZero_apply` :
+  joint continuity in the element of the Poincaré cover and the state.
 
 ## iii. Table of contents
 
@@ -141,5 +143,13 @@ lemma continuous_inducedUnitaryRepresentationSpinZero_ofTranslation_mul_ofSL2C
     Continuous fun x : SpaceTime 3 × SL(2, ℂ) =>
       inducedUnitaryRepresentationSpinZero ℏ c hm (ofTranslation x.1 * ofSL2C x.2) f :=
   continuous_inducedUnitaryRepresentation_trivial_ofTranslation_mul_ofSL2C _ _ _ _ f
+
+/-- A massive scalar state transformed by an element of the Poincaré cover depends continuously
+on the element and the state together. -/
+lemma continuous_inducedUnitaryRepresentationSpinZero_apply :
+    Continuous fun x : ISL2C × Lp ℂ 2 μₘ =>
+      inducedUnitaryRepresentationSpinZero ℏ c hm x.1 x.2 :=
+  continuous_inducedUnitaryRepresentation_apply _ _ _ _ _ _ _
+    (ae_of_all _ (continuousAt_coe_standardBoost hm))
 
 end Lorentz.ISL2C

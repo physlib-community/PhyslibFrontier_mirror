@@ -63,6 +63,8 @@ assumes.
   trivial representation.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationHelicity_ofTranslation_mul_ofSL2C` :
   strong continuity for every helicity.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationHelicity_apply` :
+  joint continuity in the element of the Poincaré cover and the state.
 
 ## iii. Table of contents
 
@@ -283,5 +285,14 @@ lemma continuous_inducedUnitaryRepresentationHelicity_ofTranslation_mul_ofSL2C
       inducedUnitaryRepresentationHelicity ℏ c hE n (ofTranslation x.1 * ofSL2C x.2) f :=
   continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
     (ae_continuousAt_coe_lightFrontBoost hE) f
+
+/-- A massless state of helicity `-n / 2` transformed by an element of the Poincaré cover depends
+continuously on the element and the state together. Here `n` is the integer power of the helicity
+phase. -/
+lemma continuous_inducedUnitaryRepresentationHelicity_apply :
+    Continuous fun x : ISL2C × Lp ℂ 2 μ₀ =>
+      inducedUnitaryRepresentationHelicity ℏ c hE n x.1 x.2 :=
+  continuous_inducedUnitaryRepresentation_apply _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE)
 
 end Lorentz.ISL2C

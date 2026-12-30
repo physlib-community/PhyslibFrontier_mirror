@@ -135,14 +135,20 @@ lemma translationPhase_ofSL2C (A : SL(2, ℂ)) (p : Vector 3) :
 lemma translationPhase_one (p : Vector 3) : translationPhase ℏ 1 p = 1 := by
   rw [← ofTranslation_zero, translationPhase_ofTranslation, map_zero, zero_div, Circle.exp_zero]
 
-/-- The translation phase depends continuously on the four-momentum. So it is measurable, as
-needed to transform square-integrable wave functions. -/
+/-- The translation phase of an element of the Poincaré cover at a four-momentum depends
+continuously on the element and the four-momentum together. -/
+lemma continuous_translationPhase_apply :
+    Continuous fun x : ISL2C × Vector 3 => translationPhase ℏ x.1 x.2 :=
+  Circle.exp.continuous.comp ((minkowskiProduct.continuous₂.comp
+    (continuous_momentumAction_smul.prodMk
+      (continuous_translation.comp continuous_fst))).div_const ℏ)
+
+/-- The translation phase depends continuously on the four-momentum. -/
 @[fun_prop]
 lemma continuous_translationPhase (g : ISL2C) : Continuous (translationPhase ℏ g) := by
-  have hg : Continuous fun p : Vector 3 => momentumAction.smul g p :=
-    (actionCLM (toRestrictedLorentzGroup g.lorentz).val).continuous
-  exact Circle.exp.continuous.comp
-    ((minkowskiProduct.continuous₂.comp (hg.prodMk continuous_const)).div_const ℏ)
+  have h : Continuous fun p : Vector 3 => (g, p) := continuous_const.prodMk continuous_id
+  have hc := (continuous_translationPhase_apply ℏ).comp h
+  exact hc
 
 /-!
 
