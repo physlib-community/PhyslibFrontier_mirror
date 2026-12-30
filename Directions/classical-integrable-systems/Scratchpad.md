@@ -45,10 +45,13 @@ Matrix Lax pairs (§3.1, equations (3.1)–(3.4)):
 - `ClassicalMechanics/IsLaxPairOn.lean`: `IsLaxPairOn` for finite matrices along trajectories, closure under sums, products and powers with a common generator, and `trace_pow_eq` on intervals.
 - `ClassicalMechanics/HarmonicOscillator/LaxMatrix.lean`: equivalence with scalar Hamilton equations for arbitrary mass, evaluation of all trace invariants and energy conservation.
 
+- `ClassicalMechanics/HasZeroCurvature.lean`: field Lax equation and reduction to ordinary Lax evolution.
+- `KortewegDeVries/LaxPair.lean`: (5.3) is flat iff `IsSolution` at any fixed real spectral parameter, including flatness for the soliton. `TemporalLaxMatrix.lean` and `SpatialLaxMatrix.lean` define the matrices; the latter’s `spatialLaxMatrix_system_iff` gives (5.4) for real components.
+
 ## Next, not started
 
 1. Action–angle variables of the harmonic oscillator (§2.2, eqs. (2.23)–(2.32)): the action `I = H/ω`, the angle as the polar angle of phase space, `{θ, I} = 1`, `H = ω I`, and `θ` linear in time. For the anisotropic oscillator the angle of axis `i` is already the argument of `axisPhasor i`; what is missing is the actions `axisEnergy i / ω_i` and their brackets with the angles (the argument jumps on a half-line, so work locally or with the phasor).
 2. Smoothness of the torus identification: `levelSetHomeomorph` is only a homeomorphism. A diffeomorphism needs the level sets as manifolds.
 3. Level sets are closed in the domain, and the Hamiltonian is locally a function of the conserved quantities, eq. (2.4). The second needs that the phase-space gradient of `H` lies in the span of the gradients of the `F_μ`.
 4. The general Arnold–Liouville theorem (compact connected level sets are tori, action–angle coordinates). Needs level sets as manifolds; far off.
-5. KdV (§5): its Lax pair, eq. (5.3), then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
+5. KdV (§5): scattering data for the auxiliary Schrödinger problem, then inverse scattering and the Gel'fand–Levitan–Marchenko equation, eq. (5.12).
