@@ -75,6 +75,12 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    domain. Its Schrödinger operator is the restriction of `hamiltonian` to Schwartz functions
    and has the oscillator eigenstates with their usual energies.
 
+   `WeylSystem.Intertwining` in `WeylSystem/Intertwining.lean` and its application in `CCRRepresentation/OfWeylSystem.lean`: transport of generator graphs and domains, smooth vectors and
+   CCR fields under unitary equivalence with linear coordinate changes. In
+   `WeylSystem/SchrodingerRepresentation/SmoothVectors.lean`, `stone_von_neumann_generator`
+   gives simultaneous equivalence to Schrödinger generators. `ofWeylSystem_apply_symm_apply_schwartzEquiv`
+   gives the action on transported Schwartz functions.
+
 ## Next steps
 
 1. The converse inclusion for the Schrödinger representation: every smooth vector of

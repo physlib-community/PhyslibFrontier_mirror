@@ -26,12 +26,18 @@ functions as the field operator `A_S(x) = q·Q + p·P`, and `A_S(x)` maps them i
   are smooth vectors of the Schrödinger representation.
 - `WeylSystem.contDiff_schrodingerRepresentation_apply_schwartzEquiv` : `W_S(x) f` is smooth in the
   phase-space vector `x` for every Schwartz function `f`.
+- `WeylSystem.stone_von_neumann_generator` : simultaneous equivalence of the Weyl operators
+  and their generators to those in the Schrödinger picture.
 
 ## iii. Table of contents
 
 - A. The Schwartz functions are smooth vectors
+- B. The Schrödinger picture
 
 ## iv. References
+
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
+  <https://doi.org/10.1007/978-1-4614-7116-5_14>. [ref: hall2013quantum]
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.2 (the Schrödinger representation),
@@ -69,6 +75,72 @@ lemma contDiff_schrodingerRepresentation_apply_schwartzEquiv {n : ℕ} (f : 𝓢
       fun x => schrodingerRepresentation n x (schwartzEquiv volume f : SpaceDHilbertSpace n) :=
   ((schrodingerRepresentation n).mem_smoothVectors_iff).1
     (schwartzSubmodule_le_smoothVectors_schrodingerRepresentation n (schwartzEquiv volume f).2)
+
+/-!
+
+## B. The Schrödinger picture
+
+-/
+
+open CCRRepresentation
+
+variable? {V : Type*} [NormedPhaseSpace V] =>
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+variable [FiniteDimensional ℝ V] {ω : LinearMap.BilinForm ℝ V}
+variable? {H : Type*} [QuantumHilbertSpace H] =>
+  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {W : WeylSystem ω (H →L[ℂ] H)}
+
+/-- In a regular irreducible Weyl system on a finite-dimensional symplectic phase space,
+the generators are simultaneously unitarily equivalent to the Schrödinger generators
+in suitable symplectic coordinates. -/
+lemma stone_von_neumann_generator (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
+    (hreg : W.IsRegular) (hirr : W.IsIrreducible) :
+    ∃ (n : ℕ) (φ : V ≃ₗ[ℝ] Space n × Space n) (U : H ≃ₗᵢ[ℂ] SpaceDHilbertSpace n),
+      (∀ x y, Space.symplecticForm n (φ x) (φ y) = ω x y) ∧
+      W.Intertwining (schrodingerRepresentation n) φ U ∧
+      (∀ ψ, ψ ∈ W.smoothVectors ↔ U ψ ∈ (schrodingerRepresentation n).smoothVectors) ∧
+      ∀ x ψ χ, (ψ, χ) ∈ (W.generator x).graph ↔
+        (U ψ, U χ) ∈ ((schrodingerRepresentation n).generator (φ x)).graph := by
+  obtain ⟨n, e, T, he, hT⟩ := stone_von_neumann hω hnd hreg hirr
+  have h : W.Intertwining (schrodingerRepresentation n) e T := hT
+  exact ⟨n, e, T, he, hT, mem_smoothVectors_iff_of_intertwining h,
+    mem_graph_generator_iff_of_intertwining h⟩
+
+variable {n : ℕ} {e : V ≃ₗ[ℝ] Space n × Space n} {T : H ≃ₗᵢ[ℂ] SpaceDHilbertSpace n}
+  (hT : W.Intertwining (schrodingerRepresentation n) e T)
+
+include hT in
+/-- Schwartz wave functions give smooth vectors in every Weyl representation unitarily
+equivalent to the Schrödinger representation. -/
+lemma symm_apply_schwartzEquiv_mem_smoothVectors (f : 𝓢(Space n, ℂ)) :
+    T.symm (schwartzEquiv volume f) ∈ W.smoothVectors := by
+  rw [mem_smoothVectors_iff_of_intertwining hT, T.apply_symm_apply]
+  exact schwartzSubmodule_le_smoothVectors_schrodingerRepresentation n (schwartzEquiv volume f).2
+
+include hT in
+/-- In the Schrödinger picture the CCR field of a regular Weyl system acts on Schwartz wave
+functions as the corresponding linear combination of positions and momenta. -/
+lemma ofWeylSystem_apply_symm_apply_schwartzEquiv (hω : ω.IsAlt) (hreg : W.IsRegular)
+    (x : V) (f : 𝓢(Space n, ℂ)) :
+    T (ofWeylSystem W hω hreg x
+      ⟨T.symm (schwartzEquiv volume f), symm_apply_schwartzEquiv_mem_smoothVectors hT f⟩ : H) =
+      (schwartzEquiv volume (schrodingerRepresentationFieldCLM (e x) f) :
+        SpaceDHilbertSpace n) := by
+  have hg := mem_graph_generator_of_intertwining hT x
+    (W.mem_graph_generator_of_mem_smoothVectors x
+      (symm_apply_schwartzEquiv_mem_smoothVectors hT f))
+  rw [T.apply_symm_apply] at hg
+  let A := CCRRepresentation.schrodingerRepresentation n
+  have ha : ((schwartzEquiv volume f : SpaceDHilbertSpace n),
+      (A (e x) (schwartzEquiv volume f) : SpaceDHilbertSpace n)) ∈
+      (A.fieldOperator (e x)).graph :=
+    (LinearPMap.mem_graph_iff _).2 ⟨schwartzEquiv volume f, rfl, rfl⟩
+  have hle := (fieldOperator_schrodingerRepresentation_le_fieldOperator_ofWeylSystem (e x)).trans
+    (fieldOperator_ofWeylSystem_le_generator _ _ _ _)
+  rw [← schrodingerRepresentation_apply_schwartzEquiv]
+  exact ((schrodingerRepresentation n).generator (e x)).mem_graph_snd_inj hg
+    (LinearPMap.le_graph_of_le hle ha) rfl
 
 end WeylSystem
 

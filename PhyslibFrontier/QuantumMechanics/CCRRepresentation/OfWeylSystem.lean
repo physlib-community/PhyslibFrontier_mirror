@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.SmoothVectors
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.Intertwining
 /-!
 
 # The canonical commutation relations from a regular Weyl system
@@ -61,6 +61,8 @@ in the state `W(y) ψ` is its value in `ψ` minus `ω(x, y) ‖ψ‖²`.
   restrictions of the generators consists of smooth vectors.
 - `CCRRepresentation.fieldOperator_le_fieldOperator_ofWeylSystem` : the field operators on such a
   domain are restrictions of those on the smooth vectors.
+- `CCRRepresentation.mem_graph_fieldOperator_iff_of_intertwining` : transport of the fields
+  under a unitary change of representation and a linear change of phase-space coordinates.
 
 ## iii. Table of contents
 
@@ -68,8 +70,12 @@ in the state `W(y) ψ` is its value in `ψ` minus `ω(x, y) ‖ψ‖²`.
 - B. The field operators generate the Weyl operators
 - C. The Weyl operators displace the field operators
 - D. The smooth vectors are the largest common domain
+- E. Unitary transport of the fields
 
 ## iv. References
+
+* B. C. Hall, Quantum Theory for Mathematicians, Theorem 14.8 (the Stone–von Neumann theorem).
+  <https://doi.org/10.1007/978-1-4614-7116-5_14>. [ref: hall2013quantum]
 
 * J. Dereziński, Introduction to Representations of the Canonical Commutation and Anticommutation
   Relations, Section 3.3 (the field operators of a regular representation and their commutation
@@ -160,6 +166,21 @@ lemma fieldOperator_ofWeylSystem_le_generator (x : V) :
   obtain ⟨ψ, hψ, hΦ⟩ := (LinearPMap.mem_graph_iff _).1 hu
   rw [← Prod.mk.eta (p := u), ← hψ, ← hΦ]
   exact W.mem_graph_generator_of_mem_smoothVectors x ψ.2
+
+variable {W} in
+lemma mem_graph_fieldOperator_ofWeylSystem_iff (hω : ω.IsAlt) (hW : W.IsRegular)
+    (x : V) (ψ χ : H) :
+    (ψ, χ) ∈ ((ofWeylSystem W hω hW).fieldOperator x).graph ↔
+      ψ ∈ W.smoothVectors ∧ (ψ, χ) ∈ (W.generator x).graph := by
+  rw [LinearPMap.mem_graph_iff]
+  constructor
+  · rintro ⟨u, hu, hv⟩
+    dsimp at hu hv
+    subst ψ χ
+    exact ⟨u.2, W.mem_graph_generator_of_mem_smoothVectors x u.2⟩
+  · rintro ⟨hψ, hg⟩
+    exact ⟨⟨ψ, hψ⟩, rfl, (W.generator x).mem_graph_snd_inj
+      (W.mem_graph_generator_of_mem_smoothVectors x hψ) hg rfl⟩
 
 /-- The closure of the field operator of a phase-space vector `x` on the smooth vectors is the
 generator of the Weyl operators `t ↦ W(t x)`. -/
@@ -252,6 +273,38 @@ lemma fieldOperator_le_fieldOperator_ofWeylSystem {A : CCRRepresentation ω H}
   exact congrArg _ (Subtype.ext h)
 
 end
+
+/-!
+
+## E. Unitary transport of the fields
+
+-/
+
+open WeylSystem
+
+variable? {V : Type*} [NormedPhaseSpace V] =>
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+variable [FiniteDimensional ℝ V] {ω : LinearMap.BilinForm ℝ V}
+variable? {H : Type*} [QuantumHilbertSpace H] =>
+  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+variable {W : WeylSystem ω (H →L[ℂ] H)}
+variable? {V' : Type*} [NormedPhaseSpace V'] =>
+  {V' : Type*} [NormedAddCommGroup V'] [NormedSpace ℝ V']
+variable [FiniteDimensional ℝ V'] {ω' : LinearMap.BilinForm ℝ V'}
+variable? {H' : Type*} [QuantumHilbertSpace H'] =>
+  {H' : Type*} [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
+variable {W' : WeylSystem ω' (H' →L[ℂ] H')}
+  {φ : V ≃ₗ[ℝ] V'} {U : H ≃ₗᵢ[ℂ] H'}
+  (h : W.Intertwining W' φ U)
+
+include h in
+/-- A unitary intertwining regular Weyl systems identifies their CCR fields on smooth vectors. -/
+lemma mem_graph_fieldOperator_iff_of_intertwining (hω : ω.IsAlt) (hW : W.IsRegular)
+    (hω' : ω'.IsAlt) (hW' : W'.IsRegular) (x : V) (ψ χ : H) :
+    (ψ, χ) ∈ ((ofWeylSystem W hω hW).fieldOperator x).graph ↔
+      (U ψ, U χ) ∈ ((ofWeylSystem W' hω' hW').fieldOperator (φ x)).graph := by
+  rw [mem_graph_fieldOperator_ofWeylSystem_iff, mem_graph_fieldOperator_ofWeylSystem_iff,
+    mem_smoothVectors_iff_of_intertwining h, mem_graph_generator_iff_of_intertwining h]
 
 end CCRRepresentation
 

@@ -494,6 +494,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.ScaledCommutator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.SchrodingerRepresentation
+import PhyslibFrontier.QuantumMechanics.WeylSystem.Intertwining
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsFreeEvolution
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsIrreducible
