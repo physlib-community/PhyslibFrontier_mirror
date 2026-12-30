@@ -70,6 +70,10 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    Displacement `Φ(x) W(y) ψ = W(y) (Φ(x) ψ - ω(x, y) ψ)`: `WeylSystem.apply_mem_graph_generator` on
    the domain of `Φ(x)`, `CCRRepresentation.ofWeylSystem_apply_weylSystem_apply` on the smooth
    vectors.
+   `HarmonicOscillator/PolynomialHamiltonian.lean`: `polynomialHamiltonian` uses physical
+   momentum `ℏP`. Its position and momentum commutators hold in the algebra and on any CCR
+   domain. Its Schrödinger operator is the restriction of `hamiltonian` to Schwartz functions
+   and has the oscillator eigenstates with their usual energies.
 
 ## Next steps
 
@@ -81,12 +85,6 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    all products of `Q_j` and `P_j` applied to `ψ` are in `L²`. Physlib's `SobolevSubmodule` and
    Mathlib's `MemSobolev.fourier_memL1` should then give a smooth representative whose derivatives
    decay rapidly.
-2. The operator of an explicit polynomial in `Q_j` and `P_j` in the Schrödinger representation. For
-   example the energy of Physlib's `HarmonicOscillator`, as an element of
-   `PolynomialCCRAlgebra (Space.symplecticForm d)` whose `polynomialOperator` is the restriction of
-   `HarmonicOscillator.hamiltonian` to the Schwartz functions
-   (`HarmonicOscillator.hamiltonian_apply_schwartz`, `sum_number_apply`). Its commutators with `Q_j`
-   and `P_j` can be computed in the algebra, so they hold in every representation.
 
 ## Notes
 
