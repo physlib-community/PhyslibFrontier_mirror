@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.InformationTheory.Hamming
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.Support
 /-!
 
@@ -77,6 +78,36 @@ def weight (p : PauliGroup ι) : ℕ := p.support.card
 
 /-- The weight of an element of the Pauli group is the number of qubits in its support. -/
 lemma weight_eq_card_support (p : PauliGroup ι) : p.weight = p.support.card := rfl
+/-- The number of bit flips cannot exceed the weight of a Pauli error. -/
+lemma hammingNorm_xPart_le_weight (p : PauliGroup ι) : hammingNorm p.xPart ≤ p.weight := by
+  apply Finset.card_le_card
+  intro i hi
+  rw [mem_support_iff]
+  exact Or.inl (Finset.mem_filter.mp hi).2
+
+/-- The weight of a pure bit-flip error counts its bit flips. -/
+lemma weight_eq_hammingNorm_xPart_of_zPart_eq_zero {p : PauliGroup ι} (h : p.zPart = 0) :
+    p.weight = hammingNorm p.xPart := by
+  rw [weight_eq_card_support, hammingNorm]
+  congr 1
+  ext i
+  simp [mem_support_iff, h]
+
+/-- The number of phase flips cannot exceed the weight of a Pauli error. -/
+lemma hammingNorm_zPart_le_weight (p : PauliGroup ι) : hammingNorm p.zPart ≤ p.weight := by
+  apply Finset.card_le_card
+  intro i hi
+  rw [mem_support_iff]
+  exact Or.inr (Finset.mem_filter.mp hi).2
+
+/-- The weight of a pure phase-flip error counts its phase flips. -/
+lemma weight_eq_hammingNorm_zPart_of_xPart_eq_zero {p : PauliGroup ι} (h : p.xPart = 0) :
+    p.weight = hammingNorm p.zPart := by
+  rw [weight_eq_card_support, hammingNorm]
+  congr 1
+  ext i
+  simp [mem_support_iff, h]
+
 
 /-- The weight of an element of the Pauli group is at most the number of qubits of the
 register. -/

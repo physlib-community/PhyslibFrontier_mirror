@@ -200,4 +200,65 @@ lemma isNontrivialLogicalPauli_iff (e : PauliGroup ι) :
   rw [StabilizerGroup.isNontrivialLogicalPauli_iff_syndrome_eq_zero_and_notMem,
     syndrome_eq_zero_iff, mem_trivialLogicalPaulis_iff, and_assoc, not_and_or]
 
+/-- A pure bit flip is a nontrivial CSS logical operator exactly when it passes all Z checks
+but is not an X check. -/
+lemma isNontrivialLogicalPauli_iff_of_zPart_eq_zero {e : PauliGroup ι} (h : e.zPart = 0) :
+    C.stabilizerGroup.IsNontrivialLogicalPauli e ↔
+      (∀ z ∈ C.zChecks, z ⬝ᵥ e.xPart = 0) ∧ e.xPart ∉ C.xChecks := by
+  simp [C.isNontrivialLogicalPauli_iff, h]
+
+/-- A pure phase flip is a nontrivial CSS logical operator exactly when it passes all X checks
+but is not a Z check. -/
+lemma isNontrivialLogicalPauli_iff_of_xPart_eq_zero {e : PauliGroup ι} (h : e.xPart = 0) :
+    C.stabilizerGroup.IsNontrivialLogicalPauli e ↔
+      (∀ x ∈ C.xChecks, x ⬝ᵥ e.zPart = 0) ∧ e.zPart ∉ C.zChecks := by
+  simp [C.isNontrivialLogicalPauli_iff, h]
+
+/-- At least one pure component of a nontrivial CSS logical Pauli is itself nontrivial. -/
+lemma isNontrivialLogicalPauli_xPart_or_zPart {e : PauliGroup ι}
+    (he : C.stabilizerGroup.IsNontrivialLogicalPauli e) :
+    C.stabilizerGroup.IsNontrivialLogicalPauli ⟨0, e.xPart, 0⟩ ∨
+      C.stabilizerGroup.IsNontrivialLogicalPauli ⟨0, 0, e.zPart⟩ := by
+  rw [C.isNontrivialLogicalPauli_iff_of_zPart_eq_zero rfl,
+    C.isNontrivialLogicalPauli_iff_of_xPart_eq_zero rfl]
+  obtain ⟨hz, hx, h | h⟩ := (C.isNontrivialLogicalPauli_iff e).mp he
+  · exact .inl ⟨hz, h⟩
+  · exact .inr ⟨hx, h⟩
+
+variable {κ ν : Type*} (X : κ → ι → ZMod 2) (Z : ν → ι → ZMod 2)
+  (h : ∀ j k, Z j ⬝ᵥ X k = 0)
+
+/-- A CSS error has zero syndrome exactly when both flip patterns pass every supplied
+row of the opposite type. -/
+lemma syndrome_ofChecks_eq_zero_iff (e : PauliGroup ι) :
+    (ofChecks X Z h).stabilizerGroup.syndrome e = 0 ↔
+      (∀ j, Z j ⬝ᵥ e.xPart = 0) ∧ (∀ k, X k ⬝ᵥ e.zPart = 0) := by
+  rw [syndrome_eq_zero_iff]
+  constructor
+  · rintro ⟨hz, hx⟩
+    exact ⟨fun j => hz _ (mem_ofChecks_zChecks X Z h j),
+      fun k => hx _ (mem_ofChecks_xChecks X Z h k)⟩
+  · rintro ⟨hz, hx⟩
+    constructor
+    all_goals
+      intro v hv
+      induction hv using Submodule.span_induction with
+      | mem v hv =>
+        obtain ⟨i, rfl⟩ := hv
+        first | exact hz i | exact hx i
+      | zero => simp
+      | add _ _ _ _ ha hb => rw [add_dotProduct, ha, hb, zero_add]
+      | smul _ _ _ ha => rw [smul_dotProduct, ha, smul_zero]
+
+/-- A nontrivial CSS logical Pauli passes every supplied check but has a flip pattern
+outside its corresponding row span. -/
+lemma isNontrivialLogicalPauli_ofChecks_iff (e : PauliGroup ι) :
+    (ofChecks X Z h).stabilizerGroup.IsNontrivialLogicalPauli e ↔
+      (∀ j, Z j ⬝ᵥ e.xPart = 0) ∧ (∀ k, X k ⬝ᵥ e.zPart = 0) ∧
+      (e.xPart ∉ Submodule.span (ZMod 2) (Set.range X) ∨
+        e.zPart ∉ Submodule.span (ZMod 2) (Set.range Z)) := by
+  rw [StabilizerGroup.isNontrivialLogicalPauli_iff_syndrome_eq_zero_and_notMem,
+    syndrome_ofChecks_eq_zero_iff, mem_trivialLogicalPaulis_iff, ofChecks_xChecks,
+    ofChecks_zChecks, and_assoc, not_and_or]
+
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode

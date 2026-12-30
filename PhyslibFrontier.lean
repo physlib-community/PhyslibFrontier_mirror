@@ -441,6 +441,7 @@ import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.Basic
+import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.CodeDistance
 import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.StabilizerGroup
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
 import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
