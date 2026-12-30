@@ -90,13 +90,13 @@ lemma linearGrowth_powerMode_iff (hs : 0 < s.val) (c : SpeedOfLight) (hG : 0 < G
         4 * π * G * (CosmicFluid.powerLaw (2 / 3) 0 G c).ρ t * powerMode s n t ↔
       n = 2 / 3 ∨ n = -1 := by
     rw [deriv_deriv_powerMode hs n ht, deriv_powerMode hs n ht,
-      CosmicFluid.four_pi_mul_mul_ρ_powerLaw c hG ht,
+      CosmicFluid.four_pi_mul_mul_ρ_powerLaw c hG.ne',
       show hubbleConstant (einsteinDeSitter s hs).a t = 2 / 3 / t.val from
         hubbleConstant_powerLaw hs (2 / 3) ht,
       ← sub_eq_zero]
     have factor : n * (n - 1) / t.val ^ 2 * powerMode s n t +
         2 * (2 / 3 / t.val) * (n / t.val * powerMode s n t) -
-        2 / (3 * t.val ^ 2) * powerMode s n t =
+        3 * (2 / 3) ^ 2 / (2 * t.val ^ 2) * powerMode s n t =
         (n - 2 / 3) * (n - -1) * powerMode s n t / t.val ^ 2 := by
         field_simp
         ring

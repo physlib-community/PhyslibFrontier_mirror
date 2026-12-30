@@ -8,20 +8,21 @@ module
 public import Physlib.Cosmology.FLRW.SpecificCases.PowerLaw
 /-!
 
-# Matter density in a power-law universe
+# Fluid density in a power-law universe
 
 ## i. Overview
 
-For a flat universe filled with dust, the scale factor grows as the two-thirds power of
-cosmic time. We express the mean density in the combination that drives linear growth.
+For a flat universe with scale factor proportional to `t.val ^ n`, the first Friedmann equation
+fixes the density independently of the pressure parameter `w`. For dust (`n = 2 / 3`, `w = 0`),
+the scaled density gives the gravitational coefficient in the linear growth equation.
 
 ## ii. Key results
 
-- `CosmicFluid.four_pi_mul_mul_ρ_powerLaw` : the gravitational source coefficient for dust.
+- `CosmicFluid.four_pi_mul_mul_ρ_powerLaw` : the density scaled by `4 * Real.pi * G`.
 
 ## iii. Table of contents
 
-- A. Mean matter density
+- A. Mean fluid density
 
 ## iv. References
 
@@ -36,16 +37,18 @@ namespace Cosmology.CosmicFluid
 
 /-!
 
-## A. Mean matter density
+## A. Mean fluid density
 
 -/
 
-/-- In the Einstein-de Sitter universe the mean matter density falls as the inverse square
-of cosmic time. -/
-lemma four_pi_mul_mul_ρ_powerLaw {G : ℝ} {t : Time} (c : SpeedOfLight)
-    (hG : 0 < G) (ht : 0 < t.val) :
-    4 * Real.pi * G * (CosmicFluid.powerLaw (2 / 3) 0 G c).ρ t = 2 / (3 * t.val ^ 2) := by
+/-- The density of a power-law cosmic fluid scales with the square of the expansion exponent
+and the inverse square of cosmic time.
+At zero cosmic time Lean assigns zero to both sides by convention. -/
+lemma four_pi_mul_mul_ρ_powerLaw {G : ℝ} (c : SpeedOfLight) (hG : G ≠ 0) (n w : ℝ) (t : Time) :
+    4 * Real.pi * G * (CosmicFluid.powerLaw n w G c).ρ t = 3 * n ^ 2 / (2 * t.val ^ 2) := by
   simp only [CosmicFluid.powerLaw]
+  rw [← div_div, ← div_div _ 2, ← mul_div_assoc]
+  congr 1
   field_simp
   ring
 
