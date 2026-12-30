@@ -31,7 +31,14 @@ have expectation value zero. The occupations of two energy eigenstates have the 
 `e^{-β(E_i - E_j)}`, the ratio of their Boltzmann factors. The occupations add up to one, so they
 are fixed, and with them the state.
 
+For two independent finite systems the joint KMS condition rules out correlations between
+the systems. Conversely, a product state is in equilibrium if both systems are in equilibrium
+at the same inverse temperature.
+
 ## ii. Key results
+
+* `CanonicalEnsemble.isKMSState_add_iff` characterizes joint equilibrium of independent systems
+  by equilibrium of each subsystem and factorization of joint expectations.
 
 * `CanonicalEnsemble.extend_mul_eq_extend_mul_heisenbergEvolution` says that in a KMS state,
   moving an observable from the left to the right of another evolves it for the time `iℏβ`.
@@ -46,6 +53,7 @@ are fixed, and with them the state.
 
 - A. The KMS identity at imaginary time
 - B. Uniqueness of the KMS state
+- C. Equilibrium of two independent systems
 
 ## iv. References
 
@@ -104,56 +112,163 @@ lemma isKMSState_iff_extend_mul_eq_extend_mul_heisenbergEvolution :
 
 /-! ## B. Uniqueness of the KMS state -/
 
+variable {φ : Matrix ι ι ℂ →ₗ[ℂ] ℂ}
+
+lemma apply_single_eq_zero_of_mul_eq
+    (h : ∀ A B, φ (B * A) = φ (A * 𝓒.heisenbergEvolution (I * ℏ * β) B)) {i j : ι}
+    (hij : i ≠ j) : φ (Matrix.single i j 1) = 0 := by
+  simpa [heisenbergEvolution_single, hij.symm] using
+    h (Matrix.single i j 1) (Matrix.single i i 1)
+
+lemma apply_single_self_eq_of_mul_eq
+    (h : ∀ A B, φ (B * A) = φ (A * 𝓒.heisenbergEvolution (I * ℏ * β) B)) (i j : ι) :
+    φ (Matrix.single i i 1) =
+      exp (-(β * (𝓒.energy i - 𝓒.energy j))) * φ (Matrix.single j j 1) := by
+  have hexp : I * (I * ℏ * β) * (𝓒.energy i - 𝓒.energy j) / ℏ =
+      -(β * (𝓒.energy i - 𝓒.energy j)) := by
+    field_simp [ℏ_ofReal_ne_zero]
+    simp
+  have h' := h (Matrix.single j i 1)
+    (Matrix.single i j 1)
+  rwa [Matrix.single_mul_single_same, heisenbergEvolution_single, Matrix.single_mul_single_same,
+    hexp, mul_one, one_mul, ← smul_eq_mul, ← Matrix.smul_single, map_smul, smul_eq_mul] at h'
+
 /-- In a KMS state of the Heisenberg dynamics, the transition operator `|i⟩⟨j|` between the energy
 eigenstates of two different microstates `i` and `j` has expectation value zero. -/
 lemma extend_single_eq_zero_of_isKMSState (h : 𝓒.heisenbergDynamics.IsKMSState β ω) {i j : ι}
-    (hij : i ≠ j) : ω.extend (Matrix.single i j 1) = 0 := by
-  simpa [heisenbergEvolution_single, hij.symm] using
-    𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h (Matrix.single i j 1) (Matrix.single i i 1)
+    (hij : i ≠ j) : ω.extend (Matrix.single i j 1) = 0 :=
+  𝓒.apply_single_eq_zero_of_mul_eq (φ := ω.extend.toLinearMap)
+    (𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h) hij
 
 /-- In a KMS state at inverse temperature `β` of the Heisenberg dynamics, the occupation of the
 energy eigenstate of the microstate `i` is `e^{-β(E_i - E_j)}` times that of the microstate `j`,
 where `E_i` and `E_j` are the energies of these microstates. -/
 lemma extend_single_self_eq_of_isKMSState (h : 𝓒.heisenbergDynamics.IsKMSState β ω) (i j : ι) :
     ω.extend (Matrix.single i i 1) =
-      exp (-(β * (𝓒.energy i - 𝓒.energy j))) * ω.extend (Matrix.single j j 1) := by
-  have hexp : I * (I * ℏ * β) * (𝓒.energy i - 𝓒.energy j) / ℏ =
-      -(β * (𝓒.energy i - 𝓒.energy j)) := by
-    field_simp [ℏ_ofReal_ne_zero]
-    simp
-  have h' := 𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h (Matrix.single j i 1)
-    (Matrix.single i j 1)
-  rwa [Matrix.single_mul_single_same, heisenbergEvolution_single, Matrix.single_mul_single_same,
-    hexp, mul_one, one_mul, ← smul_eq_mul, ← Matrix.smul_single, map_smul, smul_eq_mul] at h'
+      exp (-(β * (𝓒.energy i - 𝓒.energy j))) * ω.extend (Matrix.single j j 1) :=
+  𝓒.apply_single_self_eq_of_mul_eq (φ := ω.extend.toLinearMap)
+    (𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h) i j
+
+/-- On the full matrix algebra of a finite system, a linear functional satisfying the
+imaginary-time KMS identity is proportional to the
+thermal expectation at the same inverse temperature. -/
+lemma apply_eq_mul_extend_of_mul_eq (h : 𝓒.heisenbergDynamics.IsKMSState β ω)
+    (hφ : ∀ A B, φ (B * A) = φ (A * 𝓒.heisenbergEvolution (I * ℏ * β) B)) (A : Matrix ι ι ℂ) :
+    φ A = φ 1 * ω.extend A := by
+  have hdiag (i : ι) : φ (Matrix.single i i 1) = φ 1 * ω.extend (Matrix.single i i 1) := by
+    calc φ (Matrix.single i i 1)
+        = φ (Matrix.single i i 1) * ∑ j, ω.extend (Matrix.single j j 1) := by
+          rw [← map_sum, Matrix.sum_single_one, State.extend_one, mul_one]
+      _ = ∑ j, φ (Matrix.single j j 1) * ω.extend (Matrix.single i i 1) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [𝓒.apply_single_self_eq_of_mul_eq hφ i j,
+            𝓒.extend_single_self_eq_of_isKMSState h i j]
+          ring
+      _ = φ 1 * ω.extend (Matrix.single i i 1) := by
+          rw [← Finset.sum_mul, ← map_sum, Matrix.sum_single_one]
+  rw [Matrix.matrix_eq_sum_single A]
+  simp only [map_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [← mul_one (A i j), ← smul_eq_mul, ← Matrix.smul_single, map_smul, map_smul]
+  obtain rfl | hij := eq_or_ne i j
+  · rw [hdiag, mul_smul_comm]
+  · rw [𝓒.apply_single_eq_zero_of_mul_eq hφ hij,
+      𝓒.extend_single_eq_zero_of_isKMSState h hij, smul_zero, mul_zero]
 
 /-- The Heisenberg dynamics of a finite ensemble has at most one KMS state at each inverse
 temperature `β`. -/
 lemma eq_of_isKMSState (h : 𝓒.heisenbergDynamics.IsKMSState β ω)
     (h' : 𝓒.heisenbergDynamics.IsKMSState β ω') : ω = ω' := by
-  have hsum (ω : (ofCStarAlgebra (Matrix ι ι ℂ)).State) :
-      ∑ j, ω.extend (Matrix.single j j 1) = 1 := by
-    rw [← map_sum, Matrix.sum_single_one, State.extend_one]
-  have hdiag (i : ι) : ω.extend (Matrix.single i i 1) = ω'.extend (Matrix.single i i 1) := by
-    calc ω.extend (Matrix.single i i 1)
-        = ω.extend (Matrix.single i i 1) * ∑ j, ω'.extend (Matrix.single j j 1) := by
-          rw [hsum, mul_one]
-      _ = ∑ j, ω.extend (Matrix.single j j 1) * ω'.extend (Matrix.single i i 1) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [𝓒.extend_single_self_eq_of_isKMSState h i j,
-            𝓒.extend_single_self_eq_of_isKMSState h' i j]
-          ring
-      _ = ω'.extend (Matrix.single i i 1) := by rw [← Finset.sum_mul, hsum, one_mul]
   have hext : ω.extend = ω'.extend := by
     ext A
-    rw [Matrix.matrix_eq_sum_single A]
-    simp only [map_sum]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [← mul_one (A i j), ← smul_eq_mul, ← Matrix.smul_single, map_smul, map_smul]
-    obtain rfl | hij := eq_or_ne i j
-    · rw [hdiag]
-    · rw [𝓒.extend_single_eq_zero_of_isKMSState h hij,
-        𝓒.extend_single_eq_zero_of_isKMSState h' hij]
+    simpa only [PositiveLinearMap.coe_toLinearMap, State.extend_one, one_mul] using
+      𝓒.apply_eq_mul_extend_of_mul_eq (φ := ω.extend.toLinearMap) h'
+        (𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h) A
   exact (State.complexEquiv _).injective (Subtype.ext hext)
+
+/-! ## C. Equilibrium of two independent systems -/
+
+open scoped Kronecker
+
+variable {ι1 : Type} [Fintype ι1] [DecidableEq ι1] [MeasurableSpace ι1]
+  (𝓒1 : CanonicalEnsemble ι1) {ρ : (ofCStarAlgebra (Matrix (ι × ι1) (ι × ι1) ℂ)).State}
+
+/-- Restricting a joint KMS state to the first of two independent systems preserves the KMS
+condition at the same inverse temperature. -/
+lemma isKMSState_comap_kroneckerOneStarAlgHom
+    (h : (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState β ρ) :
+    𝓒.heisenbergDynamics.IsKMSState β
+      (ρ.comap (Channel.ofStarAlgHom (Matrix.kroneckerOneStarAlgHom ι1))) :=
+  h.comap _ (𝓒.kroneckerOneStarAlgHom_heisenbergDynamics 𝓒1)
+
+/-- Restricting a joint KMS state to the second of two independent systems preserves the KMS
+condition at the same inverse temperature. -/
+lemma isKMSState_comap_oneKroneckerStarAlgHom
+    (h : (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState β ρ) :
+    𝓒1.heisenbergDynamics.IsKMSState β
+      (ρ.comap (Channel.ofStarAlgHom (Matrix.oneKroneckerStarAlgHom ι))) :=
+  h.comap _ (𝓒.oneKroneckerStarAlgHom_heisenbergDynamics 𝓒1)
+
+/-- In a joint KMS state of two independent finite systems, joint expectations factor into
+expectations on the individual systems. -/
+lemma extend_kronecker_eq_mul_of_isKMSState
+    (h : (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState β ρ)
+    (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ) :
+    ρ.extend (A ⊗ₖ B) = ρ.extend (A ⊗ₖ (1 : Matrix ι1 ι1 ℂ)) *
+      ρ.extend ((1 : Matrix ι ι ℂ) ⊗ₖ B) := by
+  let φ : Matrix ι1 ι1 ℂ →ₗ[ℂ] ℂ := ρ.extend.toLinearMap.comp (Matrix.kroneckerBilinear A)
+  have hφ (X Y : Matrix ι1 ι1 ℂ) :
+      φ (Y * X) = φ (X * 𝓒1.heisenbergEvolution (I * ℏ * β) Y) := by
+    have he := (𝓒 + 𝓒1).extend_mul_eq_extend_mul_heisenbergEvolution h (A ⊗ₖ X)
+      ((1 : Matrix ι ι ℂ) ⊗ₖ Y)
+    rw [heisenbergEvolution_kronecker, map_one, ← Matrix.mul_kronecker_mul,
+      ← Matrix.mul_kronecker_mul, one_mul, mul_one] at he
+    exact he
+  have he := 𝓒1.apply_eq_mul_extend_of_mul_eq
+    (𝓒.isKMSState_comap_oneKroneckerStarAlgHom 𝓒1 h) hφ B
+  simp only [State.extend_comap, PositiveLinearMap.comp_apply, PositiveLinearMap.coe_toLinearMap,
+    Channel.extend_ofStarAlgHom_apply] at he
+  exact he
+
+/-- A product state of two independent systems in equilibrium at the same inverse temperature
+is a KMS state for the joint dynamics. -/
+lemma isKMSState_add_of_extend_kronecker
+    {ω1 : (ofCStarAlgebra (Matrix ι1 ι1 ℂ)).State}
+    (h : 𝓒.heisenbergDynamics.IsKMSState β ω) (h1 : 𝓒1.heisenbergDynamics.IsKMSState β ω1)
+    (hρ : ∀ A B, ρ.extend (A ⊗ₖ B) = ω.extend A * ω1.extend B) :
+    (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState β ρ := by
+  rw [isKMSState_iff_extend_mul_eq_extend_mul_heisenbergEvolution]
+  intro X Y
+  induction X using Matrix.kronecker_induction_on with
+  | hadd X X' hX hX' => rw [mul_add, add_mul, map_add, map_add, hX, hX']
+  | hk A B =>
+    induction Y using Matrix.kronecker_induction_on with
+    | hadd Y Y' hY hY' => rw [add_mul, map_add, map_add, mul_add, map_add, hY, hY']
+    | hk C D =>
+      rw [heisenbergEvolution_kronecker, ← Matrix.mul_kronecker_mul,
+        ← Matrix.mul_kronecker_mul, hρ, hρ, 𝓒.extend_mul_eq_extend_mul_heisenbergEvolution h,
+        𝓒1.extend_mul_eq_extend_mul_heisenbergEvolution h1]
+
+/-- Two independent finite systems are jointly in thermal equilibrium exactly when their
+marginals are KMS states at the prescribed inverse temperature and joint expectations factor. -/
+lemma isKMSState_add_iff :
+    (𝓒 + 𝓒1).heisenbergDynamics.IsKMSState β ρ ↔
+      𝓒.heisenbergDynamics.IsKMSState β
+        (ρ.comap (Channel.ofStarAlgHom (Matrix.kroneckerOneStarAlgHom ι1))) ∧
+      𝓒1.heisenbergDynamics.IsKMSState β
+        (ρ.comap (Channel.ofStarAlgHom (Matrix.oneKroneckerStarAlgHom ι))) ∧
+      ∀ (A : Matrix ι ι ℂ) (B : Matrix ι1 ι1 ℂ),
+        ρ.extend (A ⊗ₖ B) = ρ.extend (A ⊗ₖ (1 : Matrix ι1 ι1 ℂ)) *
+          ρ.extend ((1 : Matrix ι ι ℂ) ⊗ₖ B) := by
+  refine ⟨fun h => ⟨𝓒.isKMSState_comap_kroneckerOneStarAlgHom 𝓒1 h,
+    𝓒.isKMSState_comap_oneKroneckerStarAlgHom 𝓒1 h,
+    𝓒.extend_kronecker_eq_mul_of_isKMSState 𝓒1 h⟩, ?_⟩
+  rintro ⟨h, h1, hρ⟩
+  apply 𝓒.isKMSState_add_of_extend_kronecker 𝓒1 h h1
+  intro A B
+  simpa only [State.extend_comap, PositiveLinearMap.comp_apply, PositiveLinearMap.coe_toLinearMap,
+    Channel.extend_ofStarAlgHom_apply,
+    Matrix.kroneckerOneStarAlgHom_apply, Matrix.oneKroneckerStarAlgHom_apply] using hρ A B
 
 end CanonicalEnsemble

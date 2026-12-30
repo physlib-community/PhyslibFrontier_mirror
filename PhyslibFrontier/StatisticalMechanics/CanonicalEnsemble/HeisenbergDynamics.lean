@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.EntireAnalytic
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergEvolution
 
@@ -103,5 +104,21 @@ lemma heisenbergDynamics_kronecker (t : ℝ) (A : Matrix ι ι ℂ) (B : Matrix 
     (𝓒 + 𝓒1).heisenbergDynamics t (A ⊗ₖ B) =
       𝓒.heisenbergDynamics t A ⊗ₖ 𝓒1.heisenbergDynamics t B :=
   𝓒.heisenbergEvolution_kronecker 𝓒1 t A B
+
+/-- An observable of the first of two independent systems evolves under the joint
+Heisenberg dynamics just as it does in isolation. -/
+lemma kroneckerOneStarAlgHom_heisenbergDynamics (t : ℝ) (A : Matrix ι ι ℂ) :
+    Matrix.kroneckerOneStarAlgHom ι1 (𝓒.heisenbergDynamics t A) =
+      (𝓒 + 𝓒1).heisenbergDynamics t (Matrix.kroneckerOneStarAlgHom ι1 A) := by
+  rw [Matrix.kroneckerOneStarAlgHom_apply, Matrix.kroneckerOneStarAlgHom_apply,
+    heisenbergDynamics_kronecker, map_one]
+
+/-- An observable of the second of two independent systems evolves under the joint
+Heisenberg dynamics just as it does in isolation. -/
+lemma oneKroneckerStarAlgHom_heisenbergDynamics (t : ℝ) (B : Matrix ι1 ι1 ℂ) :
+    Matrix.oneKroneckerStarAlgHom ι (𝓒1.heisenbergDynamics t B) =
+      (𝓒 + 𝓒1).heisenbergDynamics t (Matrix.oneKroneckerStarAlgHom ι B) := by
+  rw [Matrix.oneKroneckerStarAlgHom_apply, Matrix.oneKroneckerStarAlgHom_apply,
+    heisenbergDynamics_kronecker, map_one]
 
 end CanonicalEnsemble

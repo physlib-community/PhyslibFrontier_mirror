@@ -59,9 +59,11 @@ Done (independent systems; Physlib's `𝓒 + 𝓒1`, microstates `ι × ι1`, op
 - GibbsState §E: gibbsState_extend_kronecker (product of Gibbs states), gibbsState_extend_kronecker_one / gibbsState_extend_one_kronecker (each subsystem in its own Gibbs state), extend_kronecker_of_isKMSState (every KMS state of the composite is this product, from uniqueness).
 - No general product state of two C⋆-states exists in Physlib or here; the statements are on `A ⊗ₖ B`. Also `heisenbergEvolution_add` is already the group law in time, so composite lemmas are named `_kronecker`.
 
+Done: Matrix.Kronecker bundles both subsystem ⋆-homomorphisms and gives kronecker_induction_on. HeisenbergDynamics intertwines both maps. CanonicalEnsemble/KMSState §B generalizes uniqueness to proportionality for linear functionals; §C uses it on B ↦ ρ(A ⊗ₖ B). isKMSState_add_iff characterizes joint KMS by KMS marginals and factorization for every real β. GibbsState §E identifies both comaps as Gibbs states.
+
 Next, not started:
 
 1. Converse in general (Bratteli–Robinson Def. 5.3.1 ⇔ Prop. 5.3.7): if the entire analytic operators are dense and `ω(A f(iℏβ)) = ω(BA)` holds for them, then ω is KMS. Plan: approximate `B` by entire analytic `Bₙ`. The maximum principle on the strip (Mathlib `PhragmenLindelof.horizontal_strip`, bounded case) bounds `Fₙ - Fₘ` by `C‖A‖‖Bₙ - Bₘ‖`, so `Fₙ` converges uniformly. The limit is analytic by `TendstoLocallyUniformlyOn.differentiableOn`. The case `β = 0` (strip is a line) needs separate handling.
 2. Density of entire analytic operators: Gaussian smoothing `Bₙ = √(n/π) ∫ e^{-n s²} τ_s B ds` (Bochner integral in 𝒜), Bratteli–Robinson 1, Prop. 2.5.22.
-3. Optional follow-up to the independent-systems step: the ⋆-homomorphism `A ↦ A ⊗ₖ 1` of a subsystem into the composite, intertwining the dynamics, so `IsKMSState.comap` restricts KMS states to subsystems; and `nsmul n 𝓒` (n copies) if wanted.
+3. Optional: extend the two-system results to `nsmul n 𝓒` (n copies).
 4. Further structure of the set of KMS states: closedness (weak*), extremal KMS states and factor states (Bratteli–Robinson Thm. 5.3.30). Physlib's `Channel.IsExtreme` / `State.IsPure` give the language for extremality.
