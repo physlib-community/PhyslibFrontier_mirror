@@ -11,4 +11,6 @@ Done in SpinParitySign and SpinParity: spinParitySign gives the regional parity 
 
 Done in FermionBoundary.TranslationPhase, FourierKernel and MomentumAnnihilationOperator: translation phases, normalized plane waves, orthogonality and completeness, momentum fermions with inversion, number conservation, CAR and parity reversal.
 
-Next: transform the quadratic Hamiltonian, pairing opposite momenta on each grid. Then perform the fermionic Bogoliubov rotation, connect energies to Dispersion and prove operator diagonalization with physical parity constraints.
+Done in FermionBoundary (OppositeMode, MomentumAnnihilationOperator, MomentumBond and MomentumHamiltonian): opposite modes, Fourier transform of Majorana bonds and field, self-adjoint momentum Hamiltonian on both grids and equality on physical parity sectors.
+
+Next: use momentumBond_eq to separate occupation and pairing coefficients, then perform the fermionic Bogoliubov rotation, connect energies to Dispersion and prove operator diagonalization with physical parity constraints.
