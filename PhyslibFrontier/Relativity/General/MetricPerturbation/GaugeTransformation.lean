@@ -113,6 +113,18 @@ lemma contDiff_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d} {h : Met
   contDiff_pi.mpr fun μ => contDiff_pi.mpr fun ν =>
     ((contDiff_component hh μ ν).add (contDiff_deriv μ _ (hξ ν))).add (contDiff_deriv ν _ (hξ μ))
 
+lemma deriv_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
+    {h : MetricPerturbation d} (hξ : ∀ μ, ContDiff ℝ 2 (fun x => ξ x μ))
+    (hh : ContDiff ℝ 1 h.val) (x : SpaceTime d) (ρ μ ν : Fin 1 ⊕ Fin d) :
+    ∂_ ρ (fun y => gaugeTransform ξ h y μ ν) x =
+      ∂_ ρ (fun y => h y μ ν) x + ∂_ ρ (∂_ μ (fun y => ξ y ν)) x
+        + ∂_ ρ (∂_ ν (fun y => ξ y μ)) x := by
+  have hd := (contDiff_component hh μ ν).differentiable one_ne_zero
+  have hμ := differentiable_deriv μ _ (hξ ν)
+  simp only [gaugeTransform_apply]
+  rw [fun_deriv_add ρ _ _ (hd.fun_add hμ) (differentiable_deriv ν _ (hξ μ)),
+    fun_deriv_add ρ _ _ hd hμ]
+
 /-- A gauge transformation changes the second derivatives `∂_μ ∂_ν h_ρσ` of a metric perturbation
 by `∂_μ ∂_ν ∂_ρ ξ_σ + ∂_μ ∂_ν ∂_σ ξ_ρ`. -/
 lemma deriv_deriv_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVector d}
