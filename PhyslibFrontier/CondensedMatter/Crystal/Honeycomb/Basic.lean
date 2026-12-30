@@ -153,6 +153,54 @@ lemma position_honeycomb_B_sub_position_honeycomb_A :
   simp only [position_honeycomb_A, position_honeycomb_B, vector_honeycomb]
   refine ⟨?_, ?_, ?_⟩ <;> ext i <;> fin_cases i <;> simp <;> ring
 
+/-- With carbon-carbon distance `a`, the squared separation of honeycomb sites on opposite
+sublattices is a quadratic polynomial in the relative cell coordinates. -/
+lemma dist_position_honeycomb_A_B_sq (m n : Fin 2 → ℤ) :
+    dist ((honeycomb a).position ⟨m, HoneycombSublattice.A⟩)
+      ((honeycomb a).position ⟨n, HoneycombSublattice.B⟩) ^ 2 =
+      a ^ 2 + 3 * a ^ 2 / 2 * ↑((n 0 - m 0) * (n 0 - m 0 - 1) +
+        (n 1 - m 1) * (n 1 - m 1 - 1) +
+        (n 0 - m 0 + (n 1 - m 1)) * (n 0 - m 0 + (n 1 - m 1) - 1)) := by
+  rw [dist_eq_norm, ← real_inner_self_eq_norm_sq, position_honeycomb_A,
+      position_honeycomb_B, vector_honeycomb, vector_honeycomb]
+  simp only [PiLp.inner_apply, Fin.sum_univ_two]
+  simp only [Fin.isValue, PiLp.sub_apply, Matrix.cons_val_zero, PiLp.add_apply,
+    inner_self_eq_norm_sq_to_K, Real.norm_eq_abs, RCLike.ofReal_real_eq_id, id_eq, sq_abs,
+    Matrix.cons_val_one, Matrix.cons_val_fin_one, add_zero, Int.cast_add, Int.cast_mul,
+    Int.cast_sub, Int.cast_one]
+  ring_nf
+  simp only [Fin.isValue, Nat.ofNat_nonneg, Real.sq_sqrt, one_div]
+  ring
+
+/-- Distinct honeycomb sites on the same sublattice are farther apart than the
+carbon-carbon distance `a`. -/
+lemma lt_dist_position_honeycomb_of_label_eq {a : ℝ} (ha : 0 < a)
+    {x y : Crystal.honeycomb.Site} (hne : x ≠ y) (hl : x.label = y.label) :
+    a < dist ((honeycomb a).position x) ((honeycomb a).position y) := by
+  let n := x.cell - y.cell
+  have hn : n ≠ 0 := sub_ne_zero.mpr fun h => hne (Site.ext h hl)
+  have hq : 1 ≤ n 0 ^ 2 + n 0 * n 1 + n 1 ^ 2 := by
+    have hp : 0 < n 0 ^ 2 + n 1 ^ 2 := by
+      simp only [ne_eq, funext_iff, Fin.forall_fin_two, Pi.zero_apply] at hn
+      by_cases h : n 0 = 0
+      · have : n 1 ≠ 0 := by omega
+        positivity
+      · positivity
+    have := sq_nonneg (n 0 + n 1)
+    nlinarith
+  have hr : (1 : ℝ) ≤ (n 0 : ℝ) ^ 2 + n 0 * (n 1 : ℝ) + (n 1 : ℝ) ^ 2 := by
+    exact_mod_cast hq
+  rw [← sq_lt_sq₀ ha.le dist_nonneg, dist_eq_norm, position, position, hl,
+    add_sub_add_right_eq_sub, ← map_sub, vector_honeycomb, ← real_inner_self_eq_norm_sq]
+  simp only [PiLp.inner_apply, Fin.sum_univ_two]
+  simp only [Fin.isValue, Pi.sub_apply, Int.cast_sub, Matrix.cons_val_zero,
+    inner_self_eq_norm_sq_to_K, norm_mul, norm_div, Real.norm_ofNat, Real.norm_eq_abs,
+    RCLike.ofReal_real_eq_id, id_eq, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+  ring_nf
+  simp only [sq_abs, Fin.isValue, Nat.ofNat_nonneg, Real.sq_sqrt, one_div]
+  simp [n] at hr
+  nlinarith [mul_le_mul_of_nonneg_left hr (sq_nonneg a)]
+
 /-! ## D. Filling the plane -/
 
 variable {a}

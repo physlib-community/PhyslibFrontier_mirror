@@ -142,19 +142,17 @@
   wave vector reversal, so the bands are even. `Crystal/Honeycomb/EnergyBand.lean` applies
   this to opposite shifts from the valley centres (`energyBand_honeycombDiracPoint_K_add`).
 
+- `Honeycomb/NearestNeighbourGraph.lean`: `Crystal.honeycombNearestNeighbourGraph` from
+  three bonds, bipartition, adjacency from A to B, both neighbour finsets, degree three,
+  minimum distance and equality precisely for neighbours. Opposite-label squared distance and same-label bound in `Honeycomb/Basic`.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
-2. The nearest-neighbour graph of the honeycomb crystal, a new file
-   `CondensedMatter/Crystal/Honeycomb/NearestNeighbourGraph.lean` (like `Bravais/HypercubicGraph`):
-   the three bonds from A of cell `0` to B of cells `0`, `(1, 0)`, `(0, 1)` as
-   `PeriodicGraph.ofBonds` (the instances `DecidableEq`/`Fintype honeycomb.UnitCell` are in
-   `Honeycomb/Basic.lean`), every site has three neighbours, the graph is bipartite between the
-   sublattices, and neighbours are exactly the sites at distance `a` in `Embedding.honeycomb a`.
 3. The tight-binding model of a periodic graph, with an on-site energy for each label of the unit
    cell and the matrix element `-t` between neighbours. `PeriodicGraph` gives the translation
    invariance (`adj_vadd`) and the finite range (`locallyFinite`).
-4. Graphene: the model of step 3 on the graph of step 2, its Bloch Hamiltonian, the bands
+4. Graphene: the model of step 3 on `honeycombNearestNeighbourGraph`, its Bloch Hamiltonian, the bands
    `±t |Σⱼ exp (I * ⟪k, δⱼ⟫)|` and Eq. (6), the degeneracy at `K` and `K'`, and the Dirac cone with
    Fermi velocity `3ta/2`.
 5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
