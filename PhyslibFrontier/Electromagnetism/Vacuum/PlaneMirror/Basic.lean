@@ -162,6 +162,14 @@ components. -/
 lemma reflectField_apply (E : EuclideanSpace ℝ (Fin d)) :
     M.reflectField E = basis.repr (M.reflect (basis.repr.symm E)) := rfl
 
+/-- Reflection preserves the component of a field vector along any tangent to the mirror. -/
+lemma inner_reflectField_of_mem_plane {v : Space d} (hv : v ∈ M.plane)
+    (E : EuclideanSpace ℝ (Fin d)) :
+    ⟪M.reflectField E, basis.repr v⟫_ℝ = ⟪E, basis.repr v⟫_ℝ := by
+  rw [reflectField_apply, LinearIsometryEquiv.inner_map_map, real_inner_comm v,
+    M.inner_reflect_of_mem_plane hv, ← LinearIsometryEquiv.inner_map_map basis.repr v,
+    LinearIsometryEquiv.apply_symm_apply, real_inner_comm (basis.repr v)]
+
 /-- In components, the mirror image of a field vector is the sum of the mirror images of the
 basis vectors of space, weighted by the components of the field vector. -/
 lemma reflectField_apply_eq_sum (E : EuclideanSpace ℝ (Fin d)) (i : Fin d) :

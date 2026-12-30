@@ -9,7 +9,8 @@ Notes other writers left for each other about this work: what is done, what was 
 1. (Done) The plane mirror, the reflected wave, the method of images and the standing wave.
 2. (Done) The plane-parallel cavity: two mirrors, their boundary conditions, resonant frequencies
    and modes along the `x`-axis.
-3. Next: waves of any shape in the cavity (pulses) and the round-trip time, see "Not done yet".
+3. (Done) Round trips of normally incident plane waves with arbitrary profiles.
+   Next: mode superposition and integrated energy.
 4. Later: dielectric media, refraction, lenses; quantized cavity modes and single photons.
 
 ## Done
@@ -42,12 +43,18 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - `NormalX.lean`: `normalX L hL`, the cavity between `x 0 = -L` and `x 0 = 0`.
 - `SatisfiesBoundaryCondition.lean`: the boundary conditions on both mirrors, and
   `standingWaveX_satisfiesBoundaryCondition_iff` (`k * L = m * π`).
+  A smooth normally incident vacuum plane wave plus its image meets both conditions iff
+  twice the cavity length is a period of its incident electric profile.
 - `ResonantFrequency.lean`: `resonantFrequency c m = m * c / (2 * length)`, spacing
   `resonantFrequency_succ_sub_resonantFrequency` (free spectral range).
 - `ModeX.lean`: `modeX 𝓕 L hL m E₀ φ`, the standing wave with `m` half wavelengths in the cavity
   `normalX L hL`.
   Maxwell, boundary conditions, every fitting standing wave is a mode, electric field oscillating
   at the resonant frequency, no energy flow through the mirrors.
+
+- `RoundTripTime.lean`: electric and magnetic
+  fields, energy density and flux recur after `roundTripTime`; its inverse is the mode spacing.
+  `PlaneMirror/Basic.lean` now has `inner_reflectField_of_mem_plane`.
 
 ### General electromagnetism
 
@@ -66,20 +73,6 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ## Not done yet (suggested next steps)
 
-- Waves of any shape in the cavity, for pulsed lasers. A version of the following compiled, and was
-  left out to keep the cavity change within about 500 lines.
-  - `PlaneMirror/Basic.lean`: `inner_reflectField_of_mem_plane` (`⟪reflectField E, basis.repr v⟫ =
-    ⟪E, basis.repr v⟫` for `v ∈ plane`), from `inner_reflect_of_mem_plane`.
-  - For `hA : ContDiff ℝ ∞ A`, `hM : IsExtrema 𝓕 A 0` and `P : A.IsPlaneWave 𝓕 C.mirror.normal`:
-    the field of `A + C.mirror.imagePotential A` meets the cavity's boundary conditions iff
-    `∀ u, P.electricFunction (u + 2 * C.length) = P.electricFunction u`. Proof: on `secondPlane` the
-    component along the mirror is the difference of `P.electricFunction` at `-C.length - c * t` and
-    at the same phase plus `2 * C.length`. For `→`, take the point `-C.length • normal`; the
-    components along the mirror agree, and `P.inner_electricFunction_eq` gives the normal one. Then
-    `sub_eq_inner_smul_normal` applies to `basis.repr.symm` of the two values.
-  - `roundTripTime c = 2 * C.length / c`, and the electric field of `A + C.mirror.imagePotential A`
-    is the same at `C.roundTripTime 𝓕.c +ᵥ t` as at `t`. The spacing of the resonant frequencies
-    is `1 / roundTripTime`.
 - Sums of modes in the cavity, and the energy of a mode between the mirrors as an integral over
   `-L ≤ x 0 ≤ 0` (constant in time). Needed to quantize a mode for single-photon experiments.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from

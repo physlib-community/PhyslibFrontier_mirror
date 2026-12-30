@@ -23,22 +23,28 @@ condition on the mirror `x 0 = 0`. It meets the condition on the second mirror e
 wave number `k` satisfies `k * L = m * π` for an integer `m`. A whole number of half wavelengths
 then fits between the mirrors.
 
+For arbitrary normally incident vacuum plane waves we characterize the profiles that meet
+both boundary conditions when superposed with their mirror images.
+
 ## ii. Key results
 
 - `PlaneParallelCavity.SatisfiesBoundaryCondition` : the boundary conditions on an electric field
   at the two mirrors.
 - `PlaneParallelCavity.standingWaveX_satisfiesBoundaryCondition_iff` : a standing wave fits into
   the cavity exactly when `k * L = m * π` for an integer `m`.
+- `PlaneParallelCavity.satisfiesBoundaryCondition_add_imagePotential_iff` : the period condition
+  on the incident profile.
 
 ## iii. Table of contents
 
 - A. The boundary conditions at the two mirrors
 - B. The standing waves which fit into the cavity
+- C. The incident profile at the second mirror
 
 ## iv. References
 
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.1 (fields at the surface of a
-  perfect conductor) and section 8.7 (resonant cavities: standing waves between two conducting
+  perfect conductor) and section 8.6 (resonant cavities: standing waves between two conducting
   end faces, with `k d = p π` for end faces a distance `d` apart). [ref: jackson1999classical]
 
 -/
@@ -97,6 +103,72 @@ lemma standingWaveX_satisfiesBoundaryCondition_iff (𝓕 : FreeSpace) {k : ℝ} 
   · refine fun h => ⟨standingWaveX_satisfiesBoundaryCondition 𝓕 k E₀ φ, fun t x hx v _ => ?_⟩
     rw [(standingWaveX_electricField_eq_zero_iff 𝓕 hk hE₀ φ x).mpr
       ((hneg x ((mem_normalX_secondPlane_iff hL).mp hx)).mpr h) t, inner_zero_left]
+
+/-!
+
+## C. The incident profile at the second mirror
+
+-/
+
+open ContDiff
+
+variable (C : PlaneParallelCavity d) {𝓕 : FreeSpace} {A : ElectromagneticPotential d}
+    (P : A.IsPlaneWave 𝓕 C.mirror.normal)
+
+/-- At the second mirror the tangential electric field of a normally incident wave plus its
+image is the difference of incident components sampled two cavity lengths apart. -/
+lemma inner_electricField_add_imagePotential_of_mem_secondPlane (hA : Differentiable ℝ A)
+    (t : Time) {x v : Space d} (hx : x ∈ C.secondPlane) (hv : v ∈ C.mirror.plane) :
+    ⟪(A + C.mirror.imagePotential A).electricField 𝓕.c t x, basis.repr v⟫_ℝ =
+      ⟪P.electricFunction (-C.length - 𝓕.c * t), basis.repr v⟫_ℝ -
+      ⟪P.electricFunction (-C.length - 𝓕.c * t + 2 * C.length), basis.repr v⟫_ℝ := by
+  rw [C.mirror.electricField_add_imagePotential hA, inner_sub_left,
+    C.mirror.inner_reflectField_of_mem_plane hv, P.electricField_eq_electricFunction,
+    P.electricField_eq_electricFunction, C.mirror.inner_reflect_normal,
+    C.mem_secondPlane_iff.mp hx, show - -C.length - 𝓕.c * t =
+      -C.length - 𝓕.c * t + 2 * C.length by ring]
+
+/-- When a normally incident wave and its mirror image together satisfy both cavity boundary
+conditions, each tangential component of the incident electric field profile repeats after
+two cavity lengths. -/
+lemma periodic_inner_electricFunction (hA : Differentiable ℝ A)
+    (h : C.SatisfiesBoundaryCondition ((A + C.mirror.imagePotential A).electricField 𝓕.c))
+    {v : Space d} (hv : v ∈ C.mirror.plane) :
+    Function.Periodic (fun u => ⟪P.electricFunction u, basis.repr v⟫_ℝ) (2 * C.length) := by
+  intro u
+  have hx : -C.length • C.mirror.normal.unit ∈ C.secondPlane := by
+    rw [mem_secondPlane_iff, real_inner_smul_left, real_inner_self_eq_norm_sq,
+      C.mirror.normal.norm, one_pow, mul_one]
+  have he := h.2 ⟨(-C.length - u) / 𝓕.c⟩ _ hx v hv
+  rw [C.inner_electricField_add_imagePotential_of_mem_secondPlane P hA _ hx hv,
+    mul_div_cancel₀ _ 𝓕.c.val_ne_zero, sub_sub_cancel] at he
+  exact (sub_eq_zero.mp he).symm
+
+/-- A normally incident vacuum plane wave plus its image meets both mirror conditions exactly
+when twice the cavity length is a period of the incident electric field profile. -/
+lemma satisfiesBoundaryCondition_add_imagePotential_iff (hA : ContDiff ℝ ∞ A)
+    (hM : IsExtrema 𝓕 A 0) :
+    C.SatisfiesBoundaryCondition ((A + C.mirror.imagePotential A).electricField 𝓕.c) ↔
+      Function.Periodic P.electricFunction (2 * C.length) := by
+  have hd := hA.differentiable (by simp)
+  constructor
+  · intro h u
+    have he (v : Space d) (E : EuclideanSpace ℝ (Fin d)) :
+        ⟪v, basis.repr.symm E⟫_ℝ = ⟪E, basis.repr v⟫_ℝ := by
+      rw [← basis_repr_inner_eq, real_inner_comm]
+    have hs := C.mirror.sub_eq_inner_smul_normal
+      (x := basis.repr.symm (P.electricFunction (u + 2 * C.length)))
+      (y := basis.repr.symm (P.electricFunction u)) fun v hv => by
+        rw [he, he]
+        exact C.periodic_inner_electricFunction P hd h hv u
+    rw [real_inner_comm, inner_sub_right, he, he, P.inner_electricFunction_eq hA hM _ u,
+      sub_self, zero_smul] at hs
+    exact basis.repr.symm.injective (sub_eq_zero.mp hs)
+  · intro hp
+    refine ⟨C.mirror.satisfiesBoundaryCondition_add_imagePotential hd, ?_⟩
+    intro t x hx v hv
+    rw [C.inner_electricField_add_imagePotential_of_mem_secondPlane P hd t hx hv,
+      hp, sub_self]
 
 end PlaneParallelCavity
 

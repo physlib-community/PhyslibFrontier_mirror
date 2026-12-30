@@ -252,10 +252,8 @@ lemma satisfiesBoundaryCondition_add_imagePotential {c : SpeedOfLight}
     M.SatisfiesBoundaryCondition ((A + M.imagePotential A).electricField c) := by
   intro t x hx v hv
   have hRx : M.reflect x = x := Submodule.reflection_mem_subspace_eq_self hx
-  rw [M.electricField_add_imagePotential hA, hRx, inner_sub_left, reflectField_apply,
-    LinearIsometryEquiv.inner_map_map, real_inner_comm v, M.inner_reflect_of_mem_plane hv,
-    ← LinearIsometryEquiv.inner_map_map basis.repr v, LinearIsometryEquiv.apply_symm_apply,
-    real_inner_comm (basis.repr v), sub_self]
+  rw [M.electricField_add_imagePotential hA, hRx, inner_sub_left,
+    M.inner_reflectField_of_mem_plane hv, sub_self]
 
 /-!
 
