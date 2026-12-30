@@ -413,6 +413,11 @@ import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinem
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kite
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.LoopNumber
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ToSimpleGraph
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Basic
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.DimensionalIntegral
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.EffectiveMassSquared
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Integrand
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Kernel
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.PowerIntegral
 import PhyslibFrontier.QFT.PerturbationTheory.SchwingerKernel
