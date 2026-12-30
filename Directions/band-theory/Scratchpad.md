@@ -151,6 +151,15 @@
   `honeycombTightBindingModel V t`, both rows and all entries for any embedding.
   Use `sum_honeycomb_unitCell` from `Honeycomb/Basic` to expand sums over the two labels.
 
+- `Embedding/IsReciprocalBasis`: existence iff real independence, dual expansions, uniqueness
+  and double reciprocity for space-filling crystals with reciprocal primitive vectors.
+  `Embedding/FirstBrillouinZone`: radius bound by rounding reciprocal coordinates and compactness.
+  For honeycomb use `(isReciprocalBasis_honeycomb ha).isCompact_firstBrillouinZone
+  (isSpaceFilling_honeycomb ha)`. `Honeycomb/ReciprocalVector`: real basis and translation test.
+
+- `IsReciprocalBasis.exists_mem_reciprocalLattice_norm_sub_le` bounds the distance from any
+  wave vector to a reciprocal lattice point by half the sum of the primitive reciprocal lengths.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
@@ -160,11 +169,6 @@
 5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
    injective (needed for Chern numbers). Bloch's theorem: with periodic boundary conditions (a finite
    translation group) the Bloch waves span the wave functions on the sites.
-6. Existence of reciprocal primitive vectors (`IsReciprocalBasis`) for linearly independent
-   primitive vectors (the dual basis for the inner product, times `2π`), their linear
-   independence, and that the reciprocal of the reciprocal lattice is the lattice of translation
-   vectors. With reciprocal primitive vectors that span `E`, the first Brillouin zone is bounded,
-   so it is compact.
 7. Gapped honeycomb models (a sublattice mass term), then monolayer semiconductors such as MoS₂
    with spin–orbit coupling and valleys.
 8. Crystal symmetries acting on wave vectors (rotations, inversion, time reversal) and the

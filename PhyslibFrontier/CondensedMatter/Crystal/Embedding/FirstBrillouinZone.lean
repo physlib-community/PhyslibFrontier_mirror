@@ -7,6 +7,7 @@ module
 
 public import Physlib.CondensedMatter.TightBindingChain.Basic
 public import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
+public import PhyslibFrontier.CondensedMatter.Crystal.Embedding.IsReciprocalBasis
 public import Mathlib.Analysis.Convex.Basic
 /-!
 
@@ -39,6 +40,8 @@ the interval.
   Bloch phases as a wave vector in the zone.
 - `Crystal.Embedding.eq_of_forall_norm_lt_norm_sub_of_blochPhase_eq` : away from the boundary of
   the zone, the Bloch phases determine the wave vector.
+- `Crystal.Embedding.IsReciprocalBasis.isCompact_firstBrillouinZone` : compactness for a
+  space-filling crystal with reciprocal primitive vectors.
 - `Crystal.Embedding.firstBrillouinZone_ofVectors_const` : the first Brillouin zone of a chain.
 
 ## iii. Table of contents
@@ -47,7 +50,8 @@ the interval.
 - B. The shape of the zone
 - C. Reducing a wave vector to the zone
 - D. Uniqueness in the zone
-- E. The chain
+- E. Compactness
+- F. The chain
 
 ## iv. References
 
@@ -172,7 +176,34 @@ lemma eq_of_forall_norm_lt_norm_sub_of_blochPhase_eq
   rw [sub_sub_cancel] at hlt
   exact hlt.not_ge (norm_le_of_mem_firstBrillouinZone_of_blochPhase_eq hk' h.symm)
 
-/-! ## E. The chain -/
+/-! ## E. Compactness -/
+
+section
+
+variable {ι : Type*} [Fintype ι] {B : Module.Basis ι ℤ G} {b : ι → E}
+
+/-- The length of a wave vector in the first Brillouin zone of a space-filling crystal
+is at most half the sum of the lengths of its reciprocal primitive vectors. -/
+lemma IsReciprocalBasis.norm_le_of_mem_firstBrillouinZone (hb : R.IsReciprocalBasis B b)
+    (h : R.IsSpaceFilling) (hk : k ∈ R.firstBrillouinZone) :
+    ‖k‖ ≤ (∑ i, ‖b i‖) / 2 := by
+  obtain ⟨g, hg, hkg⟩ := hb.exists_mem_reciprocalLattice_norm_sub_le h k
+  exact (hk g hg).trans hkg
+
+/-- The first Brillouin zone of a space-filling crystal with reciprocal primitive vectors
+is compact. -/
+lemma IsReciprocalBasis.isCompact_firstBrillouinZone (hb : R.IsReciprocalBasis B b)
+    (h : R.IsSpaceFilling) : IsCompact R.firstBrillouinZone := by
+  obtain ⟨A, _⟩ := hb.exists_basis_vector h
+  let := A.finiteDimensional_of_finite
+  let := FiniteDimensional.proper_real E
+  refine (isCompact_closedBall (0 : E) ((∑ i, ‖b i‖) / 2)).of_isClosed_subset
+    R.isClosed_firstBrillouinZone fun k hk => ?_
+  simpa [Metric.mem_closedBall] using hb.norm_le_of_mem_firstBrillouinZone h hk
+
+end
+
+/-! ## F. The chain -/
 
 /-- The first Brillouin zone of a chain of sites with spacing `a` is the interval from `-π / a` to
 `π / a`. -/
