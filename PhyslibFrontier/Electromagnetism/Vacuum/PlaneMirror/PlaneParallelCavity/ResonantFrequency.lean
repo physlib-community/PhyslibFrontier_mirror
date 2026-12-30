@@ -60,6 +60,14 @@ noncomputable def resonantFrequency (c : SpeedOfLight) (m : ℕ) : ℝ := m * c 
 lemma resonantFrequency_def (c : SpeedOfLight) (m : ℕ) :
     C.resonantFrequency c m = m * c / (2 * C.length) := rfl
 
+/-- Every positive longitudinal mode number gives a positive resonant frequency. -/
+lemma resonantFrequency_pos (c : SpeedOfLight) {m : ℕ} (hm : m ≠ 0) :
+    0 < C.resonantFrequency c m := by
+  rw [resonantFrequency_def]
+  have := C.length_pos
+  have := c.val_pos
+  positivity
+
 /-- The `m`-th resonant angular frequency of the cavity is the speed of light `c` times the wave
 number of a wave with `m` half wavelengths between the mirrors. This wave number is `m * π` divided
 by the length of the cavity. -/

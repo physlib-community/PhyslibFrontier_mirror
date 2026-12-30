@@ -157,6 +157,8 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.NormalX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeCoordinate
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeOscillator
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeXEnergy
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeXSuperposition
