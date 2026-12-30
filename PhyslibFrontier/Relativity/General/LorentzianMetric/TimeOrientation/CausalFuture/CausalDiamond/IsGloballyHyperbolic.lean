@@ -1,0 +1,219 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Mathlib.Topology.Maps.Proper.Basic
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.CausalDiamond.Basic
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.ChronologicalFutureOfSet.FutureHorismos.IsFutureTrappedSet
+/-!
+
+# Global hyperbolicity
+
+## i. Overview
+
+Global hyperbolicity rules out two-way signalling between distinct events and requires
+compact causal diamonds. We use the causal relation of finite chains of continuously
+differentiable curves, rather than locally Lipschitz curves.
+
+In a Hausdorff spacetime without boundary these compactness conditions make the causal
+relation closed even when both endpoints vary. In particular the future horismos of a
+compact surface is closed. This allows one to prove compactness of the horismos by bounding
+it inside a compact family of light rays in the Penrose argument.
+
+## ii. Key results
+
+- `LorentzianMetric.TimeOrientation.IsGloballyHyperbolic` : causality and compact diamonds.
+- `LorentzianMetric.TimeOrientation.IsGloballyHyperbolic.isClosed_setOf_mem_causalFuture` :
+  closedness of the causal relation.
+- `LorentzianMetric.TimeOrientation.IsGloballyHyperbolic.isClosed_futureHorismos` :
+  closedness of the future horismos of a compact set.
+
+## iii. Table of contents
+
+- A. Global hyperbolicity
+- B. Closedness of the causal relation
+- C. Compact sources
+
+## iv. References
+
+* R. Steinbauer, The singularity theorems of General Relativity and their low regularity
+  extensions, Section 2.2, [page 8](https://arxiv.org/pdf/2206.05939#page=8).
+  [ref: steinbauer2022singularity]
+
+-/
+
+@[expose] public section
+
+open Set
+
+open scoped Manifold ContDiff
+
+namespace GeneralRelativity
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {n : WithTop ℕ∞}
+
+variable? {M : Type*} [SpacetimeManifold I M] =>
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+
+namespace LorentzianMetric
+
+namespace TimeOrientation
+
+variable {g : LorentzianMetric I n M} (T : g.TimeOrientation) {p q : M}
+
+/-!
+
+## A. Global hyperbolicity
+
+-/
+
+/-- A time-oriented spacetime is globally hyperbolic if the causal relation is antisymmetric
+and every causal diamond is compact. -/
+structure IsGloballyHyperbolic : Prop where
+  /-- Distinct events cannot send signals to each other in both directions. -/
+  antisymmetric : ∀ ⦃p q : M⦄, q ∈ T.causalFuture p → p ∈ T.causalFuture q → p = q
+  /-- Every causal diamond is compact. -/
+  isCompact_causalDiamond : ∀ p q, IsCompact (T.causalDiamond p q)
+
+namespace IsGloballyHyperbolic
+
+variable {T} (h : T.IsGloballyHyperbolic)
+
+include h
+
+/-- Global hyperbolicity is invariant under time reversal. -/
+lemma neg : (-T).IsGloballyHyperbolic where
+  antisymmetric _ _ hp hq :=
+    h.antisymmetric (mem_causalPast_iff.mp hq) (mem_causalPast_iff.mp hp)
+  isCompact_causalDiamond p q := by
+    rw [causalDiamond_neg]
+    exact h.isCompact_causalDiamond q p
+
+/-- In a globally hyperbolic spacetime a signal returning to its starting event cannot
+visit any other event. -/
+lemma causalDiamond_self (p : M) : T.causalDiamond p p = {p} := by
+  ext q
+  rw [mem_causalDiamond_iff, mem_singleton_iff]
+  exact ⟨fun hq ↦ h.antisymmetric hq.2 hq.1, by
+    rintro rfl
+    exact ⟨T.self_mem_causalFuture _, T.self_mem_causalFuture _⟩⟩
+
+/-- Distinct events in a globally hyperbolic spacetime have different causal futures. -/
+lemma causalFuture_injective : Function.Injective T.causalFuture := by
+  intro p q heq
+  exact h.antisymmetric (causalFuture_subset_causalFuture_iff.mp heq.ge)
+    (causalFuture_subset_causalFuture_iff.mp heq.le)
+
+/-!
+
+## B. Closedness of the causal relation
+
+-/
+
+variable [T2Space M] [I.Boundaryless]
+
+/-- The causal future of an event in a globally hyperbolic spacetime is closed. -/
+lemma isClosed_causalFuture (p : M) : IsClosed (T.causalFuture p) := by
+  refine isClosed_of_closure_subset fun q hq ↦ ?_
+  obtain ⟨r, -, hr⟩ := mem_closure_iff.mp (T.self_mem_closure_chronologicalFuture q)
+    univ isOpen_univ (mem_univ _)
+  suffices q ∈ closure (T.causalDiamond p r) from
+    (closure_minimal Subset.rfl (h.isCompact_causalDiamond p r).isClosed this).1
+  refine mem_closure_iff.mpr fun U hU hqU ↦ ?_
+  obtain ⟨x, ⟨hx, hxr⟩, hpx⟩ := mem_closure_iff.mp hq _
+    (hU.inter (T.isOpen_chronologicalPast r)) ⟨hqU, mem_chronologicalPast_iff.mpr hr⟩
+  exact ⟨x, hx, hpx, T.chronologicalPast_subset_causalPast r hxr⟩
+
+/-- The causal past of an event in a globally hyperbolic spacetime is closed. -/
+lemma isClosed_causalPast (p : M) : IsClosed (T.causalPast p) :=
+  h.neg.isClosed_causalFuture p
+
+/-- In a globally hyperbolic spacetime, if a signal can reach an event from every event
+in the chronological past of a source,
+then it can reach the event from the source itself. -/
+lemma mem_causalFuture_iff_forall_mem_chronologicalPast :
+    q ∈ T.causalFuture p ↔ ∀ r ∈ T.chronologicalPast p, q ∈ T.causalFuture r := by
+  refine ⟨fun hpq r hr ↦ mem_causalFuture_trans
+    (mem_causalPast_iff.mp (T.chronologicalPast_subset_causalPast p hr)) hpq, fun hall ↦ ?_⟩
+  exact mem_causalPast_iff.mp (closure_minimal (fun r hr ↦ mem_causalPast_iff.mpr (hall r hr))
+    (h.isClosed_causalPast q) (T.self_mem_closure_chronologicalPast p))
+
+/-- The causal relation in a globally hyperbolic spacetime is closed under simultaneous
+limits of the emission and reception events. -/
+lemma isClosed_setOf_mem_causalFuture : IsClosed {z : M × M | z.2 ∈ T.causalFuture z.1} := by
+  refine isClosed_of_closure_subset fun z hz ↦
+    h.mem_causalFuture_iff_forall_mem_chronologicalPast.mpr fun r hr ↦ ?_
+  by_contra hn
+  obtain ⟨w, ⟨hw, hnw⟩, hsig⟩ := mem_closure_iff.mp hz _
+    ((T.isOpen_chronologicalFuture r).prod (h.isClosed_causalFuture r).isOpen_compl)
+    ⟨mem_chronologicalPast_iff.mp hr, hn⟩
+  exact hnw (mem_causalFuture_trans (T.chronologicalFuture_subset_causalFuture r hw) hsig)
+
+/-!
+
+## C. Compact sources
+
+-/
+
+/-- The causal future of a compact set in a globally hyperbolic spacetime is closed. -/
+lemma isClosed_causalFutureOfSet {A : Set M} (hA : IsCompact A) :
+    IsClosed (T.causalFutureOfSet A) := by
+  let := isCompact_iff_compactSpace.mp hA
+  have heq : T.causalFutureOfSet A = Prod.snd ''
+      {z : A × M | z.2 ∈ T.causalFuture z.1.val} := by
+    ext q
+    rw [mem_causalFutureOfSet_iff]
+    constructor
+    · rintro ⟨p, hp, hpq⟩
+      exact ⟨(⟨p, hp⟩, q), hpq, rfl⟩
+    · rintro ⟨⟨p, q⟩, hpq, rfl⟩
+      exact ⟨p, p.property, hpq⟩
+  rw [heq]
+  exact isClosedMap_snd_of_compactSpace _ (h.isClosed_setOf_mem_causalFuture.preimage
+    (show Continuous (fun z : A × M ↦ (z.1.val, z.2)) by fun_prop))
+
+/-- The future horismos of a compact set in a globally hyperbolic spacetime is closed. -/
+lemma isClosed_futureHorismos {A : Set M} (hA : IsCompact A) : IsClosed (T.futureHorismos A) :=
+  (h.isClosed_causalFutureOfSet hA).sdiff (T.isOpen_chronologicalFutureOfSet A)
+
+/-- Under causal-timelike push-up the causal future of a compact source in a globally
+hyperbolic spacetime is the closure of its chronological future. -/
+lemma causalFutureOfSet_eq_closure_chronologicalFutureOfSet (hpush : T.HasCausalTimelikePushUp)
+    {A : Set M} (hA : IsCompact A) :
+    T.causalFutureOfSet A = closure (T.chronologicalFutureOfSet A) := by
+  apply Subset.antisymm
+  · intro q hq
+    obtain ⟨p, hp, hpq⟩ := mem_causalFutureOfSet_iff.mp hq
+    exact closure_mono (fun _ hr ↦ mem_chronologicalFutureOfSet_iff.mpr
+      ⟨p, hp, hpush hpq hr⟩) (T.self_mem_closure_chronologicalFuture q)
+  · refine closure_minimal ?_ (h.isClosed_causalFutureOfSet hA)
+    intro q hq
+    obtain ⟨p, hp, hpq⟩ := mem_chronologicalFutureOfSet_iff.mp hq
+    exact mem_causalFutureOfSet_iff.mpr ⟨p, hp, T.chronologicalFuture_subset_causalFuture p hpq⟩
+
+/-- Under causal-timelike push-up the future horismos of a compact source in a globally
+hyperbolic spacetime is the boundary of its chronological future. -/
+lemma futureHorismos_eq_frontier_chronologicalFutureOfSet (hpush : T.HasCausalTimelikePushUp)
+    {A : Set M} (hA : IsCompact A) :
+    T.futureHorismos A = frontier (T.chronologicalFutureOfSet A) := by
+  rw [futureHorismos, h.causalFutureOfSet_eq_closure_chronologicalFutureOfSet hpush hA,
+    frontier, (T.isOpen_chronologicalFutureOfSet A).interior_eq]
+
+/-- In a globally hyperbolic spacetime a compact achronal set is future trapped if its
+future horismos lies in a compact region. -/
+lemma isFutureTrappedSet_of_futureHorismos_subset {A K : Set M} (hA : IsCompact A)
+    (hach : T.IsAchronal A) (hK : IsCompact K) (hsub : T.futureHorismos A ⊆ K) :
+    T.IsFutureTrappedSet A :=
+  ⟨hA.isClosed, hach, hK.of_isClosed_subset (h.isClosed_futureHorismos hA) hsub⟩
+
+end IsGloballyHyperbolic
+
+end TimeOrientation
+
+end LorentzianMetric
+
+end GeneralRelativity

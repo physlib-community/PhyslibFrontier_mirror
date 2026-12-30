@@ -8,8 +8,7 @@ incompleteness. Physlib has no general relativity outside PhyslibAlpha, which ma
 and Mathlib's metrics and Levi-Civita connection are Riemannian only. So the Lorentzian geometry is
 built here, on Mathlib's manifolds and tangent bundle.
 
-Main source: Steinbauer, arXiv:2206.05939. The web fetch tool cannot decode the arXiv PDF; the HTML
-version at ar5iv.labs.arxiv.org/html/2206.05939 works, with anchors such as `#S2.SS1`. For the
+Main source: Steinbauer, arXiv:2206.05939. The PDF is readable with the web tool. For the
 linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry, Chapter 5.
 
 ## Conventions
@@ -122,8 +121,15 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   reverse Cauchy-Schwarz and triangle inequalities with equality on a ray, including finite
   broken paths. Added finite sums and positive proportionality to `CausalCone.lean`.
 
+- `ChronologicalFuture/Basic.lean`: every event lies in the closure of its chronological
+  future and past for boundaryless models. `CausalFuture/CausalDiamond/`: causal diamonds,
+  global hyperbolicity, closed causal relation and closed compact-source futures and horismos
+  (Hausdorff, boundaryless). With causal-timelike push-up the compact-source horismos is the
+  chronological frontier. Compact containment suffices for trapping compact achronal sets.
+
 ## Next steps
 
+1. Extend compact diamonds to compact endpoint sets.
 2. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
    `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
@@ -143,7 +149,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
 6. Relate the horismos to the boundary of the causal future under global hyperbolicity, develop
-   trapped surfaces (Section 3.3), global hyperbolicity and Cauchy surfaces (Section 3.4), then
+   trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
 Small things left out, to add when needed: `IsTimeOrientable` (a time orientation exists); the
