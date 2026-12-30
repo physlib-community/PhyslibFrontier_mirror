@@ -58,6 +58,14 @@ lemma transverseMass_sq : transverseMass m q ^ 2 = m ^ 2 + q ^ 2 :=
 lemma transverseMass_pos {m : ℝ} (hm : 0 < m) : 0 < transverseMass m q := by
   exact Real.sqrt_pos.2 (by positivity)
 
+lemma two_mul_transverseMass_mul_transverseMass_pos (c : SpeedOfLight) {m n : ℝ}
+    (q : ℝ) (hm : 0 < m) (hn : 0 < n) :
+    0 < 2 * (transverseMass m q * c.val) * (transverseMass n q * c.val) := by
+  have := c.pos
+  have := transverseMass_pos q hm
+  have := transverseMass_pos q hn
+  positivity
+
 end
 
 end Lorentz

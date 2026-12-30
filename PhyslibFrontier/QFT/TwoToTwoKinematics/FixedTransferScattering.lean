@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Cosh
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.Topology
 public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.TransverseRapidityMomentum
@@ -181,6 +182,32 @@ lemma mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh :
   push_cast
   ring
 
+section
+
+variable {m n z}
+
+lemma hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one (w : ℂ) :
+    HasStrictDerivAt (fun v => (fixedTransferScattering c m n q v).mandelstam 0 1)
+      (↑(2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)) * Complex.sinh w) w := by
+  simp only [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh]
+  exact ((Complex.hasStrictDerivAt_cosh w).const_mul _).const_add _
+
+include hm hn in
+lemma deriv_mandelstam_fixedTransferScattering_zero_one_ne_zero (hz : 0 < z.re) :
+    deriv (fun v => (fixedTransferScattering c m n q v).mandelstam 0 1) z ≠ 0 := by
+  rw [(hasStrictDerivAt_mandelstam_fixedTransferScattering_zero_one c q z).hasDerivAt.deriv]
+  refine mul_ne_zero (Complex.ofReal_ne_zero.mpr
+    (two_mul_transverseMass_mul_transverseMass_pos c q hm hn).ne') ?_
+  intro he
+  have h : Complex.exp z = Complex.exp (-z) := by
+    apply sub_eq_zero.mp
+    simpa [Complex.sinh] using he
+  have h' := congrArg norm h
+  rw [Complex.norm_exp, Complex.norm_exp, Real.exp_eq_exp, Complex.neg_re] at h'
+  linarith
+
+end
+
 /-- In elastic scattering with reversed transverse momenta, the transfer invariant
 is minus the square of twice the incoming transverse momentum. -/
 lemma mandelstam_fixedTransferScattering_zero_two :
@@ -220,6 +247,35 @@ lemma mandelstam_fixedTransferScattering_zero_three_im_neg {x y : ℝ}
     ← mandelstam_forwardScattering_zero_three]
   exact mandelstam_forwardScattering_zero_three_im_neg c (transverseMass_pos q hm)
     (transverseMass_pos q hn) hx hy
+
+include hm hn in
+/-- For positive masses the s invariant at fixed transfer maps relative rapidities with
+positive real part and imaginary part strictly between zero and π bijectively onto the
+upper half-plane. -/
+lemma bijOn_mandelstam_fixedTransferScattering_zero_one :
+    Set.BijOn (fun w => (fixedTransferScattering c m n q w).mandelstam 0 1)
+      {w | 0 < w.re ∧ w.im ∈ Set.Ioo 0 π} {v | 0 < v.im} := by
+  let a := (transverseMass m q * c.val) ^ 2 + (transverseMass n q * c.val) ^ 2
+  let b := 2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)
+  have hb : 0 < b := two_mul_transverseMass_mul_transverseMass_pos c q hm hn
+  have hb' := Complex.ofReal_ne_zero.mpr hb.ne'
+  refine ⟨?_, ?_, ?_⟩
+  · intro w hw
+    simpa only [Set.mem_ofPred_eq, Complex.re_add_im] using
+      mandelstam_fixedTransferScattering_zero_one_im_pos c q hm hn hw.1 hw.2
+  · intro z hz w hw he
+    simp only [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh,
+      add_right_inj] at he
+    exact Complex.injOn_cosh hz hw (mul_left_cancel₀ hb' he)
+  · intro s hs
+    have hp : 0 < ((s - a) / (b : ℂ)).im := by
+      rw [Complex.div_ofReal_im, Complex.sub_im, Complex.ofReal_im, sub_zero]
+      exact div_pos hs hb
+    obtain ⟨z, hz, he⟩ := Complex.bijOn_cosh.surjOn hp
+    refine ⟨z, hz, ?_⟩
+    dsimp only
+    rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, he,
+      mul_div_cancel₀ _ hb', add_sub_cancel]
 
 end
 

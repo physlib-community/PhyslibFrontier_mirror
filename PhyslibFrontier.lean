@@ -423,6 +423,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.BoostRotation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.CenterOfMassScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ChargeDefect
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
+import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidity
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferStrip
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering

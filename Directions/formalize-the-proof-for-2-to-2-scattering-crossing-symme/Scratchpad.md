@@ -93,16 +93,23 @@ they are Minkowski squares of four-momenta.
   The strip lemmas document the rapidity bounds and identify the s and u edges at imaginary
   rapidities zero and π, respectively.
 
-- `FixedTransferStrip.lean` section D uses `Complex.bijOn_cosh` to prove that s and u
-  separately parametrize the elastic strip image bijectively over the upper and lower
-  half-planes respectively for positive masses. Their sum is constant even on the closure.
-  Uniqueness is only within this family, not on the whole shell.
+- `TransverseMass.lean` supplies coefficient positivity. `FixedTransferScattering.lean`
+  proves the s derivative is nonzero for positive masses and positive real part of rapidity.
+  It uses `Complex.bijOn_cosh` to prove the s bijection from the open rapidity half-strip
+  to the upper half-plane for positive masses.
+- `FixedTransferStrip.lean` section D uses the rapidity bijection to prove the s bijection
+  on the momentum image. The u coordinate maps that image bijectively to the lower half-plane.
+  Their sum is constant even on the closure. Uniqueness is only within this family.
+- `FixedTransferRapidity.lean` in `QFT/TwoToTwoKinematics` inverts s for positive masses.
+  The branch is holomorphic on the upper half-plane and transfers limits in both directions
+  on the two physical edges at positive real rapidity. Momentum components are holomorphic
+  in s there (in the open half-plane). No amplitude analyticity is assumed for these results.
+  The limit lemmas specify the target range and compare approaches within the open rapidity
+  half-strip and the upper s half-plane. The limit docstrings identify the fixed-transfer s map.
 
 ## Next steps
-
-For analytic applications of these coordinates, establish holomorphic inverse rapidity
-on the open half-plane and control its limits on both physical rays.
-
+Handle the two endpoints at zero real rapidity separately: the forward derivative vanishes
+so the local inverse argument does not apply.
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
 2. Develop tube domains using the imaginary parts.

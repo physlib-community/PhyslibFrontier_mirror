@@ -5,7 +5,6 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Complex.Cosh
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
 /-!
 
@@ -188,31 +187,15 @@ zero and π bijectively onto the upper half-plane. -/
 lemma bijOn_mandelstam_zero_one_fixedTransferStrip :
     BijOn (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 1)
       (fixedTransferStrip c m n q) {s | 0 < s.im} := by
-  let a := (transverseMass m q * c.val) ^ 2 + (transverseMass n q * c.val) ^ 2
-  let b := 2 * (transverseMass m q * c.val) * (transverseMass n q * c.val)
-  have hb : 0 < b := by
-    have := c.pos
-    have := transverseMass_pos q hm
-    have := transverseMass_pos q hn
-    dsimp [b]
-    positivity
-  have hb' := Complex.ofReal_ne_zero.mpr hb.ne'
+  have h := bijOn_mandelstam_fixedTransferScattering_zero_one c q hm hn
   refine ⟨fun _ h => (mandelstam_im_pos_and_neg_of_mem_fixedTransferStrip c q hm hn h).1, ?_, ?_⟩
   · intro K hK L hL he
     obtain ⟨z, hz, rfl⟩ := (mem_fixedTransferStrip_iff c q).mp hK
     obtain ⟨w, hw, rfl⟩ := (mem_fixedTransferStrip_iff c q).mp hL
-    simp only [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh,
-      add_right_inj] at he
-    exact congrArg _ (Complex.injOn_cosh hz hw (mul_left_cancel₀ hb' he))
+    exact congrArg (fixedTransferScattering c m n q) (h.injOn hz hw he)
   · intro s hs
-    have hp : 0 < ((s - a) / (b : ℂ)).im := by
-      rw [Complex.div_ofReal_im, Complex.sub_im, Complex.ofReal_im, sub_zero]
-      exact div_pos hs hb
-    obtain ⟨z, hz, he⟩ := Complex.bijOn_cosh.surjOn hp
-    refine ⟨_, (mem_fixedTransferStrip_iff c q).mpr ⟨z, hz, rfl⟩, ?_⟩
-    dsimp only
-    rw [mandelstam_fixedTransferScattering_zero_one_eq_add_mul_cosh, he,
-      mul_div_cancel₀ _ hb', add_sub_cancel]
+    obtain ⟨z, hz, he⟩ := h.surjOn hs
+    exact ⟨_, (mem_fixedTransferStrip_iff c q).mpr ⟨z, hz, rfl⟩, he⟩
 
 /-- The sum of the s and u invariants is fixed by the masses and transverse
 momentum on the closure of the elastic momentum image of relative rapidities with
