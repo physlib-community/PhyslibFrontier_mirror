@@ -214,6 +214,16 @@ lemma self_mem_closure_chronologicalFuture (p : M) : p ∈ closure (T.chronologi
 lemma self_mem_closure_chronologicalPast (p : M) : p ∈ closure (T.chronologicalPast p) :=
   (-T).self_mem_closure_chronologicalFuture p
 
+/-- Finitely many emitters suffice to reach every event in a compact region by timelike
+signals. -/
+lemma exists_finset_chronologicalFuture_cover {A : Set M} (hA : IsCompact A) :
+    ∃ s : Finset M, A ⊆ ⋃ p ∈ s, T.chronologicalFuture p := by
+  apply hA.elim_finite_subcover _ T.isOpen_chronologicalFuture
+  intro x _
+  obtain ⟨p, -, hp⟩ := mem_closure_iff.mp (T.self_mem_closure_chronologicalPast x)
+    univ isOpen_univ (mem_univ _)
+  exact mem_iUnion.mpr ⟨p, mem_chronologicalPast_iff.mp hp⟩
+
 end TimeOrientation
 
 end LorentzianMetric
