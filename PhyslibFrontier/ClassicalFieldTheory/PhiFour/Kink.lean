@@ -136,4 +136,8 @@ lemma deriv_deriv_kink (x₀ x : ℝ) :
     deriv (deriv (P.kink x₀)) x = deriv P.potential (P.kink x₀ x) :=
   (P.hasDerivAt_deriv_kink x₀ x).deriv
 
+lemma contDiff_one_kink (x₀ : ℝ) : ContDiff ℝ 1 (P.kink x₀) :=
+  contDiff_one_iff_deriv.mpr ⟨fun x => (P.hasDerivAt_kink x₀ x).differentiableAt,
+    continuous_iff_continuousAt.mpr fun x => (P.hasDerivAt_deriv_kink x₀ x).continuousAt⟩
+
 end ScalarField.PhiFour

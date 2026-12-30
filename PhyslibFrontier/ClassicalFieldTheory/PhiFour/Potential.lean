@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
@@ -64,6 +65,13 @@ lemma hasDerivAt_potential (φ : ℝ) :
   · rfl
   simp only [Pi.pow_apply]
   ring
+
+lemma continuous_potential : Continuous P.potential :=
+  continuous_iff_continuousAt.mpr fun x => (P.hasDerivAt_potential x).continuousAt
+
+lemma continuous_sqrt_two_mul_potential :
+    Continuous (fun u => Real.sqrt (2 * P.potential u)) :=
+  (continuous_const.mul P.continuous_potential).sqrt
 
 lemma deriv_potential (φ : ℝ) :
     deriv P.potential φ = P.coupling * φ * (φ ^ 2 - P.vacuumAmplitude ^ 2) :=

@@ -5,7 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Basic
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Energy
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.EnergyDensity
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Kink
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.KinkEnergy
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Mass
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Potential
 import PhyslibFrontier.ClassicalFieldTheory.ScalarField.Basic
