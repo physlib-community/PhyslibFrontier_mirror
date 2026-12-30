@@ -38,7 +38,7 @@ incident wave. This fixes the classical normalization needed to compare differen
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.7 (resonant cavities).
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.6 (Resonant Cavities).
   [ref: jackson1999classical]
 
 -/
@@ -151,6 +151,13 @@ lemma modeX_integral_magneticFieldMatrix_sq_eq_integral_electricField_norm_sq_va
 
 -/
 
+lemma modeX_intervalIntegrable_energyDensity :
+    IntervalIntegrable (fun s => (modeX 𝓕 L hL m E₀ φ).energyDensity 𝓕 t (p s))
+      MeasureTheory.volume (-L) 0 := by
+  simp only [energyDensity_eq_add, modeX_electricField_norm_sq 𝓕 hL hm,
+    modeX_sum_magneticFieldMatrix_sq 𝓕 hL hm, hp]
+  exact Continuous.intervalIntegrable (by fun_prop) _ _
+
 /-- The energy stored per unit mirror area in a cavity mode is the cavity length times the
 vacuum permittivity times the sum of the squared incident electric amplitudes. -/
 lemma modeX_integral_energyDensity :
@@ -175,8 +182,7 @@ lemma modeX_integral_energyDensity :
   refine Eq.trans ?_ (h.trans ?_)
   · apply intervalIntegral.integral_congr
     intro s _
-    simp only [energyDensity_def]
-    ring
+    exact energyDensity_eq_add _ _ _ _
   · refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
     rw [← mul_add, sin_sq_add_cos_sq, mul_one]
 

@@ -28,7 +28,7 @@ mirror at `x 0 = 0` is `PlaneMirror.normalX`. Physlib's harmonic wave
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.7 (resonant cavities with plane
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.6 (Resonant Cavities with plane
   conducting end faces perpendicular to an axis). [ref: jackson1999classical]
 
 -/

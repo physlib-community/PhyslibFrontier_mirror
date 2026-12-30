@@ -73,6 +73,16 @@ def SatisfiesBoundaryCondition (C : PlaneParallelCavity d)
   C.mirror.SatisfiesBoundaryCondition E ∧
     ∀ t, ∀ x ∈ C.secondPlane, ∀ v ∈ C.mirror.plane, ⟪E t x, basis.repr v⟫_ℝ = 0
 
+/-- Adding two electric fields with vanishing tangential components at both cavity mirrors
+preserves that property. -/
+lemma SatisfiesBoundaryCondition.add {C : PlaneParallelCavity d}
+    {E F : Time → Space d → EuclideanSpace ℝ (Fin d)}
+    (hE : C.SatisfiesBoundaryCondition E) (hF : C.SatisfiesBoundaryCondition F) :
+    C.SatisfiesBoundaryCondition (E + F) := by
+  constructor <;> intro t x hx v hv
+  · rw [Pi.add_apply, Pi.add_apply, inner_add_left, hE.1 t x hx v hv, hF.1 t x hx v hv, add_zero]
+  · rw [Pi.add_apply, Pi.add_apply, inner_add_left, hE.2 t x hx v hv, hF.2 t x hx v hv, add_zero]
+
 /-!
 
 ## B. The standing waves which fit into the cavity

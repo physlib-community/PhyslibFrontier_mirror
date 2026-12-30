@@ -44,7 +44,7 @@ mirrors. Its electric field oscillates at the resonant frequency
 
 ## iv. References
 
-* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.7 (resonant cavities: standing
+* J. D. Jackson, Classical Electrodynamics, 3rd ed., section 8.6 (Resonant Cavities: standing
   waves between two conducting end faces, with `k d = p π` for end faces a distance `d` apart).
   [ref: jackson1999classical]
 
@@ -78,6 +78,13 @@ lemma modeX_def (𝓕 : FreeSpace) {L : ℝ} (hL : 0 < L) (m : ℕ) (E₀ φ : F
     modeX 𝓕 L hL m E₀ φ =
       standingWaveX 𝓕 (m * Real.pi / (normalX L hL : PlaneParallelCavity d.succ).length) E₀ φ :=
   rfl
+
+open ContDiff in
+lemma modeX_contDiff (𝓕 : FreeSpace) {L : ℝ} (hL : 0 < L) (m : ℕ) (E₀ φ : Fin d → ℝ) :
+    ContDiff ℝ ∞ (modeX 𝓕 L hL m E₀ φ) := by
+  rw [modeX_def, normalX_length, standingWaveX_def]
+  have h := harmonicWaveX_contDiff ∞ 𝓕 (m * Real.pi / L) E₀ φ
+  exact h.add (PlaneMirror.normalX.imagePotential_contDiff h)
 
 /-- The modes of the cavity of length `L`, with a nonzero number `m` of half wavelengths between
 the mirrors, solve Maxwell's equations in vacuum. -/

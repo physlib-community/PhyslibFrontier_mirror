@@ -6,7 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Electromagnetism.Dynamics.Basic
-public import Physlib.Electromagnetism.Kinematics.MagneticField
+public import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
+public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
 /-!
 
 # The energy density of the electromagnetic field
@@ -82,6 +83,28 @@ lemma energyDensity_def (𝓕 : FreeSpace) (A : ElectromagneticPotential d) (t :
     (x : Space d) :
     A.energyDensity 𝓕 t x = 1 / 2 * (𝓕.ε₀ * ‖A.electricField 𝓕.c t x‖ ^ 2 +
       1 / (2 * 𝓕.μ₀) * ∑ i, ∑ j, A.magneticFieldMatrix 𝓕.c t x (i, j) ^ 2) := rfl
+
+/-- The field energy density splits into electric and magnetic contributions. -/
+lemma energyDensity_eq_add (𝓕 : FreeSpace) (A : ElectromagneticPotential d) (t : Time)
+    (x : Space d) :
+    A.energyDensity 𝓕 t x = 𝓕.ε₀ / 2 * ‖A.electricField 𝓕.c t x‖ ^ 2 +
+      1 / (4 * 𝓕.μ₀) * ∑ i, ∑ j, A.magneticFieldMatrix 𝓕.c t x (i, j) ^ 2 := by
+  rw [energyDensity_def]
+  ring
+
+open scoped InnerProductSpace in
+/-- Superposition adds electric and magnetic interference terms to the individual
+energy densities. -/
+lemma energyDensity_add (𝓕 : FreeSpace) {A B : ElectromagneticPotential d}
+    (hA : Differentiable ℝ A) (hB : Differentiable ℝ B) (t : Time) (x : Space d) :
+    (A + B).energyDensity 𝓕 t x = A.energyDensity 𝓕 t x + B.energyDensity 𝓕 t x +
+      𝓕.ε₀ * ⟪A.electricField 𝓕.c t x, B.electricField 𝓕.c t x⟫_ℝ +
+      1 / (2 * 𝓕.μ₀) * (∑ i, ∑ j, A.magneticFieldMatrix 𝓕.c t x (i, j) *
+        B.magneticFieldMatrix 𝓕.c t x (i, j)) := by
+  simp only [energyDensity_def, electricField_add hA hB, magneticFieldMatrix_add hA hB,
+    Pi.add_apply, norm_add_sq_real, add_sq, Finset.sum_add_distrib, mul_assoc,
+    ← Finset.mul_sum]
+  ring
 
 /-- The energy density of the electromagnetic field is never negative. -/
 lemma energyDensity_nonneg (𝓕 : FreeSpace) (A : ElectromagneticPotential d) (t : Time)

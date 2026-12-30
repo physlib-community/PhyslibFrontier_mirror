@@ -120,7 +120,7 @@ incident wave alone.
 
 * J. D. Jackson, Classical Electrodynamics, 3rd ed., section 2.1 (the method of images),
   section 6.7 (the energy density and the Poynting vector), section 8.1 (fields at the
-  surface of a perfect conductor) and section 8.7 (resonant cavities: standing waves between
+  surface of a perfect conductor) and section 8.6 (Resonant Cavities: standing waves between
   two conducting end faces, with `k d = p π` for end faces a distance `d` apart).
   [ref: jackson1999classical]
 
