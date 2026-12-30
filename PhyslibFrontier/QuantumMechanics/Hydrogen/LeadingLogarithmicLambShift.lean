@@ -85,6 +85,23 @@ lemma leadingLogarithmicLambShift_pos (hk : 0 < H.k) (hα : H.fineStructureConst
 ## B. Comparison with the P splitting
 -/
 
+/-- The leading logarithmic Lamb shift in units of the leading Dirac P splitting
+is proportional to the fine-structure constant times the logarithm of its reciprocal. -/
+lemma leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div :
+    H.leadingLogarithmicLambShift c /
+        (H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 16) =
+      32 * H.fineStructureConstant c * log (H.fineStructureConstant c)⁻¹ / (3 * π) := by
+  rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection,
+    leadingLogarithmicCorrection_neg_one_eq_rydbergEnergy_mul, Nat.cast_one, one_div,
+    log_inv, log_pow, log_inv]
+  by_cases hk : H.k = 0
+  · simp [fineStructureConstant, hk]
+  have hr := H.rydbergEnergy_pos hk
+  have ha := H.fineStructureConstant_ne_zero c hk
+  norm_num
+  field_simp
+  ring
+
 /-- The ratio of the leading logarithmic Lamb shift to the Dirac splitting of the first
 excited P levels tends to zero in the nonrelativistic limit. -/
 lemma tendsto_leadingLogarithmicLambShift_div_diracEnergyLevel_sub (hk : H.k ≠ 0) :

@@ -108,6 +108,13 @@ The S correction scales as the inverse cube of principal quantum number. The 2S�
 shift is positive for weak attraction and is negligible compared with the P gap as
 c tends to infinity. The corrected 2S level eventually lies below the upper P level.
 
+`LeadingLogarithmicLambShiftRatio.lean` bounds the leading log shift relative to the
+Dirac P splitting and gives its coefficient 32/(3π) after division by α log(1/α)
+as c tends to infinity. For 137 ≤ 1/α ≤ 138 the ratio is between 0.118 and 0.123,
+so `LeadingLogarithmicEnergyLevelOrdering.lean` places 2S between the P levels via its
+ordering criterion. The error bounds cover the approximation
+of the Dirac denominator only, not missing radiative corrections.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
