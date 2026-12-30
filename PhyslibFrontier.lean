@@ -318,6 +318,11 @@ import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
 import PhyslibFrontier.QFT.FermionRepresentation.Trivial
+import PhyslibFrontier.QFT.KaluzaKleinCircle.Amplitude
+import PhyslibFrontier.QFT.KaluzaKleinCircle.Basic
+import PhyslibFrontier.QFT.KaluzaKleinCircle.Mass
+import PhyslibFrontier.QFT.KaluzaKleinCircle.Mode
+import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic

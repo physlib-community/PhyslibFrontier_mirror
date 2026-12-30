@@ -1,0 +1,3 @@
+Done: QFT/KaluzaKleinCircle/ (Basic, Momentum, Mode, Mass and Amplitude) derives momentum quantization, the mass tower, the second derivative eigenvalue and conjugate amplitudes at fixed spacetime point. It also gives reconstruction for summable amplitudes and uniqueness for unordered expansions.
+
+Next: introduce the four-dimensional wave operator and the periodic field on spacetime times AddCircle K.period. Prove the five-dimensional wave equation iff the mode Klein–Gordon equations under explicit regularity conditions. One route is to justify differentiating the expansion twice and apply eq_zero_iff_of_hasSum to the wave residual. Alternatively project derivatives onto amplitudes and use Fourier completeness.
