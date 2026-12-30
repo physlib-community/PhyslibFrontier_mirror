@@ -20,7 +20,8 @@ Matching this force to the acceleration fixes the frequency at each wavenumber.
 ## ii. Key results
 
 - `HarmonicChain.planeWave` : a unit-amplitude plane wave.
-- `HarmonicChain.planeWave_zero_zero` : its value at the origin.
+- `HarmonicChain.equationOfMotion_planeWave_iff_sq_eq` : the dispersion relation for either
+  sign of the frequency.
 - `HarmonicChain.equationOfMotion_planeWave_iff` : the frequencies that solve the equations of
   motion.
 
@@ -53,12 +54,11 @@ variable (C : HarmonicChain)
 def planeWave (k ω : ℝ) (n : ℤ) (t : ℝ) : ℝ :=
   cos (n * (k * C.spacing) - ω * t)
 
-/-- The atom at site zero starts with unit displacement. -/
+/-- The plane wave has unit displacement at the origin at time zero. -/
 @[simp] lemma planeWave_zero_zero (k ω : ℝ) : C.planeWave k ω 0 0 = 1 := by
   simp [planeWave]
 
-/-- The velocity of a wave of wavenumber `k` and angular frequency `ω` at site `n` and time `t`
-is `ω sin(n k a - ω t)`, where `a` is the lattice spacing. -/
+/-- The velocity of each atom in a plane wave varies sinusoidally in time. -/
 lemma hasDerivAt_planeWave (k ω : ℝ) (n : ℤ) (t : ℝ) :
     HasDerivAt (C.planeWave k ω n) (ω * sin (n * (k * C.spacing) - ω * t)) t := by
   convert (((hasDerivAt_id' t).const_mul ω).const_sub (n * (k * C.spacing))).cos using 1
@@ -76,26 +76,20 @@ lemma hasDerivAt_deriv_planeWave (k ω : ℝ) (n : ℤ) (t : ℝ) :
   simp only [planeWave]
   ring
 
-/-- For a plane wave of wavenumber `k`, the net spring force on each atom is proportional to its
-displacement, with a coefficient that depends on the chain and `k`. -/
+/-- In a plane wave each atom feels a restoring force proportional to its displacement. -/
 lemma force_planeWave (k ω : ℝ) (n : ℤ) (t : ℝ) :
     C.force (C.planeWave k ω) n t =
       -4 * C.springConstant * sin (k * C.spacing / 2) ^ 2 * C.planeWave k ω n t := by
-  have h : cos (k * C.spacing) = 1 - 2 * sin (k * C.spacing / 2) ^ 2 := by
-    simpa [mul_div_cancel₀ _ (two_ne_zero : (2 : ℝ) ≠ 0), ← mul_div_assoc] using
-      Real.cos_two_mul_eq_one_sub (k * C.spacing / 2)
-  simp only [force, planeWave, Int.cast_add, Int.cast_sub, Int.cast_one]
-  rw [show (n + 1 : ℝ) * (k * C.spacing) - ω * t =
-    n * (k * C.spacing) - ω * t + k * C.spacing by ring,
-    show (n - 1 : ℝ) * (k * C.spacing) - ω * t =
-    n * (k * C.spacing) - ω * t - k * C.spacing by ring,
-    cos_add, cos_sub _ (k * C.spacing), h]
+  simp only [force, planeWave, Int.cast_add, Int.cast_sub, Int.cast_one, add_mul, sub_mul,
+    one_mul, sin_sq_eq_half_sub, two_mul (k * C.spacing / 2), add_halves]
+  rw [add_sub_right_comm _ (k * C.spacing), sub_right_comm _ (k * C.spacing),
+    cos_add, cos_sub _ (k * C.spacing)]
   ring
 
-/-- A plane wave of nonnegative frequency satisfies the equations of motion exactly when its
-frequency equals the normal-mode frequency. -/
-lemma equationOfMotion_planeWave_iff (k ω : ℝ) (hω : 0 ≤ ω) :
-    C.EquationOfMotion (C.planeWave k ω) ↔ ω = C.dispersion k := by
+/-- A plane wave solves the equations of motion exactly when its squared frequency matches
+that of the normal mode at the same wavenumber. -/
+lemma equationOfMotion_planeWave_iff_sq_eq (k ω : ℝ) :
+    C.EquationOfMotion (C.planeWave k ω) ↔ ω ^ 2 = C.dispersion k ^ 2 := by
   have hf (n : ℤ) (t : ℝ) : C.force (C.planeWave k ω) n t / C.mass =
       -(C.dispersion k ^ 2) * C.planeWave k ω n t := by
     rw [C.force_planeWave, C.dispersion_sq]
@@ -104,11 +98,16 @@ lemma equationOfMotion_planeWave_iff (k ω : ℝ) (hω : 0 ≤ ω) :
   · intro h
     have he := (C.hasDerivAt_deriv_planeWave k ω 0 0).unique (h 0 0).2
     rw [hf] at he
-    apply (sq_eq_sq₀ hω (C.dispersion_nonneg k)).mp
     simpa only [C.planeWave_zero_zero, mul_one, neg_inj] using he
   · intro h n t
     refine ⟨(C.hasDerivAt_planeWave k ω n t).differentiableAt, ?_⟩
     rw [hf, ← h]
     exact C.hasDerivAt_deriv_planeWave k ω n t
+
+/-- A plane wave of nonnegative frequency satisfies the equations of motion exactly when its
+frequency equals the normal-mode frequency. -/
+lemma equationOfMotion_planeWave_iff (k ω : ℝ) (hω : 0 ≤ ω) :
+    C.EquationOfMotion (C.planeWave k ω) ↔ ω = C.dispersion k := by
+  rw [C.equationOfMotion_planeWave_iff_sq_eq, sq_eq_sq₀ hω (C.dispersion_nonneg k)]
 
 end Physlib.CondensedMatter.HarmonicChain
