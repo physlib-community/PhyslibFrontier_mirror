@@ -3332,7 +3332,8 @@ use root `sum_apply`/`smul_apply`; `rw` with `massShell_eq_orbit_restMomentum` a
 `MasslessMomentum/CircularBasis.lean`, `PhotonHelicityEquiv.lean`, `PhotonHelicityMap.lean`:
 circular basis, equivalence from the product of labels -2 and 2, classification of definite
 helicity by vanishing of the other amplitude, injective intertwiners and unique decomposition.
-Next: transport this decomposition along the orbit.
+
+Done: `PolarizationSpace/Transport.lean` and `ComplexTransport.lean` transport real and complex classes and intertwine conjugate little groups. `PhotonHelicityEquiv.lean` section C carries the unique decomposition and definite helicity criterion along the orbit. The criterion now names the vanishing circular amplitude for each helicity. Next: compare different choices of transport.
 
 ## Next steps
 
@@ -3579,7 +3580,7 @@ Next: transport this decomposition along the orbit.
    `littleGroupRepGamma5Equiv` of the masses `m` and `-m` and irreducibility at every `p` with
    `⟪p, p⟫ₘ = (m c)²`, `m ≠ 0` (both energy branches, antiparticles included; see Done). Possible
    additions: `littleGroupRepGamma5Equiv` applied to `uSpinor` gives `-vSpinor` (a lemma in
-   `VSpinor.lean`, which would then import `Gamma5Equiv.lean`); transporting the Weyl, helicity and polarization little-group representations with
+   `VSpinor.lean`, which would then import `Gamma5Equiv.lean`); transporting the Weyl little-group representations with
    `littleGroupConj` in the same way. The position-space Dirac operator, the Dirac equation
    for plane waves and finite superpositions, and its Lorentz covariance are done (see Done).
    The Dirac plane-wave expansion over an orbit (Dirac equation, covariance under

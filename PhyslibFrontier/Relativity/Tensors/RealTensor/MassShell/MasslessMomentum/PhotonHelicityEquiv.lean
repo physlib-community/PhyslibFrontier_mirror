@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularBasis
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexTransport
 /-!
 
 # Photon polarizations as a pair of helicity representations
@@ -22,6 +23,9 @@ The integer label of `Lorentz.Vector.helicityRepresentation` is minus twice the 
 A nonzero polarization transforms by a single helicity character exactly when it lies
 on the corresponding circular polarization line.
 
+A Lorentz transformation carries this decomposition to any momentum on the same orbit.
+The two amplitudes still transform separately under the conjugate little group.
+
 ## ii. Key results
 
 - `Lorentz.Vector.photonHelicityEquiv` : the equivalence from pairs of amplitudes to physical
@@ -30,11 +34,14 @@ on the corresponding circular polarization line.
   action on the amplitudes.
 - `Lorentz.Vector.forall_complexLittleGroupRep_eq_smul_iff` : classification of the nonzero
   polarizations of definite helicity.
+- `Lorentz.Vector.forall_complexLittleGroupRep_toLorentzGroup_smul_eq_smul_iff` : definite
+  helicity in a transformed frame.
 
 ## iii. Table of contents
 
 - A. From amplitudes to polarizations
 - B. Polarizations of definite helicity
+- C. Helicity along the photon orbit
 
 ## iv. References
 
@@ -141,6 +148,53 @@ lemma forall_complexLittleGroupRep_eq_smul_iff (hu : u ≠ 0) (n : ℤ) :
       exact Prod.ext ha hb
     · exact Or.inl ⟨h₁ ha, by by_contra hb; have := h₂ hb; have := h₁ ha; omega⟩
   · rintro (⟨rfl, h⟩ | ⟨rfl, h⟩) A <;> simp [helicityRepresentation_apply, h]
+
+/-!
+
+## C. Helicity along the photon orbit
+
+-/
+
+local notation "q₀" => masslessMomentum c E (2 : Fin 3)
+
+variable (A : SL(2, ℂ))
+
+/-- Every photon polarization has unique circular amplitudes in the transformed frame. -/
+lemma existsUnique_complexTransport_photonHelicityEquiv_eq
+    (x : ℂ ⊗[ℝ] PolarizationSpace (toLorentzGroup A • q₀)) :
+    ∃! a : ℂ × ℂ, complexTransport A q₀ (photonHelicityEquiv c hE a) = x := by
+  exact (EquivLike.bijective ((photonHelicityEquiv c hE).trans
+    (complexTransport A q₀))).existsUnique x
+
+/-- The little group acts separately on the two transported photon helicities. -/
+lemma complexLittleGroupRep_complexTransport_photonHelicityEquiv_apply
+    (B : (MulAction.stabilizer (restricted 3) q₀).comap toRestrictedLorentzGroup) (a : ℂ × ℂ) :
+    complexLittleGroupRep (toLorentzGroup A • q₀) (littleGroupConj A q₀ B)
+        (complexTransport A q₀ (photonHelicityEquiv c hE a)) =
+      complexTransport A q₀ (photonHelicityEquiv c hE
+        (helicityRepresentation c hE (-2) B a.1, helicityRepresentation c hE 2 B a.2)) := by
+  rw [← complexTransport_complexLittleGroupRep_apply]
+  exact congrArg (complexTransport A q₀)
+    (Representation.IntertwiningMap.isIntertwining _ _
+      (photonHelicityEquiv c hE).toIntertwiningMap B a).symm
+
+/-- A nonzero photon polarization has helicity plus one (minus one) exactly when its minus
+(plus) circular amplitude vanishes after transport back to the reference momentum. -/
+lemma forall_complexLittleGroupRep_toLorentzGroup_smul_eq_smul_iff
+    (x : ℂ ⊗[ℝ] PolarizationSpace (toLorentzGroup A • q₀)) (hx : x ≠ 0) (n : ℤ) :
+    (∀ B, complexLittleGroupRep (toLorentzGroup A • q₀) B x =
+      ((helicityPhase c hE ((littleGroupConj A q₀).symm B) : ℂ) ^ n) • x) ↔
+      (n = -2 ∧ ((photonHelicityEquiv c hE).symm ((complexTransport A q₀).symm x)).2 = 0) ∨
+      (n = 2 ∧ ((photonHelicityEquiv c hE).symm ((complexTransport A q₀).symm x)).1 = 0) := by
+  have hu : (complexTransport A q₀).symm x ≠ 0 := by
+    exact fun h => hx (EquivLike.injective (complexTransport A q₀).symm
+      (h.trans (map_zero _).symm))
+  rw [← forall_complexLittleGroupRep_eq_smul_iff hE _ hu,
+    (littleGroupConj A q₀).surjective.forall]
+  refine forall_congr' fun B => ?_
+  rw [MulEquiv.symm_apply_apply, ← (EquivLike.injective (complexTransport A q₀)).eq_iff
+    (a := complexLittleGroupRep q₀ B _), complexTransport_complexLittleGroupRep_apply,
+    map_smul, Representation.Equiv.apply_symm_apply]
 
 end Vector
 
