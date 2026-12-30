@@ -9,7 +9,7 @@ public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElem
 public import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.WeylAlgebra.Basic
 /-!
 
 # The Schrödinger representation of the Weyl relations

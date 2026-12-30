@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsCCRAlgebra
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.TwistedRegularRepresentation
 /-!
@@ -52,7 +53,9 @@ zero.
 
 namespace QuantumMechanics
 
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm ℝ V}
+variable? {V : Type*} [WeylSystem.PhaseSpace V] =>
+  {V : Type*} [AddCommGroup V] [Module ℝ V]
+variable {ω : LinearMap.BilinForm ℝ V}
 
 /-!
 

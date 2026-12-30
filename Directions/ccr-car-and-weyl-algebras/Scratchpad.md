@@ -45,7 +45,7 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    even-dimensional label spaces using `FreeAlgebra.exists_submodule_lift_of_finrank` in
    `Mathematics/ForMathlib/FreeAlgebra/Lift.lean`.
 3. Weyl. `WeylSystem/Basic.lean`, `IsCCRAlgebra.lean` (generated C*-algebra, uniqueness up to
-   *-isomorphism for a symplectic form), `WeylAlgebra.lean`, `IsRegular.lean`, `Generator.lean`
+   *-isomorphism for a symplectic form), `WeylAlgebra/Basic.lean`, `IsRegular.lean`, `Generator.lean`
    (Stone's theorem: `isSelfAdjoint_generator`, uniqueness `eq_generator_of_isSelfAdjoint_of_le`),
    `IsIrreducible.lean`, `IsUnitarilyEquivalent.lean`.
 4. Schrödinger representation. `Operators/SchrodingerRepresentationField.lean` (`A_S`),
@@ -80,6 +80,12 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `WeylSystem/SchrodingerRepresentation/SmoothVectors.lean`, `stone_von_neumann_generator`
    gives simultaneous equivalence to Schrödinger generators. `ofWeylSystem_apply_symm_apply_schwartzEquiv`
    gives the action on transported Schwartz functions.
+
+   `WeylSystem/WeylAlgebra/`: `WeylAlgebra.lift`, its uniqueness, range and isometry,
+   `symplecticEquiv` for coordinate changes, and criteria for invariant subspaces
+   (`IsIrreducible.lean`) and unitary intertwining (`IsUnitarilyEquivalent.lean`).
+   `WeylSystem/WeylAlgebra/SchrodingerRepresentation.lean`: `WeylAlgebra.schrodingerRepresentation`
+   and `WeylAlgebra.stone_von_neumann` on all algebra elements.
 
 ## Next steps
 
