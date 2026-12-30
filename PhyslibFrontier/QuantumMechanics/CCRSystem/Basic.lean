@@ -112,6 +112,20 @@ lemma star_apply (x : V) : star (S x) = S x := S.star_apply' x
 lemma commutation_relation (x y : V) : S x * S y - S y * S x = (I * ω x y) • 1 :=
   S.commutation_relation' x y
 
+variable {V' : Type*} [AddCommGroup V'] [Module ℝ V'] {ω' : LinearMap.BilinForm ℝ V'}
+
+/-- Pull back a system of canonical commutation relations along a linear map preserving
+the commutator form. -/
+def comp (f : V' →ₗ[ℝ] V) (hf : ∀ x y, ω (f x) (f y) = ω' x y) : CCRSystem ω' 𝒜 where
+  toLinearMap := S.toLinearMap.comp f
+  star_apply' x := S.star_apply (f x)
+  commutation_relation' x y := by
+    rw [← hf]
+    exact S.commutation_relation (f x) (f y)
+
+lemma comp_apply (f : V' →ₗ[ℝ] V) (hf : ∀ x y, ω (f x) (f y) = ω' x y) (x : V') :
+    S.comp f hf x = S (f x) := rfl
+
 end CCRSystem
 
 end QuantumMechanics

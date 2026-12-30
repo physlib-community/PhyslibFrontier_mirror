@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.PolynomialIntertwining
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.SchrodingerRepresentation
 /-!
 
@@ -26,6 +27,7 @@ functions as the field operator `A_S(x) = q·Q + p·P`, and `A_S(x)` maps them i
   are smooth vectors of the Schrödinger representation.
 - `WeylSystem.contDiff_schrodingerRepresentation_apply_schwartzEquiv` : `W_S(x) f` is smooth in the
   phase-space vector `x` for every Schwartz function `f`.
+- `WeylSystem.stone_von_neumann_polynomialOperator` : equivalence for all field polynomials.
 - `WeylSystem.stone_von_neumann_generator` : simultaneous equivalence of the Weyl operators
   and their generators to those in the Schrödinger picture.
 
@@ -33,6 +35,7 @@ functions as the field operator `A_S(x) = q·Q + p·P`, and `A_S(x)` maps them i
 
 - A. The Schwartz functions are smooth vectors
 - B. The Schrödinger picture
+- C. Polynomial observables
 
 ## iv. References
 
@@ -141,6 +144,50 @@ lemma ofWeylSystem_apply_symm_apply_schwartzEquiv (hω : ω.IsAlt) (hreg : W.IsR
   rw [← schrodingerRepresentation_apply_schwartzEquiv]
   exact ((schrodingerRepresentation n).generator (e x)).mem_graph_snd_inj hg
     (LinearPMap.le_graph_of_le hle ha) rfl
+
+/-!
+
+## C. Polynomial observables
+
+-/
+
+open PolynomialCCRAlgebra
+
+/-- In suitable symplectic coordinates a single unitary identifies all polynomial CCR
+operators of a regular irreducible Weyl system on a finite-dimensional symplectic phase space
+with their Schrödinger counterparts on smooth vectors. -/
+lemma stone_von_neumann_polynomialOperator (hω : ω.IsAlt) (hnd : ω.Nondegenerate)
+    (hreg : W.IsRegular) (hirr : W.IsIrreducible) :
+    ∃ (n : ℕ) (φ : V ≃ₗ[ℝ] Space n × Space n) (U : H ≃ₗᵢ[ℂ] SpaceDHilbertSpace n)
+      (hφ : ∀ x y, Space.symplecticForm n (φ x) (φ y) = ω x y),
+      W.Intertwining (schrodingerRepresentation n) φ U ∧
+      ∀ p ψ χ, (ψ, χ) ∈ ((ofWeylSystem W hω hreg).polynomialOperator p).graph ↔
+        (U ψ, U χ) ∈ ((ofWeylSystem (schrodingerRepresentation n)
+          (Space.symplecticForm_isAlt n) (schrodingerRepresentation_isRegular n)).polynomialOperator
+            (symplecticEquiv φ hφ p)).graph := by
+  obtain ⟨m, φ, U, hφ, hU⟩ := stone_von_neumann hω hnd hreg hirr
+  exact ⟨m, φ, U, hφ, hU, mem_graph_polynomialOperator_iff_of_intertwining
+    (W := W) (W' := schrodingerRepresentation m) (φ := φ) (U := U) hU hφ hω hreg _ _⟩
+
+include hT in
+/-- The inverse of a unitary intertwining a regular Weyl system with the Schrödinger
+representation transports the action of every field polynomial on Schwartz states to the
+corresponding action on smooth vectors. -/
+lemma mem_graph_polynomialOperator_of_schrodingerRepresentation
+    (he : ∀ x y, Space.symplecticForm n (e x) (e y) = ω x y)
+    (hω : ω.IsAlt) (hreg : W.IsRegular) (p : PolynomialCCRAlgebra ω)
+    {ψ χ : SpaceDHilbertSpace n}
+    (hg : (ψ, χ) ∈ ((CCRRepresentation.schrodingerRepresentation n).polynomialOperator
+      (symplecticEquiv e he p)).graph) :
+    (T.symm ψ, T.symm χ) ∈ ((ofWeylSystem W hω hreg).polynomialOperator p).graph := by
+  have hi : ∀ x y, ω (e.symm x) (e.symm y) = Space.symplecticForm n x y := by simp [← he]
+  have hf := mem_graph_fieldOperator_iff_of_intertwining (intertwining_symm hT)
+    (Space.symplecticForm_isAlt n) (schrodingerRepresentation_isRegular n) hω hreg
+  rw [← symplecticEquiv_symm_apply_apply e he hi p]
+  refine mem_graph_polynomialOperator_of_intertwining hi ?_ _ hg
+  intro x u v huv
+  exact (hf x u v).mp (LinearPMap.le_graph_of_le
+    (fieldOperator_schrodingerRepresentation_le_fieldOperator_ofWeylSystem x) huv)
 
 end WeylSystem
 

@@ -87,6 +87,11 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    `WeylSystem/WeylAlgebra/SchrodingerRepresentation.lean`: `WeylAlgebra.schrodingerRepresentation`
    and `WeylAlgebra.stone_von_neumann` on all algebra elements.
 
+   `CCRSystem/SymplecticEquiv.lean` and `CCRRepresentation/PolynomialIntertwining.lean`:
+   symplectic relabeling and unitary transport for all polynomial CCR operators.
+   `WeylSystem/SchrodingerRepresentation/SmoothVectors.lean`: `stone_von_neumann_polynomialOperator`
+   on smooth vectors and graph inclusion from the Schwartz domain.
+
 ## Next steps
 
 1. The converse inclusion for the Schrödinger representation: every smooth vector of
