@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinL2Rep
 /-!
 
@@ -27,11 +29,14 @@ The modes give integer helicities for even labels and half-odd-integer helicitie
   little-group actions.
 - `Lorentz.Vector.inner_helicityMode_eq_zero` : distinct modes are orthogonal.
 - `Lorentz.Vector.range_helicityMode_ne_top` : each mode spans a proper subspace.
+- `Lorentz.Vector.topologicalClosure_span_range_helicityMode_eq_top` : the modes span a dense
+  subspace of the zero-radius representation.
 
 ## iii. Table of contents
 
 - A. Embedding a helicity amplitude
 - B. Closed invariant lines
+- C. Completeness of the helicity modes
 
 ## iv. References
 
@@ -193,6 +198,57 @@ lemma range_helicityMode_ne_top (hE : E ≠ 0) (n k : ℤ) :
   have hz := inner_helicityMode_eq_zero (c := c) (ν := ν) hE n (show k ≠ k + 1 by omega) a 1
   rw [ha, inner_self_eq_zero, ← map_zero (helicityMode c ν hE n (k + 1))] at hz
   exact one_ne_zero (helicityMode_injective hE n (k + 1) hz)
+
+/-!
+
+## C. Completeness of the helicity modes
+
+-/
+
+omit [NeZero ν] in
+/-- The unit-amplitude helicity modes form a complete orthogonal system. -/
+lemma topologicalClosure_span_range_helicityMode_eq_top (hE : E ≠ 0) (n : ℤ) :
+    (Submodule.span ℂ (Set.range fun k =>
+      helicityMode c ν hE n k 1)).topologicalClosure = ⊤ := by
+  rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
+  intro f hf
+  refine Lp.ext ((Circle.ae_eq_zero_of_forall_integral_zpow_mul_eq_zero
+    ((Lp.memLp f).integrable (by norm_num)) ?_).trans (Lp.coeFn_zero _ _ _).symm)
+  intro k
+  have hk := (Submodule.mem_orthogonal _ f).1 hf _ (Submodule.subset_span ⟨-k, rfl⟩)
+  rw [L2.inner_def] at hk
+  refine Eq.trans (integral_congr_ae ?_) hk
+  filter_upwards [coeFn_helicityMode (c := c) (ν := ν) hE n (-k) 1] with u hu
+  simp only [hu, one_mul, RCLike.inner_apply, ← Circle.coe_zpow]
+  rw [← Circle.coe_inv_eq_conj, zpow_neg, inv_inv, mul_comm]
+
+/-- Normalizing the helicity modes gives an orthonormal system for any finite nonzero
+rotation-invariant circle measure. -/
+lemma orthonormal_helicityMode (hE : E ≠ 0) (n : ℤ) :
+    Orthonormal ℂ (fun k => helicityMode c ν hE n k (‖Lp.const 2 ν (1 : ℂ)‖ : ℂ)⁻¹) := by
+  refine ⟨fun k => ?_, fun _ _ h => inner_helicityMode_eq_zero hE n h _ _⟩
+  have h : Lp.const 2 ν (1 : ℂ) ≠ 0 := by
+    intro h
+    have he := Lp.coeFn_const 2 ν (1 : ℂ)
+    rw [h] at he
+    obtain ⟨u, hu⟩ := (he.symm.trans (Lp.coeFn_zero _ _ _)).exists
+    exact one_ne_zero hu
+  rw [norm_helicityMode, norm_inv, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg _),
+    inv_mul_cancel₀ (norm_ne_zero_iff.mpr h)]
+
+omit [NeZero ν] in
+lemma topologicalClosure_span_range_helicityMode_eq_top_of_ne_zero (hE : E ≠ 0) (n : ℤ)
+    {a : ℂ} (ha : a ≠ 0) :
+    (Submodule.span ℂ (Set.range fun k => helicityMode c ν hE n k a)).topologicalClosure = ⊤ := by
+  apply top_le_iff.mp
+  rw [← topologicalClosure_span_range_helicityMode_eq_top (c := c) (ν := ν) hE n]
+  apply Submodule.topologicalClosure_mono
+  rw [Submodule.span_le]
+  rintro _ ⟨k, rfl⟩
+  beta_reduce
+  rw [← inv_mul_cancel₀ ha, ← smul_eq_mul a⁻¹ a, map_smul]
+  apply Submodule.smul_mem
+  exact Submodule.subset_span ⟨k, rfl⟩
 
 end Vector
 
