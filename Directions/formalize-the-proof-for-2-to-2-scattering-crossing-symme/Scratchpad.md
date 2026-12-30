@@ -86,11 +86,18 @@ they are Minkowski squares of four-momenta.
   strip to fixed transfer `t = -(2 q c)²`. The s invariant reduces to forward scattering
   at transverse masses. Both physical edges and interior signs hold for positive masses.
 
+- `ComplexTensor/Vector/Topology.lean` and `TwoToTwoKinematics/Topology.lean` give component
+  topologies, continuous invariants and closed complex shell. `FixedTransferStrip.lean` proves
+  connectedness of the right half-strip image, exclusion of real points for positive masses,
+  and membership of both physical edges in its frontier. This does not establish analyticity.
+  The strip lemmas document the rapidity bounds and identify the s and u edges at imaginary
+  rapidities zero and π, respectively.
+
 ## Next steps
 
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
-2. Develop the topology on complex momenta and tube domains using the imaginary parts.
+2. Develop tube domains using the imaginary parts.
 3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
 4. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the

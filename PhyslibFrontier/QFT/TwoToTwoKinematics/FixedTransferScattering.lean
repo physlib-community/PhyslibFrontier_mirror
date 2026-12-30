@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.Topology
 public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.TransverseRapidityMomentum
 /-!
 
@@ -89,6 +90,17 @@ lemma differentiable_fixedTransferScattering_momentum (i : Fin 4) (μ : Fin 1 �
     Differentiable ℂ fun z => ((fixedTransferScattering c m n q z).momentum i).val μ := by
   fin_cases i <;> simp [fixedTransferScattering_momentum, neg_val_apply,
     differentiable_transverseRapidityMomentum_val]
+
+/-- The fixed-transfer kinematics depend continuously on complex relative rapidity. -/
+lemma continuous_fixedTransferScattering : Continuous (fixedTransferScattering c m n q) :=
+  continuous_iff_momentum.mpr fun i => continuous_iff_val.mpr fun μ =>
+    (differentiable_fixedTransferScattering_momentum c m n q i μ).continuous
+
+lemma continuous_fixedTransferScattering_ofReal_add_mul_I :
+    Continuous fun p : ℝ × ℝ => fixedTransferScattering c m n q (p.1 + p.2 * Complex.I) :=
+  (continuous_fixedTransferScattering c m n q).comp
+    ((Complex.continuous_ofReal.comp continuous_fst).add
+      ((Complex.continuous_ofReal.comp continuous_snd).mul continuous_const))
 
 /-- An imaginary half period in longitudinal rapidity exchanges the two legs of
 the second particle at fixed transfer. -/
