@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Star.Subalgebra
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.BilinearForm.Properties
+public import Physlib.QuantumMechanics.HilbertSpaces.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 /-!
 
@@ -52,12 +54,14 @@ product space have a representation on a fermionic Fock space
 - `CARSystem.lift_conjStar` : reversing field order and conjugating coefficients gives the adjoint
   of a field polynomial.
 - `CARSystem.exists_norm_lift_le` : each field polynomial is bounded uniformly over CAR systems.
+- `CARSystem.inner_annihilation_prod` : single contractions on the vacuum.
 
 ## iii. Table of contents
 
 - A. Systems of canonical anticommutation relations
 - B. Field norms in a C*-algebra
 - C. Evaluation and uniform bounds for field polynomials
+- D. Fields on a Hilbert space
 
 ## iv. References
 
@@ -317,6 +321,44 @@ lemma exists_norm_lift_le (p : FreeAlgebra ℂ E) :
     intro A _ S
     rw [map_add]
     exact (norm_add_le _ _).trans (add_le_add (hp A S) (hq A S))
+
+/-!
+
+## D. Fields on a Hilbert space
+
+-/
+
+open scoped InnerProductSpace
+
+variable? {H : Type*} [QuantumHilbertSpace H] =>
+  {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+variable {Ψ : H}
+
+lemma inner_apply_left (B : CARSystem g (H →L[ℂ] H)) (x : V) (ψ φ : H) :
+    ⟪B x ψ, φ⟫_ℂ = ⟪ψ, B x φ⟫_ℂ := by
+  calc
+    _ = ⟪ψ, star (B x) φ⟫_ℂ := by
+      rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right]
+    _ = _ := by rw [B.star_apply]
+
+/-- An annihilation operator with scalar field anticommutators reduces a string of
+fields acting on its vacuum to a signed sum of single contractions. -/
+lemma inner_annihilation_prod (B : CARSystem g (H →L[ℂ] H)) (a : H →L[ℂ] H)
+    (ha : a Ψ = 0) (c : V → ℂ) (hc : ∀ y, a * B y + B y * a = c y • 1)
+    (l : List V) (φ : H) :
+    ⟪φ, a ((l.map B).prod Ψ)⟫_ℂ = ∑ i : Fin l.length,
+      (-1 : ℂ) ^ i.val * c l[i] * ⟪φ, ((l.eraseIdx i.val).map B).prod Ψ⟫_ℂ := by
+  induction l generalizing φ with
+  | nil => simp [ha]
+  | cons y l ih =>
+    have he := congrArg (fun T : H →L[ℂ] H => T ((l.map B).prod Ψ)) (hc y)
+    simp at he
+    simp only [List.map_cons, List.prod_cons, ContinuousLinearMap.mul_def,
+      ContinuousLinearMap.comp_apply, eq_sub_of_add_eq he, inner_sub_right, inner_smul_right,
+      List.length_cons, Fin.sum_univ_succ]
+    rw [← B.inner_apply_left y, ih]
+    simp [pow_succ, ← B.inner_apply_left, Finset.sum_neg_distrib, sub_eq_add_neg]
 
 end CARSystem
 
