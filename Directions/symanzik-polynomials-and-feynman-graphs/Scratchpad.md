@@ -123,14 +123,26 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   momentum and cut momentum squared, derive deletion-contraction for `ℱ₀` (eq. 65) and
   `ℱ` (extra term `m_e² x_e 𝒰_G`) for all non-self-loop edges.
 
+- `Kite.lean`: `kite`, the two-loop two-point graph of Fig. 4 (vertices `0..3` round a square,
+  edge `i < 4` joins `i, i+1`, edge `4` the diagonal `1–3`; the paper's `xᵢ` is our `X (i-1)`).
+  `isSpanningTree_kite_iff` (three edges, not a triangle), `isConnected_kite`, `loopNumber_kite`,
+  `firstSymanzikPolynomial_kite` (eq. 32), `isSpanningTwoForest_kite_iff` (two edges), and
+  `reachable_toSimpleGraph_kite_zero_two_iff`.
+- `Kinematics/TwoForestMomentumSquared.lean`: `twoForestMomentumSquared_eq_ite_reachable`
+  (momentum entering at only two vertices `a`, `b`: `s_F = 0` if `F` joins them, else
+  `-⟪p_a, p_b⟫`).
+- `Kinematics/MasslessSecondSymanzikPolynomial.lean` and `Kinematics/SecondSymanzikPolynomial.lean`:
+  `ℱ₀` and `ℱ` of the kite with momentum at vertices `0` and `2`
+  (`masslessSecondSymanzikPolynomial_of_kite`, `..._of_kite_of_sum_eq_zero`,
+  `secondSymanzikPolynomial_of_kite`, `secondSymanzikPolynomial_of_kite_of_mass_eq_zero`, eq. 32).
+
 ## Next steps
 
-1. More on `𝒰`: compute it for the two-loop two-point
-   graph of Fig. 4: `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
-2. More on `ℱ`:
-   - examples: compute `ℱ` on the two-loop two-point graph of Fig. 4 (eq. 32).
-3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
-   `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
+1. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights
+   (eq. 36 gives it for the kite, a good test case), and `𝒰` as a minor of it.
+2. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
+3. Further examples if useful: the two-loop double box or the sunrise (three parallel edges, which
+   tests the self-loop and parallel-edge handling).
 
 ## Notes
 
@@ -146,4 +158,10 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   `∑ T ∈ {T : Finset E | G.IsSpanningTree T}`.
 - The definition of `firstSymanzikPolynomial` uses `open Classical in`. Start proofs about it
   with `classical`.
-- Equations (27)–(31) are all on page 10 of the arXiv PDF.
+- Equations (27)–(31) are all on page 10 of the arXiv PDF. The equation numbers here are those
+  of the PDF and of ar5iv; the newer arXiv HTML view numbers them differently (eq. 32 is its 40).
+- For small concrete graphs, `decide` settles spanning trees and 2-forests quickly: give a
+  `DecidableRel (G.toSimpleGraph T).Adj` instance for `T : Finset E` and import
+  `Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite` *privately* (plain `import`). A public
+  import adds its `DecidableRel Reachable` instance downstream, which clashes with the classical
+  instance inside `twoForestMomentumSquared` and breaks `Kinematics/DeleteEdge.lean`.

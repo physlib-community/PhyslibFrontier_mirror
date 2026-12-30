@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.IsEuclidean
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kite
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -25,7 +26,9 @@ In this module we define `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomi
 it vanishes for zero external momenta and for graphs with at most one vertex, and that it is
 invariant under simultaneous Lorentz transformations of the external momenta. We also show that
 it is homogeneous of degree the loop number plus one for a connected Feynman graph, linear in
-each Feynman parameter, and nonnegative in the Euclidean region.
+each Feynman parameter, and nonnegative in the Euclidean region. Finally we compute it for
+one-loop cycles and for the two-loop kite, the two-loop two-point graph of Bogner and
+Weinzierl's Fig. 4.
 
 ## ii. Key results
 
@@ -42,6 +45,8 @@ each Feynman parameter, and nonnegative in the Euclidean region.
 - `FeynmanGraph.Kinematics.eval_masslessSecondSymanzikPolynomial_nonneg` : in the Euclidean
   region, the massless second Symanzik polynomial is nonnegative for nonnegative Feynman
   parameters.
+- `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial_of_kite` : the massless second
+  Symanzik polynomial of the two-loop kite, with external momentum at two opposite vertices.
 
 ## iii. Table of contents
 
@@ -50,6 +55,7 @@ each Feynman parameter, and nonnegative in the Euclidean region.
 - C. Nonnegativity in the Euclidean region
 - D. Terminal forms and tree-level graphs
 - E. One-loop cycles and the bubble
+- F. The kite
 
 ## iv. References
 
@@ -66,6 +72,9 @@ each Feynman parameter, and nonnegative in the Euclidean region.
   <https://ar5iv.labs.arxiv.org/html/1002.3458#S3>. [ref: bogner_weinzierl_2010]
 * Bogner and Weinzierl, Feynman graph polynomials, section 4, eq. (31), the massless second
   Symanzik polynomial as a sum over spanning 2-forests and its degrees in the Feynman parameters.
+  <https://arxiv.org/pdf/1002.3458#page=10>. [ref: bogner_weinzierl_2010]
+* Bogner and Weinzierl, Feynman graph polynomials, section 4, Fig. 4 and eq. (32), the massless
+  second Symanzik polynomial of the two-loop two-point graph.
   <https://arxiv.org/pdf/1002.3458#page=10>. [ref: bogner_weinzierl_2010]
 
 -/
@@ -274,5 +283,61 @@ lemma masslessSecondSymanzikPolynomial_of_cycle_two (h : B.toFeynmanGraph = cycl
     simpa using Finset.powersetCard_self (Finset.univ : Finset (Fin 2))
   rw [masslessSecondSymanzikPolynomial_of_cycle h, hp, Finset.sum_singleton]
   simp [twoForestMomentumSquared_empty_of_cycle_two h, Fin.prod_univ_two]
+
+/-!
+
+## F. The kite
+
+-/
+
+variable {K : Kinematics (Fin 4) (Fin 5) d}
+
+/-- The massless second Symanzik polynomial of the kite, with external momentum entering only at
+the two vertices not joined by the diagonal, is the Minkowski product of their momenta times a
+cubic polynomial in the Feynman parameters. -/
+lemma masslessSecondSymanzikPolynomial_of_kite (h : K.toFeynmanGraph = kite)
+    (h1 : K.externalMomentum 1 = 0) (h3 : K.externalMomentum 3 = 0) :
+    K.masslessSecondSymanzikPolynomial =
+      C ⟪K.externalMomentum 0, K.externalMomentum 2⟫ₘ *
+        ((X 0 + X 1) * (X 2 + X 3) * X 4 + X 0 * X 3 * (X 1 + X 2) + X 1 * X 2 * (X 0 + X 3)) := by
+  classical
+  have hp : ∀ v : Fin 4, v ≠ 0 → v ≠ 2 → K.externalMomentum v = 0 := by
+    intro v h0 h2
+    fin_cases v <;> simp_all
+  have hterm : ∀ F ∈ ({F : Finset (Fin 5) | K.IsSpanningTwoForest (F : Set (Fin 5))} :
+      Finset (Finset (Fin 5))), C (-K.twoForestMomentumSquared F) * ∏ e ∈ Fᶜ, X e =
+        C ⟪K.externalMomentum 0, K.externalMomentum 2⟫ₘ *
+          if F ≠ {0, 1} ∧ F ≠ {2, 3} then ∏ e ∈ Fᶜ, X e else 0 := by
+    intro F hF
+    have hF := (Finset.mem_filter.mp hF).2
+    have hr := reachable_toSimpleGraph_kite_zero_two_iff (h ▸ hF)
+    rw [← h] at hr
+    rw [K.twoForestMomentumSquared_eq_ite_reachable hF (by decide) hp]
+    by_cases hc : F = {0, 1} ∨ F = {2, 3}
+    · have hc' : ¬ (F ≠ {0, 1} ∧ F ≠ {2, 3}) := by tauto
+      simp [hr.mpr hc, hc']
+    · simp [hr, not_or.mp hc]
+  rw [masslessSecondSymanzikPolynomial_eq_sum, Finset.sum_congr rfl hterm, ← Finset.mul_sum,
+    ← Finset.sum_filter, Finset.filter_filter]
+  congr 1
+  rw [Finset.filter_congr fun F _ => and_congr_left' (h ▸ isSpanningTwoForest_kite_iff F)]
+  refine (Finset.sum_map _ ⟨compl, compl_injective⟩ fun S => ∏ e ∈ S, X e).symm.trans ?_
+  rw [show (({F : Finset (Fin 5) | F.card = 2 ∧ F ≠ {0, 1} ∧ F ≠ {2, 3}} :
+      Finset (Finset (Fin 5))).map ⟨compl, compl_injective⟩) = {{1, 2, 3}, {0, 2, 3}, {0, 1, 3},
+        {0, 1, 2}, {1, 3, 4}, {1, 2, 4}, {0, 3, 4}, {0, 2, 4}} by decide]
+  simp +decide [Finset.sum_insert, Finset.prod_insert]
+  ring
+
+/-- The massless second Symanzik polynomial of the kite, with a momentum entering at one
+vertex not joined by the diagonal and leaving at the other, is minus the Minkowski square of
+that momentum times a cubic polynomial in the Feynman parameters. -/
+lemma masslessSecondSymanzikPolynomial_of_kite_of_sum_eq_zero (h : K.toFeynmanGraph = kite)
+    (h1 : K.externalMomentum 1 = 0) (h3 : K.externalMomentum 3 = 0)
+    (hsum : ∑ v, K.externalMomentum v = 0) :
+    K.masslessSecondSymanzikPolynomial =
+      C (-⟪K.externalMomentum 0, K.externalMomentum 0⟫ₘ) *
+        ((X 0 + X 1) * (X 2 + X 3) * X 4 + X 0 * X 3 * (X 1 + X 2) + X 1 * X 2 * (X 0 + X 3)) := by
+  rw [Fin.sum_univ_four, h1, h3, add_zero, add_zero] at hsum
+  rw [masslessSecondSymanzikPolynomial_of_kite h h1 h3, eq_neg_of_add_eq_zero_right hsum, map_neg]
 
 end FeynmanGraph.Kinematics

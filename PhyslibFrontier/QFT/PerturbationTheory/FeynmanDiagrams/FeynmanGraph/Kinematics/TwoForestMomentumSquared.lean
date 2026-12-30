@@ -21,8 +21,10 @@ In this module we define `FeynmanGraph.Kinematics.twoForestMomentumSquared` symm
 one half of the sum of Minkowski inner products of external momenta at vertices in different
 connected pieces. For a spanning 2-forest, this equals minus the Minkowski inner product of the
 total external momenta entering the two pieces. Under overall momentum conservation, it equals the
-Minkowski square of the total external momentum entering either piece. The cut momentum squared
-vanishes for zero external momenta. It is invariant under simultaneous Lorentz transformations.
+Minkowski square of the total external momentum entering either piece. When external momentum
+enters at only two vertices, the cut momentum squared vanishes for a spanning 2-forest joining
+them. The cut momentum squared vanishes for zero external momenta. It is invariant under
+simultaneous Lorentz transformations.
 
 ## ii. Key results
 
@@ -34,6 +36,9 @@ vanishes for zero external momenta. It is invariant under simultaneous Lorentz t
 - `FeynmanGraph.Kinematics.twoForestMomentumSquared_eq_minkowskiProduct_self` : under overall
   momentum conservation, the cut momentum squared equals the Minkowski square of the total
   external momentum entering the connected piece of any vertex.
+- `FeynmanGraph.Kinematics.twoForestMomentumSquared_eq_ite_reachable` : when external momentum
+  enters at only two vertices, the cut momentum squared vanishes for the spanning 2-forests
+  joining them, and is otherwise minus the Minkowski product of their momenta.
 - `FeynmanGraph.Kinematics.twoForestMomentumSquared_lorentz_smul` : the cut momentum squared is
   invariant under simultaneous Lorentz transformations of all external momenta.
 
@@ -129,6 +134,38 @@ lemma twoForestMomentumSquared_eq_minkowskiProduct_self [Fintype V] {F : Set E}
       -(∑ u ∈ {u : V | (K.toSimpleGraph F).Reachable u v}, K.externalMomentum u) :=
     eq_neg_of_add_eq_zero_right hpart
   rw [K.twoForestMomentumSquared_eq_neg_minkowskiProduct hF v, hneg, map_neg, neg_neg]
+
+/-- When external momentum enters a Feynman graph at only two vertices, the cut momentum squared
+of a spanning 2-forest is zero if the spanning 2-forest joins the two vertices, and minus the
+Minkowski product of their external momenta if it does not. -/
+lemma twoForestMomentumSquared_eq_ite_reachable [Fintype V] [DecidableEq V] {F : Set E}
+    (hF : K.IsSpanningTwoForest F) {a b : V} (hab : a ≠ b)
+    (hp : ∀ v, v ≠ a → v ≠ b → K.externalMomentum v = 0)
+    [Decidable ((K.toSimpleGraph F).Reachable a b)] :
+    K.twoForestMomentumSquared F = if (K.toSimpleGraph F).Reachable a b then 0
+      else -⟪K.externalMomentum a, K.externalMomentum b⟫ₘ := by
+  classical
+  have hsplit : ∀ v, K.externalMomentum v = (if v = a then K.externalMomentum a else 0) +
+      (if v = b then K.externalMomentum b else 0) := by
+    intro v
+    by_cases hva : v = a
+    · subst hva
+      simp [hab]
+    by_cases hvb : v = b
+    · subst hvb
+      simp [hva]
+    simp [hva, hvb, hp v hva hvb]
+  have hsum : ∀ s : Finset V, ∑ u ∈ s, K.externalMomentum u =
+      (if a ∈ s then K.externalMomentum a else 0) +
+        (if b ∈ s then K.externalMomentum b else 0) := by
+    intro s
+    rw [Finset.sum_congr rfl fun v _ => hsplit v, Finset.sum_add_distrib, Finset.sum_ite_eq',
+      Finset.sum_ite_eq']
+  rw [K.twoForestMomentumSquared_eq_neg_minkowskiProduct hF a, hsum, hsum]
+  by_cases hr : (K.toSimpleGraph F).Reachable a b
+  · simp [hr, hr.symm]
+  · have hr' : ¬ (K.toSimpleGraph F).Reachable b a := fun h => hr h.symm
+    simp [hr, hr']
 
 /-- The cut momentum squared vanishes when all external momenta are zero. -/
 lemma twoForestMomentumSquared_eq_zero_of_externalMomentum_eq_zero [Fintype V] (F : Set E)
