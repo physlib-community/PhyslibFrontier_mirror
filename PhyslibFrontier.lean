@@ -56,9 +56,11 @@ import PhyslibFrontier.CondensedMatter.Crystal.Embedding.IsReciprocalBasis
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.DiracPoint
+import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.EnergyBand
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.ReciprocalVector
 import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.BlochHamiltonian
+import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.EnergyBand
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.Dispersion
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.EquationOfMotion

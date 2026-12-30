@@ -39,9 +39,8 @@
   `b₁ = (2π/3a)(1, √3)`, `b₂ = (2π/3a)(1, -√3)`, Eq. (3) the Dirac points
   `K = (2π/3a, 2π/(3√3a))`, `K' = (2π/3a, -2π/(3√3a))`, Eq. (4) the nearest-neighbour vectors
   `δ₁ = (a/2)(1, √3)`, `δ₂ = (a/2)(1, -√3)`, `δ₃ = -a(1, 0)`, Eq. (6) the bands
-  `E± = ±t √(3 + f(k)) - t' f(k)`. The fetch tool could not read the arXiv PDF, so page numbers
-  are not known. The equations were read in arXiv's HTML rendering, and files link to its section
-  anchors, for example `https://ar5iv.labs.arxiv.org/html/0709.1163#S2.SS1` for Section II.A.
+  `E± = ±t √(3 + f(k)) - t' f(k)`. Use `https://arxiv.org/pdf/0709.1163#page=4` for
+  Eqs. (1)–(6), including the valley centres in `Honeycomb/EnergyBand.lean`.
 
 ## Done
 
@@ -136,12 +135,16 @@
   rewrites `√3 ^ 2 = 3`) and `ring`. Norms: `← sq_eq_sq₀`, `← real_inner_self_eq_norm_sq`. If
   `√3 ^ 4` appears, rewrite it as `(√3 ^ 2) ^ 2` and use `Real.sq_sqrt`.
 
+- `Crystal/TightBindingModel/EnergyBand.lean`: `T.energyBand R k` in nonincreasing order,
+  indexed by `Fin (Fintype.card C.UnitCell)`. Spectrum and stationary Bloch waves in both
+  directions, reciprocal periodicity, zone reduction, trace and determinant, degeneracy via
+  repeated roots. For real matrix elements `BlochHamiltonian.lean` gives conjugation under
+  wave vector reversal, so the bands are even. `Crystal/Honeycomb/EnergyBand.lean` applies
+  this to opposite shifts from the valley centres (`energyBand_honeycombDiracPoint_K_add`).
+
 ## Next steps
 
-1. Energy bands, a new file `CondensedMatter/Crystal/TightBindingModel/EnergyBand.lean`: the
-   eigenvalues of `T.blochHamiltonian R k` in order (`Matrix.IsHermitian.eigenvalues₀` with
-   `isHermitian_blochHamiltonian`), real, periodic in `k` under the reciprocal lattice, each the
-   energy of a Bloch wave. Then continuity of the Bloch Hamiltonian and the bands in `k`.
+1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
 2. The nearest-neighbour graph of the honeycomb crystal, a new file
    `CondensedMatter/Crystal/Honeycomb/NearestNeighbourGraph.lean` (like `Bravais/HypercubicGraph`):
    the three bonds from A of cell `0` to B of cells `0`, `(1, 0)`, `(0, 1)` as
@@ -165,7 +168,6 @@
 7. Gapped honeycomb models (a sublattice mass term), then monolayer semiconductors such as MoS₂
    with spin–orbit coupling and valleys.
 8. Crystal symmetries acting on wave vectors (rotations, inversion, time reversal) and the
-   degeneracies they force. A first case: real matrix elements give
-   `T.blochHamiltonian R (-k)` as the complex conjugate of `T.blochHamiltonian R k`.
+   degeneracies they force beyond the spinless time reversal results above.
 9. Berry curvature and Chern numbers of bands.
 10. The agreement of a `TightBindingModel` on `ZMod N` with Physlib's `TightBindingChain`.

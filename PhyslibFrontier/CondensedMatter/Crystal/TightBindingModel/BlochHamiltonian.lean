@@ -51,12 +51,13 @@ periodicity of the reciprocal lattice.
 - B. Hermiticity
 - C. Periodicity in the wave vector
 - D. The Schrödinger equation for Bloch waves
+- E. Spinless time reversal
 
 ## iv. References
 
 * A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, The electronic
   properties of graphene, Section II.A, Eqs. (5) and (6) (the tight-binding Hamiltonian of graphene
-  and its two energy bands), <https://ar5iv.labs.arxiv.org/html/0709.1163#S2.SS1>.
+  and its two energy bands), <https://arxiv.org/pdf/0709.1163#page=4>.
   [ref: castro_neto_graphene_2009]
 * N. W. Ashcroft and N. D. Mermin, Solid State Physics, Chapter 10 (the tight-binding method).
   [ref: ashcroft_mermin_1976]
@@ -114,6 +115,8 @@ lemma blochHamiltonian_add_of_mem_reciprocalLattice (k : E) {g : E}
 
 /-! ## D. The Schrödinger equation for Bloch waves -/
 
+section
+
 variable [Fintype C.UnitCell]
 
 /-- The Hamiltonian takes a Bloch wave to the Bloch wave with the same wave vector whose amplitudes
@@ -137,5 +140,30 @@ lemma hamiltonian_blochWave_eq_smul_iff {k : E} {u : C.UnitCell → ℂ} {ε : �
     T.hamiltonian (R.blochWave k u) = ε • R.blochWave k u ↔
       T.blochHamiltonian R k *ᵥ u = ε • u := by
   rw [hamiltonian_blochWave, ← map_smul, (R.blochWave_injective k).eq_iff]
+
+end
+
+/-! ## E. Spinless time reversal -/
+
+/-- For a real-space tight-binding Hamiltonian with real matrix elements, reversing the wave
+vector complex conjugates each entry of the Bloch Hamiltonian. -/
+lemma blochHamiltonian_neg_apply_of_conj_matrixElement_eq
+    (h : ∀ x y, conj (T.matrixElement x y) = T.matrixElement x y) (k : E) (i j : C.UnitCell) :
+    T.blochHamiltonian R (-k) i j = conj (T.blochHamiltonian R k i j) := by
+  rw [blochHamiltonian_apply, blochHamiltonian_apply]
+  symm
+  refine (AddEquivClass.map_finsum (starRingAut (R := ℂ)) _).trans ?_
+  refine finsum_congr fun a => ?_
+  simp [R.blochPhase_neg, AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj, -Circle.coe_inv, h]
+
+/-- For a real-space tight-binding Hamiltonian with real matrix elements, reversing the wave
+vector transposes the Bloch Hamiltonian. -/
+lemma blochHamiltonian_neg_eq_transpose_of_conj_matrixElement_eq
+    (h : ∀ x y, conj (T.matrixElement x y) = T.matrixElement x y) (k : E) :
+    T.blochHamiltonian R (-k) = (T.blochHamiltonian R k)ᵀ := by
+  ext i j
+  rw [blochHamiltonian_neg_apply_of_conj_matrixElement_eq T R h, Matrix.transpose_apply]
+  exact congrArg (fun M : Matrix C.UnitCell C.UnitCell ℂ => M j i)
+    (T.isHermitian_blochHamiltonian R k).eq
 
 end Physlib.CondensedMatter.Crystal.TightBindingModel
