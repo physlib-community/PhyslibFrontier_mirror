@@ -139,6 +139,9 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - Documented the expansion derivative and the shear-free vacuum comparison time in both bounds.
 
+- `General/JacobiMatrixOn` derives optical evolution and determinant loss from the screen
+  Jacobi equation, including Wronskian conservation and surface and point initial data.
+
 ## Next steps
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
@@ -156,7 +159,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-4. Construct the screen and Jacobi fields along null geodesics. Derive `OpticalRiccatiOn` for the logarithmic derivative of the Jacobi matrix and interpret its determinant loss as focusing (Section 3.2).
+4. Construct the screen and Jacobi fields along null geodesics. Obtain `JacobiMatrixOn` in a parallel frame and interpret its determinant loss as focusing (Section 3.2).
 5. Develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
