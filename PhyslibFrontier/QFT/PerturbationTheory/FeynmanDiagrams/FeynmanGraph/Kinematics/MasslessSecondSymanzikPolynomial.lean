@@ -48,10 +48,13 @@ each Feynman parameter, and nonnegative in the Euclidean region.
 - A. The massless second Symanzik polynomial
 - B. Degrees in the Feynman parameters
 - C. Nonnegativity in the Euclidean region
-- D. One-loop cycles and the bubble
+- D. Terminal forms and tree-level graphs
+- E. One-loop cycles and the bubble
 
 ## iv. References
 
+* Bogner and Weinzierl, Feynman graph polynomials, section 6, terminal forms after eq. (65).
+  <https://arxiv.org/pdf/1002.3458#page=20>. [ref: bogner_weinzierl_2010]
 * K. Symanzik, Dispersion relations and vertex properties in perturbation theory, Prog. Theor.
   Phys. 20 (1958), 690–702, section 2, parametric representation of Feynman integrals and the
   Symanzik polynomials. <https://doi.org/10.1143/PTP.20.690>. [ref: symanzik_1958]
@@ -184,7 +187,54 @@ lemma eval_masslessSecondSymanzikPolynomial_nonneg [Fintype V] [Fintype E]
 
 /-!
 
-## D. One-loop cycles and the bubble
+## D. Terminal forms and tree-level graphs
+
+-/
+
+/-- In terminal form the massless second Symanzik polynomial is the product of the
+self-loop parameters times the sum of the single-cut contributions from the tree. -/
+lemma masslessSecondSymanzikPolynomial_of_isTerminalForm [Fintype V] [Fintype E]
+    [DecidableEq E] {T : Finset E} (h : K.IsTerminalForm T) :
+    K.masslessSecondSymanzikPolynomial =
+      (∏ f ∈ Tᶜ, X f) * ∑ e ∈ T, C (-K.twoForestMomentumSquared (T.erase e)) * X e := by
+  classical
+  rw [masslessSecondSymanzikPolynomial_eq_sum, Finset.mul_sum]
+  symm
+  refine Finset.sum_bij (fun e _ => T.erase e) ?_ ?_ ?_ ?_
+  · intro e he
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.isSpanningTwoForest_erase he⟩
+  · intro e he f _ hef
+    by_contra hne
+    have hmem : e ∈ T.erase f := Finset.mem_erase.mpr ⟨hne, he⟩
+    rw [← hef] at hmem
+    exact Finset.notMem_erase _ _ hmem
+  · intro F hf
+    obtain ⟨e, he, rfl⟩ := h.exists_erase (Finset.mem_filter.mp hf).2
+    exact ⟨e, he, rfl⟩
+  · intro e he
+    have hc : (T.erase e)ᶜ = insert e Tᶜ := by
+      ext f
+      simp only [Finset.mem_compl, Finset.mem_erase, Finset.mem_insert]
+      tauto
+    rw [hc, Finset.prod_insert (by simpa using he)]
+    ac_rfl
+
+/-- At tree level each edge contributes minus its cut momentum squared times its
+Feynman parameter to the massless second Symanzik polynomial. -/
+lemma masslessSecondSymanzikPolynomial_of_loopNumber_eq_zero [Fintype V] [Fintype E]
+    (hG : K.IsConnected) (hL : K.loopNumber = 0) :
+    K.masslessSecondSymanzikPolynomial =
+      ∑ e : E, C (-K.twoForestMomentumSquared ({e}ᶜ : Set E)) * X e := by
+  classical
+  have h : K.IsTerminalForm (↑(Finset.univ : Finset E)) := by
+    rw [Finset.coe_univ]
+    exact hG.isTerminalForm_univ_of_loopNumber_eq_zero hL
+  rw [masslessSecondSymanzikPolynomial_of_isTerminalForm h]
+  simp [Finset.coe_erase, Set.compl_eq_univ_sdiff]
+
+/-!
+
+## E. One-loop cycles and the bubble
 
 -/
 

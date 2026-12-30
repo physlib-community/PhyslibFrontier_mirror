@@ -47,10 +47,13 @@ positivity in the Euclidean region.
 - A. The second Symanzik polynomial
 - B. Degrees in the Feynman parameters
 - C. Positivity in the Euclidean region
-- D. One-loop cycles and the bubble
+- D. Terminal forms and tree-level graphs
+- E. One-loop cycles and the bubble
 
 ## iv. References
 
+* Bogner and Weinzierl, Feynman graph polynomials, section 6, terminal forms after eq. (65).
+  <https://arxiv.org/pdf/1002.3458#page=20>. [ref: bogner_weinzierl_2010]
 * K. Symanzik, Dispersion relations and vertex properties in perturbation theory, Prog. Theor.
   Phys. 20 (1958), 690–702, section 2, parametric representation of Feynman integrals and the
   Symanzik polynomials. <https://doi.org/10.1143/PTP.20.690>. [ref: symanzik_1958]
@@ -174,7 +177,33 @@ lemma eval_secondSymanzikPolynomial_pos [Fintype V] [Fintype E]
 
 /-!
 
-## D. One-loop cycles and the bubble
+## D. Terminal forms and tree-level graphs
+
+-/
+
+/-- For a terminal form the self-loop parameters multiply
+both the sum over tree cuts and the mass term in the second Symanzik polynomial. -/
+lemma secondSymanzikPolynomial_of_isTerminalForm [Fintype V] [Fintype E] [DecidableEq E]
+    {T : Finset E} (h : K.IsTerminalForm T) :
+    K.secondSymanzikPolynomial = (∏ f ∈ Tᶜ, X f) *
+      ((∑ e ∈ T, C (-K.twoForestMomentumSquared (T.erase e)) * X e) + K.massTerm) := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_isTerminalForm h,
+    h.firstSymanzikPolynomial_eq_prod, mul_add]
+
+/-- At tree level the coefficient of each Feynman parameter in the second Symanzik
+polynomial is the mass squared minus the momentum squared across that edge. -/
+lemma secondSymanzikPolynomial_of_loopNumber_eq_zero [Fintype V] [Fintype E]
+    (hG : K.IsConnected) (hL : K.loopNumber = 0) :
+    K.secondSymanzikPolynomial =
+      ∑ e : E, C (K.mass e ^ 2 - K.twoForestMomentumSquared ({e}ᶜ : Set E)) * X e := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_loopNumber_eq_zero hG hL,
+    hG.firstSymanzikPolynomial_eq_one_of_loopNumber_eq_zero hL, one_mul, massTerm,
+    add_comm, ← Finset.sum_add_distrib]
+  simp only [sub_eq_add_neg, map_add, add_mul]
+
+/-!
+
+## E. One-loop cycles and the bubble
 
 -/
 
