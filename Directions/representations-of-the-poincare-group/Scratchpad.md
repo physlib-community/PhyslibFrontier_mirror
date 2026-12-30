@@ -3273,6 +3273,12 @@ Tonelli plus left invariance). Tips: Lp representatives are `StronglyMeasurable`
 square of an axial-rotation phase via `Circle.exp_surjective` and `Circle.exp (-(θ / 2))`;
 `RCLike.inner_apply` turns `inner ℂ a b` into `conj a * b`.
 
+`MasslessMomentum/HelicityMode.lean`: `helicityMode c ν hE n k` embeds the helicity representation
+of label `n - 2 * k` as the Fourier mode `a * u ^ k` at radius zero. Distinct modes are orthogonal;
+the ranges are closed proper invariant lines. `ContinuousSpinIrrep.lean` section D:
+`forall_eq_bot_or_eq_top_of_continuousSpinL2Representation_iff` (finite nonzero invariant measure:
+topological irreducibility iff nonzero radius).
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3448,8 +3454,8 @@ square of an axial-rotation phase via `Circle.exp_surjective` and `Circle.exp (-
    spin (needs a light-front spin-one action). The continuous-spin
    representations, on all functions and on `L²(Circle)` with unitarity and the parity
    classification, are done (see Done), and so is their irreducibility on `L²` for `μ ≠ 0`
-   (closed invariant subspaces, see Done). Possible addition: at `μ = 0` the line spanned by `u ^ k`
-   as a closed invariant subspace (reducibility). Inducing them
+   (closed invariant subspaces, see Done). Next at zero radius: completeness of the Fourier modes
+   and lifting the helicity embeddings to the induced spaces. Inducing them
    (`inducedUnitaryRepresentationContinuousSpin`) is done (see Done); possible additions there:
    the action of transformations whose Wigner element contains a null rotation (e.g. boosts
    along x). The parity classification of the induced continuous-spin spaces is done (see

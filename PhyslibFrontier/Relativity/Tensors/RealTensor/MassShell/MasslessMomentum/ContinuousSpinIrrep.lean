@@ -7,10 +7,10 @@ module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Group.Prod
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.ContinuousSpinL2Rep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityMode
 /-!
 
-# Irreducibility of the continuous-spin representations at nonzero radius
+# Irreducibility of the continuous-spin representations
 
 ## i. Overview
 
@@ -41,7 +41,8 @@ nonzero state is cyclic. A closed invariant subspace containing a nonzero state 
 whole space.
 
 At zero radius the null rotations act trivially. Then each power `u ^ k` of the direction spans an
-invariant line, which carries a helicity representation. So this module needs a nonzero radius.
+invariant line, which carries a helicity representation. For a finite nonzero measure each line is
+closed and proper. Thus nonzero radius is necessary as well as sufficient for irreducibility.
 
 ## ii. Key results
 
@@ -53,13 +54,16 @@ invariant line, which carries a helicity representation. So this module needs a 
 - `Lorentz.Vector.topologicalClosure_span_range_continuousSpinL2Representation_eq_top` : the
   little-group transforms of a nonzero state span a dense subspace.
 - `Lorentz.Vector.eq_bot_or_eq_top_of_isClosed_of_forall_continuousSpinL2Representation_mem` :
-  the only closed invariant subspaces are zero and the whole space.
+  at nonzero radius the only closed invariant subspaces are zero and the whole space.
+- `Lorentz.Vector.forall_eq_bot_or_eq_top_of_continuousSpinL2Representation_iff` : for a finite
+  nonzero measure irreducibility is equivalent to nonzero radius.
 
 ## iii. Table of contents
 
 - A. Orthogonality to all null-rotated states
 - B. Rotations of the circle of directions
 - C. Cyclic states and irreducibility
+- D. The zero-radius exception
 
 ## iv. References
 
@@ -145,6 +149,8 @@ lemma eq_zero_or_eq_zero_of_forall_ae_continuousSpinL2Representation_axialRotati
 
 -/
 
+section
+
 variable [SFinite ν]
 
 /-- At nonzero radius `μ`, if a state `g` is orthogonal to every little-group transform of a state
@@ -186,6 +192,30 @@ lemma eq_bot_or_eq_top_of_isClosed_of_forall_continuousSpinL2Representation_mem 
   rw [Submodule.span_le]
   rintro - ⟨A, rfl⟩
   exact hinv A f hfW
+
+end
+
+/-!
+
+## D. The zero-radius exception
+
+-/
+
+variable [IsFiniteMeasure ν] [NeZero ν]
+
+/-- For a finite nonzero rotation-invariant measure the continuous-spin representation of the
+lifted little group is irreducible exactly at nonzero radius. -/
+lemma forall_eq_bot_or_eq_top_of_continuousSpinL2Representation_iff (hE : E ≠ 0)
+    (μ : ℝ) (n : ℤ) :
+    (∀ W : Submodule ℂ (Lp ℂ 2 ν), IsClosed (W : Set (Lp ℂ 2 ν)) →
+      (∀ A, ∀ f ∈ W, continuousSpinL2Representation c hE μ n ν A f ∈ W) →
+      W = ⊥ ∨ W = ⊤) ↔ μ ≠ 0 := by
+  refine ⟨fun h hμ => ?_, fun hμ =>
+    eq_bot_or_eq_top_of_isClosed_of_forall_continuousSpinL2Representation_mem hE hμ n⟩
+  subst μ
+  have hw := h (helicityMode c ν hE n 0).range.toSubmodule (isClosed_range_helicityMode hE n 0)
+    fun A _ hf => (helicityMode c ν hE n 0).range.apply_mem_toSubmodule A hf
+  exact hw.elim (range_helicityMode_ne_bot hE n 0) (range_helicityMode_ne_top hE n 0)
 
 end Vector
 

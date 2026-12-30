@@ -380,6 +380,16 @@ lemma coeFn_continuousSpinL2RepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k :
     continuousSpinL2RepresentationEquiv c ν hE μ n k f =ᵐ[ν] fun u => (u : ℂ) ^ k * f u :=
   MemLp.coeFn_toLp (memLp_continuousSpinRepresentationEquiv hE μ n k (Lp.memLp f))
 
+/-- The equivalence shifting the continuous-spin label by twice the mode number sends the
+constant state of value one to that Fourier mode. -/
+lemma coeFn_continuousSpinL2RepresentationEquiv_const_one [IsFiniteMeasure ν]
+    (hE : E ≠ 0) (μ : ℝ) (n k : ℤ) :
+    continuousSpinL2RepresentationEquiv c ν hE μ n k (Lp.const 2 ν 1) =ᵐ[ν]
+      fun u => (u : ℂ) ^ k := by
+  filter_upwards [coeFn_continuousSpinL2RepresentationEquiv (c := c) hE μ n k
+    (Lp.const 2 ν 1), Lp.coeFn_const 2 ν (1 : ℂ)] with u hu hu'
+  simpa only [hu', Function.const_apply, mul_one] using hu
+
 /-- The equivalence for a shift of the label by `2 * k` keeps the norm of every state. So the two
 representations are unitarily equivalent. -/
 lemma norm_continuousSpinL2RepresentationEquiv (hE : E ≠ 0) (μ : ℝ) (n k : ℤ)
