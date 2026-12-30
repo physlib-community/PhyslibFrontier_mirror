@@ -1,2 +1,5 @@
-Done: defined additive charge selection on two-body amplitudes, proved dense extension and the quadratic momentum obstruction. Next: derive selection from operator symmetry, connect density to analyticity, classify general generators and establish splitting. A faithful challenge needs asymptotic states and regularity hypotheses first.
-The pointwise selection rule lives in RespectsCharge.lean, separate from the kinematic charge defect.
+Done: additive selection, dense extension and quadratic obstruction. PairChannel now derives selection from commutation on algebraic tensor pairs and proves the converse with spanning, separation and momentum support. It lifts both quadratic obstructions to operators.
+
+Next: derive density for nontrivial analytic amplitudes on connected parameter domains. Keep this separate from algebraic matrix elements: continuum sharp momenta may require distributional kernels. Develop asymptotic states and regularity assumptions before stating a full challenge, then classify general generators and prove splitting.
+
+The general amplitude API lives in PairChannel/Amplitude.lean independently of diagonal generators.

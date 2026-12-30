@@ -379,6 +379,10 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
 import PhyslibFrontier.QFT.KaluzaKleinCircle.RegularExpansion
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveEquation
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveResidual
+import PhyslibFrontier.QFT.PairChannel.Amplitude
+import PhyslibFrontier.QFT.PairChannel.Basic
+import PhyslibFrontier.QFT.PairChannel.IsDiagonal
+import PhyslibFrontier.QFT.PairChannel.TotalCharge
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.DimensionalMasterIntegral
