@@ -135,6 +135,39 @@ lemma IsSpanningTwoForest.ncard_add_two [Finite V] {F : Set E} (hF : G.IsSpannin
   have h := hF.isAcyclic.ncard_edgeSet_add_card_connectedComponent
   rwa [hF.ncard_edgeSet_toSimpleGraph, hF.card_connectedComponent] at h
 
+/-- A set of internal edges forms a spanning 2-forest if it gives exactly two connected
+components on the full vertex set and contains two fewer edges than there are vertices. -/
+lemma IsSpanningTwoForest.of_card_connectedComponent_of_ncard_add_two [Finite V] [Finite E]
+    {T : Set E} (hcc : Nat.card (G.toSimpleGraph T).ConnectedComponent = 2)
+    (hcard : T.ncard + 2 = Nat.card V) : G.IsSpanningTwoForest T := by
+  obtain ⟨F, hle, hacyc, hreach⟩ := (G.toSimpleGraph T).exists_isAcyclic_reachable_eq_le
+  have hcomp : Nat.card F.ConnectedComponent = 2 :=
+    (congrArg (fun r => Nat.card (Quot r)) hreach).trans hcc
+  have hsum := hacyc.ncard_edgeSet_add_card_connectedComponent
+  have hsub := SimpleGraph.edgeSet_subset_edgeSet.mpr hle
+  have hlow := Set.ncard_le_ncard hsub
+  have hmid : (G.toSimpleGraph T).edgeSet.ncard ≤
+      (G.ends '' T).ncard := by
+    rw [edgeSet_toSimpleGraph]
+    exact Set.ncard_le_ncard Set.sdiff_subset
+  have htop : (G.ends '' T).ncard ≤ T.ncard := Set.ncard_image_le
+  have hedge_eq : (G.toSimpleGraph T).edgeSet.ncard = T.ncard := by omega
+  have himg_eq : (G.ends '' T).ncard = T.ncard := by omega
+  have hsdiff_eq : (G.ends '' T \ Sym2.diagSet) =
+      G.ends '' T := by
+    refine Set.eq_of_subset_of_ncard_le Set.sdiff_subset ?_ (Set.toFinite _)
+    rw [← edgeSet_toSimpleGraph, hedge_eq, himg_eq]
+  have hnot_diag : ∀ e' ∈ T, ¬ (G.ends e').IsDiag := by
+    intro e' he' hd
+    have hmem : G.ends e' ∈ G.ends '' T \ Sym2.diagSet := by
+      rw [hsdiff_eq]
+      exact ⟨e', he', rfl⟩
+    exact hmem.2 hd
+  have hinj : Set.InjOn G.ends T :=
+    Set.injOn_of_ncard_image_eq himg_eq (Set.toFinite T)
+  have heq := Set.eq_of_subset_of_ncard_le hsub (by omega) (Set.toFinite _)
+  exact ⟨hnot_diag, hinj, SimpleGraph.edgeSet_injective heq ▸ hacyc, hcc⟩
+
 /-- A Feynman graph that admits a spanning 2-forest has at least two vertices. -/
 lemma IsSpanningTwoForest.nontrivial [Finite V] {F : Set E} (hF : G.IsSpanningTwoForest F) :
     Nontrivial V :=

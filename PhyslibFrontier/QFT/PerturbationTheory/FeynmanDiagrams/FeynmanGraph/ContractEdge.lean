@@ -28,6 +28,8 @@ edge deletion gives the deletion-contraction recurrence for the first Symanzik p
 - `FeynmanGraph.contractEdge` : the Feynman graph obtained by contracting an internal edge.
 - `FeynmanGraph.natCard_quot_contractEdgeRel_add_one` : contracting a non-self-loop edge reduces
   the number of vertices by one.
+- `FeynmanGraph.isSpanningTwoForest_contractEdge_iff` : the spanning 2-forest correspondence
+  for a non-self-loop edge.
 - `FeynmanGraph.isSpanningTree_contractEdge_iff` : for a non-self-loop edge, a set of remaining
   internal edges is a spanning tree after contraction exactly when adding that edge gives a
   spanning tree of the original Feynman graph.
@@ -41,7 +43,8 @@ edge deletion gives the deletion-contraction recurrence for the first Symanzik p
 - A. Contracting an internal edge
 - B. Vertices and connectivity after contraction
 - C. Spanning trees after contraction
-- D. The deletion-contraction recurrence
+- D. Spanning 2-forests after contraction
+- E. The deletion-contraction recurrence
 
 ## iv. References
 
@@ -151,17 +154,12 @@ lemma natCard_quot_contractEdgeRel_add_one [Finite V] {e : E} (hdiag : ¬ (G.end
   have hpos : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨v⟩
   omega
 
-/-- If a set of internal edges together with a contracted edge connects all vertices of a Feynman
-graph, then those edges connect all vertices of the contracted graph. -/
-lemma connected_toSimpleGraph_contractEdge_of_connected_toSimpleGraph {e : E}
-    {T : Set {e' : E // e' ≠ e}}
-    (hconn : (G.toSimpleGraph (insert e (Subtype.val '' T))).Connected) :
-    ((G.contractEdge e).toSimpleGraph T).Connected := by
-  have : Nonempty (Quot (G.contractEdgeRel e)) :=
-    ⟨Quot.mk (G.contractEdgeRel e) hconn.nonempty.some⟩
-  refine SimpleGraph.Connected.mk fun a b => ?_
-  refine Quot.inductionOn a fun u => Quot.inductionOn b fun v => ?_
-  obtain ⟨p⟩ := hconn u v
+/-- Vertices joined by a path remain connected after contracting an internal edge. -/
+lemma reachable_toSimpleGraph_contractEdge_of_reachable_toSimpleGraph {e : E}
+    {T : Set {e' : E // e' ≠ e}} {u v : V}
+    (hr : (G.toSimpleGraph (insert e (Subtype.val '' T))).Reachable u v) :
+    ((G.contractEdge e).toSimpleGraph T).Reachable (Quot.mk _ u) (Quot.mk _ v) := by
+  obtain ⟨p⟩ := hr
   induction p with
   | nil => exact SimpleGraph.Reachable.refl _
   | @cons x y z hadj p ih =>
@@ -180,6 +178,18 @@ lemma connected_toSimpleGraph_contractEdge_of_connected_toSimpleGraph {e : E}
         · rw [contractEdge_ends, hpair]
           rfl
         · exact Sym2.mk_isDiag_iff.not.mpr hxy
+
+/-- If a set of internal edges together with a contracted edge connects all vertices of a Feynman
+graph, then those edges connect all vertices of the contracted graph. -/
+lemma connected_toSimpleGraph_contractEdge_of_connected_toSimpleGraph {e : E}
+    {T : Set {e' : E // e' ≠ e}}
+    (hconn : (G.toSimpleGraph (insert e (Subtype.val '' T))).Connected) :
+    ((G.contractEdge e).toSimpleGraph T).Connected := by
+  have : Nonempty (Quot (G.contractEdgeRel e)) :=
+    ⟨Quot.mk (G.contractEdgeRel e) hconn.nonempty.some⟩
+  refine SimpleGraph.Connected.mk fun a b => ?_
+  refine Quot.inductionOn a fun u => Quot.inductionOn b fun v => ?_
+  exact reachable_toSimpleGraph_contractEdge_of_reachable_toSimpleGraph (hconn u v)
 
 /-- If two vertices are joined by a path after contracting a non-self-loop internal edge, they
 are joined by a path in the original graph once that edge is added to the edges used. -/
@@ -310,16 +320,9 @@ lemma IsSpanningTree.exists_contractEdge_of_mem [Finite V] [Finite E] [Decidable
     ∃ T' : Finset {e' : E // e' ≠ e},
       (G.contractEdge e).IsSpanningTree (T' : Set {e' : E // e' ≠ e}) ∧
       insert e (T'.map ⟨Subtype.val, Subtype.val_injective⟩) = T := by
-  classical
-  let T' : Finset {e' : E // e' ≠ e} := T.subtype fun e' => e' ≠ e
-  have hins : insert e (T'.map ⟨Subtype.val, Subtype.val_injective⟩) = T := by
-    ext x
-    simp only [T', Finset.mem_insert, Finset.mem_map, Finset.mem_subtype,
-      Function.Embedding.coeFn_mk, Subtype.exists, exists_and_right, exists_eq_right]
-    by_cases hx : x = e
-    · subst hx
-      simp [heT]
-    · simp [hx]
+  let T' := T.subtype fun x => x ≠ e
+  have hins : insert e (T'.map (Function.Embedding.subtype _)) = T := by
+    rw [Finset.subtype_map, Finset.filter_ne', Finset.insert_erase heT]
   refine ⟨T', ?_, hins⟩
   rw [isSpanningTree_contractEdge_iff hdiag]
   have hset : insert e (Subtype.val '' (T' : Set {e' : E // e' ≠ e})) = (T : Set E) := by
@@ -328,7 +331,74 @@ lemma IsSpanningTree.exists_contractEdge_of_mem [Finite V] [Finite E] [Decidable
 
 /-!
 
-## D. The deletion-contraction recurrence
+## D. Spanning 2-forests after contraction
+
+-/
+
+/-- Contracting a non-self-loop edge preserves the number of components of any subgraph
+containing that edge and all vertices. -/
+lemma card_connectedComponent_contractEdge {e : E} (hdiag : ¬ (G.ends e).IsDiag)
+    (T : Set {e' : E // e' ≠ e}) :
+    Nat.card ((G.contractEdge e).toSimpleGraph T).ConnectedComponent =
+      Nat.card (G.toSimpleGraph (insert e (Subtype.val '' T))).ConnectedComponent := by
+  let H := G.toSimpleGraph (insert e (Subtype.val '' T))
+  let L := (G.contractEdge e).toSimpleGraph T
+  let f : H.ConnectedComponent → L.ConnectedComponent := Quot.lift
+    (fun v => L.connectedComponentMk (Quot.mk _ v))
+    (fun _ _ h => Quot.sound (reachable_toSimpleGraph_contractEdge_of_reachable_toSimpleGraph h))
+  symm
+  apply Nat.card_congr (Equiv.ofBijective f ?_)
+  constructor
+  · intro a b
+    refine Quot.inductionOn a fun u => Quot.inductionOn b fun v => ?_
+    intro h
+    exact Quot.sound (reachable_toSimpleGraph_of_reachable_toSimpleGraph_contractEdge
+      (T := T) hdiag (SimpleGraph.ConnectedComponent.exact h) rfl rfl)
+  · intro a
+    refine Quot.inductionOn a fun q => Quot.inductionOn q fun u => ?_
+    exact ⟨H.connectedComponentMk u, rfl⟩
+
+/-- Spanning 2-forests after contraction correspond to spanning 2-forests containing the
+contracted non-self-loop edge. -/
+lemma isSpanningTwoForest_contractEdge_iff [Finite V] [Finite E] {e : E}
+    (hdiag : ¬ (G.ends e).IsDiag) (T : Set {e' : E // e' ≠ e}) :
+    (G.contractEdge e).IsSpanningTwoForest T ↔
+      G.IsSpanningTwoForest (insert e (Subtype.val '' T)) := by
+  have hv := natCard_quot_contractEdgeRel_add_one (G := G) hdiag
+  have hc := card_connectedComponent_contractEdge hdiag T
+  have ht : (insert e (Subtype.val '' T)).ncard = T.ncard + 1 := by
+    rw [Set.ncard_insert_of_notMem (by rintro ⟨e', _, h⟩; exact e'.2 h),
+      Set.ncard_image_of_injective _ Subtype.val_injective]
+  constructor <;> intro h
+  · apply IsSpanningTwoForest.of_card_connectedComponent_of_ncard_add_two
+      (hc.symm.trans h.card_connectedComponent)
+    have := h.ncard_add_two
+    omega
+  · apply IsSpanningTwoForest.of_card_connectedComponent_of_ncard_add_two
+      (hc.trans h.card_connectedComponent)
+    have := h.ncard_add_two
+    omega
+
+/-- Every spanning 2-forest of a Feynman graph containing a non-self-loop internal edge comes from a
+spanning 2-forest of the graph with that edge contracted. -/
+lemma IsSpanningTwoForest.exists_contractEdge_of_mem [Finite V] [Finite E] [DecidableEq E] {e : E}
+    (hdiag : ¬ (G.ends e).IsDiag) {T : Finset E} (hT : G.IsSpanningTwoForest (T : Set E))
+    (heT : e ∈ T) :
+    ∃ T' : Finset {e' : E // e' ≠ e},
+      (G.contractEdge e).IsSpanningTwoForest (T' : Set {e' : E // e' ≠ e}) ∧
+      insert e (T'.map ⟨Subtype.val, Subtype.val_injective⟩) = T := by
+  let T' := T.subtype fun x => x ≠ e
+  have hins : insert e (T'.map (Function.Embedding.subtype _)) = T := by
+    rw [Finset.subtype_map, Finset.filter_ne', Finset.insert_erase heT]
+  refine ⟨T', ?_, hins⟩
+  rw [isSpanningTwoForest_contractEdge_iff hdiag]
+  have hset : insert e (Subtype.val '' (T' : Set {e' : E // e' ≠ e})) = (T : Set E) := by
+    simpa [Finset.coe_insert, Finset.coe_map] using congrArg (fun S : Finset E => (S : Set E)) hins
+  exact hset.symm ▸ hT
+
+/-!
+
+## E. The deletion-contraction recurrence
 
 -/
 
