@@ -2,4 +2,6 @@ Done: QuantumMechanics/LandauSystem/KineticMomentum derives the kinetic commutat
 
 Done: Hamiltonian factors the kinetic energy using CyclotronFrequency. QFT/BosonicMode/NumberSpectrum proves number quantization by descent and raising. For positive charge times field, EnergyLevel excludes non-Landau Schwartz eigenvalues and gives the full point spectrum given a nonzero Schwartz vacuum.
 
-Next: construct the symmetric gauge Gaussian vacuum and transfer it by gauge phases.
+Done: GaussianVacuum constructs a nonzero symmetric gauge vacuum. GaugeTransformation proves covariance and equality of Schwartz point spectra given a temperate gauge function. The explicit quadratic transformation gives the full spectrum for linearGauge without vacuum hypotheses.
+
+Next: construct a temperate scalar primitive of the difference of any two admissible potentials at fixed field, then apply GaugeTransformation.hamiltonian_hasEigenvalue_iff to the symmetric gauge.
