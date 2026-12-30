@@ -30,6 +30,17 @@ for velocity. An imaginary half period reverses only the longitudinal motion and
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group), Review of Particle Physics (2018), “Kinematics”,
+  [p. 1](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=1)
+  (four-momentum and invariant mass). [ref: ParticleDataGroup:2018ovx]
+* Wikipedia contributors, Rapidity, “Lorentz boost”,
+  [Hyperbolic functions](https://en.wikipedia.org/wiki/Rapidity#Hyperbolic_functions)
+  (the Lorentz factor and the product of that factor with velocity in units of the
+  speed of light). [ref: wikipedia_rapidity]
+
+The references describe real kinematics. Here the time component is energy divided
+by the speed of light. We extend the hyperbolic functions to complex rapidity.
+
 -/
 
 @[expose] public section
@@ -49,7 +60,10 @@ open scoped Real
 variable (m q : ℝ)
 
 /-- Momentum at longitudinal rapidity `z` with rest mass `m` and second spatial
-component `q * c.val`, where `c` is the speed of light. -/
+component `q * c.val`, where `c` is the speed of light.
+The longitudinal boost uses the real rapidity identities [ref: wikipedia_rapidity]
+continued to complex rapidity. The invariant mass relation [ref: ParticleDataGroup:2018ovx]
+sets the energy at zero rapidity through the transverse mass. -/
 def transverseRapidityMomentum (c : SpeedOfLight) (m q : ℝ) (z : ℂ) : ComplexVector :=
   ⟨Sum.elim (fun _ => ↑(transverseMass m q * c.val) * Complex.cosh z)
     ![↑(transverseMass m q * c.val) * Complex.sinh z, ↑(q * c.val), 0]⟩

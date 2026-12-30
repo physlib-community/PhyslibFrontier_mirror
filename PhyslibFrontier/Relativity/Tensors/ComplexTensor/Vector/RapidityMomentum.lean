@@ -30,6 +30,17 @@ imaginary half period reverses the four-momentum without leaving the complex she
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group), Review of Particle Physics (2018), “Kinematics”,
+  [p. 1](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=1)
+  (four-momentum and invariant mass). [ref: ParticleDataGroup:2018ovx]
+* Wikipedia contributors, Rapidity, “Lorentz boost”,
+  [Hyperbolic functions](https://en.wikipedia.org/wiki/Rapidity#Hyperbolic_functions)
+  (the Lorentz factor and the product of that factor with velocity in units of the
+  speed of light). [ref: wikipedia_rapidity]
+
+The references describe real kinematics. Here the time component is energy divided
+by the speed of light. We extend the hyperbolic functions to complex rapidity.
+
 -/
 
 @[expose] public section
@@ -47,7 +58,9 @@ open scoped Real
 -/
 
 /-- Four-momentum of a particle of mass `m` at rapidity `z` along the first spatial axis,
-with speed of light `c`. -/
+with speed of light `c`.
+This extends the real four-momentum [ref: ParticleDataGroup:2018ovx] to complex `z`
+using the hyperbolic parametrization of a boost [ref: wikipedia_rapidity]. -/
 def rapidityMomentum (c : SpeedOfLight) (m : ℝ) (z : ℂ) : ComplexVector :=
   ⟨Sum.elim (fun _ => ↑(m * c.val) * Complex.cosh z)
     ![↑(m * c.val) * Complex.sinh z, 0, 0]⟩

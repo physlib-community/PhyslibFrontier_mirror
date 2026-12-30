@@ -26,6 +26,14 @@ the energy even when longitudinal momentum vanishes.
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group), Review of Particle Physics (2018), “Kinematics”,
+  [p. 1](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=1)
+  (four-momentum and invariant mass). [ref: ParticleDataGroup:2018ovx]
+
+At zero longitudinal momentum the invariant mass relation gives the transverse mass
+as the energy divided by the speed of light squared. The definition here uses mass
+units for the transverse momentum as well.
+
 -/
 
 @[expose] public section
@@ -43,7 +51,9 @@ open scoped Real
 -/
 
 /-- Transverse mass for rest mass `m`, where `q` is the transverse momentum divided
-by the speed of light. -/
+by the speed of light.
+This is the invariant mass formula [ref: ParticleDataGroup:2018ovx] rearranged to
+include the transverse momentum in the effective mass for longitudinal motion. -/
 def transverseMass (m q : ℝ) : ℝ := √(m ^ 2 + q ^ 2)
 
 variable (m q : ℝ)
