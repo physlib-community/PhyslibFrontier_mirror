@@ -217,4 +217,20 @@ lemma extend_kronecker_of_isKMSState
     ω.extend (A ⊗ₖ B) = (𝓒.gibbsState kB T).extend A * (𝓒1.gibbsState kB T).extend B := by
   rw [((𝓒 + 𝓒1).isKMSState_iff_eq_gibbsState kB T).mp h, gibbsState_extend_kronecker]
 
+/-- The first marginal of the Gibbs state of two independent systems is the Gibbs state of
+the first system at the same temperature. -/
+lemma gibbsState_comap_kroneckerOneStarAlgHom :
+    ((𝓒 + 𝓒1).gibbsState kB T).comap
+      (Channel.ofStarAlgHom (Matrix.kroneckerOneStarAlgHom ι1)) = 𝓒.gibbsState kB T :=
+  (𝓒.isKMSState_iff_eq_gibbsState kB T).mp
+    (𝓒.isKMSState_comap_kroneckerOneStarAlgHom 𝓒1 ((𝓒 + 𝓒1).isKMSState_gibbsState kB T))
+
+/-- The second marginal of the Gibbs state of two independent systems is the Gibbs state of
+the second system at the same temperature. -/
+lemma gibbsState_comap_oneKroneckerStarAlgHom :
+    ((𝓒 + 𝓒1).gibbsState kB T).comap
+      (Channel.ofStarAlgHom (Matrix.oneKroneckerStarAlgHom ι)) = 𝓒1.gibbsState kB T :=
+  (𝓒1.isKMSState_iff_eq_gibbsState kB T).mp
+    (𝓒.isKMSState_comap_oneKroneckerStarAlgHom 𝓒1 ((𝓒 + 𝓒1).isKMSState_gibbsState kB T))
+
 end CanonicalEnsemble
