@@ -26,6 +26,13 @@ The incoming and outgoing axes can be chosen independently.
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group), Review of Particle Physics (2018), “Kinematics”,
+  [p. 1](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=1)
+  (invariant mass and centre-of-mass energy) and
+  [§47.4.2, Two-body decays](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=3),
+  equations (47.16) and (47.17) (energy and momentum of each particle in the pair's rest frame).
+  [ref: ParticleDataGroup:2018ovx]
+
 -/
 
 @[expose] public section
@@ -44,7 +51,9 @@ variable {d : ℕ} {c : SpeedOfLight} {m : Fin 4 → ℝ} {w : ℝ}
 
 /-- Centre-of-mass scattering with incoming axis `i`, outgoing axis `j` and masses `m`.
 The total energy divided by the speed of light `c` is `w`. Both pairs must be at or above
-threshold for this construction to describe physical scattering. -/
+threshold for this construction to describe physical scattering.
+Each pair uses the Particle Data Group's two-body decay formulas with the same total
+rest-frame energy [ref: ParticleDataGroup:2018ovx]. -/
 noncomputable def centerOfMassScattering (i j : Fin d) (c : SpeedOfLight) (m : Fin 4 → ℝ)
     (w : ℝ) : TwoToTwoKinematics (Vector d) :=
   let P : Vector d := w • basis (Sum.inl 0)
@@ -60,7 +69,8 @@ lemma centerOfMassScattering_momentum_zero_add_momentum_one (i j : Fin d) (c : S
   simp [centerOfMassScattering]
 
 /-- The incoming Mandelstam invariant is the square of the centre-of-mass energy divided
-by the square of the speed of light. -/
+by the square of the speed of light (Particle Data Group, “Kinematics”, p. 1,
+[ref: ParticleDataGroup:2018ovx]). -/
 lemma centerOfMassScattering_mandelstam_zero_one (i j : Fin d) (c : SpeedOfLight)
     (m : Fin 4 → ℝ) (w : ℝ) : (centerOfMassScattering i j c m w).mandelstam 0 1 = w ^ 2 := by
   rw [mandelstam_eq_minkowskiProduct, centerOfMassScattering_momentum_zero_add_momentum_one,
