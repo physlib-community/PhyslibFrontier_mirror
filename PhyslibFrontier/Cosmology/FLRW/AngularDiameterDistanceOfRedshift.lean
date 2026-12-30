@@ -33,6 +33,10 @@ scale factor, `χ` the comoving coordinate distance travelled by the light and `
 
 ## iv. References
 
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (11) (the distance law at
+  small redshift), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E11. [ref: Hogg1999]
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (12) (redshift in terms of
+  scale factors), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E12. [ref: Hogg1999]
 * D. W. Hogg, Distance measures in cosmology, section 6, equation (18) (the angular diameter
   distance), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S6.E18. [ref: Hogg1999]
 
@@ -55,7 +59,8 @@ variable {U : FLRW} {t₀ : PresentTime U}
 
 variable (U) in
 /-- The angular diameter distance `d_A = d_M / (1 + z)` to a source observed at the present time
-  `t₀` with redshift `z`, where `d_M` is the transverse comoving distance. -/
+  `t₀` with redshift `z`, where `d_M` is the transverse comoving distance
+  (Hogg, equation (18) [ref: Hogg1999]). -/
 noncomputable def angularDiameterDistanceOfRedshift (c : SpeedOfLight) (t₀ : PresentTime U)
     (z : ℝ) : ℝ :=
   U.transverseComovingDistanceOfRedshift c t₀ z / (1 + z)
@@ -68,7 +73,8 @@ lemma angularDiameterDistanceOfRedshift_zero (c : SpeedOfLight) (t₀ : PresentT
 
 /-- The angular diameter distance to a source is `a(t) r(χ)`, where `a(t)` is the scale factor when
   its light was emitted. Here `χ` is the distance in comoving coordinates travelled by the light
-  and `r` accounts for the curvature of space. -/
+  and `r` accounts for the curvature of space (cf. Hogg, equations (12) and (18)
+  [ref: Hogg1999]). -/
 lemma angularDiameterDistanceOfRedshift_redshift (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I) (htt₀ : t ≤ t₀) :
     U.angularDiameterDistanceOfRedshift c t₀ (U.redshift t₀ t)
@@ -86,7 +92,8 @@ lemma angularDiameterDistanceOfRedshift_redshift (hexp : U.IsExpandingUntil t₀
 -/
 
 /-- The angular diameter distance to a source of small redshift `z` is `c z / H₀` at leading order,
-  where `c` is the speed of light and `H₀` is the Hubble constant. -/
+  where `c` is the speed of light and `H₀` is the Hubble constant
+  (Hogg, equation (11) [ref: Hogg1999]). -/
 lemma angularDiameterDistanceOfRedshift_sub_isLittleO (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     (fun z => U.angularDiameterDistanceOfRedshift c t₀ z - c * z / presentHubbleParameter U t₀)
