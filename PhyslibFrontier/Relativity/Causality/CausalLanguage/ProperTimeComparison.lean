@@ -30,7 +30,15 @@ positive value reduces this symmetry group to the orthochronous Poincaré group.
 
 ## iv. References
 
-- No references.
+Both clock comparisons are consequences of the Alexandrov–Zeeman classification of causal
+symmetries (`SpaceTime.dilationLorentzTranslationSubgroup_eq_top`).
+
+* Domenico Giulini, Algebraic and geometric structures of Special Relativity,
+  [section 5.2, Theorem 4](https://ar5iv.labs.arxiv.org/html/math-ph/0602018#S5.SS2).
+  [ref: giulini2006_special_relativity]
+* E. C. Zeeman, Causality Implies the Lorentz Group,
+  [abstract, p. 490](https://doi.org/10.1063/1.1704140), for the group formulation in
+  four spacetime dimensions. [ref: zeeman_1964]
 
 -/
 
@@ -51,7 +59,7 @@ variable {d : ℕ}
 variable (f : SpaceTime (d + 2) ≃[Language.causal] SpaceTime (d + 2))
 
 /-- With at least two spatial dimensions every causal automorphism preserves ratios of
-inertial proper times. -/
+inertial proper times (a consequence of Theorem 4 in [ref: giulini2006_special_relativity]). -/
 lemma properTimeBetween_map_div_properTimeBetween_map (c : SpeedOfLight)
     (p q x y : SpaceTime (d + 2)) :
     properTimeBetween c (f p) (f q) / properTimeBetween c (f x) (f y) =
@@ -63,7 +71,8 @@ lemma properTimeBetween_map_div_properTimeBetween_map (c : SpeedOfLight)
     mul_div_mul_left _ _ (dilationFactor _ h).property.ne']
 
 /-- With at least two spatial dimensions a causal automorphism is an orthochronous Poincaré
-transformation exactly when it preserves a given positive inertial proper time. -/
+transformation exactly when it preserves a given positive inertial proper time
+(a consequence of Theorem 4 in [ref: giulini2006_special_relativity]). -/
 lemma mem_orthochronousPoincareSubgroup_iff_properTimeBetween_map_eq {c : SpeedOfLight}
     {p q : SpaceTime (d + 2)} (ht : 0 < properTimeBetween c p q) :
     f ∈ orthochronousPoincareSubgroup (d + 2) ↔
