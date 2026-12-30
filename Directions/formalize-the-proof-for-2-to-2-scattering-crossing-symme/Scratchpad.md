@@ -67,16 +67,18 @@ they are Minkowski squares of four-momenta.
   `PhysicalRegion.lean` uses `disjoint_complexLorentzGroup_orbit_map_ofReal_of_mem_physicalRegion`
   to separate complex Lorentz orbits using the crossed pair’s transfer bound and production threshold.
 
+- `MassShell/CenterOfMassMomentum.lean` constructs a back-to-back pair.
+  `CenterOfMassScattering.lean` supplies the witness for `PhysicalRegionMandelstamRange.lean` and `image_mandelstam_physicalRegion_perm`:
+  for positive masses in at least one spatial dimension each channel invariant ranges from
+  the larger threshold to infinity, including the endpoint.
+
 ## Next steps
 
-1. Optional: show that the physical region is not empty above the threshold, in at least one
-   dimension of space (for equal masses in and out, forward scattering
-   `ofIncomingOutgoing p₁ p₂ p₁ p₂ rfl` is an example).
-2. Study the connected complex Lorentz subgroup relevant to analytic continuation.
-3. Develop the topology on complex momenta and tube domains using the imaginary parts.
-4. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
+1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
+2. Develop the topology on complex momenta and tube domains using the imaginary parts.
+3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
-5. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
+4. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
 

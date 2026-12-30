@@ -341,11 +341,13 @@ import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
+import PhyslibFrontier.QFT.TwoToTwoKinematics.CenterOfMassScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QFT.TwoToTwoKinematics.OfRealImaginary
 import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
+import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegionMandelstamRange
 import PhyslibFrontier.QFT.TwoToTwoKinematics.RealLorentzGroupAction
 import PhyslibFrontier.QuantumMechanics.CARSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CARSystem.CARAlgebra
@@ -591,6 +593,7 @@ import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.RealPart
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ToComplexLorentzGroup
 import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.CenterOfMassMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
