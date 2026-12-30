@@ -10,7 +10,7 @@ public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Physlib.ProbabilisticTheory.CStarAlgebra.State
 
 /-!
-# Mixtures and correlations of states of a C⋆-algebra
+# Mixtures, correlations and weak-star limits of states of a C⋆-algebra
 
 ## i. Overview
 
@@ -24,8 +24,13 @@ The expectation value of a state is a continuous linear function of the operator
 correlation `z ↦ ω(A f(z))` of an operator `A` with an analytic family `f` of operators of complex
 time is again analytic.
 
+The weak-star topology records the expectation of each operator separately. We use the
+product topology on complex-valued functions rather than installing a topology on states.
+The decomposition into four positive parts gives a uniform bound sufficient for compactness.
+
 ## ii. Key results
 
+* `ProbabilisticTheory.State.isCompact_range_expectation` gives weak-star compactness.
 * `ProbabilisticTheory.State.extend_mix` gives the expectation value of an operator in a mixture
   of two states.
 * `ProbabilisticTheory.State.differentiable_extend_mul` says that correlations with an analytic
@@ -35,6 +40,7 @@ time is again analytic.
 
 - A. Mixtures of states
 - B. Correlations with analytic families of operators
+- C. Weak-star limits of states
 
 ## iv. References
 
@@ -70,5 +76,95 @@ lemma differentiable_extend_mul (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) {f
     (hf : Differentiable ℂ f) : Differentiable ℂ fun z => ω.extend (A * f z) :=
   (ContinuousLinearMap.mk ω.extend.toLinearMap (map_continuous ω.extend)).differentiable.comp
     ((differentiable_const A).mul hf)
+
+/-! ## C. Weak-star limits of states -/
+
+open Filter Topology
+
+/-- The expectation of any operator admits a bound independent of the state. -/
+lemma norm_extend_le_four_mul (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
+    ‖ω.extend A‖ ≤ 4 * ‖A‖ := by
+  obtain ⟨B, hpos, hnorm, hA⟩ := CStarAlgebra.exists_sum_four_nonneg A
+  conv_lhs => rw [hA]
+  simp only [map_sum, map_smul]
+  apply (norm_sum_le _ _).trans
+  simp only [norm_smul, norm_pow, Complex.norm_I, one_pow, one_mul]
+  refine (Finset.sum_le_sum (g := fun _ => ‖A‖) fun i _ => ?_).trans_eq (by simp)
+  simpa using (ω.extend.norm_apply_le_of_nonneg _ (hpos i)).trans
+    (mul_le_mul_of_nonneg_left (hnorm i) (norm_nonneg _))
+
+variable (𝒜) in
+/-- The expectation values of all operators in a state, viewed as a point in the product
+of copies of the complex plane with the topology of pointwise convergence. -/
+noncomputable def expectation : (ofCStarAlgebra 𝒜).State → 𝒜 → ℂ := fun ω A => ω.extend A
+
+@[simp]
+lemma expectation_apply (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
+    expectation 𝒜 ω A = ω.extend A := rfl
+
+variable (𝒜) in
+lemma expectation_injective : Function.Injective (expectation 𝒜) := by
+  intro ω ρ h
+  apply (complexEquiv 𝒜).injective
+  apply Subtype.ext
+  ext A
+  exact congrFun h A
+
+variable (𝒜) in
+/-- A pointwise limit of quantum states is a quantum state. -/
+lemma isClosed_range_expectation : IsClosed (Set.range (expectation 𝒜)) := by
+  refine isClosed_iff_forall_filter.mpr fun φ l hl hs ht => ?_
+  have h := le_principal_iff.mp hs
+  have he (A : 𝒜) : Tendsto (fun ψ => ψ A) l (𝓝 (φ A)) :=
+    ((continuous_apply A).tendsto φ).mono_left ht
+  have hadd (A B : 𝒜) : φ (A + B) = φ A + φ B := by
+    apply tendsto_nhds_unique_of_eventuallyEq (he _) ((he A).add (he B))
+    filter_upwards [h] with ψ hψ
+    obtain ⟨ω, rfl⟩ := hψ
+    exact map_add ω.extend A B
+  have hsmul (c : ℂ) (A : 𝒜) : φ (c • A) = c • φ A := by
+    apply tendsto_nhds_unique_of_eventuallyEq (he _) ((he A).const_smul c)
+    filter_upwards [h] with ψ hψ
+    obtain ⟨ω, rfl⟩ := hψ
+    exact map_smul ω.extend c A
+  have hpos (A : 𝒜) (hA : 0 ≤ A) : 0 ≤ φ A := by
+    apply ge_of_tendsto (he A)
+    filter_upwards [h] with ψ hψ
+    obtain ⟨ω, rfl⟩ := hψ
+    exact ω.extend.map_nonneg hA
+  have hone : φ 1 = 1 := by
+    apply tendsto_nhds_unique_of_eventuallyEq (he _) tendsto_const_nhds
+    filter_upwards [h] with ψ hψ
+    obtain ⟨ω, rfl⟩ := hψ
+    exact ω.extend_one
+  let ψ : 𝒜 →ₚ[ℂ] ℂ := .mk₀ { toFun := φ, map_add' := hadd, map_smul' := hsmul } hpos
+  refine ⟨(complexEquiv 𝒜).symm ⟨ψ, hone⟩, ?_⟩
+  exact congrArg (fun p : {f : 𝒜 →ₚ[ℂ] ℂ // f 1 = 1} => ⇑p.val)
+    ((complexEquiv 𝒜).apply_symm_apply ⟨ψ, hone⟩)
+
+variable (𝒜) in
+/-- The quantum state space is weak-star compact. -/
+lemma isCompact_range_expectation : IsCompact (Set.range (expectation 𝒜)) := by
+  have hc := isCompact_univ_pi (fun A : 𝒜 => isCompact_closedBall (0 : ℂ) (4 * ‖A‖))
+  refine hc.of_isClosed_subset (isClosed_range_expectation 𝒜) ?_
+  rintro _ ⟨ω, rfl⟩ A _
+  simpa [Metric.mem_closedBall] using ω.norm_extend_le_four_mul A
+
+/-- Expectations converge when states converge weak-star and operators converge in norm. -/
+lemma tendsto_expectation_of_tendsto {ι : Type*} {l : Filter ι} {φ : ι → 𝒜 → ℂ}
+    {ψ : 𝒜 → ℂ} (hφ : Tendsto φ l (𝓝 ψ)) (hs : ∀ᶠ i in l, φ i ∈ Set.range (expectation 𝒜))
+    {A : ι → 𝒜} {B : 𝒜} (hA : Tendsto A l (𝓝 B)) :
+    Tendsto (fun i => φ i (A i)) l (𝓝 (ψ B)) := by
+  have hd : Tendsto (fun i => φ i (A i) - φ i B) l (𝓝 0) := by
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hb := (tendsto_iff_norm_sub_tendsto_zero.mp hA).const_mul (4 : ℝ)
+    rw [mul_zero] at hb
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hb
+      (Eventually.of_forall fun i => norm_nonneg _) ?_
+    filter_upwards [hs] with i hi
+    obtain ⟨ω, hω⟩ := hi
+    simp only [sub_zero, ← hω, expectation_apply, ← map_sub]
+    exact ω.norm_extend_le_four_mul _
+  simpa using hd.add (tendsto_pi_nhds.mp hφ B)
 
 end ProbabilisticTheory.State

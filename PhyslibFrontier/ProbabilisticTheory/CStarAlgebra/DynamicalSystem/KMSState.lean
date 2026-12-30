@@ -73,7 +73,17 @@ Norm approximation gives uniform approximation of
 correlations on both edges because real time evolution preserves operator norms. The maximum
 principle then gives uniform approximation throughout the strip.
 
+Weak-star convergence means convergence of the expectation of each fixed operator. Even if
+the inverse temperature varies, the identity for entire analytic operators passes to the
+limit because their complex time evolution is norm continuous. Thus equilibrium is stable
+under weak-star limits at any finite limiting inverse temperature, including zero.
+
 ## ii. Key results
+
+* `CStarDynamicalSystem.isCompact_isKMSState` gives weak-star compactness at fixed inverse
+  temperature.
+* `CStarDynamicalSystem.continuousOn_extend_of_unique_isKMSState` gives continuity of
+  expectations on any set of inverse temperatures where equilibrium exists uniquely.
 
 * `CStarDynamicalSystem.IsKMSState` is the KMS condition for a state at inverse temperature `β`.
 * `CStarDynamicalSystem.IsKMSState.apply_add_eq_extend_evolution_mul` says that every bounded
@@ -109,6 +119,7 @@ principle then gives uniform approximation throughout the strip.
 - F. Symmetries of the dynamics
 - G. The KMS condition on entire analytic operators
 - H. Testing equilibrium on a dense set
+- I. Weak-star compactness and variation of inverse temperature
 
 ## iv. References
 
@@ -140,7 +151,7 @@ principle then gives uniform approximation throughout the strip.
   [§5.3 KMS-States, Def. 5.3.1, Prop. 5.3.3, Prop. 5.3.7](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
-  convexity of the set of KMS states,
+  convexity and weak-star compactness of the set of KMS states,
   [§5.3 KMS-States, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3).
   [ref: bratteli_robinson_2]
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
@@ -500,5 +511,110 @@ lemma isKMSState_iff_of_forall_isEntireAnalytic (hτ : ∀ B : 𝒜, τ.IsEntire
     τ.IsKMSState β ω ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t B) →
       ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) :=
   ⟨fun h A _ _ hf hfB => h.extend_mul_apply A hf hfB, isKMSState_of_forall_isEntireAnalytic hτ⟩
+
+/-! ## I. Weak-star compactness and variation of inverse temperature -/
+
+variable (τ)
+
+/-- The pairs of inverse temperature and expectation functional describing equilibrium
+form a closed set for pointwise convergence of expectations. -/
+lemma isClosed_isKMSState_graph :
+    IsClosed {p : ℝ × (𝒜 → ℂ) | p.2 ∈ State.expectation 𝒜 '' {ω | τ.IsKMSState p.1 ω}} := by
+  refine isClosed_iff_forall_filter.mpr fun p l hl hs ht => ?_
+  have h := le_principal_iff.mp hs
+  have hφ := (continuous_snd.tendsto p).mono_left ht
+  have hr : ∀ᶠ q in l, q.2 ∈ Set.range (State.expectation 𝒜) := by
+    filter_upwards [h] with q hq
+    obtain ⟨ρ, _, hρ⟩ := hq
+    exact ⟨ρ, hρ⟩
+  obtain ⟨ω, hω⟩ := (State.isClosed_range_expectation 𝒜).mem_of_tendsto hφ hr
+  refine ⟨ω, isKMSState_iff_extend_mul_apply.mpr ?_, hω⟩
+  intro A B f hf hfB
+  have hc : Continuous (fun q : ℝ × (𝒜 → ℂ) => A * f (I * ℏ * q.1)) :=
+    continuous_const.mul (hf.continuous.comp (by fun_prop))
+  have ha := State.tendsto_expectation_of_tendsto hφ hr ((hc.tendsto p).mono_left ht)
+  have hb := tendsto_pi_nhds.mp hφ (B * A)
+  rw [← hω] at ha hb
+  apply tendsto_nhds_unique_of_eventuallyEq ha hb
+  filter_upwards [h] with q hq
+  obtain ⟨ρ, hρ, he⟩ := hq
+  simp only [← he, State.expectation_apply]
+  exact IsKMSState.extend_mul_apply hρ A hf hfB
+
+/-- A weak-star limit of equilibrium states at converging inverse temperatures is an
+equilibrium state at the limiting inverse temperature. -/
+lemma isKMSState_of_tendsto {ι : Type*} {l : Filter ι} [l.NeBot] {b : ι → ℝ}
+    {ρ : ι → (ofCStarAlgebra 𝒜).State} (hb : Tendsto b l (𝓝 β))
+    (hρ : ∀ A : 𝒜, Tendsto (fun i => (ρ i).extend A) l (𝓝 (ω.extend A)))
+    (h : ∀ᶠ i in l, τ.IsKMSState (b i) (ρ i)) : τ.IsKMSState β ω := by
+  have he : Tendsto (fun i => State.expectation 𝒜 (ρ i)) l (𝓝 (State.expectation 𝒜 ω)) :=
+    tendsto_pi_nhds.mpr hρ
+  obtain ⟨ψ, hψ, heq⟩ := τ.isClosed_isKMSState_graph.mem_of_tendsto (hb.prodMk_nhds he)
+    (h.mono fun i hi => ⟨ρ i, hi, rfl⟩)
+  exact State.expectation_injective 𝒜 heq ▸ hψ
+
+/-- The equilibrium states at a fixed inverse temperature form a weak-star closed set. -/
+lemma isClosed_isKMSState (β : ℝ) :
+    IsClosed (State.expectation 𝒜 '' {ω | τ.IsKMSState β ω}) :=
+  τ.isClosed_isKMSState_graph.preimage
+    (show Continuous (fun φ : 𝒜 → ℂ => (β, φ)) from continuous_const.prodMk continuous_id)
+
+/-- The equilibrium states at a fixed inverse temperature form a weak-star compact set. -/
+lemma isCompact_isKMSState (β : ℝ) :
+    IsCompact (State.expectation 𝒜 '' {ω | τ.IsKMSState β ω}) :=
+  (State.isCompact_range_expectation 𝒜).of_isClosed_subset (τ.isClosed_isKMSState β)
+    (Set.image_subset_range _ _)
+
+/-- Equilibrium states over a compact set of inverse temperatures form a weak-star compact set. -/
+lemma isCompact_isKMSState_of_isCompact {s : Set ℝ} (hs : IsCompact s) :
+    IsCompact (State.expectation 𝒜 '' {ω | ∃ β ∈ s, τ.IsKMSState β ω}) := by
+  have hc := ((hs.prod (State.isCompact_range_expectation 𝒜)).inter_right
+    τ.isClosed_isKMSState_graph).image continuous_snd
+  convert hc using 1
+  ext φ
+  constructor
+  · rintro ⟨ω, ⟨β, hβ, hω⟩, rfl⟩
+    exact ⟨(β, _), ⟨⟨hβ, ω, rfl⟩, ω, hω, rfl⟩, rfl⟩
+  · rintro ⟨⟨β, ψ⟩, ⟨⟨hβ, _⟩, ω, hω, he⟩, rfl⟩
+    exact ⟨ω, ⟨β, hβ, hω⟩, he⟩
+
+/-- The inverse temperatures admitting an equilibrium state subject to a weak-star closed
+constraint form a closed set. -/
+lemma isClosed_exists_isKMSState_mem {s : Set (𝒜 → ℂ)} (hs : IsClosed s) :
+    IsClosed {β | ∃ ω, τ.IsKMSState β ω ∧ State.expectation 𝒜 ω ∈ s} := by
+  let K := Set.range (State.expectation 𝒜) ∩ s
+  let : CompactSpace K := isCompact_iff_compactSpace.mp
+    ((State.isCompact_range_expectation 𝒜).inter_right hs)
+  have hc : Continuous (fun p : ℝ × K => (p.1, p.2.val)) :=
+    continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)
+  convert isClosedMap_fst_of_compactSpace _ (τ.isClosed_isKMSState_graph.preimage hc) using 1
+  ext β
+  constructor
+  · rintro ⟨ω, hω, hsω⟩
+    exact ⟨(β, ⟨_, ⟨ω, rfl⟩, hsω⟩), ⟨ω, hω, rfl⟩, rfl⟩
+  · rintro ⟨⟨b, φ⟩, ⟨ω, hω, he⟩, rfl⟩
+    exact ⟨ω, hω, he.symm ▸ φ.property.2⟩
+
+/-- The inverse temperatures at which thermal equilibrium exists form a closed set. -/
+lemma isClosed_exists_isKMSState : IsClosed {β | ∃ ω, τ.IsKMSState β ω} := by
+  simpa using τ.isClosed_exists_isKMSState_mem isClosed_univ
+
+/-- Where equilibrium is unique, the equilibrium expectation of every operator varies
+continuously with inverse temperature. -/
+lemma continuousOn_extend_of_unique_isKMSState {s : Set ℝ}
+    {ρ : ℝ → (ofCStarAlgebra 𝒜).State}
+    (h : ∀ β ∈ s, ∀ ω, τ.IsKMSState β ω ↔ ω = ρ β) (A : 𝒜) :
+    ContinuousOn (fun β => (ρ β).extend A) s := by
+  rw [continuousOn_iff_continuous_domRestrict, continuous_iff_isClosed]
+  intro t ht
+  have hc := τ.isClosed_exists_isKMSState_mem (ht.preimage (_root_.continuous_apply A))
+  convert hc.preimage (continuous_subtypeVal (p := (· ∈ s))) using 1
+  ext β
+  constructor
+  · intro hβ
+    exact ⟨ρ β, (h β β.property _).mpr rfl, hβ⟩
+  · rintro ⟨ω, hω, htω⟩
+    rw [(h β β.property ω).mp hω] at htω
+    exact htω
 
 end CStarDynamicalSystem
