@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectAt
 /-!
 
 # Plane-parallel cavities
@@ -78,6 +78,12 @@ def secondPlane : Set (Space d) := {x | ⟪x, C.mirror.normal.unit⟫_ℝ = -C.l
 mirror is minus the length of the cavity. -/
 lemma mem_secondPlane_iff {x : Space d} :
     x ∈ C.secondPlane ↔ ⟪x, C.mirror.normal.unit⟫_ℝ = -C.length := Iff.rfl
+
+/-- The second mirror consists of the fixed points of reflection at the negative cavity
+length along the first mirror's normal. -/
+lemma mem_secondPlane_iff_reflectAt_eq_self {x : Space d} :
+    x ∈ C.secondPlane ↔ C.mirror.reflectAt (-C.length) x = x := by
+  rw [mem_secondPlane_iff, C.mirror.reflectAt_eq_self_iff]
 
 end PlaneParallelCavity
 

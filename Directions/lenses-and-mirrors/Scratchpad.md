@@ -4,6 +4,8 @@ Notes other writers left for each other about this work: what is done, what was 
 
 ## Plan
 
+(Done) Displaced plane mirrors, reflected plane waves with phase shift, and cavity double reflection. Later: translated Maxwell potentials and field operators.
+
 (Done) Derived harmonic wave energy transport and clarified the local oscillation phase.
 
 1. (Done) The plane mirror, the reflected wave, the method of images and the standing wave.
@@ -20,6 +22,12 @@ Notes other writers left for each other about this work: what is done, what was 
 All paths are under `PhyslibFrontier/Electromagnetism/`.
 
 ### The plane mirror, `Vacuum/PlaneMirror/`
+
+- `ReflectAt.lean` and `ReflectedElectricFieldAt.lean`: displaced mirrors at signed offset,
+  electric images and specular profile shifts. `PlaneParallelCavity/DoubleReflection.lean`
+  gives a sufficient profile period for both boundary conditions at arbitrary incidence.
+  `PlaneParallelCavity/Basic.lean` characterizes the second mirror as the fixed points of
+  reflection at offset `-C.length`.
 
 - `Basic.lean`: structure `PlaneMirror d` (a flat perfect conductor through the origin, given by
   its unit normal), `plane`, `reflect` (points), `reflectField` (field vectors).
@@ -105,7 +113,7 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   minus `∑ i, Aᵢ Jᵢ`, by `hamiltonian_eq_electricField_magneticField`, `energyDensity_def`,
   `FreeSpace.c_sq` and `field_simp`. The two differ and `hamiltonian` is gauge dependent, so don't
   say they "agree".
-- Single mirrors not through the origin, curved mirrors, focal points.
+- Maxwell image potentials for displaced mirrors, curved mirrors, focal points.
 - Dielectric media: Physlib's `Optics/Interface/Fresnel.lean` states Snell's law and the Fresnel
   coefficients for given angles. Derive them from Maxwell's equations (Physlib's electromagnetism
   only has `FreeSpace`), then thin lenses and paraxial (ABCD) optics.

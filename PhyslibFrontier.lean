@@ -173,6 +173,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.NormalX
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.DoubleReflection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeCoordinate
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeOscillator
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ModeX
@@ -183,7 +184,9 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.R
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.RoundTripTime
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SumModeX
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectAt
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedElectricFieldAt
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
