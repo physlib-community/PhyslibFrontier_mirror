@@ -345,6 +345,7 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.Mode
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
+import PhyslibFrontier.QFT.PerturbationTheory.DimensionalMasterIntegral
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ContractEdge
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Cycle
@@ -362,7 +363,9 @@ import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinem
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.TwoForestMomentumSquared
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.LoopNumber
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ToSimpleGraph
-import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.Basic
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.PowerIntegral
+import PhyslibFrontier.QFT.PerturbationTheory.SchwingerKernel
 import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
