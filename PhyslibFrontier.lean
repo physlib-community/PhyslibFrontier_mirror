@@ -215,6 +215,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Symmetric
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.UnitaryGroup
 import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
 import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.AEEqOfIntegral
@@ -626,6 +627,8 @@ import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedRiemannTe
 import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedScalarCurvature
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Trace
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TraceReverse
+import PhyslibFrontier.Relativity.General.OpticalRiccatiOn
+import PhyslibFrontier.Relativity.General.RaychaudhuriInequality
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.Basic
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.Energy
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.HorizonArea

@@ -135,6 +135,10 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - Boundaryless models: `HasCausalTimelikePushUp` characterizes timelike-last push-up by interiors or closures. It also gives achronality and unique timelike meetings with the boundary of a causal future under push-up. `FutureHorismos/Basic` identifies the future horismos with the part of the causal future's boundary that causal signals from the source can reach. For compact sources under push-up, `IsGloballyHyperbolic` identifies the horismos with the entire boundary, proves a unique timelike encounter on entry and gives a trapping criterion for achronal sources.
 
+- `General/RaychaudhuriInequality` proves scalar comparison, strict closed-interval duration bound and divergence if regular up to the bound. `General/OpticalRiccatiOn` derives the inequality from symmetric optical evolution and nonnegative tidal trace, forcing the Jacobi determinant to vanish if the equation holds wherever the Jacobi matrix is invertible through the focusing bound.
+
+- Documented the expansion derivative and the shear-free vacuum comparison time in both bounds.
+
 ## Next steps
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
@@ -152,9 +156,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-4. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
-   diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
-   but it should be stated for the expansion of a family of geodesics.
+4. Construct the screen and Jacobi fields along null geodesics. Derive `OpticalRiccatiOn` for the logarithmic derivative of the Jacobi matrix and interpret its determinant loss as focusing (Section 3.2).
 5. Develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
