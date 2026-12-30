@@ -52,7 +52,8 @@ states on the classical trajectory (Landsman, Section 5.2).
 ## iii. Table of contents
 
 - A. The unitary time evolution
-- B. Coherent states along the classical trajectory
+- B. The strongly continuous unitary group
+- C. Coherent states along the classical trajectory
 
 ## iv. References
 
@@ -63,7 +64,8 @@ states on the classical trajectory (Landsman, Section 5.2).
 * K. Hepp, The classical limit for quantum mechanical correlation functions, Commun. Math. Phys. 35
   (1974), 265–277, abstract on p. 265 (the classical limit of products of Weyl operators in coherent
   states). Hepp treats general time evolutions; only the harmonic oscillator is treated here.
-  https://projecteuclid.org/euclid.cmp/1103859623, https://doi.org/10.1007/BF01646348.
+  https://link.springer.com/content/pdf/10.1007/BF01646348.pdf#page=1.
+  https://link.springer.com/article/10.1007/BF01646348#Abs1.
   [ref: hepp_1974]
 
 -/
@@ -159,7 +161,75 @@ lemma eq_quantumEvolution (hℏ : ℏ ≠ 0) (t : Time)
 
 /-!
 
-## B. Coherent states along the classical trajectory
+## B. The strongly continuous unitary group
+
+-/
+
+section Evolution
+
+open Time
+
+variable (hℏ : ℏ ≠ 0) (hΩ : (HbarFamily.schrodingerRepresentation d ℏ).IsQuasiFree
+  (|ℏ| • S.normalVacuumCovariance) Ω)
+
+include hℏ hΩ
+
+/-- Evolution for zero elapsed time leaves every oscillator state unchanged. -/
+lemma quantumEvolution_zero :
+    S.quantumEvolution ℏ 0 Ω = LinearIsometryEquiv.refl ℂ _ := by
+  symm
+  apply S.eq_quantumEvolution hℏ 0 hΩ rfl
+  intro x ψ
+  rw [S.phaseSpaceFlow_zero]
+  rfl
+
+/-- Successive quantum evolutions of the oscillator compose by addition of elapsed times. -/
+lemma quantumEvolution_add (s t : Time) :
+    S.quantumEvolution ℏ (s + t) Ω =
+      (S.quantumEvolution ℏ t Ω).trans (S.quantumEvolution ℏ s Ω) := by
+  symm
+  apply S.eq_quantumEvolution hℏ _ hΩ
+  · simp only [LinearIsometryEquiv.trans_apply, S.quantumEvolution_apply_self hℏ _ hΩ]
+  · intro x ψ
+    simp only [LinearIsometryEquiv.trans_apply, S.phaseSpaceFlow_add,
+      S.quantumEvolution_apply_schrodingerRepresentation hℏ _ hΩ]
+
+/-- Reversing the elapsed time inverts the oscillator's quantum evolution. -/
+lemma quantumEvolution_neg (t : Time) :
+    S.quantumEvolution ℏ (-t) Ω = (S.quantumEvolution ℏ t Ω).symm := by
+  ext1 ψ
+  apply (S.quantumEvolution ℏ t Ω).injective
+  rw [LinearIsometryEquiv.apply_symm_apply, ← LinearIsometryEquiv.trans_apply,
+    ← S.quantumEvolution_add hℏ hΩ, add_neg_cancel, S.quantumEvolution_zero hℏ hΩ]
+  rfl
+
+/-- The oscillator's quantum evolution is strongly continuous in time. -/
+lemma continuous_quantumEvolution_apply (ψ : SpaceDHilbertSpace d) :
+    Continuous fun t => S.quantumEvolution ℏ t Ω ψ := by
+  have hd := (HbarFamily.schrodingerRepresentation_isIrreducible d hℏ).denseRange_linearCombination
+    hΩ.ne_zero
+  have hc : IsClosed {φ : SpaceDHilbertSpace d |
+      Continuous fun t => S.quantumEvolution ℏ t Ω φ} := by
+    refine isClosed_of_closure_subset fun φ hφ =>
+      continuous_of_uniform_approx_of_continuous fun u hu => ?_
+    obtain ⟨ε, hε, hεu⟩ := Metric.mem_uniformity_dist.1 hu
+    obtain ⟨χ, hχ, hdist⟩ := Metric.mem_closure_iff.1 hφ ε hε
+    refine ⟨fun t => S.quantumEvolution ℏ t Ω χ, hχ, fun t => hεu ?_⟩
+    rwa [(S.quantumEvolution ℏ t Ω).isometry.dist_eq]
+  refine hd.induction_on (p := fun φ => Continuous fun t => S.quantumEvolution ℏ t Ω φ)
+    ψ hc fun c => ?_
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul,
+    S.quantumEvolution_apply_schrodingerRepresentation hℏ _ hΩ,
+    S.quantumEvolution_apply_self hℏ _ hΩ]
+  refine continuous_finsetSum _ fun x _ => Continuous.const_smul ?_ (c x)
+  exact ((HbarFamily.schrodingerRepresentation_isRegular d ℏ).continuous_apply
+    ((Space.symplecticForm_isAlt d).smul ℏ) Ω).comp (S.continuous_phaseSpaceFlow x)
+
+end Evolution
+
+/-!
+
+## C. Coherent states along the classical trajectory
 
 -/
 

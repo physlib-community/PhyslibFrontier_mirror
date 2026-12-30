@@ -110,6 +110,10 @@ argument order `f p q`, momentum first).
 - `WeylSystem.PhaseSpace` names the real vector space assumptions in the family modules.
   The Schrödinger limit uses the mean commutator divided by `iℏ`.
 
+- `QuantumEvolution.lean` section B: strongly continuous one-parameter group laws.
+  `HeisenbergWeylOperator.lean`: backward flow of labels and classical limits of arbitrary
+  multi-time Weyl products and scaled two-time commutators in oscillator coherent states.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -146,7 +150,7 @@ argument order `f p q`, momentum first).
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of
    `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean` is `e^{-it(H - E₀)/ℏ}` for the quantum
    Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
-   `Constants.ℏ`), and that `t ↦ quantumEvolution` is a strongly continuous one-parameter group.
+   `Constants.ℏ`).
    Then anharmonic potentials (Hepp).
 4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
    space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from

@@ -151,6 +151,14 @@ lemma symplecticForm_phaseSpaceFlow (t : Time) (ξ ζ : Space d × Space d) :
   linear_combination (ξ.1 i * ζ.2 i - ξ.2 i * ζ.1 i) * S.m * (S.axisOscillator i).ω *
     sin_sq_add_cos_sq ((S.axisOscillator i).ω * t.val)
 
+/-- Moving the oscillator's phase-space point forward in a symplectic pairing is equivalent
+to moving the observable's label backward. -/
+lemma symplecticForm_phaseSpaceFlow_right (t : Time) (ξ x : Space d × Space d) :
+    Space.symplecticForm d ξ (S.phaseSpaceFlow (-t) x) =
+      Space.symplecticForm d (S.phaseSpaceFlow t ξ) x := by
+  rw [← S.symplecticForm_phaseSpaceFlow t ξ (S.phaseSpaceFlow (-t) x),
+    ← S.phaseSpaceFlow_add, add_neg_cancel, S.phaseSpaceFlow_zero]
+
 /-!
 
 ## C. The trajectories
@@ -206,5 +214,15 @@ lemma normalCoordinates_phaseSpaceFlow (t : Time) (x : Space d × Space d) :
     ring
   · rw [sq_sqrt (mul_pos S.m_pos (S.axisOscillator i).ω_pos).le]
     ring
+
+/-- Each phase-space point follows a continuous trajectory under the oscillator flow. -/
+lemma continuous_phaseSpaceFlow (x : Space d × Space d) :
+    Continuous fun t => S.phaseSpaceFlow t x := by
+  have ht : Continuous Time.val := Time.toRealCLM.continuous
+  refine (S.normalCoordinates.symm.toLinearMap.continuous_of_finiteDimensional.comp
+    ((continuous_freeEvolution (fun i => (S.axisOscillator i).ω) (S.normalCoordinates x)).comp
+      ht.neg)).congr fun t => ?_
+  simp only [Function.comp_apply, Pi.neg_apply, LinearEquiv.coe_toLinearMap,
+    ← S.normalCoordinates_phaseSpaceFlow, LinearEquiv.symm_apply_apply]
 
 end ClassicalMechanics.AnisotropicHarmonicOscillator
