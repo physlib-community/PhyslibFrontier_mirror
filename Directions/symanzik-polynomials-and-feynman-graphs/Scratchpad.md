@@ -117,13 +117,17 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   bridge criterion, single cuts and self-loop product for `𝒰`. In `Kinematics/`, the Euclidean
   criterion on tree cuts and formulas for `ℱ₀` and `ℱ` in terminal form and at tree level.
 
+- `IsSpanningTwoForest.lean` and `ContractEdge.lean`: full-vertex component and edge count criterion,
+  component counts and spanning 2-forest correspondence under contraction.
+- `Kinematics/ContractEdge.lean`: sum external momenta over quotient fibers, preserve total
+  momentum and cut momentum squared, derive deletion-contraction for `ℱ₀` (eq. 65) and
+  `ℱ` (extra term `m_e² x_e 𝒰_G`) for all non-self-loop edges.
+
 ## Next steps
 
 1. More on `𝒰`: compute it for the two-loop two-point
    graph of Fig. 4: `𝒰 = (x₁ + x₄)(x₂ + x₃) + (x₁ + x₂ + x₃ + x₄) x₅`.
 2. More on `ℱ`:
-   - edge contraction on `FeynmanGraph.Kinematics` (summing external momenta at the merged vertex)
-     and the deletion-contraction recurrence for `ℱ₀` and `ℱ`;
    - examples: compute `ℱ` on the two-loop two-point graph of Fig. 4 (eq. 32).
 3. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights, and
    `𝒰` as a minor of it. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
