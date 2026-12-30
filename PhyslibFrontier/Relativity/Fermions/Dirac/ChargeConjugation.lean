@@ -118,10 +118,8 @@ lemma chargeConjugation_mk_eq_neg_I_smul_gamma (ψ : LeftHandedWeyl) (χ : DualR
 lemma chargeConjugation_chargeConjugation (u : Dirac) :
     chargeConjugation (chargeConjugation u) = u := by
   obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u
-  rw [chargeConjugation_mk, chargeConjugation_mk, star_neg, star_mulVec_eq_map_star_mulVec,
-    star_mulVec_eq_map_star_mulVec, map_star_metricRaw, star_star, star_star, mulVec_mulVec,
-    mulVec_neg, mulVec_mulVec, metricRaw_mul_metricRaw, neg_mulVec, neg_mulVec, one_mulVec,
-    one_mulVec, neg_neg, neg_neg]
+  simp only [chargeConjugation_mk, star_neg, star_mulVec_eq_map_star_mulVec, map_star_metricRaw,
+    star_star, mulVec_neg, mulVec_mulVec, metricRaw_mul_metricRaw, neg_mulVec, one_mulVec, neg_neg]
 
 /-!
 
@@ -134,12 +132,10 @@ spinors. -/
 lemma chargeConjugation_rep_apply (A : SL(2, ℂ)) (u : Dirac) :
     chargeConjugation (rep A u) = rep A (chargeConjugation u) := by
   obtain ⟨⟨ψ⟩, ⟨χ⟩⟩ := u
-  rw [rep_apply_mk, LeftHandedWeyl.rep_apply, DualRightHandedWeyl.rep_apply, chargeConjugation_mk,
-    chargeConjugation_mk, rep_apply_mk, LeftHandedWeyl.rep_apply, DualRightHandedWeyl.rep_apply]
-  simp only
-  rw [star_mulVec_eq_map_star_mulVec, star_mulVec_eq_map_star_mulVec,
-    ← conjTranspose_transpose (A.1⁻¹)ᴴ, conjTranspose_conjTranspose, mulVec_mulVec, mulVec_mulVec,
-    ← comm_metricRaw, metricRaw_comm_star, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_neg]
+  simp only [rep_apply_mk, LeftHandedWeyl.rep_apply, DualRightHandedWeyl.rep_apply,
+    chargeConjugation_mk, star_mulVec_eq_map_star_mulVec, mulVec_mulVec]
+  rw [← conjTranspose_transpose (A.1⁻¹)ᴴ, conjTranspose_conjTranspose, ← comm_metricRaw,
+    metricRaw_comm_star, ← mulVec_mulVec, ← mulVec_mulVec, mulVec_neg]
 
 /-!
 
@@ -151,11 +147,9 @@ lemma chargeConjugation_rep_apply (A : SL(2, ℂ)) (u : Dirac) :
 lemma chargeConjugation_gammaMatrix_apply (v : Lorentz.Vector) (u : Dirac) :
     chargeConjugation (gammaMatrix v u) = -gammaMatrix v (chargeConjugation u) := by
   obtain ⟨ψ, χ⟩ := u
-  rw [gammaMatrix_apply_mk, chargeConjugation_mk, chargeConjugation_mk, gammaMatrix_apply_mk,
-    neg_mk, LeftHandedWeyl.neg_mk, DualRightHandedWeyl.neg_mk]
-  simp only
-  rw [star_mulVec_eq_map_star_mulVec, star_mulVec_eq_map_star_mulVec, mulVec_mulVec, mulVec_mulVec,
-    metricRaw_mul_map_star_sum_smul_pauliMatrix v,
+  simp only [gammaMatrix_apply_mk, chargeConjugation_mk, neg_mk, LeftHandedWeyl.neg_mk,
+    DualRightHandedWeyl.neg_mk, star_mulVec_eq_map_star_mulVec, mulVec_mulVec]
+  rw [metricRaw_mul_map_star_sum_smul_pauliMatrix v,
     metricRaw_mul_map_star_sum_minkowskiMatrix_mul_smul_pauliMatrix v,
     ← mulVec_mulVec, ← mulVec_mulVec, mulVec_neg, neg_neg]
 
@@ -163,8 +157,8 @@ lemma chargeConjugation_gammaMatrix_apply (v : Lorentz.Vector) (u : Dirac) :
 lemma chargeConjugation_gamma5_apply (u : Dirac) :
     chargeConjugation (gamma5 u) = -gamma5 (chargeConjugation u) := by
   obtain ⟨ψ, χ⟩ := u
-  rw [gamma5_apply_mk, chargeConjugation_mk, chargeConjugation_mk, gamma5_apply_mk, neg_mk,
-    neg_neg, LeftHandedWeyl.val_neg, star_neg, mulVec_neg, DualRightHandedWeyl.neg_mk]
+  simp only [gamma5_apply_mk, chargeConjugation_mk, neg_mk, LeftHandedWeyl.val_neg, star_neg,
+    mulVec_neg, DualRightHandedWeyl.neg_mk, neg_neg]
 
 end Dirac
 
