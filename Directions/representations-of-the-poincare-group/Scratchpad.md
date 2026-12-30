@@ -3329,6 +3329,11 @@ turns with the little group, `u ↦ R u`; reuse it); `SpinMatrix.lean` section F
 use root `sum_apply`/`smul_apply`; `rw` with `massShell_eq_orbit_restMomentum` at `k.2` fails
 (motive), use `Set.ext_iff`.
 
+`MasslessMomentum/CircularBasis.lean`, `PhotonHelicityEquiv.lean`, `PhotonHelicityMap.lean`:
+circular basis, equivalence from the product of labels -2 and 2, classification of definite
+helicity by vanishing of the other amplitude, injective intertwiners and unique decomposition.
+Next: transport this decomposition along the orbit.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3548,8 +3553,8 @@ use root `sum_apply`/`smul_apply`; `rw` with `massShell_eq_orbit_restMomentum` a
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are
-   done (see Done). Possible additions: `linearPolarization` / `circularPolarization` as bundled
-   `Basis`, the intertwiner `v ↦ v • circ s` as a bundled `IntertwiningMap`, and the
+   done (see Done). Possible additions: `linearPolarization` as a bundled
+   `Basis` and the
    `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Maxwell
    plane waves (`harmonicWave`, field strength, gauge shifts, `IsExtrema`) are done (see Done).
    Finite superpositions and the converse of Maxwell for `harmonicWave` are done (see Done).
