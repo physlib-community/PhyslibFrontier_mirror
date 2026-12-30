@@ -11,8 +11,10 @@
     `equationOfMotion_planeWave_iff` on the nonnegative acoustic branch.
 - No other harmonic-chain model was found in `PhyslibFrontier/`.
 
-## Next
+- `SoundSpeed.lean`: the long-wavelength phase speed limit, global frequency difference
+  bound, opposite one-sided slopes at cusps, group velocity elsewhere and all-wavenumber
+  derivative bound. The cone bounds group velocities, not strict support of disturbances.
 
-- Prove small-`k` linearity `ω(k) / |k| → c` with `c = spacing * √(springConstant / mass)`.
-- Prove the bound `|deriv dispersion k| ≤ c` for every wavenumber, using `deriv = 0` at the
-  cusps where `sin(k spacing / 2) = 0`, and the group velocity formula away from those cusps.
+  The sine determines the sign of the cosine prefactor in `hasDerivAt_dispersion`.
+
+No remaining steps.
