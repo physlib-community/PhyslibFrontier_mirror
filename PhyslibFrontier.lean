@@ -64,6 +64,7 @@ import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.Dispersion
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.EquationOfMotion
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.Force
 import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.PlaneWave
+import PhyslibFrontier.CondensedMatter.LatticeModels.HarmonicChain.SoundSpeed
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.ExpectationValue.Basic
