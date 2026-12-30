@@ -61,6 +61,8 @@ continuous.
   amplitudes.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationContinuousSpin_ofTranslation_mul_ofSL2C` :
   strong continuity.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentationContinuousSpin_apply` :
+  joint continuity in the element of the Poincaré cover and the state.
 
 ## iii. Table of contents
 
@@ -265,5 +267,13 @@ lemma continuous_inducedUnitaryRepresentationContinuousSpin_ofTranslation_mul_of
       inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν (ofTranslation x.1 * ofSL2C x.2) f :=
   continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C _ _ _ _ _ _ _
     (ae_continuousAt_coe_lightFrontBoost hE) f
+
+/-- A continuous-spin state transformed by an element of the Poincaré cover depends continuously
+on the element and the state together. -/
+lemma continuous_inducedUnitaryRepresentationContinuousSpin_apply :
+    Continuous fun x : ISL2C × Lp (Lp ℂ 2 ν) 2 μ₀ =>
+      inducedUnitaryRepresentationContinuousSpin ℏ c hE μ n ν x.1 x.2 :=
+  continuous_inducedUnitaryRepresentation_apply _ _ _ _ _ _ _
+    (ae_continuousAt_coe_lightFrontBoost hE)
 
 end Lorentz.ISL2C

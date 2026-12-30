@@ -27,6 +27,11 @@ the inner product of any two. So the physics, every transition probability inclu
 depend on the choice of standard transformations. For example, on a massive orbit the pure boosts
 `Lorentz.ISL2C.standardBoost` may be replaced by any other measurable choice.
 
+Strong continuity is independent of the choice of standard Lorentz transformations.
+For a locally finite orbit measure it suffices to find one measurable choice continuous
+at almost every momentum. Even a discontinuous measurable choice then gives a jointly
+continuous action on the one-particle space.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryRepresentationEquiv` : the unitary induced representations of two
@@ -35,12 +40,16 @@ depend on the choice of standard transformations. For example, on a massive orbi
   the spin frame.
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentationEquiv` : it keeps transition amplitudes.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationEquiv_trans` : these equivalences compose.
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_apply_of_exists` : joint continuity
+  in the element of the Poincaré cover and the state, for every measurable choice of standard
+  Lorentz transformations, given one almost everywhere continuous choice.
 
 ## iii. Table of contents
 
 - A. The equivalence of the one-particle Hilbert spaces
 - B. Unitarity
 - C. Composition of changes of standard transformations
+- D. Independence of strong continuity
 
 ## iv. References
 
@@ -166,6 +175,12 @@ lemma norm_inducedUnitaryRepresentationEquiv (f : Lp E 2 μ) :
     eLpNorm_inducedRepresentationEquiv ℏ L hL D hD hD' L' hL' (Lp.aestronglyMeasurable f),
     Lp.norm_def]
 
+/-- Changing standard Lorentz transformations preserves distances between states. -/
+lemma isometry_inducedUnitaryRepresentationEquiv :
+    Isometry (inducedUnitaryRepresentationEquiv ℏ L hL D hD hD' μ L' hL') := by
+  refine Isometry.of_dist_eq fun f g => ?_
+  rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_inducedUnitaryRepresentationEquiv]
+
 /-- Changing the standard Lorentz transformations keeps the inner product of any two
 one-particle states. So both descriptions give the same transition amplitudes, and the same
 probabilities. -/
@@ -209,5 +224,36 @@ lemma inducedUnitaryRepresentationEquiv_trans (L'' : StandardLorentzTransformati
     (coeFn_inducedUnitaryRepresentationEquiv ℏ L hL D hD hD' μ L' hL' f)] with k hk
   rw [hk]
   exact L.representation_inv_mul_apply_inv_mul_apply L' L'' D k.2 (f k)
+
+/-!
+
+## D. Independence of strong continuity
+
+-/
+
+/-- If a one-particle state transformed by an element of the Poincaré cover depends continuously
+on the element and the state for one measurable choice of standard Lorentz transformations, it does
+so for every other measurable choice. -/
+lemma continuous_inducedUnitaryRepresentation_apply_of_continuous
+    (h : Continuous fun x : ISL2C × Lp E 2 μ =>
+      inducedUnitaryRepresentation ℏ L' hL' D hD hD' μ x.1 x.2) :
+    Continuous fun x : ISL2C × Lp E 2 μ =>
+      inducedUnitaryRepresentation ℏ L hL D hD hD' μ x.1 x.2 := by
+  have he := isometry_inducedUnitaryRepresentationEquiv ℏ L hL D hD hD' μ L' hL'
+  refine he.isEmbedding.continuous_iff.mpr ?_
+  refine (h.comp (continuous_fst.prodMk (he.continuous.comp continuous_snd))).congr fun x => ?_
+  exact (Representation.IntertwiningMap.isIntertwining _ _
+    (inducedUnitaryRepresentationEquiv ℏ L hL D hD hD' μ L' hL').toIntertwiningMap x.1 x.2).symm
+
+/-- One almost everywhere continuous choice of standard Lorentz transformations gives joint
+continuity of the one-particle action for every measurable choice. -/
+lemma continuous_inducedUnitaryRepresentation_apply_of_exists [IsLocallyFiniteMeasure μ]
+    (h : ∃ L' : StandardLorentzTransformation q, (Measurable fun p => (L' p).1) ∧
+      ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L' p).1) k) :
+    Continuous fun x : ISL2C × Lp E 2 μ =>
+      inducedUnitaryRepresentation ℏ L hL D hD hD' μ x.1 x.2 := by
+  obtain ⟨L', hL', hLc⟩ := h
+  exact continuous_inducedUnitaryRepresentation_apply_of_continuous ℏ L hL D hD hD' μ L' hL'
+    (continuous_inducedUnitaryRepresentation_apply ℏ L' hL' D hD hD' μ hLc)
 
 end Lorentz.ISL2C

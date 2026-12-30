@@ -49,12 +49,12 @@ whose wave function stays square integrable after this multiplication.
 
 The translated state also depends continuously on the translation and the state together. For
 spin zero, a Lorentz transformation just composes the wave function with the Lorentz
-transformation of the momenta. This depends continuously on the transformation too, provided every
-four-momentum has a neighbourhood of finite measure. So the spin-zero representation is strongly
-continuous on the whole Poincaré group. A small Poincaré transformation changes each state only a
-little. Every element of `ISL(2, ℂ)` is a translation after a Lorentz transformation, so the
-continuity is stated in these two coordinates. Wigner's classification is a classification of
-such continuous representations.
+transformation of the momenta. This depends continuously on the lift of the Lorentz transformation
+in `SL(2, ℂ)` too, provided every four-momentum has a neighbourhood of finite measure. So the
+spin-zero representation is strongly continuous on the whole Poincaré group. A small Poincaré
+transformation changes each state only a little. Every element of `ISL(2, ℂ)` is a translation
+after a Lorentz transformation, so the continuity is first stated in terms of these two parts.
+Wigner's classification is a classification of such continuous representations.
 
 This strong continuity also holds whenever the little group acts trivially on the spin space,
 not only for spin zero. For nonzero spin, a Lorentz transformation also turns the spin at each
@@ -90,6 +90,10 @@ massless orbit away from the ray along the negative z axis, which has measure ze
   transformation close to the identity changes each state only a little.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C` : for any
   spin, the representation is strongly continuous.
+
+- `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_apply` : joint continuity in the
+  element of the Poincaré cover and the state for almost everywhere continuous standard
+  transformations and a locally finite orbit measure.
 
 ## iii. Table of contents
 
@@ -237,6 +241,12 @@ lemma norm_inducedUnitaryRepresentation (g : ISL2C) (f : Lp E 2 μ) :
   rw [inducedUnitaryRepresentation_apply, Lp.norm_toLp,
     eLpNorm_inducedRepresentation ℏ L hL D hD hD' g (Lp.aestronglyMeasurable f), Lp.norm_def]
 
+/-- A lifted Poincaré transformation preserves the distance between one-particle states. -/
+lemma isometry_inducedUnitaryRepresentation (g : ISL2C) :
+    Isometry (inducedUnitaryRepresentation ℏ L hL D hD hD' μ g) :=
+  (⟨inducedUnitaryRepresentation ℏ L hL D hD hD' μ g,
+    norm_inducedUnitaryRepresentation ℏ L hL D hD hD' μ g⟩ : Lp E 2 μ →ₗᵢ[ℂ] Lp E 2 μ).isometry
+
 /-- Every Poincaré transformation `g` keeps the inner product of any two one-particle states. So
 the transition amplitudes between states, and the probabilities computed from them, are the same
 for all inertial observers. So the representation is unitary, as quantum mechanics requires of a
@@ -309,9 +319,7 @@ lemma continuous_inducedUnitaryRepresentation_ofTranslation_apply :
       inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation x.1) x.2 := by
   refine continuous_prod_of_continuous_lipschitzWith' _ 1 (fun a => ?_)
     (fun f => continuous_inducedUnitaryRepresentation_ofTranslation ℏ L hL D hD hD' μ f)
-  refine LipschitzWith.of_dist_le_mul fun f f' => ?_
-  rw [dist_eq_norm, dist_eq_norm, ← map_sub, norm_inducedUnitaryRepresentation, NNReal.coe_one,
-    one_mul]
+  exact (isometry_inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation a)).lipschitzWith
 
 /-- The squared distance between the difference quotient of the state `f` translated by `t • a`
 and `I / ℏ` times the state `⟪k, a⟫ₘ f` is an integral over the four-momenta `k`. Here `a` is a
@@ -598,5 +606,24 @@ lemma continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C [IsLocall
   have h2 := continuous_inducedUnitaryRepresentation_ofSL2C ℏ L hL D hD hD' μ hLc f
   refine (h1.comp (continuous_fst.prodMk (h2.comp continuous_snd))).congr fun x => ?_
   simp only [Function.comp_apply, map_mul, mul_apply_eq_comp]
+
+/-- The one-particle representation is strongly continuous on the Poincaré cover. -/
+lemma continuous_inducedUnitaryRepresentation [IsLocallyFiniteMeasure μ]
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k)
+    (f : Lp E 2 μ) :
+    Continuous fun g => inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f := by
+  have h := continuous_inducedUnitaryRepresentation_ofTranslation_mul_ofSL2C
+    ℏ L hL D hD hD' μ hLc f
+  refine (h.comp (continuous_translation.prodMk continuous_lorentz)).congr fun g => ?_
+  simp only [Function.comp_apply, ofTranslation_mul_ofSL2C]
+
+/-- A one-particle state transformed by an element of the Poincaré cover depends continuously on
+the element and the state together. -/
+lemma continuous_inducedUnitaryRepresentation_apply [IsLocallyFiniteMeasure μ]
+    (hLc : ∀ᵐ k ∂μ, ContinuousAt (fun p : MulAction.orbit (restricted 3) q => (L p).1) k) :
+    Continuous fun x : ISL2C × Lp E 2 μ => inducedUnitaryRepresentation ℏ L hL D hD hD' μ x.1 x.2 :=
+  continuous_prod_of_continuous_lipschitzWith' _ 1
+    (fun g => (isometry_inducedUnitaryRepresentation ℏ L hL D hD hD' μ g).lipschitzWith)
+    (continuous_inducedUnitaryRepresentation ℏ L hL D hD hD' μ hLc)
 
 end Lorentz.ISL2C

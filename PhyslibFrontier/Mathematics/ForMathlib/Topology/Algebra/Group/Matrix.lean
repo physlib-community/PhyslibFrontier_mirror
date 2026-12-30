@@ -26,6 +26,11 @@ many rows and columns. When the entries lie in a pseudometrizable space, so do t
 finitely many rows and columns. Measure theory needs both properties to treat a
 measurable matrix-valued function as almost everywhere strongly measurable.
 
+When the entries lie in a locally compact space, so do the matrices with finitely many rows and
+columns. The special linear group is the closed set of matrices of determinant one, so it is
+locally compact as well when points of the ring are closed. Locally compact groups carry Haar
+measures.
+
 ## ii. Key results
 
 - `Matrix.instFirstCountableTopology` : matrices with countably many rows and columns and entries
@@ -34,13 +39,20 @@ measurable matrix-valued function as almost everywhere strongly measurable.
   first-countable commutative ring is first countable.
 - `Matrix.instSecondCountableTopology` : matrices with countably many rows and columns and entries
   in a second-countable space form a second-countable space.
+- `Matrix.SpecialLinearGroup.instSecondCountableTopology` : the special linear group over a
+  second-countable commutative ring is second countable.
 - `Matrix.instPseudoMetrizableSpace` : matrices with finitely many rows and columns and entries
   in a pseudometrizable space form a pseudometrizable space.
+- `Matrix.instLocallyCompactSpace` : matrices with finitely many rows and columns and entries in a
+  locally compact space form a locally compact space.
+- `Matrix.SpecialLinearGroup.instLocallyCompactSpace` : the special linear group over a locally
+  compact topological commutative ring whose points are closed is locally compact.
 
 ## iii. Table of contents
 
 - A. First countability
 - B. Second countability and metrizability
+- C. Local compactness
 
 ## iv. References
 
@@ -52,6 +64,10 @@ measurable matrix-valued function as almost everywhere strongly measurable.
   spaces are second countable.
   <https://en.wikipedia.org/wiki/Second-countable_space#Properties>.
   [ref: wikipedia_second_countable_space]
+* Wikipedia, Locally compact space, section Properties, closed subsets of locally compact
+  spaces are locally compact.
+  <https://en.wikipedia.org/wiki/Locally_compact_space#Properties>.
+  [ref: wikipedia_locally_compact_space]
 
 -/
 
@@ -99,5 +115,39 @@ instance instPseudoMetrizableSpace {m n R : Type*} [Finite m] [Finite n]
     [TopologicalSpace R] [TopologicalSpace.PseudoMetrizableSpace R] :
     TopologicalSpace.PseudoMetrizableSpace (Matrix m n R) :=
   inferInstanceAs (TopologicalSpace.PseudoMetrizableSpace (m → n → R))
+
+namespace SpecialLinearGroup
+
+/-- The special linear group over a second-countable commutative ring is second countable. -/
+instance instSecondCountableTopology {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
+    [TopologicalSpace R] [SecondCountableTopology R] :
+    SecondCountableTopology (SpecialLinearGroup n R) :=
+  (Topology.IsEmbedding.subtypeVal
+    (p := fun A : Matrix n n R => A.det = 1)).secondCountableTopology
+
+end SpecialLinearGroup
+
+/-!
+
+## C. Local compactness
+
+-/
+
+/-- Matrices with finitely many rows and columns, and entries in a locally compact space, form a
+locally compact space. -/
+instance instLocallyCompactSpace {m n R : Type*} [Finite m] [Finite n]
+    [TopologicalSpace R] [LocallyCompactSpace R] : LocallyCompactSpace (Matrix m n R) :=
+  inferInstanceAs (LocallyCompactSpace (m → n → R))
+
+namespace SpecialLinearGroup
+
+/-- The special linear group over a locally compact topological commutative ring whose points are
+closed is locally compact. -/
+instance instLocallyCompactSpace {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
+    [TopologicalSpace R] [IsTopologicalRing R] [T1Space R] [LocallyCompactSpace R] :
+    LocallyCompactSpace (SpecialLinearGroup n R) :=
+  isClosedEmbedding_val.locallyCompactSpace
+
+end SpecialLinearGroup
 
 end Matrix

@@ -3295,6 +3295,16 @@ and diagonal Poincaré action at zero radius.
 `inducedHelicityDecomposition_symm_single` identifies single-mode reconstruction with the
 helicity-sector embedding `inducedHelicityMode`.
 
+`ISL2C.lean` section F: product topology, locally compact second-countable Hausdorff group,
+continuous spacetime action. Momentum action and translation phase are jointly continuous.
+`InducedUnitaryRepresentation.lean` proves strong and joint continuity on the cover itself;
+`InducedUnitaryRepresentationEquiv.lean` transfers joint continuity to any measurable choice.
+The six concrete families have `continuous_…_apply` lemmas. Second countability and local
+compactness of `SL(n, R)` (and local compactness of matrices) are ForMathlib instances in
+`Topology/Algebra/Group/Matrix.lean`; reviewers rejected proving them as local `have`s in
+`ISL2C.lean`. Docs: name the transforming object ("an element of the Poincaré cover"), not "the
+transformation"; reviewers reject "spinor coordinates" for the `SL(2, ℂ)` component.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3331,9 +3341,7 @@ helicity-sector embedding `inducedHelicityMode`.
    (and of the whole representation, in the coordinates `(a, A)`) is done for spin zero, any
    locally finite invariant measure, and for every spin with a.e.-continuous standard
    transformations: massive spin `j`, spin one, every helicity and continuous spin (see Done).
-   Possible additions: continuity jointly in `(A, f)` (Lipschitz in `f`, as for translations),
-   and a topology on `ISL2C` itself so that strong continuity can be stated without the
-   coordinates `(a, A)`. The four-momentum operators `fourMomentumOperator` with their domains,
+   The four-momentum operators `fourMomentumOperator` with their domains,
    symmetry, `P² = ⟪q, q⟫ₘ`, the translation generator and Poincaré covariance are done (see
    Done). Their dense domain and self-adjointness, linearity in `a`, commuting components and
    the spectrum condition (expectation values `≥ √⟪q, q⟫ₘ √⟪a, a⟫ₘ ‖f‖²` for future causal `q`,

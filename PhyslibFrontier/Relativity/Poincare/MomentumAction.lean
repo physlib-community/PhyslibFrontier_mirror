@@ -66,6 +66,14 @@ noncomputable def momentumAction : MulAction ISL2C (Vector 3) :=
 lemma momentumAction_smul (g : ISL2C) (p : Vector 3) :
     momentumAction.smul g p = toRestrictedLorentzGroup g.lorentz • p := rfl
 
+/-- A four-momentum transformed by an element of the Poincaré cover, acting through its Lorentz
+part, depends continuously on the element and the four-momentum. -/
+lemma continuous_momentumAction_smul :
+    Continuous fun x : ISL2C × Vector 3 => momentumAction.smul x.1 x.2 := by
+  simp only [momentumAction_smul, Subgroup.smul_def, coe_toRestrictedLorentzGroup]
+  exact (continuous_toLorentzGroup.comp (continuous_lorentz.comp continuous_fst)).smul
+    continuous_snd
+
 /-- A pure translation leaves every four-momentum unchanged. -/
 @[simp]
 lemma momentumAction_smul_ofTranslation (a : SpaceTime 3) (p : Vector 3) :

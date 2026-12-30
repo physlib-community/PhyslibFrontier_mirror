@@ -5,9 +5,12 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.Group.Matrix
 public import Physlib.Relativity.SL2C.Cover
 public import Physlib.SpaceAndTime.SpaceTime.Basic
 public import PhyslibFrontier.Relativity.Causality.CausallyFollows
+public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 /-!
 
@@ -39,6 +42,9 @@ The d'Alembertian `SpaceTime.dAlembertian` is invariant under this action. So co
 solution of the Klein–Gordon equation with the action of an element gives another solution, with
 the same mass. This is the spacetime side of the massive spin-zero representations.
 
+We give the cover the product topology of spacetime and `SL(2, ℂ)`. Composition, inversion
+and the action on events are continuous in this topology.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C` : the inhomogeneous `SL(2, ℂ)`, the double cover of the restricted Poincaré
@@ -57,7 +63,7 @@ the same mass. This is the spacetime side of the massive spin-zero representatio
 - `Lorentz.ISL2C.dAlembertian_comp_smul` : the d'Alembertian is invariant under the action.
 - `Lorentz.ISL2C.dAlembertian_comp_smul_eq_smul` : the Klein–Gordon equation is invariant under
   the action.
-
+- `Lorentz.ISL2C.continuous_iff` : continuity amounts to continuity of both parts.
 ## iii. Table of contents
 
 - A. The group
@@ -65,6 +71,7 @@ the same mass. This is the spacetime side of the massive spin-zero representatio
 - C. The action on spacetime
 - D. The double cover of the restricted Poincaré group
 - E. Invariance of the d'Alembertian and the Klein–Gordon equation
+- F. Topology of the cover
 
 ## iv. References
 
@@ -351,6 +358,80 @@ lemma dAlembertian_comp_smul_eq_smul {M : Type} [NormedAddCommGroup M] [NormedSp
     SpaceTime.dAlembertian (fun y => f (g • y)) = a • fun y => f (g • y) := by
   funext x
   rw [dAlembertian_comp_smul hf g x, h, Pi.smul_apply, Pi.smul_apply]
+
+/-!
+
+## F. Topology of the cover
+
+-/
+
+/-- The product topology of spacetime and `SL(2, ℂ)` on the Poincaré cover. -/
+instance : TopologicalSpace ISL2C :=
+  TopologicalSpace.induced (fun g : ISL2C => (g.translation, g.lorentz)) inferInstance
+
+lemma continuous_iff {X : Type*} [TopologicalSpace X] {f : X → ISL2C} :
+    Continuous f ↔ (Continuous fun x => (f x).translation) ∧
+      Continuous fun x => (f x).lorentz := by
+  rw [continuous_induced_rng, continuous_prodMk]
+  rfl
+
+@[fun_prop]
+lemma continuous_translation : Continuous translation := (continuous_iff.mp continuous_id).1
+
+@[fun_prop]
+lemma continuous_lorentz : Continuous lorentz := (continuous_iff.mp continuous_id).2
+
+@[fun_prop]
+lemma continuous_toSL2C : Continuous toSL2C := continuous_lorentz
+
+@[fun_prop]
+lemma continuous_ofTranslation : Continuous ofTranslation :=
+  continuous_iff.mpr ⟨continuous_id, continuous_const⟩
+
+@[fun_prop]
+lemma continuous_ofSL2C : Continuous ofSL2C :=
+  continuous_iff.mpr ⟨continuous_const, continuous_id⟩
+
+/-- Splitting an element into its translation and its `SL(2, ℂ)` matrix identifies the Poincaré
+cover with the product of spacetime and `SL(2, ℂ)`. -/
+lemma isHomeomorph_translation_lorentz :
+    IsHomeomorph (fun g : ISL2C => (g.translation, g.lorentz)) := by
+  let e : ISL2C ≃ₜ SpaceTime 3 × SL(2, ℂ) :=
+    { toFun := fun g => (g.translation, g.lorentz)
+      invFun := fun x => ⟨x.1, x.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl
+      continuous_toFun := continuous_translation.prodMk continuous_lorentz
+      continuous_invFun := continuous_iff.mpr ⟨continuous_fst, continuous_snd⟩ }
+  exact e.isHomeomorph
+
+instance : T2Space ISL2C := isHomeomorph_translation_lorentz.isEmbedding.t2Space
+
+instance : SecondCountableTopology ISL2C :=
+  isHomeomorph_translation_lorentz.isEmbedding.secondCountableTopology
+
+instance : LocallyCompactSpace ISL2C :=
+  isHomeomorph_translation_lorentz.homeomorph.isClosedEmbedding.locallyCompactSpace
+
+attribute [local fun_prop] continuous_toLorentzGroup
+
+/-- Composition and inversion of lifted Poincaré transformations are continuous. -/
+instance : IsTopologicalGroup ISL2C where
+  continuous_mul := by
+    rw [continuous_iff]
+    simp only [translation_mul, lorentz_mul]
+    constructor <;> fun_prop
+  continuous_inv := by
+    rw [continuous_iff]
+    simp only [translation_inv, lorentz_inv]
+    constructor <;> fun_prop
+
+/-- The image of a spacetime event under an element of the Poincaré cover `ISL(2, ℂ)` depends
+continuously on the element and the event. -/
+instance : ContinuousSMul ISL2C (SpaceTime 3) where
+  continuous_smul := by
+    simp only [smul_def]
+    fun_prop
 
 end ISL2C
 
