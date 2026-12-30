@@ -3305,6 +3305,30 @@ compactness of `SL(n, R)` (and local compactness of matrices) are ForMathlib ins
 `ISL2C.lean`. Docs: name the transforming object ("an element of the Poincaré cover"), not "the
 transformation"; reviewers reject "spinor coordinates" for the `SL(2, ℂ)` component.
 
+Massive helicity operator: new `Poincare/HelicityOperator.lean`, `ISL2C.helicityOperator μ n`
+(any orbit `q`, any measure; bounded, built with `LinearMap.mkContinuous` like
+`fourMomentumResolvent`; multiplies by `toEuclideanCLM (∑ i, ((k (inr i) / ‖k.spatialPart‖ : ℝ) :
+ℂ) • spinMatrix n i)`, zero at zero spatial momentum; no separate helicity-matrix definition, so the
+file keeps one definition). Lemmas: `coeFn_…`, `coeFn_…_eq_sum_spinOperator`, `inner_…_left`,
+`isSelfAdjoint_…` (matrix via `isSelfAdjoint_sum`, `Complex.coe_smul`, `IsSelfAdjoint.all`),
+`helicityOperator_one_helicityOperator_one` (spin one-half: `H² = 1/4` on states vanishing at
+zero spatial momentum), four-momentum domain and commutation, `coeFn_pauliLubanskiOperator_standardBoost_inl`
+(`W⁰ f =ᵐ ‖k⃗‖ • H f` for `standardBoost`, any measure on the rest-momentum orbit; orbit points
+are on the shell by `Set.ext_iff.1 (massShell_eq_orbit_restMomentum hm) _`),
+`inducedUnitaryRepresentation_ofTranslation_helicityOperator` (any `L`, `D`) and
+`inducedUnitaryRepresentationSpin_ofSL2C_helicityOperator` (`SU(2)` rotations commute, on `μₘ`).
+Helpers: `LorentzGroup/Rotations.lean` `norm_spatialPart_rotation_smul` and
+`rotation_smul_apply_inr_div_norm_spatialPart` (a rotation turns the direction of motion;
+reviewers placed it there, not in the helicity file, since it never mentions helicity);
+`RestMomentum/SpinRep.lean`
+`spinRepresentation_toEuclideanCLM_sum_smul_spinMatrix_apply` (the spin along any real `u`
+turns with the little group, `u ↦ R u`; reuse it); `SpinMatrix.lean` section F
+`sum_smul_spinMatrix_one_mul_self` (`(u·S)² = (∑ u_i² / 4) • 1` for `n = 1`, via
+`vectorMatrix_sq`). Cites Wikipedia Helicity (particle physics) `#Overview`
+(`wikipedia_helicity_particle_physics`). Tips: `ContinuousLinearMap.sum_apply` does not exist,
+use root `sum_apply`/`smul_apply`; `rw` with `massShell_eq_orbit_restMomentum` at `k.2` fails
+(motive), use `Set.ext_iff`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3366,9 +3390,12 @@ transformation"; reviewers reject "spinor coordinates" for the `SL(2, ℂ)` comp
    their dense domain and Poincaré covariance are done (see Done). Next: possibly
    essential self-adjointness on the states of bounded four-momentum, `W²` and `W·P` restated on
    that dense set without domain hypotheses (the matrix-level canonical-spin formulas
-   `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost` are done, see Done; possibly
-   their operator form on `L²`, e.g. `W⁰` as `∑ i, k^i S_i` a.e., and the helicity operator
-   `W⁰ / |k⃗|`), and a massless version (`W^μ = λ P^μ` on the helicity spaces). The massive light-front boost
+   `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost` are done, see Done, and so
+   is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e., see Done; next for
+   helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of rotation taking
+   `ẑ` to `k̂`, e.g. from `exists_rotation_smul_eq`), its behaviour under boosts along the
+   momentum, and light-front helicity), and a massless version (`W^μ = λ P^μ` on the helicity
+   spaces). The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)

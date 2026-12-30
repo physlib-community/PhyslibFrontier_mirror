@@ -40,6 +40,10 @@ the particles.
   block of its matrix.
 - `LorentzGroup.sum_sq_sum_rotation_val_mul` : that spatial block does not change the length of a
   spatial vector.
+- `LorentzGroup.norm_spatialPart_rotation_smul` : a rotation does not change the length of the
+  spatial part.
+- `LorentzGroup.rotation_smul_apply_inr_div_norm_spatialPart` : a rotation turns the direction of
+  motion of a four-momentum.
 - `LorentzGroup.sum_rotation_val_mul_rotation_val` : the spatial rows of its matrix are
   orthonormal.
 - `LorentzGroup.exists_rotation_smul_eq` : in `3 + 1` dimensions, every Lorentz vector is a
@@ -140,6 +144,25 @@ lemma sum_sq_sum_rotation_val_mul (R : Rotations d) (u : Fin d → ℝ) :
     rw [dotProduct_mulVec, ← mulVec_transpose, mulVec_mulVec, hM, one_mulVec, dotProduct_comm]
   simp only [dotProduct, mulVec, sq] at key ⊢
   exact key
+
+/-- A rotation does not change the length of the spatial part of a Lorentz vector. -/
+lemma norm_spatialPart_rotation_smul (R : Rotations d) (p : Lorentz.Vector d) :
+    ‖(R.1 • p).spatialPart‖ = ‖p.spatialPart‖ := by
+  rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
+  simp only [Real.norm_eq_abs, sq_abs]
+  refine congrArg Real.sqrt ((Finset.sum_congr rfl fun i _ => ?_).trans
+    (sum_sq_sum_rotation_val_mul R fun j => p.spatialPart j))
+  exact congrArg (· ^ 2) (spatialPart_rotation_smul R p i)
+
+/-- The direction of motion of a rotated four-momentum is the rotation of its original direction of
+motion. -/
+lemma rotation_smul_apply_inr_div_norm_spatialPart (R : Rotations d) (p : Lorentz.Vector d)
+    (j : Fin d) :
+    (R.1 • p) (Sum.inr j) / ‖(R.1 • p).spatialPart‖ =
+      ∑ i, R.1.1 (Sum.inr j) (Sum.inr i) * (p (Sum.inr i) / ‖p.spatialPart‖) := by
+  rw [norm_spatialPart_rotation_smul, ← Lorentz.Vector.spatialPart_apply_eq_toCoord,
+    spatialPart_rotation_smul, Finset.sum_div]
+  simp only [mul_div_assoc]
 
 open Matrix in
 /-- The spatial rows of the matrix of a rotation are orthonormal. -/

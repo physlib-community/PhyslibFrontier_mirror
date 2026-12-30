@@ -69,6 +69,8 @@ rotation changes. For `n = 2` it is equivalent to the rotation of polarization v
   generates the rotations about this axis.
 - `Lorentz.Vector.spinRepresentation_toEuclideanCLM_spinMatrix_apply` : the spin operators
   transform as a vector under the little group.
+- `Lorentz.Vector.spinRepresentation_toEuclideanCLM_sum_smul_spinMatrix_apply` : so does the spin
+  component along any direction.
 - `Lorentz.Vector.spinRepresentation_rotationAxis_two_pi` and
   `Lorentz.Vector.spinRepresentation_axisAngleRotation_two_pi` : a rotation by `2 π` acts by
   `(-1) ^ n`.
@@ -279,6 +281,24 @@ lemma spinRepresentation_toEuclideanCLM_spinMatrix_apply (hm : m ≠ 0)
   simp only [map_mul, Finset.sum_mul, map_sum, Matrix.smul_mul, map_smul, mul_apply_eq_comp] at h'
   rw [spinRepresentation_apply, spinRepresentation_apply]
   simpa using h'.symm
+
+/-- The spin component along any direction transforms as a vector under the little group of a
+particle of nonzero mass. -/
+lemma spinRepresentation_toEuclideanCLM_sum_smul_spinMatrix_apply (hm : m ≠ 0)
+    (A : (MulAction.stabilizer (restricted 3) (restMomentum c m : Vector 3)).comap
+      toRestrictedLorentzGroup) (u : Fin 3 → ℝ) (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    spinRepresentation c m n A
+        (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+          (∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i) v) =
+      Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (∑ j, ((∑ i, (toLorentzGroup A.1).1 (Sum.inr j) (Sum.inr i) * u i : ℝ) : ℂ) •
+          lorentzAlgebra.spinMatrix n j) (spinRepresentation c m n A v) := by
+  simp only [map_sum, map_smul, sum_apply, smul_apply,
+    spinRepresentation_toEuclideanCLM_spinMatrix_apply hm, Finset.smul_sum, smul_smul,
+    Complex.ofReal_sum, Complex.ofReal_mul, Finset.sum_smul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+  rw [mul_comm]
 
 /-- A rotation by `2 π` about any coordinate axis multiplies every spin state by `(-1) ^ n`. So
 the states of integer spin come back to themselves after a full turn, and the states of
