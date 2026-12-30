@@ -72,6 +72,11 @@ they are Minkowski squares of four-momenta.
   for positive masses in at least one spatial dimension each channel invariant ranges from
   the larger threshold to infinity, including the endpoint.
 
+- `BoostRotation.lean` in the complex vector and scattering folders constructs an entire
+  curve from any configuration to total reversal on its Lorentz orbit, preserving the shell
+  and invariants. Real rapidity invariance extends on a connected analytic domain at fixed
+  angle. This does not connect distinct channels.
+
 ## Next steps
 
 1. Study the connected complex Lorentz subgroup relevant to analytic continuation.
