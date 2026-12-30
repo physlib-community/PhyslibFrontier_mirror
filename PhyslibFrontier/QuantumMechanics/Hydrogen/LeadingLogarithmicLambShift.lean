@@ -1,0 +1,105 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicEnergyLevel
+/-!
+
+# The leading logarithmic Lamb shift of hydrogen
+
+## i. Overview
+
+We use the sign convention that a positive Lamb shift puts the first excited S level
+above the lower P level. We compute the energy difference, not the transition frequency.
+This approximation omits nonlogarithmic terms, including vacuum polarization.
+
+## ii. Key results
+
+- `HydrogenAtom.leadingLogarithmicLambShift_eq_mul_log` : the explicit hydrogen estimate.
+- `HydrogenAtom.tendsto_leadingLogarithmicLambShift_div_diracEnergyLevel_sub` : the Lamb shift
+  becomes small compared with the P splitting in the nonrelativistic limit.
+
+## iii. Table of contents
+
+- A. The first excited doublet
+- B. Comparison with the P splitting
+
+## iv. References
+
+* M. I. Eides, H. Grotch, V. A. Shelyuto, Theory of Light Hydrogenlike Atoms, section V,
+  equations (30)–(32), <https://arxiv.org/pdf/hep-ph/0002158#page=23>.
+  [ref: eides_grotch_shelyuto_2001]
+
+-/
+
+@[expose] public section
+
+namespace QuantumMechanics
+namespace HydrogenAtom
+noncomputable section
+open Real Filter Topology
+
+variable (H : HydrogenAtom 3) (c : SpeedOfLight)
+
+/-!
+## A. The first excited doublet
+-/
+
+/-- The hydrogen Lamb shift in the leading logarithmic approximation, defined as the
+energy of `2S_{1/2}` minus that of `2P_{1/2}`. -/
+def leadingLogarithmicLambShift : ℝ :=
+  H.leadingLogarithmicEnergyLevel c 1 (-1) - H.leadingLogarithmicEnergyLevel c 1 1
+
+/-- The leading logarithmic Lamb shift comes entirely from the first excited S state. -/
+lemma leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection :
+    H.leadingLogarithmicLambShift c = H.leadingLogarithmicCorrection c 1 (-1) :=
+  H.leadingLogarithmicEnergyLevel_neg_one_sub_one c 1
+
+/-- The leading logarithmic Lamb shift is one eighth of the corresponding ground state
+correction. -/
+lemma leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection_zero_neg_one_div :
+    H.leadingLogarithmicLambShift c = H.leadingLogarithmicCorrection c 0 (-1) / 8 := by
+  rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection,
+    leadingLogarithmicCorrection_neg_one_eq_zero_neg_one_div]
+  norm_num
+
+/-- In units of the electron rest energy the leading logarithmic Lamb shift scales as
+the fifth power of the fine-structure constant times the logarithm of its inverse square. -/
+lemma leadingLogarithmicLambShift_eq_mul_log :
+    H.leadingLogarithmicLambShift c = H.m * (c : ℝ) ^ 2 * H.fineStructureConstant c ^ 5 *
+      log (1 / H.fineStructureConstant c ^ 2) / (6 * π) := by
+  rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection,
+    leadingLogarithmicCorrection_neg_one, Nat.cast_one]
+  field_simp
+  ring
+
+/-- The leading logarithmic hydrogen Lamb shift is positive for weak attractive coupling. -/
+lemma leadingLogarithmicLambShift_pos (hk : 0 < H.k) (hα : H.fineStructureConstant c < 1) :
+    0 < H.leadingLogarithmicLambShift c :=
+  sub_pos.mpr (H.leadingLogarithmicEnergyLevel_one_lt_neg_one c 1 hk hα)
+
+/-!
+## B. Comparison with the P splitting
+-/
+
+/-- The ratio of the leading logarithmic Lamb shift to the Dirac splitting of the first
+excited P levels tends to zero in the nonrelativistic limit. -/
+lemma tendsto_leadingLogarithmicLambShift_div_diracEnergyLevel_sub (hk : H.k ≠ 0) :
+    Tendsto (fun c : SpeedOfLight => H.leadingLogarithmicLambShift c /
+      (H.diracEnergyLevel c 0 (-2) - H.diracEnergyLevel c 1 1))
+      (comap SpeedOfLight.val atTop) (𝓝 0) := by
+  have h := (H.tendsto_leadingLogarithmicCorrection_div_fineStructureConstant_sq 1 (-1)).div
+    (H.tendsto_diracEnergyLevel_zero_neg_two_sub_one_one_div_fineStructureConstant_sq hk)
+    (div_ne_zero (H.rydbergEnergy_pos hk).ne' (by norm_num))
+  rw [zero_div] at h
+  refine h.congr' (Eventually.of_forall fun c => ?_)
+  simp only [Pi.div_apply]
+  rw [leadingLogarithmicLambShift_eq_leadingLogarithmicCorrection,
+    div_div_div_cancel_right₀ (pow_ne_zero 2 (H.fineStructureConstant_ne_zero c hk))]
+
+end
+end HydrogenAtom
+end QuantumMechanics

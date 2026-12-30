@@ -102,6 +102,12 @@ The private denominator estimate uses `x = α²` and gives `1 ≤ D ≤ 16` and 
 The exact gap and denominator bounds share the three square identities in the private
 `diracEnergyLevel_zero_neg_two_and_one_one_eq_mul_sqrt_and_radical_sq_eq` lemma.
 
+`LeadingLogarithmicCorrection`, `LeadingLogarithmicEnergyLevel` and `LeadingLogarithmicLambShift` implement
+Eides et al. section V eq. (30) for hydrogen (fixed point nucleus, Z = 1), as input.
+The S correction scales as the inverse cube of principal quantum number. The 2S–2P
+shift is positive for weak attraction and is negligible compared with the P gap as
+c tends to infinity. The corrected 2S level eventually lies below the upper P level.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
@@ -111,20 +117,10 @@ The exact gap and denominator bounds share the three square identities in the pr
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. The Lamb shift itself. Define the shifted levels as Dirac level plus a radiative correction,
-   and the Lamb shift as the `2S_{1/2}`–`2P_{1/2}` difference. Leading order for S states:
-   Bethe's formula `ΔE = (4 α (Zα)⁴ m c² / (3 π n³)) (ln(1 / (Zα)²) - ln k₀ + 19/30)`, or
-   the estimate `ΔE = (2 π Zα / 3) ⟨r²⟩ |ψ(0)|²` (Eides–Grotch–Shelyuto, section V,
-   eqs. (29) and (30)); P states have `ψ(0) = 0`. In that estimate `⟨r²⟩` is the mean-square
-   radius of the electron's charge, smeared by the emission and absorption of virtual photons
-   (in Welton's picture the mean-square displacement `⟨(δr)²⟩` of the electron by the vacuum
-   field). It is not the expectation of `r²` in the bound state `ψ`. The formula is in natural
-   units `ℏ = c = 1`, so with `Constants.ℏ` and `c : SpeedOfLight` it needs factors of `ℏ`
-   and `c`. Bethe's formula is written here from memory. Check the constants of both formulas
-   against a reference before formalizing them. Note: `HydrogenAtom` only has `k`, so
-   `fineStructureConstant` is `Zα`; the radiative `α` (coupling of the electron to the
-   radiation field) is the same number only for `Z = 1`. A hydrogen-like ion needs `Z` or the
-   radiative `α` as a separate input.
+2. Derive the leading logarithmic estimate from the contact interaction in eqs. (28)–(30).
+   Use the electron charge smearing radius, not the bound state radius. Extend beyond
+   leading log with vacuum polarization and Bethe logarithms. For ions keep the radiative
+   coupling separate from the Coulomb coupling.
 3. The wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
 4. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
