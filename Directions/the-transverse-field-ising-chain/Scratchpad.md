@@ -2,4 +2,6 @@ Done in CondensedMatter/LatticeModels/TransverseFieldIsingChain (Basic and the D
 
 Done in FermionBoundary: periodic and antiperiodic grids for n + 1 sites, plane-wave boundary signs, exact finite minima, strict antiperiodic excess at positive field ratio and convergence of both minima to the bulk gap.
 
-Later: spin Hamiltonian, Jordan–Wigner map with parity boundary term, connect parity sectors to FermionBoundary, Fourier transform and fermionic Bogoliubov rotation, operator diagonalization with physical parity constraints.
+Done in SpinParity, PauliX, PauliZ, SpinHamiltonian, SkewMajorana, FermionBoundary.Basic and QuadraticHamiltonian: Pauli operators in the transverse occupation basis, self-adjoint periodic Hamiltonian, conserved parity, Jordan–Wigner bulk and closing bonds, equality with the quadratic Majorana Hamiltonian on states of parity minus the FermionBoundary sign. PauliZ includes the Majorana parity-string identity. SkewMajorana uses creation minus annihilation.
+
+Next: full paired Majorana relations and creation/annihilation CAR, Fourier transform on the two momentum grids, fermionic Bogoliubov rotation and operator diagonalization with physical parity constraints. Connect the mode energies to Dispersion.

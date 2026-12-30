@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
@@ -47,6 +48,12 @@ inductive FermionBoundary where
   | antiperiodic
 
 namespace FermionBoundary
+
+/-- Sign acquired by a fermion crossing the boundary between the
+last and first sites of the ring. -/
+def boundarySign : FermionBoundary → ℂ
+  | periodic => 1
+  | antiperiodic => -1
 
 /-- Phase angle accumulated by a plane wave in one circuit, modulo a full turn. -/
 def twist : FermionBoundary → ℝ
