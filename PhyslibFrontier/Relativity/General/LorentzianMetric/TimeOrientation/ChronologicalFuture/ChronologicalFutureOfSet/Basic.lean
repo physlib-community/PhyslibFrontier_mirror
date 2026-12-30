@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.Basic
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.CausalFuture.CausalFutureOfSet
 /-!
 
 # Chronological futures of sets
@@ -23,6 +24,7 @@ is unchanged if observers may also depart from limit points of the set.
 ## iii. Table of contents
 
 - A. Chronological futures of sets
+- B. Interiors and closures
 
 ## iv. References
 
@@ -101,6 +103,55 @@ lemma chronologicalFutureOfSet_closure (A : Set M) :
   · intro h
     obtain ⟨p, hp, hpq⟩ := mem_chronologicalFutureOfSet_iff.mp h
     exact mem_chronologicalFutureOfSet_iff.mpr ⟨p, subset_closure hp, hpq⟩
+
+variable (T) in
+lemma chronologicalFutureOfSet_subset_causalFutureOfSet (A : Set M) :
+    T.chronologicalFutureOfSet A ⊆ T.causalFutureOfSet A := by
+  intro q hq
+  obtain ⟨p, hp, hpq⟩ := mem_chronologicalFutureOfSet_iff.mp hq
+  exact mem_causalFutureOfSet_iff.mpr ⟨p, hp, T.chronologicalFuture_subset_causalFuture p hpq⟩
+
+variable (T) in
+lemma chronologicalFutureOfSet_subset_interior_causalFutureOfSet (A : Set M) :
+    T.chronologicalFutureOfSet A ⊆ interior (T.causalFutureOfSet A) :=
+  interior_maximal (T.chronologicalFutureOfSet_subset_causalFutureOfSet A)
+    (T.isOpen_chronologicalFutureOfSet A)
+
+/-!
+
+## B. Interiors and closures
+
+-/
+
+variable [I.Boundaryless]
+
+variable (T) in
+lemma subset_closure_chronologicalFutureOfSet (A : Set M) :
+    A ⊆ closure (T.chronologicalFutureOfSet A) := by
+  intro p hp
+  exact closure_mono (fun q hq ↦ mem_chronologicalFutureOfSet_iff.mpr ⟨p, hp, hq⟩)
+    (T.self_mem_closure_chronologicalFuture p)
+
+variable (T) in
+/-- The interior of the closure of a source’s chronological future is its chronological future. -/
+lemma interior_closure_chronologicalFutureOfSet (A : Set M) :
+    interior (closure (T.chronologicalFutureOfSet A)) = T.chronologicalFutureOfSet A := by
+  refine Subset.antisymm ?_ (interior_maximal subset_closure (T.isOpen_chronologicalFutureOfSet A))
+  intro q hq
+  obtain ⟨r, hr, hrq⟩ := mem_closure_iff.mp (T.self_mem_closure_chronologicalPast q)
+    _ isOpen_interior hq
+  have h := mem_chronologicalFutureOfSet_of_mem_closure_of_mem_chronologicalFuture
+    (interior_subset hr) (mem_chronologicalPast_iff.mp hrq)
+  obtain ⟨s, hs, hsq⟩ := mem_chronologicalFutureOfSet_iff.mp h
+  obtain ⟨p, hp, hps⟩ := mem_chronologicalFutureOfSet_iff.mp hs
+  exact mem_chronologicalFutureOfSet_iff.mpr ⟨p, hp, mem_chronologicalFuture_trans hps hsq⟩
+
+variable (T) in
+/-- An open region of emission events lies in its own chronological future. -/
+lemma subset_chronologicalFutureOfSet_of_isOpen (hA : IsOpen A) :
+    A ⊆ T.chronologicalFutureOfSet A := by
+  rw [← T.interior_closure_chronologicalFutureOfSet A]
+  exact interior_maximal (T.subset_closure_chronologicalFutureOfSet A) hA
 
 end TimeOrientation
 

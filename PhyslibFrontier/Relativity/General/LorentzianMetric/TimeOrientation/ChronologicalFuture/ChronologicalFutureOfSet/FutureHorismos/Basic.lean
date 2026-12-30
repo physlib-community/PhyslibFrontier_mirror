@@ -41,6 +41,7 @@ reach the endpoint as well.
 
 - A. Events on the future horismos
 - B. Consequences of push-up
+- C. The boundary of the causal future
 
 ## iv. References
 
@@ -146,6 +147,31 @@ lemma futureHorismos_futureHorismos_of_isAchronal
   obtain ⟨x, hx, hxp⟩ := (mem_futureHorismos_iff.mp hp).1
   exact mem_futureHorismos_iff.mpr ⟨⟨x, hx, mem_causalFuture_trans hxp hpq⟩,
     fun y hy ↦ hn y (hA.subset_futureHorismos hy)⟩
+
+/-!
+
+## C. The boundary of the causal future
+
+-/
+
+variable [I.Boundaryless]
+
+/-- With timelike-last push-up, the future horismos of a set consists of the events on
+the boundary of its causal future that a causal signal from the set can reach. -/
+lemma HasCausalTimelikePushUp.futureHorismos_eq_inter_frontier_causalFutureOfSet
+    (h : T.HasCausalTimelikePushUp) (A : Set M) :
+    T.futureHorismos A = T.causalFutureOfSet A ∩ frontier (T.causalFutureOfSet A) := by
+  rw [frontier, h.interior_causalFutureOfSet]
+  ext q
+  exact ⟨fun hq ↦ ⟨hq.1, subset_closure hq.1, hq.2⟩, fun hq ↦ ⟨hq.1, hq.2.2⟩⟩
+
+/-- With timelike-last push-up the horismos fills the boundary of the source's causal
+future exactly when that future is closed. -/
+lemma HasCausalTimelikePushUp.futureHorismos_eq_frontier_causalFutureOfSet_iff
+    (h : T.HasCausalTimelikePushUp) (A : Set M) :
+    T.futureHorismos A = frontier (T.causalFutureOfSet A) ↔ IsClosed (T.causalFutureOfSet A) := by
+  rw [h.futureHorismos_eq_inter_frontier_causalFutureOfSet, inter_eq_right,
+    frontier_subset_iff_isClosed]
 
 end TimeOrientation
 

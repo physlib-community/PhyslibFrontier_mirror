@@ -192,23 +192,41 @@ hyperbolic spacetime is the closure of its chronological future. -/
 lemma causalFutureOfSet_eq_closure_chronologicalFutureOfSet (hpush : T.HasCausalTimelikePushUp)
     {A : Set M} (hA : IsCompact A) :
     T.causalFutureOfSet A = closure (T.chronologicalFutureOfSet A) := by
-  apply Subset.antisymm
-  · intro q hq
-    obtain ⟨p, hp, hpq⟩ := mem_causalFutureOfSet_iff.mp hq
-    exact closure_mono (fun _ hr ↦ mem_chronologicalFutureOfSet_iff.mpr
-      ⟨p, hp, hpush hpq hr⟩) (T.self_mem_closure_chronologicalFuture q)
-  · refine closure_minimal ?_ (h.isClosed_causalFutureOfSet hA)
-    intro q hq
-    obtain ⟨p, hp, hpq⟩ := mem_chronologicalFutureOfSet_iff.mp hq
-    exact mem_causalFutureOfSet_iff.mpr ⟨p, hp, T.chronologicalFuture_subset_causalFuture p hpq⟩
+  rw [← hpush.closure_causalFutureOfSet, (h.isClosed_causalFutureOfSet hA).closure_eq]
+
+/-- Under timelike-last push-up the future horismos of a compact source in a globally
+hyperbolic spacetime is the boundary of its causal future. -/
+lemma futureHorismos_eq_frontier_causalFutureOfSet (hpush : T.HasCausalTimelikePushUp)
+    {A : Set M} (hA : IsCompact A) :
+    T.futureHorismos A = frontier (T.causalFutureOfSet A) :=
+  (hpush.futureHorismos_eq_frontier_causalFutureOfSet_iff A).mpr (h.isClosed_causalFutureOfSet hA)
 
 /-- Under causal-timelike push-up the future horismos of a compact source in a globally
 hyperbolic spacetime is the boundary of its chronological future. -/
 lemma futureHorismos_eq_frontier_chronologicalFutureOfSet (hpush : T.HasCausalTimelikePushUp)
     {A : Set M} (hA : IsCompact A) :
     T.futureHorismos A = frontier (T.chronologicalFutureOfSet A) := by
-  rw [futureHorismos, h.causalFutureOfSet_eq_closure_chronologicalFutureOfSet hpush hA,
-    frontier, (T.isOpen_chronologicalFutureOfSet A).interior_eq]
+  rw [h.futureHorismos_eq_frontier_causalFutureOfSet hpush hA, hpush.frontier_causalFutureOfSet]
+
+/-- In a globally hyperbolic spacetime with timelike-last push-up a compact achronal set
+is future trapped exactly when its causal future has compact boundary. -/
+lemma isFutureTrappedSet_iff_isCompact_frontier_causalFutureOfSet
+    (hpush : T.HasCausalTimelikePushUp) {A : Set M} (hA : IsCompact A) (hach : T.IsAchronal A) :
+    T.IsFutureTrappedSet A ↔ IsCompact (frontier (T.causalFutureOfSet A)) := by
+  rw [← h.futureHorismos_eq_frontier_causalFutureOfSet hpush hA]
+  exact ⟨fun ht ↦ ht.isCompact_futureHorismos, fun hc ↦ ⟨hA.isClosed, hach, hc⟩⟩
+
+/-- In a globally hyperbolic spacetime with timelike-last push-up a timelike observer
+entering the causal future of a compact source meets the source's future horismos
+exactly once. -/
+lemma existsUnique_mem_futureHorismos (hpush : T.HasCausalTimelikePushUp)
+    {A : Set M} (hA : IsCompact A) {γ : ℝ → M} {a b : ℝ} (hab : a ≤ b)
+    (hγ : T.IsFutureDirectedTimelikeCurveOn γ (Set.Icc a b))
+    (ha : γ a ∉ T.causalFutureOfSet A) (hb : γ b ∈ T.causalFutureOfSet A) :
+    ∃! t, t ∈ Set.Icc a b ∧ γ t ∈ T.futureHorismos A := by
+  rw [h.futureHorismos_eq_frontier_causalFutureOfSet hpush hA]
+  apply hpush.existsUnique_mem_frontier_causalFutureOfSet hab hγ _ hb
+  rwa [(h.isClosed_causalFutureOfSet hA).closure_eq]
 
 /-- In a globally hyperbolic spacetime a compact achronal set is future trapped if its
 future horismos lies in a compact region. -/

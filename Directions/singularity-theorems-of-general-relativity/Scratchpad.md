@@ -133,6 +133,8 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - `causalDiamondOfSets_idempotent` simplifies the causal convex hull of a diamond.
 
+- Boundaryless models: `HasCausalTimelikePushUp` characterizes timelike-last push-up by interiors or closures. It also gives achronality and unique timelike meetings with the boundary of a causal future under push-up. `FutureHorismos/Basic` identifies the future horismos with the part of the causal future's boundary that causal signals from the source can reach. For compact sources under push-up, `IsGloballyHyperbolic` identifies the horismos with the entire boundary, proves a unique timelike encounter on entry and gives a trapping criterion for achronal sources.
+
 ## Next steps
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
@@ -143,7 +145,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    `chronologicalFuture` with `Lorentz.Vector.interiorFutureLightCone`
    (`Relativity/Causality/InteriorFutureLightCone.lean`).
 2. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
-   Then show that the boundary of `I⁺(A)` is the boundary of `J⁺(A)` and `interior (J⁺(p)) = I⁺(p)`. It is much harder than
+   This is much harder than
    openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,
    Proposition 46), or one works in normal neighbourhoods, which need geodesics (step 3).
 3. The Levi-Civita connection of a Lorentzian metric. Mathlib's construction
@@ -153,7 +155,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 4. Null focusing (Section 3.2): the Raychaudhuri inequality `θ' ≤ -θ²/d` with `θ(a) < 0` makes `θ`
    diverge before `a - d/θ(a)`. The analysis does not need the geometry, so it can be done early,
    but it should be stated for the expansion of a family of geodesics.
-5. Relate the horismos to the boundary of the causal future under global hyperbolicity, develop
+5. Develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
 
