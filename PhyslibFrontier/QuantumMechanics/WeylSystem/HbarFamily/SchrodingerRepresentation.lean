@@ -240,6 +240,30 @@ lemma tendsto_inner_displacedState_schrodingerRepresentation {Ω : ℝ → Space
       (𝓝[≠] 0) (𝓝 (cexp (I * ClassicalMechanics.linearObservable x p q))) :=
   tendsto_inner_displacedState_apply_displacedState_linearObservable _ hΩ x p q
 
+open ClassicalMechanics in
+/-- In the Schrödinger representation there is a family of quasi-free states with vacuum
+covariance whose displacements recover the classical plane-wave bracket from the mean Weyl
+commutator divided by `iℏ` as the reduced Planck constant `ℏ` tends to zero. -/
+lemma exists_tendsto_inner_displacedState_scaledCommutator_schrodingerRepresentation (n : ℕ) :
+    ∃ Ω : ℝ → SpaceDHilbertSpace n,
+      (∀ ℏ : ℝ, ℏ ≠ 0 →
+        (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) (Ω ℏ)) ∧
+      ∀ (x y : Space n × Space n) (p q : Space n),
+        Tendsto (fun ℏ : ℝ =>
+          let W := schrodingerRepresentation n
+          let χ := W.displacedState ℏ (p, -q) (Ω ℏ)
+          ⟪χ, W.scaledCommutator ℏ x y χ⟫_ℂ)
+          (𝓝[≠] 0) (𝓝 (complexPoissonBracket (fun r s => cexp (I * linearObservable x r s))
+            (fun r s => cexp (I * linearObservable y r s)) p q)) := by
+  have hex (ℏ : ℝ) : ∃ Ω : SpaceDHilbertSpace n, ℏ ≠ 0 →
+      (schrodingerRepresentation n ℏ).IsQuasiFree (|ℏ| • Space.vacuumCovariance n) Ω := by
+    by_cases h : ℏ = 0
+    · exact ⟨0, fun hn => (hn h).elim⟩
+    obtain ⟨Ω, hΩ⟩ := exists_isQuasiFree_schrodingerRepresentation n h
+    exact ⟨Ω, fun _ => hΩ⟩
+  choose Ω hΩ using hex
+  exact ⟨Ω, hΩ, tendsto_inner_displacedState_scaledCommutator_linearObservable _ hΩ⟩
+
 end HbarFamily
 
 end WeylSystem

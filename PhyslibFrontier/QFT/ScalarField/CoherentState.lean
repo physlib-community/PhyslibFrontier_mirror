@@ -50,6 +50,9 @@ regular representation, which is an example for the commutators in
 - `QuantumScalarField.tendsto_inner_coherentState_prod_generator` : the correlation functions of the
   field operators tend to the products of the smeared classical fields.
 
+- `QuantumScalarField.tendsto_inner_coherentState_scaledCommutator` : the mean scaled
+  commutator tends to the classical bracket of the exponentiated smeared fields.
+
 ## iii. Table of contents
 
 - A. Coherent states
@@ -151,6 +154,21 @@ lemma tendsto_inner_coherentState_prod_ofFn_apply_coherentState
   simp only [smearedField_toLp]
   exact W.tendsto_inner_displacedState_prod_ofFn_apply_displacedState (symplecticForm_isAlt d) hΩ
     _ x
+
+/-- As the reduced Planck constant `ℏ` tends to zero with quasi-free vacuum covariance
+proportional to `|ℏ|`, the mean Weyl commutator divided by `iℏ` in a scalar coherent state tends
+to the Poisson bracket of the exponentiated smeared fields at the classical field data. -/
+lemma tendsto_inner_coherentState_scaledCommutator (W : QuantumScalarField d (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))} {Ω : ℝ → H}
+    (hΩ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ω ℏ))
+    (x y : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) (π φ : 𝓢(Space d, ℝ)) :
+    Tendsto (fun ℏ : ℝ => ⟪W.coherentState ℏ π φ (Ω ℏ),
+      W.scaledCommutator ℏ x y (W.coherentState ℏ π φ (Ω ℏ))⟫_ℂ)
+      (𝓝[≠] 0) (𝓝 (ClassicalMechanics.complexPoissonBracket
+        (fun r s => cexp (I * smearedField x r s)) (fun r s => cexp (I * smearedField y r s))
+        (π.toLp 2) (φ.toLp 2))) := by
+  rw [complexPoissonBracket_exp_smearedField, smearedField_toLp, smearedField_toLp]
+  exact W.tendsto_inner_displacedState_scaledCommutator (symplecticForm_isAlt d) hΩ _ x y
 
 /-!
 

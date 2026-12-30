@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Physlib.ClassicalMechanics.HamiltonianMechanics.PoissonBracket
+public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.ComplexPoissonBracket
 /-!
 
 # Linear observables on phase space
@@ -52,7 +52,8 @@ namespace ClassicalMechanics
 
 open InnerProductSpace
 
-variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
+variable? {X : Type*} [HilbertConfigurationSpace X] =>
+  {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
 
 /-!
 
@@ -101,6 +102,18 @@ lemma poissonBracket_linearObservable (x y : X × X) (p q : X) :
     (hasGradientAt_linearObservable_position x p q)
     (hasGradientAt_linearObservable_momentum y p q)
     (hasGradientAt_linearObservable_position y p q)
+
+/-- The Poisson bracket of two phase-space plane waves is minus the symplectic pairing
+of their coefficients times their product. -/
+lemma complexPoissonBracket_exp_linearObservable (x y : X × X) (p q : X) :
+    complexPoissonBracket (fun r s => Complex.exp (Complex.I * linearObservable x r s))
+      (fun r s => Complex.exp (Complex.I * linearObservable y r s)) p q =
+      -((⟪x.1, y.2⟫_ℝ - ⟪x.2, y.1⟫_ℝ : ℝ) : ℂ) *
+        Complex.exp (Complex.I * linearObservable x p q) *
+        Complex.exp (Complex.I * linearObservable y p q) := by
+  rw [complexPoissonBracket_exp (hasGradientAt_linearObservable_momentum x p q)
+    (hasGradientAt_linearObservable_position x p q) (hasGradientAt_linearObservable_momentum y p q)
+    (hasGradientAt_linearObservable_position y p q), poissonBracket_linearObservable]
 
 /-!
 

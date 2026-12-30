@@ -113,6 +113,18 @@ lemma poissonBracket_smearedField (x y : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ
       symplecticForm d x y :=
   ClassicalMechanics.poissonBracket_linearObservable _ _ π φ
 
+/-- The Poisson bracket of two exponentiated smeared fields is minus the symplectic
+pairing of the test functions times the product of the exponentials. -/
+lemma complexPoissonBracket_exp_smearedField (x y : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ))
+    (π φ : Space d →₂[volume] ℝ) :
+    ClassicalMechanics.complexPoissonBracket
+      (fun r s => Complex.exp (Complex.I * smearedField x r s))
+      (fun r s => Complex.exp (Complex.I * smearedField y r s)) π φ =
+      -(symplecticForm d x y : ℂ) * Complex.exp (Complex.I * smearedField x π φ) *
+        Complex.exp (Complex.I * smearedField y π φ) := by
+  rw [symplecticForm_eq_inner, smearedField_eq_linearObservable, smearedField_eq_linearObservable,
+    ClassicalMechanics.complexPoissonBracket_exp_linearObservable]
+
 /-!
 
 ## C. Products of smeared fields

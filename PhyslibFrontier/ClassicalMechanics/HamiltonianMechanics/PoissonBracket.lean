@@ -43,6 +43,7 @@ with the Hamiltonian, then their Poisson bracket is conserved too.
 - B. The derivative of a Poisson bracket
 - C. The Jacobi identity
 - D. Poisson's theorem
+- E. The chain rule for real observables
 
 ## iv. References
 
@@ -64,7 +65,14 @@ namespace ClassicalMechanics
 
 open InnerProductSpace ContinuousLinearMap
 
-variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
+/-- A real Hilbert configuration space, with the inner product identifying momenta
+with vectors in the same space as positions. -/
+@[variable_alias]
+structure HilbertConfigurationSpace (X : Type*) [NormedAddCommGroup X]
+    [InnerProductSpace ℝ X] [CompleteSpace X]
+
+variable? {X : Type*} [HilbertConfigurationSpace X] =>
+  {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]
 
 /-!
 
@@ -259,5 +267,31 @@ lemma poissonBracket_eq_along_trajectory {f g H : X → X → ℝ} {U : Set (X �
     (fun t ht => differentiableAt_poissonBracket (hf.contDiffAt (hU.mem_nhds (hpqU t ht)))
       (hg.contDiffAt (hU.mem_nhds (hpqU t ht))))
     (fun t ht => poisson_theorem hU hf hg hH hfH hgH (hpqU t ht)) h₁ h₂
+
+/-!
+
+## E. The chain rule for real observables
+
+-/
+
+variable {f g : X → X → ℝ} {p q fp fq gp gq : X}
+
+/-- Taking functions of two real observables multiplies their Poisson bracket by the
+product of the two derivatives. -/
+lemma poissonBracket_comp_of_hasGradientAt
+    (hfp : HasGradientAt (fun r => f r q) fp p) (hfq : HasGradientAt (f p) fq q)
+    (hgp : HasGradientAt (fun r => g r q) gp p) (hgq : HasGradientAt (g p) gq q)
+    {u v : ℝ → ℝ} {a b : ℝ} (hu : HasDerivAt u a (f p q)) (hv : HasDerivAt v b (g p q)) :
+    poissonBracket (fun r s => u (f r s)) (fun r s => v (g r s)) p q =
+      a * b * poissonBracket f g p q := by
+  have chain {w : X → ℝ} {x y : X} {k : ℝ → ℝ} {c : ℝ}
+      (hw : HasGradientAt w y x) (hk : HasDerivAt k c (w x)) :
+      HasGradientAt (fun z => k (w z)) (c • y) x := by
+    rw [hasGradientAt_iff_hasFDerivAt, map_smul]
+    exact hk.comp_hasFDerivAt x (hasGradientAt_iff_hasFDerivAt.mp hw)
+  rw [poissonBracket_eq_of_hasGradientAt (chain hfp hu) (chain hfq hu)
+    (chain hgp hv) (chain hgq hv), poissonBracket_eq_of_hasGradientAt hfp hfq hgp hgq]
+  simp only [real_inner_smul_left, real_inner_smul_right]
+  ring
 
 end ClassicalMechanics

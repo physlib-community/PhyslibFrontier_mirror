@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
+public import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.ScaledCommutator
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.WickRule
 /-!
 
@@ -75,6 +75,9 @@ harmonic oscillator, in
 - `WeylSystem.HbarFamily.tendsto_inner_displacedState_prod_generator` : the correlation functions
   of the fields tend to the products of the classical values as `ℏ → 0`.
 
+- `WeylSystem.HbarFamily.tendsto_inner_displacedState_scaledCommutator_linearObservable` :
+  the mean scaled commutator tends to the classical plane-wave bracket for a particle.
+
 ## iii. Table of contents
 
 - A. Displaced states
@@ -118,7 +121,10 @@ namespace HbarFamily
 open Complex Filter Topology
 open scoped InnerProductSpace
 
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm ℝ V}
+variable? {V : Type*} [PhaseSpace V] =>
+  {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+variable {ω : LinearMap.BilinForm ℝ V}
 variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
@@ -204,6 +210,21 @@ lemma tendsto_inner_displacedState_prod_ofFn_apply_displacedState (hω : ω.IsAl
   · rw [(W ℏ).prod_ofFn_apply, smul_apply, inner_smul_right]
   · simp [← exp_sum, Finset.mul_sum]
 
+/-- As the reduced Planck constant `ℏ` tends to zero with quasi-free covariance proportional
+to `|ℏ|`, the mean Weyl commutator divided by `iℏ` in a displaced state tends to minus the
+symplectic pairing times the product of the classical phase factors. -/
+lemma tendsto_inner_displacedState_scaledCommutator (hω : ω.IsAlt)
+    (W : HbarFamily ω (H →L[ℂ] H)) {η : LinearMap.BilinForm ℝ V} {Ψ : ℝ → H}
+    (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ)) (ξ x y : V) :
+    Tendsto (fun ℏ : ℝ => ⟪W.displacedState ℏ ξ (Ψ ℏ),
+      W.scaledCommutator ℏ x y (W.displacedState ℏ ξ (Ψ ℏ))⟫_ℂ)
+      (𝓝[≠] 0) (𝓝 (-(ω x y : ℂ) * cexp (I * ω ξ x) * cexp (I * ω ξ y))) := by
+  have hn (ℏ : ℝ) (h : ℏ ≠ 0) : ‖W.displacedState ℏ ξ (Ψ ℏ)‖ = 1 := by
+    rw [W.norm_displacedState hω, (hΨ ℏ h).norm_eq_one]
+  simpa only [map_add, ofReal_add, mul_add, Complex.exp_add, mul_assoc] using
+    W.tendsto_inner_scaledCommutator hω hn x y
+      (W.tendsto_inner_displacedState_apply_displacedState hω hΨ ξ (x + y))
+
 /-!
 
 ## C. The classical limit for a particle
@@ -225,6 +246,25 @@ lemma tendsto_inner_displacedState_apply_displacedState_linearObservable {n : �
   simpa [ClassicalMechanics.linearObservable_apply, real_inner_comm, add_comm] using
     tendsto_inner_displacedState_apply_displacedState (Space.symplecticForm_isAlt n) W hΨ
       (p, -q) x
+
+open ClassicalMechanics in
+/-- As the reduced Planck constant `ℏ` tends to zero with covariance proportional to `|ℏ|`,
+the mean Weyl commutator divided by `iℏ` for a particle in a displaced quasi-free state tends
+to the Poisson bracket of the classical plane waves at the displacement point. -/
+lemma tendsto_inner_displacedState_scaledCommutator_linearObservable {n : ℕ}
+    (W : HbarFamily (Space.symplecticForm n) (H →L[ℂ] H))
+    {η : LinearMap.BilinForm ℝ (Space n × Space n)} {Ψ : ℝ → H}
+    (hΨ : ∀ ℏ : ℝ, ℏ ≠ 0 → (W ℏ).IsQuasiFree (|ℏ| • η) (Ψ ℏ))
+    (x y : Space n × Space n) (p q : Space n) :
+    Tendsto (fun ℏ : ℝ => ⟪W.displacedState ℏ (p, -q) (Ψ ℏ),
+      W.scaledCommutator ℏ x y
+        (W.displacedState ℏ (p, -q) (Ψ ℏ))⟫_ℂ)
+      (𝓝[≠] 0) (𝓝 (complexPoissonBracket (fun r s => cexp (I * linearObservable x r s))
+        (fun r s => cexp (I * linearObservable y r s)) p q)) := by
+  rw [complexPoissonBracket_exp_linearObservable]
+  simpa [linearObservable_apply, real_inner_comm, add_comm] using
+    W.tendsto_inner_displacedState_scaledCommutator (Space.symplecticForm_isAlt n) hΨ
+      (p, -q) x y
 
 /-!
 

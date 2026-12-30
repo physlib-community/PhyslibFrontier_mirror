@@ -51,8 +51,8 @@ the linear observable `A_cl(x) = ⟪a, q⟫ + ⟪b, p⟫` (`ClassicalMechanics.l
 Poisson brackets are `ClassicalMechanics.poissonBracket_linearObservable`. So in this case Dirac's
 correspondence can be stated with Physlib's Poisson bracket.
 
-The plane-wave Poisson bracket above is the motivation. It is not formalized here, since Physlib's
-Poisson bracket is for real-valued observables.
+The plane-wave bracket is `ClassicalMechanics.complexPoissonBracket_exp_linearObservable`.
+It uses the complex bilinear extension of Physlib's real Poisson bracket.
 
 States have a classical limit too. Take a quasi-free state whose fluctuations are proportional to
 `ℏ`, and displace it to a point of phase space. As `ℏ → 0` it tends to the classical state at that
@@ -106,6 +106,11 @@ open Complex Filter Topology
 
 -/
 
+/-- The real vector space of phase-space labels for a Weyl system. The symplectic form
+is supplied separately. -/
+@[variable_alias]
+structure PhaseSpace (V : Type*) [AddCommGroup V] [Module ℝ V]
+
 /-- A quantum theory with Planck's constant `ℏ` as a real parameter. For every value of `ℏ` it gives
 a Weyl system `W ℏ` for the form `ℏω`, all valued in the same algebra `A`. Its Weyl operators
 `W ℏ x` satisfy `W ℏ x * W ℏ y = e^{-iℏω(x, y)/2} W ℏ (x + y)`. At `ℏ = Constants.ℏ` this is the
@@ -117,7 +122,10 @@ structure HbarFamily {V : Type*} [AddCommGroup V] [Module ℝ V] (ω : LinearMap
 
 namespace HbarFamily
 
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] {ω : LinearMap.BilinForm ℝ V}
+variable? {V : Type*} [PhaseSpace V] =>
+  {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+variable {ω : LinearMap.BilinForm ℝ V}
   {𝒜 : Type*} [CStarAlgebra 𝒜]
 
 /-- The family is used as a function of Planck's constant: `W ℏ` is its Weyl system at `ℏ`. -/

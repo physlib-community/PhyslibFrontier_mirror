@@ -101,6 +101,15 @@ argument order `f p q`, momentum first).
   product rules in section C of `LinearObservable.lean` and `SmearedField.lean` match the
   commutators term by term under symmetric ordering.
 
+- `HamiltonianMechanics/ComplexPoissonBracket.lean`: complex extension via real and imaginary
+  parts, bracket of phase factors using the real chain rule in `PoissonBracket`. `LinearObservable` and `SmearedField`
+  specialize it. `HbarFamily/DisplacedState` and `QFT/ScalarField/CoherentState` identify the
+  limiting mean of `HbarFamily.scaledCommutator` (in `ScaledCommutator.lean`) with this bracket for particles and fields.
+  `HbarFamily/SchrodingerRepresentation` gives existence for particles at all phase-space points.
+
+- `WeylSystem.PhaseSpace` names the real vector space assumptions in the family modules.
+  The Schrödinger limit uses the mean commutator divided by `iℏ`.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -147,5 +156,3 @@ argument order `f p q`, momentum first).
    and coherent states follow it (use `map_displacedState` and `tendsto_inner_map_displacedState`,
    with the unitary from `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for
    `quantumEvolution`).
-5. Complex-valued plane-wave Poisson bracket `{e^{iA_cl(x)}, e^{iA_cl(y)}}` is only explained in
-   docs (Physlib's bracket is real-valued); formalize via real and imaginary parts if needed.
