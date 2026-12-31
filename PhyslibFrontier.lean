@@ -717,6 +717,7 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsCausal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
+import PhyslibFrontier.Relativity.General.LorentzianMetric.Minkowski
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenFrame.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenFrame.TidalMatrix
@@ -741,6 +742,7 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Chron
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.IsAchronal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedTimelikeCurve
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Minkowski
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.TimelikeSplitting
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Basic
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Divergence

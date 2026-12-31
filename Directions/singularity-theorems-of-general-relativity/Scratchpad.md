@@ -177,15 +177,31 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - `jacobiMatrixOn_tidalMatrix` supplies the Jacobi system used in `exists_det_eq_zero`.
 
+- Flat spacetime. `LorentzianMetric/Minkowski.lean`: `LorentzianMetric.minkowski d n` on
+  `SpaceTime d`, scalar product `-⟪v, w⟫ₘ`; `IsTimelike`, `IsNull`, `IsSpacelike`, `IsCausal`
+  in terms of Physlib's `causalCharacter` (Physlib's zero vector is light-like, here spacelike);
+  the time cone and causal cone of `basis (Sum.inl 0)` are `interiorFutureLightCone 0` and the
+  nonzero `causallyFollows 0`. `TimeOrientation/Minkowski.lean`: `TimeOrientation.minkowski d n`
+  (constant field `basis (Sum.inl 0)`), future- and past-directed vectors in terms of Physlib's
+  `isFutureDirected`, `isPastDirected`, `causallyFollows`, `interiorFutureLightCone`.
+
 ## Next steps
 
-1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
-   `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
-   `IsSpacelike` to Physlib's `causalCharacter`. For the `contMDiff` field copy the proof of
-   Mathlib's `riemannianMetricVectorSpace`. Give it the time orientation of the constant field
-   `basis (Sum.inl 0)`, and connect `IsFutureDirected` with Physlib's future light cone, and
-   `chronologicalFuture` with `Lorentz.Vector.interiorFutureLightCone`
-   (`Relativity/Causality/InteriorFutureLightCone.lean`).
+1. Flat spacetime, `I⁺` and `J⁺`: in a new
+   `TimeOrientation/ChronologicalFuture/Minkowski.lean`, prove
+   `(TimeOrientation.minkowski d n).chronologicalFuture p = interiorFutureLightCone p`.
+   `⊇`: the straight line `t ↦ p + t • (q - p)` on `Icc 0 1` (velocity by
+   `velocityWithin_eq_derivWithin`, `contMDiffOn_iff_contDiffOn`). `⊆`: `TransGen` induction;
+   a step uses `strictMonoOn_of_deriv_pos` for `t ↦ ⟪γ t, w⟫ₘ` with `w` future-directed causal
+   (`IsFutureDirected.inner_neg_of_isTimelike`), then a dual-cone lemma "positive Minkowski
+   product with every nonzero `w` with `causallyFollows 0 w` gives `interiorFutureLightCone`"
+   (test `basis (Sum.inl 0)` and `ofTemporalComponent 1 + ofSpatialComponent (‖s‖⁻¹ • s)`);
+   that lemma mentions `causallyFollows`, so it goes in `Relativity/Causality/CausallyFollows.lean`.
+   Chains combine by `add_mem_timeCone_of_mem_timeCone_of_mem_causalCone` and
+   `minkowski_mem_timeCone_iff`. Add a membership lemma `q ∈ interiorFutureLightCone p ↔ q - p ∈
+   interiorFutureLightCone 0` instead of unfolding. Then `J⁺(p) = {q | causallyFollows p q}`
+   the same way, and the past-directed timelike vectors as `interiorPastLightCone 0` (needs a
+   membership lemma for `interiorPastLightCone`, which has none yet).
 2. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
    This is much harder than
    openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,
@@ -233,3 +249,9 @@ allows it, the lemmas take a timelike vector).
 - `TangentSpace I x` has a topology but no norm instance, so `ContinuousLinearMap.continuous₂` and
   `Continuous.clm_apply` do not apply to `g.inner x` directly. Prove the continuity for a bilinear
   map on `E` and apply it to `g.inner x`, as in `continuous_inner_self`.
+- `TangentSpace 𝓘(ℝ, SpaceTime d) x` is not reducibly `SpaceTime d`, so `rw`/`simp` with
+  lemmas stated for `SpaceTime d` vectors fail on goals like `(minkowski d n).IsTimelike v`. State
+  the Minkowski lemmas for `v : SpaceTime d` with `(x := x)` and prove them as terms (`Iff.trans`,
+  `neg_lt_zero`); use them with `.mp`/`.mpr`. The definition `minkowski` needs
+  `set_option backward.isDefEq.respectTransparency false`, as Mathlib's
+  `riemannianMetricVectorSpace`.
