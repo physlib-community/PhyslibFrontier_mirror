@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Matrix.Order
-public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ExtremeKMSState
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.FactorState
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.KMSState
 
 /-!
@@ -166,6 +166,10 @@ lemma isExtremeKMSState_gibbsState :
     𝓒.heisenbergDynamics.IsExtremeKMSState (T.β kB) (𝓒.gibbsState kB T) :=
   (𝓒.isKMSState_gibbsState kB T).isExtremeKMSState_of_unique
     fun _ => (𝓒.isKMSState_iff_eq_gibbsState kB T).mp
+
+/-- The Gibbs state of a finite canonical ensemble is a factor state. -/
+lemma isFactor_gibbsState : (𝓒.gibbsState kB T).IsFactor :=
+  (𝓒.isExtremeKMSState_gibbsState kB T).isFactor
 
 /-! ## D. Symmetries of the dynamics -/
 

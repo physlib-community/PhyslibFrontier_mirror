@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.WeakOperatorTopology
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
@@ -267,5 +268,24 @@ lemma eq_smul_one_of_commute_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State)
     (he : T (ω.extend.toPreGNS 1) = c • (ω.extend.toPreGNS 1 : ω.extend.GNS)) :
     T = c • 1 :=
   ω.eq_of_commute_gnsStarAlgHom ht (fun _ => (Commute.one_left _).smul_left c) he
+
+open ContinuousLinearMapWOT
+
+/-- The weak operator closure of a state's GNS representation, viewed as a complex
+vector space. -/
+noncomputable def gnsWeakClosure (ω : (ofCStarAlgebra 𝒜).State) :
+    Submodule ℂ (ω.extend.GNS →WOT[ℂ] ω.extend.GNS) :=
+  (LinearMap.range ((linearEquiv ℂ).symm.toLinearMap.comp
+    ω.extend.gnsStarAlgHom.toAlgHom.toLinearMap)).topologicalClosure
+
+lemma mem_gnsWeakClosure_iff (ω : (ofCStarAlgebra 𝒜).State)
+    (T : ω.extend.GNS →L[ℂ] ω.extend.GNS) :
+    ofCLM T ∈ ω.gnsWeakClosure ↔ ofCLM T ∈ closure (Set.range fun A =>
+      ofCLM (ω.extend.gnsStarAlgHom A)) := Iff.rfl
+
+lemma one_mem_gnsWeakClosure (ω : (ofCStarAlgebra 𝒜).State) :
+    ofCLM (1 : ω.extend.GNS →L[ℂ] ω.extend.GNS) ∈ ω.gnsWeakClosure := by
+  rw [mem_gnsWeakClosure_iff]
+  exact subset_closure ⟨1, congrArg ofCLM (map_one ω.extend.gnsStarAlgHom)⟩
 
 end ProbabilisticTheory.State
