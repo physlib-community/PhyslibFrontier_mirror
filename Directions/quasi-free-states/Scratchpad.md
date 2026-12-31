@@ -129,8 +129,11 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   applies this to every Fock occupation state, including the vacuum; `FermionBoundary/QuasiparticleCARSystem.lean`
   treats joint Bogoliubov occupation eigenvectors.
 
-## Next steps
+- `CARSystem/ArakiWyssTwoPointFunction.lean`, `ArakiWyssMap.lean` and `LeftArakiWyss.lean`: finite left Araki–Wyss restriction, Wick rule, diagonal
+  two-point function and recovery of occupations. `SiteCARSystem.lean` realizes these
+  correlations on a doubled chain, including all occupation basis states.
 
+## Next steps
 1. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
    Also Araki–Woods for infinitely many modes, on a general phase space.
 2. The converse in Thm 9.2 ((1) ⇒ (2)): a state whose moments obey Wick's rule is quasi-free. This
@@ -140,5 +143,6 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
    `IsKMSOnWeylOperators` is for Weyl operators only. Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
-4. Use doubled fermionic modes to construct Araki–Wyss (Section 10.2).
+4. Construct the parity-twisted right Araki–Wyss representation and prove commutation.
+   Extend to infinitely many fermionic modes.
 5. Example in the Schrödinger representation: the Gaussian ground state wavefunction.
