@@ -38,6 +38,9 @@ product of the Gibbs states of the two systems. The two systems are uncorrelated
 on its own is in its Gibbs state. Since the Gibbs state is the only KMS state, every KMS state of
 the combined system at this temperature is this product state.
 
+For finitely many independent copies, products of local operators determine the joint state.
+Their Gibbs expectations and complex-time two-point correlations factorize over the copies.
+
 ## ii. Key results
 
 * `CanonicalEnsemble.gibbsState` is the Gibbs state on the algebra of observables.
@@ -52,6 +55,8 @@ the combined system at this temperature is this product state.
   systems is the product of their Gibbs states.
 * `CanonicalEnsemble.extend_kronecker_of_isKMSState` says that every KMS state of two independent
   systems at the inverse temperature of the ensembles is this product state.
+* `CanonicalEnsemble.isKMSState_nsmul_iff` characterizes equilibrium of independent copies
+  by the Gibbs expectations of products of local operators.
 
 ## iii. Table of contents
 
@@ -60,6 +65,7 @@ the combined system at this temperature is this product state.
 - C. Uniqueness of the KMS state
 - D. Symmetries of the dynamics
 - E. Two independent systems
+- F. Independent copies
 
 ## iv. References
 
@@ -239,5 +245,59 @@ lemma gibbsState_comap_oneKroneckerStarAlgHom :
       (Channel.ofStarAlgHom (Matrix.oneKroneckerStarAlgHom ι)) = 𝓒1.gibbsState kB T :=
   (𝓒1.isKMSState_iff_eq_gibbsState kB T).mp
     (𝓒.isKMSState_comap_oneKroneckerStarAlgHom 𝓒1 ((𝓒 + 𝓒1).isKMSState_gibbsState kB T))
+
+/-! ## F. Independent copies -/
+
+open Matrix
+
+variable {n : ℕ} {ρ : (ofCStarAlgebra (Matrix (Fin n → ι) (Fin n → ι) ℂ)).State}
+
+/-- The Gibbs state of independent copies is the product of their Gibbs states. -/
+lemma gibbsState_extend_kroneckerPi (A : Fin n → Matrix ι ι ℂ) :
+    ((nsmul n 𝓒).gibbsState kB T).extend (kroneckerPi A) =
+      ∏ k, (𝓒.gibbsState kB T).extend (A k) := by
+  simp only [gibbsState_extend, trace_gibbsDensityMatrix_mul_kroneckerPi]
+
+/-- Each copy in a joint Gibbs state of independent copies is in its own Gibbs state. -/
+lemma gibbsState_comap_kroneckerPiStarAlgHom (k : Fin n) :
+    ((nsmul n 𝓒).gibbsState kB T).comap (Channel.ofStarAlgHom (kroneckerPiStarAlgHom k)) =
+      𝓒.gibbsState kB T :=
+  (𝓒.isKMSState_iff_eq_gibbsState kB T).mp
+    (𝓒.isKMSState_comap_kroneckerPiStarAlgHom ((nsmul n 𝓒).isKMSState_gibbsState kB T) k)
+
+/-- At the ensemble's inverse temperature every KMS state of independent copies gives
+factorized Gibbs expectation values for products of local operators. -/
+lemma extend_kroneckerPi_of_isKMSState
+    (h : (nsmul n 𝓒).heisenbergDynamics.IsKMSState (T.β kB) ρ)
+    (A : Fin n → Matrix ι ι ℂ) :
+    ρ.extend (kroneckerPi A) = ∏ k, (𝓒.gibbsState kB T).extend (A k) := by
+  rw [((nsmul n 𝓒).isKMSState_iff_eq_gibbsState kB T).mp h, gibbsState_extend_kroneckerPi]
+
+/-- The complex-time two-point correlation of product operators in a KMS state at the
+ensemble's inverse temperature factorizes over independent copies. -/
+lemma extend_mul_heisenbergEvolution_kroneckerPi_of_isKMSState
+    (h : (nsmul n 𝓒).heisenbergDynamics.IsKMSState (T.β kB) ρ)
+    (z : ℂ) (A B : Fin n → Matrix ι ι ℂ) :
+    ρ.extend (kroneckerPi A * (nsmul n 𝓒).heisenbergEvolution z (kroneckerPi B)) =
+      ∏ k, (𝓒.gibbsState kB T).extend (A k * 𝓒.heisenbergEvolution z (B k)) := by
+  rw [heisenbergEvolution_kroneckerPi, ← kroneckerPi_mul,
+    𝓒.extend_kroneckerPi_of_isKMSState kB T h]
+
+/-- A state of independent copies is KMS at the ensemble's inverse temperature exactly
+when all products of local operators have factorized Gibbs expectation values. -/
+lemma isKMSState_nsmul_iff :
+    (nsmul n 𝓒).heisenbergDynamics.IsKMSState (T.β kB) ρ ↔
+      ∀ A : Fin n → Matrix ι ι ℂ,
+        ρ.extend (kroneckerPi A) = ∏ k, (𝓒.gibbsState kB T).extend (A k) := by
+  refine ⟨𝓒.extend_kroneckerPi_of_isKMSState kB T, fun h => ?_⟩
+  apply ((nsmul n 𝓒).isKMSState_iff_eq_gibbsState kB T).mpr
+  have hext : ρ.extend = ((nsmul n 𝓒).gibbsState kB T).extend := by
+    ext A
+    rw [matrix_eq_sum_single A]
+    simp only [map_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    rw [← mul_one (A i j), ← smul_eq_mul, ← Matrix.smul_single, map_smul, map_smul,
+      ← kroneckerPi_single, h, gibbsState_extend_kroneckerPi]
+  exact (State.complexEquiv _).injective (Subtype.ext hext)
 
 end CanonicalEnsemble

@@ -43,6 +43,7 @@ The Heisenberg dynamics of two independent systems evolves each system on its ow
 - A. The Heisenberg dynamics
 - B. Evolution in complex time
 - C. Two independent systems
+- D. Independent copies
 
 ## iv. References
 
@@ -120,5 +121,27 @@ lemma oneKroneckerStarAlgHom_heisenbergDynamics (t : ℝ) (B : Matrix ι1 ι1 �
       (𝓒 + 𝓒1).heisenbergDynamics t (Matrix.oneKroneckerStarAlgHom ι B) := by
   rw [Matrix.oneKroneckerStarAlgHom_apply, Matrix.oneKroneckerStarAlgHom_apply,
     heisenbergDynamics_kronecker, map_one]
+
+/-! ## D. Independent copies -/
+
+open Matrix
+
+variable {n : ℕ}
+
+/-- The real time dynamics of independent copies acts separately on each factor. -/
+lemma heisenbergDynamics_kroneckerPi (t : ℝ) (A : Fin n → Matrix ι ι ℂ) :
+    (nsmul n 𝓒).heisenbergDynamics t (kroneckerPi A) =
+      kroneckerPi (fun k => 𝓒.heisenbergDynamics t (A k)) :=
+  𝓒.heisenbergEvolution_kroneckerPi t A
+
+/-- For independent copies, embedding an operator on one copy commutes with the
+Heisenberg dynamics. -/
+lemma kroneckerPiStarAlgHom_heisenbergDynamics (k : Fin n) (t : ℝ) (A : Matrix ι ι ℂ) :
+    kroneckerPiStarAlgHom k (𝓒.heisenbergDynamics t A) =
+      (nsmul n 𝓒).heisenbergDynamics t (kroneckerPiStarAlgHom k A) := by
+  rw [kroneckerPiStarAlgHom_apply, kroneckerPiStarAlgHom_apply, heisenbergDynamics_kroneckerPi]
+  congr 1
+  funext l
+  split <;> simp
 
 end CanonicalEnsemble

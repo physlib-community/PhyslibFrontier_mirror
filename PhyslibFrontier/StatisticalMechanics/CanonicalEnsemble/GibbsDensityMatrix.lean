@@ -8,6 +8,7 @@ module
 public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Trace
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerPi
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HamiltonianMatrix
 
 /-!
@@ -50,6 +51,7 @@ thermal expectation values of `A` and `B`.
 - B. The Gibbs density matrix is a quantum state
 - C. Thermal expectation values
 - D. Two independent systems
+- E. Independent copies
 
 ## iv. References
 
@@ -146,5 +148,25 @@ lemma trace_gibbsDensityMatrix_mul_kronecker (A : Matrix ι ι ℂ) (B : Matrix 
     ((𝓒 + 𝓒1).gibbsDensityMatrix kB T * (A ⊗ₖ B)).trace =
       (𝓒.gibbsDensityMatrix kB T * A).trace * (𝓒1.gibbsDensityMatrix kB T * B).trace := by
   rw [gibbsDensityMatrix_add, ← Matrix.mul_kronecker_mul, Matrix.trace_kronecker]
+
+/-! ## E. Independent copies -/
+
+open Matrix
+
+variable {n : ℕ}
+
+omit [Fintype ι] in
+/-- The Gibbs density matrix of independent copies is the tensor power of the
+single-copy Gibbs density matrix. -/
+lemma gibbsDensityMatrix_nsmul (n : ℕ) :
+    (nsmul n 𝓒).gibbsDensityMatrix kB T =
+      kroneckerPi (fun _ : Fin n => 𝓒.gibbsDensityMatrix kB T) := by
+  simp only [gibbsDensityMatrix, kroneckerPi_diagonal, probability_nsmul, Complex.ofReal_prod]
+
+/-- Thermal traces of products of local operators factorize over independent copies. -/
+lemma trace_gibbsDensityMatrix_mul_kroneckerPi (A : Fin n → Matrix ι ι ℂ) :
+    ((nsmul n 𝓒).gibbsDensityMatrix kB T * kroneckerPi A).trace =
+      ∏ k, (𝓒.gibbsDensityMatrix kB T * A k).trace := by
+  rw [gibbsDensityMatrix_nsmul, ← kroneckerPi_mul, trace_kroneckerPi]
 
 end CanonicalEnsemble

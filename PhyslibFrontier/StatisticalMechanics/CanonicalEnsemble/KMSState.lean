@@ -54,6 +54,7 @@ at the same inverse temperature.
 - A. The KMS identity at imaginary time
 - B. Uniqueness of the KMS state
 - C. Equilibrium of two independent systems
+- D. Independent copies
 
 ## iv. References
 
@@ -270,5 +271,21 @@ lemma isKMSState_add_iff :
   simpa only [State.extend_comap, PositiveLinearMap.comp_apply, PositiveLinearMap.coe_toLinearMap,
     Channel.extend_ofStarAlgHom_apply,
     Matrix.kroneckerOneStarAlgHom_apply, Matrix.oneKroneckerStarAlgHom_apply] using hρ A B
+
+/-! ## D. Independent copies -/
+
+open Matrix
+
+variable {n : ℕ}
+
+variable {σ : (ofCStarAlgebra (Matrix (Fin n → ι) (Fin n → ι) ℂ)).State}
+
+/-- Every single-copy marginal of a KMS state of independent copies satisfies the KMS
+condition at the same inverse temperature. -/
+lemma isKMSState_comap_kroneckerPiStarAlgHom
+    (h : (nsmul n 𝓒).heisenbergDynamics.IsKMSState β σ) (k : Fin n) :
+    𝓒.heisenbergDynamics.IsKMSState β
+      (σ.comap (Channel.ofStarAlgHom (kroneckerPiStarAlgHom k))) :=
+  h.comap _ (𝓒.kroneckerPiStarAlgHom_heisenbergDynamics k)
 
 end CanonicalEnsemble
