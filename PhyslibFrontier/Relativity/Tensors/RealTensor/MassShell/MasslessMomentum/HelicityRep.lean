@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Commutator
 public import Mathlib.RepresentationTheory.Irreducible
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -36,10 +38,12 @@ give different representations. The rotation by `2 π` lifts to the matrix `-1`,
 `SL(2, ℂ)`, not of the Lorentz group.
 
 Every representation on which the null rotations act trivially depends only on the helicity
-phase (`Lorentz.Vector.representation_apply_eq_representation_axialRotation_helicityPhase`). On
-the complex numbers, such a representation that is also continuous and unitary is a helicity
-representation, for exactly one integer `n`. The reason is that the continuous characters of the
-circle are the integer powers `w ↦ w ^ n` (`Circle.exists_eq_zpow_of_continuous`). This is Wigner's
+phase (`Lorentz.Vector.representation_apply_eq_representation_axialRotation_helicityPhase`). Every
+continuous representation on the complex numbers is a helicity representation for exactly one
+integer `n`. Neither unitarity nor trivial action of the null rotations needs to be assumed.
+More generally, consider continuous irreducible representations on finite-dimensional complex
+spaces. Those with trivial null rotations are equivalent to exactly one helicity representation.
+The equivalences here are complex linear. This is Wigner's
 classification of the massless particles of definite helicity: the helicity is quantized in
 half-integers. Inducing a helicity representation to the Poincaré cover, with
 `Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a massless particle of
@@ -69,12 +73,23 @@ definite helicity.
 - `Lorentz.Vector.exists_eq_helicityRepresentation_iff` : the helicity representations are
   exactly these representations.
 
+- `Lorentz.Vector.existsUnique_eq_helicityRepresentation_of_continuous` : continuity suffices
+  for the scalar classification.
+- `Lorentz.Vector.nonempty_helicityRepresentation_equiv_iff` : different helicities are
+  inequivalent as little-group representations.
+- `Lorentz.Vector.existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible` :
+  classification up to equivalence in finite dimensions for continuous irreducible complex
+  representations with trivial null rotations.
+- `Lorentz.Vector.exists_nonempty_equiv_helicityRepresentation_iff` : these conditions are also
+  necessary.
+
 ## iii. Table of contents
 
 - A. The helicity representations
 - B. The null rotations and the axial rotations
 - C. Continuity, unitarity, irreducibility and distinct helicities
 - D. Classification of the one-dimensional representations
+- E. Classification up to equivalence
 
 ## iv. References
 
@@ -347,6 +362,101 @@ lemma exists_eq_helicityRepresentation_iff (hE : E ≠ 0)
   exact ⟨(continuous_helicityRepresentation_apply hE n).comp (.prodMk continuous_id
     continuous_const), norm_helicityRepresentation_apply hE n,
     helicityRepresentation_nullRotation hE n⟩
+
+/-!
+
+## E. Classification up to equivalence
+
+-/
+
+/-- Every continuous scalar action of the lifted massless little group has a unique helicity. -/
+lemma existsUnique_eq_helicityRepresentation_of_continuous (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) ℂ)
+    (hD : Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A 1) :
+    ∃! n : ℤ, D = helicityRepresentation c hE n :=
+  existsUnique_eq_helicityRepresentation hE D hD
+    (norm_representation_apply_of_continuous_axialRotation hE D
+      (hD.comp (continuous_axialRotation hE))) (representation_nullRotation_eq_one hE D)
+
+/-- Distinct helicities give inequivalent representations of the lifted massless little group. -/
+lemma nonempty_helicityRepresentation_equiv_iff (hE : E ≠ 0) (n m : ℤ) :
+    Nonempty ((helicityRepresentation c hE n).Equiv (helicityRepresentation c hE m)) ↔
+      n = m := by
+  constructor
+  · rintro ⟨e⟩
+    refine eq_of_forall_helicityRepresentation_apply_eq (c := c) hE one_ne_zero fun A => ?_
+    have h := e.eq_of_forall_apply_eq_smul (g := A)
+      (a := (helicityPhase c hE A : ℂ) ^ n) (b := (helicityPhase c hE A : ℂ) ^ m)
+      (helicityRepresentation_apply hE n A) (helicityRepresentation_apply hE m A)
+    rw [helicityRepresentation_apply, helicityRepresentation_apply, h]
+  · rintro rfl
+    exact ⟨Representation.Equiv.refl _⟩
+
+/-- Each continuous irreducible finite-dimensional complex representation of the lifted
+massless little group with trivial null
+rotations describes exactly one helicity. -/
+lemma existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hirr : D.IsIrreducible) (hnull : ∀ z : ℂ, D (nullRotation c hE z) = 1)
+    (hD : ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v) :
+    ∃! n : ℤ, Nonempty (D.Equiv (helicityRepresentation c hE n)) := by
+  let e : V ≃ₗ[ℂ] ℂ := LinearEquiv.ofFinrankEq _ _ (by
+    rw [finrank_eq_one_of_isIrreducible_of_forall_nullRotation_eq_one hE D hirr hnull,
+      Module.finrank_self])
+  let D' : Representation ℂ _ ℂ := (e.conjAlgEquiv ℂ).toMonoidHom.comp D
+  have he : D.Equiv D' := Representation.Equiv.mk e fun A => by
+    refine LinearMap.ext fun v => ?_
+    exact (congrArg (fun x => e (D A x)) (e.symm_apply_apply v)).symm
+  obtain ⟨n, hn, -⟩ := existsUnique_eq_helicityRepresentation_of_continuous hE D'
+    (e.toLinearMap.continuous_of_finiteDimensional.comp (hD (e.symm 1)))
+  rw [hn] at he
+  refine ⟨n, ⟨he⟩, ?_⟩
+  rintro m ⟨f⟩
+  exact (nonempty_helicityRepresentation_equiv_iff hE m n).1 ⟨f.symm.trans he⟩
+
+/-- In any equivalent realization of a helicity representation the little group acts by the
+same phases. -/
+lemma representation_apply_of_equiv_helicityRepresentation {V : Type*}
+    [AddCommGroup V] [Module ℂ V] (hE : E ≠ 0) {n : ℤ}
+    {D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V}
+    (e : D.Equiv (helicityRepresentation c hE n))
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (v : V) :
+    D A v = (helicityPhase c hE A : ℂ) ^ n • v := by
+  apply EquivLike.injective e
+  rw [map_smul]
+  exact Representation.IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap A v
+
+/-- The finite-dimensional helicity representations are exactly the continuous irreducible
+complex representations of the lifted massless little group with trivial null rotations. -/
+lemma exists_nonempty_equiv_helicityRepresentation_iff {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V) :
+    (∃ n : ℤ, Nonempty (D.Equiv (helicityRepresentation c hE n))) ↔
+      D.IsIrreducible ∧ (∀ z : ℂ, D (nullRotation c hE z) = 1) ∧
+        ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+          (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v := by
+  refine ⟨?_, fun ⟨hirr, hnull, hD⟩ =>
+    (existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible hE D hirr hnull hD).exists⟩
+  rintro ⟨n, ⟨e⟩⟩
+  refine ⟨e.isIrreducible_iff.2 (isIrreducible_helicityRepresentation hE n), ?_, ?_⟩
+  · intro z
+    refine LinearMap.ext fun v => ?_
+    rw [representation_apply_of_equiv_helicityRepresentation hE e, helicityPhase_nullRotation,
+      Circle.coe_one, one_zpow, one_smul, one_apply_eq_self]
+  · intro v
+    simp only [representation_apply_of_equiv_helicityRepresentation hE e]
+    refine Continuous.smul (Continuous.zpow₀ ?_ n (fun _ => .inl (Circle.coe_ne_zero _)))
+      continuous_const
+    simp only [helicityPhase_apply]
+    fun_prop
 
 end Vector
 
