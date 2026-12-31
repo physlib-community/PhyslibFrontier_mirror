@@ -250,6 +250,32 @@ lemma denseRange_gnsStarAlgHom_apply_one (ω : (ofCStarAlgebra 𝒜).State) :
   exact Completion.denseRange_coe.comp ω.extend.toPreGNS.surjective.denseRange
     (Completion.continuous_coe _)
 
+section
+
+open scoped InnerProductSpace
+
+variable {ω ρ : (ofCStarAlgebra 𝒜).State} {p : ℂ} {T : ω.extend.GNS →L[ℂ] ω.extend.GNS}
+
+local notation "Ω" => (ω.extend.toPreGNS 1 : ω.extend.GNS)
+local notation "π₀" => ω.extend.gnsStarAlgHom
+
+/-- An operator in the reference state's GNS commutant representing a weighted state
+has matrix elements equal to the weighted inner products of the corresponding vectors
+in that state's GNS space. -/
+lemma inner_eq_mul_inner_of_commute (hc : ∀ A, Commute T (π₀ A))
+    (he : ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = p * ρ.extend A) (A B : 𝒜) :
+    ⟪π₀ A Ω, T (π₀ B Ω)⟫_ℂ = p * ⟪ρ.extend.gnsStarAlgHom A (ρ.extend.toPreGNS 1),
+      ρ.extend.gnsStarAlgHom B (ρ.extend.toPreGNS 1)⟫_ℂ := by
+  have hm : π₀ (star A) (T (π₀ B Ω)) = T (π₀ (star A * B) Ω) := by
+    rw [map_mul]
+    exact DFunLike.congr_fun (hc (star A)).eq.symm _
+  rw [← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
+    ← map_star, hm, he]
+  simp only [State.gnsStarAlgHom_apply_toPreGNS, mul_one]
+  simp [PositiveLinearMap.preGNS_inner_def]
+
+end
+
 /-- An operator commuting with the GNS representation is determined by its action
 on the state vector. -/
 lemma eq_of_commute_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State)

@@ -169,4 +169,16 @@ lemma eq_of_inner_smul_one {c p : ℂ} (hp : p ≠ 0)
   rw [expectation_apply, expectation_apply]
   exact mul_left_cancel₀ hp ((he A).symm.trans (by rw [hc]))
 
+/-- Both components of a mixture with positive weights equal the mixture if a scalar
+operator in its GNS representation represents the first weighted component. -/
+lemma eq_of_mix_inner_smul_one
+    (ht : 0 < (t : ℝ)) (hu : (t : ℝ) < 1) (hm : Channel.mix ρ σ t = ω) {c : ℂ}
+    (he : ∀ A, ⟪Ω, (c • (1 : ω.extend.GNS →L[ℂ] ω.extend.GNS)) (π₀ A Ω)⟫_ℂ =
+      (t : ℂ) * ρ.extend A) : ρ = ω ∧ σ = ω := by
+  have hs := State.inner_sub_of_mix hm he
+  have hu' : (1 : ℂ) - (t : ℂ) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hu.ne')
+  refine ⟨State.eq_of_inner_smul_one (Complex.ofReal_ne_zero.mpr ht.ne') he,
+    State.eq_of_inner_smul_one (c := 1 - c) hu' ?_⟩
+  simpa only [sub_smul, one_smul] using hs
+
 end ProbabilisticTheory.State

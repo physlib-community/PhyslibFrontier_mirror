@@ -234,9 +234,48 @@ lemma inner_modularConjugation_left (x y : ω.extend.GNS) :
   rw [inner_smul_left, h.inner_modularConjugation_left, inner_smul_right,
     h.inner_modularConjugation_left x, star_def, starRingEnd_self_apply]
 
-/-! ## D. The commutant and separation -/
-
 local notation "J" => h.modularConjugation
+
+variable {T : ω.extend.GNS →L[ℂ] ω.extend.GNS}
+
+lemma commute_modularConjugation_of_inner_half_shift (hs : IsSelfAdjoint T)
+    (hi : ∀ (A B : 𝒜) (f g : ℂ → 𝒜), Differentiable ℂ f → (∀ t : ℝ, f t = τ t A) →
+      Differentiable ℂ g → (∀ t : ℝ, g t = τ t B) →
+      ⟪π₀ (f δ) Ω, T (π₀ (g δ) Ω)⟫_ℂ = ⟪π₀ (star B) Ω, T (π₀ (star A) Ω)⟫_ℂ) :
+    Function.Commute T J := by
+  intro x
+  apply ext_inner_left ℂ
+  intro y
+  obtain ⟨A, hy⟩ := (show Function.Surjective J from
+    fun z => ⟨J z, h.modularConjugation_modularConjugation z⟩) y
+  rw [← hy, h.inner_modularConjugation, ← ContinuousLinearMap.adjoint_inner_right T x,
+    hs.adjoint_eq]
+  have hd := denseRange_fst (τ := τ) (β := β) (ω := ω)
+  refine hd.induction_on A (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+  intro p
+  refine hd.induction_on x (isClosed_eq (by fun_prop) (by fun_prop)) ?_
+  intro q
+  obtain ⟨B, f, hf, hb, ep⟩ := p.property
+  obtain ⟨C, g, hg, hc, eq⟩ := q.property
+  have hp : π₀ (star B) Ω = p.val.1 := congrArg Prod.fst ep
+  have hq : π₀ (star C) Ω = q.val.1 := congrArg Prod.fst eq
+  rw [← hp, ← hq, h.modularConjugation_apply_star hf hb, h.modularConjugation_apply_star hg hc]
+  exact hi B C f g hf hb hg hc
+
+variable {ρ : (ofCStarAlgebra 𝒜).State} {p : ℂ}
+
+/-- A self-adjoint operator in the GNS commutant of a KMS state commutes with its
+modular conjugation if it represents a multiple of another equilibrium state
+at the same inverse temperature. -/
+lemma commute_modularConjugation_of_isKMSState (hs : IsSelfAdjoint T)
+    (hc : ∀ A, Commute T (π₀ A)) (he : ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = p * ρ.extend A)
+    (hr : τ.IsKMSState β ρ) : Function.Commute T h.modularConjugation := by
+  apply h.commute_modularConjugation_of_inner_half_shift hs
+  intro A B f g hf ha hg hb
+  rw [State.inner_eq_mul_inner_of_commute hc he, State.inner_eq_mul_inner_of_commute hc he,
+    hr.inner_half_shift hf ha hg hb]
+
+/-! ## D. The commutant and separation -/
 
 /-- Conjugation by the modular conjugation turns a represented analytic operator
 into right multiplication by its adjoint evolved halfway across the KMS strip. -/

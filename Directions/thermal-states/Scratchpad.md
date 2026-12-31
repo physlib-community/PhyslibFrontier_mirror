@@ -78,12 +78,20 @@ Done: State defines gnsWeakClosure and CStarAlgebra/FactorState defines IsFactor
 
 Done: GNSRadonNikodym represents dominated positive functionals uniquely by positive contractions in the GNS commutant, including weighted components of mixtures. DynamicalSystem/FactorState §D translates KMS to the inserted analytic identity and reduces factor implies extremal to weak closure membership.
 
-Next: discharge the weak closure hypothesis of isExtremeKMSState_of_mem_gnsWeakClosure for general KMS states (Bratteli–Robinson Thm. 5.3.30). Show the insertion commutes with the full commutant and use the bicommutant theorem.
 
 Done: clarified the GNS spaces and represented states in the comparison, mixture and equilibrium lemmas.
 
-Done: DynamicalSystem/ModularConjugation constructs the antiunitary involution J for every KMS state, including β = 0. modularConjugation_star_apply identifies J π(star A) J on cyclic vectors with right multiplication by the half shift for analytic A. eq_zero_of_mem_gnsWeakClosure_apply_one proves separation for the weak closure. Next show equilibrium insertions commute with J and address the reverse commutant inclusion needed for the weak closure step.
+Done: DynamicalSystem/ModularConjugation constructs the antiunitary involution J for every KMS state, including β = 0. modularConjugation_star_apply identifies J π(star A) J on cyclic vectors with right multiplication by the half shift for analytic A. eq_zero_of_mem_gnsWeakClosure_apply_one proves separation for the weak closure.
 
 Done: clarified the input and output of modular conjugation in the overview and half-shift lemma.
 
 Done: placed both definitions immediately after the local notation, before the supporting lemmas.
+
+Done: RightAction builds the cyclic right action commuting with the GNS algebra. RightAction §B characterizes equilibrium components by commutation with the right action.
+
+Next: prove that the commutant of the right action lies in the GNS weak closure, then apply isExtremeKMSState_of_commute_rightAction for the general factor criterion.
+
+Done: RightAction uses qualified IsKMSState declarations. The shared insertion criterion isKMSState_iff_inner_mul_apply now lives in KMSState §H. State §D provides inner_eq_mul_inner_of_commute.
+
+Done: shortened the insertion identity docstring while distinguishing the two GNS spaces.
+Done: ModularConjugationCriterion gives the modular conjugation test. GNSRadonNikodym provides State.eq_of_mix_inner_smul_one.

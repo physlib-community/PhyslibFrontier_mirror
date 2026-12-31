@@ -486,6 +486,31 @@ lemma isKMSState_iff_extend_mul_apply :
       ω.extend (A * f (I * ℏ * β)) = ω.extend (B * A) :=
   isKMSState_iff_of_dense τ.dense_isEntireAnalytic
 
+section
+
+open scoped InnerProductSpace
+
+local notation "Ω" => (ω.extend.toPreGNS 1 : ω.extend.GNS)
+local notation "π₀" => ω.extend.gnsStarAlgHom
+
+variable {T : ω.extend.GNS →L[ℂ] ω.extend.GNS}
+
+/-- When an operator in the commutant of a reference state’s GNS representation
+represents a nonzero multiple of a state, that state is in equilibrium exactly when
+the correlations with this operator inserted satisfy the analytic KMS identity. -/
+lemma isKMSState_iff_inner_mul_apply {ρ : (ofCStarAlgebra 𝒜).State} {p : ℂ} (hp : p ≠ 0)
+    (hc : ∀ A, Commute T (π₀ A)) (he : ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = p * ρ.extend A) :
+    τ.IsKMSState β ρ ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f →
+      (∀ t : ℝ, f t = τ t B) →
+      ⟪Ω, T (π₀ (A * f (I * ℏ * β)) Ω)⟫_ℂ = ⟪Ω, π₀ B (T (π₀ A Ω))⟫_ℂ := by
+  have hr (A B : 𝒜) : ⟪Ω, π₀ B (T (π₀ A Ω))⟫_ℂ = p * ρ.extend (B * A) := by
+    rw [← he, map_mul]
+    exact congrArg (inner ℂ Ω) (DFunLike.congr_fun (hc B).eq.symm _)
+  rw [isKMSState_iff_extend_mul_apply]
+  simp only [hr, he, mul_right_inj' hp]
+
+end
+
 /-- A state is KMS exactly when, for every complex center and nonzero smearing time scale,
 moving any Gaussian average from left to right past any operator in a correlation shifts
 its center by the imaginary KMS time measured in units of the smearing time scale. -/
