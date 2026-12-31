@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.ResonantFrequency
-public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition.Basic
 /-!
 
 # The modes of a plane-parallel cavity along the `x`-axis

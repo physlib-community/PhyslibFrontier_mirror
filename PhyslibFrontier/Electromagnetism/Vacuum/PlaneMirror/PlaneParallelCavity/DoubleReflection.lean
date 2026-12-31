@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedElectricFieldAt
-public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.SatisfiesBoundaryCondition.Basic
 /-!
 
 # Double reflection in a plane-parallel cavity
