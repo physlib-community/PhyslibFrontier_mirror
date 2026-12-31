@@ -44,6 +44,8 @@ In a flat universe `d_M = d_C`. It is a hyperbolic sine of `d_C` for `Ω_K > 0` 
 
 ## iv. References
 
+* D. W. Hogg, Distance measures in cosmology, section 3, equation (11) (the distance law at
+  small redshift), https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S3.E11. [ref: Hogg1999]
 * D. W. Hogg, Distance measures in cosmology, section 5, equation (16) (the transverse comoving
   distance for each sign of the curvature),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S5.E16. [ref: Hogg1999]
@@ -68,7 +70,8 @@ variable {U : FLRW} {t₀ : PresentTime U}
 variable (U) in
 /-- The transverse comoving distance `d_M = a(t₀) r(d_C / a(t₀))` to a source observed at the
   present time `t₀` with redshift `z`. Here `a` is the scale factor, `d_C` is the line-of-sight
-  comoving distance and `r` accounts for the curvature of space. -/
+  comoving distance and `r` accounts for the curvature of space
+  (cf. Hogg, equation (16) [ref: Hogg1999]). -/
 noncomputable def transverseComovingDistanceOfRedshift (c : SpeedOfLight) (t₀ : PresentTime U)
     (z : ℝ) : ℝ :=
   U.a t₀ * U.transverseComovingDistance (U.comovingDistanceOfRedshift c t₀ z / U.a t₀)
@@ -81,7 +84,7 @@ lemma transverseComovingDistanceOfRedshift_zero (c : SpeedOfLight) (t₀ : Prese
 
 /-- The transverse comoving distance to a source is the scale factor today times `r(χ)`, where `χ`
   is the distance in comoving coordinates travelled by its light and `r` accounts for the curvature
-  of space. -/
+  of space (cf. Hogg, equation (16) [ref: Hogg1999]). -/
 lemma transverseComovingDistanceOfRedshift_redshift (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I) (htt₀ : t ≤ t₀) :
     U.transverseComovingDistanceOfRedshift c t₀ (U.redshift t₀ t)
@@ -96,7 +99,7 @@ lemma transverseComovingDistanceOfRedshift_redshift (hexp : U.IsExpandingUntil t
 -/
 
 /-- In a flat universe the transverse comoving distance equals the line-of-sight comoving
-  distance. -/
+  distance (Hogg, equation (16) [ref: Hogg1999]). -/
 lemma transverseComovingDistanceOfRedshift_of_curvature_eq_zero (hK : U.geometry.curvature = 0)
     (c : SpeedOfLight) (t₀ : PresentTime U) (z : ℝ) :
     U.transverseComovingDistanceOfRedshift c t₀ z = U.comovingDistanceOfRedshift c t₀ z := by
@@ -107,7 +110,7 @@ lemma transverseComovingDistanceOfRedshift_of_curvature_eq_zero (hK : U.geometry
 /-- For a positive curvature density parameter `Ω_K`, where space is hyperbolic, the transverse
   comoving distance is `d_M = (D_H / √Ω_K) sinh (√Ω_K d_C / D_H)`. Here `D_H = c / H₀` is the
   Hubble distance, `c` the speed of light, `H₀` the Hubble constant and `d_C` the line-of-sight
-  comoving distance. -/
+  comoving distance (Hogg, equation (16) [ref: Hogg1999]). -/
 lemma transverseComovingDistanceOfRedshift_of_curvatureDensityParameter_pos
     (hexp : U.IsExpandingUntil t₀) {c : SpeedOfLight}
     (hΩ : 0 < U.curvatureDensityParameter c t₀) (z : ℝ) :
@@ -130,7 +133,7 @@ lemma transverseComovingDistanceOfRedshift_of_curvatureDensityParameter_pos
 /-- For a negative curvature density parameter `Ω_K`, where space is spherical, the transverse
   comoving distance is `d_M = (D_H / √(-Ω_K)) sin (√(-Ω_K) d_C / D_H)`. Here `D_H = c / H₀` is the
   Hubble distance, `c` the speed of light, `H₀` the Hubble constant and `d_C` the line-of-sight
-  comoving distance. -/
+  comoving distance (Hogg, equation (16) [ref: Hogg1999]). -/
 lemma transverseComovingDistanceOfRedshift_of_curvatureDensityParameter_neg
     (hexp : U.IsExpandingUntil t₀) {c : SpeedOfLight}
     (hΩ : U.curvatureDensityParameter c t₀ < 0) (z : ℝ) :
@@ -157,7 +160,8 @@ lemma transverseComovingDistanceOfRedshift_of_curvatureDensityParameter_neg
 -/
 
 /-- At zero redshift the transverse comoving distance increases with the redshift at the rate
-  `c / H₀`, where `c` is the speed of light and `H₀` is the Hubble constant. -/
+  `c / H₀`, where `c` is the speed of light and `H₀` is the Hubble constant
+  (cf. Hogg, equation (11) [ref: Hogg1999]). -/
 lemma hasDerivWithinAt_transverseComovingDistanceOfRedshift_zero (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     HasDerivWithinAt (U.transverseComovingDistanceOfRedshift c t₀)
@@ -173,7 +177,7 @@ lemma hasDerivWithinAt_transverseComovingDistanceOfRedshift_zero (hexp : U.IsExp
 
 /-- The transverse comoving distance to a source of small redshift `z` is `c z / H₀` at leading
   order, for every curvature of space. Here `c` is the speed of light and `H₀` is the Hubble
-  constant. -/
+  constant (Hogg, equation (11) [ref: Hogg1999]). -/
 lemma transverseComovingDistanceOfRedshift_sub_isLittleO (hexp : U.IsExpandingUntil t₀)
     (c : SpeedOfLight) :
     (fun z => U.transverseComovingDistanceOfRedshift c t₀ z - c * z / presentHubbleParameter U t₀)
