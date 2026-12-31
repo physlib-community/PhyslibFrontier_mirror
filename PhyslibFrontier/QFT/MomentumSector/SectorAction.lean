@@ -18,15 +18,13 @@ is the operator Weinberg writes as `b(p)`. When the momentum has finite multipli
 finite matrix. Restricting to a sector preserves commutators. A conserved momentum component
 acts on its sector as multiplication by that component of the momentum.
 
-On two-particle states with sharp momenta `p` and `k` the total charge of `Q` acts as
-`sectorAction p Q ⊗ 1 + 1 ⊗ sectorAction k Q`. When the sharp incoming states span the
-one-particle space, a symmetry is fixed by its restrictions to the sectors of the incoming
-momenta. On a momentum carrying a single state, every such restriction is a number.
+When the sharp incoming states span the one-particle space, a symmetry is fixed by its
+restrictions to the sectors of the incoming momenta. On a momentum carrying a single state,
+every such restriction is a number.
 
 ## ii. Key results
 
 - `PairChannel.sectorAction` : the restriction to a sector as a Lie algebra homomorphism.
-- `PairChannel.totalCharge_comp_map_subtype` : the action on pairs of sharp states.
 - `PairChannel.eq_of_sectorAction_eq` : a symmetry is fixed by its restrictions to the
   incoming sectors.
 - `PairChannel.exists_sectorAction_eq_smul_one` : the restriction to a nondegenerate sector
@@ -35,8 +33,7 @@ momenta. On a momentum carrying a single state, every such restriction is a numb
 ## iii. Table of contents
 
 - A. Restriction to a momentum sector
-- B. Pairs of sharp states
-- C. Determination by the incoming sectors
+- B. Determination by the incoming sectors
 
 ## iv. References
 
@@ -97,25 +94,7 @@ lemma sectorAction_momentum {i : Fin 1 ⊕ Fin d} (hP : P i ∈ translationCentr
 
 /-!
 
-## B. Pairs of sharp states
-
--/
-
-/-- On two-particle states with sharp momenta `p` and `k`, a symmetry commuting with
-translations acts on each particle through its operator on that particle's momentum sector. -/
-lemma totalCharge_comp_map_subtype (Q : translationCentralizer S P) :
-    totalCharge (Q : Module.End ℂ H) ∘ₗ
-        TensorProduct.map (momentumSector P p).subtype (momentumSector P k).subtype =
-      TensorProduct.map (momentumSector P p).subtype (momentumSector P k).subtype ∘ₗ
-        (TensorProduct.map (sectorAction p Q) LinearMap.id +
-          TensorProduct.map LinearMap.id (sectorAction k Q)) := by
-  apply TensorProduct.ext'
-  intro u v
-  simp [totalCharge_tmul]
-
-/-!
-
-## C. Determination by the incoming sectors
+## B. Determination by the incoming sectors
 
 -/
 

@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
 /-!
 
 # Sharp momentum sectors
@@ -22,6 +23,9 @@ Symmetries commuting with translations act within each sector. When every incomi
 carries a single state, every incoming state is an eigenstate of each such symmetry, and these
 symmetries commute with each other. This is the abelian case of the Coleman–Mandula theorem.
 
+When the sharp momentum states span the one-particle space, the momentum operators commute and
+the one-particle space is the direct sum of its sharp momentum sectors.
+
 ## ii. Key results
 
 - `PairChannel.momentumSector` : the joint eigenspace at a Lorentz momentum.
@@ -32,12 +36,15 @@ symmetries commute with each other. This is the abelian case of the Coleman–Ma
   for translation commutation.
 - `PairChannel.isLieAbelian_translationCentralizer` : nondegenerate incoming momenta give
   commuting symmetries.
+- `PairChannel.isCompl_momentumSector` : spanning sharp states split the one-particle space
+  into sectors.
 
 ## iii. Table of contents
 
 - A. Joint eigenstates
 - B. Scattering symmetries
 - C. External states and momentum sectors
+- D. Spanning sharp momentum states
 
 ## iv. References
 
@@ -174,5 +181,56 @@ lemma isLieAbelian_translationCentralizer (hk : ∀ i, C.IsDiagonal (P i) (fun a
   obtain ⟨c, hc⟩ := exists_apply_ket_eq_smul hk (hr a) Q
   obtain ⟨c', hc'⟩ := exists_apply_ket_eq_smul hk (hr a) R
   simp [Ring.lie_def, mul_apply_eq_comp, hc, hc', smul_smul, mul_comm]
+
+/-!
+
+## D. Spanning sharp momentum states
+
+-/
+
+lemma ext_of_iSup_momentumSector_eq_top {M : Type*} [AddCommGroup M] [Module ℂ M]
+    (ht : ⨆ p, momentumSector P p = ⊤) {f g : H →ₗ[ℂ] M}
+    (h : ∀ p, ∀ v ∈ momentumSector P p, f v = g v) : f = g := by
+  rw [Submodule.iSup_eq_span] at ht
+  apply LinearMap.ext_on ht
+  intro v hv
+  obtain ⟨p, hp⟩ := Set.mem_iUnion.mp hv
+  exact h p v hp
+
+/-- When the sharp momentum states span the one-particle space, the momentum operators
+commute. -/
+lemma commute_of_iSup_momentumSector_eq_top (ht : ⨆ p, momentumSector P p = ⊤)
+    (i j : Fin 1 ⊕ Fin d) : Commute (P i) (P j) := by
+  rw [commute_iff_eq]
+  refine ext_of_iSup_momentumSector_eq_top ht fun p v hv => ?_
+  simp only [mul_apply_eq_comp, mem_momentumSector.mp hv, map_smul, smul_smul, mul_comm]
+
+/-- The sharp momentum sectors of commuting momentum operators are independent. -/
+lemma iSupIndep_momentumSector (hc : ∀ i j, Commute (P i) (P j)) :
+    iSupIndep (momentumSector P) := by
+  have h := Module.End.independent_iInf_maxGenEigenspace_of_forall_mapsTo P
+    fun i j φ => Module.End.mapsTo_maxGenEigenspace_of_comm (hc j i) φ
+  refine (h.comp (f := fun p : Lorentz.Vector d => fun i => (p i : ℂ)) fun p q hpq => ?_).mono
+    fun p v hv => ?_
+  · ext i
+    exact Complex.ofReal_injective (congrFun hpq i)
+  · simp only [Function.comp_apply, Submodule.mem_iInf]
+    exact fun i => Module.End.eigenspace_le_maxGenEigenspace
+      (Module.End.mem_eigenspace_iff.mpr (mem_momentumSector.mp hv i))
+
+/-- When the sharp momentum states span the one-particle space, each sharp momentum sector is
+complementary to the span of all the other sectors. -/
+lemma isCompl_momentumSector (ht : ⨆ p, momentumSector P p = ⊤) (p : Lorentz.Vector d) :
+    IsCompl (momentumSector P p) (⨆ (q) (_ : q ≠ p), momentumSector P q) where
+  disjoint := iSupIndep_def.mp
+    (iSupIndep_momentumSector (commute_of_iSup_momentumSector_eq_top ht)) p
+  codisjoint := codisjoint_iff.mpr (by rw [← iSup_split_single, ht])
+
+/-- Spanning sharp incoming states span the one-particle space by sharp momentum states. -/
+lemma iSup_momentumSector_eq_top (hk : ∀ i, C.IsDiagonal (P i) (fun a => k a i))
+    (hin : Submodule.span ℂ (Set.range C.ket) = ⊤) : ⨆ p, momentumSector P p = ⊤ := by
+  rw [eq_top_iff, ← hin, Submodule.span_le]
+  rintro _ ⟨a, rfl⟩
+  exact Submodule.mem_iSup_of_mem (k a) (ket_mem_momentumSector hk a)
 
 end PairChannel
