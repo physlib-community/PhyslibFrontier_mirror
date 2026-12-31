@@ -462,6 +462,7 @@ import PhyslibFrontier.QFT.ScalarField.CoherentState
 import PhyslibFrontier.QFT.TotalCharge.Basic
 import PhyslibFrontier.QFT.TotalCharge.LieHom
 import PhyslibFrontier.QFT.TotalCharge.SymmetryAlgebra
+import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer
 import PhyslibFrontier.QFT.TwoToTwoKinematics.AllowedCharges
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
 import PhyslibFrontier.QFT.TwoToTwoKinematics.BoostRotation
