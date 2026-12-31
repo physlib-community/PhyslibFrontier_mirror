@@ -5,8 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.CylinderObservable
-public import Mathlib.MeasureTheory.Constructions.Projective
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.PatternMeasure
+public import Mathlib.MeasureTheory.Constructions.KolmogorovExtension
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 
@@ -22,11 +22,13 @@ on the product sigma algebra, even if the set of sites is uncountable.
 
 - `IsingSpin.localState` : integration of local observables.
 - `IsingSpin.localState_injective` : local expectations determine the distribution.
+- `IsingSpin.existsUnique_localState` : reconstruction by Kolmogorov extension.
 
 ## iii. Table of contents
 
 - A. Integrating local observables
 - B. Finite marginals
+- C. Reconstructing a distribution from local expectations
 
 ## iv. References
 
@@ -87,5 +89,32 @@ lemma localState_injective (h : localState μ = localState ν) : μ = ν := by
   apply IsProjectiveLimit.unique (P := fun S => μ.map S.restrict)
   · exact fun _ => rfl
   · exact fun S => map_restrict_eq_of_localState_eq h.symm S
+
+/-! ## C. Reconstructing a distribution from local expectations -/
+
+variable (ω : localObservables V →ₗ[ℝ] ℝ)
+  (hmono : ∀ {f g : localObservables V}, f.1 ≤ g.1 → ω f ≤ ω g) (hone : ω 1 = 1)
+
+include hone hmono in
+/-- Every normalised local spin state preserving pointwise inequalities is represented by
+one probability distribution on the full lattice. -/
+lemma existsUnique_localState :
+    ∃! μ : Measure (V → IsingSpin), ∃ _ : IsProbabilityMeasure μ, localState μ = ω := by
+  let : TopologicalSpace IsingSpin := ⊥
+  let : DiscreteTopology IsingSpin := ⟨rfl⟩
+  let : BorelSpace IsingSpin := ⟨by rw [borel_eq_top_of_discrete]; rfl⟩
+  let := isProbabilityMeasure_patternMeasure ω hmono hone
+  have hp := isProjectiveMeasureFamily_patternMeasure ω hmono
+  let P := projectiveLimit _ hp
+  have he : localState P = ω := by
+    apply linearMap_eq_of_eq_on_cylinderObservable
+    intro S ρ
+    have h : P.map S.restrict = patternMeasure ω S := isProjectiveLimit_projectiveLimit hp S
+    rw [localState_cylinderObservable, h, Measure.real, patternMeasure_apply ω hmono,
+      ENNReal.toReal_ofReal]
+    exact map_cylinderObservable_nonneg ω hmono S {ρ}
+  refine ⟨P, ⟨inferInstance, he⟩, ?_⟩
+  rintro ν ⟨hν, h⟩
+  exact localState_injective (h.trans he.symm)
 
 end Physlib.CondensedMatter.IsingSpin

@@ -71,6 +71,15 @@ lemma eq_sum_cylinderObservable (f : localObservables V) {S : Finset V}
     rw [Set.indicator_of_notMem (mt Set.mem_singleton_iff.mp (Ne.symm hρ)), smul_zero]
   · simp
 
+lemma map_cylinderObservable_nonneg (ω : localObservables V →ₗ[ℝ] ℝ)
+    (hmono : ∀ {f g : localObservables V}, f.1 ≤ g.1 → ω f ≤ ω g)
+    (S : Finset V) (A : Set (S → IsingSpin)) :
+    0 ≤ ω (cylinderObservable S A) := by
+  rw [← map_zero ω]
+  apply hmono
+  intro σ
+  exact Set.indicator_nonneg (fun _ _ => zero_le_one) _
+
 /-- Agreement on individual spin patterns implies agreement on all local observables. -/
 lemma linearMap_eq_of_eq_on_cylinderObservable {ω η : localObservables V →ₗ[ℝ] ℝ}
     (h : ∀ (S : Finset V) (ρ : S → IsingSpin),
