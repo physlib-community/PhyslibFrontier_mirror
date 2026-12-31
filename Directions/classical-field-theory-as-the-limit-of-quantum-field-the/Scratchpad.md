@@ -114,6 +114,11 @@ argument order `f p q`, momentum first).
   `HeisenbergWeylOperator.lean`: backward flow of labels and classical limits of arbitrary
   multi-time Weyl products and scaled two-time commutators in oscillator coherent states.
 
+- `QuadraticObservable.sum_bracket_pair` expands the four pairings for both evaluations.
+- `HamiltonianMechanics/QuadraticObservable.lean` and `CCRSystem/QuantizeQuadratic.lean`:
+  finite real quadratic sums, with one bracket expression for the classical Poisson bracket
+  (particles and smeared fields) and the exact CCR commutator after symmetric ordering.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -144,7 +149,7 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Extend the quadratic monomial identities by linearity to finite sums.
+1. Apply the quadratic sum correspondence to specific quadratic Hamiltonians.
 2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of

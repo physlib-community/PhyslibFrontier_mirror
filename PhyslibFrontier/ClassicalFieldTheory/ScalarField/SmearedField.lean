@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.ClassicalFieldTheory.ScalarField.Basic
-public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.LinearObservable
+public import PhyslibFrontier.ClassicalMechanics.HamiltonianMechanics.QuadraticObservable
 /-!
 
 # Smeared classical scalar fields and their Poisson brackets
@@ -162,5 +162,22 @@ lemma poissonBracket_mul_smearedField_mul_smearedField
         (smearedField x π φ * smearedField z π φ) := by
   simp only [smearedField_eq_linearObservable]
   exact poissonBracket_mul_linearObservable_mul_linearObservable _ _ _ _ π φ
+
+/-- The equal-time Poisson bracket of quadratic sums of smeared fields pairs their
+smearing functions with the field symplectic form. -/
+lemma poissonBracket_evaluate_smearedField {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (A : ClassicalMechanics.QuadraticObservable (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) ι)
+    (B : ClassicalMechanics.QuadraticObservable (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) κ)
+    (π φ : Space d →₂[volume] ℝ) :
+    ClassicalMechanics.poissonBracket (A.evaluate smearedField) (B.evaluate smearedField) π φ =
+      (A.bracket B (symplecticForm d)).evaluate smearedField π φ := by
+  apply ClassicalMechanics.QuadraticObservable.poissonBracket_evaluate
+  · intro x
+    rw [smearedField_eq_linearObservable]
+    exact (ClassicalMechanics.hasGradientAt_linearObservable_momentum _ π φ).differentiableAt
+  · intro x
+    rw [smearedField_eq_linearObservable]
+    exact (ClassicalMechanics.hasGradientAt_linearObservable_position _ π φ).differentiableAt
+  · exact fun x y => poissonBracket_smearedField x y π φ
 
 end ScalarField
