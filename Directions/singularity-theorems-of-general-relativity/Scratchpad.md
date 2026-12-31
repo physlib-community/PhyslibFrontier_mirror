@@ -150,7 +150,12 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   `NullScreen/Basic`, `NullScreen/ScreenInner` and `NullScreen/ScreenTidalOperator` separate
   the quotient, metric and tidal operator respectively.
 
+- `TimeOrientation/TimelikeSplitting`: given timelike product coordinates, projection embeds
+  the compact-source horismos as an open subset under global hyperbolicity and timelike-last
+  push-up. A connected noncompact observer space rules out nonempty future trapped sets.
+
 ## Next steps
+
 
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
@@ -171,7 +176,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 4. Transport the screen and construct Jacobi fields along null geodesics. Obtain `JacobiMatrixOn` in a parallel frame and interpret its determinant loss as focusing (Section 3.2).
 5. Develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
-   the Penrose theorem (Section 3.5).
+   derive a timelike splitting from Cauchy data and prove the Penrose theorem (Section 3.5).
 
 Small things left out, to add when needed: `IsTimeOrientable` (a time orientation exists); the
 time cone is the interior of the causal cone; the causal cone of a null vector (the definition
