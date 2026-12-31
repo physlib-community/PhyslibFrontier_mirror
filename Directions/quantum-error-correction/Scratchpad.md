@@ -129,9 +129,14 @@ label to the `Fin 2` of `Qubit`.
   local syndrome, constant relations among each family of checks and code space dimension four.
   Edges are `(direction, x, y)` starting at `(x, y)` with `false` right and `true` up.
 
+- CSS `ToricLoop.lean`: straight toric loops, logical Pauli pairs, translations modulo checks,
+  weight and distance upper bound. `toricLoop d d t` is dual X and `toricLoop d (!d) t` primal Z.
+
 ## Next steps
 
-1. Toric logical loops and distance, then planar surface codes.
+1. Use check ranks and loop pairings to show every nontrivial logical anticommutes with a loop.
+   Translation then forces support on at least one edge per offset for the distance lower bound.
+2. Develop planar surface codes.
 
 ## Notes
 
