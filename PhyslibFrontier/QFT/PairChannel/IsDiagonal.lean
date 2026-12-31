@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.PairChannel.Amplitude
-public import PhyslibFrontier.QFT.PairChannel.TotalCharge
+public import PhyslibFrontier.QFT.TotalCharge.Basic
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.AllowedCharges
 /-!
 
