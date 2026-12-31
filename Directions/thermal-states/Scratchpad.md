@@ -72,4 +72,6 @@ Done: Matrix.KroneckerPi provides kroneckerPi and single-site ⋆-homomorphisms.
 
 Done: KMSState §J proves central reweighting. ExtremeKMSState §§D–E prove factorization on the original center, zero variance, sharp central projections and the commutative multiplicativity criterion.
 
+Done: State §D gives the GNS unit cyclic vector and separation for the commutant. KMSState §§K–L identify the KMS null space with the representation kernel and prove faithfulness on simple rings. ExtremeKMSState §F proves scalar action of central operators in extremal phases.
+
 Next: Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).

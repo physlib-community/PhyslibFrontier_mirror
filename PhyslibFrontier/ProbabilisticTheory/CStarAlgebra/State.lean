@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
+public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 
 /-!
@@ -41,6 +42,7 @@ The decomposition into four positive parts gives a uniform bound sufficient for 
 - A. Mixtures of states
 - B. Correlations with analytic families of operators
 - C. Weak-star limits of states
+- D. The GNS representation
 
 ## iv. References
 
@@ -207,5 +209,63 @@ lemma tendsto_expectation_of_tendsto {ι : Type*} {l : Filter ι} {φ : ι → �
     simp only [sub_zero, ← hω, expectation_apply, ← map_sub]
     exact ω.norm_extend_le_four_mul _
   simpa using hd.add (tendsto_pi_nhds.mp hφ B)
+
+/-! ## D. The GNS representation -/
+
+open UniformSpace
+
+lemma gnsStarAlgHom_apply_toPreGNS (ω : (ofCStarAlgebra 𝒜).State) (A B : 𝒜) :
+    ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS B) =
+      (ω.extend.toPreGNS (A * B) : ω.extend.GNS) := by
+  simp [PositiveLinearMap.gnsStarAlgHom_apply]
+
+lemma toPreGNS_eq_zero_iff (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
+    (ω.extend.toPreGNS A : ω.extend.GNS) = 0 ↔ ω.extend (star A * A) = 0 := by
+  rw [← norm_eq_zero, Completion.norm_coe, PositiveLinearMap.preGNS_norm_def']
+  simp [Real.sqrt_eq_zero (norm_nonneg _)]
+
+/-- The GNS state vector has unit norm. -/
+lemma norm_toPreGNS_one (ω : (ofCStarAlgebra 𝒜).State) :
+    ‖(ω.extend.toPreGNS 1 : ω.extend.GNS)‖ = 1 := by
+  simp [PositiveLinearMap.preGNS_norm_def']
+
+/-- The expectations of a state are matrix elements in its GNS state vector. -/
+lemma inner_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
+    inner ℂ (ω.extend.toPreGNS 1 : ω.extend.GNS)
+      (ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS 1)) = ω.extend A := by
+  rw [gnsStarAlgHom_apply_toPreGNS, mul_one]
+  simp [PositiveLinearMap.preGNS_inner_def]
+
+/-- The GNS state vector is cyclic. -/
+lemma denseRange_gnsStarAlgHom_apply_one (ω : (ofCStarAlgebra 𝒜).State) :
+    DenseRange (fun A => ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS 1)) := by
+  simp only [gnsStarAlgHom_apply_toPreGNS, mul_one]
+  exact Completion.denseRange_coe.comp ω.extend.toPreGNS.surjective.denseRange
+    (Completion.continuous_coe _)
+
+/-- An operator commuting with the GNS representation is determined by its action
+on the state vector. -/
+lemma eq_of_commute_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State)
+    {S T : ω.extend.GNS →L[ℂ] ω.extend.GNS}
+    (hs : ∀ A, Commute S (ω.extend.gnsStarAlgHom A))
+    (ht : ∀ A, Commute T (ω.extend.gnsStarAlgHom A))
+    (he : S (ω.extend.toPreGNS 1) = T (ω.extend.toPreGNS 1)) : S = T := by
+  apply ContinuousLinearMap.ext
+  intro x
+  refine congrFun (ω.denseRange_gnsStarAlgHom_apply_one.equalizer S.continuous
+    T.continuous ?_) x
+  funext A
+  exact (DFunLike.congr_fun (hs A).eq _).trans ((congrArg (ω.extend.gnsStarAlgHom A) he).trans
+    (DFunLike.congr_fun (ht A).eq.symm _))
+
+/-- An operator in the commutant of the GNS representation acts by a scalar
+if the GNS state vector is an eigenvector
+with that eigenvalue. -/
+lemma eq_smul_one_of_commute_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State)
+    {T : ω.extend.GNS →L[ℂ] ω.extend.GNS} {c : ℂ}
+    (ht : ∀ A, Commute T (ω.extend.gnsStarAlgHom A))
+    (he : T (ω.extend.toPreGNS 1) = c • (ω.extend.toPreGNS 1 : ω.extend.GNS)) :
+    T = c • 1 :=
+  ω.eq_of_commute_gnsStarAlgHom ht (fun _ => (Commute.one_left _).smul_left c) he
 
 end ProbabilisticTheory.State
