@@ -166,6 +166,17 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - Inlined the horismos equality by congruence and clarified the shear-free vacuum comparison and missing affine parameter value.
 
+- `NullScreen/ScreenTidalOperator` transfers the spacetime tidal trace to the quotient.
+  `NullScreen/ScreenFrame` gives orthonormal components, frame change and Jacobi focusing
+  from nonnegative spacetime trace. Constructing parallel frames and curvature remains.
+  The focusing docstring gives the bound in terms of screen dimension and initial expansion.
+
+- Clarified the null screen dimension and the columnwise tidal action on separation matrices.
+
+- Clarified why the order of tidal action and frame change gives the same result.
+
+- `jacobiMatrixOn_tidalMatrix` supplies the Jacobi system used in `exists_det_eq_zero`.
+
 ## Next steps
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product

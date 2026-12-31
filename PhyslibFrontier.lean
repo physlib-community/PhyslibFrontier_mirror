@@ -708,6 +708,8 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenFrame.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenFrame.TidalMatrix
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenInner
 import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenTidalOperator
 import PhyslibFrontier.Relativity.General.LorentzianMetric.OrthogonalSpace
