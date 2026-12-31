@@ -35,6 +35,7 @@ In terms of the perturbation it is
 - A. The linearized Ricci tensor
 - B. The linearized Ricci tensor in terms of the perturbation
 - C. Gauge invariance
+- D. Spacetime derivatives
 
 ## iv. References
 
@@ -136,6 +137,35 @@ lemma linearizedRicciTensor_gaugeTransform {ξ : SpaceTime d → Lorentz.CoVecto
     (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d) (ν σ : Fin 1 ⊕ Fin d) :
     (gaugeTransform ξ h).linearizedRicciTensor x ν σ = h.linearizedRicciTensor x ν σ := by
   simp only [linearizedRicciTensor, linearizedRiemannTensor_gaugeTransform hξ hh]
+
+/-!
+
+## D. Spacetime derivatives
+
+-/
+
+variable {h : MetricPerturbation d}
+
+/-- Contracting the second and fourth indices of the linearized Riemann tensor
+also gives the linearized Ricci tensor. -/
+lemma linearizedRicciTensor_eq_sum (h : MetricPerturbation d) (x : SpaceTime d)
+    (μ κ : Fin 1 ⊕ Fin d) :
+    h.linearizedRicciTensor x μ κ = ∑ ν, η ν ν * h.linearizedRiemannTensor x μ ν κ ν := by
+  refine Finset.sum_congr rfl fun ν _ => ?_
+  rw [linearizedRiemannTensor_antisymm_left h x ν μ ν κ,
+    linearizedRiemannTensor_antisymm_right h x μ ν ν κ, neg_neg]
+
+lemma differentiable_linearizedRicciTensor (hh : ContDiff ℝ 3 h.val)
+    (ν σ : Fin 1 ⊕ Fin d) : Differentiable ℝ (fun y => h.linearizedRicciTensor y ν σ) :=
+  Differentiable.fun_sum fun μ _ =>
+    (differentiable_linearizedRiemannTensor hh μ ν μ σ).const_mul _
+
+lemma deriv_linearizedRicciTensor (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d)
+    (κ ν σ : Fin 1 ⊕ Fin d) :
+    ∂_ κ (fun y => h.linearizedRicciTensor y ν σ) x =
+      ∑ μ, η μ μ * ∂_ κ (fun y => h.linearizedRiemannTensor y μ ν μ σ) x :=
+  congrFun (deriv_sum_const_mul κ Finset.univ (fun μ => η μ μ) fun μ _ =>
+    differentiable_linearizedRiemannTensor hh μ ν μ σ) x
 
 end MetricPerturbation
 

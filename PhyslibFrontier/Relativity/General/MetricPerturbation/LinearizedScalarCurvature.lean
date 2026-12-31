@@ -29,6 +29,7 @@ perturbation it is `R = ∂^μ ∂^ν h_μν - □h.trace`.
 - A. The linearized scalar curvature
 - B. The linearized scalar curvature in terms of the perturbation
 - C. Gauge invariance
+- D. Spacetime derivatives
 
 ## iv. References
 
@@ -126,6 +127,25 @@ lemma linearizedScalarCurvature_gaugeTransform {ξ : SpaceTime d → Lorentz.CoV
     (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d) :
     (gaugeTransform ξ h).linearizedScalarCurvature x = h.linearizedScalarCurvature x := by
   simp only [linearizedScalarCurvature, linearizedRicciTensor_gaugeTransform hξ hh]
+
+/-!
+
+## D. Spacetime derivatives
+
+-/
+
+variable {h : MetricPerturbation d}
+
+lemma differentiable_linearizedScalarCurvature (hh : ContDiff ℝ 3 h.val) :
+    Differentiable ℝ h.linearizedScalarCurvature :=
+  Differentiable.fun_sum fun μ _ => (differentiable_linearizedRicciTensor hh μ μ).const_mul _
+
+lemma deriv_linearizedScalarCurvature (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d)
+    (κ : Fin 1 ⊕ Fin d) :
+    ∂_ κ h.linearizedScalarCurvature x =
+      ∑ ν, η ν ν * ∂_ κ (fun y => h.linearizedRicciTensor y ν ν) x :=
+  congrFun (deriv_sum_const_mul κ Finset.univ (fun ν => η ν ν) fun ν _ =>
+    differentiable_linearizedRicciTensor hh ν ν) x
 
 end MetricPerturbation
 

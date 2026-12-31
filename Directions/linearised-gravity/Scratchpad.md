@@ -63,29 +63,23 @@
   in `LinearizedEinsteinEquation.lean`. `HarmonicGauge.lean` characterizes gauge fixing, residual
   freedom and trace removal, and derives the transformed wave equations given a gauge parameter.
 
+- `SecondBianchiIdentity.lean`: differential Bianchi identity, both contractions and
+  `linearizedEinsteinTensor_contracted_bianchi` for C³ perturbations. `LinearizedEinsteinEquation.lean`
+  now derives source symmetry, differentiability and local conservation for nonzero G.
+
 ## Next steps
 
-1. The second Bianchi identity `∂_κ R_μνρσ + ∂_ρ R_μνσκ + ∂_σ R_μνκρ = 0`, the contracted identity
-   `∂_ν R = 2 ∂^μ R_μν`, and the vanishing divergence of the linearized Einstein tensor. See the tip
-   below.
-2. Package the field equation with physical constants and units restored, and derive source
-   conservation from the Bianchi identity.
-3. Plane gravitational waves with two transverse traceless polarisations. See
+1. Package the field equation with physical constants and units restored.
+2. Plane gravitational waves with two transverse traceless polarisations. See
    `PhyslibFrontier/SpaceAndTime/SpaceTime/PlaneWave.lean`.
-4. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
-5. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
+3. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
+4. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
    `η + ε h`. So far the formula is the definition. It needs Christoffel symbols of a metric in
    coordinates, which Physlib does not have.
 
 ## Tips
 
 - Contractions are written as single sums `∑ μ, η μ μ * ...`, since `η` is diagonal.
-- For the second Bianchi identity, first prove the formula for `∂_κ R_μνρσ` in third derivatives of
-  `h`, for `h` of class `C^3`. Then rewrite with `∂_α ∂_β ∂_γ f = ∂_γ ∂_β ∂_α f`, which is
-  three uses of `deriv_commute`, and finish with `ring`. The contracted identity follows from the
-  case `κ = ν, μ = ρ = β, ν = σ = α`, with `deriv_sum_const_mul` and `Finset.sum_comm`. These two
-  identities were built this way in Lean, but left out to keep the change small. The divergence of
-  the Einstein tensor was not finished.
 - The pointwise sum rule for derivatives is `SpaceTime.fun_deriv_add`, not `deriv_fun_add`.
 - arXiv's PDF of Carroll's notes does not decode in the web fetch tool, and the ar5iv page stops
   before chapter 6. The chapter is readable at
