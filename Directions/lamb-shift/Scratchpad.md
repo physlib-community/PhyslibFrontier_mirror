@@ -133,6 +133,12 @@ is at least Ry α²/(2 p³) for principal quantum number p ≥ 2. Section C of
 `LeadingLogarithmicEnergyLevelOrdering` puts every excited S level between its P partners
 with the shift below 12.3 percent of the gap for 137 ≤ 1/α ≤ 138 (leading log only).
 
+`LeadingVacuumPolarizationCorrection` takes the contact potential of Eides et al.
+eq. (31) as input and derives eq. (32). The S shift cancels in the specific difference.
+It cancels 2–2.1 percent of leading log for inverse coupling between 137 and 138,
+preserving excited S/P ordering, and is relatively negligible as c grows.
+`FineStructureConstant` now provides the shared logarithm bounds.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
@@ -142,8 +148,8 @@ with the shift below 12.3 percent of the gap for 137 ≤ 1/α ≤ 138 (leading l
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. Derive the radiative radius and the contact interaction itself from QED. Extend beyond
-   leading log with vacuum polarization and Bethe logarithms. For ions keep the radiative
+2. Derive the radiative radius and the contact interaction itself from QED. Derive the polarization
+   contact coefficient and include nonlogarithmic self-energy with Bethe logarithms. For ions keep the radiative
    coupling separate from the Coulomb coupling.
 3. Derive the contact density from the wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.

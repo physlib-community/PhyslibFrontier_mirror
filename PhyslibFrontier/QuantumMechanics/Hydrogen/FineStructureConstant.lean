@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Physlib.QuantumMechanics.Hydrogen.Rydberg
 /-!
 
@@ -98,6 +99,33 @@ lemma fineStructureConstant_ne_zero (hk : H.k ≠ 0) : H.fineStructureConstant c
 /-- The fine-structure constant is positive for an attractive Coulomb potential. -/
 lemma fineStructureConstant_pos (hk : 0 < H.k) : 0 < H.fineStructureConstant c :=
   div_pos hk (mul_pos ℏ_pos c.val_pos)
+
+open Real in
+/-- Near the hydrogen coupling the logarithm of the inverse fine-structure constant
+lies between 4.85 and 4.94. -/
+lemma log_inv_fineStructureConstant_mem_Ioo
+    (hlo : 1 / 138 ≤ H.fineStructureConstant c)
+    (hhi : H.fineStructureConstant c ≤ 1 / 137) :
+    log (H.fineStructureConstant c)⁻¹ ∈ Set.Ioo 4.85 4.94 := by
+  have ha : 0 < H.fineStructureConstant c := by linarith
+  have hmax : (H.fineStructureConstant c)⁻¹ ≤ (138 : ℝ) := by
+    rw [← one_div, div_le_iff₀ ha]
+    linarith
+  have hmin : (137 : ℝ) ≤ (H.fineStructureConstant c)⁻¹ := by
+    rw [← one_div, le_div_iff₀ ha]
+    linarith
+  have hp : log 128 = 7 * log 2 := by
+    rw [show (128 : ℝ) = 2 ^ 7 by norm_num, log_pow]
+    norm_num
+  have hl : 4.85 < log (H.fineStructureConstant c)⁻¹ := by
+    refine lt_of_lt_of_le ?_ (log_le_log (by norm_num : (0 : ℝ) < 128)
+      (by linarith : (128 : ℝ) ≤ (H.fineStructureConstant c)⁻¹))
+    linarith [log_two_gt_d9]
+  have hu : log (H.fineStructureConstant c)⁻¹ < 4.94 := by
+    have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 138 / 128)
+    rw [log_div (by norm_num) (by norm_num)] at h
+    exact lt_of_le_of_lt (log_le_log (by positivity) hmax) (by linarith [log_two_lt_d9])
+  exact ⟨hl, hu⟩
 
 /-!
 ## B. The Rydberg energy and the Bohr levels

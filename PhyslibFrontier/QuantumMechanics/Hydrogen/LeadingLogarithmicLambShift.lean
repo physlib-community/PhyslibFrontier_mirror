@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Analysis.Complex.ExponentialBounds
 public import PhyslibFrontier.QuantumMechanics.Hydrogen.LeadingLogarithmicEnergyLevel
 /-!
 
@@ -128,23 +127,7 @@ lemma leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div_mem_Ioo
         (H.rydbergEnergy * H.fineStructureConstant c ^ 2 / 16) ∈ Set.Ioo 0.119 0.123 := by
   rw [leadingLogarithmicLambShift_div_rydbergEnergy_mul_sq_div]
   have ha : 0 < H.fineStructureConstant c := by linarith
-  have hmax : (H.fineStructureConstant c)⁻¹ ≤ (138 : ℝ) := by
-    rw [← one_div, div_le_iff₀ ha]
-    linarith
-  have hmin : (137 : ℝ) ≤ (H.fineStructureConstant c)⁻¹ := by
-    rw [← one_div, le_div_iff₀ ha]
-    linarith
-  have hp : log 128 = 7 * log 2 := by
-    rw [show (128 : ℝ) = 2 ^ 7 by norm_num, log_pow]
-    norm_num
-  have hl : 4.85 < log (H.fineStructureConstant c)⁻¹ := by
-    refine lt_of_lt_of_le ?_ (log_le_log (by norm_num : (0 : ℝ) < 128)
-      (by linarith : (128 : ℝ) ≤ (H.fineStructureConstant c)⁻¹))
-    linarith [log_two_gt_d9]
-  have hu : log (H.fineStructureConstant c)⁻¹ < 4.94 := by
-    have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 138 / 128)
-    rw [log_div (by norm_num) (by norm_num)] at h
-    exact lt_of_le_of_lt (log_le_log (by positivity) hmax) (by linarith [log_two_lt_d9])
+  obtain ⟨hl, hu⟩ := H.log_inv_fineStructureConstant_mem_Ioo c hlo hhi
   constructor
   · rw [lt_div_iff₀ (by positivity)]
     calc
