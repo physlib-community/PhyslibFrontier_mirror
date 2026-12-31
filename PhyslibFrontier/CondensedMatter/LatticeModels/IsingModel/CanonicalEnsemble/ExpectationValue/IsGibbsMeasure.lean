@@ -25,6 +25,7 @@ represented by a measure. The high temperature bounds are sufficient, not sharp.
 
 - `IsingModel.IsGibbsMeasure` : invariance of finite pattern probabilities.
 - `IsingModel.isGibbsMeasure_iff` : equivalence with the local expectation equations.
+- `IsingModel.existsUnique_isGibbsMeasure_iff_isGibbsState` : equivalence of uniqueness criteria.
 - `IsingModel.squareLattice_subsingleton_isGibbsMeasure_of_tanh_lt` : at most one Gibbs
   measure in a high temperature regime.
 
@@ -32,6 +33,7 @@ represented by a measure. The high temperature bounds are sufficient, not sharp.
 
 - A. The finite pattern equations
 - B. Bounds and uniqueness
+- C. Representation and existence
 
 ## iv. References
 
@@ -163,6 +165,71 @@ lemma squareLattice_subsingleton_isGibbsMeasure_of_tanh_lt {J : ℝ} (hJ : 0 ≤
     (h : Real.tanh (T.β kB * J) < 1 / 4) :
     Set.Subsingleton {μ | (squareLattice J).IsGibbsMeasure kB T μ} :=
   subsingleton_isGibbsMeasure_of_existsUnique_isGibbsState
+    (squareLattice_existsUnique_isGibbsState_of_tanh_lt kB T hJ h)
+
+/-! ## C. Representation and existence -/
+
+/-- Each Gibbs state of the Ising model comes from a unique Gibbs measure. -/
+lemma IsGibbsState.existsUnique_isGibbsMeasure {ω : localObservables V →ₗ[ℝ] ℝ}
+    (hω : I.IsGibbsState kB T ω) :
+    ∃! μ, ∃ h : I.IsGibbsMeasure kB T μ,
+      let := h.isProbabilityMeasure
+      localState μ = ω := by
+  obtain ⟨μ, ⟨hp, he⟩, hu⟩ := existsUnique_localState ω hω.mono hω.map_one
+  refine ⟨μ, ⟨isGibbsMeasure_iff.mpr (he.symm ▸ hω), he⟩, ?_⟩
+  rintro ν ⟨hν, h⟩
+  exact hu ν ⟨hν.isProbabilityMeasure, h⟩
+
+/-- Uniqueness of the Ising Gibbs measure is equivalent to uniqueness of the Gibbs state
+on local observables. -/
+lemma existsUnique_isGibbsMeasure_iff_isGibbsState :
+    (∃! μ, I.IsGibbsMeasure kB T μ) ↔ ∃! ω, I.IsGibbsState kB T ω := by
+  constructor
+  · rintro ⟨μ, hμ, hu⟩
+    let := hμ.isProbabilityMeasure
+    refine ⟨localState μ, isGibbsMeasure_iff.mp hμ, ?_⟩
+    intro ω hω
+    obtain ⟨ν, ⟨hν, he⟩, _⟩ := hω.existsUnique_isGibbsMeasure
+    obtain rfl := hu ν hν
+    exact he.symm
+  · intro h
+    obtain ⟨ω, hω⟩ := h.exists
+    obtain ⟨μ, ⟨hμ, _⟩, _⟩ := hω.existsUnique_isGibbsMeasure
+    exact ⟨μ, hμ, fun _ hν => subsingleton_isGibbsMeasure_of_existsUnique_isGibbsState h hν hμ⟩
+
+include hJ in
+/-- A ferromagnetic Ising Gibbs measure is unique exactly when the plus magnetisation
+vanishes at every site. -/
+lemma existsUnique_isGibbsMeasure_iff :
+    (∃! μ, I.IsGibbsMeasure kB T μ) ↔
+      ∀ x, constantBoundaryState hJ kB T up (spinObservable x) = 0 :=
+  existsUnique_isGibbsMeasure_iff_isGibbsState.trans (existsUnique_isGibbsState_iff kB T hJ)
+
+include hJ in
+/-- A ferromagnet with bounded coordination number has a unique Gibbs measure at sufficiently
+high temperature. Physlib sets the inverse temperature to zero at zero temperature. -/
+lemma existsUnique_isGibbsMeasure_of_mul_tanh_lt_one {Δ : ℕ}
+    (hΔ : ∀ x, I.graph.degree x ≤ Δ) (h : Δ * Real.tanh (T.β kB * I.coupling) < 1) :
+    ∃! μ, I.IsGibbsMeasure kB T μ :=
+  existsUnique_isGibbsMeasure_iff_isGibbsState.mpr
+    (existsUnique_isGibbsState_of_mul_tanh_lt_one kB T hJ hΔ h)
+
+/-- On the ferromagnetic square lattice the Gibbs measure is unique exactly when the plus
+magnetisation at the origin vanishes. -/
+lemma squareLattice_existsUnique_isGibbsMeasure_iff {J : ℝ} (hJ : 0 ≤ J) :
+    (∃! μ, (squareLattice J).IsGibbsMeasure kB T μ) ↔
+      constantBoundaryState (I := squareLattice J) hJ kB T up
+        (spinObservable (Site.ref default)) = 0 :=
+  existsUnique_isGibbsMeasure_iff_isGibbsState.trans
+    (squareLattice_existsUnique_isGibbsState_iff kB T hJ)
+
+/-- The ferromagnetic square lattice has a unique Gibbs measure when the hyperbolic tangent
+of the inverse temperature times the coupling is below one quarter.
+Physlib sets the inverse temperature to zero at zero temperature. -/
+lemma squareLattice_existsUnique_isGibbsMeasure_of_tanh_lt {J : ℝ} (hJ : 0 ≤ J)
+    (h : Real.tanh (T.β kB * J) < 1 / 4) :
+    ∃! μ, (squareLattice J).IsGibbsMeasure kB T μ :=
+  existsUnique_isGibbsMeasure_iff_isGibbsState.mpr
     (squareLattice_existsUnique_isGibbsState_of_tanh_lt kB T hJ h)
 
 end Physlib.CondensedMatter.IsingModel

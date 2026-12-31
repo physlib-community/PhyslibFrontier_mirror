@@ -167,7 +167,9 @@
   comparison with the minus and plus states, extremality, the uniqueness criterion and
   high-temperature uniqueness (including the square lattice), and convergence for arbitrary
   boundary conditions under uniqueness. `IsingSpin.linearMap_eq_of_eq_on_monotone` extends equality
-  from increasing observables. These are functionals, not yet probability measures.
+  from increasing observables. `IsGibbsState.lean` defines Gibbs states as linear functionals on
+  local observables. `IsGibbsMeasure.lean` proves that each has a unique representing Gibbs measure
+  (`IsGibbsState.existsUnique_isGibbsMeasure`).
 
 - `IsingModel/BrokenBonds.lean`, `BoundaryBonds.lean` and `CanonicalEnsemble/PeierlsBound.lean`: energy in terms of
   broken bonds, removal of a wall by flipping its interior, and finite-volume Peierls bounds
@@ -179,18 +181,20 @@
   Under state uniqueness, local expectations converge as finite regions exhaust the lattice,
   even when boundary conditions vary with the region.
 
+- `PatternMeasure.lean`: finite marginals. `LocalState.lean`: `existsUnique_localState` via Kolmogorov extension.
+  `IsGibbsMeasure.lean`: representation of Gibbs states, uniqueness criteria and high-temperature
+  uniqueness. `ConstantBoundaryMeasure.lean`: plus and minus measures, local convergence and
+  coexistence iff nonzero plus magnetisation at the origin on the square lattice.
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. On the square lattice cover the down-spin event with plus boundary spins by outer contours,
    count possible interiors by perimeter and use `peierls_bound_of_cover` for a uniform estimate.
-3. Construct representing probability
-   measures for positive normalised local states by Kolmogorov extension using cylinderObservable.
-4. Use representation and `isGibbsMeasure_iff` to prove existence and the full uniqueness criterion.
-5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
+3. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
    boundary spins in the inverse temperature. This gives a critical inverse temperature.
-6. Phase diagram on the square lattice: distinct plus and minus states at low temperature
+4. Phase diagram on the square lattice: distinct plus and minus states at low temperature
    (Peierls: a positive lower bound on `constantBoundaryState _ kB T up (spinObservable x)`),
    then the critical point `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and
    sharpness of the transition). Uniqueness is so far only proved for `tanh (β J) < 1 / 4`;
