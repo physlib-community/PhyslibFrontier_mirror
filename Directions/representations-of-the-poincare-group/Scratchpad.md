@@ -3362,6 +3362,8 @@ spin flip commutes with the little group, `m ≠ 0`, via Physlib's `metricRaw_co
 _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop the
 `Fermion.Dirac.` prefix and say so.
 
+Done: `Commutator.lean` identifies the commutator subgroup as the null rotations and proves automatic scalar unitarity under continuity. `HelicityRep.lean` section E classifies continuous scalar actions without extra assumptions and continuous finite-dimensional irreducibles with trivial null rotations up to equivalence. Next: exclude nontrivial null rotations for finite-dimensional unitary actions.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3479,8 +3481,7 @@ _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop 
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` and their classification (one-dimensional,
    continuous, unitary, trivial on null rotations) are done (see Done). Possible addition: the
-   same without unitarity (a continuous character of the compact circle into `ℂˣ` has modulus
-   one), and the massive analogue (irreducible continuous unitary `SU(2)` representations are
+   massive analogue (irreducible continuous unitary `SU(2)` representations are
    spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
    the identification with `LeftHandedWeyl.rep` for `n = 1`, and the monomial basis of the
@@ -3619,3 +3620,4 @@ _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop 
    addition: the expansions as bundled linear maps on finitely supported wave functions
    (`orbit →₀ V`). Next: the converse (every positive-energy Dirac solution is such an
    expansion) needs the integral version of step 2.
+
