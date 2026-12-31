@@ -63,7 +63,9 @@ import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.LieAlgebra
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhaseQuotient
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochWave
+import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BrillouinTorusEquiv
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.FirstBrillouinZone
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.IsReciprocalBasis
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice

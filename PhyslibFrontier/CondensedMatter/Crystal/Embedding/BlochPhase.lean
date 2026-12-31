@@ -87,6 +87,11 @@ noncomputable def blochPhase (k : E) : AddChar G Circle where
 product of the wave vector with the vector of the translation. -/
 lemma blochPhase_apply (k : E) (a : G) : R.blochPhase k a = Circle.exp ⟪k, R.vector a⟫ := rfl
 
+/-- The Bloch phase for a fixed translation varies continuously with the wave vector. -/
+lemma continuous_blochPhase_apply (a : G) : Continuous fun k => R.blochPhase k a := by
+  simp only [blochPhase_apply]
+  fun_prop
+
 /-- The Bloch phase of a wave vector `k` for a translation `a`, as a complex number, is
 `exp (I * ⟪k, R.vector a⟫)`. -/
 lemma coe_blochPhase_apply (k : E) (a : G) :
@@ -135,6 +140,16 @@ vector. -/
 lemma blochPhase_eq_blochPhase_iff {k k' : E} :
     R.blochPhase k = R.blochPhase k' ↔ k - k' ∈ R.reciprocalLattice := by
   rw [← blochPhase_eq_one_iff, blochPhase_sub, div_eq_one]
+
+/-- The Bloch phases of the primitive translations determine all Bloch phases. -/
+lemma blochPhase_eq_blochPhase_iff_of_basis {ι : Type*} (B : Module.Basis ι ℤ G)
+    {k q : E} : R.blochPhase k = R.blochPhase q ↔
+      ∀ i, R.blochPhase k (B i) = R.blochPhase q (B i) := by
+  rw [blochPhase_eq_blochPhase_iff, R.mem_reciprocalLattice_iff_of_basis B]
+  refine forall_congr' fun i => ?_
+  rw [blochPhase_apply, blochPhase_apply, ← div_eq_one, ← Circle.exp_sub,
+    ← inner_sub_left, Circle.exp_eq_one]
+  exact exists_congr fun n => by rw [mul_comm (2 * π)]
 
 /-- The Bloch phases of a wave vector do not change when a reciprocal lattice vector is added
 to it. -/
