@@ -229,6 +229,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
+import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.Lift
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
@@ -639,10 +640,12 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeSwap
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplaneDimensionBound
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.OrthochronousPoincareSubgroup
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.ParallelLightSignals
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.PrincipleOfRelativity
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.ProperTimeComparison
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.ThreeLightDirections
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.ToCausalAutomorphism
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.TranslatedNullHyperplane
 import PhyslibFrontier.Relativity.Causality.CausallyFollows
 import PhyslibFrontier.Relativity.Causality.CausallyRelated
 import PhyslibFrontier.Relativity.Causality.FutureLightConeBoundary
