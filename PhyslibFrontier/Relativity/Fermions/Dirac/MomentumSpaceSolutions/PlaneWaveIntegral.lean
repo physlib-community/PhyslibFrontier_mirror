@@ -9,6 +9,7 @@ public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.HelicityEquiv
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.USpinor
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.VSpinor
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
@@ -67,6 +68,15 @@ gives a field with smooth chiral components. This field solves the massless Dira
 one-particle state is a pair of states of the two helicity Hilbert spaces, on the measure
 `d³p / (2 ‖p‖)`. The states whose fields are smooth solutions are dense.
 
+Charge conjugation of the field conjugates every plane wave. So the charge conjugate of the field
+is the superposition of the plane waves of the reversed four-momenta `-k`, with charge conjugate
+amplitudes. This formula holds for every wave function. Suppose the spinor amplitudes are
+integrable. Suppose also that their norm times the Euclidean norm `‖k‖` of the four-momentum is
+integrable. Then the charge conjugate field solves the Dirac equation for the same mass. For a
+massive particle with spin states in `ℂ²`, the amplitudes are the antiparticle spinors `v(k)`
+with the flipped spin states.
+For positive reduced Planck constant `ℏ`, these reversed waves have negative frequency.
+
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveIntegral` : the plane-wave integral of a spin-1/2 wave function.
@@ -115,6 +125,14 @@ one-particle state is a pair of states of the two helicity Hilbert spaces, on th
   the wave function, when the chiral components of the spinor amplitudes are integrable.
 - `Fermion.Dirac.planeWaveIntegral_masslessOrbitMeasure_inj` : the same on the positive-energy
   massless shell.
+- `Fermion.Dirac.chargeConjugation_planeWaveIntegral` : the charge conjugate field is the
+  superposition of the plane waves of the reversed four-momenta, with charge conjugate amplitudes.
+- `Fermion.Dirac.diracOperator_chargeConjugation_planeWaveIntegral` : the charge conjugate field
+  solves the Dirac equation for the same mass if the spinor amplitudes are integrable and so is
+  their norm times the Euclidean norm `‖k‖` of the four-momentum.
+- `chargeConjugation_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm` : for a
+  massive wave function in `ℂ²`, the conjugate integral uses reversed four-momenta and
+  antiparticle spinors with flipped spin states. The name is in `Fermion.Dirac`.
 
 ## iii. Table of contents
 
@@ -124,6 +142,7 @@ one-particle state is a pair of states of the two helicity Hilbert spaces, on th
 - D. Wave functions in an equivalent spin space
 - E. Massless fields: chirality and helicity
 - F. The field determines the wave function
+- G. Charge conjugation and the antiparticle field
 
 ## iv. References
 
@@ -140,6 +159,13 @@ one-particle state is a pair of states of the two helicity Hilbert spaces, on th
 * Wikipedia, Weyl equation, subsection Helicity, for the left-handed massless spinor having
   helicity `-1 / 2` and the right-handed one `1 / 2`.
   <https://en.wikipedia.org/wiki/Weyl_equation#Helicity>. [ref: wikipedia_weyl_equation]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for charge
+  conjugation of the Dirac field, which exchanges the particle and antiparticle parts of its
+  plane-wave expansion. [ref: peskin_schroeder_qft]
+* Wikipedia contributors, C-symmetry, section Charge conjugation for Dirac fields, for the
+  charge conjugate of a solution of the Dirac equation solving it again in the absence of a
+  field. <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_for_Dirac_fields>.
+  [ref: wikipedia_c_symmetry]
 
 -/
 
@@ -904,6 +930,65 @@ lemma planeWaveIntegral_masslessOrbitMeasure_inj (hℏ : ℏ ≠ 0)
   · rw [planeWaveIntegral_sub ℏ L _ hψ hφ, h, sub_self, Pi.zero_apply]
 
 end MasslessOrbit
+
+/-!
+
+## G. Charge conjugation and the antiparticle field
+
+-/
+
+/-- The charge conjugate of the field of a spin-1/2 wave function is the superposition of the
+plane waves of the reversed four-momenta, with the charge conjugate spinor amplitudes. -/
+lemma chargeConjugation_planeWaveIntegral
+    (ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q) (x : SpaceTime 3) :
+    chargeConjugation (planeWaveIntegral ℏ L ν ψ x) = chiralBasis.equivFun.symm
+      (∫ k, SpaceTime.planeWave ℏ (-(k : Lorentz.Vector)) x •
+        chiralBasis.equivFun (chargeConjugation (rep (L k) (ψ k))) ∂ν) := by
+  rw [planeWaveIntegral_def, chargeConjugation_chiralBasis_equivFun_symm,
+    ← chargeConjugationInChiralCoordinates.integral_comp_comm]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [chargeConjugationInChiralCoordinates_apply, map_smul,
+    LinearEquiv.symm_apply_apply, map_smulₛₗ,
+    map_smul, SpaceTime.planeWave_neg]
+
+/-- The charge conjugate of the plane-wave integral of a spin-1/2 wave function of mass `m`
+solves the Dirac equation for mass `m` if its spinor amplitudes are integrable and so is their
+norm times the Euclidean norm of the four-momentum. -/
+lemma diracOperator_chargeConjugation_planeWaveIntegral (hℏ : ℏ ≠ 0)
+    {ψ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (hψ : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      chiralBasis.equivFun (rep (L k) (ψ k))) ν)
+    (hψ' : Integrable (fun k : MulAction.orbit (restricted 3) q =>
+      ‖(k : Lorentz.Vector)‖ * ‖chiralBasis.equivFun (rep (L k) (ψ k))‖) ν) :
+    diracOperator ℏ (fun y => chargeConjugation (planeWaveIntegral ℏ L ν ψ y)) =
+      ((m * c.val : ℝ) : ℂ) • fun y => chargeConjugation (planeWaveIntegral ℏ L ν ψ y) := by
+  refine diracOperator_chargeConjugation_eq_smul ℏ ?_
+    (diracOperator_planeWaveIntegral L ν hℏ hψ hψ')
+  refine (contDiff_planeWaveIntegral ℏ L ν (N := 1) hψ fun n hn => ?_).differentiable one_ne_zero
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (by exact_mod_cast hn) with rfl | rfl
+  · simpa using hψ.norm
+  · simpa using hψ'
+
+open Lorentz.Vector (restMomentum) in
+open Matrix in
+/-- Charge conjugation of the plane-wave integral of a massive spin one-half wave function in
+`ℂ²` gives the integral of waves with reversed four-momenta and antiparticle spinors with
+flipped spin states. -/
+lemma chargeConjugation_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm
+    (hm : 0 < m) {ν : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector))}
+    (ξ : MulAction.orbit (restricted 3) (restMomentum c m : Lorentz.Vector) →
+      EuclideanSpace ℂ (Fin 2)) (x : SpaceTime 3) :
+    chargeConjugation (planeWaveIntegral ℏ (Lorentz.ISL2C.standardBoost c hm) ν
+        (Lorentz.ISL2C.inducedRepresentationCongr ℏ (Lorentz.ISL2C.standardBoost c hm)
+          (spinOneHalfEquiv c hm.ne').symm ξ) x) =
+      chiralBasis.equivFun.symm (∫ k, SpaceTime.planeWave ℏ (-(k : Lorentz.Vector)) x •
+        chiralBasis.equivFun (vSpinor c hm k.1
+          (WithLp.toLp 2 (-(metricRaw *ᵥ star (ξ k).ofLp)))) ∂ν) := by
+  rw [chargeConjugation_planeWaveIntegral]
+  simp only [rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply,
+    chargeConjugation_uSpinor_apply]
 
 end Dirac
 
