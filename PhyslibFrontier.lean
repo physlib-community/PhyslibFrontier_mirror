@@ -428,6 +428,7 @@ import PhyslibFrontier.QFT.PairChannel.Transform
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.DimensionalMasterIntegral
+import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Banana
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.ContractEdge
 import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Cycle

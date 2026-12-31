@@ -30,6 +30,7 @@ polynomial by reciprocal substitution.
 
 - A. The weighted Laplacian
 - B. The kite and its principal minor
+- C. Banana graphs
 
 ## iv. References
 
@@ -149,5 +150,24 @@ lemma eval_firstSymanzikPolynomial_kite_eq_prod_mul_det {x : Fin 5 → ℝ}
         (Fin.castSucc : Fin 3 → Fin 4) Fin.castSucc).det :=
   kite.eval_firstSymanzikPolynomial_of_det_laplacian_submatrix _
     det_laplacian_kite_submatrix_castSucc hx
+
+/-!
+
+## C. Banana graphs
+
+-/
+
+/-- Both weighted degrees of a banana graph equal the total weight of its propagators. -/
+lemma laplacian_banana_apply_self (w : E → R) (i : Fin 2) :
+    (banana E).laplacian w i i = ∑ e, w e := by
+  rw [laplacian_apply_self]
+  fin_cases i <;> simp [Finset.sum_erase_eq_sub, Fin.sum_univ_two, banana_ends]
+
+/-- Either principal cofactor of the banana Laplacian gives the Kirchhoff polynomial. -/
+lemma det_laplacian_banana_submatrix (i : Fin 2) :
+    (((banana E).laplacian (X : E → MvPolynomial E ℝ)).submatrix
+      (fun _ : Fin 1 => i) (fun _ : Fin 1 => i)).det = (banana E).kirchhoffPolynomial := by
+  rw [Matrix.det_fin_one, Matrix.submatrix_apply, laplacian_banana_apply_self,
+    kirchhoffPolynomial_banana]
 
 end FeynmanGraph

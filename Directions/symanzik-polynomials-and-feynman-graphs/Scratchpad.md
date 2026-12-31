@@ -141,13 +141,16 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
 - `Laplacian.lean`: weighted Laplacian, symmetry, zero row and column sums, ring maps,
   transfer from a Kirchhoff minor to `𝒰`, and the kite matrix and last principal cofactor.
 
+- `Banana.lean` and the Kirchhoff, Laplacian and kinematics modules: parallel propagators,
+  tree and forest classification for nonempty families, both Symanzik polynomials, sunrise
+  specialization with independent masses and both principal cofactors.
+
 ## Next steps
 
 1. Prove the general matrix-tree theorem (eq. 37): deleting any one vertex row and column
    yields `kirchhoffPolynomial`. Feed it to `eval_firstSymanzikPolynomial_of_det_laplacian_submatrix`.
 2. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
-3. Further examples if useful: the two-loop double box or the sunrise (three parallel edges, which
-   tests the self-loop and parallel-edge handling).
+3. Further example if useful: the two-loop double box.
 
 ## Notes
 

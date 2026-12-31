@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Banana
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kite
 /-!
 
@@ -29,6 +30,7 @@ in the matrix-tree theorem to the one in the parametric Feynman integral.
 - A. Spanning tree expansion
 - B. Reciprocal substitution
 - C. The kite
+- D. Banana graphs
 
 ## iv. References
 
@@ -140,5 +142,17 @@ lemma kirchhoffPolynomial_kite :
         {0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}} by decide]
   simp +decide [Finset.sum_insert, Finset.prod_insert]
   ring
+
+/-!
+
+## D. Banana graphs
+
+-/
+
+/-- The Kirchhoff polynomial of a banana graph is the sum of all its parameters. -/
+lemma kirchhoffPolynomial_banana : (banana E).kirchhoffPolynomial = ∑ e : E, X e := by
+  classical
+  rw [kirchhoffPolynomial_eq_sum, filter_isSpanningTree_banana, Finset.sum_map]
+  exact Finset.sum_congr rfl fun e _ => Finset.prod_singleton (f := fun f => X f) e
 
 end FeynmanGraph
