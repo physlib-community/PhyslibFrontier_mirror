@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import PhyslibFrontier.Mathematics.ForMathlib.LinearPMap
+public import PhyslibFrontier.QuantumMechanics.Operators.UnitaryExponential
 public import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -30,7 +31,7 @@ system and needs no functional calculus for unbounded operators, which Physlib d
 In the Schrödinger representation `Φ(q, p)` is the closure of `q·Q + p·P`, see
 `WeylSystem.generator_schrodingerRepresentation`.
 
-We prove Stone's theorem in this form: the generator of a regular Weyl system is self-adjoint.
+We prove self-adjointness and the exponential formula using the evolution equation.
 
 The first steps need no continuity. For every Weyl system, since `W(t x)* = W(-t x)`, the
 generator is symmetric, `⟨Φ(x) ψ, φ⟩ = ⟨ψ, Φ(x) φ⟩`, as an observable should be. For an
@@ -57,6 +58,9 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 
 ## ii. Key results
 
+- `WeylSystem.stone` : each one-parameter group `t ↦ W (t • x)` of a regular Weyl system
+  is the unitary exponential of a unique self-adjoint operator.
+- `WeylSystem.apply_smul_eq_unitaryExponential` : the exponential formula for `W (t • x)`.
 - `WeylSystem.generatorGraph` : the pairs `(ψ, φ)` with `(W(t x) ψ - ψ) / (i t) → φ`.
 - `WeylSystem.generator` : the generator `Φ(x)` of the one-parameter group `t ↦ W(t x)`.
 - `WeylSystem.mem_graph_generator_iff` : `Φ(x) ψ = φ` exactly when
@@ -102,6 +106,7 @@ is a smooth function of `y`, on every finite-dimensional subspace of phase space
 - F. Stone's theorem: the generator of a regular Weyl system is self-adjoint
 - G. Recognising the generator on a smaller domain
 - H. Products of field operators
+- I. The exponential form of Stone’s theorem
 
 ## iv. References
 
@@ -597,6 +602,48 @@ lemma mem_domain_prod_generator_of_contDiff_inner {ψ : H}
     obtain ⟨χ, hχ, hχs⟩ := W.exists_mem_graph_generator_of_contDiff_inner (x 0) hφs
     rw [List.ofFn_succ, List.prod_cons]
     exact ⟨χ, LinearPMap.mem_graph_mul_iff.2 ⟨φ, hφ, hχ⟩, hχs⟩
+
+/-!
+
+## I. The exponential form of Stone’s theorem
+
+-/
+
+/-- In a regular Weyl system, the field operator for the phase-space vector `x` generates
+the one-parameter group of Weyl displacements by real multiples of `x`. -/
+lemma isUnitaryExponential_generator (hω : ω.IsAlt) (hW : W.IsRegular) :
+    (W.generator x).IsUnitaryExponential (fun t : ℝ => W (t • x)) where
+  selfAdjoint := W.isSelfAdjoint_generator x hω hW
+  zero := by simp
+  add s t := (W.apply_smul_mul_apply_smul hω x s t).symm
+  mem_unitary t := W.mem_unitary hω _
+  continuous := hW x
+  map_graph t ψ := W.apply_smul_mem_graph_generator x hω t ((W.generator x).mem_graph ψ)
+  hasDerivAt t ψ := W.hasDerivAt_apply_smul_apply x hω t ((W.generator x).mem_graph ψ)
+
+lemma exists_isUnitaryExponential_generator (hω : ω.IsAlt) (hW : W.IsRegular) :
+    ∃ U, (W.generator x).IsUnitaryExponential U :=
+  ⟨_, W.isUnitaryExponential_generator x hω hW⟩
+
+/-- In a regular Weyl system, the displacement by `t • x` is the unitary exponential at
+parameter `t` of the field operator for the phase-space vector `x`. -/
+lemma apply_smul_eq_unitaryExponential (hω : ω.IsAlt) (hW : W.IsRegular) (t : ℝ) :
+    W (t • x) = (W.generator x).unitaryExponential
+      (W.exists_isUnitaryExponential_generator x hω hW) t :=
+  congrFun ((W.isUnitaryExponential_generator x hω hW).eq_unitaryExponential _) t
+
+/-- In a regular Weyl system, the one-parameter group of Weyl displacements along a fixed
+phase-space vector is the unitary exponential of a unique self-adjoint observable. -/
+lemma stone (hω : ω.IsAlt) (hW : W.IsRegular) :
+    ∃! A : H →ₗ.[ℂ] H, A.IsUnitaryExponential (fun t : ℝ => W (t • x)) := by
+  refine ⟨_, W.isUnitaryExponential_generator x hω hW, fun A hA => ?_⟩
+  apply W.eq_generator_of_isSelfAdjoint_of_le x hA.selfAdjoint
+  refine LinearPMap.le_of_le_graph fun u hu => ?_
+  obtain ⟨ψ, hψ, hφ⟩ := (LinearPMap.mem_graph_iff _).mp hu
+  rw [← Prod.mk.eta (p := u), ← hψ, ← hφ]
+  refine W.mem_graph_generator_of_hasDerivAt_inner x hW dense_univ fun φ _ t => ?_
+  simpa [Function.comp_def] using (innerSL ℂ φ).restrictScalars ℝ |>.hasFDerivAt.comp_hasDerivAt t
+    (hA.hasDerivAt t ψ)
 
 end WeylSystem
 

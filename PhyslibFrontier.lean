@@ -537,6 +537,7 @@ import PhyslibFrontier.QuantumMechanics.Operators.SchrodingerRepresentationField
 import PhyslibFrontier.QuantumMechanics.Operators.SpaceD.PositionMomentumUncertainty
 import PhyslibFrontier.QuantumMechanics.Operators.StateObservables.Variance
 import PhyslibFrontier.QuantumMechanics.Operators.TwistedTranslationOperator
+import PhyslibFrontier.QuantumMechanics.Operators.UnitaryExponential
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Basic
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.MatrixElements
 import PhyslibFrontier.QuantumMechanics.Operators.WeylOperator.Schwartz

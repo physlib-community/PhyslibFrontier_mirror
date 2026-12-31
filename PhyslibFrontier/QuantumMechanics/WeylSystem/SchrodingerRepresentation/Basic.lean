@@ -47,6 +47,8 @@ freedom, as in quantum field theory, and this is why the phase space must be fin
 ## ii. Key results
 
 - `WeylSystem.schrodingerRepresentation` : the Weyl system `x ↦ W_S(x)` on `L²(ℝⁿ)`.
+- `WeylSystem.weylOperator_smul_eq_unitaryExponential` : the exponential of the closed
+  Schrödinger field operator.
 - `WeylSystem.schrodingerRepresentation_isRegular` : the Schrödinger representation is regular.
 - `WeylSystem.schrodingerRepresentationFieldOperator_le_generator` : on Schwartz functions, the
   generator of `t ↦ W_S(t x)` is `A_S(x)`.
@@ -177,6 +179,24 @@ lemma generator_schrodingerRepresentation {n : ℕ} (x : Space n × Space n) :
     (schrodingerRepresentationFieldOperator_hasDenseDomain x)
     (schrodingerRepresentationFieldOperator_le_generator x)
     fun s _ hψ => weylOperator_mem_schwartzSubmodule (s • x) hψ).symm
+
+/-- The closure of the Schrödinger field for a phase-space vector `x` on Schwartz functions
+generates the one-parameter group of Weyl displacements by real multiples of `x`. -/
+lemma isUnitaryExponential_schrodingerRepresentationFieldOperator_closure {n : ℕ}
+    (x : Space n × Space n) :
+    (schrodingerRepresentationFieldOperator x).closure.IsUnitaryExponential
+      (fun t : ℝ => weylOperator (t • x)) := by
+  rw [← generator_schrodingerRepresentation]
+  exact (schrodingerRepresentation n).isUnitaryExponential_generator x
+    (Space.symplecticForm_isAlt n) (schrodingerRepresentation_isRegular n)
+
+/-- In the Schrödinger representation, the Weyl displacement by `t • x` is the unitary
+exponential at parameter `t` of the closed field operator for the phase-space vector `x`. -/
+lemma weylOperator_smul_eq_unitaryExponential {n : ℕ} (x : Space n × Space n) (t : ℝ) :
+    weylOperator (t • x) = (schrodingerRepresentationFieldOperator x).closure.unitaryExponential
+      ⟨_, isUnitaryExponential_schrodingerRepresentationFieldOperator_closure x⟩ t :=
+  congrFun (LinearPMap.IsUnitaryExponential.eq_unitaryExponential
+    (isUnitaryExponential_schrodingerRepresentationFieldOperator_closure x) _) t
 
 /-!
 
