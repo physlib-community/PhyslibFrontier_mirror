@@ -121,9 +121,13 @@ label to the `Fin 2` of `Qubit`.
   tests syndrome and logical errors on rows. CSS `CodeDistance.lean` reduces distance to pure
   binary patterns, including `codeDistance_ofChecks_self_eq_of_minimal` for identical rows.
 
+- CSS `SteaneChecks.lean` and `Steane.lean`: Hamming checks, the Steane `[[7,1,3]]` code,
+  parity test for logical operators, weight-three Pauli products, syndrome uniqueness up to
+  phase and single-qubit Pauli correction.
+
 ## Next steps
 
-1. Examples: the Steane `[[7,1,3]]` code, then the toric and surface codes.
+1. Toric and surface codes.
 
 ## Notes
 
