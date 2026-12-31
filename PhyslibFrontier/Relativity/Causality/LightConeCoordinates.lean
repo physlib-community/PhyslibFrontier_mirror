@@ -15,7 +15,7 @@ public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 In one dimension of space, the two directions of light propagation give a coordinate system.
 We use units in which the speed of light is one and take the sum and difference of time and
 position, without a normalization factor. A signal can travel from one event to another exactly
-when neither coordinate decreases.
+when neither coordinate decreases. Along a light ray one coordinate stays constant.
 
 ## ii. Key results
 
@@ -23,6 +23,8 @@ when neither coordinate decreases.
   dimension of space.
 - `Lorentz.Vector.causallyFollows_iff_lightConeCoordinates_le` : the causal order in one
   dimension of space is the product order in light cone coordinates.
+- `Lorentz.Vector.lightConeCoordinates_fst_eq_or_snd_eq_of_mem_futureLightConeBoundary` :
+  in one spatial dimension a light signal preserves one light cone coordinate.
 
 ## iii. Table of contents
 
@@ -92,5 +94,22 @@ lemma causallyFollows_iff_lightConeCoordinates_le {p q : Vector 1} :
   simp only [Fin.sum_univ_one, Real.sqrt_sq_eq_abs, abs_abs, Real.norm_eq_abs,
     PiLp.sub_apply, abs_le]
   constructor <;> rintro ⟨h, h'⟩ <;> constructor <;> linarith
+
+/-- In one spatial dimension a light signal leaves one light cone coordinate unchanged. -/
+lemma lightConeCoordinates_fst_eq_or_snd_eq_of_mem_futureLightConeBoundary {p q : Vector 1}
+    (hq : q ∈ futureLightConeBoundary p) :
+    (lightConeCoordinates q).1 = (lightConeCoordinates p).1 ∨
+      (lightConeCoordinates q).2 = (lightConeCoordinates p).2 := by
+  rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq, EuclideanSpace.norm_eq] at hq
+  simp only [Fin.sum_univ_one, Real.sqrt_sq_eq_abs, abs_abs, Real.norm_eq_abs,
+    PiLp.sub_apply] at hq
+  simp only [lightConeCoordinates_apply]
+  rcases le_total (q.spatialPart 0) (p.spatialPart 0) with h | h
+  · rw [abs_of_nonpos (sub_nonpos.mpr h)] at hq
+    left
+    linarith
+  · rw [abs_of_nonneg (sub_nonneg.mpr h)] at hq
+    right
+    linarith
 
 end Lorentz.Vector

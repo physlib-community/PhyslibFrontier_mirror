@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Causality.CausallyFollows
+public import PhyslibFrontier.Relativity.Causality.LightConeCoordinates
 /-!
 
 # Causally related events
@@ -21,6 +21,10 @@ lie on its path, so any two of them are causally related. If a slower signal can
 journey, then there is time for detours. Two signals which make detours in opposite directions pass
 through events which are not causally related.
 
+We also count directions of light propagation. In at least two spatial dimensions a flash can
+reach three receivers at pairwise spacelike separated events.
+This is impossible in one spatial dimension.
+
 ## ii. Key results
 
 - `Lorentz.Vector.minkowskiProduct_sub_sub_self_neg_iff_not_causallyRelated` : the vector between
@@ -31,12 +35,17 @@ through events which are not causally related.
   leaves time for detours.
 - `Lorentz.Vector.mem_futureLightConeBoundary_iff_forall_causallyFollows` : the light cone in terms
   of the causal order alone.
+- `Lorentz.Vector.causallyRelated_or_of_mem_futureLightConeBoundary` : in one spatial dimension,
+  three events on a future light cone cannot be pairwise spacelike separated.
+- `Lorentz.Vector.exists_mem_futureLightConeBoundary_not_causallyRelated` : every future light cone
+  contains three pairwise spacelike separated events in at least two spatial dimensions.
 
 ## iii. Table of contents
 
 - A. Causally related events
 - B. Events between two given events
 - C. The light cone in terms of the causal order
+- D. Light signals in three directions
 
 ## iv. References
 
@@ -161,6 +170,75 @@ lemma mem_futureLightConeBoundary_iff_forall_causallyFollows {p q : Vector (d + 
   obtain ⟨r, s, hr, hs, hrs⟩ := exists_not_causallyRelated_of_mem_interiorFutureLightCone
     (mem_interiorFutureLightCone_iff_causallyFollows_and_notMem.mpr ⟨hpq, hq⟩)
   exact hrs (h r s hr hs)
+
+/-!
+
+## D. Light signals in three directions
+
+-/
+
+/-- In one spatial dimension events sharing a light cone coordinate are causally related. -/
+lemma causallyRelated_of_lightConeCoordinates_fst_eq_or_snd_eq {p q : Vector 1}
+    (h : (lightConeCoordinates q).1 = (lightConeCoordinates p).1 ∨
+      (lightConeCoordinates q).2 = (lightConeCoordinates p).2) : causallyRelated p q := by
+  simp only [causallyRelated_iff, causallyFollows_iff_lightConeCoordinates_le, Prod.le_def]
+  rcases h with h | h
+  · simpa [h] using le_total (lightConeCoordinates p).2 (lightConeCoordinates q).2
+  · simpa [h] using le_total (lightConeCoordinates p).1 (lightConeCoordinates q).1
+
+/-- In one spatial dimension at least two of any three events on the same future light cone
+are causally related. -/
+lemma causallyRelated_or_of_mem_futureLightConeBoundary {p x y z : Vector 1}
+    (hx : x ∈ futureLightConeBoundary p) (hy : y ∈ futureLightConeBoundary p)
+    (hz : z ∈ futureLightConeBoundary p) :
+    causallyRelated x y ∨ causallyRelated x z ∨ causallyRelated y z := by
+  have h := @lightConeCoordinates_fst_eq_or_snd_eq_of_mem_futureLightConeBoundary p
+  have h' := @causallyRelated_of_lightConeCoordinates_fst_eq_or_snd_eq
+  rcases h hx with hx | hx <;> rcases h hy with hy | hy
+  · exact .inl (h' (.inl (hy.trans hx.symm)))
+  · rcases h hz with hz | hz
+    · exact .inr (.inl (h' (.inl (hz.trans hx.symm))))
+    · exact .inr (.inr (h' (.inr (hz.trans hy.symm))))
+  · rcases h hz with hz | hz
+    · exact .inr (.inr (h' (.inl (hz.trans hy.symm))))
+    · exact .inr (.inl (h' (.inr (hz.trans hx.symm))))
+  · exact .inl (h' (.inr (hy.trans hx.symm)))
+
+/-- Distinct simultaneous events are spacelike separated. -/
+lemma not_causallyRelated_of_timeComponent_eq_of_spatialPart_ne {p q : Vector d}
+    (ht : p.timeComponent = q.timeComponent) (hx : p.spatialPart ≠ q.spatialPart) :
+    ¬ causallyRelated p q := by
+  simp [causallyRelated_iff, causallyFollows_iff_norm_spatialPart_le, ht, sub_eq_zero, hx, hx.symm]
+
+/-- In at least two spatial dimensions every future light cone contains three pairwise
+spacelike separated events. -/
+lemma exists_mem_futureLightConeBoundary_not_causallyRelated (p : Vector (d + 2)) :
+    ∃ x y z : Vector (d + 2), x ∈ futureLightConeBoundary p ∧ y ∈ futureLightConeBoundary p ∧
+      z ∈ futureLightConeBoundary p ∧ ¬ causallyRelated x y ∧ ¬ causallyRelated x z ∧
+        ¬ causallyRelated y z := by
+  let f (u : EuclideanSpace ℝ (Fin (d + 2))) :=
+    p + (ofTemporalComponent 1 + ofSpatialComponent u)
+  have space (u) : (f u).spatialPart = p.spatialPart + u := by
+    dsimp only [f]
+    rw [spatialPart_add, spatialPart_ofTemporalComponent_add_ofSpatialComponent]
+  have light (u) (hu : ‖u‖ = 1) : f u ∈ futureLightConeBoundary p := by
+    rw [mem_futureLightConeBoundary_iff_norm_spatialPart_eq]
+    rw [space, add_sub_cancel_left, hu]
+    simp [f]
+  have sep (u v) (h : u ≠ v) : ¬ causallyRelated (f u) (f v) := by
+    apply not_causallyRelated_of_timeComponent_eq_of_spatialPart_ne
+    · simp [f]
+    · rwa [space, space, ne_eq, add_right_inj]
+  let a : EuclideanSpace ℝ (Fin (d + 2)) := EuclideanSpace.single 0 1
+  let b : EuclideanSpace ℝ (Fin (d + 2)) := EuclideanSpace.single 1 1
+  have ha : ‖a‖ = 1 := by simp [a]
+  have hb : ‖b‖ = 1 := by simp [b]
+  refine ⟨f a, f (-a), f b, light _ ha, light _ (by rw [norm_neg, ha]), light _ hb,
+    sep _ _ ?_, sep _ _ ?_, sep _ _ ?_⟩
+  all_goals
+    intro h
+    have := congrArg (fun u : EuclideanSpace ℝ (Fin (d + 2)) => u 0) h
+    norm_num [a, b] at this
 
 end Vector
 
