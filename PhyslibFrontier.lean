@@ -229,6 +229,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Symplec
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerPi
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.RestrictAntisymmetric
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Symmetric

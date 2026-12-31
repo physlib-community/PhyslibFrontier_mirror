@@ -58,6 +58,7 @@ product of the evolved operators.
 - B. Conserved quantities
 - C. Thermal equilibrium
 - D. Two independent systems
+- E. Independent copies
 
 ## iv. References
 
@@ -343,5 +344,22 @@ lemma heisenbergEvolution_kronecker (z : ℂ) (A : Matrix ι ι ℂ) (B : Matrix
   congr 2
   push_cast
   ring
+
+/-! ## E. Independent copies -/
+
+open Matrix
+
+variable {n : ℕ}
+
+omit [IsFinite 𝓒] in
+/-- The complex Heisenberg evolution of a product of operators on independent copies
+is the product of their separate evolutions. -/
+lemma heisenbergEvolution_kroneckerPi (z : ℂ) (A : Fin n → Matrix ι ι ℂ) :
+    (nsmul n 𝓒).heisenbergEvolution z (kroneckerPi A) =
+      kroneckerPi (fun k => 𝓒.heisenbergEvolution z (A k)) := by
+  ext i j
+  simp only [heisenbergEvolution_apply, kroneckerPi_apply, energy_nsmul_apply,
+    ofReal_sum, Finset.prod_mul_distrib, ← Complex.exp_sum, ← Finset.sum_div,
+    ← Finset.mul_sum, Finset.sum_sub_distrib]
 
 end CanonicalEnsemble

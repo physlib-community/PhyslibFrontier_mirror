@@ -68,6 +68,6 @@ Done: `gaussianSmearingIntegrand` names the unnormalized integrand used in the n
 Done: State.expectation embeds states into the pointwise function space with compact range. KMSState §I proves joint closedness, weak-star compactness, closedness of the inverse temperatures admitting equilibrium and continuity under uniqueness.
 Done: ExtremeKMSState characterizes extremality by mixtures, proves existence, coexistence, weak-star generation and selection of extremal phases at both ends of the interval of real expectations. GibbsState proves finite Gibbs extremality.
 Done: documented the fixed inverse temperature in the extremality and expectation results.
-Next:
-3. Optional: extend the two-system results to `nsmul n 𝓒` (n copies).
-4. Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).
+Done: Matrix.KroneckerPi provides kroneckerPi and single-site ⋆-homomorphisms. HeisenbergEvolution and HeisenbergDynamics give independent evolution, KMSState gives KMS restriction, GibbsDensityMatrix gives product densities, and GibbsState §F proves complex correlation factorization and isKMSState_nsmul_iff at the ensemble inverse temperature for any finite number of copies.
+
+Next: Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).
