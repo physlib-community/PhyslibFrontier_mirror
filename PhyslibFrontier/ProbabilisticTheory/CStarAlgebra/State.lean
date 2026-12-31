@@ -47,7 +47,9 @@ The decomposition into four positive parts gives a uniform bound sufficient for 
 
 ## iv. References
 
-* None.
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.3](https://doi.org/10.1007/978-3-662-02520-8_2) (states and representations),
+  especially Theorem 2.3.16 (the Gelfand–Naimark–Segal representation). [ref: bratteli_robinson_1]
 -/
 
 @[expose] public section
@@ -187,7 +189,8 @@ lemma isClosed_range_expectation : IsClosed (Set.range (expectation 𝒜)) := by
     ((complexEquiv 𝒜).apply_symm_apply ⟨ψ, hone⟩)
 
 variable (𝒜) in
-/-- The quantum state space is weak-star compact. -/
+/-- The state space of a unital C⋆-algebra is weak-star compact
+(Bratteli and Robinson, §2.3 [ref: bratteli_robinson_1]). -/
 lemma isCompact_range_expectation : IsCompact (Set.range (expectation 𝒜)) := by
   have hc := isCompact_univ_pi (fun A : 𝒜 => isCompact_closedBall (0 : ℂ) (4 * ‖A‖))
   refine hc.of_isClosed_subset (isClosed_range_expectation 𝒜) ?_
@@ -225,19 +228,22 @@ lemma toPreGNS_eq_zero_iff (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
   rw [← norm_eq_zero, Completion.norm_coe, PositiveLinearMap.preGNS_norm_def']
   simp [Real.sqrt_eq_zero (norm_nonneg _)]
 
-/-- The GNS state vector has unit norm. -/
+/-- The GNS state vector has unit norm
+(Bratteli and Robinson, Theorem 2.3.16 [ref: bratteli_robinson_1]). -/
 lemma norm_toPreGNS_one (ω : (ofCStarAlgebra 𝒜).State) :
     ‖(ω.extend.toPreGNS 1 : ω.extend.GNS)‖ = 1 := by
   simp [PositiveLinearMap.preGNS_norm_def']
 
-/-- The expectations of a state are matrix elements in its GNS state vector. -/
+/-- The expectations of a state are matrix elements in its GNS state vector
+(Bratteli and Robinson, Theorem 2.3.16 [ref: bratteli_robinson_1]). -/
 lemma inner_gnsStarAlgHom (ω : (ofCStarAlgebra 𝒜).State) (A : 𝒜) :
     inner ℂ (ω.extend.toPreGNS 1 : ω.extend.GNS)
       (ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS 1)) = ω.extend A := by
   rw [gnsStarAlgHom_apply_toPreGNS, mul_one]
   simp [PositiveLinearMap.preGNS_inner_def]
 
-/-- The GNS state vector is cyclic. -/
+/-- The GNS state vector is cyclic
+(Bratteli and Robinson, Theorem 2.3.16 [ref: bratteli_robinson_1]). -/
 lemma denseRange_gnsStarAlgHom_apply_one (ω : (ofCStarAlgebra 𝒜).State) :
     DenseRange (fun A => ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS 1)) := by
   simp only [gnsStarAlgHom_apply_toPreGNS, mul_one]
