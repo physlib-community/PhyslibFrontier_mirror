@@ -488,6 +488,8 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNonNullResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
+import PhyslibFrontier.QFT.TwoToTwoKinematics.MandelstamAmplitude
+import PhyslibFrontier.QFT.TwoToTwoKinematics.MandelstamPair
 import PhyslibFrontier.QFT.TwoToTwoKinematics.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.TwoToTwoKinematics.OfRealImaginary
 import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
