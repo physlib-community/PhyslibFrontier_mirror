@@ -182,8 +182,9 @@ lemma isOpen_chronologicalPast (p : M) : IsOpen (T.chronologicalPast p) :=
 
 variable (T) [I.Boundaryless]
 
-/-- Every neighbourhood of an event contains an event in its chronological future. -/
-lemma self_mem_closure_chronologicalFuture (p : M) : p ∈ closure (T.chronologicalFuture p) := by
+/-- Every neighbourhood of an event contains a distinct event in its chronological future. -/
+lemma self_mem_closure_chronologicalFuture_sdiff_singleton (p : M) : p ∈
+    closure (T.chronologicalFuture p \ {p}) := by
   refine mem_closure_iff.mpr fun S hS hp ↦ ?_
   set φ := extChartAt I p
   set w : E := T p
@@ -208,7 +209,16 @@ lemma self_mem_closure_chronologicalFuture (p : M) : p ∈ closure (T.chronologi
     fun y h ↦ hUV (mk_mem_prod (hball h).1 (by
       simp only [sub_zero, add_sub_cancel_left, inv_smul_smul₀ ht'.ne']
       exact mem_of_mem_nhds hV))
-  exact ⟨_, (hball hy).2.2, Relation.TransGen.single ⟨σ, 0, t, ht', hσ, h₀.trans hinv, h₁⟩⟩
+  refine ⟨_, (hball hy).2.2, Relation.TransGen.single ⟨σ, 0, t, ht', hσ, h₀.trans hinv, h₁⟩, ?_⟩
+  intro he
+  have heq : φ.symm (φ p + t • w) = p := he
+  have hz := (φ.right_inv (hball hy).2.1).symm.trans (congrArg φ heq)
+  exact smul_ne_zero ht'.ne' (show w ≠ 0 from (T.isTimelike p).ne_zero)
+    (add_left_cancel (hz.trans (add_zero _).symm))
+
+/-- Every neighbourhood of an event contains an event in its chronological future. -/
+lemma self_mem_closure_chronologicalFuture (p : M) : p ∈ closure (T.chronologicalFuture p) :=
+  closure_mono sdiff_subset (T.self_mem_closure_chronologicalFuture_sdiff_singleton p)
 
 /-- Every neighbourhood of an event contains an event in its chronological past. -/
 lemma self_mem_closure_chronologicalPast (p : M) : p ∈ closure (T.chronologicalPast p) :=

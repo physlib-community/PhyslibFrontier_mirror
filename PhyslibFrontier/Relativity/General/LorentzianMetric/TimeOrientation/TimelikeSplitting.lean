@@ -255,6 +255,16 @@ lemma compactSpace_of_isFutureTrappedSet (h : T.IsFutureTrappedSet A) (ha : A.No
   rw [F.image_futureHorismos_eq_univ hglob hpush h ha] at hc
   exact ⟨hc⟩
 
+include F in
+/-- In a globally hyperbolic spacetime with causal-timelike push-up, compactness of
+a nonempty source and its future horismos forces a connected
+observer space of a timelike splitting of the spacetime to be compact. -/
+lemma compactSpace_of_isCompact_futureHorismos (hA : IsCompact A) (ha : A.Nonempty)
+    (hc : IsCompact (T.futureHorismos A)) : CompactSpace S :=
+  F.compactSpace_of_isFutureTrappedSet hglob hpush
+    ((hglob.isFutureTrappedSet_inter_futureHorismos_iff hpush hA).mpr hc)
+    (hglob.nonempty_inter_futureHorismos hA ha)
+
 variable [NoncompactSpace S]
 include F
 
@@ -274,6 +284,26 @@ lemma exists_mem_futureHorismos_notMem (hA : IsCompact A) (hach : T.IsAchronal A
   by_contra! h
   exact F.not_isFutureTrappedSet hglob hpush ha
     (hglob.isFutureTrappedSet_of_futureHorismos_subset hA hach hK h)
+
+/-- Under global hyperbolicity and causal-timelike push-up a timelike splitting over a
+connected noncompact observer space excludes compact future horismos for any nonempty
+compact source. -/
+lemma not_isCompact_futureHorismos (hA : IsCompact A) (ha : A.Nonempty) :
+    ¬ IsCompact (T.futureHorismos A) := by
+  intro hc
+  have hs := F.compactSpace_of_isCompact_futureHorismos hglob hpush hA ha hc
+  exact NoncompactSpace.noncompact_univ (X := S) isCompact_univ
+
+/-- Under global hyperbolicity and causal-timelike push-up with a timelike splitting over a
+connected noncompact observer space, the future horismos of any nonempty compact source
+escapes every compact region even after removing the source. -/
+lemma exists_mem_futureHorismos_sdiff_notMem (hA : IsCompact A) (ha : A.Nonempty)
+    {K : Set M} (hK : IsCompact K) : ∃ p ∈ T.futureHorismos A \ A, p ∉ K := by
+  by_contra! h
+  apply F.not_isCompact_futureHorismos hglob hpush hA ha
+  refine (hA.union hK).of_isClosed_subset (hglob.isClosed_futureHorismos hA) ?_
+  intro p hp
+  exact or_iff_not_imp_left.mpr fun hn => h p ⟨hp, hn⟩
 
 end TimelikeSplitting
 
