@@ -84,6 +84,15 @@ lemma IsLorentzCovariant.mem_momentumSector (h : IsLorentzCovariant P Λ U) (g :
   simpa only [LinearEquiv.conj_apply_apply, LinearEquiv.symm_symm,
     LinearEquiv.apply_symm_apply, map_smul] using congrArg (U g) he
 
+/-- A group element whose Lorentz transformation fixes a momentum maps the sector of that
+momentum into itself. -/
+lemma IsLorentzCovariant.mem_momentumSector_of_mem_comap_stabilizer
+    (h : IsLorentzCovariant P Λ U) {g : G}
+    (hg : g ∈ (MulAction.stabilizer (LorentzGroup d) p).comap Λ)
+    (hv : v ∈ momentumSector P p) : U g v ∈ momentumSector P p := by
+  simpa only [Subgroup.mem_comap, MulAction.mem_stabilizer_iff.mp hg] using
+    h.mem_momentumSector g hv
+
 /-- A Lorentz transformation maps each momentum sector onto the entire sector at
 the transformed momentum. -/
 lemma IsLorentzCovariant.map_momentumSector (h : IsLorentzCovariant P Λ U) (g : G)

@@ -18,6 +18,10 @@ A sector can contain multiple spin or species states. Its dimension measures the
 multiplicity of a sharp momentum in this algebraic model. This is not a decomposition
 of normalizable wave packets into Hilbert space eigenvectors.
 
+Symmetries commuting with translations act within each sector. When every incoming momentum
+carries a single state, every incoming state is an eigenstate of each such symmetry, and these
+symmetries commute with each other. This is the abelian case of the Coleman–Mandula theorem.
+
 ## ii. Key results
 
 - `PairChannel.momentumSector` : the joint eigenspace at a Lorentz momentum.
@@ -26,6 +30,8 @@ of normalizable wave packets into Hilbert space eigenvectors.
   within sectors.
 - `PairChannel.mem_translationCentralizer_iff_mapsTo_momentumSector` : sector criterion
   for translation commutation.
+- `PairChannel.isLieAbelian_translationCentralizer` : nondegenerate incoming momenta give
+  commuting symmetries.
 
 ## iii. Table of contents
 
@@ -38,6 +44,9 @@ of normalizable wave packets into Hilbert space eigenvectors.
 * S. Weinberg, The Quantum Theory of Fields, Vol. I,
   [Chapter 2](https://doi.org/10.1017/CBO9781139644167.004), §2.5, one-particle states
   [ref: weinberg1995_qft1].
+* J. Mandula, Coleman–Mandula theorem, Scholarpedia 10(2):7476 (2015),
+  [sketch of the proof](https://www.scholarpedia.org/article/Coleman-Mandula_theorem),
+  the generators commuting with the momentum [ref: mandula2015_scholarpedia].
 
 -/
 
@@ -143,5 +152,27 @@ lemma mem_translationCentralizer_iff_mapsTo_momentumSector
   rintro _ ⟨a, rfl⟩
   rw [mul_apply_eq_comp, mul_apply_eq_comp, (hk i).onKet, map_smul]
   exact (mem_momentumSector.mp (h _ (ket_mem_momentumSector hk a)) i).symm
+
+/-- An incoming state whose momentum carries a single state is an eigenstate of every
+symmetry commuting with translations. -/
+lemma exists_apply_ket_eq_smul (hk : ∀ i, C.IsDiagonal (P i) (fun a => k a i)) {a : V}
+    (hr : Module.finrank ℂ (momentumSector P (k a)) = 1) (Q : translationCentralizer S P) :
+    ∃ c : ℂ, (Q : Module.End ℂ H) (C.ket a) = c • C.ket a := by
+  obtain ⟨c, hc, -⟩ := ((Q : Module.End ℂ H).restrict
+    (mapsTo_momentumSector Q.2 (k a))).existsUnique_eq_smul_id_of_finrank_eq_one hr
+  refine ⟨c, ?_⟩
+  exact congrArg (fun f => (f ⟨C.ket a, ket_mem_momentumSector hk a⟩ : H)) hc
+
+/-- If the sharp incoming states span and each incoming momentum carries a single state,
+the scattering symmetries commuting with translations all commute with each other. -/
+lemma isLieAbelian_translationCentralizer (hk : ∀ i, C.IsDiagonal (P i) (fun a => k a i))
+    (hin : Submodule.span ℂ (Set.range C.ket) = ⊤)
+    (hr : ∀ a, Module.finrank ℂ (momentumSector P (k a)) = 1) :
+    IsLieAbelian (translationCentralizer S P) := by
+  refine ⟨fun Q R => Subtype.ext (LinearMap.ext_on hin ?_)⟩
+  rintro _ ⟨a, rfl⟩
+  obtain ⟨c, hc⟩ := exists_apply_ket_eq_smul hk (hr a) Q
+  obtain ⟨c', hc'⟩ := exists_apply_ket_eq_smul hk (hr a) R
+  simp [Ring.lie_def, mul_apply_eq_comp, hc, hc', smul_smul, mul_comm]
 
 end PairChannel
