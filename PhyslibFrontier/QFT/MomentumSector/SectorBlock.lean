@@ -17,7 +17,8 @@ scattering operator `S` then has a block from the pairs with sharp momenta `p` a
 pairs with sharp momenta `p'` and `k'`. It sends a sharp incoming pair to the component of the
 scattered state at the outgoing momenta. These blocks are the scattering matrix elements
 between sharp momenta that Weinberg works with, keeping the spin and species labels as a
-matrix.
+matrix. The blocks determine `S`, and the matrix elements between sharp external states are
+read off from them.
 
 A symmetry commuting with translations acts on each pair of sectors through
 `pairSectorAction p k Q`. Since it commutes with scattering, every block intertwines its
@@ -27,19 +28,29 @@ sector as a number, a nonzero block conserves the sum of the two numbers. This i
 condition on elastic scattering from which the Coleman–Mandula theorem constrains these
 numbers along a mass shell.
 
+Conversely, the total charge of any operator commuting with the momentum operators acts on
+each pair of sectors through its diagonal block. Such an operator is a symmetry of scattering
+exactly when this action intertwines every block. So the symmetries commuting with
+translations can be found block by block.
+
 ## ii. Key results
 
 - `PairChannel.sectorBlock` : the block of scattering between pairs of sharp momenta.
+- `PairChannel.ext_sectorBlock` : the blocks determine the scattering operator.
+- `PairChannel.matrixElement_eq_outgoing_sectorBlock` : matrix elements from the blocks.
 - `PairChannel.pairSectorAction_comp_sectorBlock` : symmetries commuting with translations
   intertwine every block.
 - `PairChannel.sectorBlock_eq_zero_of_add_ne` : momentum conservation in each block.
 - `PairChannel.add_eq_add_of_sectorBlock_ne_zero` : conservation of a charge acting on each
   sector as a number.
+- `PairChannel.mem_translationCentralizer_iff_sectorBlock` : an operator commuting with the
+  momenta is a symmetry exactly when it intertwines every block.
 
 ## iii. Table of contents
 
 - A. Blocks of the scattering operator
 - B. Symmetries commuting with translations
+- C. Operators commuting with the momenta
 
 ## iv. References
 
@@ -90,6 +101,37 @@ lemma sectorBlock_tmul (u : momentumSector P p) (v : momentumSector P k) :
     sectorBlock ht S p k p' k' (u ⊗ₜ[ℂ] v) =
       TensorProduct.map (sectorProjection ht p') (sectorProjection ht k')
         (S ((u : H) ⊗ₜ[ℂ] (v : H))) := rfl
+
+/-- Two-particle scattering operators with the same blocks between all pairs of sharp momenta
+are equal. -/
+lemma ext_sectorBlock {S' : Module.End ℂ (H ⊗[ℂ] H)}
+    (h : ∀ p k p' k', sectorBlock ht S p k p' k' = sectorBlock ht S' p k p' k') : S = S' := by
+  apply TensorProduct.ext
+  refine ext_of_iSup_momentumSector_eq_top ht fun p u hu => ?_
+  refine ext_of_iSup_momentumSector_eq_top ht fun k v hv => ?_
+  refine ext_map_sectorProjection ht fun p' k' => ?_
+  simpa [sectorBlock_tmul] using
+    LinearMap.congr_fun (h p k p' k') (⟨u, hu⟩ ⊗ₜ[ℂ] ⟨v, hv⟩)
+
+variable {V : Type*} {C : PairChannel V H} {kv : V → Lorentz.Vector d}
+
+/-- The scattering matrix element between sharp incoming and outgoing pairs is read off from
+the block of scattering between their momenta. -/
+lemma matrixElement_eq_outgoing_sectorBlock (hk : ∀ i, C.IsDiagonal (P i) (fun a => kv a i))
+    (a a' b b' : V) :
+    C.matrixElement S a a' b b' = C.outgoing b b'
+      (TensorProduct.map (momentumSector P (kv b)).subtype (momentumSector P (kv b')).subtype
+        (sectorBlock ht S (kv a) (kv a') (kv b) (kv b')
+          (⟨C.ket a, ket_mem_momentumSector hk a⟩ ⊗ₜ[ℂ]
+            ⟨C.ket a', ket_mem_momentumSector hk a'⟩))) := by
+  have h : C.outgoing b b' ∘ₗ
+      TensorProduct.map (momentumSector P (kv b)).subtype (momentumSector P (kv b')).subtype ∘ₗ
+        TensorProduct.map (sectorProjection ht (kv b)) (sectorProjection ht (kv b')) =
+      C.outgoing b b' := by
+    apply TensorProduct.ext'
+    intro u v
+    simp [outgoing_tmul, bra_sectorProjection ht hk]
+  exact (LinearMap.congr_fun h (S (C.incoming a a'))).symm
 
 /-!
 
@@ -146,5 +188,100 @@ lemma sectorBlock_eq_zero_of_add_ne (hP : ∀ i, P i ∈ translationCentralizer 
     ext i
     by_contra hi
     exact hB (sectorBlock_eq_zero_of_ne ht (hP i) hi))
+
+/-!
+
+## C. Operators commuting with the momenta
+
+-/
+
+variable {Q : Module.End ℂ H}
+
+/-- On two-particle states with sharp momenta, the total charge of an operator preserving every
+sharp momentum sector acts through its own diagonal block. -/
+lemma totalCharge_comp_map_subtype_of_mapsTo
+    (hQ : ∀ q, Set.MapsTo Q (momentumSector P q) (momentumSector P q)) :
+    totalCharge Q ∘ₗ
+        TensorProduct.map (momentumSector P p).subtype (momentumSector P k).subtype =
+      TensorProduct.map (momentumSector P p).subtype (momentumSector P k).subtype ∘ₗ
+        sectorBlock ht (totalCharge Q) p k p k := by
+  apply TensorProduct.ext'
+  intro u v
+  simp [sectorBlock_tmul, totalCharge_tmul, sectorProjection_apply_of_mem ht (hQ p u.2),
+    sectorProjection_apply_of_mem ht (hQ k v.2)]
+
+/-- Projecting onto sharp momenta after the total charge of an operator preserving every sharp
+momentum sector acts is the same as letting its diagonal block act on the projected pair. -/
+lemma map_sectorProjection_comp_totalCharge_of_mapsTo
+    (hQ : ∀ q, Set.MapsTo Q (momentumSector P q) (momentumSector P q)) :
+    TensorProduct.map (sectorProjection ht p) (sectorProjection ht k) ∘ₗ totalCharge Q =
+      sectorBlock ht (totalCharge Q) p k p k ∘ₗ
+        TensorProduct.map (sectorProjection ht p) (sectorProjection ht k) := by
+  apply TensorProduct.ext'
+  intro u v
+  have hp := LinearMap.congr_fun (sectorProjection_comp_of_mapsTo ht (p := p) hQ) u
+  have hk := LinearMap.congr_fun (sectorProjection_comp_of_mapsTo ht (p := k) hQ) v
+  simp only [LinearMap.comp_apply] at hp hk
+  simp [sectorBlock_tmul, totalCharge_tmul, hp, hk,
+    sectorProjection_apply_of_mem ht (hQ p (sectorProjection ht p u).2),
+    sectorProjection_apply_of_mem ht (hQ k (sectorProjection ht k v).2)]
+  rfl
+
+/-- Each block of scattering after the total charge of an operator preserving every sharp
+momentum sector is the block of scattering after the total charge's diagonal block on the
+incoming pair. -/
+lemma sectorBlock_mul_totalCharge
+    (hQ : ∀ q, Set.MapsTo Q (momentumSector P q) (momentumSector P q)) :
+    sectorBlock ht (S * totalCharge Q) p k p' k' =
+      sectorBlock ht S p k p' k' ∘ₗ sectorBlock ht (totalCharge Q) p k p k := by
+  conv_lhs => rw [sectorBlock, Module.End.mul_eq_comp, LinearMap.comp_assoc,
+    totalCharge_comp_map_subtype_of_mapsTo ht hQ]
+  simp only [sectorBlock, LinearMap.comp_assoc]
+
+/-- Each block of the total charge of an operator preserving every sharp momentum sector
+applied after scattering is the block of scattering followed by the total charge's diagonal
+block on the outgoing pair. -/
+lemma sectorBlock_totalCharge_mul
+    (hQ : ∀ q, Set.MapsTo Q (momentumSector P q) (momentumSector P q)) :
+    sectorBlock ht (totalCharge Q * S) p k p' k' =
+      sectorBlock ht (totalCharge Q) p' k' p' k' ∘ₗ sectorBlock ht S p k p' k' := by
+  conv_lhs => rw [sectorBlock, Module.End.mul_eq_comp, ← LinearMap.comp_assoc,
+    ← LinearMap.comp_assoc, map_sectorProjection_comp_totalCharge_of_mapsTo ht hQ]
+  simp only [sectorBlock, LinearMap.comp_assoc]
+
+/-- The diagonal block of the total charge of a symmetry commuting with translations is its
+action on pairs of sharp momentum states. -/
+lemma sectorBlock_totalCharge (Q : translationCentralizer S P) :
+    sectorBlock ht (totalCharge (Q : Module.End ℂ H)) p k p k = pairSectorAction p k Q := by
+  apply TensorProduct.ext'
+  intro u v
+  simp [sectorBlock_tmul, totalCharge_tmul, pairSectorAction_tmul,
+    sectorProjection_apply_of_mem ht (mapsTo_momentumSector Q.2 p u.2),
+    sectorProjection_apply_of_mem ht (mapsTo_momentumSector Q.2 k v.2)]
+  rfl
+
+/-- An operator preserving every sharp momentum sector is an additive symmetry of scattering
+exactly when its action on pairs of sharp momentum states intertwines every block of
+scattering. -/
+lemma mem_symmetryAlgebra_iff_sectorBlock
+    (hQ : ∀ q, Set.MapsTo Q (momentumSector P q) (momentumSector P q)) :
+    Q ∈ symmetryAlgebra S ↔ ∀ p k p' k',
+      sectorBlock ht (totalCharge Q) p' k' p' k' ∘ₗ sectorBlock ht S p k p' k' =
+        sectorBlock ht S p k p' k' ∘ₗ sectorBlock ht (totalCharge Q) p k p k := by
+  rw [mem_symmetryAlgebra_iff, commute_iff_eq]
+  refine ⟨fun h p k p' k' => ?_, fun h => ext_sectorBlock ht fun p k p' k' => ?_⟩
+  · rw [← sectorBlock_mul_totalCharge ht hQ, ← sectorBlock_totalCharge_mul ht hQ, h]
+  · rw [sectorBlock_mul_totalCharge ht hQ, sectorBlock_totalCharge_mul ht hQ, h]
+
+/-- An operator commuting with the momentum operators is a symmetry commuting with
+translations exactly when its action on pairs of sharp momentum states intertwines every block
+of scattering. -/
+lemma mem_translationCentralizer_iff_sectorBlock (hQ : ∀ i, Commute Q (P i)) :
+    Q ∈ translationCentralizer S P ↔ ∀ p k p' k',
+      sectorBlock ht (totalCharge Q) p' k' p' k' ∘ₗ sectorBlock ht S p k p' k' =
+        sectorBlock ht S p k p' k' ∘ₗ sectorBlock ht (totalCharge Q) p k p k := by
+  rw [mem_translationCentralizer, ← mem_symmetryAlgebra_iff_sectorBlock ht
+    (mapsTo_momentumSector_of_commute hQ)]
+  exact ⟨fun h => h.1, fun h => ⟨h, hQ⟩⟩
 
 end PairChannel

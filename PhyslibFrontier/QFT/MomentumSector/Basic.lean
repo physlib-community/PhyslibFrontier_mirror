@@ -30,6 +30,8 @@ the one-particle space is the direct sum of its sharp momentum sectors.
 
 - `PairChannel.momentumSector` : the joint eigenspace at a Lorentz momentum.
 - `PairChannel.disjoint_momentumSector` : distinct momenta have disjoint sectors.
+- `PairChannel.mapsTo_momentumSector_of_commute` : operators commuting with the momenta act
+  within sectors.
 - `PairChannel.mapsTo_momentumSector` : symmetries commuting with translations act
   within sectors.
 - `PairChannel.mem_translationCentralizer_iff_mapsTo_momentumSector` : sector criterion
@@ -38,6 +40,8 @@ the one-particle space is the direct sum of its sharp momentum sectors.
   commuting symmetries.
 - `PairChannel.isCompl_momentumSector` : spanning sharp states split the one-particle space
   into sectors.
+- `PairChannel.isInternal_momentumSector` : spanning sharp states make the one-particle space
+  the direct sum of its sectors.
 
 ## iii. Table of contents
 
@@ -117,13 +121,19 @@ lemma disjoint_momentumSector (hne : p ≠ q) :
 
 variable {S : Module.End ℂ (H ⊗[ℂ] H)} {Q : Module.End ℂ H}
 
-/-- An additive scattering symmetry commuting with translations preserves every
-sharp momentum sector. -/
-lemma mapsTo_momentumSector (hQ : Q ∈ translationCentralizer S P) (p : Lorentz.Vector d) :
+/-- A one-particle operator commuting with the momentum operators preserves every sharp
+momentum sector. -/
+lemma mapsTo_momentumSector_of_commute (hQ : ∀ i, Commute Q (P i)) (p : Lorentz.Vector d) :
     Set.MapsTo Q (momentumSector P p) (momentumSector P p) := by
   intro v hv i
   simpa only [mul_apply_eq_comp, mem_momentumSector.mp hv i, map_smul] using
-    LinearMap.congr_fun (hQ.2 i).eq.symm v
+    LinearMap.congr_fun (hQ i).eq.symm v
+
+/-- An additive scattering symmetry commuting with translations preserves every
+sharp momentum sector. -/
+lemma mapsTo_momentumSector (hQ : Q ∈ translationCentralizer S P) (p : Lorentz.Vector d) :
+    Set.MapsTo Q (momentumSector P p) (momentumSector P p) :=
+  mapsTo_momentumSector_of_commute hQ.2 p
 
 /-!
 
@@ -225,6 +235,13 @@ lemma isCompl_momentumSector (ht : ⨆ p, momentumSector P p = ⊤) (p : Lorentz
   disjoint := iSupIndep_def.mp
     (iSupIndep_momentumSector (commute_of_iSup_momentumSector_eq_top ht)) p
   codisjoint := codisjoint_iff.mpr (by rw [← iSup_split_single, ht])
+
+/-- When the sharp momentum states span the one-particle space, it is the direct sum of its
+sharp momentum sectors. -/
+lemma isInternal_momentumSector [DecidableEq (Lorentz.Vector d)]
+    (ht : ⨆ p, momentumSector P p = ⊤) : DirectSum.IsInternal (momentumSector P) :=
+  DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top
+    (iSupIndep_momentumSector (commute_of_iSup_momentumSector_eq_top ht)) ht
 
 /-- Spanning sharp incoming states span the one-particle space by sharp momentum states. -/
 lemma iSup_momentumSector_eq_top (hk : ∀ i, C.IsDiagonal (P i) (fun a => k a i))
