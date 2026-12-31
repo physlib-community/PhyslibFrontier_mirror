@@ -124,6 +124,11 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
   the general covariance bound and vacuum value. `CARSystem/Basic.lean` gives
   `inner_annihilation_prod` for single contractions.
 
+- `CARSystem/OfAnnihilation.lean`: finite complex mode labels, occupation and vacuum Wick
+  formulas from annihilators or number projections. `TransverseFieldIsingChain/SiteCARSystem.lean`
+  applies this to every Fock occupation state, including the vacuum; `FermionBoundary/QuasiparticleCARSystem.lean`
+  treats joint Bogoliubov occupation eigenvectors.
+
 ## Next steps
 
 1. More of Thm 9.4: for `ρ_i > 0` the doubled vacuum is cyclic for the left representation (6).
@@ -135,5 +140,5 @@ transformations, uniqueness), `Generator.lean` (field operators), `UncertaintyRe
    `IsKMSOnWeylOperators` is for Weyl operators only. Possible small addition: in an irreducible
    Weyl system a quasi-free state is unique up to a phase (needs Schur's lemma, which the
    library does not have yet).
-4. Apply the CAR vacuum criterion to Fock space, then construct Araki–Wyss (Section 10.2).
+4. Use doubled fermionic modes to construct Araki–Wyss (Section 10.2).
 5. Example in the Schrödinger representation: the Gaussian ground state wavefunction.
