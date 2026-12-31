@@ -134,11 +134,14 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   `CausalLanguage/FiniteConfigurations.lean` classifies finite configurations by the two light
   cone coordinate orders up to interchange and transfers formulas, including for timelike sequences.
 
+- `SpaceAndTime/SpaceTime/IntervalRatio.lean` defines the ratios. `CausalLanguage/IntervalRatio.lean` classifies triples with a future timelike first pair by
+  two interval ratios in at least two spatial dimensions. Matching ratios transfer every causal
+  formula in any dimension. Equal ratios give simultaneity with the observer midpoint.
+
 ## Next
-- Statements about three or more events, after `PrincipleOfRelativity.lean`: in at least two spatial dimensions which triples do
-  automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
-  can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
-  unlike absolute simultaneity.
+- Construct a causal formula defining observer-relative simultaneity in at least two spatial
+  dimensions. Automorphism invariance alone does not imply definability. Triples without a
+  timelike pair still need classification.
 
 ## Not done yet
 

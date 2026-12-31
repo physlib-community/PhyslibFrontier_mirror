@@ -28,6 +28,10 @@ Two timelike vectors can have different Minkowski squares, and so can two spacel
 dilation, a change of the units of length and time, must be combined with the Lorentz
 transformation. We show this at the end of the module.
 
+We also characterize the action of the subgroup fixing a timelike vector. Two vectors are
+related by this subgroup exactly when their Minkowski squares and their products with the
+fixed vector agree.
+
 The results hold in every dimension of space. For proper orthochronous transformations in `3 + 1`
 dimensions, see `PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit`.
 
@@ -44,11 +48,16 @@ dimensions, see `PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit`.
   Lorentz transformation followed by a dilation relates any two future-directed vectors which are
   both timelike or both lightlike.
 
+- `LorentzGroup.exists_isOrthochronous_smul_eq_and_smul_eq_self_iff` : the Lorentz transformations
+  fixing a timelike vector relate exactly the vectors with equal Minkowski squares and equal
+  Minkowski products with the fixed vector.
+
 ## iii. Table of contents
 
 - A. Spacelike vectors
 - B. Future-directed vectors
 - C. Vectors with different Minkowski squares
+- D. The stabilizer of a timelike vector
 
 ## iv. References
 
@@ -173,5 +182,31 @@ lemma exists_pos_isOrthochronous_smul_smul_eq_of_timeComponent_pos
   obtain ⟨Λ, hΛ, h⟩ := exists_isOrthochronous_smul_eq_of_timeComponent_pos hcu (hcu ▸ hv)
     (by rw [timeComponent_smul]; exact mul_pos hc hut) hvt
   exact ⟨c, hc, Λ, hΛ, by rw [← h, smul_comm]⟩
+
+/-!
+
+## D. The stabilizer of a timelike vector
+
+-/
+
+/-- Two vectors are related by an orthochronous Lorentz transformation fixing a timelike vector
+exactly when their Minkowski squares and their products with the fixed vector agree. -/
+lemma exists_isOrthochronous_smul_eq_and_smul_eq_self_iff {w : Lorentz.Vector d}
+    (hw : 0 < ⟪w, w⟫ₘ) :
+    (∃ Λ : LorentzGroup d, IsOrthochronous Λ ∧ Λ • u = v ∧ Λ • w = w) ↔
+      ⟪u, u⟫ₘ = ⟪v, v⟫ₘ ∧ ⟪w, u⟫ₘ = ⟪w, v⟫ₘ := by
+  constructor
+  · rintro ⟨Λ, -, rfl, hΛ⟩
+    exact ⟨(minkowskiProduct_invariant u u Λ).symm, by
+      simpa only [hΛ] using (minkowskiProduct_invariant w u Λ).symm⟩
+  rintro ⟨huv, hwu⟩
+  by_cases h : u - v = 0
+  · exact ⟨1, id_isOrthochronous, by rw [one_smul, sub_eq_zero.mp h], one_smul _ _⟩
+  have horth : ⟪w, u - v⟫ₘ = 0 := by rw [map_sub, hwu, sub_self]
+  have hn := minkowskiProduct_self_neg_of_timeLike_orthogonal
+    (u := w) (by rwa [timeLike_iff_norm_sq_pos]) h horth
+  exact ⟨reflection (u - v) hn.ne, (isOrthochronous_reflection_iff hn.ne).mpr hn,
+    reflection_sub_smul huv hn.ne, reflection_smul_of_minkowskiProduct_eq_zero hn.ne
+      ((minkowskiProduct_symm _ _).trans horth)⟩
 
 end LorentzGroup
