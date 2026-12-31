@@ -27,6 +27,8 @@ For example, two of them have zero Minkowski product only if they are parallel, 
 combination of two of them. With at least two dimensions of space, light can travel in more than two
 directions. With a single dimension of space it can only go left or right.
 
+With positive spatial dimension we can choose a basis of future-directed lightlike vectors.
+
 ## ii. Key results
 
 - `Lorentz.Vector.mem_futureLightConeBoundary_iff` : the light cone in terms of the Minkowski
@@ -40,6 +42,9 @@ directions. With a single dimension of space it can only go left or right.
 - `Lorentz.Vector.exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero` : with at least two
   dimensions of space, there is a future-directed lightlike vector which is not parallel to two
   given ones.
+
+- `Lorentz.Vector.exists_basis_mem_futureLightConeBoundary` : in positive spatial dimension a basis
+  can consist entirely of future-directed lightlike vectors.
 
 ## iii. Table of contents
 
@@ -209,6 +214,33 @@ lemma exists_mem_futureLightConeBoundary_minkowskiProduct_ne_zero {u v : Vector 
   have hvs := spatialPart_sq_add_sq_le_timeComponent_sq_of_mem_futureLightConeBoundary hv
   rcases hw 0 1 (by norm_num) with h1 | h1 <;> rcases hw 0 (-1) (by norm_num) with h2 | h2 <;>
     rcases hw 1 1 (by norm_num) with h3 | h3 <;> nlinarith
+
+/-- In positive spatial dimension the future-directed lightlike vectors span spacetime. -/
+lemma span_futureLightConeBoundary_diff_singleton_zero_eq_top (d : ℕ) :
+    Submodule.span ℝ (futureLightConeBoundary (0 : Vector (d + 1)) \ {0}) = ⊤ := by
+  apply eq_top_iff.mpr
+  intro y _
+  obtain ⟨u, v, hu, hv, a, b, rfl⟩ :=
+    exists_eq_smul_add_smul_mem_futureLightConeBoundary y
+  exact Submodule.add_mem _ (Submodule.smul_mem _ a (Submodule.subset_span hu))
+    (Submodule.smul_mem _ b (Submodule.subset_span hv))
+
+/-- In positive spatial dimension spacetime admits a basis of future-directed lightlike vectors. -/
+lemma exists_basis_mem_futureLightConeBoundary (d : ℕ) :
+    ∃ b : Module.Basis (Fin (d + 2)) ℝ (Vector (d + 1)),
+      ∀ i, b i ∈ futureLightConeBoundary 0 := by
+  obtain ⟨s, hs, hspan, hlin⟩ := exists_linearIndependent ℝ
+    (futureLightConeBoundary (0 : Vector (d + 1)) \ {0})
+  rw [span_futureLightConeBoundary_diff_singleton_zero_eq_top] at hspan
+  let b := Module.Basis.mk hlin (by rw [Subtype.range_coe, hspan])
+  let := Fintype.ofEquiv _ (b.indexEquiv basis).symm
+  have hcard : Fintype.card s = d + 2 := by
+    rw [← Module.finrank_eq_card_basis b, Module.finrank_eq_card_basis basis,
+      Fintype.card_sum, Fintype.card_fin, Fintype.card_fin]
+    omega
+  refine ⟨b.reindex (Fintype.equivFinOfCardEq hcard), fun i => ?_⟩
+  simp only [Module.Basis.reindex_apply, b, Module.Basis.coe_mk]
+  exact (hs (Subtype.property _)).1
 
 end Vector
 
