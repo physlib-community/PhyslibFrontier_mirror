@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.Fermions.Dirac.DiracOperator
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.SpinOneHalfEquiv
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
@@ -58,6 +59,10 @@ state `ξ k`. Let `‖k‖` be the Euclidean norm of the four-momentum `k`. If `
 of `ξ k` is integrable for every natural number `n`, the same holds for the spinors `u(k)` with
 spin states `ξ k`. The Dirac field of a one-particle state needs this to have derivatives.
 
+The plane wave of a four-momentum `p` on the positive-energy shell, times `u(p)`, solves the Dirac
+equation `Fermion.Dirac.diracOperator`. For positive reduced Planck constant `ℏ`, this
+particle mode has positive frequency.
+
 ## ii. Key results
 
 - `Fermion.Dirac.uSpinor` : the Dirac spinor of a moving massive particle with a given spin state.
@@ -83,6 +88,8 @@ spin states `ξ k`. The Dirac field of a one-particle state needs this to have d
   function of spin states and `‖k‖` the Euclidean norm of the four-momentum `k`. If `‖k‖ ^ (n + 1)`
   times the norm of `ξ k` is integrable, so is `‖k‖ ^ n` times that of the chiral components of
   `u(k)` with spin state `ξ k`.
+- `Fermion.Dirac.diracOperator_planeWave_smul_uSpinor` : the plane wave times `u(p)` solves the
+  Dirac equation.
 
 ## iii. Table of contents
 
@@ -92,6 +99,7 @@ spin states `ξ k`. The Dirac field of a one-particle state needs this to have d
 - D. Normalization
 - E. Parity
 - F. Growth with the momentum
+- G. Plane waves
 
 ## iv. References
 
@@ -415,6 +423,20 @@ lemma integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor
         mul_le_mul_of_nonneg_left (norm_chiralBasis_equivFun_uSpinor_le_mul_norm hm hk _)
           (by positivity)
     _ = _ := by ring
+
+/-!
+
+## G. Plane waves
+
+-/
+
+/-- The plane wave of a four-momentum `p` on the positive-energy mass shell, times the Dirac
+spinor `u(p)` with spin state `ξ`, solves the Dirac equation for the mass `m`. -/
+lemma diracOperator_planeWave_smul_uSpinor {ℏ : ℝ} (hℏ : ℏ ≠ 0) {p : Lorentz.Vector}
+    (hp : p ∈ massShell c m) (ξ : EuclideanSpace ℂ (Fin 2)) :
+    diracOperator ℏ (fun x => SpaceTime.planeWave ℏ p x • uSpinor c hm p ξ) =
+      ((m * c.val : ℝ) : ℂ) • fun x => SpaceTime.planeWave ℏ p x • uSpinor c hm p ξ :=
+  (diracOperator_planeWave_smul_eq_iff hℏ p _).2 (uSpinor_mem_momentumSpaceSolutions hm hp ξ)
 
 end Dirac
 

@@ -9,6 +9,7 @@ public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTr
 public import PhyslibFrontier.Relativity.Fermions.Dirac.GammaMatrices
 public import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
+public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 /-!
 
 # Charge conjugation of Dirac spinors
@@ -28,6 +29,15 @@ with the slash of a real four-momentum. This reverses the relative sign between 
 and mass terms in the momentum-space Dirac equation. For the action on particle and antiparticle
 spinors with specified spin states, see `MomentumSpaceSolutions/VSpinor.lean`.
 
+Charge conjugation also anticommutes with each gamma matrix `γ^μ`, which is `gamma μ`. Physlib's
+Dirac spinors carry no topology, so derivatives and integrals of spinor fields are taken in the
+chiral coordinates. There charge conjugation is the real linear map
+`Fermion.Dirac.chargeConjugationInChiralCoordinates`. With it, `DiracOperator.lean` shows that the
+charge conjugate of a solution of the Dirac equation is again a solution.
+
+Charge conjugation reverses the four-momentum of a spinor plane wave. In a finite
+superposition it also conjugates each spinor amplitude.
+
 ## ii. Key results
 
 - `Fermion.Dirac.chargeConjugation` : charge conjugation of Dirac spinors.
@@ -37,13 +47,19 @@ spinors with specified spin states, see `MomentumSpaceSolutions/VSpinor.lean`.
 - `Fermion.Dirac.chargeConjugation_rep_apply` : it commutes with the action of `SL(2, ℂ)`.
 - `Fermion.Dirac.chargeConjugation_gammaMatrix_apply` : it anticommutes with the slash of a
   four-vector.
+- `Fermion.Dirac.chargeConjugation_gamma_apply` : it anticommutes with each gamma matrix.
 - `Fermion.Dirac.chargeConjugation_gamma5_apply` : it anticommutes with the chirality.
+- `Fermion.Dirac.chargeConjugationInChiralCoordinates` : charge conjugation in chiral coordinates.
+- `Fermion.Dirac.chargeConjugation_sum_planeWave_smul` : charge conjugation turns a superposition of
+  plane waves into one of the reversed four-momenta, with charge conjugate amplitudes.
 
 ## iii. Table of contents
 
 - A. Charge conjugation
 - B. Lorentz covariance
 - C. The slash and the chirality
+- D. Charge conjugation on the chiral coordinates
+- E. Charge conjugation of spinor plane waves
 
 ## iv. References
 
@@ -137,11 +153,82 @@ lemma chargeConjugation_gammaMatrix_apply (v : Lorentz.Vector) (u : Dirac) :
     metricRaw_mul_map_star_sum_minkowskiMatrix_mul_smul_pauliMatrix v,
     ← mulVec_mulVec, ← mulVec_mulVec, mulVec_neg, neg_neg]
 
+/-- Charge conjugation anticommutes with each upper-index gamma matrix `gamma μ`, along the
+spacetime coordinate `μ`. -/
+lemma chargeConjugation_gamma_apply (μ : Fin 1 ⊕ Fin 3) (u : Dirac) :
+    chargeConjugation (gamma μ u) = -gamma μ (chargeConjugation u) := by
+  rw [gamma_eq_minkowskiMatrix_smul_gammaMatrix_basis, LinearMap.smul_apply,
+    LinearMap.smul_apply, ← Complex.coe_smul, ← Complex.coe_smul, map_smulₛₗ,
+    Complex.conj_ofReal, chargeConjugation_gammaMatrix_apply, smul_neg]
+
 /-- Charge conjugation anticommutes with the Dirac chirality operator. -/
 lemma chargeConjugation_gamma5_apply (u : Dirac) :
     chargeConjugation (gamma5 u) = -gamma5 (chargeConjugation u) := by
   obtain ⟨ψ, χ⟩ := u
   simp only [gamma5_apply_mk, chargeConjugation_mk, neg_mk, LeftHandedWeyl.val_neg, star_neg,
     mulVec_neg, DualRightHandedWeyl.neg_mk, neg_neg]
+
+/-!
+
+## D. Charge conjugation on the chiral coordinates
+
+-/
+
+/-- Charge conjugation acting on the chiral coordinates of Dirac fermions, as a continuous real
+linear equivalence of `Fin 4 → ℂ`. Physlib's Dirac fermions carry no topology. So derivatives and
+integrals of spinor fields are taken in the chiral coordinates, and charge conjugation is moved
+through them in this form. It is only real linear, since charge conjugation conjugates complex
+multiples. It is its own inverse. -/
+noncomputable def chargeConjugationInChiralCoordinates : (Fin 4 → ℂ) ≃L[ℝ] (Fin 4 → ℂ) :=
+  LinearEquiv.toContinuousLinearEquiv
+    { toFun w := chiralBasis.equivFun (chargeConjugation (chiralBasis.equivFun.symm w))
+      invFun w := chiralBasis.equivFun (chargeConjugation (chiralBasis.equivFun.symm w))
+      left_inv w := by
+        simp only [LinearEquiv.symm_apply_apply, chargeConjugation_chargeConjugation,
+          LinearEquiv.apply_symm_apply]
+      right_inv w := by
+        simp only [LinearEquiv.symm_apply_apply, chargeConjugation_chargeConjugation,
+          LinearEquiv.apply_symm_apply]
+      map_add' v w := by simp only [map_add]
+      map_smul' r w := by
+        rw [← Complex.coe_smul, map_smul, map_smulₛₗ, map_smulₛₗ, Complex.conj_ofReal]
+        simp only [RingHom.id_apply, Complex.coe_smul] }
+
+lemma chargeConjugationInChiralCoordinates_apply (w : Fin 4 → ℂ) :
+    chargeConjugationInChiralCoordinates w =
+      chiralBasis.equivFun (chargeConjugation (chiralBasis.equivFun.symm w)) := rfl
+
+lemma chargeConjugation_chiralBasis_equivFun_symm (w : Fin 4 → ℂ) :
+    chargeConjugation (chiralBasis.equivFun.symm w) =
+      chiralBasis.equivFun.symm (chargeConjugationInChiralCoordinates w) := by
+  rw [chargeConjugationInChiralCoordinates_apply, LinearEquiv.symm_apply_apply]
+
+/-!
+
+## E. Charge conjugation of spinor plane waves
+
+-/
+
+open SpaceTime
+
+variable {ℏ : ℝ}
+
+/-- The charge conjugate of a plane wave of four-momentum `k` times a constant spinor `u` is the
+plane wave of the reversed four-momentum `-k` times the charge conjugate of `u`. -/
+lemma chargeConjugation_planeWave_smul (k : Lorentz.Vector) (u : Dirac) :
+    (fun x => chargeConjugation (planeWave ℏ k x • u)) =
+      fun x => planeWave ℏ (-k) x • chargeConjugation u := by
+  funext x
+  rw [map_smulₛₗ, planeWave_neg]
+
+/-- The charge conjugate of a finite superposition of plane waves is the superposition of the
+plane waves of the reversed four-momenta, with the charge conjugate spinor amplitudes. -/
+lemma chargeConjugation_sum_planeWave_smul {ι : Type} (s : Finset ι) (k : ι → Lorentz.Vector)
+    (u : ι → Dirac) :
+    (fun x => chargeConjugation (∑ i ∈ s, planeWave ℏ (k i) x • u i)) =
+      fun x => ∑ i ∈ s, planeWave ℏ (-k i) x • chargeConjugation (u i) := by
+  funext x
+  rw [map_sum]
+  exact Finset.sum_congr rfl fun i _ => congrFun (chargeConjugation_planeWave_smul (k i) (u i)) x
 
 end Fermion.Dirac

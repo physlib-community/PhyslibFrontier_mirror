@@ -56,6 +56,15 @@ Peskin and Schroeder's
 `v(p) = -i γ² (u(p))*` with the flipped spin state `-i σ² ξ*`. Conversely, charge conjugation
 maps `v(p)` with two-component spinor `η` to `u(p)` with spin state `ε η*`.
 
+For four-momentum `p` on the positive-energy shell and positive reduced Planck constant `ℏ`,
+the antiparticle wave of four-momentum `-p` has negative frequency. The plane wave
+of the reversed four-momentum `-p` times `v(p)` solves the Dirac equation
+`Fermion.Dirac.diracOperator` for the mass `m`. Charge conjugation conjugates the phase of a plane
+wave. So it maps the particle plane wave of four-momentum `p` to the antiparticle plane wave
+of `-p` with the flipped spin state, and back. Add a particle plane wave to its charge
+conjugate. The sum is its own charge conjugate. This is the Majorana condition. This Majorana
+plane wave also solves the Dirac equation.
+
 ## ii. Key results
 
 - `Fermion.Dirac.vSpinor` : the Dirac spinor of a moving massive antiparticle.
@@ -83,6 +92,17 @@ maps `v(p)` with two-component spinor `η` to `u(p)` with spin state `ε η*`.
   `ξ` to `v(p)` with `-(metricRaw *ᵥ star ξ)`, at the same four-momentum `p`.
 - `Fermion.Dirac.chargeConjugation_vSpinor_apply` : charge conjugation maps `v(p)` with `η` to
   `u(p)` with `metricRaw *ᵥ star η`, at the same four-momentum `p`.
+- `Fermion.Dirac.diracOperator_planeWave_neg_smul_vSpinor` : the plane wave of `-p` times `v(p)`
+  solves the Dirac equation.
+- `Fermion.Dirac.chargeConjugation_planeWave_smul_uSpinor` : charge conjugation maps the particle
+  plane wave of `p` to the antiparticle plane wave of `-p` with the flipped spin state.
+- `Fermion.Dirac.chargeConjugation_planeWave_neg_smul_vSpinor` : charge conjugation maps the
+  antiparticle plane wave of `-p` to the particle plane wave of `p`.
+- `chargeConjugation_planeWave_smul_uSpinor_add_planeWave_neg_smul_vSpinor` : the sum of a
+  particle plane wave and its charge conjugate is its own charge conjugate. The name is in
+  `Fermion.Dirac`.
+- `diracOperator_planeWave_smul_uSpinor_add_planeWave_neg_smul_vSpinor` : the sum of a particle
+  plane wave and its charge conjugate solves the Dirac equation. The name is in `Fermion.Dirac`.
 
 ## iii. Table of contents
 
@@ -92,6 +112,7 @@ maps `v(p)` with two-component spinor `η` to `u(p)` with spin state `ε η*`.
 - D. Normalization and orthogonality
 - E. Parity
 - F. Charge conjugation
+- G. Plane waves of particles and antiparticles
 
 ## iv. References
 
@@ -120,6 +141,11 @@ maps `v(p)` with two-component spinor `η` to `u(p)` with spin state `ε η*`.
   conjugation in Weyl components.
   <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_in_the_chiral_basis>.
   [ref: wikipedia_c_symmetry]
+* Wikipedia contributors, C-symmetry, section Majorana condition, for fields equal to their own
+  charge conjugate. <https://en.wikipedia.org/wiki/C-symmetry#Majorana_condition>.
+  [ref: wikipedia_c_symmetry]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.3, for the
+  negative-frequency solutions `v(p) e^{+i p·x}` of the Dirac equation. [ref: peskin_schroeder_qft]
 
 -/
 
@@ -355,6 +381,71 @@ lemma chargeConjugation_vSpinor_apply (p : Lorentz.Vector) (η : EuclideanSpace 
       uSpinor c hm p (WithLp.toLp 2 (metricRaw *ᵥ star η.ofLp)) := by
   rw [vSpinor_apply_eq_rep, chargeConjugation_rep_apply, uSpinor_apply, chargeConjugation_mk]
   simp only [star_neg, mulVec_neg, neg_neg]
+
+/-!
+
+## G. Plane waves of particles and antiparticles
+
+-/
+
+open SpaceTime
+
+variable {ℏ : ℝ}
+
+/-- For a four-momentum `p` on the positive-energy mass shell, the plane wave of the reversed
+four-momentum `-p` times the antiparticle spinor `v(p)` solves the Dirac equation for the mass
+`m`. -/
+lemma diracOperator_planeWave_neg_smul_vSpinor (hℏ : ℏ ≠ 0) (hp : p ∈ massShell c m)
+    (η : EuclideanSpace ℂ (Fin 2)) :
+    diracOperator ℏ (fun x => planeWave ℏ (-p) x • vSpinor c hm p η) =
+      ((m * c.val : ℝ) : ℂ) • fun x => planeWave ℏ (-p) x • vSpinor c hm p η :=
+  (diracOperator_planeWave_neg_smul_eq_iff hℏ p _).2 (vSpinor_mem_momentumSpaceSolutions hm hp η)
+
+/-- Charge conjugation maps a particle plane wave to the antiparticle plane wave with reversed
+four-momentum and flipped spin. -/
+lemma chargeConjugation_planeWave_smul_uSpinor (p : Lorentz.Vector)
+    (ξ : EuclideanSpace ℂ (Fin 2)) :
+    (fun x => chargeConjugation (planeWave ℏ p x • uSpinor c hm p ξ)) =
+      fun x => planeWave ℏ (-p) x • vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp))) :=
+  by rw [chargeConjugation_planeWave_smul, chargeConjugation_uSpinor_apply]
+
+/-- Charge conjugation maps an antiparticle plane wave to the particle plane wave with reversed
+four-momentum and flipped spin. -/
+lemma chargeConjugation_planeWave_neg_smul_vSpinor (p : Lorentz.Vector)
+    (η : EuclideanSpace ℂ (Fin 2)) :
+    (fun x => chargeConjugation (planeWave ℏ (-p) x • vSpinor c hm p η)) =
+      fun x => planeWave ℏ p x • uSpinor c hm p (WithLp.toLp 2 (metricRaw *ᵥ star η.ofLp)) := by
+  rw [chargeConjugation_planeWave_smul, chargeConjugation_vSpinor_apply, neg_neg]
+
+/-- The sum of the particle plane wave of four-momentum `p` and its charge conjugate, the
+antiparticle plane wave of `-p`, is its own charge conjugate. -/
+lemma chargeConjugation_planeWave_smul_uSpinor_add_planeWave_neg_smul_vSpinor
+    (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2)) (x : SpaceTime) :
+    chargeConjugation (planeWave ℏ p x • uSpinor c hm p ξ +
+        planeWave ℏ (-p) x • vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp)))) =
+      planeWave ℏ p x • uSpinor c hm p ξ +
+        planeWave ℏ (-p) x • vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp))) := by
+  rw [map_add, congrFun (chargeConjugation_planeWave_smul_uSpinor hm p ξ) x,
+    congrFun (chargeConjugation_planeWave_neg_smul_vSpinor hm p _) x, add_comm]
+  simp only [star_neg, mulVec_neg, metricRaw_mulVec_star_metricRaw_mulVec_star, neg_neg]
+
+/-- For a four-momentum `p` on the positive-energy mass shell, the sum of the particle plane wave of
+`p` with spin state `ξ` and its charge conjugate, the antiparticle plane wave of `-p`, solves the
+Dirac equation for the mass `m`. -/
+lemma diracOperator_planeWave_smul_uSpinor_add_planeWave_neg_smul_vSpinor (hℏ : ℏ ≠ 0)
+    (hp : p ∈ massShell c m) (ξ : EuclideanSpace ℂ (Fin 2)) :
+    diracOperator ℏ (fun x => planeWave ℏ p x • uSpinor c hm p ξ +
+        planeWave ℏ (-p) x • vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp)))) =
+      ((m * c.val : ℝ) : ℂ) • fun x => planeWave ℏ p x • uSpinor c hm p ξ +
+        planeWave ℏ (-p) x • vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp))) := by
+  have hu : ∀ i : Fin 2, ![uSpinor c hm p ξ,
+      vSpinor c hm p (WithLp.toLp 2 (-(metricRaw *ᵥ star ξ.ofLp)))] i ∈
+        momentumSpaceSolutions c m (![p, -p] i) :=
+    Fin.forall_fin_two.2 ⟨uSpinor_mem_momentumSpaceSolutions hm hp ξ, by
+      simpa only [Matrix.cons_val_one, Matrix.cons_val_zero, momentumSpaceSolutions_neg] using
+        vSpinor_mem_momentumSpaceSolutions hm hp _⟩
+  have h := diracOperator_sum_planeWave_smul_eq_smul hℏ Finset.univ ![p, -p] fun i _ => hu i
+  simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] using h
 
 end Dirac
 

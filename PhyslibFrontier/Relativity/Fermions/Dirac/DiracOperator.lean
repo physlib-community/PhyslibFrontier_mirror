@@ -46,6 +46,15 @@ So each chiral component of a solution of the Dirac equation solves the Klein–
 the same mass. This is how the Dirac equation describes particles with the relativistic relation
 between energy, momentum and mass.
 
+Charge conjugation `Fermion.Dirac.chargeConjugation` acts on spinor fields value by value. It is
+antilinear and anticommutes with each gamma matrix, so it commutes with the Dirac operator
+`i ℏ γ^μ ∂_μ`. Hence the charge conjugate of a solution of the Dirac equation solves the same
+equation, with the same mass. A plane wave of reversed four-momentum `-k` times a
+spinor `u` solves the Dirac equation for the mass `m` exactly when `u` is in
+`Fermion.Dirac.momentumSpaceSolutions c (-m) k`. This equivalence holds for any four-momentum `k`.
+When `k` lies on the positive-energy mass shell and `ℏ` is positive, the reversed wave has
+negative frequency and describes an antiparticle.
+
 ## ii. Key results
 
 - `Fermion.Dirac.diracOperator` : the Dirac operator `i ℏ γ^μ ∂_μ` on spinor fields.
@@ -59,6 +68,12 @@ between energy, momentum and mass.
   Dirac equation exactly when the spinor solves it in momentum space.
 - `Fermion.Dirac.diracOperator_sum_planeWave_smul_eq_smul` : finite superpositions of plane-wave
   solutions of the same mass solve the Dirac equation.
+- `Fermion.Dirac.diracOperator_planeWave_neg_smul_eq_iff` : a plane wave of the reversed
+  four-momentum times a spinor solves the Dirac equation exactly when the spinor solves it in
+  momentum space with the opposite sign of the mass.
+- `Fermion.Dirac.diracOperator_sum_planeWave_neg_smul_eq_smul` : a finite superposition of plane
+  waves of the reversed four-momenta `-k i` solves the Dirac equation for the mass `m` when each
+  spinor amplitude solves the momentum-space equation at `k i` with the mass parameter `-m`.
 - `Fermion.Dirac.diracOperator_rep_apply` : Lorentz covariance of the Dirac operator.
 - `Fermion.Dirac.diracOperator_rep_apply_eq_smul` : a Lorentz transform of a solution of the
   Dirac equation is again a solution.
@@ -66,6 +81,10 @@ between energy, momentum and mass.
   times the d'Alembertian.
 - `Fermion.Dirac.dAlembertian_eq_of_diracOperator_eq_smul` : the chiral components of a solution
   of the Dirac equation solve the Klein–Gordon equation.
+- `Fermion.Dirac.diracOperator_chargeConjugation` : the Dirac operator commutes with charge
+  conjugation of fields.
+- `Fermion.Dirac.diracOperator_chargeConjugation_eq_smul` : the charge conjugate of a solution of
+  the Dirac equation is a solution for the same mass.
 
 ## iii. Table of contents
 
@@ -75,6 +94,7 @@ between energy, momentum and mass.
 - D. Plane waves and the Dirac equation
 - E. Lorentz covariance
 - F. The Klein–Gordon equation for Dirac fields
+- G. Charge conjugation of Dirac fields
 
 ## iv. References
 
@@ -97,7 +117,14 @@ between energy, momentum and mass.
   [ref: steane2013_spinors]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, sections 3.2 and 3.3, for the
   Dirac equation with the mostly minus metric, its Lorentz covariance, the Klein–Gordon equation
-  as its consequence, and its plane-wave solutions. [ref: peskin_schroeder_qft]
+  as its consequence, and its plane-wave solutions. Section 3.3 also gives the negative-frequency
+  solutions `v(p) e^{+i p·x}`, and section 3.6 charge conjugation of the Dirac field.
+  [ref: peskin_schroeder_qft]
+* Wikipedia contributors, C-symmetry, section Charge conjugation for Dirac fields, for the
+  charge conjugate of a solution of the Dirac equation solving the Dirac equation with the
+  opposite charge, so the same equation for a free field.
+  <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_for_Dirac_fields>.
+  [ref: wikipedia_c_symmetry]
 
 -/
 
@@ -265,6 +292,26 @@ lemma diracOperator_sum_planeWave_smul_eq_smul (hℏ : ℏ ≠ 0) {ι : Type} (s
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [(mem_momentumSpaceSolutions_iff.mp (hu i hi)), smul_comm]
 
+/-- A plane wave of the reversed four-momentum `-k` times a constant spinor `u` solves the Dirac
+equation for the mass `m` exactly when `u` solves the momentum-space Dirac equation at `k` with
+the mass parameter `-m`. -/
+lemma diracOperator_planeWave_neg_smul_eq_iff (hℏ : ℏ ≠ 0) (k : Lorentz.Vector) (u : Dirac) :
+    diracOperator ℏ (fun x => planeWave ℏ (-k) x • u) =
+        ((m * c.val : ℝ) : ℂ) • (fun x => planeWave ℏ (-k) x • u) ↔
+      u ∈ momentumSpaceSolutions c (-m) k := by
+  rw [diracOperator_planeWave_smul_eq_iff hℏ, momentumSpaceSolutions_neg]
+
+/-- A finite superposition of plane waves of the reversed four-momenta `-k i` solves the Dirac
+equation for the mass `m` if each spinor amplitude solves the momentum-space Dirac equation at the
+original four-momentum `k i` with the mass parameter `-m`. -/
+lemma diracOperator_sum_planeWave_neg_smul_eq_smul (hℏ : ℏ ≠ 0) {ι : Type} (s : Finset ι)
+    (k : ι → Lorentz.Vector) {u : ι → Dirac}
+    (hu : ∀ i ∈ s, u i ∈ momentumSpaceSolutions c (-m) (k i)) :
+    diracOperator ℏ (fun x => ∑ i ∈ s, planeWave ℏ (-k i) x • u i) =
+      ((m * c.val : ℝ) : ℂ) • fun x => ∑ i ∈ s, planeWave ℏ (-k i) x • u i :=
+  diracOperator_sum_planeWave_smul_eq_smul hℏ s (fun i => -k i)
+    fun i hi => (momentumSpaceSolutions_neg c m (k i)).symm ▸ hu i hi
+
 /-!
 
 ## E. Lorentz covariance
@@ -393,6 +440,41 @@ lemma dAlembertian_eq_of_diracOperator_eq_smul (hℏ : ℏ ≠ 0) {ψ : SpaceTim
   congr 1
   push_cast
   field_simp
+
+/-!
+
+## G. Charge conjugation of Dirac fields
+
+-/
+
+/-- The Dirac operator commutes with charge conjugation of spinor fields. -/
+lemma diracOperator_chargeConjugation (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (fun y => chargeConjugation (ψ y)) x =
+      chargeConjugation (diracOperator ℏ ψ x) := by
+  let R : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) := chargeConjugationInChiralCoordinates
+  have hcoord : (fun y => chiralBasis.equivFun (chargeConjugation (ψ y))) =
+      R ∘ fun y => chiralBasis.equivFun (ψ y) := by
+    funext y
+    simp only [R, Function.comp_apply, ContinuousLinearEquiv.coe_coe,
+      chargeConjugationInChiralCoordinates_apply, LinearEquiv.symm_apply_apply]
+  rw [diracOperator_apply, diracOperator_apply, hcoord, map_smulₛₗ, map_sum]
+  simp only [deriv_clm_comp _ R hψ, Function.comp_apply]
+  simp only [R, ContinuousLinearEquiv.coe_coe, ← chargeConjugation_chiralBasis_equivFun_symm,
+    chargeConjugation_gamma_apply, Finset.sum_neg_distrib, smul_neg, ← neg_smul]
+  congr 1
+  simp only [map_mul, Complex.conj_I, Complex.conj_ofReal, neg_mul, neg_neg]
+
+/-- The charge conjugate of a solution of the Dirac equation for the mass `m` is again a solution
+for the same mass. -/
+lemma diracOperator_chargeConjugation_eq_smul (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y)))
+    (h : diracOperator ℏ ψ = ((m * c.val : ℝ) : ℂ) • ψ) :
+    diracOperator ℏ (fun y => chargeConjugation (ψ y)) =
+      ((m * c.val : ℝ) : ℂ) • fun y => chargeConjugation (ψ y) := by
+  funext x
+  rw [diracOperator_chargeConjugation ℏ hψ, h, Pi.smul_apply, Pi.smul_apply, map_smulₛₗ,
+    Complex.conj_ofReal]
 
 end Dirac
 

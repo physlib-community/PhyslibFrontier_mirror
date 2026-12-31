@@ -3366,6 +3366,40 @@ Done: `Commutator.lean` identifies the commutator subgroup as the null rotations
 
 Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Real irreducibility now holds on both light cones away from zero.
 
+Charge conjugation of Dirac fields: `ChargeConjugation.lean` section C
+`chargeConjugation_gamma_apply` (`C γ^μ = -γ^μ C`), new section D `chargeConjugationInChiralCoordinates`
+(C on chiral coordinates as a real `≃L[ℝ]`, its own inverse; `_apply` is `rfl`,
+`chargeConjugation_chiralBasis_equivFun_symm`; reuse it for derivatives and integrals, an `≃L` so
+`integral_comp_comm` needs no integrability). Section E: `chargeConjugation_planeWave_smul` and
+`chargeConjugation_sum_planeWave_smul`. `MomentumSpaceSolutions/Basic.lean` section F
+`momentumSpaceSolutions_neg` (`… c m (-p) = … c (-m) p`). `DiracOperator.lean` section G:
+`diracOperator_chargeConjugation` (`D (C ∘ ψ) = C (D ψ)`, differentiable coordinates),
+`diracOperator_chargeConjugation_eq_smul`. Section D: `diracOperator_planeWave_neg_smul_eq_iff`
+(negative frequency),
+`diracOperator_sum_planeWave_neg_smul_eq_smul`. `USpinor.lean` (now imports `DiracOperator.lean`)
+section G `diracOperator_planeWave_smul_uSpinor`. `VSpinor.lean` section G:
+`diracOperator_planeWave_neg_smul_vSpinor` (`e^{+ipx} v(p)` solves Dirac for mass `m`),
+`chargeConjugation_planeWave_smul_uSpinor` / `_neg_smul_vSpinor`, and the Majorana plane wave
+`e^{-ipx} u(ξ) + e^{+ipx} v(-ε ξ*)`: its own charge conjugate
+(`chargeConjugation_planeWave_smul_uSpinor_add_planeWave_neg_smul_vSpinor`) and a Dirac solution
+(`diracOperator_…`). Dirac `PlaneWaveIntegral.lean` (now imports `VSpinor.lean`) section G:
+`chargeConjugation_planeWaveIntegral` (any `ψ`, any measure: plane waves of `-k`, amplitudes
+`C (rep (L k) (ψ k))`), `diracOperator_chargeConjugation_planeWaveIntegral` (same hypotheses as
+`diracOperator_planeWaveIntegral`), and the `ℂ²` form
+`chargeConjugation_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm` (amplitudes
+`vSpinor c hm k (-(ε *ᵥ star (ξ k)))`). Cites Wikipedia C-symmetry
+`#Charge_conjugation_for_Dirac_fields`. Tips: `open A (x) B in` does not parse, use two
+`open … in` lines; in a `∀ i : Fin 2` `have`, `Fin.forall_fin_two.2 ⟨_, by simpa … using _⟩`
+(without the stated type the motive is a metavariable); for `deriv_clm_comp` with an `≃L`,
+`let R : _ →L[ℝ] _ := …` and run `deriv_clm_comp _ R hψ` before unfolding `R`.
+
+Documentation distinguishes momentum reversal from negative frequency and states the
+integrability conditions for the conjugate field equation in words (amplitudes integrable, and
+their norm times `‖k‖`; reviewers reject "first momentum moment" for this). Reviewers want the
+antiparticle term of the Majorana plane wave called the charge conjugate of the particle wave
+(the relative phase matters), and reversed-momentum superpositions described with amplitudes
+solving the momentum-space equation at the original `k i` with mass parameter `-m`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3390,12 +3424,13 @@ Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and comput
    on `u`, `v`, `u†(p) v(p̃) = 0` and charge conjugation `chargeConjugation` relating `u` and `v`
    are done, see Done; so is charge conjugation as the antilinear `chargeConjugationEquiv`
    intertwining `littleGroupRep c m p` and `littleGroupRep c (-m) p`, and the spin flip on
-   `spinOneHalfRepresentation`, see Done), charge conjugation of position-space Dirac fields
-   (`D (C ψ) = C (D ψ)`, so `C ψ` solves the same Dirac equation; needs `∂_μ` of
-   `star ∘ coordinates`), an antiunitary spin flip on every `spinRepresentation c m n`
-   (square `(-1) ^ n`), the Majorana condition `C ψ = ψ` for fields (in momentum space it
-   only allows `u = 0` for nonzero mass), negative-frequency plane waves `v(p) e^{+i p x}` in a Dirac field, and
-   `uSpinor` in the Dirac plane-wave integral of `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
+   `spinOneHalfRepresentation`, see Done; so are charge conjugation of position-space Dirac
+   fields, the negative-frequency plane waves `v(p) e^{+i p x}`, Majorana plane waves and the
+   charge conjugate of the Dirac plane-wave integral, see Done), an antiunitary spin flip on
+   every `spinRepresentation c m n` (square `(-1) ^ n`), a general Dirac field with both
+   frequencies (particle integral plus antiparticle integral, and its Majorana condition for
+   `L²` pairs `(ξ, -ε ξ*)`), and `uSpinor` in the Dirac plane-wave integral of
+   `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,
    `inducedUnitaryRepresentationCongr`, is done (see Done); applying it to `spinOneHalfEquiv`
    still needs an inner-product structure on the Dirac solutions at rest (e.g. transported from
    `ℂ²` by `spinOneHalfEquiv`). (c) Strong continuity
