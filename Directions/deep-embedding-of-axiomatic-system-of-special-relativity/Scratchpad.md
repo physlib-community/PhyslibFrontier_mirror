@@ -142,9 +142,12 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   and orthogonality of arbitrary displacements to light signals by causal formulas. Their
   Minkowski interpretations hold in all positive spatial dimensions without fixing an origin.
 
+- `NullParallelogram.lean` defines null parallelograms by a causal formula. In positive spatial
+  dimension it proves unique completion from either a reflected path with timelike endpoints
+  or two spacelike separated reflections of one flash, and computes the diagonal intervals.
+
 ## Next
-- Use parallel signals with two distinct directions to define null parallelograms. In at least
-  two spatial dimensions seek a construction of midpoints using auxiliary light directions.
+- In at least two spatial dimensions seek a construction of midpoints using auxiliary light directions.
 - Construct a causal formula defining observer-relative simultaneity in at least two spatial
   dimensions. Automorphism invariance alone does not imply definability. Triples without a
   timelike pair still need classification.
