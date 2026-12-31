@@ -132,11 +132,15 @@ label to the `Fin 2` of `Qubit`.
 - CSS `ToricLoop.lean`: straight toric loops, logical Pauli pairs, translations modulo checks,
   weight and distance upper bound. `toricLoop d d t` is dual X and `toricLoop d (!d) t` primal Z.
 
+- CSS `LogicalBasis.lean`: paired logical operators, completeness by rank-nullity and
+  logical parity tests. `ToricLogicalBasis.lean`: straight loops form a basis, every
+  nontrivial logical Pauli anticommutes with all translates of some loop, and
+  `codeDistance_toric` gives exact distance equal to the side length.
+
 ## Next steps
 
-1. Use check ranks and loop pairings to show every nontrivial logical anticommutes with a loop.
-   Translation then forces support on at least one edge per offset for the distance lower bound.
-2. Develop planar surface codes.
+1. Develop planar surface codes, starting with boundary checks and their ranks.
+2. Use `LogicalBasis` for boundary-to-boundary logical strings and prove distance.
 
 ## Notes
 
