@@ -263,6 +263,13 @@ lemma polynomialOperator_schrodingerRepresentation_momentum (j : Fin n) :
   refine congrArg (fun g => (ℏ : ℂ)⁻¹ • (schwartzEquiv volume (𝐩 j g) : SpaceDHilbertSpace n)) ?_
   exact ((schwartzEquiv volume).symm_apply_apply f).symm
 
+/-- The Schrödinger representation of the polynomial CCR algebra on Schwartz functions
+is faithful. -/
+lemma injective_polynomialRepresentation_schrodingerRepresentation (n : ℕ) :
+    Function.Injective (schrodingerRepresentation n).polynomialRepresentation := by
+  have := (WeylSystem.schrodingerRepresentation_isIrreducible n).nontrivial
+  exact (schrodingerRepresentation n).injective_polynomialRepresentation
+
 end
 
 end CCRRepresentation

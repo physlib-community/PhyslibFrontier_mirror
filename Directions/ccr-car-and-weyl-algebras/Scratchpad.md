@@ -111,12 +111,14 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    on exactly that domain. Uses the weighted derivative criterion in
    `Mathematics/ForMathlib/Analysis/Distribution/SchwartzSpace.lean`.
 
+   `CCRSystem/Faithful.lean`: `PolynomialCCRAlgebra.injective_algHom` by ordering one canonical
+   coordinate at a time and differentiating by commutators. `CCRRepresentation/PolynomialRepresentation.lean`
+   gives faithfulness on nonzero Hilbert spaces for standard phase space, specialized to Schwartz
+   functions in `CCRRepresentation/SchrodingerRepresentation.lean`.
+
 ## Next steps
 
-1. Connect the abstract polynomial CCR algebra faithfully to concrete Schrödinger operators:
-   prove injectivity of the Schrödinger polynomial representation, e.g. by normal ordering
-   and repeated commutators with position and momentum.
-2. Stone's exponential notation is still encoded by the generator relation (see below).
+Stone’s exponential notation is still encoded by the generator relation (see below).
 
 ## Notes
 
