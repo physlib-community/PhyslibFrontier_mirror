@@ -141,13 +141,18 @@ they are Minkowski squares of four-momenta.
   under the full complex Lorentz group to (s,t) on common shells with non-null residuals.
   Local representatives give conditional analyticity, uniqueness and boundary limit transfer.
 
+- `IsScalarCrossingOn.lean` formulates pointwise scalar crossing on three nonempty physical
+  sets, proves uniqueness from an interior germ and Lorentz invariance, and treats entire
+  amplitudes at positive masses. The momentum-space criterion assumes local analytic
+  representatives and boundary lifts; no field-theoretic analyticity or prescription follows.
+
 ## Next steps
 
 1. Handle remaining exceptional spans (including nonzero null residuals) and classification
    for the identity component.
 2. Develop tube domains using the imaginary parts.
 3. Construct local representatives for two-variable descent, extend it beyond non-null
-   residuals and full-group invariance, and state the crossing property as a `Prop`.
+   residuals and full-group invariance, and develop distributional boundary values.
 4. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
