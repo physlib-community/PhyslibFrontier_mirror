@@ -52,7 +52,7 @@ open Time FriedmannEquation
 -/
 
 /-- At a time of expansion or contraction, the curvature density parameter `Ω_K` is positive exactly
-  when space has negative curvature. -/
+  when space has negative curvature (the sinh branch of Hogg, eq. (16) [ref: Hogg1999]). -/
 lemma curvatureDensityParameter_pos_iff (U : FLRW) (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I)
     (hH : hubbleConstant U.a t ≠ 0) :
     0 < U.curvatureDensityParameter c t ↔ U.geometry.curvature < 0 := by
@@ -62,7 +62,7 @@ lemma curvatureDensityParameter_pos_iff (U : FLRW) (c : SpeedOfLight) {t : Time}
     mul_pos_iff_of_pos_right (pow_pos c.val_pos 2), neg_pos]
 
 /-- At a time of expansion or contraction, the curvature density parameter `Ω_K` is negative exactly
-  when space has positive curvature. -/
+  when space has positive curvature (the sin branch of Hogg, eq. (16) [ref: Hogg1999]). -/
 lemma curvatureDensityParameter_neg_iff (U : FLRW) (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I)
     (hH : hubbleConstant U.a t ≠ 0) :
     U.curvatureDensityParameter c t < 0 ↔ 0 < U.geometry.curvature := by
@@ -71,9 +71,11 @@ lemma curvatureDensityParameter_neg_iff (U : FLRW) (c : SpeedOfLight) {t : Time}
   rw [curvatureDensityParameter, div_lt_iff₀ hd, zero_mul, neg_mul, neg_lt_zero,
     mul_pos_iff_of_pos_right (pow_pos c.val_pos 2)]
 
-/-- At a time of expansion, the Hubble distance `c / H` divided by `√|Ω_K|` is the curvature radius
-  `a / √|K|` of space. Here `c` is the speed of light, `H` the Hubble parameter, `Ω_K` the curvature
-  density parameter, `a` the scale factor and `K` the curvature parameter. -/
+/-- During expansion in nonflat space, the prefactor in Hogg's transverse comoving distance
+  formula (eq. (16) [ref: Hogg1999]) equals the curvature radius.
+  In flat space Lean gives zero rather than infinity for both the Hubble distance divided by
+  the square root of the absolute curvature density parameter and the scale factor divided by
+  the square root of the absolute curvature parameter. -/
 lemma div_hubbleConstant_div_sqrt_abs_curvatureDensityParameter_eq_a_div_sqrt_abs_curvature
     (U : FLRW) (c : SpeedOfLight) {t : Time} (ht : t ∈ U.I) (hH : 0 < hubbleConstant U.a t) :
     c / hubbleConstant U.a t / √|U.curvatureDensityParameter c t|
@@ -89,10 +91,9 @@ lemma div_hubbleConstant_div_sqrt_abs_curvatureDensityParameter_eq_a_div_sqrt_ab
   congr 1
   field_simp
 
-/-- The argument of the curved-space distance formulas can be written with the curvature density
-  parameter `Ω_K` or with the curvature parameter `K`. For a line-of-sight distance `d` at a time of
-  expansion, `√|Ω_K| d / (c / H) = √|K| d / a`. Here `c` is the speed of light, `H` the Hubble
-  parameter and `a` the scale factor. -/
+/-- During expansion, the argument of the sine or hyperbolic sine in Hogg's transverse
+  comoving distance formula (eq. (16) [ref: Hogg1999]) is the line-of-sight comoving
+  distance in units of the comoving curvature radius. -/
 lemma sqrt_abs_curvatureDensityParameter_mul_div_eq (U : FLRW) (c : SpeedOfLight) {t : Time}
     (ht : t ∈ U.I) (hH : 0 < hubbleConstant U.a t) (d : ℝ) :
     √|U.curvatureDensityParameter c t| * (d / (c / hubbleConstant U.a t))

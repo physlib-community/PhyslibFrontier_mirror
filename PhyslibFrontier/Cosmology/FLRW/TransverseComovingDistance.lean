@@ -28,7 +28,7 @@ and grows there at unit rate, for every curvature. Near the observer space there
 ## iv. References
 
 * D. W. Hogg, Distance measures in cosmology, section 5, equation (16) (the transverse comoving
-  distance for each sign of the curvature),
+  distance for each sign of the curvature; the results here are local consequences at zero),
   https://ar5iv.labs.arxiv.org/html/astro-ph/9905116#S5.E16. [ref: Hogg1999]
 
 -/
@@ -43,7 +43,8 @@ namespace Cosmology.FLRW
 
 -/
 
-/-- The transverse comoving distance in comoving coordinates vanishes at zero distance. -/
+/-- The transverse comoving distance vanishes at zero line-of-sight distance for all three
+  curvature cases in Hogg, eq. (16) [ref: Hogg1999]. -/
 @[simp]
 lemma transverseComovingDistance_zero (U : FLRW) : U.transverseComovingDistance 0 = 0 := by
   rcases lt_trichotomy U.geometry.curvature 0 with hK | hK | hK
@@ -51,8 +52,8 @@ lemma transverseComovingDistance_zero (U : FLRW) : U.transverseComovingDistance 
   · exact U.transverseComovingDistance_of_curvature_eq_zero hK 0
   · simp [U.transverseComovingDistance_of_curvature_pos hK]
 
-/-- Near the observer the curvature of space can be neglected, so the transverse comoving distance
-  in comoving coordinates grows at unit rate with the line-of-sight distance. -/
+/-- At the observer, the transverse comoving distance grows at unit rate with line-of-sight
+  comoving distance for all three curvature cases in Hogg, eq. (16) [ref: Hogg1999]. -/
 lemma hasDerivAt_transverseComovingDistance_zero (U : FLRW) :
     HasDerivAt U.transverseComovingDistance 1 0 := by
   rcases lt_trichotomy U.geometry.curvature 0 with hK | hK | hK
