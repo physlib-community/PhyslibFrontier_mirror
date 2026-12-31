@@ -405,10 +405,12 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.RegularExpansion
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveEquation
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveResidual
 import PhyslibFrontier.QFT.NontrivialAnalyticAmplitude
+import PhyslibFrontier.QFT.PairAction.Basic
+import PhyslibFrontier.QFT.PairAction.SymmetryGroup
 import PhyslibFrontier.QFT.PairChannel.Amplitude
 import PhyslibFrontier.QFT.PairChannel.Basic
 import PhyslibFrontier.QFT.PairChannel.IsDiagonal
-import PhyslibFrontier.QFT.PairChannel.TotalCharge
+import PhyslibFrontier.QFT.PairChannel.Transform
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.Basic
 import PhyslibFrontier.QFT.PerturbationTheory.CombinedDenominator.CombinedDenominatorSimplexAverage
 import PhyslibFrontier.QFT.PerturbationTheory.DimensionalMasterIntegral
@@ -447,6 +449,9 @@ import PhyslibFrontier.QFT.RindlerFrame.UnruhTransformation
 import PhyslibFrontier.QFT.RindlerFrame.Worldline
 import PhyslibFrontier.QFT.ScalarField.Basic
 import PhyslibFrontier.QFT.ScalarField.CoherentState
+import PhyslibFrontier.QFT.TotalCharge.Basic
+import PhyslibFrontier.QFT.TotalCharge.LieHom
+import PhyslibFrontier.QFT.TotalCharge.SymmetryAlgebra
 import PhyslibFrontier.QFT.TwoToTwoKinematics.AllowedCharges
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
 import PhyslibFrontier.QFT.TwoToTwoKinematics.BoostRotation
