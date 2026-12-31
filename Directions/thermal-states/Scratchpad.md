@@ -74,4 +74,6 @@ Done: KMSState §J proves central reweighting. ExtremeKMSState §§D–E prove f
 
 Done: State §D gives the GNS unit cyclic vector and separation for the commutant. KMSState §§K–L identify the KMS null space with the representation kernel and prove faithfulness on simple rings. ExtremeKMSState §F proves scalar action of central operators in extremal phases.
 
-Next: Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).
+Done: State defines gnsWeakClosure and CStarAlgebra/FactorState defines IsFactor using self-adjoint central operators. DynamicalSystem/FactorState extends the analytic identity by weak operator continuity, gives central reweightings and proves IsExtremeKMSState.isFactor at every β, with the converse for commutative systems. GibbsState gives isFactor_gibbsState.
+
+Next: Prove factor implies extremal for general KMS states (Bratteli–Robinson Thm. 5.3.30). Start by representing a positive functional dominated by the state by a positive contraction in the GNS commutant; then show centrality for KMS decompositions.
