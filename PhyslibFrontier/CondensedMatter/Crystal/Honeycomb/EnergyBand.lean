@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.DiracPoint
+public import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.StructureFactor
 public import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.TightBindingModel
 public import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.EnergyBand
 /-!
@@ -21,6 +21,7 @@ bands to touch at either valley.
 For nearest-neighbour hopping the bands are symmetric about the mean sublattice energy.
 The minimum splitting is the absolute difference of the sublattice energies.
 Both valley centres attain this minimum for the planar honeycomb lattice.
+For nonzero hopping these are the only minima up to reciprocal lattice translations.
 
 ## ii. Key results
 
@@ -38,6 +39,7 @@ Both valley centres attain this minimum for the planar honeycomb lattice.
 - B. Band splitting from hopping and sublattice asymmetry
 - C. Ordered bands and graphene
 - D. Valley energies and band edges
+- E. Planar dispersion and all band contacts
 
 ## iv. References
 
@@ -291,5 +293,54 @@ lemma energyBand_honeycombTightBindingModel_sub_honeycombDiracPoint_le (ha : a �
     energyBand_honeycombTightBindingModel_one_honeycombDiracPoint_eq_min V t v ha]
   exact sub_le_sub (max_le_energyBand_honeycombTightBindingModel_zero V t _ p)
     (energyBand_honeycombTightBindingModel_one_le_min V t _ q)
+
+/-! ## E. Planar dispersion and all band contacts -/
+
+variable (p : EuclideanSpace ℝ (Fin 2))
+
+/-- The upper nearest-neighbour graphene band is the nonnegative square-root branch of the
+cosine dispersion. -/
+lemma energyBand_honeycombTightBindingModel_zero_zero_eq_sqrt (a : ℝ) :
+    (honeycombTightBindingModel 0 t).energyBand (Embedding.honeycomb a) p 0 =
+      |t| * √(3 + 2 * Real.cos (√3 * a * p 1) +
+        4 * Real.cos (√3 * a * p 1 / 2) * Real.cos (3 * a * p 0 / 2)) := by
+  rw [energyBand_honeycombTightBindingModel_zero_zero,
+    ← Embedding.norm_honeycombStructureFactor_honeycomb_sq, Real.sqrt_sq (norm_nonneg _),
+    Embedding.honeycombStructureFactor_eq]
+
+/-- The lower nearest-neighbour graphene band is the nonpositive square-root branch of the
+cosine dispersion. -/
+lemma energyBand_honeycombTightBindingModel_zero_one_eq_neg_sqrt (a : ℝ) :
+    (honeycombTightBindingModel 0 t).energyBand (Embedding.honeycomb a) p 1 =
+      -(|t| * √(3 + 2 * Real.cos (√3 * a * p 1) +
+        4 * Real.cos (√3 * a * p 1 / 2) * Real.cos (3 * a * p 0 / 2))) := by
+  rw [energyBand_honeycombTightBindingModel_zero_one,
+    ← energyBand_honeycombTightBindingModel_zero_zero,
+    energyBand_honeycombTightBindingModel_zero_zero_eq_sqrt]
+
+/-- For nonzero nearest-neighbour hopping the planar honeycomb band splitting reaches the
+absolute sublattice energy difference only at the two valleys modulo reciprocal translations. -/
+lemma energyBand_honeycombTightBindingModel_sub_eq_abs_iff (ha : a ≠ 0) (ht : t ≠ 0) :
+    (honeycombTightBindingModel V t).energyBand (Embedding.honeycomb a) p 0 -
+      (honeycombTightBindingModel V t).energyBand (Embedding.honeycomb a) p 1 = |V A - V B| ↔
+      ∃ v, p - Embedding.honeycombDiracPoint a v ∈ (Embedding.honeycomb a).reciprocalLattice := by
+  rw [energyBand_honeycombTightBindingModel_sub,
+    Real.sqrt_eq_iff_eq_sq (by positivity) (abs_nonneg _), sq_abs,
+    blochHamiltonian_honeycombTightBindingModel_A_B, ← Embedding.honeycombStructureFactor_eq,
+    ← Embedding.honeycombStructureFactor_honeycomb_eq_zero_iff p ha]
+  simp [ht]
+
+/-- For nonzero nearest-neighbour hopping the planar honeycomb bands touch precisely at
+reciprocal translates of the Dirac points when the sublattice energies are equal. -/
+lemma energyBand_honeycombTightBindingModel_eq_iff_exists_honeycombDiracPoint
+    (ha : a ≠ 0) (ht : t ≠ 0) :
+    (honeycombTightBindingModel V t).energyBand (Embedding.honeycomb a) p 0 =
+      (honeycombTightBindingModel V t).energyBand (Embedding.honeycomb a) p 1 ↔
+      V A = V B ∧ ∃ v, p - Embedding.honeycombDiracPoint a v ∈
+        (Embedding.honeycomb a).reciprocalLattice := by
+  rw [energyBand_honeycombTightBindingModel_eq_iff,
+    blochHamiltonian_honeycombTightBindingModel_A_B, ← Embedding.honeycombStructureFactor_eq,
+    ← Embedding.honeycombStructureFactor_honeycomb_eq_zero_iff p ha]
+  simp [ht]
 
 end Physlib.CondensedMatter.Crystal.TightBindingModel
