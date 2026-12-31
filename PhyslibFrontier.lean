@@ -494,6 +494,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.HasCompatibleResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNonNullResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
+import PhyslibFrontier.QFT.TwoToTwoKinematics.IsScalarCrossingOn
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
 import PhyslibFrontier.QFT.TwoToTwoKinematics.MandelstamAmplitude
 import PhyslibFrontier.QFT.TwoToTwoKinematics.MandelstamPair
