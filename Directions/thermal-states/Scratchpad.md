@@ -81,3 +81,9 @@ Done: GNSRadonNikodym represents dominated positive functionals uniquely by posi
 Next: discharge the weak closure hypothesis of isExtremeKMSState_of_mem_gnsWeakClosure for general KMS states (Bratteli–Robinson Thm. 5.3.30). Show the insertion commutes with the full commutant and use the bicommutant theorem.
 
 Done: clarified the GNS spaces and represented states in the comparison, mixture and equilibrium lemmas.
+
+Done: DynamicalSystem/ModularConjugation constructs the antiunitary involution J for every KMS state, including β = 0. modularConjugation_star_apply identifies J π(star A) J on cyclic vectors with right multiplication by the half shift for analytic A. eq_zero_of_mem_gnsWeakClosure_apply_one proves separation for the weak closure. Next show equilibrium insertions commute with J and address the reverse commutant inclusion needed for the weak closure step.
+
+Done: clarified the input and output of modular conjugation in the overview and half-shift lemma.
+
+Done: placed both definitions immediately after the local notation, before the supporting lemmas.
