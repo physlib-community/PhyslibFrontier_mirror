@@ -124,9 +124,16 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   with the negation of the bound n-1. `ElementaryEquivalence.lean` now classifies these models
   up to elementary equivalence. `FutureLightConeBoundary.lean` supplies a lightlike basis.
 
-## Next
+- `CausalLanguage/LightConeSwap.lean`: all causal automorphisms in one spatial dimension
+  are independent increasing reparametrizations after an optional spatial reflection.
+  `exists_map_eq_iff_lightConeCoordinates` covers arbitrary configurations. The product order
+  decomposition is in `Mathematics/ForMathlib/Order/Hom/Prod.lean`.
+  Its private coordinate lemmas and decomposition all live in `OrderIso`.
 
-- Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
+## Next
+- For finite configurations in one spatial dimension reduce existence of the two increasing
+  bijections to comparisons of coordinates. For higher dimensions study observer triples.
+- Statements about three or more events, after `PrincipleOfRelativity.lean`: in at least two spatial dimensions which triples do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
   unlike absolute simultaneity.

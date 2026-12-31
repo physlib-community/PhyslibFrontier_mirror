@@ -27,6 +27,7 @@ events is developed in `PrincipleOfRelativity`.
 
 - `SpaceTime.lightConeReparametrization` : independent increasing bijections of the two light
   cone coordinates give a causal automorphism in one spatial dimension.
+- `SpaceTime.lightConeReparametrization_injective2` : the two coordinate maps are unique.
 - `SpaceTime.exists_lightConeReparametrization_not_preserving_midpoint` : in one
   spatial dimension a causal automorphism can fail to preserve a timelike midpoint.
 
@@ -82,6 +83,15 @@ lemma lightConeReparametrization_lightConeCoordinates_symm_apply (z : ℝ × ℝ
     lightConeReparametrization f g (lightConeCoordinates.symm z) =
       lightConeCoordinates.symm (f z.1, g z.2) := by
   rw [lightConeReparametrization_apply, LinearEquiv.apply_symm_apply]
+
+/-- An independent reparametrization of light cone coordinates determines both coordinate maps. -/
+lemma lightConeReparametrization_injective2 : Function.Injective2 lightConeReparametrization := by
+  intro f f' g g' h
+  have he (x : ℝ) : (f x, g x) = (f' x, g' x) := by
+    simpa using congrArg (fun e : SpaceTime 1 ≃[Language.causal] SpaceTime 1 =>
+      lightConeCoordinates (e (lightConeCoordinates.symm (x, x)))) h
+  exact ⟨OrderIso.ext $ funext fun x => congrArg Prod.fst (he x),
+    OrderIso.ext $ funext fun x => congrArg Prod.snd (he x)⟩
 
 /-- Composing reparametrizations of light cone coordinates amounts to composing the
 increasing bijections separately in each coordinate. -/
