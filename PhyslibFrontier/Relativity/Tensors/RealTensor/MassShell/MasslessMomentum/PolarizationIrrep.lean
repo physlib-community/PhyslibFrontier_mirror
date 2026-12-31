@@ -6,10 +6,11 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.RepresentationTheory.Irreducible
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.PhotonHelicityMap
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LinearBasis
 /-!
 
-# Irreducibility of the real photon polarizations
+# Irreducibility of the real and complex photon polarizations
 
 ## i. Overview
 
@@ -25,10 +26,14 @@ they span the whole real polarization plane.
 - `Lorentz.Vector.isIrreducible_littleGroupRep_masslessMomentum` : the real little-group
   representation of the photon is irreducible.
 
+- `Lorentz.Vector.not_isIrreducible_complexLittleGroupRep_masslessMomentum` : a single
+  helicity gives a proper invariant subspace.
+
 ## iii. Table of contents
 
 - A. Generating the polarization plane
 - B. Real irreducibility
+- C. Complex reducibility
 
 ## iv. References
 
@@ -112,6 +117,23 @@ lemma isIrreducible_littleGroupRep_masslessMomentum (hE : E ≠ 0) :
   refine Or.inr (Subrepresentation.toSubmodule_injective (show W.toSubmodule = ⊤ from ?_))
   rw [eq_top_iff, ← span_pair_littleGroupRep_axialRotation_pi_div_four hE hv', Submodule.span_le]
   exact Set.insert_subset hv (Set.singleton_subset_iff.mpr (W.apply_mem_toSubmodule _ hv))
+
+/-!
+
+## C. Complex reducibility
+
+-/
+
+/-- The complex photon polarizations form a reducible representation of the little group. -/
+lemma not_isIrreducible_complexLittleGroupRep_masslessMomentum (hE : E ≠ 0) :
+    ¬ (complexLittleGroupRep (masslessMomentum c E (2 : Fin 3))).IsIrreducible := by
+  intro h
+  rcases Representation.IsIrreducible.surjective_or_eq_zero (photonHelicityMap c hE 1) with hs | hz
+  · obtain ⟨a, ha⟩ := hs (photonHelicityMap c hE (-1) 1)
+    have he : photonHelicityEquiv c hE (a, 0) = photonHelicityEquiv c hE (0, 1) := by
+      simp only [photonHelicityEquiv_eq_add_photonHelicityMap, map_zero, add_zero, zero_add, ha]
+    exact zero_ne_one (congrArg Prod.snd ((EquivLike.injective _) he))
+  · exact zero_ne_one (photonHelicityMap_injective (c := c) hE 1 (by rw [hz]; rfl))
 
 end Vector
 

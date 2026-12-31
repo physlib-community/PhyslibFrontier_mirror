@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Transport
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.TransportEquiv
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexLittleGroupRep
 /-!
 
@@ -57,15 +57,7 @@ noncomputable def complexTransport (A : SL(2, ℂ)) (k : Vector 3) :
     (complexLittleGroupRep k).Equiv ((complexLittleGroupRep (toLorentzGroup A • k)).comp
       (littleGroupConj A k).toMonoidHom) :=
   Representation.Equiv.mk
-    (LinearEquiv.baseChange ℝ ℂ _ _ (LinearEquiv.ofLinearMap
-      (transport (rfl : toLorentzGroup A • k = _))
-      (transport (inv_smul_smul (toLorentzGroup A) k))
-      (LinearMap.ext fun x => by
-        obtain ⟨ε, hε, rfl⟩ := exists_mk_eq x
-        rw [LinearMap.comp_apply, transport_mk, transport_mk, LinearMap.id_apply]
-        exact mk_congr _ _ (smul_inv_smul _ _))
-      (LinearMap.ext fun x =>
-        transport_inv_transport (Λ := toLorentzGroup A) (k := k) rfl x)))
+    (LinearEquiv.baseChange ℝ ℂ _ _ (transportEquiv A k).toLinearEquiv)
     fun B => AlgebraTensorModule.ext fun a x => by
       exact congrArg (fun y => a ⊗ₜ[ℝ] y) (transport_littleGroupRep_apply A B x)
 
