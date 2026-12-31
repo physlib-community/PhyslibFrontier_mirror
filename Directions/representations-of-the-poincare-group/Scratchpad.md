@@ -3364,7 +3364,7 @@ _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop 
 
 Done: `Commutator.lean` identifies the commutator subgroup as the null rotations and proves automatic scalar unitarity under continuity. `HelicityRep.lean` section E classifies continuous scalar actions without extra assumptions and continuous finite-dimensional irreducibles with trivial null rotations up to equivalence. Next: exclude nontrivial null rotations for finite-dimensional unitary actions.
 
-Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Next: transport real irreducibility along the orbit.
+Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Real irreducibility now holds on both light cones away from zero.
 
 ## Next steps
 
@@ -3623,3 +3623,5 @@ Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and comput
 
 
 The invariant is `sum_squares_linearBasis_equivFun_littleGroupRep`. The positive quarter turn about z sends the transverse amplitudes to `(-y, x)`.
+
+Done: PolarizationSpace/TransportEquiv and Irreducible transfer real and complex irreducibility along orbits. PolarizationSpace/IrreducibleOnShell proves the real versus complex contrast at nonzero null momentum and covers complex polarizations at all timelike momenta. Next: compare choices of transport.
