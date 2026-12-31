@@ -119,6 +119,11 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   by a sentence requiring three incomparable receptions per flash. `Incompleteness.lean` proves
   `causalTheory.not_isComplete`. Geometry in `LightConeCoordinates` and `CausallyRelated`.
 
+- `NullHyperplaneDimensionBound.lean` detects all spacetime dimension bounds among Minkowski
+  spacetimes of positive spatial dimension. For exact spacetime dimension n combine the bound n
+  with the negation of the bound n-1. `ElementaryEquivalence.lean` now classifies these models
+  up to elementary equivalence. `FutureLightConeBoundary.lean` supplies a lightlike basis.
+
 ## Next
 
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: which triples of events do
@@ -133,8 +138,8 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   Lorentz or the Galilei group. It needs sentences about velocities and real numbers, so a language
   with a second kind of object (numbers), as in the first-order axioms of Andréka, Madarász and
   Németi. Connect it to `LorentzGroup.boost` and Physlib's `GalileanGroup`.
-- `causalTheory` does not single out Minkowski spacetime. Axioms for exact dimensions above one, and for inertial
-  observers and clocks, are missing.
+- `causalTheory` does not single out Minkowski spacetime. Axioms for inertial observers and
+  clocks are missing. Study non-Minkowski models of the dimension sentences.
 - Existing results not yet derived from axioms: `SpaceTime.properTime`, the twin paradox, time
   dilation and length contraction. The causal language has no unit of time
   (`not_exists_formula_realize_iff_properTimeBetween_eq`), so they need a richer language with
