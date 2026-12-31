@@ -728,6 +728,7 @@ import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedRicciTens
 import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedRiemannTensor
 import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedScalarCurvature
 import PhyslibFrontier.Relativity.General.MetricPerturbation.OfPolarizations
+import PhyslibFrontier.Relativity.General.MetricPerturbation.PlaneWave
 import PhyslibFrontier.Relativity.General.MetricPerturbation.SecondBianchiIdentity
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Trace
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TraceReverse
@@ -913,6 +914,7 @@ import PhyslibFrontier.SpaceAndTime.SpaceTime.CoordinateProfile
 import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
 import PhyslibFrontier.SpaceAndTime.SpaceTime.IntervalRatio
+import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneProfile
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.SpaceAndTime.SpaceTime.SecondPartial
 import PhyslibFrontier.SpaceAndTime.SpaceTime.WaveOperator
