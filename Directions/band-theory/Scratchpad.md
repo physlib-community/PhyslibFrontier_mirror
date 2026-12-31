@@ -160,16 +160,20 @@
 - `IsReciprocalBasis.exists_mem_reciprocalLattice_norm_sub_le` bounds the distance from any
   wave vector to a reciprocal lattice point by half the sum of the primitive reciprocal lengths.
 
+- `Honeycomb/EnergyBand`: ordered nearest-neighbour bands, including graphene in the cell
+  phase convention, touching criterion, valley energies and global direct gap for arbitrary
+  sublattice energies. Uses trace and determinant in `Honeycomb/TightBindingModel` and
+  cancellation of the three cell phases at K in `Honeycomb/DiracPoint`.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
-4. Graphene: specialise `honeycombTightBindingModel` to zero on-site energies and derive the bands
-   `±t |Σⱼ exp (I * ⟪k, δⱼ⟫)|` and Eq. (6), the degeneracy at `K` and `K'`, and the Dirac cone with
-   Fermi velocity `3ta/2`.
+4. Graphene: convert the cell phase sum to bond phases and the trigonometric form of Eq. (6),
+   include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
 5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
    injective (needed for Chern numbers). Bloch's theorem: with periodic boundary conditions (a finite
    translation group) the Bloch waves span the wave functions on the sites.
-7. Gapped honeycomb models (a sublattice mass term), then monolayer semiconductors such as MoS₂
+7. Eigenstates of gapped honeycomb models, then monolayer semiconductors such as MoS₂
    with spin–orbit coupling and valleys.
 8. Crystal symmetries acting on wave vectors (rotations, inversion, time reversal) and the
    degeneracies they force beyond the spinless time reversal results above.

@@ -126,4 +126,31 @@ lemma blochHamiltonian_honeycombTightBindingModel_B_A :
   rw [← blochHamiltonian_honeycombTightBindingModel_A_B]
   exact ((honeycombTightBindingModel V t).isHermitian_blochHamiltonian R k).apply B A |>.symm
 
+/-- The trace of the nearest-neighbour honeycomb Bloch Hamiltonian is the sum of the
+sublattice energies. -/
+lemma trace_blochHamiltonian_honeycombTightBindingModel :
+    ((honeycombTightBindingModel V t).blochHamiltonian R k).trace = V A + (V B : ℂ) := by
+  simp [Matrix.trace, sum_honeycomb_unitCell]
+
+/-- Nearest-neighbour hopping reduces the determinant of the honeycomb Bloch Hamiltonian
+from the product of the sublattice energies by the squared magnitude of the
+intersublattice coupling. -/
+lemma det_blochHamiltonian_honeycombTightBindingModel :
+    ((honeycombTightBindingModel V t).blochHamiltonian R k).det =
+      ↑(V A * V B - ‖(honeycombTightBindingModel V t).blochHamiltonian R k A B‖ ^ 2) := by
+  let e : Fin 2 ≃ honeycomb.UnitCell :=
+    { toFun := ![A, B]
+      invFun := fun i => match i with | A => 0 | B => 1
+      left_inv := by intro i; fin_cases i <;> rfl
+      right_inv := by intro i; cases i <;> rfl }
+  have h₀ : e 0 = A := rfl
+  have h₁ : e 1 = B := rfl
+  rw [← Matrix.det_submatrix_equiv_self e, Matrix.det_fin_two]
+  simp only [Matrix.submatrix_apply, h₀, h₁,
+    blochHamiltonian_honeycombTightBindingModel_self V t R k A,
+    blochHamiltonian_honeycombTightBindingModel_self V t R k B,
+    blochHamiltonian_honeycombTightBindingModel_B_A,
+    blochHamiltonian_honeycombTightBindingModel_A_B, Complex.mul_conj,
+    Complex.normSq_eq_norm_sq, Complex.ofReal_sub, Complex.ofReal_mul]
+
 end Physlib.CondensedMatter.Crystal

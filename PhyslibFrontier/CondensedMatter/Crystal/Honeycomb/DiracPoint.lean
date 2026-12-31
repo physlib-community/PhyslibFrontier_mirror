@@ -124,6 +124,25 @@ lemma blochPhase_neg_honeycombDiracPoint_K (ha : a ≠ 0) :
   rw [vector_honeycomb_basisFun]
   fin_cases j <;> simp [PiLp.inner_apply, Fin.sum_univ_two] <;> field_simp <;> ring
 
+/-- The three nearest-neighbour cell phases cancel at the valley centre `K` for
+carbon-carbon distance `a`. -/
+lemma one_add_blochPhase_honeycombDiracPoint_K_add_eq_zero (ha : a ≠ 0) :
+    1 + ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![1, 0] : ℂ) +
+      (honeycomb a).blochPhase (honeycombDiracPoint a .K) ![0, 1] = 0 := by
+  have h₁ : inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![1, 0]) =
+      π + π / 3 := by
+    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
+    field_simp
+  have h₂ : inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![0, 1]) =
+      π - π / 3 := by
+    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
+    field_simp
+    ring
+  rw [coe_blochPhase_apply, coe_blochPhase_apply, h₁, h₂, mul_comm Complex.I,
+    mul_comm Complex.I, Complex.exp_ofReal_mul_I, Complex.exp_ofReal_mul_I]
+  simp [Real.cos_add, Real.cos_sub, Real.sin_add, Real.sin_sub]
+  ring
+
 /-! ## C. The Dirac points in the first Brillouin zone -/
 
 /-- The Dirac points of graphene lie in its first Brillouin zone. -/
