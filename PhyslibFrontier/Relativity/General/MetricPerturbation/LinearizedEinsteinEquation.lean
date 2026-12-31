@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.General.MetricPerturbation.LinearizedEinsteinTensor
+public import PhyslibFrontier.Relativity.General.MetricPerturbation.SecondBianchiIdentity
 public import PhyslibFrontier.Relativity.General.StressEnergyTensorField
 /-!
 
@@ -19,10 +19,12 @@ choice of gauge. We use units in which the speed of light is one.
 ## ii. Key results
 
 - `MetricPerturbation.LinearizedEinsteinEquation` : the linearized Einstein equation.
+- `MetricPerturbation.LinearizedEinsteinEquation.stress_energy_conservation` : source conservation.
 
 ## iii. Table of contents
 
 - A. The linearized Einstein equation
+- B. Constraints on the source
 
 ## iv. References
 
@@ -34,6 +36,9 @@ choice of gauge. We use units in which the speed of light is one.
 -/
 
 @[expose] public section
+
+open SpaceTime
+open scoped minkowskiMatrix
 
 namespace GeneralRelativity.MetricPerturbation
 
@@ -63,5 +68,41 @@ lemma linearizedEinsteinEquation_gaugeTransform_iff {ξ : SpaceTime d → Lorent
     (hh : ContDiff ℝ 2 h.val) (G : ℝ) (T : StressEnergyTensorField d) :
     (gaugeTransform ξ h).LinearizedEinsteinEquation G T ↔ h.LinearizedEinsteinEquation G T := by
   simp only [linearizedEinsteinEquation_iff, linearizedEinsteinTensor_gaugeTransform hξ hh]
+
+/-!
+
+## B. Constraints on the source
+
+-/
+
+variable {h : MetricPerturbation d} {G : ℝ} {T : StressEnergyTensorField d}
+
+/-- For nonzero Newton's constant the linearized Einstein tensor determines the source. -/
+lemma LinearizedEinsteinEquation.val_eq (he : h.LinearizedEinsteinEquation G T)
+    (hG : G ≠ 0) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    T.val x μ ν = (8 * Real.pi * G)⁻¹ * h.linearizedEinsteinTensor x μ ν := by
+  rw [he x μ ν, inv_mul_cancel_left₀ (by exact mul_ne_zero (by positivity) hG)]
+
+/-- The stress-energy source of a solution to the linearized Einstein equation is symmetric
+for nonzero Newton's constant. -/
+lemma LinearizedEinsteinEquation.val_symm (he : h.LinearizedEinsteinEquation G T)
+    (hG : G ≠ 0) (hh : ContDiff ℝ 2 h.val) (x : SpaceTime d) (μ ν : Fin 1 ⊕ Fin d) :
+    T.val x μ ν = T.val x ν μ := by
+  rw [he.val_eq hG x μ ν, he.val_eq hG x ν μ, linearizedEinsteinTensor_symm hh]
+
+lemma LinearizedEinsteinEquation.differentiable_val (he : h.LinearizedEinsteinEquation G T)
+    (hG : G ≠ 0) (hh : ContDiff ℝ 3 h.val) (μ ν : Fin 1 ⊕ Fin d) :
+    Differentiable ℝ (fun y => T.val y μ ν) := by
+  simp only [he.val_eq hG]
+  exact (differentiable_linearizedEinsteinTensor hh μ ν).const_mul _
+
+/-- For nonzero Newton's constant the linearized Einstein equation implies local
+conservation of stress-energy. -/
+lemma LinearizedEinsteinEquation.stress_energy_conservation (he : h.LinearizedEinsteinEquation G T)
+    (hG : G ≠ 0) (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d) (ν : Fin 1 ⊕ Fin d) :
+    ∑ μ, η μ μ * ∂_ μ (fun y => T.val y μ ν) x = 0 := by
+  simp only [he.val_eq hG, deriv_const_mul _ _ (differentiable_linearizedEinsteinTensor hh _ _)]
+  simp_rw [mul_left_comm (η _ _) (8 * Real.pi * G)⁻¹, ← Finset.mul_sum]
+  rw [linearizedEinsteinTensor_contracted_bianchi hh, mul_zero]
 
 end GeneralRelativity.MetricPerturbation

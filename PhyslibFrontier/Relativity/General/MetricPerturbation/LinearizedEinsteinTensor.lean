@@ -34,6 +34,7 @@ holds in every gauge if it holds in one.
 - A. The linearized Einstein tensor
 - B. Gauge invariance
 - C. Trace and vacuum equations
+- D. Spacetime derivatives
 
 ## iv. References
 
@@ -177,6 +178,27 @@ lemma linearizedEinsteinTensor_eq_zero_iff_linearizedRicciTensor_eq_zero
     simp [hG]
   · intro hR μ ν
     simp [linearizedEinsteinTensor, linearizedScalarCurvature, hR]
+
+/-!
+
+## D. Spacetime derivatives
+
+-/
+
+variable {h : MetricPerturbation d}
+
+lemma differentiable_linearizedEinsteinTensor (hh : ContDiff ℝ 3 h.val)
+    (μ ν : Fin 1 ⊕ Fin d) : Differentiable ℝ (fun y => h.linearizedEinsteinTensor y μ ν) :=
+  (differentiable_linearizedRicciTensor hh μ ν).fun_sub
+    ((differentiable_linearizedScalarCurvature hh).const_mul _)
+
+lemma deriv_linearizedEinsteinTensor (hh : ContDiff ℝ 3 h.val)
+    (κ μ ν : Fin 1 ⊕ Fin d) :
+    ∂_ κ (fun y => h.linearizedEinsteinTensor y μ ν) = fun y =>
+      ∂_ κ (fun z => h.linearizedRicciTensor z μ ν) y -
+        1 / 2 * η μ ν * ∂_ κ h.linearizedScalarCurvature y :=
+  deriv_sub_const_mul κ _ (differentiable_linearizedRicciTensor hh μ ν)
+    (differentiable_linearizedScalarCurvature hh)
 
 end MetricPerturbation
 

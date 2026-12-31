@@ -37,6 +37,7 @@ field, as the field strength is in electromagnetism.
 - A. The linearized Riemann tensor
 - B. Symmetries in the indices
 - C. Gauge invariance
+- D. Spacetime derivatives
 
 ## iv. References
 
@@ -176,6 +177,44 @@ lemma linearizedRiemannTensor_gaugeTransform_zero {ξ : SpaceTime d → Lorentz.
     (hξ : ∀ μ, ContDiff ℝ 3 (fun x => ξ x μ)) (x : SpaceTime d) (μ ν ρ σ : Fin 1 ⊕ Fin d) :
     (gaugeTransform ξ 0).linearizedRiemannTensor x μ ν ρ σ = 0 := by
   rw [linearizedRiemannTensor_gaugeTransform hξ contDiff_const, linearizedRiemannTensor_zero]
+
+/-!
+
+## D. Spacetime derivatives
+
+-/
+
+variable {h : MetricPerturbation d}
+
+private lemma differentiable_deriv_deriv_component (hh : ContDiff ℝ 3 h.val)
+    (μ ν ρ σ : Fin 1 ⊕ Fin d) :
+    Differentiable ℝ (∂_ μ (∂_ ν (fun y => h y ρ σ))) :=
+  differentiable_deriv μ _ (contDiff_deriv ν _ (contDiff_component hh ρ σ))
+
+lemma differentiable_linearizedRiemannTensor (hh : ContDiff ℝ 3 h.val)
+    (μ ν ρ σ : Fin 1 ⊕ Fin d) :
+    Differentiable ℝ (fun y => h.linearizedRiemannTensor y μ ν ρ σ) := by
+  have hd := differentiable_deriv_deriv_component hh
+  exact ((((hd ν ρ μ σ).fun_add (hd μ σ ν ρ)).fun_sub
+    (hd μ ρ ν σ)).fun_sub (hd ν σ μ ρ)).const_mul _
+
+lemma deriv_linearizedRiemannTensor (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d)
+    (κ μ ν ρ σ : Fin 1 ⊕ Fin d) :
+    ∂_ κ (fun y => h.linearizedRiemannTensor y μ ν ρ σ) x =
+      1 / 2 * (∂_ κ (∂_ ν (∂_ ρ (fun y => h y μ σ))) x +
+        ∂_ κ (∂_ μ (∂_ σ (fun y => h y ν ρ))) x -
+        ∂_ κ (∂_ μ (∂_ ρ (fun y => h y ν σ))) x -
+        ∂_ κ (∂_ ν (∂_ σ (fun y => h y μ ρ))) x) := by
+  have hd := differentiable_deriv_deriv_component hh
+  have ha := (hd ν ρ μ σ).fun_add (hd μ σ ν ρ)
+  have hb := ha.fun_sub (hd μ ρ ν σ)
+  simp only [linearizedRiemannTensor]
+  rw [deriv_const_mul κ _ (hb.fun_sub (hd ν σ μ ρ))]
+  dsimp only
+  rw [SpaceTime.deriv_eq κ, fderiv_fun_sub (hb x) (hd ν σ μ ρ x),
+    fderiv_fun_sub (ha x) (hd μ ρ ν σ x),
+    fderiv_fun_add (hd ν ρ μ σ x) (hd μ σ ν ρ x)]
+  rfl
 
 end MetricPerturbation
 
