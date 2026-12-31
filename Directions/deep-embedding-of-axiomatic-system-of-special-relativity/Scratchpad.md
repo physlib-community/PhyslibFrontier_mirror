@@ -138,7 +138,13 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   two interval ratios in at least two spatial dimensions. Matching ratios transfer every causal
   formula in any dimension. Equal ratios give simultaneity with the observer midpoint.
 
+- `ParallelLightSignals.lean` and `TranslatedNullHyperplane.lean` define parallel light signals
+  and orthogonality of arbitrary displacements to light signals by causal formulas. Their
+  Minkowski interpretations hold in all positive spatial dimensions without fixing an origin.
+
 ## Next
+- Use parallel signals with two distinct directions to define null parallelograms. In at least
+  two spatial dimensions seek a construction of midpoints using auxiliary light directions.
 - Construct a causal formula defining observer-relative simultaneity in at least two spatial
   dimensions. Automorphism invariance alone does not imply definability. Triples without a
   timelike pair still need classification.
