@@ -60,6 +60,8 @@ import PhyslibFrontier.ClassicalMechanics.UnbrokenGenerators.Basic
 import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.Basic
 import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.GoldstoneTheorem
 import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.LieAlgebra
+import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Basic
+import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.ModeHamiltonian
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
@@ -548,6 +550,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.Faithful
 import PhyslibFrontier.QuantumMechanics.CCRSystem.ModeDerivation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
+import PhyslibFrontier.QuantumMechanics.CCRSystem.QuadraticDerivation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.QuantizeQuadratic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.SymmetricProduct
 import PhyslibFrontier.QuantumMechanics.CCRSystem.SymplecticEquiv

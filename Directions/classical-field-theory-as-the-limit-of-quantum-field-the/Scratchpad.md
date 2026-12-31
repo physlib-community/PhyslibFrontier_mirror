@@ -122,6 +122,19 @@ argument order `f p q`, momentum first).
 - `ClassicalMechanics/HarmonicOscillator/ModeHamiltonian` and `CCRSystem/ModeDerivation`:
   one mode energy, exact Heisenberg equations and convergence of mean rates to Poisson
   brackets for particles and smeared fields assuming convergence of both mode means.
+- Any finite quadratic Hamiltonian: `CCRSystem/QuadraticDerivation.lean` defines
+  `quadraticDerivation H` (`(iℏ)⁻¹[·, quantizeQuadratic H]`), with its exact action on field
+  operators and the classical limit of mean rates (general, particles, smeared fields), matched by
+  `QuadraticObservable.poissonBracket_linear_evaluate` and
+  `ScalarField.poissonBracket_smearedField_evaluate`. `modeDerivation` is now
+  `quadraticDerivation` of the one-mode energy.
+- Coupled multimode sums: `ClassicalMechanics/Vibrations/CoupledOscillators/Basic.lean` has the
+  structure `CoupledOscillators ι` (masses `m i`, symmetric stiffness matrix `K`), and
+  `CoupledOscillators/ModeHamiltonian.lean` its energy `modeHamiltonian x y` (kinetic terms at `Sum.inl i`, couplings at `Sum.inr (i, j)`), its
+  Poisson brackets with linear observables and smeared fields, and Hamilton's equations for
+  canonical field modes. Canonical labels are given as hypotheses
+  (`ω (x i) (y j) = if i = j then 1 else 0`, zero pairings among positions, among momenta), not
+  as a new definition.
 
 ## Notes
 
@@ -153,15 +166,28 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Extend the mode Hamiltonian results to coupled multimode sums.
-2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
+1. Quantum coupled oscillators, `CCRSystem/CoupledModeDerivation.lean` (left out of the change
+   that added `CoupledOscillators` to stay within 500 lines): from
+   `quadraticDerivation_apply_field`, the exact action of
+   `A.quadraticDerivation (C.modeHamiltonian x y)` on `A z`
+   (`∑ i, (m i)⁻¹ ω(z, y i) A(y i) + ∑ i j, K i j ω(z, x i) A(x j)`, use `Finset.sum_comm` and
+   `C.K_comm` as in the classical proof, then `push_cast; module`); for canonical labels the
+   velocity `(m k)⁻¹ A(y k)`, the force `-∑ j, K k j A(x j)` and Newton's equations (simp needs
+   `apply_ite (fun r : ℝ => (r : ℂ))` and `ite_smul`); and the classical limit for fields and
+   particles from `tendsto_quadraticDerivation_smearedField` by cases on the index
+   (`Sum.inl i` gives `y i`, `Sum.inr (i, j)` gives `x i` or `x j`).
+2. Coupled oscillators: normal modes (diagonalize `M^{-1/2} K M^{-1/2}`) and the quantum
+   evolution of coupled oscillators as a product of one-mode evolutions; a finite periodic
+   lattice field (a ring of oscillators with nearest-neighbour `K`) as a discretized
+   Klein–Gordon field.
+3. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
-3. More on dynamics. For the oscillator: show that `quantumEvolution` of
+4. More on dynamics. For the oscillator: show that `quantumEvolution` of
    `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean` is `e^{-it(H - E₀)/ℏ}` for the quantum
    Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
    `Constants.ℏ`).
    Then anharmonic potentials (Hepp).
-4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
+5. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
    space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
    `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
    `QFT/ScalarField/CoherentState.lean`, which until then assume it. Then the dynamics: the

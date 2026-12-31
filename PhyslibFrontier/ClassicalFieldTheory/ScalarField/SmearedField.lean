@@ -36,6 +36,8 @@ The Poisson bracket of two smeared fields is the symplectic form of their test f
 - `ScalarField.poissonBracket_smearedField` : the Poisson bracket of two smeared fields is the
   symplectic form of their test functions.
 - `ScalarField.smearedField_toLp` : the smeared field as a value of the symplectic form.
+- `ScalarField.poissonBracket_smearedField_evaluate` : the Poisson bracket of a smeared field with
+  a quadratic sum of smeared fields.
 
 ## iii. Table of contents
 
@@ -172,6 +174,24 @@ lemma poissonBracket_evaluate_smearedField {ι κ : Type*} [Fintype ι] [Fintype
     ClassicalMechanics.poissonBracket (A.evaluate smearedField) (B.evaluate smearedField) π φ =
       (A.bracket B (symplecticForm d)).evaluate smearedField π φ := by
   apply ClassicalMechanics.QuadraticObservable.poissonBracket_evaluate
+  · intro x
+    rw [smearedField_eq_linearObservable]
+    exact (ClassicalMechanics.hasGradientAt_linearObservable_momentum _ π φ).differentiableAt
+  · intro x
+    rw [smearedField_eq_linearObservable]
+    exact (ClassicalMechanics.hasGradientAt_linearObservable_position _ π φ).differentiableAt
+  · exact fun x y => poissonBracket_smearedField x y π φ
+
+/-- The equal-time Poisson bracket of a smeared field with a quadratic sum of smeared fields
+is a linear combination of smeared fields. -/
+lemma poissonBracket_smearedField_evaluate {ι : Type*} [Fintype ι]
+    (A : ClassicalMechanics.QuadraticObservable (𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) ι)
+    (z : 𝓢(Space d, ℝ) × 𝓢(Space d, ℝ)) (π φ : Space d →₂[volume] ℝ) :
+    ClassicalMechanics.poissonBracket (smearedField z) (A.evaluate smearedField) π φ =
+      ∑ i, A.coefficient i *
+        (symplecticForm d z (A.label i true) * smearedField (A.label i false) π φ +
+        symplecticForm d z (A.label i false) * smearedField (A.label i true) π φ) := by
+  apply ClassicalMechanics.QuadraticObservable.poissonBracket_linear_evaluate
   · intro x
     rw [smearedField_eq_linearObservable]
     exact (ClassicalMechanics.hasGradientAt_linearObservable_momentum _ π φ).differentiableAt
