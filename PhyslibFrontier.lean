@@ -543,6 +543,7 @@ import PhyslibFrontier.QuantumMechanics.LandauSystem.Basic
 import PhyslibFrontier.QuantumMechanics.LandauSystem.CyclotronFrequency
 import PhyslibFrontier.QuantumMechanics.LandauSystem.CyclotronMode
 import PhyslibFrontier.QuantumMechanics.LandauSystem.EnergyLevel
+import PhyslibFrontier.QuantumMechanics.LandauSystem.GaugeIndependence
 import PhyslibFrontier.QuantumMechanics.LandauSystem.GaugeTransformation
 import PhyslibFrontier.QuantumMechanics.LandauSystem.GaussianVacuum
 import PhyslibFrontier.QuantumMechanics.LandauSystem.Hamiltonian
