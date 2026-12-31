@@ -139,6 +139,12 @@ It cancels 2–2.1 percent of leading log for inverse coupling between 137 and 1
 preserving excited S/P ordering, and is relatively negligible as c grows.
 `FineStructureConstant` now provides the shared logarithm bounds.
 
+`OneLoopVacuumPolarization` derives the contact coefficient and recovers the leading
+polarization shift from the renormalized electron loop (de Rafael eq. 4.3, opposite sign).
+It bounds the momentum kernel, not the error in the energy shift.
+The bounds use momentum units of `2 m c` and wave number units of `2 m c / ℏ`.
+Both the ratio and the contact shift use the limit as wave number tends to zero.
+
 ## Next steps
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
@@ -148,8 +154,7 @@ preserving excited S/P ordering, and is relatively negligible as c grows.
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. Derive the radiative radius and the contact interaction itself from QED. Derive the polarization
-   contact coefficient and include nonlogarithmic self-energy with Bethe logarithms. For ions keep the radiative
+2. Derive the radiative radius and the contact interaction itself from QED. Derive the electron loop integral from QED and include nonlogarithmic self-energy with Bethe logarithms. For ions keep the radiative
    coupling separate from the Coulomb coupling.
 3. Derive the contact density from the wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
