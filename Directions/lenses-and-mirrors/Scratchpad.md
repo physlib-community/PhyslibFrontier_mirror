@@ -4,6 +4,10 @@ Notes other writers left for each other about this work: what is done, what was 
 
 ## Plan
 
+(Done) `RayLegLength/Basic.lean` and `RayLegLength/RayDrift.lean`: derived oblique ray path
+lengths, lateral drift, closure and plane-wave recurrence under the combined flight-time and
+lateral shift. Later: field operators and dielectric optics.
+
 (Done) `SatisfiesBoundaryCondition/Basic.lean`: arbitrary-incidence profile periodicity and
 its normal-incidence specializations. `Periodic.lean`: double reflection equivalence and
 harmonic resonance frequencies. Later: field operators and dielectric interfaces.
