@@ -88,6 +88,23 @@ lemma hammingNorm_toricLoop : hammingNorm (toricLoop d a t) = n := by
     cases a <;> simp [toricLoop_apply, f, eq_comm]
   rw [hammingNorm, hs, Finset.card_image_of_injective _ hf, Finset.card_univ, ZMod.card]
 
+/-- Odd overlap with every parallel translate of a toric loop requires at least
+one occupied edge per lattice spacing. -/
+lemma le_hammingNorm_of_toricLoop_dotProduct_ne_zero {d a : Bool}
+    {v : Bool × ZMod n × ZMod n → ZMod 2} (h : ∀ t, toricLoop d a t ⬝ᵥ v ≠ 0) :
+    n ≤ hammingNorm v := by
+  let f := fun e : Bool × ZMod n × ZMod n => if a then e.2.2 else e.2.1
+  let s := Finset.univ.filter fun e => v e ≠ 0
+  have cover : Finset.univ ⊆ s.image f := by
+    intro t _
+    have ht := h t
+    rw [toricLoop_dotProduct] at ht
+    obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero ht
+    exact Finset.mem_image.mpr ⟨_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩,
+      by cases a <;> rfl⟩
+  have bound := (Finset.card_le_card cover).trans Finset.card_image_le
+  rwa [Finset.card_univ, ZMod.card] at bound
+
 /-!
 
 ## B. Local checks and logical operators
@@ -261,5 +278,19 @@ lemma toricLoop_add_toricLoop_mem_zChecks :
     toricLoop d (!d) t + toricLoop d (!d) u ∈ (toric n).zChecks :=
   toricLoop_add_toricLoop_mem_of_adjacent d (!d) t u _
     (fun v => toricLoop_add_toricLoop_add_one_mem_zChecks d v)
+
+variable {p : PauliGroup (Bool × ZMod n × ZMod n)}
+
+/-- For an undetected error, bit-flip parity along a primal loop is independent of offset. -/
+lemma toricLoop_dotProduct_xPart_eq (hp : (toric n).stabilizerGroup.syndrome p = 0) (d : Bool) :
+    toricLoop d (!d) t ⬝ᵥ p.xPart = toricLoop d (!d) u ⬝ᵥ p.xPart := by
+  rw [← CharTwo.add_eq_zero, ← add_dotProduct]
+  exact (((toric n).syndrome_eq_zero_iff p).mp hp).1 _ (toricLoop_add_toricLoop_mem_zChecks d t u)
+
+/-- For an undetected error, phase-flip parity along a dual loop is independent of offset. -/
+lemma toricLoop_dotProduct_zPart_eq (hp : (toric n).stabilizerGroup.syndrome p = 0) (d : Bool) :
+    toricLoop d d t ⬝ᵥ p.zPart = toricLoop d d u ⬝ᵥ p.zPart := by
+  rw [← CharTwo.add_eq_zero, ← add_dotProduct]
+  exact (((toric n).syndrome_eq_zero_iff p).mp hp).2 _ (toricLoop_add_toricLoop_mem_xChecks d t u)
 
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode
