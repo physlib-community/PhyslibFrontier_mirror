@@ -142,7 +142,16 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 - `General/JacobiMatrixOn` derives optical evolution and determinant loss from the screen
   Jacobi equation, including Wronskian conservation and surface and point initial data.
 
+- `LorentzianMetric/NullScreen` constructs the pointwise quotient, positive metric and dimension.
+  `ScreenTidalOperator` descends any self-adjoint operator killing the ray and proves
+  symmetry of its covariant screen components. Curvature and parallel frames remain.
+
+- `LorentzianMetric/OrthogonalSpace` contains the orthogonality and hyperplane results.
+  `NullScreen/Basic`, `NullScreen/ScreenInner` and `NullScreen/ScreenTidalOperator` separate
+  the quotient, metric and tidal operator respectively.
+
 ## Next steps
+
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
@@ -159,7 +168,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
    (`Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean`) uses the Koszul
    formula and needs only nondegeneracy, but is stated for `RiemannianBundle`, so it has to be
    redone. Then geodesics and geodesic completeness (Section 2.3).
-4. Construct the screen and Jacobi fields along null geodesics. Obtain `JacobiMatrixOn` in a parallel frame and interpret its determinant loss as focusing (Section 3.2).
+4. Transport the screen and construct Jacobi fields along null geodesics. Obtain `JacobiMatrixOn` in a parallel frame and interpret its determinant loss as focusing (Section 3.2).
 5. Develop
    trapped surfaces (Section 3.3) and the Cauchy surface characterization of global hyperbolicity (Section 3.4), then
    the Penrose theorem (Section 3.5).
