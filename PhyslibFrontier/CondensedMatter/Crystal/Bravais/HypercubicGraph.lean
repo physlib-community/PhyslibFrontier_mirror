@@ -32,6 +32,7 @@ exactly the sites at this smallest distance, the nearest neighbours.
 
 - `Crystal.hypercubicGraph` : the nearest-neighbour graph of the hypercubic lattice.
 - `Crystal.hypercubicGraph_adj_iff` : neighbours differ by one step along a lattice axis.
+- `Crystal.hypercubicGraph_neighborFinset` : the neighbours indexed by axis and sign.
 - `Crystal.hypercubicGraph_degree` : every site has `2 * d` neighbours.
 - `Crystal.hypercubicGraph_connected` : any two sites are joined by a path of bonds.
 - `Crystal.hypercubicGraph_adj_iff_dist_eq` : neighbours are the sites separated by the lattice
@@ -65,8 +66,8 @@ bond along each of the `d` lattice axes. For `d = 2` it is the square lattice. -
 def hypercubicGraph (d : ℕ) : PeriodicGraph (bravais d) :=
   .ofBonds (Finset.univ.image fun j => ⟨default, default, Pi.single j 1⟩)
 
-/-- Two sites of the hypercubic lattice are neighbours when one step along a lattice axis `j`, in
-the direction given by the sign `u`, leads from one to the other. -/
+/-- Two sites of the hypercubic lattice are neighbours exactly when a single step along
+a lattice axis takes one to the other. -/
 lemma hypercubicGraph_adj_iff {x y : (bravais d).Site} :
     (hypercubicGraph d).toSimpleGraph.Adj x y ↔
       ∃ (j : Fin d) (u : ℤˣ), y = (Pi.single j (u : ℤ) : Fin d → ℤ) +ᵥ x := by
@@ -90,8 +91,8 @@ lemma hypercubicGraph_adj_vadd (x : (bravais d).Site) (j : Fin d) (u : ℤˣ) :
     (hypercubicGraph d).toSimpleGraph.Adj x ((Pi.single j (u : ℤ) : Fin d → ℤ) +ᵥ x) :=
   hypercubicGraph_adj_iff.2 ⟨j, u, rfl⟩
 
-/-- Two sites of the hypercubic lattice are neighbours when their integer coordinates differ by
-one in total. -/
+/-- Two sites of the hypercubic lattice are neighbours exactly when their Manhattan
+distance in lattice units is one. -/
 lemma hypercubicGraph_adj_iff_sum_natAbs {x y : (bravais d).Site} :
     (hypercubicGraph d).toSimpleGraph.Adj x y ↔
       ∑ j, (y.cell j - x.cell j).natAbs = 1 := by
@@ -114,6 +115,14 @@ lemma hypercubicGraph_adj_iff_sum_natAbs {x y : (bravais d).Site} :
 
 /-! ## B. The number of neighbours -/
 
+/-- The neighbours of a hypercubic lattice site are its translates by one step in either
+direction along each axis. -/
+lemma hypercubicGraph_neighborFinset (x : (bravais d).Site) :
+    (hypercubicGraph d).toSimpleGraph.neighborFinset x =
+      Finset.univ.image fun p : Fin d × ℤˣ => (Pi.single p.1 (p.2 : ℤ) : Fin d → ℤ) +ᵥ x := by
+  ext y
+  simp [hypercubicGraph_adj_iff, eq_comm]
+
 /-- Every site of the hypercubic lattice has two neighbours along each lattice axis. -/
 @[simp] lemma hypercubicGraph_degree (x : (bravais d).Site) :
     (hypercubicGraph d).toSimpleGraph.degree x = 2 * d := by
@@ -124,11 +133,7 @@ lemma hypercubicGraph_adj_iff_sum_natAbs {x y : (bravais d).Site} :
     rcases eq_or_ne j k with rfl | hjk
     · simpa [Units.ext_iff] using h'
     · simp [hjk] at h'
-  have hneighbours : (hypercubicGraph d).toSimpleGraph.neighborFinset x =
-      Finset.univ.image fun p : Fin d × ℤˣ => (Pi.single p.1 (p.2 : ℤ) : Fin d → ℤ) +ᵥ x := by
-    ext y
-    simp [hypercubicGraph_adj_iff, eq_comm]
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, hneighbours,
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, hypercubicGraph_neighborFinset,
     Finset.card_image_of_injective _ hinj]
   simp [mul_comm]
 
@@ -175,7 +180,8 @@ lemma hypercubicGraph_adj_iff_dist_eq (hv : Orthonormal ℝ v) (ha : 0 < a)
       rw [← h, Nat.cast_sum]
       exact Finset.sum_le_sum fun j _ => Int.natAbs_le_self_sq _
     have hne : ∑ j, (y.cell j - x.cell j).natAbs ≠ 0 := fun h0 => by
-      simp_all [Finset.sum_eq_zero_iff]
+      simp only [Finset.sum_eq_zero_iff, Finset.mem_univ, true_implies, Int.natAbs_eq_zero] at h0
+      simp [h0] at h
     omega
 
 end Distance
