@@ -154,9 +154,15 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   the compact-source horismos as an open subset under global hyperbolicity and timelike-last
   push-up. A connected noncompact observer space rules out nonempty future trapped sets.
 
+- `FutureHorismos/JacobiCover`: compactness from Jacobi focusing for a family
+  with a compact space of initial directions covering the horismos off the source
+  without interior focal points. Under splitting,
+  some parameter through the comparison bound must be missing. Still need to construct
+  the cover from maximal normal geodesics and prove the no-interior-focus property.
+
+- Documented the negative expansion required for a future focusing time and the zero case.
+
 ## Next steps
-
-
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product
    `-⟪v, w⟫ₘ`), to show the definition has examples, and to connect `IsTimelike`, `IsNull` and
