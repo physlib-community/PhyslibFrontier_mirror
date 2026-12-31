@@ -76,4 +76,8 @@ Done: State §D gives the GNS unit cyclic vector and separation for the commutan
 
 Done: State defines gnsWeakClosure and CStarAlgebra/FactorState defines IsFactor using self-adjoint central operators. DynamicalSystem/FactorState extends the analytic identity by weak operator continuity, gives central reweightings and proves IsExtremeKMSState.isFactor at every β, with the converse for commutative systems. GibbsState gives isFactor_gibbsState.
 
-Next: Prove factor implies extremal for general KMS states (Bratteli–Robinson Thm. 5.3.30). Start by representing a positive functional dominated by the state by a positive contraction in the GNS commutant; then show centrality for KMS decompositions.
+Done: GNSRadonNikodym represents dominated positive functionals uniquely by positive contractions in the GNS commutant, including weighted components of mixtures. DynamicalSystem/FactorState §D translates KMS to the inserted analytic identity and reduces factor implies extremal to weak closure membership.
+
+Next: discharge the weak closure hypothesis of isExtremeKMSState_of_mem_gnsWeakClosure for general KMS states (Bratteli–Robinson Thm. 5.3.30). Show the insertion commutes with the full commutant and use the bicommutant theorem.
+
+Done: clarified the GNS spaces and represented states in the comparison, mixture and equilibrium lemmas.
