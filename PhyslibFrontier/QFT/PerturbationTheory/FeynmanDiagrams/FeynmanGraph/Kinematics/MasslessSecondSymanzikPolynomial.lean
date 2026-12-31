@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kinematics.IsEuclidean
+public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Banana
 public import PhyslibFrontier.QFT.PerturbationTheory.FeynmanDiagrams.FeynmanGraph.Kite
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
@@ -56,6 +57,7 @@ Weinzierl's Fig. 4.
 - D. Terminal forms and tree-level graphs
 - E. One-loop cycles and the bubble
 - F. The kite
+- G. Banana graphs
 
 ## iv. References
 
@@ -339,5 +341,35 @@ lemma masslessSecondSymanzikPolynomial_of_kite_of_sum_eq_zero (h : K.toFeynmanGr
         ((X 0 + X 1) * (X 2 + X 3) * X 4 + X 0 * X 3 * (X 1 + X 2) + X 1 * X 2 * (X 0 + X 3)) := by
   rw [Fin.sum_univ_four, h1, h3, add_zero, add_zero] at hsum
   rw [masslessSecondSymanzikPolynomial_of_kite h h1 h3, eq_neg_of_add_eq_zero_right hsum, map_neg]
+
+/-!
+
+## G. Banana graphs
+
+-/
+
+variable [Fintype E] [Nonempty E] {K : Kinematics (Fin 2) E d}
+
+/-- The massless second Symanzik polynomial of a banana graph is the Minkowski product
+of the incoming momenta times the product of all parameters. -/
+lemma masslessSecondSymanzikPolynomial_of_banana (h : K.toFeynmanGraph = banana E) :
+    K.masslessSecondSymanzikPolynomial =
+      C ⟪K.externalMomentum 0, K.externalMomentum 1⟫ₘ * ∏ e : E, X e := by
+  classical
+  have hf : K.IsSpanningTwoForest ∅ := by
+    simpa [h] using (isSpanningTwoForest_banana_iff (∅ : Finset E)).mpr rfl
+  rw [masslessSecondSymanzikPolynomial_eq_sum, Finset.filter_congr fun (F : Finset E) _ =>
+    show K.IsSpanningTwoForest (F : Set E) ↔ F = ∅ by rw [h, isSpanningTwoForest_banana_iff]]
+  rw [Finset.sum_filter]
+  simp [twoForestMomentumSquared_empty hf]
+
+/-- With conserved momentum the massless second Symanzik polynomial of a banana graph
+carries minus the squared external momentum as its only coefficient. -/
+lemma masslessSecondSymanzikPolynomial_of_banana_of_sum_eq_zero
+    (h : K.toFeynmanGraph = banana E) (hsum : ∑ v, K.externalMomentum v = 0) :
+    K.masslessSecondSymanzikPolynomial =
+      C (-⟪K.externalMomentum 0, K.externalMomentum 0⟫ₘ) * ∏ e : E, X e := by
+  rw [Fin.sum_univ_two] at hsum
+  rw [masslessSecondSymanzikPolynomial_of_banana h, eq_neg_of_add_eq_zero_right hsum, map_neg]
 
 end FeynmanGraph.Kinematics

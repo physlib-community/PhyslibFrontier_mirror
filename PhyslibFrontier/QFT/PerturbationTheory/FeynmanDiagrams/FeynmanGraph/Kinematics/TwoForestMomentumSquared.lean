@@ -45,7 +45,7 @@ simultaneous Lorentz transformations.
 ## iii. Table of contents
 
 - A. External momentum squared across a spanning 2-forest
-- B. The bubble
+- B. Two-vertex graphs
 
 ## iv. References
 
@@ -184,9 +184,21 @@ lemma twoForestMomentumSquared_lorentz_smul [Fintype V] (F : Set E) (Λ : Lorent
 
 /-!
 
-## B. The bubble
+## B. Two-vertex graphs
 
 -/
+
+/-- Cutting every propagator of a two-vertex graph gives minus the Minkowski
+product of the two incoming momenta as the squared cut momentum. -/
+lemma twoForestMomentumSquared_empty {B : Kinematics (Fin 2) E d}
+    (hf : B.IsSpanningTwoForest ∅) :
+    B.twoForestMomentumSquared ∅ = -⟪B.externalMomentum 0, B.externalMomentum 1⟫ₘ := by
+  classical
+  have hg : B.toSimpleGraph ∅ = ⊥ := by
+    ext i j
+    simp [toSimpleGraph_adj]
+  rw [B.twoForestMomentumSquared_eq_neg_minkowskiProduct hf 0]
+  simp [Finset.sum_filter, Fin.sum_univ_two, hg, SimpleGraph.reachable_bot]
 
 variable {B : Kinematics (Fin 2) (Fin 2) d}
 
@@ -199,10 +211,6 @@ lemma twoForestMomentumSquared_empty_of_cycle_two (h : B.toFeynmanGraph = cycle 
     simpa [h, isSpanningTwoForest_cycle_iff] using
       (show (cycle 2).IsSpanningTwoForest (↑(∅ : Finset (Fin 2))) by
         rw [isSpanningTwoForest_cycle_iff]; simp)
-  have hg : B.toSimpleGraph ∅ = ⊥ := by
-    ext i j
-    simp [toSimpleGraph_adj]
-  rw [B.twoForestMomentumSquared_eq_neg_minkowskiProduct hf 0]
-  simp [Finset.sum_filter, Fin.sum_univ_two, hg, SimpleGraph.reachable_bot]
+  exact twoForestMomentumSquared_empty hf
 
 end FeynmanGraph.Kinematics

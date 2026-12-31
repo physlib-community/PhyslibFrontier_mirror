@@ -53,6 +53,7 @@ two-loop kite.
 - D. Terminal forms and tree-level graphs
 - E. One-loop cycles and the bubble
 - F. The kite
+- G. Banana graphs
 
 ## iv. References
 
@@ -270,5 +271,33 @@ lemma secondSymanzikPolynomial_of_kite_of_mass_eq_zero (h : K.toFeynmanGraph = k
         ((X 0 + X 1) * (X 2 + X 3) * X 4 + X 0 * X 3 * (X 1 + X 2) + X 1 * X 2 * (X 0 + X 3)) := by
   rw [secondSymanzikPolynomial_eq_masslessSecondSymanzikPolynomial_of_mass_eq_zero hm,
     masslessSecondSymanzikPolynomial_of_kite_of_sum_eq_zero h h1 h3 hsum]
+
+/-!
+
+## G. Banana graphs
+
+-/
+
+/-- For conserved momentum the second Symanzik polynomial of a banana graph combines
+an all-propagator cut with the mass term weighted by the first polynomial. -/
+lemma secondSymanzikPolynomial_of_banana [Fintype E] [Nonempty E] [DecidableEq E]
+    {K : Kinematics (Fin 2) E d} (h : K.toFeynmanGraph = banana E)
+    (hsum : ∑ v, K.externalMomentum v = 0) :
+    K.secondSymanzikPolynomial =
+      C (-⟪K.externalMomentum 0, K.externalMomentum 0⟫ₘ) * (∏ e : E, X e) +
+        (∑ e : E, ∏ f ∈ ({e} : Finset E)ᶜ, X f) * K.massTerm := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_banana_of_sum_eq_zero h hsum,
+    h, firstSymanzikPolynomial_banana]
+
+/-- The second Symanzik polynomial of the sunrise with conserved momentum is a cubic
+in three Feynman parameters with independent propagator masses. -/
+lemma secondSymanzikPolynomial_of_banana_three {K : Kinematics (Fin 2) (Fin 3) d}
+    (h : K.toFeynmanGraph = banana (Fin 3)) (hsum : ∑ v, K.externalMomentum v = 0) :
+    K.secondSymanzikPolynomial =
+      C (-⟪K.externalMomentum 0, K.externalMomentum 0⟫ₘ) * (X 0 * X 1 * X 2) +
+        (X 0 * X 1 + X 0 * X 2 + X 1 * X 2) *
+          (C (K.mass 0 ^ 2) * X 0 + C (K.mass 1 ^ 2) * X 1 + C (K.mass 2 ^ 2) * X 2) := by
+  rw [secondSymanzikPolynomial, masslessSecondSymanzikPolynomial_of_banana_of_sum_eq_zero h hsum,
+    h, firstSymanzikPolynomial_banana_three, Fin.prod_univ_three, massTerm, Fin.sum_univ_three]
 
 end FeynmanGraph.Kinematics
