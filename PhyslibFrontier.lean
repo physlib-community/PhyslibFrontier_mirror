@@ -232,6 +232,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpac
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.LpSpace
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.LinearMap
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -250,6 +251,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.SymplecticBasis
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Eigenspace.Commute
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerPi
@@ -270,6 +272,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
 import PhyslibFrontier.Mathematics.ForMathlib.Order.Hom.Interpolation
 import PhyslibFrontier.Mathematics.ForMathlib.Order.Hom.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
+import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Eigenvector
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Irreducible
 import PhyslibFrontier.Mathematics.ForMathlib.RingTheory.MvPolynomial.Homogeneous

@@ -3362,7 +3362,38 @@ spin flip commutes with the little group, `m ≠ 0`, via Physlib's `metricRaw_co
 _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop the
 `Fermion.Dirac.` prefix and say so.
 
-Done: `Commutator.lean` identifies the commutator subgroup as the null rotations and proves automatic scalar unitarity under continuity. `HelicityRep.lean` section E classifies continuous scalar actions without extra assumptions and continuous finite-dimensional irreducibles with trivial null rotations up to equivalence. Next: exclude nontrivial null rotations for finite-dimensional unitary actions.
+Done: `Commutator.lean` identifies the commutator subgroup as the null rotations and proves automatic scalar unitarity under continuity. `HelicityRep.lean` section E classifies continuous scalar actions without extra assumptions and continuous finite-dimensional irreducibles with trivial null rotations up to equivalence.
+
+Done: finite-dimensional unitary actions have trivial null rotations, no continuity needed.
+`Commutator.lean` section C: `representation_nullRotation_representation_axialRotation_inv_apply`
+(`D (axialRotation w)⁻¹ x` has eigenvalues `z ↦ χ (w ^ 2 * z)`, any scalars),
+`exists_pos_le_finrank_forall_pow_mul_eq` (distinct characters give orthogonal vectors, so by
+`linearIndependent_of_ne_zero_of_inner_eq_zero` each `w` has a period `k ≤ finrank`),
+`representation_nullRotation_apply_eq_self_of_forall_exists_eq_smul` (then
+`χ (w ^ (2 N!) z) = χ z`; `w = Circle.exp (π / (2 N!))` gives `χ (-z) = χ z`, so `χ = 1`),
+`representation_nullRotation_eq_one_of_norm_apply_eq` (the orthogonal complement of the fixed
+vectors would contain a common eigenvector) and `finrank_eq_one_of_isIrreducible_of_norm_apply_eq`.
+New ForMathlib: `LinearAlgebra/Eigenspace/Commute.lean`
+`Module.End.exists_mem_ne_zero_forall_exists_apply_eq_smul_of_commute` (common eigenvector of any
+commuting family in any invariant nonzero subspace, algebraically closed field) and
+`RepresentationTheory/Eigenvector.lean` `Representation.exists_monoidHom_circle_forall_apply_eq_smul`
+(eigenvalues of a common eigenvector of a norm-preserving representation form a hom to `Circle`),
+and `Analysis/InnerProductSpace/LinearMap.lean` `LinearIsometry.norm_eq_one_of_apply_eq_smul`
+and `LinearIsometry.inner_eq_zero_of_apply_eq_smul_of_ne` (distinct eigenvalues of one isometry:
+orthogonal; pass `⟨D A, hD A⟩`; reviewers rejected a version for a whole representation, since
+it uses one operator only); reviewers rejected repeating the eigenvalue `have` block, reuse these. For null rotations, feed
+the hom lemma `D.comp n` with `n : Multiplicative ℂ →* H` built inline from `nullRotation_zero`,
+`nullRotation_add`. `HelicityRep.lean` section F:
+`existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible_of_norm_apply_eq` (continuous
+unitary finite-dimensional irreducibles: exactly one helicity) and
+`exists_ne_zero_forall_representation_apply_eq_helicityRepresentation_smul` (a state of definite
+helicity in every nonzero continuous finite-dimensional unitary representation; continuity of
+the eigenvalue via `isClosedEmbedding_smul_left`, then `Circle.exists_eq_zpow_of_continuous`;
+reviewers wanted `helicityRepresentation` in its statement, as it sits in that file). Tips:
+`LinearIsometry.inner_map_map ⟨D A, hD A⟩` then `simp only [LinearIsometry.coe_mk] at h`; `rw`
+with it directly fails. Next: an orthonormal basis of helicity states in every continuous
+finite-dimensional unitary representation (orthogonal sum of helicity lines); possibly the same
+for massive spin (finite-dimensional unitary `SU(2)` irreducibles are spin `j`).
 
 Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Real irreducibility now holds on both light cones away from zero.
 
@@ -3517,7 +3548,9 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
    see Done).
 4. Wigner's classification: massive spin, massless helicity, continuous spin. The helicity
    representations `helicityRepresentation` and their classification (one-dimensional,
-   continuous, unitary, trivial on null rotations) are done (see Done). Possible addition: the
+   continuous, unitary, trivial on null rotations) are done (see Done), and so is the classification
+   of every continuous finite-dimensional unitary irreducible (null rotations are automatically
+   trivial, see Done). Possible addition: the
    massive analogue (irreducible continuous unitary `SU(2)` representations are
    spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and
