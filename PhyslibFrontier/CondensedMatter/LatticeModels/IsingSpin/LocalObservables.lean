@@ -15,6 +15,8 @@ public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Push
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Constructions.Cylinders
 /-!
 
 # Local observables of a spin system
@@ -118,6 +120,27 @@ lemma exists_abs_le_of_mem_localObservables (hf : f ∈ localObservables V) :
   refine ⟨C, fun σ => ?_⟩
   rw [hS fun x hx => (withBoundaryCondition_apply_of_mem (fun y : S => σ y) (fun _ => up) hx).symm]
   exact hC ⟨_, rfl⟩
+
+open MeasureTheory in
+lemma measurable_of_mem_localObservables {f : (V → IsingSpin) → ℝ}
+    (hf : f ∈ localObservables V) : Measurable f := by
+  classical
+  obtain ⟨S, hS⟩ := hf
+  let g := fun ρ : S → IsingSpin => f (withBoundaryCondition ρ fun _ => up)
+  have he : f = g ∘ S.restrict := by
+    funext σ
+    exact hS fun x hx =>
+      (withBoundaryCondition_apply_of_mem (fun y : S => σ y) (fun _ => up) hx).symm
+  rw [he]
+  exact (measurable_of_finite g).comp (Finset.measurable_restrict _)
+
+open MeasureTheory in
+lemma integrable_of_mem_localObservables {μ : Measure (V → IsingSpin)} [IsFiniteMeasure μ]
+    {f : (V → IsingSpin) → ℝ}
+    (hf : f ∈ localObservables V) : Integrable f μ := by
+  obtain ⟨C, hC⟩ := exists_abs_le_of_mem_localObservables hf
+  exact Integrable.of_bound (measurable_of_mem_localObservables hf).aestronglyMeasurable C
+    (.of_forall fun σ => by simpa only [Real.norm_eq_abs] using hC σ)
 
 /-- Adding a large enough multiple of the sum of the spins on finitely many sites makes a local
 observable increasing. -/

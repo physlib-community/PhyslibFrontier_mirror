@@ -155,8 +155,7 @@
   `constantBoundaryState_down_eq_up_iff` (the states agree exactly when the plus magnetisation
   vanishes at every site; on the square lattice `squareLattice_..._iff`, at the origin), and
   uniqueness of the two states at high temperature for degrees `≤ Δ` with `Δ tanh (β J) < 1`
-  (square lattice: `tanh (β J) < 1 / 4`). Here "uniqueness" means plus = minus; there is no
-  definition of a general infinite-volume Gibbs measure yet.
+  (square lattice: `tanh (β J) < 1 / 4`). Here "uniqueness" means plus = minus.
 - Supporting results: `IsingModel.energy_singleton`, `IsingSpin.sum_univ`,
   `expectationValue_mem_localObservables`, `expectationValue_singleton_toReal` and its `_sub_le`
   (both in `ExpectationValue/SingleSite.lean`), `exists_monotone_add_smul_sum_spinObservable`,
@@ -174,15 +173,21 @@
   broken bonds, removal of a wall by flipping its interior, and finite-volume Peierls bounds
   for one prescribed boundary and for a cover by such boundaries (`peierls_bound_of_cover`).
 
+- `IsingSpin/CylinderObservable.lean`, `IsingSpin/LocalState.lean` and `.../ExpectationValue/IsGibbsMeasure.lean`: local expectations
+  determine finite measures. Pattern DLR is equivalent to the Gibbs state equations for a
+  probability measure. Transferred comparison, convergence and high-temperature at-most-uniqueness.
+  Under state uniqueness, local expectations converge as finite regions exhaust the lattice,
+  even when boundary conditions vary with the region.
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
 2. On the square lattice cover the down-spin event with plus boundary spins by outer contours,
    count possible interiors by perimeter and use `peierls_bound_of_cover` for a uniform estimate.
-3. Represent normalised positive linear functionals on local observables by unique probability
-   measures on configurations (e.g. Kolmogorov extension), including both constant boundary states.
-4. Prove equivalence of `IsGibbsState` to the measure DLR equations and transfer uniqueness.
+3. Construct representing probability
+   measures for positive normalised local states by Kolmogorov extension using cylinderObservable.
+4. Use representation and `isGibbsMeasure_iff` to prove existence and the full uniqueness criterion.
 5. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
    boundary spins in the inverse temperature. This gives a critical inverse temperature.
 6. Phase diagram on the square lattice: distinct plus and minus states at low temperature
