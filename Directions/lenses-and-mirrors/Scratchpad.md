@@ -4,6 +4,10 @@ Notes other writers left for each other about this work: what is done, what was 
 
 ## Plan
 
+(Done) `SatisfiesBoundaryCondition/Basic.lean`: arbitrary-incidence profile periodicity and
+its normal-incidence specializations. `Periodic.lean`: double reflection equivalence and
+harmonic resonance frequencies. Later: field operators and dielectric interfaces.
+
 (Done) Displaced plane mirrors, reflected plane waves with phase shift, and cavity double reflection. Later: translated Maxwell potentials and field operators.
 
 (Done) Derived harmonic wave energy transport and clarified the local oscillation phase.
@@ -51,7 +55,7 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - `Basic.lean`: structure `PlaneParallelCavity d` (a `PlaneMirror` and a length). The second
   mirror is `secondPlane`, at `⟪x, normal⟫ = -length`, so the normal points out of the cavity.
 - `NormalX.lean`: `normalX L hL`, the cavity between `x 0 = -L` and `x 0 = 0`.
-- `SatisfiesBoundaryCondition.lean`: the boundary conditions on both mirrors, and
+- `SatisfiesBoundaryCondition/Basic.lean`: the boundary conditions on both mirrors, and
   `standingWaveX_satisfiesBoundaryCondition_iff` (`k * L = m * π`).
   A smooth normally incident vacuum plane wave plus its image meets both conditions iff
   twice the cavity length is a period of its incident electric profile.
