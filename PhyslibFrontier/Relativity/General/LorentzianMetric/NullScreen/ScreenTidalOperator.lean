@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenInner
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
+public import Mathlib.LinearAlgebra.Trace
 
 /-!
 
@@ -30,6 +31,7 @@ an orthonormal frame give the symmetric matrix used in the screen Jacobi equatio
 
 - A. Descent to the screen
 - B. Symmetry of the tidal form
+- C. Trace on the screen
 
 ## iv. References
 
@@ -112,6 +114,29 @@ lemma isSymm_screenTidalOperator {d : ℕ} (e : Fin d → hv.NullScreen) :
     (Matrix.of fun i j => hv.screenInner (e i) (hv.screenTidalOperator R hR hs (e j))).IsSymm := by
   ext i j
   exact (hv.screenInner_comm _ _).trans (hv.isSelfAdjoint_screenTidalOperator R hR hs (e i) (e j))
+
+/-!
+
+## C. Trace on the screen
+
+-/
+
+/-- The screen tidal trace equals the full spacetime trace of the tidal operator. -/
+lemma trace_screenTidalOperator [FiniteDimensional ℝ (TangentSpace I x)] :
+    LinearMap.trace ℝ _ (hv.screenTidalOperator R hR hs) = LinearMap.trace ℝ _ R := by
+  let f := R.codRestrict (g.orthogonalSpace v) (apply_mem_orthogonalSpace R hR hs)
+  let i := (g.orthogonalSpace v).subtype
+  have hk : ℝ ∙ hv.generator ≤ LinearMap.ker (f.comp i) := by
+    apply (Submodule.span_singleton_le_iff_mem _ _).mpr
+    exact LinearMap.mem_ker.mpr (Subtype.ext hR)
+  let l := (ℝ ∙ hv.generator).liftQ (f.comp i) hk
+  have he : hv.screenTidalOperator R hR hs = hv.screenProjection.comp l := by
+    apply LinearMap.ext
+    intro a
+    obtain ⟨u, rfl⟩ := hv.screenProjection_surjective a
+    rfl
+  rw [he, LinearMap.trace_comp_comm']
+  exact LinearMap.trace_comp_comm' i f
 
 end IsNull
 
