@@ -626,6 +626,7 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.ElementaryEquivalence
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FiniteConfigurations
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FutureLightCone
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.Incompleteness
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.IntervalRatio
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeReparametrization
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeSwap
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.NullHyperplane
@@ -875,6 +876,7 @@ import PhyslibFrontier.SpaceAndTime.Space.VacuumCovariance
 import PhyslibFrontier.SpaceAndTime.SpaceTime.CoordinateProfile
 import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
+import PhyslibFrontier.SpaceAndTime.SpaceTime.IntervalRatio
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.SpaceAndTime.SpaceTime.SecondPartial
 import PhyslibFrontier.SpaceAndTime.SpaceTime.WaveOperator
