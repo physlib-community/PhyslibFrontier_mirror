@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.BrokenBonds
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.WithBoundaryCondition
 import Mathlib.Tactic.Ring
 /-!
 
@@ -75,6 +76,26 @@ lemma boundaryBonds_subset_brokenBonds_iff (hA : A ⊆ Λ) :
       · exact ⟨⟨hxy, .inl (hA hx)⟩, h x hx y (by tauto) hxy⟩
       · have hy : y ∈ A := by tauto
         exact ⟨⟨hxy, .inr (hA hy)⟩, (h y hy x hx hxy.symm).symm⟩
+
+/-- With plus boundary spins the broken bonds are exactly the boundary of the down spins. -/
+lemma brokenBonds_withBoundaryCondition_up (I : IsingModel V) (σ : Λ → IsingSpin) :
+    I.brokenBonds Λ (withBoundaryCondition σ (fun _ => up)) =
+      I.boundaryBonds (Λ.filter fun y => withBoundaryCondition σ (fun _ => up) y = down) := by
+  let τ := withBoundaryCondition σ (fun _ => up)
+  have hd (y : V) : τ y = down → y ∈ Λ := by
+    contrapose!
+    intro hy
+    simp [τ, withBoundaryCondition_apply_of_notMem _ _ hy]
+  ext e
+  induction e using Sym2.inductionOn with
+  | _ a b =>
+    rw [mk_mem_brokenBonds, mk_mem_bonds, mk_mem_boundaryBonds, Finset.mem_filter,
+      Finset.mem_filter]
+    have ha := hd a
+    have hb := hd b
+    dsimp only [τ] at ha hb
+    cases ea : withBoundaryCondition σ (fun _ => up) a <;>
+      cases eb : withBoundaryCondition σ (fun _ => up) b <;> grind
 
 /-! ## B. Removal of a domain wall -/
 

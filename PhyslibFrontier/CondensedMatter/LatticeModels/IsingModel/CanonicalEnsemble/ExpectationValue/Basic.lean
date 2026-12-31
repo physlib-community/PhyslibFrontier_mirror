@@ -92,6 +92,18 @@ lemma expectationValue_eq_sum (f : (V → IsingSpin) → ℝ) :
     I.expectationValue Λ τ kB T (fun _ => c) = c := by
   rw [expectationValue_eq_sum, ← Finset.sum_mul, sum_probability_eq_one, one_mul]
 
+/-- The local magnetisation equals one minus twice the probability of a down spin. -/
+lemma expectationValue_spinObservable_eq_sub (x : V) :
+    I.expectationValue Λ τ kB T (spinObservable x).1 = 1 - 2 *
+      ∑ σ ∈ Finset.univ.filter (fun σ : Λ → IsingSpin => withBoundaryCondition σ τ x = down),
+        (I.canonicalEnsemble Λ τ).probability kB T σ := by
+  rw [expectationValue_eq_sum, Finset.sum_filter, Finset.mul_sum,
+    ← sum_probability_eq_one kB (I.canonicalEnsemble Λ τ) T, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  rw [spinObservable_apply]
+  cases withBoundaryCondition σ τ x <;> simp
+  ring
+
 variable {f g : (V → IsingSpin) → ℝ}
 
 /-- An observable that is larger in every configuration has a larger expectation value. -/
