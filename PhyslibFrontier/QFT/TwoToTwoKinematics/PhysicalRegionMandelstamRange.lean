@@ -32,6 +32,17 @@ physical region onto its own energy variable, not the joint range of two Mandels
 
 ## iv. References
 
+* M. Tanabashi et al. (Particle Data Group), Review of Particle Physics (2018), “Kinematics”,
+  [p. 1](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=1)
+  (invariant mass) and
+  [§47.4.2](https://pdg.lbl.gov/2018/reviews/rpp2018-rev-kinematics.pdf#page=3),
+  equations (47.16) and (47.17) (two-body rest-frame energy and momentum).
+  [ref: ParticleDataGroup:2018ovx]
+
+The two-body momentum vanishes at the production threshold. Here we apply the two-body
+formulas separately to the incoming and outgoing pairs to obtain the exact range in any
+positive spatial dimension.
+
 -/
 
 @[expose] public section
@@ -49,7 +60,8 @@ variable {d : ℕ} {c : SpeedOfLight} {m : Fin 4 → ℝ}
 -/
 
 /-- For positive masses the physical range of the Mandelstam variable `s` starts at the
-larger of the incoming and outgoing thresholds. -/
+larger of the incoming and outgoing thresholds (for the two-body momentum see
+[ref: ParticleDataGroup:2018ovx], “Kinematics”, eq. (47.17)). -/
 lemma image_mandelstam_physicalRegion_zero_one [NeZero d] (c : SpeedOfLight)
     (hm : ∀ k, 0 < m k) :
     (fun K : TwoToTwoKinematics (Vector d) => K.mandelstam 0 1) '' physicalRegion c m 0 1 =
@@ -93,7 +105,8 @@ lemma image_mandelstam_physicalRegion_perm_eq (c : SpeedOfLight) (m : Fin 4 → 
       perm_smul_mandelstam_apply K σ i j⟩
 
 /-- For positive masses each channel invariant takes every value from the larger of its two
-thresholds upwards and no other values. -/
+thresholds upwards and no other values (for the two-body momentum see
+[ref: ParticleDataGroup:2018ovx], “Kinematics”, eq. (47.17)). -/
 lemma image_mandelstam_physicalRegion_perm [NeZero d] (c : SpeedOfLight)
     (hm : ∀ k, 0 < m k) (σ : Equiv.Perm (Fin 4)) :
     (fun K : TwoToTwoKinematics (Vector d) => K.mandelstam (σ 0) (σ 1)) ''
