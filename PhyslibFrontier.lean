@@ -824,11 +824,13 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityMode
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityPhase
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LinearBasis
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LinearPolarization
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LittleGroupEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.NullRotation
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.PhotonHelicityEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.PhotonHelicityMap
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.PolarizationIrrep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MomentumOrbit

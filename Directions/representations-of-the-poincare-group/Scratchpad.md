@@ -3364,6 +3364,8 @@ _root_.inv_zpow', neg_neg`. Key-results entries of the ~83-character names drop 
 
 Done: `Commutator.lean` identifies the commutator subgroup as the null rotations and proves automatic scalar unitarity under continuity. `HelicityRep.lean` section E classifies continuous scalar actions without extra assumptions and continuous finite-dimensional irreducibles with trivial null rotations up to equivalence. Next: exclude nontrivial null rotations for finite-dimensional unitary actions.
 
+Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Next: transport real irreducibility along the orbit.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3584,9 +3586,7 @@ Done: `Commutator.lean` identifies the commutator subgroup as the null rotations
    Photon polarizations: the polarization space, its little-group representation and the linear
    polarizations (null rotations trivial, axial rotations rotate them) and the complex
    polarizations with the circular polarizations carrying `helicityRepresentation (-2 s)` are
-   done (see Done). Possible additions: `linearPolarization` as a bundled
-   `Basis` and the
-   `Circle.exp (θ / 2)` versions (`cos θ`, `sin θ`) of the real axial-rotation lemmas. Maxwell
+   done (see Done). The real linear basis and rotation formulas are also done. Maxwell
    plane waves (`harmonicWave`, field strength, gauge shifts, `IsExtrema`) are done (see Done).
    Finite superpositions and the converse of Maxwell for `harmonicWave` are done (see Done).
    Physlib's `harmonicWaveX` as a sum of `harmonicWave` and its Doppler shift are done (see
@@ -3621,3 +3621,5 @@ Done: `Commutator.lean` identifies the commutator subgroup as the null rotations
    (`orbit →₀ V`). Next: the converse (every positive-energy Dirac solution is such an
    expansion) needs the integral version of step 2.
 
+
+The invariant is `sum_squares_linearBasis_equivFun_littleGroupRep`. The positive quarter turn about z sends the transverse amplitudes to `(-y, x)`.
