@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-public import Physlib.ProbabilisticTheory.CStarAlgebra.State
+public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
 
 /-!
 # Mixtures, correlations and weak-star limits of states of a C⋆-algebra
@@ -67,6 +67,39 @@ lemma extend_mix (ω₁ ω₂ : (ofCStarAlgebra 𝒜).State) (t : unitInterval) 
   rw [Channel.mix_apply, Channel.mix_apply]
   push_cast [smul_eq_mul]
   ring
+
+/-- Both components of a mixture with strictly positive weights coincide with the
+mixture if its expectations are multiplicative. -/
+lemma eq_of_mix_eq_of_mul {ω ρ σ : (ofCStarAlgebra 𝒜).State}
+    (hm : ∀ A B, ω.extend (A * B) = ω.extend A * ω.extend B) {t : unitInterval}
+    (ht : 0 < (t : ℝ)) (ht' : (t : ℝ) < 1) (he : Channel.mix ρ σ t = ω) :
+    ρ = ω ∧ σ = ω := by
+  have hv (X : selfAdjoint 𝒜) (ψ : (ofCStarAlgebra 𝒜).State) :
+      (ψ X) ^ 2 ≤ (ψ.extend ((X : 𝒜) * X)).re := by
+    have hp := ψ.variance_nonneg X
+    rw [State.variance_eq_sub, State.moment_one] at hp
+    rw [← pow_two, ← State.coe_moment, Complex.ofReal_re]
+    exact sub_nonneg.mp hp
+  have hX (X : selfAdjoint 𝒜) : ρ X = ω X ∧ σ X = ω X := by
+    have hav := congrArg (fun ψ : (ofCStarAlgebra 𝒜).State => ψ X) he
+    dsimp only at hav
+    rw [Channel.mix_apply] at hav
+    simp only [smul_eq_mul] at hav
+    have hs := congrArg (fun ψ : (ofCStarAlgebra 𝒜).State =>
+      (ψ.extend ((X : 𝒜) * X)).re) he
+    rw [State.extend_mix, hm, State.extend_apply] at hs
+    simp at hs
+    have hz : (t : ℝ) * (1 - t) * (ρ X - σ X) ^ 2 ≤ 0 := by
+      nlinarith only [congrArg (fun x : ℝ => x ^ 2) hav, hs,
+        mul_le_mul_of_nonneg_left (hv X ρ) ht.le,
+        mul_le_mul_of_nonneg_left (hv X σ) (sub_nonneg.mpr ht'.le)]
+    have heq : ρ X = σ X := by
+      by_contra hn
+      exact (not_lt.mpr hz) (mul_pos (mul_pos ht (sub_pos.mpr ht'))
+        (sq_pos_of_ne_zero (sub_ne_zero.mpr hn)))
+    rw [heq] at hav ⊢
+    constructor <;> linarith
+  exact ⟨Channel.ext fun X => (hX X).1, Channel.ext fun X => (hX X).2⟩
 
 /-! ## B. Correlations with analytic families of operators -/
 

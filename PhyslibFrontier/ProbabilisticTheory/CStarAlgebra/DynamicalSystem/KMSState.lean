@@ -108,6 +108,8 @@ under weak-star limits at any finite limiting inverse temperature, including zer
   the imaginary-time identity on a dense invariant set of entire analytic operators.
 * `CStarDynamicalSystem.isKMSState_iff_of_forall_isEntireAnalytic` says that the identity
   characterizes the KMS states when every operator is entire analytic.
+* `CStarDynamicalSystem.IsKMSState.exists_extend_eq_extend_mul_of_central`
+  gives central reweighting.
 
 ## iii. Table of contents
 
@@ -120,6 +122,7 @@ under weak-star limits at any finite limiting inverse temperature, including zer
 - G. The KMS condition on entire analytic operators
 - H. Testing equilibrium on a dense set
 - I. Weak-star compactness and variation of inverse temperature
+- J. Central reweighting
 
 ## iv. References
 
@@ -627,5 +630,55 @@ lemma continuousOn_extend_of_unique_isKMSState {s : Set ℝ}
   · rintro ⟨ω, hω, htω⟩
     rw [(h β β.property ω).mp hω] at htω
     exact htω
+
+/-! ## J. Central reweighting -/
+
+variable {τ}
+
+/-- Reweighting a KMS state by a positive central operator of unit expectation gives
+another KMS state at the same inverse temperature. -/
+lemma IsKMSState.exists_extend_eq_extend_mul_of_central (h : τ.IsKMSState β ω) {C : 𝒜}
+    (hc : ∀ A, Commute C A) (hp : 0 ≤ C) (hu : ω.extend C = 1) :
+    ∃ ρ, τ.IsKMSState β ρ ∧ ∀ A, ρ.extend A = ω.extend (C * A) := by
+  let φ : 𝒜 →ₚ[ℂ] ℂ := .mk₀ (ω.extend.toLinearMap.comp (LinearMap.mulLeft ℂ C))
+    fun A hA => ω.extend.map_nonneg ((hc A).mul_nonneg hp hA)
+  have hone : φ 1 = 1 := (congrArg ω.extend (mul_one C)).trans hu
+  let ρ := (State.complexEquiv 𝒜).symm ⟨φ, hone⟩
+  have he (A : 𝒜) : ρ.extend A = ω.extend (C * A) :=
+    congrArg (fun f => f.1 A) ((State.complexEquiv 𝒜).apply_symm_apply ⟨φ, hone⟩)
+  refine ⟨ρ, isKMSState_iff_extend_mul_apply.mpr ?_, he⟩
+  intro A B f hf hfB
+  rw [he, he, ← mul_assoc, h.extend_mul_apply _ hf hfB, ← mul_assoc, ← (hc B).eq,
+    mul_assoc]
+
+/-- A central observable of zero mean and norm at most one gives two opposite
+reweightings whose equal mixture recovers the original equilibrium state. -/
+lemma IsKMSState.exists_mix_of_central (h : τ.IsKMSState β ω) {X : 𝒜}
+    (hx : IsSelfAdjoint X) (hc : ∀ A, Commute X A) (hz : ω.extend X = 0)
+    (hn : ‖X‖ ≤ 1) :
+    ∃ ρ σ, τ.IsKMSState β ρ ∧ τ.IsKMSState β σ ∧
+      Channel.mix ρ σ ⟨1 / 2, by constructor <;> norm_num⟩ = ω ∧
+      (∀ A, ρ.extend A = ω.extend A + ω.extend (X * A)) ∧
+      (∀ A, σ.extend A = ω.extend A - ω.extend (X * A)) := by
+  have hb : algebraMap ℝ 𝒜 ‖X‖ ≤ 1 := by
+    rw [Algebra.algebraMap_eq_smul_one]
+    simpa using smul_le_smul_of_nonneg_right hn (zero_le_one : (0 : 𝒜) ≤ 1)
+  have hp : 0 ≤ 1 + X := by
+    rw [add_comm]
+    exact neg_le_iff_add_nonneg.mp
+      ((neg_le_neg hb).trans hx.neg_algebraMap_norm_le_self)
+  have hm : 0 ≤ 1 - X := sub_nonneg.mpr (hx.le_algebraMap_norm_self.trans hb)
+  obtain ⟨ρ, hρ, he⟩ := h.exists_extend_eq_extend_mul_of_central
+    (fun A => (Commute.one_left A).add_left (hc A))
+    hp (by simp [hz])
+  obtain ⟨σ, hσ, hf⟩ := h.exists_extend_eq_extend_mul_of_central
+    (fun A => (Commute.one_left A).sub_left (hc A))
+    hm (by simp [hz])
+  simp only [add_mul, sub_mul, one_mul, map_add, map_sub] at he hf
+  refine ⟨ρ, σ, hρ, hσ, State.expectation_injective 𝒜 ?_, he, hf⟩
+  funext A
+  rw [State.expectation_apply, State.expectation_apply, State.extend_mix, he, hf]
+  norm_num
+  ring
 
 end CStarDynamicalSystem
