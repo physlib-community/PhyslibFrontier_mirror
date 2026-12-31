@@ -39,7 +39,9 @@ vacuum amplitude explicit.
 
 -/
 
-/-- Parameters of a real scalar field with a symmetric quartic double well. -/
+/-- Parameters of a real scalar field with a symmetric quartic double well.
+The coupling and vacuum amplitude remain explicit here, unlike in the rescaled model
+of Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]. -/
 structure ScalarField.PhiFour where
   /-- Quartic coupling. -/
   coupling : ℝ

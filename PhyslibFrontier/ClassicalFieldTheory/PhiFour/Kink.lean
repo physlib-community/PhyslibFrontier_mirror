@@ -35,6 +35,7 @@ Differentiating this first-order equation gives the static field equation.
 ## iv. References
 
 * M. Lizunova and J. van Wezel, An introduction to kinks in φ⁴-theory,
+  [section 2](https://arxiv.org/pdf/2009.00355#page=4) for the Bogomolny equation and
   [section 2.2](https://arxiv.org/pdf/2009.00355#page=5), in rescaled units.
   [ref: lizunova_van_wezel_2020]
 
@@ -54,7 +55,9 @@ variable (P : PhiFour)
 
 -/
 
-/-- The static kink centered at the spatial coordinate `x₀`. -/
+/-- The static φ⁴ kink centered at the spatial coordinate `x₀`.
+Setting the coupling and vacuum amplitude to one gives the rescaled kink of
+Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]. -/
 def kink (x₀ x : ℝ) : ℝ :=
   P.vacuumAmplitude * Real.tanh (Real.sqrt (P.coupling / 2) * P.vacuumAmplitude * (x - x₀))
 
@@ -67,7 +70,8 @@ lemma abs_kink_lt_vacuumAmplitude (x₀ x : ℝ) : |P.kink x₀ x| < P.vacuumAmp
   rw [kink, abs_mul, abs_of_pos P.vacuumAmplitude_pos]
   exact mul_lt_of_lt_one_right P.vacuumAmplitude_pos (Real.abs_tanh_lt_one _)
 
-/-- The kink approaches the negative vacuum on the left. -/
+/-- The φ⁴ kink approaches the negative vacuum on the left
+(cf. Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]). -/
 lemma tendsto_kink_atBot (x₀ : ℝ) : Tendsto (P.kink x₀) atBot (𝓝 (-P.vacuumAmplitude)) := by
   have h := mul_pos (Real.sqrt_pos.mpr (half_pos P.coupling_pos)) P.vacuumAmplitude_pos
   have ht : Tendsto (fun x : ℝ => x - x₀) atBot atBot := by
@@ -77,7 +81,8 @@ lemma tendsto_kink_atBot (x₀ : ℝ) : Tendsto (P.kink x₀) atBot (𝓝 (-P.va
     (tendsto_tanh_atBot.comp ((tendsto_const_mul_atBot_of_pos h).mpr ht)).const_mul
       P.vacuumAmplitude
 
-/-- The kink approaches the positive vacuum on the right. -/
+/-- The φ⁴ kink approaches the positive vacuum on the right
+(cf. Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]). -/
 lemma tendsto_kink_atTop (x₀ : ℝ) : Tendsto (P.kink x₀) atTop (𝓝 P.vacuumAmplitude) := by
   have h := mul_pos (Real.sqrt_pos.mpr (half_pos P.coupling_pos)) P.vacuumAmplitude_pos
   have ht : Tendsto (fun x : ℝ => x - x₀) atTop atTop := by
@@ -117,7 +122,8 @@ lemma deriv_kink_sq_div_two_eq_potential (x₀ x : ℝ) :
   rw [P.deriv_kink, mul_pow, Real.sq_sqrt (half_pos P.coupling_pos).le, potential]
   ring
 
-/-- The kink solves the positive branch of the Bogomolny equation. -/
+/-- The φ⁴ kink solves the positive branch of the Bogomolny equation
+(cf. Lizunova and van Wezel, §2 [ref: lizunova_van_wezel_2020]). -/
 lemma deriv_kink_eq_sqrt_two_mul_potential (x₀ x : ℝ) :
     deriv (P.kink x₀) x = Real.sqrt (2 * P.potential (P.kink x₀ x)) := by
   rw [← P.deriv_kink_sq_div_two_eq_potential, mul_div_cancel₀ _ two_ne_zero,
@@ -131,7 +137,8 @@ lemma hasDerivAt_deriv_kink (x₀ x : ℝ) : HasDerivAt (deriv (P.kink x₀))
   linear_combination 2 * P.kink x₀ x * (P.vacuumAmplitude ^ 2 - P.kink x₀ x ^ 2) *
     Real.sq_sqrt (half_pos P.coupling_pos).le
 
-/-- The translated kink solves the static field equation. -/
+/-- The translated φ⁴ kink solves the static field equation
+(cf. Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]). -/
 lemma deriv_deriv_kink (x₀ x : ℝ) :
     deriv (deriv (P.kink x₀)) x = deriv P.potential (P.kink x₀ x) :=
   (P.hasDerivAt_deriv_kink x₀ x).deriv

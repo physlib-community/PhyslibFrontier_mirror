@@ -47,13 +47,17 @@ namespace ScalarField.PhiFour
 
 variable (P : ScalarField.PhiFour)
 
-/-- Potential energy density at a given field value. -/
+/-- The quartic double-well potential energy density at field value `φ`.
+Setting the coupling and vacuum amplitude to one gives the potential of
+Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]. -/
 def potential (φ : ℝ) : ℝ := P.coupling / 4 * (φ ^ 2 - P.vacuumAmplitude ^ 2) ^ 2
 
 lemma potential_nonneg (φ : ℝ) : 0 ≤ P.potential φ :=
   mul_nonneg (div_nonneg P.coupling_pos.le (by norm_num)) (sq_nonneg _)
 
-/-- The two vacuum field values are precisely the zeros of the potential. -/
+/-- The two vacuum field values are precisely the zeros of the symmetric quartic
+double-well potential
+(cf. Lizunova and van Wezel, §2.2 [ref: lizunova_van_wezel_2020]). -/
 lemma potential_eq_zero_iff (φ : ℝ) :
     P.potential φ = 0 ↔ φ = P.vacuumAmplitude ∨ φ = -P.vacuumAmplitude := by
   simp [potential, P.coupling_pos.ne', sub_eq_zero, sq_eq_sq_iff_eq_or_eq_neg]
