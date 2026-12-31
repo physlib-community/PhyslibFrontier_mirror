@@ -674,6 +674,7 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Chron
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.IsAchronal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedTimelikeCurve
+import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.TimelikeSplitting
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Basic
 import PhyslibFrontier.Relativity.General.MetricPerturbation.Divergence
 import PhyslibFrontier.Relativity.General.MetricPerturbation.GaugeTransformation
