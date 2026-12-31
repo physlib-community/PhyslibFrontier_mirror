@@ -407,6 +407,7 @@ import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 import PhyslibFrontier.QFT.FermionRepresentation.Restrict
 import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
 import PhyslibFrontier.QFT.FermionRepresentation.Trivial
+import PhyslibFrontier.QFT.IsLorentzCovariant
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Amplitude
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Basic
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Mass
@@ -415,6 +416,7 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
 import PhyslibFrontier.QFT.KaluzaKleinCircle.RegularExpansion
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveEquation
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveResidual
+import PhyslibFrontier.QFT.MomentumSector.Basic
 import PhyslibFrontier.QFT.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.PairAction.Basic
 import PhyslibFrontier.QFT.PairAction.SymmetryGroup

@@ -2,6 +2,8 @@ Done: QFT/PairAction, QFT/TotalCharge and QFT/PairChannel now cover the symmetry
 
 Done: QFT/TotalCharge/TranslationCentralizer gives span invariance, infinitesimal and finite covariance, and the momentum block criterion for complete external states.
 
-Next: specialize covariance to a Lorentz action on momentum components. Develop the physical spectrum, unitarity and scattering hypotheses beyond the ordered algebraic pair model, then prove the Coleman–Mandula splitting. The graded extension is separate.
+Done: QFT/MomentumSector/Basic and QFT/IsLorentzCovariant include the external-state criteria and relate operator covariance to transport of sharp states, with orbit multiplicities, selection rules and centralizer invariance for group actions.
+
+Next: Develop the physical spectrum, unitarity and scattering hypotheses beyond the ordered algebraic pair model, then prove the Coleman–Mandula splitting. The graded extension is separate.
 
 The representation and its application lemma live in QFT/TotalCharge/LieHom, imported by SymmetryAlgebra.

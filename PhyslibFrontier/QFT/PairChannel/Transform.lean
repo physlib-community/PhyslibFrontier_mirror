@@ -57,6 +57,11 @@ def transform : PairChannel V H where
   ket p := U (C.ket p)
   bra s := (C.bra s).comp U.symm.toLinearMap
 
+lemma transform_ket (a : V) : (C.transform U).ket a = U (C.ket a) := rfl
+
+lemma transform_bra_apply (a : V) (v : H) :
+    (C.transform U).bra a v = C.bra a (U.symm v) := rfl
+
 lemma transform_incoming (p r : V) :
     (C.transform U).incoming p r = pairAction U (C.incoming p r) := rfl
 
