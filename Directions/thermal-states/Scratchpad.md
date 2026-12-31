@@ -70,4 +70,6 @@ Done: ExtremeKMSState characterizes extremality by mixtures, proves existence, c
 Done: documented the fixed inverse temperature in the extremality and expectation results.
 Done: Matrix.KroneckerPi provides kroneckerPi and single-site ⋆-homomorphisms. HeisenbergEvolution and HeisenbergDynamics give independent evolution, KMSState gives KMS restriction, GibbsDensityMatrix gives product densities, and GibbsState §F proves complex correlation factorization and isKMSState_nsmul_iff at the ensemble inverse temperature for any finite number of copies.
 
+Done: KMSState §J proves central reweighting. ExtremeKMSState §§D–E prove factorization on the original center, zero variance, sharp central projections and the commutative multiplicativity criterion.
+
 Next: Relate extremal KMS states to factor states (Bratteli–Robinson Thm. 5.3.30).

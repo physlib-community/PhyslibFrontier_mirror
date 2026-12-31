@@ -22,17 +22,25 @@ We compare states through their expectation values. In this space the equilibriu
 form a compact convex set. The Krein–Milman theorem gives approximation by finite mixtures
 of extremal KMS states in the weak-star topology, not necessarily in norm.
 
+In an extremal phase, central observables have no fluctuations. This concerns the center
+of the original C⋆-algebra, not the potentially larger center of the von Neumann algebra
+generated in the state’s representation.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem.isExtremeKMSState_iff` characterizes extremality by mixtures.
 * `CStarDynamicalSystem.closure_convexHull_isExtremeKMSState` gives the weak-star
   approximation of equilibrium states by mixtures of phases.
+* `CStarDynamicalSystem.IsExtremeKMSState.extend_mul_of_central` gives factorization
+  of correlations with central operators.
 
 ## iii. Table of contents
 
 - A. Extremality and mixtures
 - B. Existence and approximation
 - C. Selection by expectation values
+- D. Factorization in an extremal phase
+- E. Commutative systems
 
 ## iv. References
 
@@ -207,5 +215,90 @@ lemma IsKMSState.exists_isExtremeKMSState_Icc (hω : τ.IsKMSState β ω) (A : �
     intro x hx
     obtain ⟨_, ⟨ψ, hψ, rfl⟩, he⟩ := hs hx
     exact ⟨ψ, hψ, he⟩
+
+/-! ## D. Factorization in an extremal phase -/
+
+/-- In an extremal KMS state a central observable of zero mean has vanishing
+correlation with every operator. -/
+lemma IsExtremeKMSState.extend_mul_eq_zero_of_central_of_extend_eq_zero
+    (h : τ.IsExtremeKMSState β ω)
+    {X : 𝒜} (hx : IsSelfAdjoint X) (hc : ∀ A, Commute X A) (hz : ω.extend X = 0)
+    (A : 𝒜) : ω.extend (X * A) = 0 := by
+  let r : ℝ := (‖X‖ + 1)⁻¹
+  have hr : 0 < r := by dsimp [r]; positivity
+  have hn : ‖r • X‖ ≤ 1 := by
+    rw [norm_smul, Real.norm_of_nonneg hr.le, inv_mul_le_iff₀ (by positivity : 0 < ‖X‖ + 1)]
+    simp
+  obtain ⟨ρ, σ, hρ, hσ, hm, he, _⟩ := h.isKMSState.exists_mix_of_central
+    ((show IsSelfAdjoint r from star_trivial r).smul hx) (fun B => (hc B).smul_left r)
+    (by rw [← Complex.coe_smul, map_smul, hz, smul_zero]) hn
+  obtain ⟨rfl, _⟩ := (isExtremeKMSState_iff.mp h).2 ρ σ hρ hσ _
+    (by norm_num) (by norm_num) hm
+  have he' := he A
+  rw [smul_mul_assoc, ← Complex.coe_smul, map_smul] at he'
+  exact (smul_eq_zero.mp (add_left_cancel (he'.symm.trans (add_zero _).symm))).resolve_left
+    (Complex.ofReal_ne_zero.mpr hr.ne')
+
+/-- In an extremal KMS state the correlation of a central observable with any operator
+is the product of their expectations. -/
+lemma IsExtremeKMSState.extend_mul_of_central_selfAdjoint (h : τ.IsExtremeKMSState β ω)
+    (X : selfAdjoint 𝒜) (hc : ∀ A, Commute (X : 𝒜) A) (A : 𝒜) :
+    ω.extend ((X : 𝒜) * A) = ω.extend X * ω.extend A := by
+  have hc' (B : 𝒜) : Commute (ω.centered X : 𝒜) B := by
+    rw [State.coe_centered]
+    exact (hc B).sub_left ((Commute.one_left B).smul_left _)
+  have he := h.extend_mul_eq_zero_of_central_of_extend_eq_zero (ω.centered X).property hc'
+    (by rw [State.extend_apply, State.apply_centered, Complex.ofReal_zero]) A
+  rw [State.coe_centered, sub_mul, smul_mul_assoc, one_mul, map_sub, map_smul] at he
+  rw [State.extend_apply]
+  exact sub_eq_zero.mp he
+
+/-- Central observables have zero variance in an extremal KMS state. -/
+lemma IsExtremeKMSState.variance_eq_zero_of_central (h : τ.IsExtremeKMSState β ω)
+    (X : selfAdjoint 𝒜) (hc : ∀ A, Commute (X : 𝒜) A) : ω.variance X = 0 := by
+  apply Complex.ofReal_injective
+  rw [State.variance_eq_sub, State.moment_one, Complex.ofReal_sub, State.coe_moment,
+    pow_two, h.extend_mul_of_central_selfAdjoint X hc, State.extend_apply]
+  simp [sq]
+
+/-- Correlations with any central operator factorize in an extremal KMS state. -/
+lemma IsExtremeKMSState.extend_mul_of_central (h : τ.IsExtremeKMSState β ω)
+    {C : 𝒜} (hc : ∀ A, Commute C A) (A : 𝒜) :
+    ω.extend (C * A) = ω.extend C * ω.extend A := by
+  have hs (B : 𝒜) : Commute (star C) B := (hc (star B)).star_left
+  have hr := h.extend_mul_of_central_selfAdjoint (realPart C) (fun B => by
+    rw [realPart_apply_coe]
+    exact ((hc B).add_left (hs B)).smul_left _) A
+  have hi := h.extend_mul_of_central_selfAdjoint (imaginaryPart C) (fun B => by
+    rw [imaginaryPart_apply_coe]
+    exact (((hc B).sub_left (hs B)).smul_left _).smul_left _) A
+  rw [← realPart_add_I_smul_imaginaryPart C, add_mul, smul_mul_assoc, map_add, map_smul,
+    hr, hi, map_add, map_smul, add_mul, smul_mul_assoc]
+
+/-- A central projection has probability zero or one in an extremal KMS state. -/
+lemma IsExtremeKMSState.extend_eq_zero_or_one_of_central_of_isIdempotentElem
+    (h : τ.IsExtremeKMSState β ω)
+    {P : 𝒜} (hc : ∀ A, Commute P A) (hp : IsIdempotentElem P) :
+    ω.extend P = 0 ∨ ω.extend P = 1 := by
+  have he := h.extend_mul_of_central hc P
+  rw [hp.eq] at he
+  exact or_iff_not_imp_left.mpr fun hn => mul_left_cancel₀ hn (by rw [mul_one]; exact he.symm)
+
+/-! ## E. Commutative systems -/
+
+/-- A multiplicative equilibrium state is extremal at its inverse temperature. -/
+lemma IsKMSState.isExtremeKMSState_of_mul (h : τ.IsKMSState β ω)
+    (hm : ∀ A B, ω.extend (A * B) = ω.extend A * ω.extend B) :
+    τ.IsExtremeKMSState β ω := by
+  refine isExtremeKMSState_iff.mpr ⟨h, ?_⟩
+  intro ρ σ _ _ t ht ht' he
+  exact State.eq_of_mix_eq_of_mul hm ht ht' he
+
+/-- In a commutative system an equilibrium state is extremal exactly when it is
+multiplicative. -/
+lemma IsKMSState.isExtremeKMSState_iff_mul (h : τ.IsKMSState β ω)
+    (hc : ∀ A B : 𝒜, Commute A B) :
+    τ.IsExtremeKMSState β ω ↔ ∀ A B, ω.extend (A * B) = ω.extend A * ω.extend B :=
+  ⟨fun he A => he.extend_mul_of_central (hc A), h.isExtremeKMSState_of_mul⟩
 
 end CStarDynamicalSystem
