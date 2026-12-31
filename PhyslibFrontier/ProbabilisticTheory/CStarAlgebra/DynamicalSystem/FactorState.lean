@@ -10,6 +10,7 @@ public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.FactorState
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.GNSRadonNikodym
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.ExtremeKMSState
+public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.RightAction
 
 /-!
 # Factor states in thermal equilibrium
@@ -38,6 +39,7 @@ the state without changing its equilibrium temperature.
 - B. Splitting an equilibrium state
 - C. Factor states
 - D. Radon–Nikodym operators of equilibrium components
+- E. The commutant of the right action
 
 ## iv. References
 
@@ -223,20 +225,6 @@ lemma IsKMSState.isExtremeKMSState_iff_isFactor_of_commute (h : τ.IsKMSState β
 
 /-! ## D. Radon–Nikodym operators of equilibrium components -/
 
-/-- When an operator in the commutant of a reference state’s GNS representation
-represents a nonzero multiple of a state, that state is in equilibrium exactly when
-the correlations with this operator inserted satisfy the analytic KMS identity. -/
-lemma isKMSState_iff_inner_mul_apply {ρ : (ofCStarAlgebra 𝒜).State} {p : ℂ} (hp : p ≠ 0)
-    (hc : ∀ A, Commute T (π₀ A)) (he : ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = p * ρ.extend A) :
-    τ.IsKMSState β ρ ↔ ∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f →
-      (∀ t : ℝ, f t = τ t B) →
-      ⟪Ω, T (π₀ (A * f (I * ℏ * β)) Ω)⟫_ℂ = ⟪Ω, π₀ B (T (π₀ A Ω))⟫_ℂ := by
-  have hr (A B : 𝒜) : ⟪Ω, π₀ B (T (π₀ A Ω))⟫_ℂ = p * ρ.extend (B * A) := by
-    rw [← he, map_mul]
-    exact congrArg (inner ℂ Ω) (DFunLike.congr_fun (hc B).eq.symm _)
-  rw [isKMSState_iff_extend_mul_apply]
-  simp only [hr, he, mul_right_inj' hp]
-
 /-- For an equilibrium component of positive weight, a positive contraction in the
 commutant of the mixture’s GNS representation represents the weighted component
 and yields correlations satisfying the analytic KMS identity. -/
@@ -264,10 +252,22 @@ lemma IsKMSState.isExtremeKMSState_of_mem_gnsWeakClosure (h : τ.IsKMSState β �
   intro ρ σ hρ _ t ht hu hm
   obtain ⟨T, hp, hn, hc, he, hk⟩ := hρ.exists_inner_mul_apply ht hm
   obtain ⟨c, rfl⟩ := hf T hp.isSelfAdjoint (hw T hp hn hc hk) hc
-  have hs := State.inner_sub_of_mix hm he
-  have hu' : (1 : ℂ) - (t : ℂ) ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast hu.ne')
-  refine ⟨State.eq_of_inner_smul_one (Complex.ofReal_ne_zero.mpr ht.ne') he,
-    State.eq_of_inner_smul_one (c := 1 - c) hu' ?_⟩
-  simpa only [sub_smul, one_smul] using hs
+  exact State.eq_of_mix_inner_smul_one ht hu hm he
+
+/-! ## E. The commutant of the right action -/
+
+/-- A factor KMS state is extremal at its inverse temperature if the commutant
+of the right action lies in the weak closure of the GNS representation. -/
+lemma IsKMSState.isExtremeKMSState_of_commute_rightAction (h : τ.IsKMSState β ω)
+    (hf : ω.IsFactor)
+    (hw : ∀ S : ω.extend.GNS →L[ℂ] ω.extend.GNS, (∀ A, Commute S (h.rightAction A)) →
+      ofCLM S ∈ ω.gnsWeakClosure) : τ.IsExtremeKMSState β ω := by
+  refine isExtremeKMSState_iff.mpr ⟨h, ?_⟩
+  intro ρ σ hρ _ t ht hu hm
+  obtain ⟨T, hp, _, hc, he⟩ := (State.existsUnique_commute_gnsStarAlgHom_inner_of_mix hm).exists
+  have hr := (h.isKMSState_iff_commute_rightAction (Complex.ofReal_ne_zero.mpr ht.ne')
+    hp.isSelfAdjoint hc he).mp hρ
+  obtain ⟨c, rfl⟩ := hf T hp.isSelfAdjoint (hw T hr) hc
+  exact State.eq_of_mix_inner_smul_one ht hu hm he
 
 end CStarDynamicalSystem
