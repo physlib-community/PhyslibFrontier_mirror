@@ -15,4 +15,6 @@ Done in FermionBoundary (OppositeMode, MomentumAnnihilationOperator, MomentumBon
 
 Done in Dispersion.Momentum and FermionBoundary (TranslationPhase, MomentumBlock and BogoliubovAngle): self-adjoint blocks summed over the full grid, normal and pairing terms, dispersion and rotation angle identities including the branch cut. Use momentumBlock_eq_dispersion_smul with particle amplitude cos θ and hole amplitude i sin θ.
 
-Next: rotate momentum fermions, prove CAR and diagonalize the blocks with dispersion energies on physical parity sectors.
+Done in FermionBoundary.BogoliubovAnnihilationOperator and QuasiparticleOccupation: canonical rotation and inverse on the full grid, parity reversal, commuting occupation projections preserving parity and their momentum fermion expansion.
+
+Next: combine quasiparticleOccupation_eq at opposite momenta using CAR and the angle identities, match momentumBlock_eq_dispersion_smul and sum to diagonalize the spin Hamiltonian on each physical parity sector.
