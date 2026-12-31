@@ -72,6 +72,7 @@ import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.DiracPoint
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.EnergyBand
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.NearestNeighbourGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.ReciprocalVector
+import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.StructureFactor
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.TightBindingModel
 import PhyslibFrontier.CondensedMatter.Crystal.PeriodicGraph.TightBindingModel
 import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.Basic

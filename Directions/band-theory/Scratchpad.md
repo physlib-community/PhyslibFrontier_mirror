@@ -165,11 +165,14 @@
   sublattice energies. Uses trace and determinant in `Honeycomb/TightBindingModel` and
   cancellation of the three cell phases at K in `Honeycomb/DiracPoint`.
 
+- `Honeycomb/StructureFactor`: cell and bond phases, cosine form and exact zeros modulo
+  reciprocal translations. `Honeycomb/EnergyBand`: cosine dispersion and all gap minima
+  and contacts for nonzero nearest-neighbour hopping.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
-4. Graphene: convert the cell phase sum to bond phases and the trigonometric form of Eq. (6),
-   include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
+4. Graphene: include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
 5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
    injective (needed for Chern numbers). Bloch's theorem: with periodic boundary conditions (a finite
    translation group) the Bloch waves span the wave functions on the sites.
