@@ -116,9 +116,14 @@ Phase space `ℝ²ⁿ` is `Space n × Space n` with `Space.symplecticForm n`. Al
    gives faithfulness on nonzero Hilbert spaces for standard phase space, specialized to Schwartz
    functions in `CCRRepresentation/SchrodingerRepresentation.lean`.
 
-## Next steps
+   `Operators/UnitaryExponential.lean` defines the exponential by the evolution equation and
+   proves uniqueness. `WeylSystem.stone` and `apply_smul_eq_unitaryExponential` in `Generator.lean`
+   give the exponential form for regular Weyl systems, specialized to the closed Schrödinger
+   field in `SchrodingerRepresentation/Basic.lean`. This completes the direction.
 
-Stone’s exponential notation is still encoded by the generator relation (see below).
+   Both modules describe the one-parameter group of Weyl displacements along a fixed vector.
+
+   `UnitaryExponential.lean` links Stone’s original announcement on p. 173 alongside Hall.
 
 ## Notes
 
@@ -127,8 +132,6 @@ Stone’s exponential notation is still encoded by the generator relation (see b
   the way to differentiate `z ↦ W(z) ψ` when only the generators on `ψ` are known.
 - `open scoped ContDiff` turns `ω` into a reserved token and breaks files that call the form `ω`.
   Use a local notation for `∞`, as in `WeylSystem/SmoothVectors.lean`.
-- `W(t x) = e^{itΦ(x)}` is expressed as "`Φ(x)` is the generator of `t ↦ W(t x)`". The exponential
-  of an unbounded self-adjoint operator is not available in Mathlib or Physlib.
 - For operators `S ≤ T`, `LinearPMap.standardDeviation_eq_of_le` moves an uncertainty relation from
   the operators on a common domain to operators with larger domains.
 - `CCRSystem.momentum` has `ℏ = 1`. Physlib's `𝐩 j` and `𝓟 j` are `ℏ` times it, the field operator
