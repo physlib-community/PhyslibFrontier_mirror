@@ -125,9 +125,13 @@ label to the `Fin 2` of `Qubit`.
   parity test for logical operators, weight-three Pauli products, syndrome uniqueness up to
   phase and single-qubit Pauli correction.
 
+- CSS `ToricStar.lean`, `ToricPlaquette.lean` and `Toric.lean`: square toric code for every positive side length,
+  local syndrome, constant relations among each family of checks and code space dimension four.
+  Edges are `(direction, x, y)` starting at `(x, y)` with `false` right and `true` up.
+
 ## Next steps
 
-1. Toric and surface codes.
+1. Toric logical loops and distance, then planar surface codes.
 
 ## Notes
 
