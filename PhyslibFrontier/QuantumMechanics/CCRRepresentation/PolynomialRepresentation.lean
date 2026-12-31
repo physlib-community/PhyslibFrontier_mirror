@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.CCRRepresentation.Basic
+public import PhyslibFrontier.QuantumMechanics.CCRSystem.Faithful
 public import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 /-!
 
@@ -53,6 +54,7 @@ expectation values.
 - B. Adjoints and expectation values
 - C. Representations of the CCR from the polynomial CCR algebra
 - D. The operators on the Hilbert space
+- E. Faithfulness on standard phase space
 
 ## iv. References
 
@@ -245,6 +247,41 @@ lemma polynomialOperator_isUnbounded (p : PolynomialCCRAlgebra ω) :
   ⟨A.polynomialOperator_hasDenseDomain p, LinearPMap.isClosable_of_exists_dense_formalAdjoint
     (A.polynomialOperator_hasDenseDomain p) ⟨_, A.polynomialOperator_hasDenseDomain (star p),
       (A.polynomialOperator_isFormalAdjoint_star p).symm⟩⟩
+
+/-!
+
+## E. Faithfulness on standard phase space
+
+-/
+
+omit [CompleteSpace H]
+
+variable {n : ℕ} [Nontrivial H] (C : CCRRepresentation (Space.symplecticForm n) H)
+
+/-- On a nonzero Hilbert space, the polynomial representation of finitely many canonical
+pairs is faithful on the common domain. -/
+lemma injective_polynomialRepresentation : Function.Injective C.polynomialRepresentation := by
+  have : Nontrivial C.domain := by
+    by_contra! h
+    obtain ⟨u, hu⟩ := exists_ne (0 : H)
+    have hsub : (C.domain : Set H) ⊆ {0} := fun v hv =>
+      congrArg Subtype.val (Subsingleton.elim (⟨v, hv⟩ : C.domain) 0)
+    exact hu (isClosed_singleton.closure_subset_iff.mpr hsub (C.dense_domain u))
+  exact injective_algHom _
+
+/-- For finitely many canonical pairs on a nonzero Hilbert space, distinct CCR polynomials
+act by distinct operators. -/
+lemma injective_polynomialOperator : Function.Injective C.polynomialOperator := by
+  intro p q h
+  apply C.injective_polynomialRepresentation
+  apply LinearMap.ext
+  intro u
+  apply Subtype.ext
+  rw [← polynomialOperator_apply, ← polynomialOperator_apply]
+  have hg := (C.polynomialOperator p).mem_graph u
+  exact (C.polynomialOperator q).mem_graph_snd_inj
+    ((congrArg LinearPMap.graph h) ▸ hg)
+    ((C.polynomialOperator q).mem_graph u) rfl
 
 end
 

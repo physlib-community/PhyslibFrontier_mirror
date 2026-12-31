@@ -480,6 +480,7 @@ import PhyslibFrontier.QuantumMechanics.CCRRepresentation.PolynomialRepresentati
 import PhyslibFrontier.QuantumMechanics.CCRRepresentation.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.DiracCorrespondence
+import PhyslibFrontier.QuantumMechanics.CCRSystem.Faithful
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
 import PhyslibFrontier.QuantumMechanics.CCRSystem.SymmetricProduct
