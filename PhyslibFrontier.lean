@@ -630,6 +630,10 @@ import PhyslibFrontier.Relativity.General.LorentzianMetric.IsCausal
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsNull
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsSpacelike
 import PhyslibFrontier.Relativity.General.LorentzianMetric.IsTimelike
+import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.Basic
+import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenInner
+import PhyslibFrontier.Relativity.General.LorentzianMetric.NullScreen.ScreenTidalOperator
+import PhyslibFrontier.Relativity.General.LorentzianMetric.OrthogonalSpace
 import PhyslibFrontier.Relativity.General.LorentzianMetric.ProperTime
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeCone
 import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.Basic
