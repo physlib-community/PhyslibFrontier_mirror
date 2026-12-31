@@ -186,12 +186,18 @@
   uniqueness. `ConstantBoundaryMeasure.lean`: plus and minus measures, local convergence and
   coexistence iff nonzero plus magnetisation at the origin on the square lattice.
 
+- `IsingModel/MinimalWallInteriors.lean`: inclusion-minimal separating boundaries cover
+  the down-spin event with plus exterior. `ExpectationValue/PeierlsBound.lean` gives the
+  finite and infinite magnetisation bounds and distinct measures when `HasWallCountBound`
+  holds with growth factor C in some volume containing each finite region and C exp(-2 β J) < 1/3.
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
-2. On the square lattice cover the down-spin event with plus boundary spins by outer contours,
-   count possible interiors by perimeter and use `peierls_bound_of_cover` for a uniform estimate.
+2. Prove `HasWallCountBound` for the origin on cofinal square boxes: show minimal cuts
+   have connected dual boundary, locate a crossing on a ray and count walks by perimeter.
+   Apply `constantBoundaryMeasure_down_ne_up_of_hasWallCountBound` for low-temperature coexistence.
 3. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
    boundary spins in the inverse temperature. This gives a critical inverse temperature.
 4. Phase diagram on the square lattice: distinct plus and minus states at low temperature

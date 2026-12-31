@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.BoundaryBonds
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.Basic
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.MinimalWallInteriors
 /-!
 
 # The finite-volume Peierls bound
@@ -132,5 +133,18 @@ lemma peierls_bound_of_cover (E : Finset (Λ → IsingSpin)) (F : Finset (Finset
           (fun B _ => ite_nonneg hp le_rfl) hA)
     _ ≤ _ := Finset.sum_le_sum fun A hA => peierls_bound kB T (hF A hA) _
       fun _ hσ => (Finset.mem_filter.mp hσ).2
+
+variable (I Λ) in
+/-- With plus boundary spins the probability of a down spin is bounded by the sum of
+Boltzmann factors of the minimal walls around the site.
+At zero temperature Physlib sets the inverse temperature to zero. -/
+lemma peierls_bound_down (x : V) :
+    ∑ σ ∈ Finset.univ.filter (fun σ : Λ → IsingSpin =>
+        withBoundaryCondition σ (fun _ => up) x = down),
+      (I.canonicalEnsemble Λ (fun _ => up)).probability kB T σ ≤
+    ∑ A ∈ I.minimalWallInteriors Λ x,
+      Real.exp (-T.β kB * (2 * I.coupling * (I.boundaryBonds A).card)) :=
+  peierls_bound_of_cover kB T _ _ (fun _ ha => (mem_minimalWallInteriors.mp ha).1)
+    fun _ hσ => I.exists_mem_minimalWallInteriors_of_down (Finset.mem_filter.mp hσ).2
 
 end Physlib.CondensedMatter.IsingModel
