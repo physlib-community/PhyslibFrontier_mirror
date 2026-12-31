@@ -4,4 +4,4 @@ Done: Hamiltonian factors the kinetic energy using CyclotronFrequency. QFT/Boson
 
 Done: GaussianVacuum constructs a nonzero symmetric gauge vacuum. GaugeTransformation proves covariance and equality of Schwartz point spectra given a temperate gauge function. The explicit quadratic transformation gives the full spectrum for linearGauge without vacuum hypotheses.
 
-Next: construct a temperate scalar primitive of the difference of any two admissible potentials at fixed field, then apply GaugeTransformation.hamiltonian_hasEigenvalue_iff to the symmetric gauge.
+Done: GaugeIndependence constructs a temperate scalar primitive for every equal-field potential difference and transfers the symmetric gauge Schwartz point spectrum to every admissible gauge. The spectrum docstring specifies the Schwartz domain and temperate growth condition on vector potentials. No remaining steps.
