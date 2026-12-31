@@ -81,6 +81,11 @@ lemma fixedTransferRapidity_mem (hs : 0 < s.im) :
       (fixedTransferRapidity c m n q s).im ∈ Ioo 0 π :=
   Function.invFunOn_mem ((bijOn_mandelstam_fixedTransferScattering_zero_one c q hm hn).surjOn hs)
 
+lemma fixedTransferScattering_fixedTransferRapidity_mem_fixedTransferStrip (hs : 0 < s.im) :
+    fixedTransferScattering c m n q (fixedTransferRapidity c m n q s) ∈
+      fixedTransferStrip c m n q :=
+  (mem_fixedTransferStrip_iff c q).mpr ⟨_, fixedTransferRapidity_mem c q hm hn hs, rfl⟩
+
 /-- The fixed-transfer rapidity realizes the prescribed upper half-plane s invariant
 for positive masses. -/
 lemma mandelstam_fixedTransferRapidity (hs : 0 < s.im) :

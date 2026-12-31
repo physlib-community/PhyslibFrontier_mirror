@@ -463,6 +463,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.CenterOfMassScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ChargeDefect
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ConnectedLorentzSaturation
+import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferAmplitude
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidity
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidityExtension
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
