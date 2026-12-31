@@ -130,9 +130,11 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   decomposition is in `Mathematics/ForMathlib/Order/Hom/Prod.lean`.
   Its private coordinate lemmas and decomposition all live in `OrderIso`.
 
+- `Order/Hom/Interpolation.lean` extends finite comparisons to order automorphisms.
+  `CausalLanguage/FiniteConfigurations.lean` classifies finite configurations by the two light
+  cone coordinate orders up to interchange and transfers formulas, including for timelike sequences.
+
 ## Next
-- For finite configurations in one spatial dimension reduce existence of the two increasing
-  bijections to comparisons of coordinates. For higher dimensions study observer triples.
 - Statements about three or more events, after `PrincipleOfRelativity.lean`: in at least two spatial dimensions which triples do
   automorphisms relate? Find what a formula about an inertial observer (two events) and a third event
   can express. Simultaneity relative to an observer should be expressible (Giulini, section 5.3),
