@@ -2,6 +2,6 @@ Done: QFT/RindlerFrame/Basic.lean proves right wedge coverage and inverse, null 
 
 Done: UnruhMode.lean continues the advanced wave using the lower half-plane prescription (not a Fourier characterization), including its proper-time phase at the origin. UnruhTransformation.lean normalizes the amplitudes, derives the squared ratio and applies the single-mode occupation theorem with κ = a. This models the mean, not the full two-wedge state.
 
-Next: express inner_numberOperator_unruhTransformation in terms of natural and SI Unruh temperatures. Restore c by using acceleration divided by c as the frequency scale and check the exponent with energy ħω and thermal energy k_B T. Then check completion.
+Done: UnruhTemperature.lean gives the natural and SI temperatures, relates the SI inverse temperature times mode energy to the natural exponent, and proves both Planck means. No remaining steps.
 
 Done: both wedge subtraction lemmas name the partner amplitude weight and the right-wave docstring specifies the prefactor.
