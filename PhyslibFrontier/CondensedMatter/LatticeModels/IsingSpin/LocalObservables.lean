@@ -93,6 +93,30 @@ noncomputable def spinObservable (x : V) : localObservables V :=
 @[simp] lemma spinObservable_apply (x : V) (σ : V → IsingSpin) :
     (spinObservable x).1 σ = (σ x).toReal := rfl
 
+/-- The product of the spins at a list of sites, counting repeated sites with multiplicity. -/
+noncomputable def spinProduct (A : List V) : localObservables V :=
+  (A.map spinObservable).prod
+
+@[simp] lemma spinProduct_nil : spinProduct ([] : List V) = 1 := by
+  simp [spinProduct]
+
+@[simp] lemma spinProduct_singleton (x : V) : spinProduct [x] = spinObservable x := by
+  simp [spinProduct]
+
+lemma spinProduct_append (A B : List V) (σ : V → IsingSpin) :
+    (spinProduct (A ++ B)).1 σ = (spinProduct A).1 σ * (spinProduct B).1 σ := by
+  simp [spinProduct]
+
+lemma spinProduct_cons (x : V) (A : List V) (σ : V → IsingSpin) :
+    (spinProduct (x :: A)).1 σ = (σ x).toReal * (spinProduct A).1 σ := by
+  simp [spinProduct]
+
+lemma abs_spinProduct (A : List V) (σ : V → IsingSpin) :
+    |(spinProduct A).1 σ| = 1 := by
+  induction A with
+  | nil => simp
+  | cons x A ih => rw [spinProduct_cons, abs_mul, abs_toReal, ih, one_mul]
+
 /-! ## B. Spin flip and relabelled sites -/
 
 /-- A local observable evaluated on flipped spins is a local observable. -/

@@ -191,6 +191,11 @@
   finite and infinite magnetisation bounds and distinct measures when `HasWallCountBound`
   holds with growth factor C in some volume containing each finite region and C exp(-2 β J) < 1/3.
 
+- `IsingSpin/LocalObservables.lean`: `spinProduct` on lists of sites (append for multiplication).
+  `ExpectationValue/GriffithsKellyShermanInequalities.lean`: both GKS inequalities for plus
+  boundary conditions and the plus state, and inverse-temperature monotonicity for every
+  spin product. Use `spinProduct_singleton` for magnetisation.
+
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
@@ -198,8 +203,8 @@
 2. Prove `HasWallCountBound` for the origin on cofinal square boxes: show minimal cuts
    have connected dual boundary, locate a crossing on a ray and count walks by perimeter.
    Apply `constantBoundaryMeasure_down_ne_up_of_hasWallCountBound` for low-temperature coexistence.
-3. The GKS inequalities for products of spins, and monotonicity of the magnetisation with plus
-   boundary spins in the inverse temperature. This gives a critical inverse temperature.
+3. Use `constantBoundaryState_up_spinProduct_mono_β` to show coexistence persists at
+   higher inverse temperature and define a critical inverse temperature.
 4. Phase diagram on the square lattice: distinct plus and minus states at low temperature
    (Peierls: a positive lower bound on `constantBoundaryState _ kB T up (spinObservable x)`),
    then the critical point `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and
