@@ -479,6 +479,8 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidityExtension
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferStrip
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
+import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScatteringOrbit
+import PhyslibFrontier.QFT.TwoToTwoKinematics.HasCompatibleResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNonNullResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
