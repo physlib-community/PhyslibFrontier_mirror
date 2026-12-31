@@ -27,6 +27,8 @@ separately smeared fields.
 - `ClassicalMechanics.QuadraticObservable.bracket` : the quadratic expression for the bracket.
 - `ClassicalMechanics.QuadraticObservable.poissonBracket_evaluate` : evaluation gives the
   canonical Poisson bracket.
+- `ClassicalMechanics.QuadraticObservable.poissonBracket_linear_evaluate` : the bracket of a
+  linear observable with a quadratic one is linear.
 
 ## iii. Table of contents
 
@@ -159,6 +161,33 @@ lemma poissonBracket_evaluate (p q : X)
   simp only [poissonBracket_mul_left (L _) (L _) _ p q (hp _) (hp _) (hq _) (hq _), hω]
   rw [A.sum_bracket_pair B ω (fun a x y => a * (L x p q * L y p q)) i j]
   ring
+
+/-- The Poisson bracket of a linear observable with a quadratic observable is linear, with
+coefficients given by the symplectic pairing of the labels. -/
+lemma poissonBracket_linear_evaluate (z : V) (p q : X)
+    (hp : ∀ x, DifferentiableAt ℝ (fun r => L x r q) p)
+    (hq : ∀ x, DifferentiableAt ℝ (L x p) q)
+    (hω : ∀ x y, poissonBracket (L x) (L y) p q = ω x y) :
+    poissonBracket (L z) (A.evaluate L) p q =
+      ∑ i, A.coefficient i * (ω z (A.label i true) * L (A.label i false) p q +
+        ω z (A.label i false) * L (A.label i true) p q) := by
+  rw [A.poissonBracket_evaluate_right L _ p q hp hq]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [poissonBracket_mul_right _ (L _) (L _) p q (hp _) (hp _) (hq _) (hq _), hω, hω]
+  ring
+
+/-- The Poisson bracket of a linear particle observable with a quadratic particle observable
+pairs the coefficients with the canonical symplectic form. -/
+lemma poissonBracket_linearObservable_evaluate {n : ℕ}
+    (P : QuadraticObservable (Space n × Space n) ι) (z : Space n × Space n) (p q : Space n) :
+    poissonBracket (linearObservable z) (P.evaluate linearObservable) p q =
+      ∑ i, P.coefficient i *
+        (Space.symplecticForm n z (P.label i true) * linearObservable (P.label i false) p q +
+        Space.symplecticForm n z (P.label i false) * linearObservable (P.label i true) p q) := by
+  apply poissonBracket_linear_evaluate
+  · exact fun x => (hasGradientAt_linearObservable_momentum x p q).differentiableAt
+  · exact fun x => (hasGradientAt_linearObservable_position x p q).differentiableAt
+  · intros; simp
 
 /-- The bracket of quadratic particle observables pairs their position and momentum
 coefficients with the canonical symplectic form. -/
