@@ -81,10 +81,10 @@ def reciprocalLattice : AddSubgroup E where
   add_mem' hk hk' a := by
     obtain ⟨m, hm⟩ := hk a
     obtain ⟨m', hm'⟩ := hk' a
-    exact ⟨m + m', by rw [inner_add_left, hm, hm']; push_cast; ring⟩
+    exact ⟨m + m', by rw [inner_add_left, hm, hm', Int.cast_add, mul_add]⟩
   neg_mem' hk a := by
     obtain ⟨m, hm⟩ := hk a
-    exact ⟨-m, by rw [inner_neg_left, hm]; push_cast; ring⟩
+    exact ⟨-m, by rw [inner_neg_left, hm, Int.cast_neg, mul_neg]⟩
 
 /-- A wave vector is in the reciprocal lattice exactly when its inner product with the vector of
 every translation is an integer multiple of `2π`. -/
@@ -115,13 +115,8 @@ the crystal, taking the same value at a site and at each of its translates. -/
 lemma mem_reciprocalLattice_iff_exp_position_vadd {k : E} :
     k ∈ R.reciprocalLattice ↔ ∀ (a : G) (x : C.Site),
       exp (I * ⟪k, R.position (a +ᵥ x)⟫) = exp (I * ⟪k, R.position x⟫) := by
-  have h (a : G) (x : C.Site) : exp (I * ⟪k, R.position (a +ᵥ x)⟫) =
-      exp (I * ⟪k, R.vector a⟫) * exp (I * ⟪k, R.position x⟫) := by
-    rw [position_vadd, inner_add_right, ofReal_add, mul_add, exp_add]
-  rw [mem_reciprocalLattice_iff_exp_eq_one]
-  refine ⟨fun hk a x => by rw [h, hk a, one_mul], fun hk a => ?_⟩
-  obtain ⟨x⟩ : Nonempty C.Site := inferInstance
-  exact mul_right_cancel₀ (exp_ne_zero _) ((h a x).symm.trans ((hk a x).trans (one_mul _).symm))
+  simp [mem_reciprocalLattice_iff_exp_eq_one, position_vadd, inner_add_right, mul_add,
+    exp_add, mul_eq_right₀ (exp_ne_zero _)]
 
 /-! ## C. Testing on primitive vectors -/
 
@@ -129,17 +124,17 @@ lemma mem_reciprocalLattice_iff_exp_position_vadd {k : E} :
 each translation in a generating set is an integer multiple of `2π`. -/
 lemma mem_reciprocalLattice_iff_of_closure {S : Set G} (hS : AddSubgroup.closure S = ⊤) {k : E} :
     k ∈ R.reciprocalLattice ↔ ∀ a ∈ S, ∃ m : ℤ, ⟪k, R.vector a⟫ = 2 * π * m := by
+  let phaseAngle := ((innerₛₗ ℝ k).toAddMonoidHom).comp R.vector
+  let periodic := (AddSubgroup.zmultiples (2 * π)).comap phaseAngle
+  have h (a : G) : a ∈ periodic ↔ ∃ m : ℤ, ⟪k, R.vector a⟫ = 2 * π * m := by
+    rw [AddSubgroup.mem_comap, AddSubgroup.mem_zmultiples_iff]
+    exact exists_congr fun m => by rw [zsmul_eq_mul, mul_comm, eq_comm]; rfl
+  rw [mem_reciprocalLattice_iff]
+  simp_rw [← h]
   refine ⟨fun hk a _ => hk a, fun hk a => ?_⟩
-  induction hS ▸ AddSubgroup.mem_top a using AddSubgroup.closure_induction with
-  | mem a ha => exact hk a ha
-  | zero => exact ⟨0, by simp⟩
-  | add a a' _ _ ha ha' =>
-    obtain ⟨m, hm⟩ := ha
-    obtain ⟨m', hm'⟩ := ha'
-    exact ⟨m + m', by rw [map_add, inner_add_right, hm, hm']; push_cast; ring⟩
-  | neg a _ ha =>
-    obtain ⟨m, hm⟩ := ha
-    exact ⟨-m, by rw [map_neg, inner_neg_right, hm]; push_cast; ring⟩
+  have hle : AddSubgroup.closure S ≤ periodic :=
+    (AddSubgroup.closure_le _).mpr (fun {a} ha => hk a ha)
+  exact hle (hS ▸ AddSubgroup.mem_top a)
 
 /-- A wave vector is in the reciprocal lattice exactly when its inner product with each primitive
 vector, the vector of a basis translation, is an integer multiple of `2π`. -/
