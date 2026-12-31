@@ -30,12 +30,16 @@ The bounds on the momentum kernel are not error bounds on the energy shift.
 - `HydrogenAtom.tendsto_oneLoopVacuumPolarization_div_sq` : the low momentum coefficient.
 - `HydrogenAtom.tendsto_mul_oneLoopVacuumPolarization_mul_contactDensity` :
   recovery of the leading vacuum polarization shift.
+- `HydrogenAtom.mul_oneLoopVacuumPolarization_sub_mem_Icc` : bounds on the contact error.
+- `HydrogenAtom.tendsto_mul_oneLoopVacuumPolarization_sub_div_sq` : the quadratic coefficient
+  of the momentum-space potential.
 
 ## iii. Table of contents
 
 - A. Renormalized electron loop
 - B. Low momentum behavior
 - C. Contact interaction
+- D. First correction to the contact approximation
 
 ## iv. References
 
@@ -113,15 +117,10 @@ lemma oneLoopVacuumPolarization_strictMonoOn (hk : 0 < H.k) :
 ## B. Low momentum behavior
 -/
 
-/-- For attraction the fractional vacuum polarization correction to the Coulomb potential
-lies between its quadratic approximation divided by `1 + t ^ 2` and the approximation itself,
-where `t` is the momentum transfer in units of twice the electron mass times the speed of light. -/
-lemma oneLoopVacuumPolarization_mem_Icc (hk : 0 < H.k) (t : ℝ) :
-    H.oneLoopVacuumPolarization c t ∈ Set.Icc
-      (4 * H.fineStructureConstant c / (15 * π) * t ^ 2 / (1 + t ^ 2))
-      (4 * H.fineStructureConstant c / (15 * π) * t ^ 2) := by
-  obtain ⟨e, cf⟩ := H.oneLoopVacuumPolarization_eq_and_continuousOn c t
-  have moment (a : ℝ) : (∫ y : ℝ in 0..1, a * (1 - y ^ 2) ^ 2) = a * (8 / 15) := by
+private lemma oneLoopVacuumPolarization_quadratic_moment (a : ℝ) :
+    H.fineStructureConstant c / (2 * π) * (∫ y : ℝ in 0..1, a * (1 - y ^ 2) ^ 2) =
+      4 * H.fineStructureConstant c / (15 * π) * a := by
+  have hq : (∫ y : ℝ in 0..1, a * (1 - y ^ 2) ^ 2) = a * (8 / 15) := by
     rw [intervalIntegral.integral_const_mul]
     congr 1
     have h : (fun y : ℝ => (1 - y ^ 2) ^ 2) = fun y => 1 - 2 * y ^ 2 + y ^ 4 := by
@@ -131,6 +130,17 @@ lemma oneLoopVacuumPolarization_mem_Icc (hk : 0 < H.k) (t : ℝ) :
       intervalIntegral.integral_const]
     · norm_num
     all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
+  rw [hq]
+  ring
+
+/-- For attraction the fractional vacuum polarization correction to the Coulomb potential
+lies between its quadratic approximation divided by `1 + t ^ 2` and the approximation itself,
+where `t` is the momentum transfer in units of twice the electron mass times the speed of light. -/
+lemma oneLoopVacuumPolarization_mem_Icc (hk : 0 < H.k) (t : ℝ) :
+    H.oneLoopVacuumPolarization c t ∈ Set.Icc
+      (4 * H.fineStructureConstant c / (15 * π) * t ^ 2 / (1 + t ^ 2))
+      (4 * H.fineStructureConstant c / (15 * π) * t ^ 2) := by
+  obtain ⟨e, cf⟩ := H.oneLoopVacuumPolarization_eq_and_continuousOn c t
   have hi (a : ℝ) : IntervalIntegrable (fun y : ℝ => a * (1 - y ^ 2) ^ 2)
       MeasureTheory.volume 0 1 := Continuous.intervalIntegrable (by fun_prop) _ _
   have hp := div_pos (H.fineStructureConstant_pos c hk) (by positivity : 0 < 2 * π)
@@ -153,16 +163,18 @@ lemma oneLoopVacuumPolarization_mem_Icc (hk : 0 < H.k) (t : ℝ) :
             apply mul_le_mul_of_nonneg_left _ hw
             rw [show z / (1 + z) = 1 - (1 + z)⁻¹ by field_simp; ring]
             linarith)
-    rw [moment] at hl
-    exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hl hp.le)
+    have h := mul_le_mul_of_nonneg_left hl hp.le
+    rw [H.oneLoopVacuumPolarization_quadratic_moment c] at h
+    exact le_trans (le_of_eq (by ring)) h
   · have hu := intervalIntegral.integral_mono_on zero_le_one cf.intervalIntegrable
       (hi (t ^ 2)) (by
         intro y hy
         have hw : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
         have hlog := log_le_sub_one_of_pos (show 0 < 1 + t ^ 2 * (1 - y ^ 2) by positivity)
         exact (mul_le_mul_of_nonneg_left hlog hw).trans_eq (by ring))
-    rw [moment] at hu
-    exact (mul_le_mul_of_nonneg_left hu hp.le).trans_eq (by ring)
+    have h := mul_le_mul_of_nonneg_left hu hp.le
+    rw [H.oneLoopVacuumPolarization_quadratic_moment c] at h
+    exact h
 
 /-- The fractional vacuum polarization correction is positive for nonzero momentum
 transfer in an attractive Coulomb field. -/
@@ -244,6 +256,195 @@ lemma tendsto_mul_oneLoopVacuumPolarization_mul_contactDensity (hk : 0 < H.k)
       H.oneLoopVacuumPolarization c ((ℏ : ℝ) / (H.m * c) / 2 * q) * H.contactDensity nᵣ κ)
       (𝓝[≠] 0) (𝓝 (H.leadingVacuumPolarizationCorrection c nᵣ κ)) := by
   exact (H.tendsto_mul_oneLoopVacuumPolarization c hk).mul_const (H.contactDensity nᵣ κ)
+
+/-!
+## D. First correction to the contact approximation
+-/
+
+private lemma oneLoopVacuumPolarization_sub_eq_integral (t : ℝ) :
+    let f := fun y : ℝ => t ^ 2 * (1 - y ^ 2) ^ 2 -
+      (1 - y ^ 2) * log (1 + t ^ 2 * (1 - y ^ 2))
+    4 * H.fineStructureConstant c / (15 * π) * t ^ 2 - H.oneLoopVacuumPolarization c t =
+      H.fineStructureConstant c / (2 * π) * (∫ y in (0 : ℝ)..1, f y) ∧
+      IntervalIntegrable f MeasureTheory.volume 0 1 := by
+  obtain ⟨e, cf⟩ := H.oneLoopVacuumPolarization_eq_and_continuousOn c t
+  have hi : IntervalIntegrable (fun y : ℝ => t ^ 2 * (1 - y ^ 2) ^ 2)
+      MeasureTheory.volume 0 1 := Continuous.intervalIntegrable (by fun_prop) _ _
+  refine ⟨?_, hi.sub cf.intervalIntegrable⟩
+  dsimp only
+  rw [e, intervalIntegral.integral_sub hi cf.intervalIntegrable, mul_sub,
+    H.oneLoopVacuumPolarization_quadratic_moment c]
+
+/-- For attraction the quadratic approximation overestimates the fractional vacuum polarization
+correction to the Coulomb potential by an amount with matching leading quartic bounds. -/
+lemma sub_oneLoopVacuumPolarization_mem_Icc (hk : 0 < H.k) (t : ℝ) :
+    let b := 4 * H.fineStructureConstant c / (15 * π)
+    let d := 4 * H.fineStructureConstant c / (35 * π)
+    b * t ^ 2 - H.oneLoopVacuumPolarization c t ∈
+      Set.Icc (d * t ^ 4 / (1 + t ^ 2)) (d * t ^ 4) := by
+  intro b d
+  have bounds {y : ℝ}
+      (hy : y ∈ Set.Icc (0 : ℝ) 1) :
+      let w := 1 - y ^ 2
+      t ^ 2 * w ^ 2 - w * log (1 + t ^ 2 * w) ∈
+        Set.Icc (t ^ 4 / 2 / (1 + t ^ 2) * w ^ 3) (t ^ 4 / 2 * w ^ 3) := by
+    intro w
+    let z := t ^ 2 * w
+    have hw : 0 ≤ w := by dsimp [w]; nlinarith [hy.1, hy.2]
+    have hz : 0 ≤ z := by positivity
+    have hzt : z ≤ t ^ 2 := mul_le_of_le_one_right (sq_nonneg _) (sub_le_self _ (sq_nonneg _))
+    have hi : IntervalIntegrable (fun x : ℝ => x / (1 + x)) MeasureTheory.volume 0 z := by
+      apply ContinuousOn.intervalIntegrable
+      refine ContinuousOn.div (by fun_prop) (by fun_prop) ?_
+      rw [Set.uIcc_of_le hz]
+      exact fun x hx => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one hx.1)
+    have he : (∫ x : ℝ in 0..z, x / (1 + x)) = z - log (1 + z) := by
+      have hd : ∀ x ∈ Set.uIcc 0 z, HasDerivAt (fun r : ℝ => r - log (1 + r))
+          (x / (1 + x)) x := by
+        rw [Set.uIcc_of_le hz]
+        intro x hx
+        have hp := add_pos_of_pos_of_nonneg zero_lt_one hx.1
+        convert (hasDerivAt_id' x).sub (((hasDerivAt_id' x).const_add 1).log hp.ne') using 1
+        field_simp
+        ring
+      simpa using intervalIntegral.integral_eq_sub_of_hasDerivAt hd hi
+    have hx : IntervalIntegrable (fun x : ℝ => x) MeasureTheory.volume 0 z :=
+      continuous_id.intervalIntegrable _ _
+    have hl := intervalIntegral.integral_mono_on hz (hx.div_const (1 + t ^ 2)) hi (by
+      intro x h
+      exact div_le_div_of_nonneg_left h.1 (by linarith [h.1]) (by linarith [h.2]))
+    have hu := intervalIntegral.integral_mono_on hz hi hx (by
+      intro x h
+      exact div_le_self h.1 (le_add_of_nonneg_right h.1))
+    rw [he, intervalIntegral.integral_div, integral_id] at hl
+    rw [he, integral_id] at hu
+    constructor
+    · refine le_trans ?_ ((mul_le_mul_of_nonneg_left hl hw).trans_eq ?_)
+      · exact le_of_eq (by dsimp [z]; ring)
+      · dsimp [z]; ring
+    · exact le_trans (le_of_eq (by dsimp [z]; ring))
+        ((mul_le_mul_of_nonneg_left hu hw).trans_eq (by dsimp [z]; ring))
+  have cub (a : ℝ) : (∫ y : ℝ in 0..1, a * (1 - y ^ 2) ^ 3) = a * (16 / 35) := by
+    rw [intervalIntegral.integral_const_mul]
+    congr 1
+    have h : (fun y : ℝ => (1 - y ^ 2) ^ 3) =
+        fun y => 1 - 3 * y ^ 2 + 3 * y ^ 4 - y ^ 6 := by ext; ring
+    rw [h, intervalIntegral.integral_sub, intervalIntegral.integral_add,
+      intervalIntegral.integral_sub, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, integral_pow, integral_pow, integral_pow,
+      intervalIntegral.integral_const]
+    · norm_num
+    all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
+  have hi (a : ℝ) : IntervalIntegrable (fun y : ℝ => a * (1 - y ^ 2) ^ 3)
+      MeasureTheory.volume 0 1 := Continuous.intervalIntegrable (by fun_prop) _ _
+  obtain ⟨e, hf⟩ := H.oneLoopVacuumPolarization_sub_eq_integral c t
+  have hp := div_pos (H.fineStructureConstant_pos c hk) (by positivity : 0 < 2 * π)
+  dsimp [b, d]
+  rw [e]
+  constructor
+  · have hl := intervalIntegral.integral_mono_on zero_le_one (hi (t ^ 4 / 2 / (1 + t ^ 2)))
+      hf (fun _ hy => (bounds hy).1)
+    rw [cub] at hl
+    exact le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_left hl hp.le)
+  · have hu := intervalIntegral.integral_mono_on zero_le_one hf (hi (t ^ 4 / 2))
+      (fun _ hy => (bounds hy).2)
+    rw [cub] at hu
+    exact (mul_le_mul_of_nonneg_left hu hp.le).trans_eq (by ring)
+
+/-- The deficit of the fractional vacuum polarization correction relative to the quadratic
+approximation has a definite quartic coefficient at low momentum. -/
+lemma tendsto_sub_oneLoopVacuumPolarization_div_pow (hk : 0 < H.k) (a : ℝ) :
+    let b := 4 * H.fineStructureConstant c / (15 * π)
+    Tendsto (fun q : ℝ => (b * (a * q) ^ 2 - H.oneLoopVacuumPolarization c (a * q)) / q ^ 4)
+      (𝓝[≠] 0) (𝓝 (4 * H.fineStructureConstant c / (35 * π) * a ^ 4)) := by
+  intro b
+  let d := 4 * H.fineStructureConstant c / (35 * π)
+  have hl : Tendsto (fun q : ℝ => d * a ^ 4 / (1 + (a * q) ^ 2)) (𝓝[≠] 0)
+      (𝓝 (d * a ^ 4)) := by
+    simpa using (show ContinuousAt (fun q : ℝ => d * a ^ 4 / (1 + (a * q) ^ 2)) 0 by
+      fun_prop (disch := positivity)).continuousWithinAt (s := {0}ᶜ) |>.tendsto
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with q hq
+    have hn : q ≠ 0 := hq
+    apply (le_div_iff₀ (by positivity : 0 < q ^ 4)).2
+    exact le_trans (le_of_eq (by dsimp [d]; ring))
+      (H.sub_oneLoopVacuumPolarization_mem_Icc c hk (a * q)).1
+  · filter_upwards [self_mem_nhdsWithin] with q hq
+    have hn : q ≠ 0 := hq
+    apply (div_le_iff₀ (by positivity : 0 < q ^ 4)).2
+    exact (H.sub_oneLoopVacuumPolarization_mem_Icc c hk (a * q)).2.trans_eq (by ring)
+
+private lemma mul_oneLoopVacuumPolarization_sub_eq_mul_sub {q : ℝ} (hq : q ≠ 0) :
+    let a := (ℏ : ℝ) / (H.m * c) / 2
+    let v := -4 * H.k * H.fineStructureConstant c / 15 * ((ℏ : ℝ) / (H.m * c)) ^ 2
+    let b := 4 * H.fineStructureConstant c / (15 * π)
+    (-4) * π * H.k / q ^ 2 * H.oneLoopVacuumPolarization c (a * q) - v =
+      4 * π * H.k / q ^ 2 * (b * (a * q) ^ 2 - H.oneLoopVacuumPolarization c (a * q)) := by
+  intro a v b
+  have hp := pi_pos
+  have e : 4 * π * H.k / q ^ 2 * (b * (a * q) ^ 2) = -v := by
+    dsimp [a, v, b]
+    field_simp
+    ring
+  rw [mul_sub, e]
+  ring
+
+/-- At nonzero wave number the excess of the one-loop vacuum polarization potential
+over its contact coefficient admits two-sided bounds with the same leading quadratic term. -/
+lemma mul_oneLoopVacuumPolarization_sub_mem_Icc (hk : 0 < H.k) {q : ℝ} (hq : q ≠ 0) :
+    let a := (ℏ : ℝ) / (H.m * c) / 2
+    let v := -4 * H.k * H.fineStructureConstant c / 15 * ((ℏ : ℝ) / (H.m * c)) ^ 2
+    let u := H.k * H.fineStructureConstant c / 35 * ((ℏ : ℝ) / (H.m * c)) ^ 4
+    (-4) * π * H.k / q ^ 2 * H.oneLoopVacuumPolarization c (a * q) - v ∈
+      Set.Icc (u * q ^ 2 / (1 + (a * q) ^ 2)) (u * q ^ 2) := by
+  intro a v u
+  rw [H.mul_oneLoopVacuumPolarization_sub_eq_mul_sub c hq]
+  obtain ⟨hl, hu⟩ := H.sub_oneLoopVacuumPolarization_mem_Icc c hk (a * q)
+  have hp := pi_pos
+  have hm : 0 ≤ 4 * π * H.k / q ^ 2 := by positivity
+  have e : 4 * π * H.k / q ^ 2 * (4 * H.fineStructureConstant c / (35 * π) * (a * q) ^ 4) =
+      u * q ^ 2 := by
+    dsimp [a, u]
+    field_simp
+    ring
+  constructor
+  · exact le_trans (le_of_eq (by rw [← mul_div_assoc, e])) (mul_le_mul_of_nonneg_left hl hm)
+  · exact (mul_le_mul_of_nonneg_left hu hm).trans_eq e
+
+/-- For positive Coulomb coupling the contact approximation overestimates the strength of
+the attractive vacuum polarization potential at every nonzero wave number. -/
+lemma lt_mul_oneLoopVacuumPolarization (hk : 0 < H.k) {q : ℝ} (hq : q ≠ 0) :
+    -4 * H.k * H.fineStructureConstant c / 15 * ((ℏ : ℝ) / (H.m * c)) ^ 2 <
+      -4 * π * H.k / q ^ 2 * H.oneLoopVacuumPolarization c ((ℏ : ℝ) / (H.m * c) / 2 * q) := by
+  have ha := H.fineStructureConstant_pos c hk
+  have hm := H.m_pos
+  have hc := c.pos
+  have hh := ℏ_pos
+  exact sub_pos.mp (lt_of_lt_of_le (by positivity)
+    (H.mul_oneLoopVacuumPolarization_sub_mem_Icc c hk hq).1)
+
+/-- The first momentum-dependent correction to the vacuum polarization contact potential is
+quadratic in wave number with a coefficient proportional to the fourth power of the
+electron’s reduced Compton wavelength. -/
+lemma tendsto_mul_oneLoopVacuumPolarization_sub_div_sq (hk : 0 < H.k) :
+    let a := (ℏ : ℝ) / (H.m * c) / 2
+    let v := -4 * H.k * H.fineStructureConstant c / 15 * ((ℏ : ℝ) / (H.m * c)) ^ 2
+    Tendsto (fun q : ℝ => (-4 * π * H.k / q ^ 2 * H.oneLoopVacuumPolarization c (a * q) - v)
+      / q ^ 2) (𝓝[≠] 0)
+      (𝓝 (H.k * H.fineStructureConstant c / 35 * ((ℏ : ℝ) / (H.m * c)) ^ 4)) := by
+  intro a v
+  have h := (H.tendsto_sub_oneLoopVacuumPolarization_div_pow c hk a).const_mul (4 * π * H.k)
+  have hp := pi_pos
+  have e : 4 * π * H.k * (4 * H.fineStructureConstant c / (35 * π) * a ^ 4) =
+      H.k * H.fineStructureConstant c / 35 * ((ℏ : ℝ) / (H.m * c)) ^ 4 := by
+    dsimp [a]
+    field_simp
+    ring
+  rw [← e]
+  apply h.congr'
+  filter_upwards [self_mem_nhdsWithin] with q hq
+  rw [H.mul_oneLoopVacuumPolarization_sub_eq_mul_sub c (show q ≠ 0 from hq)]
+  ring
 
 end
 end HydrogenAtom

@@ -145,7 +145,13 @@ It bounds the momentum kernel, not the error in the energy shift.
 The bounds use momentum units of `2 m c` and wave number units of `2 m c / ℏ`.
 Both the ratio and the contact shift use the limit as wave number tends to zero.
 
+Section D bounds the deficit from the quadratic loop approximation with leading term
+`4 α t⁴ / (35 π)`. The potential minus its contact coefficient has leading term
+`k α (ℏ / (m c))⁴ q² / 35`, strictly positive at nonzero wave number for attraction.
+
 ## Next steps
+
+Bound-state averaging of the full kernel remains separate from the low momentum expansion.
 
 1. Optional strengthening of the fine-structure correction, which is so far only a limit: a
    bound on `E - m c² - energyLevel n` with an explicit error term of order `α⁶`, and possibly
