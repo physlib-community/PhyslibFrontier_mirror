@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
 
 # Inequalities for the hyperbolic tangent
@@ -16,9 +15,6 @@ public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 The hyperbolic tangent is non-negative exactly on the non-negative real numbers. It rises by at
 most `2 * tanh a` over any interval of length `2 * a`. The largest rise is over the interval
 centred at zero.
-
-Physlib's module `Physlib.Mathematics.ForMathlib.Trigonometry.Tanh` gives the derivatives and the
-limits of `tanh`. This module adds these two inequalities to them.
 
 ## ii. Key results
 
@@ -50,18 +46,19 @@ namespace Real
 
 /-! ## A. Sign -/
 
-/-- The hyperbolic tangent of `x` is non-negative exactly when `x` is non-negative. -/
+/-- The hyperbolic tangent is non-negative exactly on the non-negative real axis. -/
 @[simp] lemma tanh_nonneg_iff {x : ℝ} : 0 ≤ tanh x ↔ 0 ≤ x := by
   rw [tanh_eq_sinh_div_cosh, le_div_iff₀ (cosh_pos x), zero_mul, sinh_nonneg_iff]
 
 /-! ## B. Rise over an interval -/
 
-/-- For `0 ≤ a`, the hyperbolic tangent rises by at most `2 * tanh a` from `u - a` to `u + a`. -/
+/-- Among intervals of fixed length, the hyperbolic tangent rises most over the one
+centred at zero. -/
 lemma tanh_add_sub_tanh_sub_le {a : ℝ} (ha : 0 ≤ a) (u : ℝ) :
     tanh (u + a) - tanh (u - a) ≤ 2 * tanh a := by
   have hcosh : cosh a ^ 2 ≤ cosh (u + a) * cosh (u - a) := by
-    rw [cosh_add, cosh_sub]
-    nlinarith [cosh_sq u, cosh_sq a, sq_nonneg (sinh u)]
+    rw [cosh_add, cosh_sub, ← sq_sub_sq, mul_pow, mul_pow, cosh_sq u, cosh_sq a]
+    linarith only [sq_nonneg (sinh u)]
   have hsinh : sinh (u + a) * cosh (u - a) - cosh (u + a) * sinh (u - a) =
       2 * sinh a * cosh a := by
     rw [← sinh_sub, add_sub_sub_cancel, ← two_mul, sinh_two_mul]
@@ -69,6 +66,7 @@ lemma tanh_add_sub_tanh_sub_le {a : ℝ} (ha : 0 ≤ a) (u : ℝ) :
   rw [tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh, tanh_eq_sinh_div_cosh,
     div_sub_div _ _ (cosh_pos _).ne' (cosh_pos _).ne', hsinh, ← mul_div_assoc,
     div_le_div_iff₀ (mul_pos (cosh_pos _) (cosh_pos _)) (cosh_pos _)]
-  nlinarith [mul_le_mul_of_nonneg_left hcosh (mul_nonneg zero_le_two hsinh₀)]
+  rw [mul_assoc (2 * sinh a), ← sq]
+  exact mul_le_mul_of_nonneg_left hcosh (mul_nonneg zero_le_two hsinh₀)
 
 end Real
