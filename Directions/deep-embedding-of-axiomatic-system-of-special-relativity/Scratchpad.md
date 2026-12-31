@@ -146,8 +146,13 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   dimension it proves unique completion from either a reflected path with timelike endpoints
   or two spacelike separated reflections of one flash, and computes the diagonal intervals.
 
+- `CommonWavefronts.lean` and `EqualLightDisplacements.lean` compare parallel signals via an
+  intermediate signal. In at least two spatial dimensions this defines equal nonzero future
+  light displacements, unique transport and the midpoint test along a light ray.
+
 ## Next
-- In at least two spatial dimensions seek a construction of midpoints using auxiliary light directions.
+- Concatenate two signed light displacements (allow zero) for general displacement equality
+  and arbitrary midpoints in at least two spatial dimensions.
 - Construct a causal formula defining observer-relative simultaneity in at least two spatial
   dimensions. Automorphism invariance alone does not imply definability. Triples without a
   timelike pair still need classification.
