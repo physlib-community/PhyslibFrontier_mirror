@@ -67,10 +67,14 @@
   `linearizedEinsteinTensor_contracted_bianchi` for C³ perturbations. `LinearizedEinsteinEquation.lean`
   now derives source symmetry, differentiability and local conservation for nonzero G.
 
+- `TransverseTraceless.lean` and `OfPolarizations.lean`: classified algebraically transverse traceless fields for the z axis
+  by plus and cross fields, derived harmonic constraints and vacuum wave equations, and proved
+  gauge invariance of the second coordinate time derivatives between such representatives.
+
 ## Next steps
 
 1. Package the field equation with physical constants and units restored.
-2. Plane gravitational waves with two transverse traceless polarisations. See
+2. Construct explicit null plane wave profiles for `ofPolarizations`. See
    `PhyslibFrontier/SpaceAndTime/SpaceTime/PlaneWave.lean`.
 3. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
 4. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
