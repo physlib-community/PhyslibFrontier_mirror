@@ -15,7 +15,8 @@ public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 In one dimension of space, the two directions of light propagation give a coordinate system.
 We use units in which the speed of light is one and take the sum and difference of time and
 position, without a normalization factor. A signal can travel from one event to another exactly
-when neither coordinate decreases. Along a light ray one coordinate stays constant.
+when neither coordinate decreases. Both increase strictly for timelike motion
+towards the future. Along a light ray one coordinate stays constant.
 
 ## ii. Key results
 
@@ -23,6 +24,8 @@ when neither coordinate decreases. Along a light ray one coordinate stays consta
   dimension of space.
 - `Lorentz.Vector.causallyFollows_iff_lightConeCoordinates_le` : the causal order in one
   dimension of space is the product order in light cone coordinates.
+- `Lorentz.Vector.mem_interiorFutureLightCone_iff_lightConeCoordinates_lt` : both light cone
+  coordinates increase strictly for future-directed timelike motion in one spatial dimension.
 - `Lorentz.Vector.lightConeCoordinates_fst_eq_or_snd_eq_of_mem_futureLightConeBoundary` :
   in one spatial dimension a light signal preserves one light cone coordinate.
 
@@ -93,6 +96,18 @@ lemma causallyFollows_iff_lightConeCoordinates_le {p q : Vector 1} :
     lightConeCoordinates_apply, lightConeCoordinates_apply, Prod.le_def]
   simp only [Fin.sum_univ_one, Real.sqrt_sq_eq_abs, abs_abs, Real.norm_eq_abs,
     PiLp.sub_apply, abs_le]
+  constructor <;> rintro ⟨h, h'⟩ <;> constructor <;> linarith
+
+/-- In one spatial dimension an event lies in the chronological future of another exactly when both
+light cone coordinates are strictly larger. -/
+lemma mem_interiorFutureLightCone_iff_lightConeCoordinates_lt {p q : Vector 1} :
+    q ∈ interiorFutureLightCone p ↔
+      (lightConeCoordinates p).1 < (lightConeCoordinates q).1 ∧
+      (lightConeCoordinates p).2 < (lightConeCoordinates q).2 := by
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt, EuclideanSpace.norm_eq,
+    lightConeCoordinates_apply, lightConeCoordinates_apply]
+  simp only [Fin.sum_univ_one, Real.sqrt_sq_eq_abs, abs_abs, Real.norm_eq_abs,
+    PiLp.sub_apply, abs_lt]
   constructor <;> rintro ⟨h, h'⟩ <;> constructor <;> linarith
 
 /-- In one spatial dimension a light signal leaves one light cone coordinate unchanged. -/

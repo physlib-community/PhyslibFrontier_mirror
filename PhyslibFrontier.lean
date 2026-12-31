@@ -249,6 +249,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Group.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.ModelTheory.Automorphism
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.ExponentialSolutions
 import PhyslibFrontier.Mathematics.ForMathlib.ODE.Gronwall
+import PhyslibFrontier.Mathematics.ForMathlib.Order.Hom.Interpolation
 import PhyslibFrontier.Mathematics.ForMathlib.Order.Hom.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.Real.AddMonoidHom
 import PhyslibFrontier.Mathematics.ForMathlib.RepresentationTheory.Intertwining
@@ -605,6 +606,7 @@ import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationFactor
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslation
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.DilationLorentzTranslationSubgroup
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.ElementaryEquivalence
+import PhyslibFrontier.Relativity.Causality.CausalLanguage.FiniteConfigurations
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.FutureLightCone
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.Incompleteness
 import PhyslibFrontier.Relativity.Causality.CausalLanguage.LightConeReparametrization
