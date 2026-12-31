@@ -85,4 +85,24 @@ lemma isSpectralSolution_solitonProfile_iff (ha : a ≠ -(k ^ 2)) :
     (by simpa using hasDerivAt_solitonSuperpotential k x₀)
     (by simpa using solitonProfile_eq_two_mul_solitonSuperpotential_sq_sub_two_mul_sq k x₀) ha
 
+
+variable {k}
+open Filter Topology
+
+lemma tendsto_solitonSuperpotential_atBot (hk : 0 < k) :
+    Tendsto (solitonSuperpotential k x₀) atBot (𝓝 (-k)) := by
+  have h : Tendsto (fun x : ℝ => x - x₀) atBot atBot := by
+    simp only [sub_eq_add_neg]
+    exact tendsto_atBot_add_const_right _ _ tendsto_id
+  have ht := tendsto_tanh_atBot.comp ((tendsto_const_mul_atBot_of_pos hk).mpr h)
+  simpa [Function.comp_def, solitonSuperpotential] using! ht.const_mul k
+
+lemma tendsto_solitonSuperpotential_atTop (hk : 0 < k) :
+    Tendsto (solitonSuperpotential k x₀) atTop (𝓝 k) := by
+  have h : Tendsto (fun x : ℝ => x - x₀) atTop atTop := by
+    simp only [sub_eq_add_neg]
+    exact tendsto_atTop_add_const_right _ _ tendsto_id
+  have ht := tendsto_tanh_atTop.comp ((tendsto_const_mul_atTop_of_pos hk).mpr h)
+  simpa [Function.comp_def, solitonSuperpotential] using! ht.const_mul k
+
 end ClassicalMechanics.KortewegDeVries

@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import PhyslibFrontier.ClassicalMechanics.KortewegDeVries.SpatialLaxMatrix
 /-!
 
@@ -60,6 +61,33 @@ lemma IsSpectralSolution.const_mul {V ψ : ℝ → ℝ} {a : ℝ} (h : IsSpectra
   rw [show deriv (fun y => c * ψ y) = fun y => c * deriv ψ y from
     funext fun y => ((h.1 y).hasDerivAt.const_mul c).deriv]
   convert (h.2 x).const_mul c using 1
+  ring
+
+lemma IsSpectralSolution.add {V ψ φ : ℝ → ℝ} {a : ℝ} (h : IsSpectralSolution V a ψ)
+    (g : IsSpectralSolution V a φ) : IsSpectralSolution V a (fun x => ψ x + φ x) := by
+  refine ⟨h.1.add g.1, fun x => ?_⟩
+  rw [show deriv (fun y => ψ y + φ y) = fun y => deriv ψ y + deriv φ y from
+    funext fun y => ((h.1 y).hasDerivAt.add (g.1 y).hasDerivAt).deriv, mul_add]
+  exact (h.2 x).add (g.2 x)
+
+variable (p : ℝ)
+
+lemma isSpectralSolution_zero_cos :
+    IsSpectralSolution 0 (p ^ 2) (fun x => Real.cos (p * x)) := by
+  have d (x : ℝ) := ((hasDerivAt_id' x).const_mul p).cos
+  refine ⟨fun x => (d x).differentiableAt, fun x => ?_⟩
+  rw [funext fun y => (d y).deriv]
+  convert ((hasDerivAt_id' x).const_mul p).sin.neg.mul_const (p * 1) using 1
+  simp only [Pi.zero_apply]
+  ring
+
+lemma isSpectralSolution_zero_sin :
+    IsSpectralSolution 0 (p ^ 2) (fun x => Real.sin (p * x)) := by
+  have d (x : ℝ) := ((hasDerivAt_id' x).const_mul p).sin
+  refine ⟨fun x => (d x).differentiableAt, fun x => ?_⟩
+  rw [funext fun y => (d y).deriv]
+  convert ((hasDerivAt_id' x).const_mul p).cos.mul_const (p * 1) using 1
+  simp only [Pi.zero_apply]
   ring
 
 end ClassicalMechanics.KortewegDeVries
