@@ -133,9 +133,14 @@ they are Minkowski squares of four-momenta.
   determine all Gram entries. `HasNonNullResiduals.lean` uses them to classify full complex Lorentz orbits when the first
   three successive orthogonal residuals are non-null.
 
+- `HasCompatibleResiduals.lean` generalizes the full group alignment argument to matching
+  dependencies. `ForwardScatteringOrbit.lean` classifies massive forward configurations
+  at nonzero sinh of rapidity by zero transferred four-vector and the s invariant.
+
 ## Next steps
 
-1. Handle exceptional spans and classification for the identity component.
+1. Handle remaining exceptional spans (including nonzero null residuals) and classification
+   for the identity component.
 2. Develop tube domains using the imaginary parts.
 3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.

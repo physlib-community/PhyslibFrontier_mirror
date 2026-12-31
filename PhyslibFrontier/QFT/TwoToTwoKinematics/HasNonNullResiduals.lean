@@ -5,8 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
-public import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroupAlignment
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.HasCompatibleResiduals
 /-!
 
 # Lorentz orbits of scattering momenta with non-null residuals
@@ -75,35 +74,11 @@ lemma HasNonNullResiduals.smul (h : Z.HasNonNullResiduals) (L : complexLorentzGr
 
 -/
 
-private lemma HasNonNullResiduals.align (h : Z.HasNonNullResiduals)
-    (hg : ∀ i j, minkowskiProduct (Z.momentum i) (Z.momentum j) =
-      minkowskiProduct (W.momentum i) (W.momentum j)) (i : Fin 4) (hi : i < 3)
-    (he : ∀ j < i, W.momentum j = Z.momentum j) :
-    ∃ L : complexLorentzGroup, ∀ j ≤ i, L.val (W.momentum j) = Z.momentum j := by
-  obtain ⟨a, hn, ho⟩ := h i hi
-  let v := ∑ j ∈ Finset.Iio i, a j • Z.momentum j
-  have hp (j : Fin 4) (hj : j < i) : minkowskiProduct (Z.momentum i) (Z.momentum j) =
-      minkowskiProduct (W.momentum i) (Z.momentum j) := by
-    rw [hg, he j hj]
-  have hv : minkowskiProduct (Z.momentum i) v = minkowskiProduct (W.momentum i) v := by
-    simp only [v, map_sum, map_smul]
-    exact Finset.sum_congr rfl fun j hj => congrArg (a j • ·) (hp j (Finset.mem_Iio.mp hj))
-  have eq : minkowskiProduct (Z.momentum i - v) (Z.momentum i - v) =
-      minkowskiProduct (W.momentum i - v) (W.momentum i - v) := by
-    simp only [map_sub, LinearMap.sub_apply, minkowskiProduct_symm v (Z.momentum i),
-      minkowskiProduct_symm v (W.momentum i), hv, hg]
-  obtain ⟨L, hl, hf⟩ := exists_complexLorentzGroup_apply_eq_of_minkowskiProduct_eq hn eq
-  have fix (j : Fin 4) (hj : j < i) : L.val (Z.momentum j) = Z.momentum j := by
-    apply hf _ (ho j hj)
-    simpa only [map_sub, LinearMap.sub_apply, hp j hj] using ho j hj
-  have fixv : L.val v = v := by
-    simp only [v, map_sum, map_smul]
-    exact Finset.sum_congr rfl fun j hj => congrArg (a j • ·) (fix j (Finset.mem_Iio.mp hj))
-  refine ⟨L⁻¹, fun j hj => L.val.symm_apply_eq.mpr ?_⟩
-  rcases hj.eq_or_lt with rfl | hlt
-  · rw [map_sub, fixv] at hl
-    exact (sub_left_inj.mp hl).symm
-  rw [he j hlt, fix j hlt]
+lemma HasNonNullResiduals.hasCompatibleResiduals (h : Z.HasNonNullResiduals)
+    (W : TwoToTwoKinematics ComplexVector) : Z.HasCompatibleResiduals W := by
+  intro i hi
+  obtain ⟨a, ha⟩ := h i hi
+  exact ⟨a, Or.inr ha⟩
 
 /-- Equal momentum Gram matrices suffice for full complex Lorentz equivalence when the
 first three momenta of the target have non-null orthogonal residuals. -/
@@ -111,29 +86,7 @@ lemma HasNonNullResiduals.mem_orbit_of_minkowskiProduct_eq (h : Z.HasNonNullResi
     (hg : ∀ i j, minkowskiProduct (Z.momentum i) (Z.momentum j) =
       minkowskiProduct (W.momentum i) (W.momentum j)) :
     Z ∈ MulAction.orbit complexLorentzGroup W := by
-  have partialAlignment (n : ℕ) (hn : n ≤ 3) : ∃ L : complexLorentzGroup,
-      ∀ j : Fin 4, j.val < n → (L • W).momentum j = Z.momentum j := by
-    induction n with
-    | zero => exact ⟨1, fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
-    | succ n ih =>
-      obtain ⟨L, hl⟩ := ih (by omega)
-      have g : ∀ i j, minkowskiProduct (Z.momentum i) (Z.momentum j) =
-          minkowskiProduct ((L • W).momentum i) ((L • W).momentum j) := by
-        simp only [momentum_complexLorentzGroup_smul,
-          minkowskiProduct_complexLorentzGroup_apply, hg]
-        exact fun _ _ => trivial
-      obtain ⟨M, hm⟩ := h.align g ⟨n, by omega⟩ (show n < 3 from hn) hl
-      exact ⟨M * L, fun j hj => hm j (Nat.le_of_lt_succ hj)⟩
-  obtain ⟨L, hl⟩ := partialAlignment 3 le_rfl
-  refine ⟨L, TwoToTwoKinematics.ext (funext fun j => ?_)⟩
-  have hc := (L • W).momentum_zero_add_momentum_one
-  rw [hl 0 (by decide), hl 1 (by decide), hl 2 (by decide),
-    Z.momentum_zero_add_momentum_one] at hc
-  fin_cases j
-  · exact hl 0 (by decide)
-  · exact hl 1 (by decide)
-  · exact hl 2 (by decide)
-  · exact (add_left_cancel (neg_injective hc)).symm
+  exact (h.hasCompatibleResiduals W).mem_orbit_of_minkowskiProduct_eq hg
 
 /-- On the mass shell, the Mandelstam variables `s` and `t` classify full complex Lorentz
 orbits when the first three momenta have non-null orthogonal residuals. -/
@@ -141,13 +94,7 @@ lemma HasNonNullResiduals.mem_orbit_iff (h : Z.HasNonNullResiduals)
     (hZ : Z.IsOnShell c m) (hW : W.IsOnShell c m) :
     Z ∈ MulAction.orbit complexLorentzGroup W ↔
       Z.mandelstam 0 1 = W.mandelstam 0 1 ∧ Z.mandelstam 0 2 = W.mandelstam 0 2 := by
-  constructor
-  · intro ho
-    exact ⟨mandelstam_eq_of_mem_complexLorentzGroup_orbit W ho 0 1,
-      mandelstam_eq_of_mem_complexLorentzGroup_orbit W ho 0 2⟩
-  rintro ⟨hs, ht⟩
-  exact h.mem_orbit_of_minkowskiProduct_eq
-    (hZ.minkowskiProduct_eq_of_mandelstam_eq hW hs ht)
+  exact (h.hasCompatibleResiduals W).mem_orbit_iff hZ hW
 
 end
 
