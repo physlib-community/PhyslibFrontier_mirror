@@ -145,9 +145,14 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   tree and forest classification for nonempty families, both Symanzik polynomials, sunrise
   specialization with independent masses and both principal cofactors.
 
+- `IncidenceMatrix.lean`: signed incidence, Laplacian factorization, kernel on selected edges,
+  and reduced minor normalization via reduction modulo primes. The final lemma computes each
+  weighted Cauchy–Binet summand for an embedding of the non-root vertices into the edges.
+
 ## Next steps
 
-1. Prove the general matrix-tree theorem (eq. 37): deleting any one vertex row and column
+1. Supply the Cauchy–Binet expansion over edge subsets (one embedding per subset of the
+   right size), then sum the weighted minors to prove the general matrix-tree theorem (eq. 37): deleting any one vertex row and column
    yields `kirchhoffPolynomial`. Feed it to `eval_firstSymanzikPolynomial_of_det_laplacian_submatrix`.
 2. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 3. Further example if useful: the two-loop double box.
