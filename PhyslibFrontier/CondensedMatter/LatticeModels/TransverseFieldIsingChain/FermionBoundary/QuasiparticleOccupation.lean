@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.FermionBoundary.BogoliubovAnnihilationOperator
+public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.FermionBoundary.MomentumBlock
 
 /-!
 # Quasiparticle occupations in the transverse-field Ising chain
@@ -20,6 +21,7 @@ each occupation preserves the spin parity sector selected by the fermion boundar
 - `quasiparticleOccupation_idempotent` expresses exclusion in each mode.
 - `quasiparticleOccupation_commute` allows simultaneous occupation measurements.
 - `quasiparticleOccupation_eq` separates the particle, hole and pairing contributions.
+- `momentumBlock_eq_quasiparticleOccupation` diagonalizes each opposite-momentum block.
 
 ## iii. Table of contents
 
@@ -128,5 +130,24 @@ lemma quasiparticleOccupation_eq (k : Fin (n + 1)) :
     smul_comm Complex.I (sin _), smul_smul, ← sq, Complex.I_sq, neg_one_smul, smul_neg,
     mul_comm (sin _) (cos _), smul_sub]
   abel
+
+/-- Each momentum block contributes half the energy of the two opposite quasiparticle
+modes relative to half filling. -/
+lemma momentumBlock_eq_quasiparticleOccupation (k : Fin (n + 1)) :
+    C.momentumBlock b k = (C.dispersion (b.momentum n k) / 2) •
+      (C.quasiparticleOccupation b k + C.quasiparticleOccupation b (b.oppositeMode k) - 1) := by
+  have hole (l : Fin (n + 1)) := b.momentumAnnihilationOperator_star_anticommutation l l
+  simp only [ite_true, ← eq_sub_iff_add_eq] at hole
+  rw [C.momentumBlock_eq_dispersion_smul, mul_smul _ Complex.I, Complex.coe_smul,
+    Complex.coe_smul, C.quasiparticleOccupation_eq, C.quasiparticleOccupation_eq,
+    b.oppositeMode_oppositeMode, C.cos_bogoliubovAngle_oppositeMode,
+    C.sin_bogoliubovAngle_oppositeMode_sq, C.cos_bogoliubovAngle_mul_sin_oppositeMode,
+    hole, hole, eq_neg_of_add_eq_zero_left
+      (b.star_momentumAnnihilationOperator_anticommutation (b.oppositeMode k) k),
+    eq_neg_of_add_eq_zero_left (b.momentumAnnihilationOperator_anticommutation k
+      (b.oppositeMode k))]
+  congr 1
+  rw [cos_two_mul_eq_one_sub, sin_two_mul, cos_sq']
+  module
 
 end Physlib.CondensedMatter.TransverseFieldIsingChain

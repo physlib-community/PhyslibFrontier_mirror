@@ -17,4 +17,4 @@ Done in Dispersion.Momentum and FermionBoundary (TranslationPhase, MomentumBlock
 
 Done in FermionBoundary.BogoliubovAnnihilationOperator and QuasiparticleOccupation: canonical rotation and inverse on the full grid, parity reversal, commuting occupation projections preserving parity and their momentum fermion expansion.
 
-Next: combine quasiparticleOccupation_eq at opposite momenta using CAR and the angle identities, match momentumBlock_eq_dispersion_smul and sum to diagonalize the spin Hamiltonian on each physical parity sector.
+Done in FermionBoundary.QuasiparticleOccupation and QuasiparticleHamiltonian: paired occupation identity, full-grid diagonal Hamiltonian, physical parity sector equality and ladder energy commutators. The gap is the thermodynamic single-quasiparticle gap, not the first spacing within a fixed parity sector. No remaining steps.
