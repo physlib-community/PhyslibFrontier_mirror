@@ -179,6 +179,45 @@ lemma IsOnShell.two_mul_minkowskiProduct_momentum (hK : K.IsOnShell c m) (i j : 
       K.mandelstam i j - (m i * c.val) ^ 2 - (m j * c.val) ^ 2 :=
   hK.two_mul_minkowskiForm_momentum i j
 
+variable {Z W : TwoToTwoKinematics ComplexVector}
+
+/-- At fixed masses, matching the Mandelstam variables `s` and `t` fixes the third
+Mandelstam variable `u`. -/
+lemma IsOnShell.mandelstam_zero_three_eq_of_mandelstam_eq (hZ : Z.IsOnShell c m)
+    (hW : W.IsOnShell c m) (hs : Z.mandelstam 0 1 = W.mandelstam 0 1)
+    (ht : Z.mandelstam 0 2 = W.mandelstam 0 2) : Z.mandelstam 0 3 = W.mandelstam 0 3 := by
+  have h := hZ.mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three.trans
+    hW.mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three.symm
+  rw [hs, ht] at h
+  exact add_left_cancel h
+
+/-- Two on-shell configurations with the same masses and Mandelstam variables `s` and `t`
+have identical Minkowski products between all external momenta. -/
+lemma IsOnShell.minkowskiProduct_eq_of_mandelstam_eq (hZ : Z.IsOnShell c m)
+    (hW : W.IsOnShell c m) (hs : Z.mandelstam 0 1 = W.mandelstam 0 1)
+    (ht : Z.mandelstam 0 2 = W.mandelstam 0 2) (i j : Fin 4) :
+    ComplexVector.minkowskiProduct (Z.momentum i) (Z.momentum j) =
+      ComplexVector.minkowskiProduct (W.momentum i) (W.momentum j) := by
+  by_cases hij : i = j
+  · subst j
+    exact (hZ i).trans (hW i).symm
+  have hu := hZ.mandelstam_zero_three_eq_of_mandelstam_eq hW hs ht
+  have he : Z.mandelstam i j = W.mandelstam i j := by
+    have ordered : ∀ a b : Fin 4, a < b → Z.mandelstam a b = W.mandelstam a b := by
+      intro a b hab
+      fin_cases a <;> fin_cases b <;> first | exact absurd hab (by decide) |
+        simp [← mandelstam_zero_one_eq_mandelstam_two_three,
+          ← mandelstam_zero_two_eq_mandelstam_one_three,
+          ← mandelstam_zero_three_eq_mandelstam_one_two, hs, ht, hu]
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact ordered i j h
+    rw [Z.mandelstam_comm, W.mandelstam_comm, ordered j i h]
+  apply mul_left_cancel₀ (two_ne_zero (α := ℂ))
+  have hz := hZ.two_mul_minkowskiForm_momentum i j
+  have hw := hW.two_mul_minkowskiForm_momentum i j
+  rw [he] at hz
+  exact hz.trans hw.symm
+
 /-!
 
 ## D. Real equations for the complex mass shell
@@ -189,8 +228,6 @@ This removes the diagonal terms from the imaginary part of each Mandelstam invar
 -/
 
 open ComplexVector
-
-variable {Z : TwoToTwoKinematics ComplexVector}
 
 /-- Complex kinematics are on shell exactly when each particle’s four-momentum has
 Minkowski-orthogonal real and imaginary parts and the Minkowski square of the real part

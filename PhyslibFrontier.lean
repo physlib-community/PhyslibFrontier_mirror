@@ -471,6 +471,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferRapidityExtension
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.FixedTransferStrip
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
+import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNonNullResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
@@ -800,8 +801,10 @@ import PhyslibFrontier.Relativity.Special.TransverseMass
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.BoostRotation
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroup
+import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroupAlignment
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ComplexLorentzGroupTopology
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.ImaginaryPart
+import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.LorentzReflection
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.MinkowskiProduct
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.RapidityMomentum
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.RealPart

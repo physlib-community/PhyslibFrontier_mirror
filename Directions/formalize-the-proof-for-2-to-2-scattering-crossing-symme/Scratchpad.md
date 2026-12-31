@@ -128,9 +128,14 @@ they are Minkowski squares of four-momenta.
 
   The orbit limit docstring distinguishes closed half-strip targets from interior approaches.
 
+- `ComplexLorentzGroupAlignment.lean` uses `LorentzReflection.lean` to align equal non-null complex vectors while fixing their common
+  orthogonal complement. `IsOnShell.lean` proves that at fixed masses s and t
+  determine all Gram entries. `HasNonNullResiduals.lean` uses them to classify full complex Lorentz orbits when the first
+  three successive orthogonal residuals are non-null.
+
 ## Next steps
 
-1. General orbit classification outside this family remains open.
+1. Handle exceptional spans and classification for the identity component.
 2. Develop tube domains using the imaginary parts.
 3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
