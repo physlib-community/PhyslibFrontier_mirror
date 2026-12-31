@@ -136,10 +136,15 @@ All in `PhyslibFrontier/QFT/PerturbationTheory/FeynmanDiagrams/FeynmanGraph/`, n
   (`masslessSecondSymanzikPolynomial_of_kite`, `..._of_kite_of_sum_eq_zero`,
   `secondSymanzikPolynomial_of_kite`, `secondSymanzikPolynomial_of_kite_of_mass_eq_zero`, eq. 32).
 
+- `KirchhoffPolynomial.lean`: spanning tree polynomial, degrees, unit evaluation, reciprocal
+  relation to `𝒰` for nonzero parameters in both directions and the kite cubic.
+- `Laplacian.lean`: weighted Laplacian, symmetry, zero row and column sums, ring maps,
+  transfer from a Kirchhoff minor to `𝒰`, and the kite matrix and last principal cofactor.
+
 ## Next steps
 
-1. The matrix-tree theorem (section 5): the Laplacian of a Feynman graph with edge weights
-   (eq. 36 gives it for the kite, a good test case), and `𝒰` as a minor of it.
+1. Prove the general matrix-tree theorem (eq. 37): deleting any one vertex row and column
+   yields `kirchhoffPolynomial`. Feed it to `eval_firstSymanzikPolynomial_of_det_laplacian_submatrix`.
 2. Then `𝒰 = det M` (eq. 9), which needs a choice of loop momenta.
 3. Further examples if useful: the two-loop double box or the sunrise (three parallel edges, which
    tests the self-loop and parallel-edge handling).
