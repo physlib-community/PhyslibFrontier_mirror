@@ -71,7 +71,40 @@ Under the continuous-family, dense nonzero amplitude and continuous functional
 assumptions above, `PairChannel.exists_squared_not_commute_of_dense` therefore
 gives the same obstruction even if the redistributing configuration is a zero.
 
-This rules out a full family of extra tensor charges under the stated scattering
-conditions, not each individual quadratic charge. It does not derive density,
-classify general symmetry generators, or prove the Poincaré/internal symmetry
-splitting or its supersymmetric extension.
+## What analyticity adds
+
+`NontrivialAnalyticAmplitude` assumes that $U$ is an open
+connected subset of a real normed parameter space, that $A$ is real analytic
+there, and that $A(x_0)\ne0$ for some $x_0\in U$. These are assumptions on a
+function of scattering parameters, not on a distribution including the
+momentum-conservation delta function. They isolate the role of analyticity
+and nontrivial scattering in Mandula's *Coleman-Mandula theorem* (Scholarpedia,
+linked in the question). The following declarations are in that Lean namespace.
+
+* `dense_ne_zero` proves that $\{x\in U:A(x)\ne0\}$ is dense in $U$ by
+  analytic uniqueness. Selection hereafter is imposed only on $U$.
+* For continuous $q$ and $k$ continuous on $U$ (with $V$ a topological
+  additive group), `chargeDefect_eq_zero` gives $D_q(k(x))=0$ throughout
+  $U$ for an allowed charge. If $k$ is continuous on $\overline U$,
+  `chargeDefect_eq_zero_on_closure` extends this to $\overline U$, and
+  `mem_allowedCharges_iff_on_closure` makes conservation there equivalent
+  to selection on $U$. No boundary value of $A$ is required. Thus if every
+  real linear functional is continuous, `exists_squared_notMem_allowedCharges`
+  excludes some $q_f$ even given redistribution only as a witness in
+  $\overline U$.
+* Alternatively, fix a linear $f$ and assume $f(p-s)$ and $f(r-s)$ are
+  real analytic on $U$. No topology on $V$ is needed.
+  `squared_mem_allowedCharges_iff` proves
+  $$q_f\text{ allowed}\iff f(p-s)\equiv0\quad\text{or}\quad f(r-s)\equiv0$$
+  on $U$. Thus two nonzero projected transfers, even at different parameter
+  values, exclude this particular charge. The product vanishes by density;
+  if one factor is nonzero somewhere the other vanishes on an open set and
+  hence everywhere in $U$.
+* With this analyticity for every $f$, `forall_squared_mem_allowedCharges_iff`
+  says all squares are allowed exactly if $s\equiv p$ or $s\equiv r$ on $U$.
+  Momentum conservation fixes $t$ too. In contrast to the pointwise criterion,
+  one ordering must work throughout the region.
+
+These results do not establish analyticity for a physical S-matrix, classify
+general symmetry generators, or prove the Poincaré/internal symmetry splitting
+or its supersymmetric extension.

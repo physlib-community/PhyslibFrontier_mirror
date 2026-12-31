@@ -390,6 +390,7 @@ import PhyslibFrontier.QFT.KaluzaKleinCircle.Momentum
 import PhyslibFrontier.QFT.KaluzaKleinCircle.RegularExpansion
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveEquation
 import PhyslibFrontier.QFT.KaluzaKleinCircle.WaveResidual
+import PhyslibFrontier.QFT.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.PairChannel.Amplitude
 import PhyslibFrontier.QFT.PairChannel.Basic
 import PhyslibFrontier.QFT.PairChannel.IsDiagonal
@@ -447,6 +448,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
+import PhyslibFrontier.QFT.TwoToTwoKinematics.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.TwoToTwoKinematics.OfRealImaginary
 import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
 import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegionMandelstamRange
