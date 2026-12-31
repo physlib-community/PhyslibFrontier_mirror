@@ -119,6 +119,10 @@ argument order `f p q`, momentum first).
   finite real quadratic sums, with one bracket expression for the classical Poisson bracket
   (particles and smeared fields) and the exact CCR commutator after symmetric ordering.
 
+- `ClassicalMechanics/HarmonicOscillator/ModeHamiltonian` and `CCRSystem/ModeDerivation`:
+  one mode energy, exact Heisenberg equations and convergence of mean rates to Poisson
+  brackets for particles and smeared fields assuming convergence of both mode means.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -149,7 +153,7 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Apply the quadratic sum correspondence to specific quadratic Hamiltonians.
+1. Extend the mode Hamiltonian results to coupled multimode sums.
 2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of
