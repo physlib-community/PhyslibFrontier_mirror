@@ -162,6 +162,10 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
 
 - Documented the negative expansion required for a future focusing time and the zero case.
 
+- `ChronologicalFuture`, `IsGloballyHyperbolic`, `TimelikeSplitting` and `JacobiCover`: global hyperbolicity excludes timelike loops. A nonempty compact source meets its horismos in a nonempty achronal part generating the same causal future. With causal-timelike push-up this preserves the horismos and covers, removing source achronality from the splitting obstruction.
+
+- Inlined the horismos equality by congruence and clarified the shear-free vacuum comparison and missing affine parameter value.
+
 ## Next steps
 
 1. The Minkowski metric as a `LorentzianMetric` on `SpaceTime d` (scalar product

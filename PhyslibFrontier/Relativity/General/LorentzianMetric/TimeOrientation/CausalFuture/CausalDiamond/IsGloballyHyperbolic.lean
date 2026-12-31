@@ -43,6 +43,7 @@ it inside a compact family of light rays in the Penrose argument.
 - C. Compact sources
 - D. Diamonds between compact sets
 - E. Bounds on the future horismos
+- F. Removing timelike-related source events
 
 ## iv. References
 
@@ -296,6 +297,121 @@ lemma isFutureTrappedSet_iff_exists_finset_chronologicalPast_cover
     intro x hx
     obtain ⟨q, hq, hxq⟩ := mem_iUnion₂.mp (ht hx)
     exact mem_causalFutureOfSet_iff.mpr ⟨q, hq, T.chronologicalPast_subset_causalPast q hxq⟩
+
+/-!
+
+## F. Removing timelike-related source events
+
+-/
+
+omit [T2Space M] in
+/-- Global hyperbolicity excludes closed timelike curves. -/
+lemma self_notMem_chronologicalFuture (p : M) : p ∉ T.chronologicalFuture p := by
+  intro hp
+  obtain ⟨q, hq, hf, hn⟩ := mem_closure_iff.mp
+    (T.self_mem_closure_chronologicalFuture_sdiff_singleton p) _
+    (T.isOpen_chronologicalPast p) (mem_chronologicalPast_iff.mpr hp)
+  exact hn (h.antisymmetric (T.chronologicalFuture_subset_causalFuture _
+    (mem_chronologicalPast_iff.mp hq)) (T.chronologicalFuture_subset_causalFuture _ hf))
+
+omit [T2Space M] in
+/-- Every nonempty compact source in a globally hyperbolic spacetime has an event
+outside the chronological future of the source. -/
+lemma nonempty_inter_futureHorismos (hA : IsCompact A) (ha : A.Nonempty) :
+    (A ∩ T.futureHorismos A).Nonempty := by
+  by_contra hn
+  have hc : A ⊆ ⋃ p : A, T.chronologicalFuture p := by
+    intro q hq
+    by_contra hq'
+    exact hn ⟨q, hq, mem_futureHorismos_iff.mpr ⟨⟨q, hq, T.self_mem_causalFuture _⟩,
+      fun p hp hpq => hq' (mem_iUnion.mpr ⟨⟨p, hp⟩, hpq⟩)⟩⟩
+  obtain ⟨s, hs⟩ := hA.elim_finite_subcover
+    (fun p : A => T.chronologicalFuture p) (fun p => T.isOpen_chronologicalFuture p) hc
+  have cover (q : M) (hq : q ∈ A) : ∃ p : A, p ∈ s ∧ q ∈ T.chronologicalFuture p := by
+    obtain ⟨p, hp, hpq⟩ := mem_iUnion₂.mp (hs hq)
+    exact ⟨p, hp, hpq⟩
+  obtain ⟨x, hx⟩ := ha
+  obtain ⟨y, hy, -⟩ := cover x hx
+  obtain ⟨p, hp⟩ := s.exists_maximalFor (fun p : A => T.chronologicalFuture p) ⟨y, hy⟩
+  obtain ⟨q, hq, hqp⟩ := cover p p.property
+  have he : T.chronologicalFuture q ⊆ T.chronologicalFuture p :=
+    hp.2 hq (fun _ hr => mem_chronologicalFuture_trans hqp hr)
+  exact h.self_notMem_chronologicalFuture p (he hqp)
+
+/-- Each event in the causal future of a compact source receives a signal from
+an event of the source on its future horismos in a globally hyperbolic spacetime. -/
+lemma exists_mem_inter_futureHorismos_of_mem_causalFutureOfSet (hA : IsCompact A)
+    (hq : q ∈ T.causalFutureOfSet A) :
+    ∃ p ∈ A ∩ T.futureHorismos A, q ∈ T.causalFuture p := by
+  obtain ⟨x, hx, hxq⟩ := mem_causalFutureOfSet_iff.mp hq
+  obtain ⟨p, ⟨hp, hpq⟩, he⟩ := h.nonempty_inter_futureHorismos
+    (hA.inter_right (h.isClosed_causalPast q)) ⟨x, hx, mem_causalPast_iff.mpr hxq⟩
+  refine ⟨p, ⟨hp, mem_futureHorismos_iff.mpr ⟨⟨p, hp, T.self_mem_causalFuture _⟩, ?_⟩⟩,
+    mem_causalPast_iff.mp hpq⟩
+  intro y hy hyp
+  exact (mem_futureHorismos_iff.mp he).2 y ⟨hy, mem_causalPast_iff.mpr
+    (mem_causalFuture_trans (T.chronologicalFuture_subset_causalFuture _ hyp)
+      (mem_causalPast_iff.mp hpq))⟩ hyp
+
+/-- In a globally hyperbolic spacetime the part of a compact source on its future
+horismos generates the entire causal future of the source. -/
+lemma causalFutureOfSet_inter_futureHorismos (hA : IsCompact A) :
+    T.causalFutureOfSet (A ∩ T.futureHorismos A) = T.causalFutureOfSet A := by
+  ext q
+  rw [mem_causalFutureOfSet_iff]
+  refine ⟨?_, h.exists_mem_inter_futureHorismos_of_mem_causalFutureOfSet hA⟩
+  rintro ⟨p, hp, hpq⟩
+  exact mem_causalFutureOfSet_iff.mpr ⟨p, hp.1, hpq⟩
+
+/-- Under global hyperbolicity and causal-timelike push-up the part of a compact
+source on its future horismos generates the entire chronological future of the source. -/
+lemma chronologicalFutureOfSet_inter_futureHorismos (hpush : T.HasCausalTimelikePushUp)
+    (hA : IsCompact A) :
+    T.chronologicalFutureOfSet (A ∩ T.futureHorismos A) = T.chronologicalFutureOfSet A := by
+  ext q
+  rw [mem_chronologicalFutureOfSet_iff, mem_chronologicalFutureOfSet_iff]
+  constructor
+  · rintro ⟨p, hp, hpq⟩
+    exact ⟨p, hp.1, hpq⟩
+  rintro ⟨p, hp, hpq⟩
+  obtain ⟨x, hx, hxp⟩ := h.exists_mem_inter_futureHorismos_of_mem_causalFutureOfSet hA
+    (mem_causalFutureOfSet_iff.mpr ⟨p, hp, T.self_mem_causalFuture _⟩)
+  exact ⟨x, hx, hpush hxp hpq⟩
+
+/-- Under global hyperbolicity and causal-timelike push-up restricting a compact
+source to its future horismos preserves the future horismos. -/
+lemma futureHorismos_inter_futureHorismos (hpush : T.HasCausalTimelikePushUp)
+    (hA : IsCompact A) : T.futureHorismos (A ∩ T.futureHorismos A) = T.futureHorismos A :=
+  congrArg₂ (· \ ·)
+    (h.causalFutureOfSet_inter_futureHorismos hA)
+    (h.chronologicalFutureOfSet_inter_futureHorismos hpush hA)
+
+/-- Under global hyperbolicity and causal-timelike push-up the future horismos of a
+compact source is its own future horismos. -/
+lemma futureHorismos_futureHorismos (hpush : T.HasCausalTimelikePushUp) (hA : IsCompact A) :
+    T.futureHorismos (T.futureHorismos A) = T.futureHorismos A := by
+  have he := futureHorismos_futureHorismos_of_isAchronal hpush
+    (T.isAchronal_inter_futureHorismos A)
+  rwa [h.futureHorismos_inter_futureHorismos hpush hA] at he
+
+/-- Under global hyperbolicity and causal-timelike push-up removing the events of a
+compact source in its chronological future preserves the part of the horismos off the source. -/
+lemma futureHorismos_sdiff_inter_futureHorismos (hpush : T.HasCausalTimelikePushUp)
+    (hA : IsCompact A) :
+    T.futureHorismos (A ∩ T.futureHorismos A) \ (A ∩ T.futureHorismos A) =
+      T.futureHorismos A \ A := by
+  rw [h.futureHorismos_inter_futureHorismos hpush hA]
+  exact Set.ext fun _ => ⟨fun hx => ⟨hx.1, fun ha => hx.2 ⟨ha, hx.1⟩⟩,
+    fun hx => ⟨hx.1, fun ha => hx.2 ha.1⟩⟩
+
+/-- Under global hyperbolicity and causal-timelike push-up the part of a compact
+source on its future horismos is future trapped exactly when that horismos is compact. -/
+lemma isFutureTrappedSet_inter_futureHorismos_iff (hpush : T.HasCausalTimelikePushUp)
+    (hA : IsCompact A) :
+    T.IsFutureTrappedSet (A ∩ T.futureHorismos A) ↔ IsCompact (T.futureHorismos A) := by
+  conv_rhs => rw [← h.futureHorismos_inter_futureHorismos hpush hA]
+  exact ⟨fun ht => ht.isCompact_futureHorismos, fun hc =>
+    ⟨hA.isClosed.inter (h.isClosed_futureHorismos hA), T.isAchronal_inter_futureHorismos A, hc⟩⟩
 
 end IsGloballyHyperbolic
 

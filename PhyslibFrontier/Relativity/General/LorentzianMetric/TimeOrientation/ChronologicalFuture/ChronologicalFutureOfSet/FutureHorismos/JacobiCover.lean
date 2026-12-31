@@ -29,6 +29,10 @@ The conclusion concerns missing parameters in that domain. To interpret it as
 null incompleteness one still needs the maximal geodesic flow, compact normalized
 normal data, and the geometric theorem giving the required segments.
 
+The source need not be achronal for the obstruction to extension. Restricting it
+to its own future horismos leaves exactly the same events to cover. The label
+space is unchanged and may still include unused directions.
+
 ## ii. Key results
 
 - `JacobiCover.le_focusingBound` : length bound in affine parameter.
@@ -135,6 +139,22 @@ lemma exists_le_focusingBound {p : M} (hp : p ∈ T.futureHorismos P \ P) :
   obtain ⟨l, t, ht, rfl, hd, A, V, R, hj, ha, hv, he, hr, hreg⟩ := h.cover p hp
   exact ⟨l, t, ⟨ht, h.le_focusingBound hj ha hv he hr hreg⟩, hd t ⟨ht.le, le_rfl⟩, rfl⟩
 
+omit h in
+/-- Under global hyperbolicity and causal-timelike push-up a compact source and its
+part on the future horismos admit exactly the same Jacobi covers. -/
+lemma inter_futureHorismos_iff [T2Space M] [I.Boundaryless] (hg : T.IsGloballyHyperbolic)
+    (hu : T.HasCausalTimelikePushUp) (hp : IsCompact P) :
+    T.JacobiCover (P ∩ T.futureHorismos P) d D γ θ ↔ T.JacobiCover P d D γ θ := by
+  constructor
+  · intro hc
+    refine { hc with cover := ?_ }
+    rw [← hg.futureHorismos_sdiff_inter_futureHorismos hu hp]
+    exact hc.cover
+  intro hc
+  refine { hc with cover := ?_ }
+  rw [hg.futureHorismos_sdiff_inter_futureHorismos hu hp]
+  exact hc.cover
+
 variable [CompactSpace L]
 
 /-- In a Jacobi cover, a compact family of initial directions has a uniform upper
@@ -191,6 +211,17 @@ lemma isFutureTrappedSet (hg : T.IsGloballyHyperbolic) (hp : IsCompact P)
   obtain ⟨_, hk, hs⟩ := h.exists_isCompact_superset hp hd
   exact hg.isFutureTrappedSet_of_futureHorismos_subset hp ha hk hs
 
+/-- Under global hyperbolicity and causal-timelike push-up the part of a compact
+source on its future horismos is future trapped if all rays of a Jacobi cover with
+compact direction space exist through the focusing times of their shear-free vacuum
+comparison beams. -/
+lemma isFutureTrappedSet_inter_futureHorismos (hg : T.IsGloballyHyperbolic)
+    (hu : T.HasCausalTimelikePushUp) (hp : IsCompact P)
+    (hd : ∀ l, ∀ t ∈ Ioc 0 (focusingBound d θ l), (l, t) ∈ D) :
+    T.IsFutureTrappedSet (P ∩ T.futureHorismos P) :=
+  ((inter_futureHorismos_iff hg hu hp).mpr h).isFutureTrappedSet hg
+    (hp.inter_right (hg.isClosed_futureHorismos hp)) (T.isAchronal_inter_futureHorismos P) hd
+
 /-!
 
 ## D. Obstruction to extension
@@ -212,6 +243,18 @@ lemma exists_le_focusingBound_and_notMem (hg : T.IsGloballyHyperbolic)
     ∃ l t, t ∈ Ioc 0 (focusingBound d θ l) ∧ (l, t) ∉ D := by
   by_contra! hd
   exact F.not_isFutureTrappedSet hg hu hne (h.isFutureTrappedSet hg hp ha hd)
+
+/-- Under global hyperbolicity and causal-timelike push-up with a timelike splitting
+over a connected noncompact observer space, a Jacobi cover of a nonempty compact source
+with compact direction space must lack an affine parameter value on at least one ray
+by the focusing time of its shear-free vacuum comparison beam. -/
+lemma exists_le_focusingBound_and_notMem_of_isCompact (hg : T.IsGloballyHyperbolic)
+    (hu : T.HasCausalTimelikePushUp) (hp : IsCompact P) (hne : P.Nonempty) :
+    ∃ l t, t ∈ Ioc 0 (focusingBound d θ l) ∧ (l, t) ∉ D := by
+  by_contra! hd
+  obtain ⟨K, hk, hs⟩ := h.exists_isCompact_superset hp hd
+  obtain ⟨p, hmem, hn⟩ := F.exists_mem_futureHorismos_sdiff_notMem hg hu hp hne hk
+  exact hn (hs hmem.1)
 
 end JacobiCover
 
