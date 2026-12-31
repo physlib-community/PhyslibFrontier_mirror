@@ -33,6 +33,8 @@ generated in the state’s representation.
   approximation of equilibrium states by mixtures of phases.
 * `CStarDynamicalSystem.IsExtremeKMSState.extend_mul_of_central` gives factorization
   of correlations with central operators.
+* `CStarDynamicalSystem.IsExtremeKMSState.gnsStarAlgHom_eq_smul_of_central` gives
+  the action of central operators in an extremal phase.
 
 ## iii. Table of contents
 
@@ -41,6 +43,7 @@ generated in the state’s representation.
 - C. Selection by expectation values
 - D. Factorization in an extremal phase
 - E. Commutative systems
+- F. Central operators in extremal phases
 
 ## iv. References
 
@@ -300,5 +303,29 @@ lemma IsKMSState.isExtremeKMSState_iff_mul (h : τ.IsKMSState β ω)
     (hc : ∀ A B : 𝒜, Commute A B) :
     τ.IsExtremeKMSState β ω ↔ ∀ A B, ω.extend (A * B) = ω.extend A * ω.extend B :=
   ⟨fun he A => he.extend_mul_of_central (hc A), h.isExtremeKMSState_of_mul⟩
+
+/-! ## F. Central operators in extremal phases -/
+
+variable {A : 𝒜}
+
+/-- In the GNS representation of an extremal KMS state, every operator in the center
+of the original C⋆-algebra acts by its expectation value. -/
+lemma IsExtremeKMSState.gnsStarAlgHom_eq_smul_of_central (h : τ.IsExtremeKMSState β ω)
+    (hc : ∀ B, Commute A B) : ω.extend.gnsStarAlgHom A = ω.extend A • 1 := by
+  rw [← map_one ω.extend.gnsStarAlgHom, ← map_smul, h.isKMSState.gnsStarAlgHom_eq_iff]
+  intro B
+  rw [h.extend_mul_of_central hc, smul_mul_assoc, one_mul, map_smul, smul_eq_mul]
+
+/-- For a commutative system a KMS state is extremal at its inverse temperature
+exactly when every operator acts by its expectation value in the state’s GNS representation. -/
+lemma IsKMSState.isExtremeKMSState_iff_gnsStarAlgHom_eq_smul (h : τ.IsKMSState β ω)
+    (hc : ∀ A B : 𝒜, Commute A B) :
+    τ.IsExtremeKMSState β ω ↔ ∀ A, ω.extend.gnsStarAlgHom A = ω.extend A • 1 := by
+  refine ⟨fun he A => he.gnsStarAlgHom_eq_smul_of_central (hc A), fun he => ?_⟩
+  apply h.isExtremeKMSState_of_mul
+  intro A B
+  have ha := he A
+  rw [← map_one ω.extend.gnsStarAlgHom, ← map_smul, h.gnsStarAlgHom_eq_iff] at ha
+  rw [ha, smul_mul_assoc, one_mul, map_smul, smul_eq_mul]
 
 end CStarDynamicalSystem

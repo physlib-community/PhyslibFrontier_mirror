@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.RingTheory.SimpleRing.Basic
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
@@ -78,6 +79,11 @@ the inverse temperature varies, the identity for entire analytic operators passe
 limit because their complex time evolution is norm continuous. Thus equilibrium is stable
 under weak-star limits at any finite limiting inverse temperature, including zero.
 
+The Gelfand–Naimark–Segal (GNS) construction realizes a state as a vector state.
+An operator may annihilate the state vector without vanishing on the whole Hilbert space.
+For equilibrium states at finite inverse temperature this distinction disappears for
+operators in the represented C⋆-algebra. This includes inverse temperature zero.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem.isCompact_isKMSState` gives weak-star compactness at fixed inverse
@@ -110,6 +116,8 @@ under weak-star limits at any finite limiting inverse temperature, including zer
   characterizes the KMS states when every operator is entire analytic.
 * `CStarDynamicalSystem.IsKMSState.exists_extend_eq_extend_mul_of_central`
   gives central reweighting.
+* `CStarDynamicalSystem.IsKMSState.gnsStarAlgHom_eq_zero_iff` identifies the kernel
+  of the representation with the null space of the equilibrium state.
 
 ## iii. Table of contents
 
@@ -123,6 +131,8 @@ under weak-star limits at any finite limiting inverse temperature, including zer
 - H. Testing equilibrium on a dense set
 - I. Weak-star compactness and variation of inverse temperature
 - J. Central reweighting
+- K. Null operators and correlations
+- L. The kernel of the thermal representation
 
 ## iv. References
 
@@ -680,5 +690,103 @@ lemma IsKMSState.exists_mix_of_central (h : τ.IsKMSState β ω) {X : 𝒜}
   rw [State.expectation_apply, State.expectation_apply, State.extend_mix, he, hf]
   norm_num
   ring
+
+/-! ## K. Null operators and correlations -/
+
+variable {A : 𝒜}
+
+/-- In equilibrium, if an operator has vanishing correlations with every operator,
+the correlations in the opposite order vanish too. -/
+lemma IsKMSState.extend_mul_eq_zero_of_forall (h : τ.IsKMSState β ω)
+    (ha : ∀ B, ω.extend (A * B) = 0) (B : 𝒜) : ω.extend (B * A) = 0 := by
+  have he := h.apply_add_eq_extend_evolution_mul (A := A) (B := B) (G := fun _ => 0)
+    (differentiableOn_const _) continuousOn_const (Set.finite_singleton (0 : ℂ) |>.isBounded.subset
+      (Set.image_subset_iff.mpr fun _ _ => rfl)) (fun _ => (ha _).symm) 0
+  simpa using he.symm
+
+/-- The null space of an equilibrium state is closed under adjoints. -/
+lemma IsKMSState.extend_mul_star_eq_zero (h : τ.IsKMSState β ω)
+    (ha : ω.extend (star A * A) = 0) : ω.extend (A * star A) = 0 := by
+  refine h.extend_mul_eq_zero_of_forall (fun B => ?_) A
+  simpa [ha] using PositiveLinearMap.norm_map_star_mul_le ω.extend A B
+
+/-- A null operator in equilibrium has zero correlation with every operator. -/
+lemma IsKMSState.extend_mul_eq_zero (h : τ.IsKMSState β ω)
+    (ha : ω.extend (star A * A) = 0) (B : 𝒜) : ω.extend (A * B) = 0 := by
+  simpa [h.extend_mul_star_eq_zero ha] using
+    PositiveLinearMap.norm_map_star_mul_le ω.extend (star A) B
+
+/-- In equilibrium, the expectation of a product vanishes if its middle operator
+belongs to the null space of the state. -/
+lemma IsKMSState.extend_mul_mul_eq_zero (h : τ.IsKMSState β ω)
+    (ha : ω.extend (star A * A) = 0) (B C : 𝒜) : ω.extend (B * A * C) = 0 := by
+  rw [mul_assoc]
+  apply h.extend_mul_eq_zero_of_forall
+  intro D
+  rw [mul_assoc, h.extend_mul_eq_zero ha]
+
+/-- The null space of an equilibrium state is stable under right multiplication. -/
+lemma IsKMSState.extend_star_mul_self_mul_eq_zero (h : τ.IsKMSState β ω)
+    (ha : ω.extend (star A * A) = 0) (B : 𝒜) :
+    ω.extend (star (A * B) * (A * B)) = 0 := by
+  rw [← mul_assoc, h.extend_mul_mul_eq_zero ha]
+
+/-! ## L. The kernel of the thermal representation -/
+
+/-- In equilibrium an operator vanishes in the GNS representation exactly when
+the expectation of its adjoint times the operator vanishes. -/
+lemma IsKMSState.gnsStarAlgHom_eq_zero_iff (h : τ.IsKMSState β ω) :
+    ω.extend.gnsStarAlgHom A = 0 ↔ ω.extend (star A * A) = 0 := by
+  constructor
+  · intro he
+    rw [← State.toPreGNS_eq_zero_iff]
+    simpa [he] using (State.gnsStarAlgHom_apply_toPreGNS ω A 1).symm
+  · intro ha
+    ext x
+    induction x using UniformSpace.Completion.induction_on with
+    | hp => exact isClosed_eq (ω.extend.gnsStarAlgHom A).continuous continuous_const
+    | ih x =>
+      obtain ⟨B, rfl⟩ := ω.extend.toPreGNS.surjective x
+      rw [State.gnsStarAlgHom_apply_toPreGNS]
+      exact (ω.toPreGNS_eq_zero_iff _).mpr (h.extend_star_mul_self_mul_eq_zero ha B)
+
+/-- The cyclic vector of a KMS state separates the operators of the C⋆-algebra
+in its GNS representation. -/
+lemma IsKMSState.gnsStarAlgHom_apply_one_eq_zero_iff (h : τ.IsKMSState β ω) :
+    ω.extend.gnsStarAlgHom A (ω.extend.toPreGNS 1) = 0 ↔ ω.extend.gnsStarAlgHom A = 0 := by
+  rw [State.gnsStarAlgHom_apply_toPreGNS, mul_one, State.toPreGNS_eq_zero_iff,
+    h.gnsStarAlgHom_eq_zero_iff]
+
+/-- Two operators act identically in the GNS representation of a KMS state exactly when they give
+identical correlations with every operator. -/
+lemma IsKMSState.gnsStarAlgHom_eq_iff (h : τ.IsKMSState β ω) {B : 𝒜} :
+    ω.extend.gnsStarAlgHom A = ω.extend.gnsStarAlgHom B ↔
+      ∀ C, ω.extend (A * C) = ω.extend (B * C) := by
+  rw [← sub_eq_zero, ← map_sub, h.gnsStarAlgHom_eq_zero_iff]
+  constructor
+  · intro ha C
+    simpa [sub_mul, sub_eq_zero] using h.extend_mul_eq_zero ha C
+  · intro he
+    apply h.extend_mul_eq_zero_of_forall
+    intro C
+    rw [sub_mul, map_sub, he, sub_self]
+
+/-- At nonzero inverse temperature the kernel of the GNS representation of a KMS state is
+invariant under time evolution. -/
+lemma IsKMSState.gnsStarAlgHom_evolution_eq_zero_iff (h : τ.IsKMSState β ω)
+    (hβ : β ≠ 0) (t : ℝ) :
+    ω.extend.gnsStarAlgHom (τ t A) = 0 ↔ ω.extend.gnsStarAlgHom A = 0 := by
+  rw [h.gnsStarAlgHom_eq_zero_iff, h.gnsStarAlgHom_eq_zero_iff, ← map_star,
+    ← map_mul, h.extend_evolution hβ]
+
+/-- On an algebraically simple system every equilibrium state is faithful. -/
+lemma IsKMSState.extend_star_mul_self_eq_zero_iff [IsSimpleRing 𝒜]
+    (h : τ.IsKMSState β ω) : ω.extend (star A * A) = 0 ↔ A = 0 := by
+  have : Nontrivial ω.extend.GNS :=
+    ⟨(ω.extend.toPreGNS 1 : ω.extend.GNS), 0, fun he =>
+      zero_ne_one (norm_zero.symm.trans
+        ((congrArg norm he).symm.trans ω.norm_toPreGNS_one))⟩
+  rw [← h.gnsStarAlgHom_eq_zero_iff]
+  exact map_eq_zero_iff _ ω.extend.gnsStarAlgHom.toRingHom.injective
 
 end CStarDynamicalSystem
