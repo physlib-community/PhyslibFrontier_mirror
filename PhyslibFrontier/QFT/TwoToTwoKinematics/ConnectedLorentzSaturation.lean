@@ -135,6 +135,24 @@ variable (hm : 0 < m) (hn : 0 < n)
 
 include hm hn
 
+/-- The Mandelstam variable `s` ranges over the upper half-plane on the connected complex
+Lorentz transforms of the elastic rapidity right half-strip (positive real part and imaginary
+part strictly between zero and π) at fixed momentum transfer. -/
+lemma surjOn_mandelstam_zero_one_connectedLorentzSaturation_fixedTransferStrip :
+    SurjOn (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 1)
+      (connectedLorentzSaturation (fixedTransferStrip c m n q)) {v | 0 < v.im} := by
+  intro s hs
+  obtain ⟨K, hK, he⟩ := (bijOn_mandelstam_zero_one_fixedTransferStrip c q hm hn).surjOn hs
+  exact ⟨K, subset_connectedLorentzSaturation hK, he⟩
+
+lemma mapsTo_mandelstam_zero_one_connectedLorentzSaturation_fixedTransferStrip :
+    MapsTo (fun K : TwoToTwoKinematics ComplexVector => K.mandelstam 0 1)
+      (connectedLorentzSaturation (fixedTransferStrip c m n q)) {v | 0 < v.im} := by
+  intro K hK
+  obtain ⟨L, _, W, hW, rfl⟩ := mem_connectedLorentzSaturation_iff.mp hK
+  simp only [mandelstam_complexLorentzGroup_smul]
+  exact (bijOn_mandelstam_zero_one_fixedTransferStrip c q hm hn).mapsTo hW
+
 /-- For positive masses each configuration in the saturated elastic strip has a unique
 representative in the original strip under the complex Lorentz identity component. -/
 lemma existsUnique_mem_fixedTransferStrip_of_mem_connectedLorentzSaturation

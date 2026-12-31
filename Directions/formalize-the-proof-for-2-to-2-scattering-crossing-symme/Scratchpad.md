@@ -2,8 +2,8 @@
 
 Goal: the Bros–Epstein–Glaser (BEG) theorem. The amplitudes of `A + B → C + D`,
 `A + C̄ → B̄ + D` and `A + D̄ → C + B̄` are boundary values of one analytic function of the
-Mandelstam variables on the complex mass shell. Nothing of the proof itself is formalized yet;
-only the real and complex kinematics below.
+Mandelstam variables on the complex mass shell. The general proof remains open;
+the results below cover kinematics and conditional scalar amplitude descent.
 
 Conventions: all four four-momenta are counted as incoming (outgoing `p` is recorded as `-p`),
 particles are labelled `0, 1, 2, 3 : Fin 4`, Physlib's metric is mostly minus, and the time
@@ -119,10 +119,18 @@ they are Minkowski squares of four-momenta.
   `ConnectedLorentzSaturation.lean` shows that saturation preserves connectedness. For the
   massive elastic strip each s value labels one orbit and both edge orbits lie in the frontier.
 
+- `FixedTransferAmplitude.lean` descends invariant scalar amplitudes on the saturated
+  elastic strip to s, with uniqueness on the upper half-plane. Analyticity and limits
+  on both edges transfer from rapidity if assumed. Limits also hold on edge orbits.
+
+  The docstrings specify the transverse scale and the two limit domains.
+  The two-channel lemma states both analyticity domains in its docstring.
+
+  The orbit limit docstring distinguishes closed half-strip targets from interior approaches.
+
 ## Next steps
 
-1. Use the orbit criterion to descend invariant scalar amplitudes on the saturated strip to s.
-   General orbit classification outside this family remains open.
+1. General orbit classification outside this family remains open.
 2. Develop tube domains using the imaginary parts.
 3. The amplitude as a Lorentz-invariant function on the mass shell, hence a function of `s` and
    `t`, and the precise statement of the crossing property as a `Prop`.
