@@ -151,6 +151,15 @@ lemma exists_mem_firstBrillouinZone_blochPhase_eq [FiniteDimensional ℝ E] (k :
   obtain ⟨g, hg, hkg⟩ := R.exists_sub_mem_firstBrillouinZone k
   exact ⟨k - g, hkg, R.blochPhase_sub_of_mem_reciprocalLattice k hg⟩
 
+variable (R) in
+/-- The first Brillouin zone covers all crystal momenta. -/
+lemma image_mk_firstBrillouinZone [FiniteDimensional ℝ E] :
+    (QuotientAddGroup.mk : E → E ⧸ R.reciprocalLattice) '' R.firstBrillouinZone = Set.univ := by
+  refine Set.eq_univ_of_forall fun p => ?_
+  induction p using QuotientAddGroup.induction_on with | _ k =>
+  obtain ⟨q, hq, h⟩ := R.exists_mem_firstBrillouinZone_blochPhase_eq k
+  exact ⟨q, hq, QuotientAddGroup.eq_iff_sub_mem.mpr (R.blochPhase_eq_blochPhase_iff.mp h)⟩
+
 /-! ## D. Uniqueness in the zone -/
 
 /-- A wave vector in the first Brillouin zone is the shortest of the wave vectors with the same

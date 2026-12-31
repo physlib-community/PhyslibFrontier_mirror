@@ -169,12 +169,17 @@
   reciprocal translations. `Honeycomb/EnergyBand`: cosine dispersion and all gap minima
   and contacts for nonzero nearest-neighbour hopping.
 
+- `Embedding/BlochPhaseQuotient`: continuous phases for each translation on the reciprocal
+  quotient, injectivity and primitive phase coordinates. `FirstBrillouinZone`: coverage of
+  the quotient. `BrillouinTorusEquiv`: `hb.brillouinTorusEquiv h` identifies the quotient
+  with a product of circles for reciprocal basis `hb` and space filling `h`.
+
 ## Next steps
 
 1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
 4. Graphene: include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
-5. The Brillouin zone as a torus, the quotient `E ⧸ R.reciprocalLattice`, on which `R.blochPhase` is
-   injective (needed for Chern numbers). Bloch's theorem: with periodic boundary conditions (a finite
+5. Descend Hamiltonian and band data to the torus.
+6. Bloch's theorem: with periodic boundary conditions (a finite
    translation group) the Bloch waves span the wave functions on the sites.
 7. Eigenstates of gapped honeycomb models, then monolayer semiconductors such as MoS₂
    with spin–orbit coupling and valleys.
