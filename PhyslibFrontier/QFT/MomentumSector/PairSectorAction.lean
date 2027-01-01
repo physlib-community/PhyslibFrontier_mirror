@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.MomentumSector.SectorAction
+public import Mathlib.LinearAlgebra.Trace
 /-!
 
 # Symmetries commuting with translations on pairs of sharp momentum states
@@ -17,6 +18,8 @@ through `sectorAction p Q` (Weinberg's `b(p)`). On two-particle states with shar
 and `k` it acts through `pairSectorAction p k Q = sectorAction p Q ⊗ 1 + 1 ⊗ sectorAction k Q`,
 one particle at a time. This is how the total charge of `Q` acts on such pairs. A conserved
 momentum component acts on these pairs as the same component of the total momentum `p + k`.
+For sectors with finitely many states, the trace on the pairs is fixed by the traces and numbers
+of states of the two sectors.
 
 ## ii. Key results
 
@@ -24,11 +27,13 @@ momentum component acts on these pairs as the same component of the total moment
 - `PairChannel.totalCharge_comp_map_subtype` : the total charge on pairs of sharp states.
 - `PairChannel.pairSectorAction_momentum` : conserved momentum components act as the total
   momentum.
+- `PairChannel.trace_pairSectorAction` : the trace of the action on pairs.
 
 ## iii. Table of contents
 
 - A. The action on pairs of sharp momentum states
 - B. Numbers and momenta
+- C. The trace on pairs
 
 ## iv. References
 
@@ -107,5 +112,22 @@ lemma pairSectorAction_momentum {i : Fin 1 ⊕ Fin d} (hP : P i ∈ translationC
     pairSectorAction p k ⟨P i, hP⟩ = (((p + k) i : ℝ) : ℂ) • 1 := by
   rw [pairSectorAction_eq_smul_one (sectorAction_momentum hP) (sectorAction_momentum hP)]
   simp
+
+/-!
+
+## C. The trace on pairs
+
+-/
+
+/-- The trace of the action of a symmetry on the pairs of sharp momenta `p` and `k` is the sum,
+over the two particles, of the trace on that particle's sector times the number of states of the
+other particle. -/
+lemma trace_pairSectorAction [Module.Finite ℂ (momentumSector P p)]
+    [Module.Finite ℂ (momentumSector P k)] :
+    LinearMap.trace ℂ _ (pairSectorAction p k Q) =
+      LinearMap.trace ℂ _ (sectorAction p Q) * Module.finrank ℂ (momentumSector P k) +
+        Module.finrank ℂ (momentumSector P p) * LinearMap.trace ℂ _ (sectorAction k Q) := by
+  rw [pairSectorAction, map_add, LinearMap.trace_tensorProduct', LinearMap.trace_tensorProduct',
+    LinearMap.trace_id, LinearMap.trace_id]
 
 end PairChannel

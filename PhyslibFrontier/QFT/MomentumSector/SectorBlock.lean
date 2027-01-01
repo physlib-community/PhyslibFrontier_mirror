@@ -23,8 +23,9 @@ read off from them.
 
 A symmetry commuting with translations acts on each pair of sectors through
 `pairSectorAction p k Q`. Since it commutes with scattering, every block intertwines its
-action on the incoming pair with its action on the outgoing pair. For conserved momentum
-components this gives momentum conservation in each block. For a symmetry acting on each
+action on the incoming pair with its action on the outgoing pair. An invertible block makes
+the two actions similar. For conserved momentum components this gives momentum conservation in
+each block. For a symmetry acting on each
 sector as a number, a nonzero block conserves the sum of the two numbers. This is the
 condition on elastic scattering from which the Coleman–Mandula theorem constrains these
 numbers along a mass shell.
@@ -51,6 +52,8 @@ the momentum operators and act on each sector as a number.
 - `PairChannel.matrixElement_eq_outgoing_sectorBlock` : matrix elements from the blocks.
 - `PairChannel.pairSectorAction_comp_sectorBlock` : symmetries commuting with translations
   intertwine every block.
+- `PairChannel.pairSectorAction_eq_conj_of_bijective` : an invertible block makes the actions
+  on the incoming and outgoing pairs similar.
 - `PairChannel.sectorBlock_eq_zero_of_add_ne` : momentum conservation in each block.
 - `PairChannel.add_eq_add_of_sectorBlock_ne_zero` : conservation of a charge acting on each
   sector as a number.
@@ -172,6 +175,29 @@ lemma pairSectorAction_comp_sectorBlock (Q : translationCentralizer S P) :
   simp only [LinearMap.comp_apply, mul_apply_eq_comp] at h₁ h₂ h₃
   simp only [sectorBlock, LinearMap.comp_apply]
   rw [← h₁, ← h₂, h₃]
+
+/-- An invertible block of scattering between pairs of sharp momenta makes the action of a
+symmetry commuting with translations on the outgoing pairs similar to its action on the incoming
+pairs. -/
+lemma pairSectorAction_eq_conj_of_bijective
+    (hB : Function.Bijective (sectorBlock ht S p k p' k')) (Q : translationCentralizer S P) :
+    pairSectorAction p' k' Q =
+      (LinearEquiv.ofBijective _ hB).conj (pairSectorAction p k Q) := by
+  refine LinearMap.ext fun x => ?_
+  obtain ⟨y, rfl⟩ := hB.2 x
+  have he := LinearMap.congr_fun (pairSectorAction_comp_sectorBlock ht (p := p) (k := k)
+    (p' := p') (k' := k') Q) y
+  simp only [LinearMap.comp_apply] at he
+  rw [LinearEquiv.conj_apply_apply, LinearEquiv.ofBijective_symm_apply_apply,
+    LinearEquiv.ofBijective_apply, he]
+
+/-- An invertible block of scattering between pairs of sharp momenta relates pairs with the same
+number of states. -/
+lemma finrank_mul_eq_of_bijective (hB : Function.Bijective (sectorBlock ht S p k p' k')) :
+    Module.finrank ℂ (momentumSector P p') * Module.finrank ℂ (momentumSector P k') =
+      Module.finrank ℂ (momentumSector P p) * Module.finrank ℂ (momentumSector P k) := by
+  rw [← Module.finrank_tensorProduct, ← Module.finrank_tensorProduct]
+  exact (LinearEquiv.ofBijective _ hB).finrank_eq.symm
 
 /-- A symmetry commuting with translations and acting on each sharp momentum sector as a
 number conserves the sum of these numbers in every nonzero block of scattering. -/

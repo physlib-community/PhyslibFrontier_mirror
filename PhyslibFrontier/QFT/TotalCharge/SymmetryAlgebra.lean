@@ -78,6 +78,11 @@ variable (Q : Module.End ℂ H)
 
 lemma mem_symmetryAlgebra_iff : Q ∈ symmetryAlgebra S ↔ Commute S (totalCharge Q) := Iff.rfl
 
+/-- The identity generator is an additive symmetry of every scattering block. -/
+lemma one_mem_symmetryAlgebra : (1 : Module.End ℂ H) ∈ symmetryAlgebra S := by
+  rw [mem_symmetryAlgebra_iff, totalCharge_one]
+  exact (Commute.one_right S).smul_right 2
+
 /-- A generator is a symmetry of pair scattering exactly when acting on both particles
 before scattering gives the same result as acting on both after scattering, for every
 incoming product state. -/
