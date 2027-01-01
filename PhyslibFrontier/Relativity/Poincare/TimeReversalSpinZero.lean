@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZero
+public import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinZeroEquiv
 public import PhyslibFrontier.Relativity.Poincare.FourMomentumOperator.Basic
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
@@ -40,6 +42,12 @@ Time reversal of a state reverses its field `Lorentz.ISL2C.planeWaveIntegral` in
 field at the event `x` is the complex conjugate of the old field at the event reflected in time,
 `-(LorentzGroup.parity • x)`. This is the usual time reversal of a complex scalar field.
 
+The same particle is described by the spin `0` states of
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 0`, whose wave functions take values in
+`ℂ¹`. The equivalence `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZeroEquiv` of the two
+descriptions turns `timeReversalSpinZero` into the time reversal `Lorentz.ISL2C.timeReversalSpin`
+of spin `0`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.timeReversalSpinZero` : time reversal of massive spin-zero states, an antiunitary
@@ -60,6 +68,8 @@ field at the event `x` is the complex conjugate of the old field at the event re
   four-momentum operator along a four-vector into the one along its parity transform.
 - `Lorentz.ISL2C.planeWaveIntegral_timeReversalSpinZero` : time reversal conjugates the field of a
   state and reverses it in time.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZeroEquiv_timeReversalSpinZero` : on wave
+  functions with values in `ℂ¹` it is the time reversal of spin `0`.
 
 ## iii. Table of contents
 
@@ -67,6 +77,7 @@ field at the event `x` is the complex conjugate of the old field at the event re
 - B. Poincaré transformations
 - C. Four-momentum
 - D. The scalar field
+- E. Wave functions with values in `ℂ¹`
 
 ## iv. References
 
@@ -269,5 +280,25 @@ lemma planeWaveIntegral_timeReversalSpinZero (ℏ : ℝ) (f : Lp ℂ 2 μₘ) (x
         (planeWaveIntegral ℏ μₘ ⇑f (-((LorentzGroup.parity : LorentzGroup 3) • x))) := by
   rw [planeWaveIntegral_congr_ae ℏ μₘ (coeFn_timeReversalSpinZero c hm f)]
   exact planeWaveIntegral_star_momentumReversal ℏ μₘ hRev f x
+
+/-!
+
+## E. Wave functions with values in `ℂ¹`
+
+-/
+
+/-- Changing from complex wave functions to wave functions with values in `ℂ¹`, by
+`inducedUnitaryRepresentationSpinZeroEquiv`, turns time reversal of massive spin-zero states into
+the time reversal of spin `0`. -/
+lemma inducedUnitaryRepresentationSpinZeroEquiv_timeReversalSpinZero (ℏ : ℝ) (f : Lp ℂ 2 μₘ) :
+    inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm (timeReversalSpinZero c hm f) =
+      timeReversalSpin c hm 0 (inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm
+      (timeReversalSpinZero c hm f), coeFn_timeReversalSpinZero c hm f,
+    coeFn_timeReversalSpin c hm 0 (inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm f)]
+    with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, spinFlip_zero_spinZeroEquiv, Complex.star_def]
 
 end Lorentz.ISL2C

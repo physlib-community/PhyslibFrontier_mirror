@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinFlip
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinZeroEquiv
 /-!
 
 # The spin flip of a massive particle at rest
@@ -27,7 +28,9 @@ along the z axis. The index `k.rev` is `n - k`. The spin flip sends the state wi
 to the state whose coordinate with index `l` is `(-1) ^ l * star (v l.rev)`. This is the spin flip
 of homogeneous polynomials, `Lorentz.SL2C.homogeneousPolynomialSpinFlip n`, written in these
 coordinates. For `n = 1` it is the spin flip `metricRaw *ᵥ star ξ` of spin one-half. Here
-`metricRaw` is Physlib's spinor metric `!![0, 1; -1, 0]`.
+`metricRaw` is Physlib's spinor metric `!![0, 1; -1, 0]`. For `n = 0` there is a single spin
+state, and the spin flip is complex conjugation of its component. Through
+`Lorentz.Vector.spinZeroEquiv` this is complex conjugation of a scalar.
 
 The spin flip commutes with the rotations of the little group. It reverses every spin component.
 Applying a spin matrix after the spin flip gives minus the spin flip of the spin matrix applied
@@ -53,6 +56,8 @@ twofold degenerate.
   theorem for half-integer spin.
 - `Lorentz.Vector.ofLp_spinFlip_one_eq_metricRaw_mulVec_star` : for spin one-half it is the spinor
   metric times the complex conjugate.
+- `Lorentz.Vector.spinFlip_zero_spinZeroEquiv` : for spin zero it is complex conjugation of the
+  single spin state.
 
 ## iii. Table of contents
 
@@ -60,6 +65,7 @@ twofold degenerate.
 - B. Rotations and spin
 - C. The square of the spin flip and Kramers' theorem
 - D. Spin one-half
+- E. Spin zero
 
 ## iv. References
 
@@ -234,6 +240,20 @@ lemma ofLp_spinFlip_one_eq_metricRaw_mulVec_star (v : EuclideanSpace ℂ (Fin 2)
   ext l
   rw [Fermion.metricRaw_mulVec]
   fin_cases l <;> simp [ofLp_spinFlip_apply]
+
+/-!
+
+## E. Spin zero
+
+-/
+
+/-- For spin zero the spin flip of the single spin state given by a complex number is the spin
+state given by its complex conjugate. -/
+lemma spinFlip_zero_spinZeroEquiv (a : ℂ) :
+    spinFlip 0 (spinZeroEquiv c m a) = spinZeroEquiv c m (star a) := by
+  ext l
+  rw [ofLp_spinFlip_apply, Fin.fin_one_eq_zero l]
+  simp [spinZeroEquiv_apply]
 
 end Vector
 

@@ -3617,10 +3617,28 @@ domain and operator, and `planeWaveIntegral_timeReversalSpinZero` (the field of 
 `conj` of the old at `-(parity • x)`). Cites Wikipedia T-symmetry `#Odd` for the odd vector
 potential. Tip: for `star` vs `starRingEnd ℂ` goals add `Complex.star_def` to the `rw` list.
 
-Next (not done): parity on the scalar space of `inducedUnitaryRepresentationSpinZero` (`ℂ`-valued,
-unlike `paritySpin c hm 0` on `ℂ¹`; copy `ParitySpin.lean`) and its scalar field (one line from
-`planeWaveIntegral_momentumReversal`), and parity and time reversal commuting there; the relation
-of `timeReversalSpinZero` to `timeReversalSpin c hm 0` through `spinZeroEquiv`; parity and time
+Done: parity on the scalar space and the spin-zero comparisons. New `Poincare/ParitySpinZero.lean`:
+`ISL2C.paritySpinZero c hm` (unitary on `Lp ℂ 2 μₘ`, built exactly like `paritySpin`, intrinsic
+parity `1`), `coeFn_…`, involution, the Poincaré law
+`paritySpinZero_inducedUnitaryRepresentationSpinZero` (proof as `paritySpin`, with
+`inducedRepresentation_trivial_apply`, no Wigner element), translations, `SU(2)` rotations, pure
+boosts, four-momentum domain and operator, `paritySpinZero_timeReversalSpinZero` (commute),
+`planeWaveIntegral_paritySpinZero` (field at `parity • x`) and
+`inducedUnitaryRepresentationSpinZeroEquiv_paritySpinZero` (it is `paritySpin c hm 0`). New
+`Poincare/InducedUnitaryRepresentationSpinZeroEquiv.lean`:
+`ISL2C.inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm`, the named `Representation.Equiv` from
+`inducedUnitaryRepresentationSpinZero` to `inducedUnitaryRepresentationSpin ℏ c hm 0`
+(`inducedUnitaryRepresentationCongr` of `spinZeroEquiv`; reviewers rejected repeating the
+nine-argument congr term as local notations, reuse this), `coeFn_…` (a.e. `spinZeroEquiv c m (f k)`),
+intertwining, norm. `TimeReversalSpinZero.lean` (now imports `TimeReversalSpin.lean` and that file)
+section E `inducedUnitaryRepresentationSpinZeroEquiv_timeReversalSpinZero` (it is
+`timeReversalSpin c hm 0`), via the new `RestMomentum/SpinFlip.lean` section E
+`spinFlip_zero_spinZeroEquiv` (the spin flip of `ℂ¹` is complex conjugation; `SpinFlip.lean` now
+imports `SpinZeroEquiv.lean`). Possible follow-up: a named spin-one equivalence from
+`inducedUnitaryRepresentationSpinOne` to `inducedUnitaryRepresentationSpin ℏ c hm 2` would replace
+the `local notation "𝓔[" ℏ "]"` still used in `ParitySpinOne.lean` and `TimeReversalSpinOne.lean`.
+
+Next (not done): parity and time
 reversal of the field strength of the Proca field (`toFieldStrength` of the transformed state, a
 tensor reflected by parity, resp. by `-parity` in time); a nontrivial intrinsic parity and its
 relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`, `gamma_inl_zero_vSpinor_apply`);
