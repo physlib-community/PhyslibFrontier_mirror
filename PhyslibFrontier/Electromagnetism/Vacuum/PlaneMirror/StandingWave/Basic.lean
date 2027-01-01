@@ -165,6 +165,13 @@ lemma standingWaveX_isExtrema (𝓕 : FreeSpace) {k : ℝ} (hk : k ≠ 0) (E₀ 
   normalX.isExtrema_add_imagePotential (harmonicWaveX_contDiff _ 𝓕 k E₀ φ)
     (harmonicWaveX_isExtrema 𝓕 k hk E₀ φ)
 
+open ContDiff in
+lemma standingWaveX_contDiff (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ) :
+    ContDiff ℝ ∞ (standingWaveX 𝓕 k E₀ φ) := by
+  rw [standingWaveX_def]
+  have h := harmonicWaveX_contDiff ∞ 𝓕 k E₀ φ
+  exact h.add (normalX.imagePotential_contDiff h)
+
 /-- The electric field of the standing wave meets the boundary condition on the mirror. -/
 lemma standingWaveX_satisfiesBoundaryCondition (𝓕 : FreeSpace) (k : ℝ) (E₀ φ : Fin d → ℝ) :
     normalX.SatisfiesBoundaryCondition ((standingWaveX 𝓕 k E₀ φ).electricField 𝓕.c) :=

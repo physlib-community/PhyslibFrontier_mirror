@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.PlaneParallelCavity.NormalX
-public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
+public import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave.Basic
 /-!
 
 # The boundary conditions of a plane-parallel cavity

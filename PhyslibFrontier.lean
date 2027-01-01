@@ -189,6 +189,7 @@ import PhyslibFrontier.Cosmology.SingleFieldInflation.TensorToScalarRatio
 import PhyslibFrontier.Electromagnetism.Dynamics.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.InterferenceEnergyDensity
 import PhyslibFrontier.Electromagnetism.Dynamics.IsExtrema
+import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingTheorem
 import PhyslibFrontier.Electromagnetism.Dynamics.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
 import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
@@ -231,7 +232,8 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectDirection
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedElectricFieldAt
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
-import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave.Basic
+import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave.EnergyConservation
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Action.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
@@ -1000,6 +1002,7 @@ import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneProfile
 import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 import PhyslibFrontier.SpaceAndTime.SpaceTime.SecondPartial
 import PhyslibFrontier.SpaceAndTime.SpaceTime.WaveOperator
+import PhyslibFrontier.SpaceAndTime.Time.Derivatives
 import PhyslibFrontier.StatisticalMechanics.BoseEinsteinOccupation
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsDensityMatrix
 import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.GibbsState

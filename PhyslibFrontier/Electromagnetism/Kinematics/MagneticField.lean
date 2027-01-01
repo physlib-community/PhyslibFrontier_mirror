@@ -22,6 +22,9 @@ The magnetic field depends linearly on the potential. So the magnetic field matr
 potentials is the sum of their magnetic field matrices. This is used, for example, to add the
 magnetic field of a wave and that of its image in a mirror.
 
+The magnetic field matrix is also antisymmetric. This relates the two ways of pairing it with the
+spatial derivatives of the electric field.
+
 ## ii. Key results
 
 - `Electromagnetism.ElectromagneticPotential.magneticField_space_contDiff` : at a fixed time, the
@@ -37,6 +40,7 @@ magnetic field of a wave and that of its image in a mirror.
 
 - A. Smoothness of the magnetic field
 - B. The magnetic field matrix of a sum of potentials
+- C. The magnetic field matrix and the derivatives of the electric field
 
 ## iv. References
 
@@ -126,6 +130,24 @@ lemma magneticFieldMatrix_zero_potential {d : ℕ} (c : SpeedOfLight) :
   have he := magneticFieldMatrix_add (c := c) h h
   rw [zero_add] at he
   exact (add_left_cancel (he.symm.trans (add_zero _).symm))
+
+/-!
+
+## C. The magnetic field matrix and the derivatives of the electric field
+
+-/
+
+open Space in
+lemma sum_magneticFieldMatrix_mul_deriv_electricField_swap {d : ℕ} (c : SpeedOfLight)
+    (A : ElectromagneticPotential d) (t : Time) (x : Space d) :
+    ∑ i, ∑ j, A.magneticFieldMatrix c t x (i, j) * ∂[j] (A.electricField c t · i) x =
+      -∑ i, ∑ j, A.magneticFieldMatrix c t x (i, j) * ∂[i] (A.electricField c t · j) x := by
+  rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [A.magneticFieldMatrix_antisymm t x j i]
+  ring
 
 end ElectromagneticPotential
 
