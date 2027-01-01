@@ -29,11 +29,17 @@ changes only the phases of its two circular polarizations.
 
 - `Lorentz.Vector.PolarizationSpace.transport` : Lorentz transport of real polarizations.
 - `Lorentz.Vector.PolarizationSpace.transport_mul_apply` : successive changes of frame.
+- `Lorentz.Vector.PolarizationSpace.transport_transport_inv` : transporting back and forth restores
+  the polarization.
+- `Lorentz.Vector.PolarizationSpace.baseChange_transport_apply_congr` : a polarization field
+  transported from equal points along equal Lorentz transformations gives the same polarization.
 - `Lorentz.Vector.PolarizationSpace.transport_littleGroupRep_apply` : little-group covariance.
 - `Lorentz.Vector.PolarizationSpace.transport_eq_comp_transport` : transport along a product of
   Lorentz transformations.
 - `Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one` : the identity transformation
   leaves polarizations unchanged.
+- `Lorentz.Vector.PolarizationSpace.baseChange_transport_apply_of_eq_one` : the same holds for the
+  complex polarizations.
 - `Lorentz.Vector.PolarizationSpace.transport_eq_comp_littleGroupRep` : two `SL(2, ℂ)` matrices
   that take a four-momentum to the same momentum transport its polarizations in ways differing by
   the little-group action.
@@ -111,6 +117,14 @@ lemma transport_inv_transport (h : Λ • k = p) (x : PolarizationSpace k) :
   rw [transport_mk, transport_mk]
   exact mk_congr _ _ (inv_smul_smul _ _)
 
+/-- Transporting back by the inverse Lorentz transformation and then forward by the
+transformation itself restores the original polarization. -/
+lemma transport_transport_inv (h : Λ • k = p) (x : PolarizationSpace p) :
+    transport h (transport (inv_smul_eq_iff.mpr h.symm) x) = x := by
+  obtain ⟨ε, hε, rfl⟩ := exists_mk_eq x
+  rw [transport_mk, transport_mk]
+  exact mk_congr _ _ (smul_inv_smul _ _)
+
 /-- Transport of polarizations along a product of two Lorentz transformations is transport along
 the one applied first, followed by transport along the other. -/
 lemma transport_eq_comp_transport {Θ : LorentzGroup d} (e : Θ = Γ * Λ)
@@ -125,6 +139,40 @@ lemma transport_apply_of_eq_one (e : Λ = 1) (h : Λ • k = k) (x : Polarizatio
     transport h x = x := by
   subst e
   exact transport_one_apply x
+
+/-- A polarization field, transported from two equal points along two equal Lorentz
+transformations, gives the same complex polarization. -/
+lemma baseChange_transport_apply_congr {ι : Type*} {f : ι → Vector d}
+    (ψ : (i : ι) → ℂ ⊗[ℝ] PolarizationSpace (f i)) {i j : ι} (hij : i = j) (e : Λ = Γ)
+    (h : Λ • f i = p) (h' : Γ • f j = p) :
+    (transport h).baseChange ℂ (ψ i) = (transport h').baseChange ℂ (ψ j) := by
+  subst hij e
+  rfl
+
+/-- Transport of complex polarizations along a Lorentz transformation equal to the identity leaves
+them unchanged. -/
+lemma baseChange_transport_apply_of_eq_one (e : Λ = 1) (h : Λ • k = k)
+    (x : ℂ ⊗[ℝ] PolarizationSpace k) : (transport h).baseChange ℂ x = x := by
+  rw [show transport h = LinearMap.id from LinearMap.ext (transport_apply_of_eq_one e h),
+    LinearMap.baseChange_id, LinearMap.id_apply]
+
+/-- Transporting complex polarizations back by the inverse Lorentz transformation and then
+forward restores them. -/
+lemma baseChange_transport_baseChange_transport_inv (h : Λ • k = p)
+    (x : ℂ ⊗[ℝ] PolarizationSpace p) :
+    (transport h).baseChange ℂ ((transport (inv_smul_eq_iff.mpr h.symm)).baseChange ℂ x) = x := by
+  rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp,
+    show (transport h).comp (transport (inv_smul_eq_iff.mpr h.symm)) = LinearMap.id from
+      LinearMap.ext (transport_transport_inv h), LinearMap.baseChange_id, LinearMap.id_apply]
+
+/-- Transporting complex polarizations by a Lorentz transformation and then back by its inverse
+restores them. -/
+lemma baseChange_transport_inv_baseChange_transport (h : Λ • k = p)
+    (x : ℂ ⊗[ℝ] PolarizationSpace k) :
+    (transport (inv_smul_eq_iff.mpr h.symm)).baseChange ℂ ((transport h).baseChange ℂ x) = x := by
+  rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp,
+    show (transport (inv_smul_eq_iff.mpr h.symm)).comp (transport h) = LinearMap.id from
+      LinearMap.ext (transport_inv_transport h), LinearMap.baseChange_id, LinearMap.id_apply]
 
 /-!
 

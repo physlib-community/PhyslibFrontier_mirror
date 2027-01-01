@@ -3989,4 +3989,45 @@ the induced representation or a definition through the little-group generators),
 commutation relations `[W^μ, W^ν]` (the matrix form needs a Levi-Civita identity for `Λ`).
 
 Done: comparison of choices of transport. `SL2C/Basic.lean` `exists_eq_mul_of_toLorentzGroup_smul_eq` (two lifts taking `p` to the same `p'` differ by a little-group element `B`, `A' = A * B`). `PolarizationSpace/Transport.lean` section C: `transport_eq_comp_littleGroupRep` (`transport h' = transport h ∘ littleGroupRep v B` given `A₂ = A₁ * B`; the `hB` form avoids a membership proof in statements), `transport_eq_comp_transport` (product of Lorentz transformations) and `transport_apply_of_eq_one` in section A, beside `transport_mul_apply`; and `baseChange_transport_eq_comp_complexLittleGroupRep` (reviewers rejected it in `ComplexTransport.lean`, since it never mentions `complexTransport`; use `(transport h).baseChange ℂ` for complex transport along any `h`, not `complexTransport`, whose codomain `toLorentzGroup A • k` is not the target momentum). Photon lemmas sit with the definitions they mention (reviewers rejected them in `PhotonHelicityEquiv.lean`, since they never mention `photonHelicityEquiv`): `LinearPolarization.lean` section C, two lifts to one momentum rotate the linear polarizations by the angle of `w²` (`transport_linearPolarization_zero/_one`); `CircularPolarization.lean` section D, they multiply `circularPolarization c E s` by `helicityPhase ^ (-2 s)` (`baseChange_transport_circularPolarization`) so the line of one helicity is well defined (`span_baseChange_transport_circularPolarization_eq`); `PhotonHelicityEquiv.lean` section D keeps only `baseChange_transport_photonHelicityEquiv` (action on the two helicity amplitudes). `PhotonHelicityEquiv.lean` imports `ComplexTransport`; the other polarization files get `Transport` through `LinearPolarization.lean`. New `Poincare/StandardCircularPolarization.lean`: `ISL2C.standardCircularPolarization L s hp` (circular polarization carried along `L p`), its value at the reference momentum, nonzero, change of `L` (`_eq_smul`, `span_…_eq`), and the Poincaré covariance `baseChange_transport_standardCircularPolarization` (phase = helicity phase of the Wigner element `^ (-2 s)`, i.e. `helicityRepresentation c hE (-2 s) W 1`). Tips: a `variable (B : … q₀)` block with a `local notation` in a later section did not bring `B` into lemma statements here: pass `B`, `hB`, `h`, `h'` as explicit binders; `rw [wignerElement]` fails outside `WignerElement.lean`, use `lorentz_eq_mul_wignerElement L g p`, then `rw [hgk] at`. Docs: reviewers reject "two lifts to the same momentum" and a bare "the reference momentum" in docstrings: write "two `SL(2, ℂ)` matrices that take the momentum of a photon moving along the z axis to the same momentum".
-Next: the covariant (frame-independent) photon wave functions as sections `(k : orbit) → ℂ ⊗[ℝ] PolarizationSpace k` with the action `ψ ↦ phase • transport (g⁻¹ k → k) (ψ (g⁻¹ k))` and its equivalence with `inducedRepresentation … (complexLittleGroupRep q₀)` along `standardCircularPolarization`; the analogous transport for massive polarizations at rest (`polarizationEquiv` along orbits).
+Done: covariant polarization wave functions, for every orbit `q` (massive, massless, any). New
+`Poincare/PolarizationRepresentation.lean`: `ISL2C.polarizationRepresentation ℏ q :
+Representation ℂ ISL2C ((k : orbit q) → ℂ ⊗[ℝ] PolarizationSpace ↑k)` (`g ψ` at `k` is
+`translationPhase ℏ g k' • (transport _).baseChange ℂ (ψ k')`, `k' = toRestrictedLorentzGroup
+g⁻¹.lorentz • k`, transport along `toLorentzGroup g.lorentz` with
+`toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul g.lorentz k`, defeq since `lorentz_inv` is
+`rfl`), `_apply` (`rfl`), `_apply_tmul_mk` (on `a ⊗ₜ mk ε`), `_apply_eq_zero_iff`,
+`_ofTranslation_apply`, `_ofSL2C_apply`. New `Poincare/PolarizationRepresentationEquiv.lean`:
+`ISL2C.polarizationRepresentationEquiv ℏ L : (inducedRepresentation ℏ L (complexLittleGroupRep
+q)).Equiv (polarizationRepresentation ℏ q)` (`φ k ↦ (transport (L.toLorentzGroup_smul_eq k.2))
+.baseChange ℂ (φ k)`), `_apply`, `_symm_apply` (`rfl`), `_inducedRepresentation` (intertwining).
+`Transport.lean` section A gained `transport_transport_inv`, `baseChange_transport_apply_congr`
+(the dependent-type tool: a field `ψ : (i : ι) → ℂ ⊗ PolarizationSpace (f i)` transported from
+`i = j` along `Λ = Γ` agrees; reuse it whenever two orbit points are only propositionally equal,
+e.g. `toRestrictedLorentzGroup (g * h)⁻¹.lorentz • k` and the nested form), `_of_eq_one`,
+`baseChange_transport_baseChange_transport_inv`, `baseChange_transport_inv_baseChange_transport`.
+`StandardCircularPolarization.lean` (now imports `PolarizationRepresentation.lean`) section D:
+`polarizationRepresentation_apply_of_eq_smul_standardCircularPolarization` (explicit phase) and
+`polarizationRepresentation_apply_mem_span_standardCircularPolarization` (helicity is kept).
+Tips: when rewriting with `baseChange_transport_apply_congr`, give `(Λ := …)` (and `(Γ := …)`)
+explicitly, otherwise `e := rfl` or the `h'` argument fixes the wrong transformation and `rw`
+fails with a misleading "not type-correct" note; `toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul`
+does not `rw` on `g⁻¹.lorentz` (syntactically not `g.lorentz⁻¹`): use it through `exact` or a local
+`have hg (g) (k) : … := …`; a goal `t * a * h = t * h' * a` with defeq `h`, `h'` closes by
+`exact congrArg (· • x) (mul_right_comm _ _ _)` (`rw`/`ring` fail on the Circle coercion).
+Next (left out for size): photon helicity section of `PolarizationRepresentationEquiv.lean` (import
+`InducedRepresentationCongr`, `StandardCircularPolarization`, `PhotonHelicityEquiv`):
+`linearIndependent_standardCircularPolarization` in `StandardCircularPolarization.lean` (via
+`(linearIndependent_circularPolarization hE).map'` with the injective base-changed transport, then
+`fin_cases i <;> rfl`), `polarizationRepresentationEquiv_apply_of_eq_smul` (`φ k = a • circ s` ↦
+`a • standardCircularPolarization L s k.2`, `map_smul` then `rfl`),
+`trans_polarizationRepresentationEquiv_apply` (`(inducedRepresentationCongr ℏ L (photonHelicityEquiv
+c hE)).trans (polarizationRepresentationEquiv ℏ L)` sends `ψ` to `(ψ k).1 • scp 1 + (ψ k).2 • scp
+(-1)`) and the two iffs (covariant value in `ℂ ∙ scp L (±1) k.2` iff the other amplitude vanishes;
+`LinearIndependent.pair_iff`, `by rw [sub_smul, ha]; abel`); all were written and compiled once.
+Then: the same for massive vector bosons (`polarizationEquiv` at rest carried along
+`standardBoost`, relating `polarizationRepresentation ℏ (restMomentum c m)` to
+`inducedRepresentation … (spinOneRepresentation c hm)`, and the Proca potential
+`procaMomentumSpacePotential` as a representative of the covariant wave function); the `L²`
+version of `polarizationRepresentation` (needs a norm on the polarization classes, e.g. minus the
+Minkowski square of Lorenz-condition representatives: positive definite on the massive orbit, and
+on the massless one it is unchanged by gauge shifts, since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`).
