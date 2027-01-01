@@ -27,6 +27,10 @@ continuous, every four-momentum has a neighbourhood of finite measure. The four-
 component at most a real bound lie in a ball of spatial momenta, so they have finite measure too.
 So a square-integrable wave function cut off at a bounded energy is integrable.
 
+Parity and time reversal reverse the momentum of a particle. In spatial coordinates this is the
+reflection `p ↦ -p`, which keeps Lebesgue measure and the weight. So momentum reversal keeps the
+measure too.
+
 ## ii. Key results
 
 - `massiveOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
@@ -39,12 +43,14 @@ So a square-integrable wave function cut off at a bounded energy is integrable.
 - `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
   coordinates.
+- `measurePreserving_momentumReversal` : momentum reversal keeps the measure.
 
 ## iii. Table of contents
 
 - A. The measure in spatial coordinates
 - B. Lorentz invariance
 - C. Integrals in spatial coordinates
+- D. Momentum reversal
 
 ## iv. References
 
@@ -211,5 +217,25 @@ lemma integral_massiveOrbitMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpa
   rw [massiveOrbitMeasure, integral_map_equiv, integral_withDensity_eq_integral_toReal_smul
     (by fun_prop) (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   simp only [toReal_ofReal_one_div_two_mul_sqrt]
+
+/-!
+## D. Momentum reversal
+-/
+
+/-- Reversing the momentum keeps the invariant measure on the orbit. -/
+lemma measurePreserving_momentumReversal :
+    MeasurePreserving (momentumReversal q) (massiveOrbitMeasure hm ht)
+      (massiveOrbitMeasure hm ht) := by
+  refine ⟨(momentumReversal q).measurable, Measure.ext fun s hs => ?_⟩
+  rw [Measure.map_apply (momentumReversal q).measurable hs,
+    massiveOrbitMeasure_apply hm ht ((momentumReversal q).measurable hs),
+    massiveOrbitMeasure_apply hm ht hs]
+  have h : massiveOrbitEquiv hm ht ⁻¹' (momentumReversal q ⁻¹' s) =
+      Neg.neg ⁻¹' (massiveOrbitEquiv hm ht ⁻¹' s) := by
+    ext p
+    simp only [Set.mem_preimage, massiveOrbitEquiv_neg]
+  rw [h, ← (Measure.measurePreserving_neg (volume : Measure P)).setLIntegral_comp_preimage
+    ((massiveOrbitEquiv hm ht).measurable hs) (by fun_prop)]
+  simp only [norm_neg]
 
 end Lorentz.Vector

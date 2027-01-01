@@ -922,6 +922,7 @@ import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Reflection
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.AwayFromOrbitComponents
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
+import PhyslibFrontier.Relativity.LorentzGroup.Restricted.MomentumReversal
 import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 import PhyslibFrontier.Relativity.PauliMatrices.Basic
@@ -967,6 +968,7 @@ import PhyslibFrontier.Relativity.Poincare.SpinOneOperator
 import PhyslibFrontier.Relativity.Poincare.SpinOperator
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
 import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation

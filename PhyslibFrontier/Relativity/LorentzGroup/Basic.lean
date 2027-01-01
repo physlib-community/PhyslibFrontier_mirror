@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Tensorial
 /-!
 
@@ -34,7 +35,8 @@ four-vector. This is needed for the continuity of the representations of the Poi
 
 The parity transformation `LorentzGroup.parity` of Physlib reverses the spatial components of a
 four-vector and keeps its time component. Its matrix is the Minkowski matrix. It fixes every
-four-vector along the time axis, such as the four-momentum of a particle at rest.
+four-vector along the time axis, such as the four-momentum of a particle at rest. Applied twice it
+gives the identity. In a Minkowski product it can be moved from one four-vector to the other.
 
 ## ii. Key results
 
@@ -55,6 +57,10 @@ four-vector along the time axis, such as the four-momentum of a particle at rest
 - `LorentzGroup.parity_smul_apply` : parity multiplies each component of a four-vector by the
   diagonal entry of the Minkowski matrix.
 - `LorentzGroup.parity_smul_basis_inl` : parity fixes the time axis.
+- `LorentzGroup.parity_mul_parity` : parity applied twice is the identity.
+- `LorentzGroup.spatialPart_parity_smul` : parity reverses the spatial part of a four-vector.
+- `LorentzGroup.minkowskiProduct_parity_smul_left` : parity moves from one four-vector of a
+  Minkowski product to the other.
 
 ## iii. Table of contents
 
@@ -221,5 +227,35 @@ lemma parity_smul_basis_inl :
   · subst h
     rw [minkowskiMatrix.inl_0_inl_0, mul_one]
   · rw [mul_zero]
+
+/-- Applying parity twice gives the identity. -/
+lemma parity_mul_parity : (parity : LorentzGroup d) * parity = 1 :=
+  Subtype.ext minkowskiMatrix.sq
+
+/-- Reversing the spatial components of a four-vector twice gives it back. -/
+lemma parity_smul_parity_smul (v : Lorentz.Vector d) :
+    (parity : LorentzGroup d) • (parity : LorentzGroup d) • v = v := by
+  rw [smul_smul, parity_mul_parity, one_smul]
+
+/-- Parity keeps the time component of a four-vector. -/
+lemma timeComponent_parity_smul (v : Lorentz.Vector d) :
+    ((parity : LorentzGroup d) • v).timeComponent = v.timeComponent := by
+  rw [Lorentz.Vector.timeComponent, parity_smul_apply, minkowskiMatrix.inl_0_inl_0, one_mul]
+
+/-- Parity reverses the spatial part of a four-vector. -/
+lemma spatialPart_parity_smul (v : Lorentz.Vector d) :
+    ((parity : LorentzGroup d) • v).spatialPart = -v.spatialPart := by
+  ext i
+  rw [Lorentz.Vector.spatialPart_apply_eq_toCoord, parity_smul_apply,
+    minkowskiMatrix.inr_i_inr_i, PiLp.neg_apply, Lorentz.Vector.spatialPart_apply_eq_toCoord,
+    neg_one_mul]
+
+open scoped Lorentz.Vector in
+/-- Reversing the spatial components of the first four-vector in a Minkowski product is the same
+as reversing those of the second. -/
+lemma minkowskiProduct_parity_smul_left (u v : Lorentz.Vector d) :
+    ⟪(parity : LorentzGroup d) • u, v⟫ₘ = ⟪u, (parity : LorentzGroup d) • v⟫ₘ := by
+  conv_lhs => rw [← parity_smul_parity_smul v]
+  rw [Lorentz.Vector.minkowskiProduct_invariant]
 
 end LorentzGroup

@@ -1,0 +1,204 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
+/-!
+
+# Time reversal of massive one-particle states of spin `j`
+
+## i. Overview
+
+Time reversal sends a particle moving with momentum `p⃗` and spin component `s` along an axis to a
+particle moving with momentum `-p⃗` and spin component `-s`. It keeps the energy. In quantum
+mechanics it acts by an antiunitary operator. Such an operator is antilinear and turns every
+overlap of two states into its complex conjugate. In this module we build time reversal on the
+one-particle space of a particle of positive mass `m` and spin `j = n / 2`, the space of
+`Lorentz.ISL2C.inducedUnitaryRepresentationSpin`. Here `c` is the speed of light.
+
+Time reversal is `Lorentz.ISL2C.timeReversalSpin c hm n`. At each four-momentum, the new spin
+state is the spin flip `Lorentz.Vector.spinFlip n` of the old spin state at the four-momentum with
+reversed momentum. Momentum reversal on the mass shell is `Lorentz.Vector.momentumReversal`. The
+spin flip is time reversal of the spin states at rest. Momentum reversal keeps the invariant
+measure `d³p / (2 p⁰)` on the mass shell, so the new wave function is again square integrable,
+with the same norm. As in Weinberg's
+treatment of the states built with the standard boosts `Lorentz.ISL2C.standardBoost`, no Wigner
+rotation enters.
+
+Applying time reversal twice multiplies every state by `(-1) ^ n`. For half-integer spin every
+state is then orthogonal to its time reverse, and no nonzero state is sent to a multiple of itself.
+This is Kramers' theorem for a free massive particle.
+
+Time reversal turns a translation by the four-vector `a` into the translation by
+`-(LorentzGroup.parity • a)`, the four-vector with opposite time component and the same spatial
+part. This is the time-reversed translation.
+
+The action of time reversal on rotations, on boosts, on the spin operators and on the
+four-momentum operators is not treated here.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.timeReversalSpin` : time reversal of massive states of spin `n / 2`, an
+  antiunitary operator.
+- `Lorentz.ISL2C.coeFn_timeReversalSpin` : the new spin state is the spin flip of the old one at
+  the reversed momentum.
+- `Lorentz.ISL2C.inner_timeReversalSpin_timeReversalSpin` : it turns overlaps into their complex
+  conjugates.
+- `Lorentz.ISL2C.timeReversalSpin_timeReversalSpin` : applied twice it multiplies every state by
+  `(-1) ^ n`.
+- `Lorentz.ISL2C.inner_timeReversalSpin_eq_zero` and `Lorentz.ISL2C.timeReversalSpin_ne_smul_self` :
+  Kramers' theorem for half-integer spin.
+- `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation` : time reversal
+  reverses the time component of a translation.
+
+## iii. Table of contents
+
+- A. Time reversal
+- B. The square of time reversal and Kramers' theorem
+- C. Poincaré transformations
+
+## iv. References
+
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, the action of time reversal on
+  massive one-particle states, which reverses the momentum and flips the spin.
+  [ref: weinberg1995_qft1]
+* Wikipedia, Kramers' theorem, section Mathematical statement and proof, time reversal of spin
+  states as an antiunitary operator with square `-1` for half-integer spin.
+  <https://en.wikipedia.org/wiki/Kramers%27_theorem#Mathematical_statement_and_proof>.
+  [ref: wikipedia_kramers_theorem]
+* Wikipedia, T-symmetry, section Anti-unitary representation of time reversal.
+  <https://en.wikipedia.org/wiki/T-symmetry#Anti-unitary_representation_of_time_reversal>.
+  [ref: wikipedia_t_symmetry]
+
+-/
+
+@[expose] public noncomputable section
+
+namespace Lorentz.ISL2C
+
+open Lorentz.Vector MeasureTheory
+open scoped Lorentz.Vector
+
+variable (c : SpeedOfLight) {m : ℝ} (hm : 0 < m) (n : ℕ)
+
+local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+local notation "hRev" => measurePreserving_momentumReversal (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+/-!
+
+## A. Time reversal
+
+-/
+
+/-- Time reversal of the states of a particle of positive mass `m` and spin `n / 2`. Here `c` is
+the speed of light. The new wave function at the four-momentum `k` is the spin flip of the old
+wave function at the four-momentum with reversed momentum. It is antiunitary. -/
+def timeReversalSpin :
+    Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ ≃ₗᵢ⋆[ℂ] Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ :=
+  let J : EuclideanSpace ℂ (Fin (n + 1)) →SL[starRingEnd ℂ] EuclideanSpace ℂ (Fin (n + 1)) :=
+    (spinFlip n).toContinuousLinearEquiv.toContinuousLinearMap
+  let J' : EuclideanSpace ℂ (Fin (n + 1)) →SL[starRingEnd ℂ] EuclideanSpace ℂ (Fin (n + 1)) :=
+    (spinFlip n).symm.toContinuousLinearEquiv.toContinuousLinearMap
+  let hR := hRev
+  { toLinearEquiv := LinearEquiv.ofLinearMap
+      ((J.compLpₗ 2 μₘ).comp (Lp.compMeasurePreservingₗ ℂ _ hR))
+      ((J'.compLpₗ 2 μₘ).comp (Lp.compMeasurePreservingₗ ℂ _ hR))
+      (J.compLpₗ_comp_compMeasurePreservingₗ_comp_eq_id J' (spinFlip n).apply_symm_apply hR hR
+        momentumReversal_momentumReversal)
+      (J'.compLpₗ_comp_compMeasurePreservingₗ_comp_eq_id J (spinFlip n).symm_apply_apply hR hR
+        momentumReversal_momentumReversal)
+    norm_map' f := (ContinuousLinearMap.norm_compLp_of_isometry (spinFlip n).isometry _).trans
+      (Lp.norm_compMeasurePreserving f hR) }
+
+/-- At almost every four-momentum `k`, the time-reversed wave function is the spin flip of the old
+wave function at the four-momentum with reversed momentum. -/
+lemma coeFn_timeReversalSpin (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n f =ᵐ[μₘ] fun k => spinFlip n (f (momentumReversal _ k)) :=
+  ContinuousLinearMap.coeFn_compLpₗ_comp_compMeasurePreservingₗ _ hRev f
+
+/-- Time reversal turns the overlap of two massive states of spin `n / 2` into its complex
+conjugate. -/
+lemma inner_timeReversalSpin_timeReversalSpin (f g : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inner ℂ (timeReversalSpin c hm n f) (timeReversalSpin c hm n g) = inner ℂ g f := by
+  rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
+  calc ∫ k, inner ℂ ((timeReversalSpin c hm n f) k) ((timeReversalSpin c hm n g) k) ∂μₘ
+      = ∫ k, inner ℂ (g (momentumReversal _ k)) (f (momentumReversal _ k)) ∂μₘ := by
+        refine integral_congr_ae ?_
+        filter_upwards [coeFn_timeReversalSpin c hm n f, coeFn_timeReversalSpin c hm n g]
+          with k hf hg
+        rw [hf, hg, inner_spinFlip_spinFlip]
+    _ = ∫ k, inner ℂ (g k) (f k) ∂μₘ :=
+        (hRev).integral_comp' fun k => inner ℂ (g k) (f k)
+
+/-!
+
+## B. The square of time reversal and Kramers' theorem
+
+-/
+
+/-- Applying time reversal twice multiplies every massive state of spin `n / 2` by `(-1) ^ n`. -/
+lemma timeReversalSpin_timeReversalSpin (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (timeReversalSpin c hm n f) = (-1 : ℂ) ^ n • f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n (timeReversalSpin c hm n f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_timeReversalSpin c hm n f),
+    Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k h1 h2 h3
+  rw [h1, h2, h3, momentumReversal_momentumReversal, spinFlip_spinFlip, Pi.smul_apply]
+
+/-- For half-integer spin every massive one-particle state is orthogonal to its time reverse. -/
+lemma inner_timeReversalSpin_eq_zero (hn : Odd n) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inner ℂ f (timeReversalSpin c hm n f) = 0 := by
+  have h := inner_timeReversalSpin_timeReversalSpin c hm n (timeReversalSpin c hm n f) f
+  rw [timeReversalSpin_timeReversalSpin, hn.neg_one_pow, neg_one_smul, inner_neg_left] at h
+  linear_combination -h / 2
+
+/-- For half-integer spin time reversal sends no nonzero massive one-particle state to a multiple
+of itself. -/
+lemma timeReversalSpin_ne_smul_self (hn : Odd n)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ} (hf : f ≠ 0) (a : ℂ) :
+    timeReversalSpin c hm n f ≠ a • f := by
+  intro h
+  have h0 := inner_timeReversalSpin_eq_zero c hm n hn f
+  rw [h, inner_smul_right, inner_self_eq_norm_sq_to_K, mul_eq_zero] at h0
+  rcases h0 with ha | h0
+  · rw [ha, zero_smul, LinearIsometryEquiv.map_eq_zero_iff] at h
+    exact hf h
+  · exact hf (by simpa using h0)
+
+/-!
+
+## C. Poincaré transformations
+
+-/
+
+/-- Time reversal turns a translation by the four-vector `a` into the translation by the
+time-reversed four-vector, with opposite time component and the same spatial part. -/
+lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ) (a : SpaceTime 3)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation a) f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n
+        (ofTranslation (-((LorentzGroup.parity : LorentzGroup 3) • a)))
+        (timeReversalSpin c hm n f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n
+      (inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation a) f),
+    (hRev).quasiMeasurePreserving.ae
+      (coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n a f),
+    coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n _ (timeReversalSpin c hm n f),
+    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, LinearIsometryEquiv.map_smulₛₗ, minkowskiProduct_momentumReversal,
+    map_neg, neg_div, Circle.exp_neg, Circle.coe_inv_eq_conj]
+
+end Lorentz.ISL2C
