@@ -26,6 +26,7 @@ contractions directly from scalar anticommutators with annihilation operators.
 
 - A. The two-point function
 - B. Annihilation operators
+- C. Complex labels
 
 ## iv. References
 
@@ -115,5 +116,24 @@ lemma twoPointFunction_of_annihilation (B : CARSystem g (H →L[ℂ] H)) (h : �
     ContinuousLinearMap.star_eq_adjoint,
     ContinuousLinearMap.adjoint_inner_left, he, inner_smul_right,
     inner_self_eq_one_of_norm_eq_one h, mul_one]
+
+/-!
+
+## C. Complex labels
+
+-/
+
+/-- If the two-point function of fields with complex labels is the one-particle inner product, as in
+the vacuum, then multiplying the label by the imaginary unit `I` multiplies the vector the field
+creates from the state by `I`. -/
+lemma apply_I_smul_apply_of_twoPointFunction_eq_inner {ι : Type*} [Fintype ι]
+    (D : CARSystem (innerₗ (EuclideanSpace ℂ ι)) (H →L[ℂ] H))
+    (hv : ∀ x y, D.twoPointFunction Ψ x y = ⟪x, y⟫_ℂ) (x : EuclideanSpace ℂ ι) :
+    D (I • x) Ψ = I • D x Ψ := by
+  have h (y z : EuclideanSpace ℂ ι) : ⟪D y Ψ, D z Ψ⟫_ℂ = ⟪y, z⟫_ℂ := by
+    rw [D.inner_apply_left, ← D.twoPointFunction_eq_inner, hv]
+  rw [← sub_eq_zero, ← inner_self_eq_zero (𝕜 := ℂ)]
+  simp only [inner_sub_left, inner_sub_right, inner_smul_left, inner_smul_right, h, conj_I]
+  ring
 
 end QuantumMechanics.CARSystem

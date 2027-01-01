@@ -6,8 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.TransverseFieldIsingChain.AnnihilationOperator
-public import PhyslibFrontier.QuantumMechanics.CARSystem.LeftArakiWyss
 public import PhyslibFrontier.QuantumMechanics.CARSystem.OfAnnihilation
+public import PhyslibFrontier.QuantumMechanics.CARSystem.RightArakiWyss
 
 /-!
 # Quasi-free site occupation states of the transverse-field Ising chain
@@ -23,6 +23,8 @@ not to the excitations that diagonalize the Hamiltonian.
 
 - `siteCARSystem` combines the two site Majoranas into a field with complex labels.
 - `isQuasiFree_occupationState` gives Wick's rule for every occupation pattern.
+- `isQuasiFree_leftArakiWyss` and `isQuasiFree_rightArakiWyss` give Wick's rule for both
+  Araki–Wyss representations on a doubled chain.
 
 ## iii. Table of contents
 
@@ -103,6 +105,12 @@ lemma twoPointFunction_leftArakiWyss (x y : EuclideanSpace ℂ (Fin n)) :
     ((siteCARSystem (n + n)).leftArakiWyss ρ).twoPointFunction (occupationState ∅) x y =
       CARSystem.arakiWyssTwoPointFunction ρ x y :=
   CARSystem.twoPointFunction_leftArakiWyss ρ twoPointFunction_occupationState_empty x y
+
+/-- The empty state of a doubled chain obeys Wick's rule for the right Araki–Wyss fields at every
+choice of site occupations. -/
+lemma isQuasiFree_rightArakiWyss :
+    ((siteCARSystem (n + n)).rightArakiWyss ρ).IsQuasiFree (occupationState ∅) :=
+  (isQuasiFree_occupationState ∅).1.rightArakiWyss ρ twoPointFunction_occupationState_empty
 
 variable? {H : Type*} [QuantumHilbertSpace H] =>
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

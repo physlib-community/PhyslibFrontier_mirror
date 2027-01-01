@@ -55,6 +55,8 @@ product space have a representation on a fermionic Fock space
   of a field polynomial.
 - `CARSystem.exists_norm_lift_le` : each field polynomial is bounded uniformly over CAR systems.
 - `CARSystem.inner_annihilation_prod` : single contractions on the vacuum.
+- `CARSystem.inner_prod_eq_zero_of_apply_eq_self` : odd correlations vanish in a vector fixed by a
+  self-adjoint operator that anticommutes with the fields.
 
 ## iii. Table of contents
 
@@ -359,6 +361,22 @@ lemma inner_annihilation_prod (B : CARSystem g (H →L[ℂ] H)) (a : H →L[ℂ]
       List.length_cons, Fin.sum_univ_succ]
     rw [← B.inner_apply_left y, ih]
     simp [pow_succ, ← B.inner_apply_left, Finset.sum_neg_distrib, sub_eq_add_neg]
+
+/-- The expectation value of a product of an odd number of fields vanishes in a vector left
+unchanged by a self-adjoint operator `Γ` that anticommutes with the fields. -/
+lemma inner_prod_eq_zero_of_apply_eq_self (B : CARSystem g (H →L[ℂ] H)) {Γ : H →L[ℂ] H}
+    (hs : IsSelfAdjoint Γ) (ha : ∀ x, Γ * B x = -(B x * Γ)) (hΨ : Γ Ψ = Ψ) (l : List V)
+    (hl : Odd l.length) : ⟪Ψ, (l.map B).prod Ψ⟫_ℂ = 0 := by
+  have h (m : List V) : Γ * (m.map B).prod = (-1 : ℤ) ^ m.length • ((m.map B).prod * Γ) := by
+    induction m with
+    | nil => simp
+    | cons x m ih =>
+      rw [List.map_cons, List.prod_cons, ← mul_assoc, ha, neg_mul, mul_assoc, ih, mul_smul_comm,
+        ← mul_assoc, List.length_cons, pow_succ, mul_neg_one, neg_smul]
+  have he := hs.isSymmetric.apply_clm Ψ ((l.map B).prod Ψ)
+  rw [hΨ, ← mul_apply_eq_comp, h, hl.neg_one_pow, neg_one_smul, neg_apply, mul_apply_eq_comp, hΨ,
+    inner_neg_right] at he
+  linear_combination ((1 : ℂ) / 2) * he
 
 end CARSystem
 
