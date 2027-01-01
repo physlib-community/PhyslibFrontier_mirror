@@ -159,23 +159,51 @@ they are Minkowski squares of four-momenta.
   parts and `Im u < 0` at `u`-channel real parts. `PhysicalRegion.lean` has the causal character of
   the incoming pair and `Mandelstam.lean` the complex Minkowski form of `mandelstam`. The tubes are
   not intersected with the shell, and no connectedness or analyticity is proved.
+- `CenterOfMassEnergyFraction.lean` and `RelativeMomentum.lean`: with `P = k₀ + k₁`
+  (`totalMomentum`, in `Basic.lean`; `momentumSquare` is in `Mandelstam.lean`), each momentum
+  splits into an energy fraction of `P` (`centerOfMassEnergyFraction`, with
+  `relativeMomentumSquare`, in `CenterOfMassEnergyFraction.lean`) and a relative momentum
+  orthogonal to it,
+  `r` (incoming) and `q` (outgoing, from `-k₂`). Proved: orthogonality, `r²` and `q²` from `s`
+  and the masses, `t` from `r · q`, and covariance under the complex Lorentz group.
+- `TransverseMomentum.lean`: `e` (`transverseMomentum`), the part of `q` orthogonal to `r`, its
+  orthogonality to `P`, `r`, `k₀` and `k₁`, its expression in the momenta, and covariance.
 
 ## Next steps
 
-1. Handle remaining exceptional spans (including nonzero null residuals) and classification
-   for the identity component.
-2. Show that real configurations are on the frontier of the pair tubes and of `crossingTube`:
-   real kinematics are limits of `ofRealImaginary K (t • Q)` as `t → 0+` (needs continuity of
-   `ofReal`, a scalar action on kinematics for `t • Q`, and a witness `Q` with particles `0`, `1`
-   and `3` in the cones, e.g. `ofIncomingOutgoing 0 e 0 e` with `e` the time unit vector; real
-   vectors are not in the forward tube since `0` is not in the open cone).
-3. Prove the tube domains connected (a module structure or homeomorphism with real kinematics and
-   imaginary parts in a convex cone is needed), add the `t`-channel, and intersect with the mass
-   shell to obtain on-shell complex points near each physical point (the `hb`, `hl` hypotheses of
-   `isScalarCrossingOn_mandelstamAmplitude`).
-4. Construct local representatives for two-variable descent, extend it beyond non-null
-   residuals and full-group invariance, and develop distributional boundary values.
-5. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
+1. `HasNondegenerateScatteringPlane.lean`: a `Prop` structure with fields
+   `mandelstam_ne_zero` (`s ≠ 0`), `minkowskiProduct_self_incomingRelativeMomentum_ne_zero` and
+   `minkowskiProduct_self_transverseMomentum_ne_zero`; `.smul` from the covariance lemmas; and
+   `.hasNonNullResiduals` when `k₀² ≠ 0`. The residual of `k₁` off `k₀` is non-null (if its
+   square vanishes it is orthogonal to `P`, so it is a multiple of `r`, which forces the multiple
+   to be zero and then `1 = 0`); state that as its own lemma in `RelativeMomentum.lean`. The
+   residual of `k₂` off `k₀`, `k₁` is `-e`, by
+   `momentum_two_add_smul_momentum_zero_add_smul_momentum_one_eq_neg_transverseMomentum`.
+2. Local analytic lift `mandelstamSection Z : ℂ × ℂ → TwoToTwoKinematics ComplexVector` in its
+   own file. Put `z = (w/s)^½`, `β = (ρ₀₁(w)/r²)^½`, where `ρ₀₁(w)` is `relativeMomentumSquare`
+   of the incoming masses at `w`, `x = ((α(w) - γ(w))² w + ρ₀₁(w) + ρ₂₃(w) - v)/(2 β r²)` and
+   `y = ((ρ₂₃(w) - x² r²)/e²)^½`. The momenta are `α z P + β r`, `(1-α) z P - β r`,
+   `-(γ z P + x r + y e)`, `-((1-γ) z P - x r - y e)`. Then `s = w`, `t = v` (if `w ≠ 0`,
+   `β ≠ 0`), the masses are kept (`w ≠ 0`), it is `Z` at `Z.mandelstamPair` (`z = β = y = 1`,
+   `x = r·q/r²`), and its components are analytic there (`AnalyticAt.cpow`, bases equal `1`).
+   About 450 lines; `Complex.cpow_ofNat_inv_pow` gives the squares.
+3. Prove the converse `HasNonNullResiduals Z → s ≠ 0 → HasNondegenerateScatteringPlane Z`:
+   `r² = 0` would make `r` orthogonal to `k₀` and `k₁`, against the second residual; and the
+   third residual differs from `-e` by a null vector of the span orthogonal to both. Then show
+   `HasNonNullResiduals` is open (for example by Gram determinants), and use the lift to
+   discharge `hi` and `hl` of `isScalarCrossingOn_mandelstamAmplitude` on the on-shell momenta
+   with non-null residuals and `mandelstamPair` in an open set with `s ≠ 0`, for amplitudes
+   analytic in the momentum components (`AnalyticAt.pi`).
+4. Tubes: for real `K` in `physicalRegion c m 0 1`, the incoming total momentum of the lift is
+   `z • (k₀ + k₁)` with `k₀ + k₁` future timelike, and `Im z` has the sign of `Im s` near the
+   base point. So the lift lies in `pairForwardTube 0 1` or `pairBackwardTube 0 1`, and physical
+   points are limits of on-shell tube points. Relabel with `Equiv.swap 1 j` for other channels.
+5. Prove the tube domains and the on-shell domains connected (the `hc` hypothesis of
+   `isScalarCrossingOn_mandelstamAmplitude`) and add the `t`-channel tube.
+6. Handle remaining exceptional spans (including nonzero null residuals, forward scattering and
+   `s = 0`) and classification for the identity component.
+7. Extend descent beyond full-group invariance and develop distributional boundary values.
+8. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
 

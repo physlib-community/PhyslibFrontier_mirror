@@ -19,6 +19,8 @@ Mandelstam invariants.
 ## ii. Key results
 
 - `TwoToTwoKinematics.mandelstam_complexLorentzGroup_smul` gives Lorentz invariance.
+- `TwoToTwoKinematics.totalMomentum_complexLorentzGroup_smul` gives Lorentz covariance of the
+  total momentum of a pair.
 - `TwoToTwoKinematics.isOnShell_complexLorentzGroup_smul_iff` gives mass-shell invariance.
 
 ## iii. Table of contents
@@ -74,6 +76,21 @@ lemma mandelstam_complexLorentzGroup_smul (i j : Fin 4) :
     (L • Z).mandelstam i j = Z.mandelstam i j := by
   simp only [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply,
     momentum_complexLorentzGroup_smul, ← map_add, minkowskiProduct_complexLorentzGroup_apply]
+
+/-- A complex Lorentz transformation of the momenta transforms the total momentum of particles
+`0` and `1`. -/
+@[simp]
+lemma totalMomentum_complexLorentzGroup_smul :
+    (L • Z).totalMomentum = L.val Z.totalMomentum := by
+  simp only [totalMomentum_eq_momentum_zero_add_momentum_one, momentum_complexLorentzGroup_smul,
+    map_add]
+
+/-- Complex Lorentz transformations preserve the mass square of each particle. -/
+@[simp]
+lemma momentumSquare_complexLorentzGroup_smul (i : Fin 4) :
+    (L • Z).momentumSquare i = (Z.momentumSquare i : ℂ) := by
+  simp only [momentumSquare_eq_complexVector_minkowskiProduct, momentum_complexLorentzGroup_smul,
+    minkowskiProduct_complexLorentzGroup_apply]
 
 /-- The complex mass shell is invariant under complex Lorentz transformations. -/
 @[simp]

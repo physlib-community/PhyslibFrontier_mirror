@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
+public import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
 public import Mathlib.Algebra.BigOperators.Fin
 /-!
 
@@ -49,6 +50,7 @@ Physlib's Minkowski product is mostly minus, as in the reference of Mizera below
 - `TwoToTwoKinematics.map` : the kinematics carried to another momentum space.
 - `TwoToTwoKinematics.mem_range_map_iff` : the kinematics carried by an injective map are those
   with all four four-momenta in its range.
+- `TwoToTwoKinematics.totalMomentum` : the total four-momentum of the particles `0` and `1`.
 
 ## iii. Table of contents
 
@@ -58,6 +60,7 @@ Physlib's Minkowski product is mostly minus, as in the reference of Mizera below
 - D. Relabelling the particles
 - E. Lorentz transformations
 - F. Maps between momentum spaces
+- G. The total momentum of the incoming pair
 
 ## iv. References
 
@@ -244,5 +247,24 @@ lemma mem_range_map_iff {f : F} (hf : Function.Injective f) {K' : TwoToTwoKinema
 /-- Relabelling the particles by the permutation `σ` and then carrying the four-momenta by the map
 `f` gives the same result as doing so in the other order. -/
 lemma map_perm_smul (f : F) (σ : Equiv.Perm (Fin 4)) : (σ • K).map f = σ • K.map f := rfl
+
+/-!
+
+## G. The total momentum of the incoming pair
+
+-/
+
+/-- The total four-momentum of the particles `0` and `1`. -/
+def totalMomentum (K : TwoToTwoKinematics V) : V := K.momentum 0 + K.momentum 1
+
+lemma totalMomentum_eq_momentum_zero_add_momentum_one :
+    K.totalMomentum = K.momentum 0 + K.momentum 1 := rfl
+
+/-- By conservation of four-momentum, the four-momentum of particle `3` is minus the sum of the
+total four-momentum of the particles `0` and `1` and the four-momentum of particle `2`. -/
+lemma momentum_three_eq_neg_totalMomentum_add :
+    K.momentum 3 = -(K.totalMomentum + K.momentum 2) := by
+  rw [totalMomentum_eq_momentum_zero_add_momentum_one, momentum_zero_add_momentum_one]
+  abel
 
 end TwoToTwoKinematics

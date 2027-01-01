@@ -101,6 +101,23 @@ lemma minkowskiProduct_add_add_self (p q : ComplexVector) :
   rw [LinearMap.map_add₂, map_add, map_add, minkowskiProduct_symm q p]
   ring
 
+/-- Subtracting from a complex Lorentz vector `v` its projection `α • P` along `P` leaves a
+vector Minkowski-orthogonal to `P`. -/
+lemma minkowskiProduct_sub_smul_eq_zero {v P : ComplexVector} {α : ℂ}
+    (h : minkowskiProduct v P = α * minkowskiProduct P P) :
+    minkowskiProduct (v - α • P) P = 0 := by
+  rw [LinearMap.map_sub₂, LinearMap.map_smul₂, h, smul_eq_mul, sub_self]
+
+/-- The Minkowski square of a complex Lorentz vector after subtracting its projection `α • P`
+along `P` is reduced by the square of that projection. -/
+lemma minkowskiProduct_sub_smul_self {v P : ComplexVector} {α : ℂ}
+    (h : minkowskiProduct v P = α * minkowskiProduct P P) :
+    minkowskiProduct (v - α • P) (v - α • P) =
+      minkowskiProduct v v - α ^ 2 * minkowskiProduct P P := by
+  rw [map_sub, map_smul, minkowskiProduct_sub_smul_eq_zero h, _root_.smul_zero, sub_zero,
+    LinearMap.map_sub₂, LinearMap.map_smul₂, minkowskiProduct_symm P, h, smul_eq_mul]
+  ring
+
 /-!
 
 ## B. Lorentz invariance

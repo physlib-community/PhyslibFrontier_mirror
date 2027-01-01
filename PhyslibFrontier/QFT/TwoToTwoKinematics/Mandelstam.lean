@@ -43,6 +43,7 @@ of one function of `s`, `t` and `u`.
 ## ii. Key results
 
 - `TwoToTwoKinematics.mandelstam` : the Mandelstam invariant of two of the four particles.
+- `TwoToTwoKinematics.momentumSquare` : the Minkowski square of the four-momentum of a particle.
 - `TwoToTwoKinematics.mandelstam_zero_one_eq_mandelstam_two_three` : conservation of four-momentum
   gives the Mandelstam variable `s` from either pair of particles.
 - `TwoToTwoKinematics.mandelstam_zero_one_add_mandelstam_zero_two_add_mandelstam_zero_three` :
@@ -111,6 +112,10 @@ four-momentum with itself. All four-momenta are counted as incoming. The Mandels
 `0, 1`, `0, 2` and `0, 3`. -/
 noncomputable def mandelstam (i j : Fin 4) : R :=
   minkowskiForm (K.momentum i + K.momentum j) (K.momentum i + K.momentum j)
+
+/-- The Minkowski square of the four-momentum of a particle, its mass square when on shell. -/
+noncomputable def momentumSquare (i : Fin 4) : R :=
+  minkowskiForm (K.momentum i) (K.momentum i)
 
 /-- The Mandelstam invariant of two particles is the Minkowski product of their total
 four-momentum with itself, in any momentum space with a Minkowski product. -/
@@ -275,6 +280,14 @@ lemma mandelstam_eq_complexVector_minkowskiProduct :
     Z.mandelstam i j = minkowskiProduct (Z.momentum i + Z.momentum j)
       (Z.momentum i + Z.momentum j) := by
   rw [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply]
+
+/-- For complex four-momenta, the Minkowski square of the total momentum of particles `0` and `1`
+is the Mandelstam variable `s`. -/
+lemma minkowskiProduct_self_totalMomentum :
+    ComplexVector.minkowskiProduct Z.totalMomentum Z.totalMomentum = Z.mandelstam 0 1 := rfl
+
+lemma momentumSquare_eq_complexVector_minkowskiProduct :
+    Z.momentumSquare i = ComplexVector.minkowskiProduct (Z.momentum i) (Z.momentum i) := rfl
 
 /-- The real part of a Mandelstam invariant is the difference of the invariants of the real
 and imaginary momenta. -/
