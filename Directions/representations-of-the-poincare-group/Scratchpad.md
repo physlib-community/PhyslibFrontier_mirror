@@ -3493,7 +3493,7 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
    unbounded operators; the commuting resolvents are done). The massive Pauli–Lubanski
    operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done); next for them:
    their dense domain and Poincaré covariance are done (see Done). Next: possibly
-   essential self-adjointness on the states of bounded four-momentum, `W²` and `W·P` restated on
+   `W²` and `W·P` restated on
    that dense set without domain hypotheses (the matrix-level canonical-spin formulas
    `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost` are done, see Done, and so
    is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e., see Done; next for
@@ -3693,3 +3693,5 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
 The invariant is `sum_squares_linearBasis_equivFun_littleGroupRep`. The positive quarter turn about z sends the transverse amplitudes to `(-y, x)`.
 
 Done: PolarizationSpace/TransportEquiv and Irreducible transfer real and complex irreducibility along orbits. PolarizationSpace/IrreducibleOnShell proves the real versus complex contrast at nonzero null momentum and covers complex polarizations at all timelike momenta. Next: compare choices of transport.
+
+Done: PauliLubanskiOperator.lean moved to PauliLubanskiOperator/Basic.lean. `PauliLubanskiOperator/SelfAdjoint.lean` identifies the adjoint and proves self-adjointness (measurable `L`). `PauliLubanskiOperator/Core.lean` (reviewers wanted the core, a separate named property, in its own file): the cut-off commutes with each component, convergence as the cut-off is lifted, and states of bounded four-momentum form a graph core. Shared helper `Restricted/Basic.lean` `toLp_indicator_ae_eq_zero_of_lt_norm` (a cut-off state vanishes beyond the bound; reviewers rejected repeating it, reuse it). Tip: a CLM applied to an indicator is `(Set.indicator_smul_apply S M f k).symm` by defeq with `ContinuousLinearMap.applyModule` (reviewers reject unfolding `Set.indicator`). Next: Casimir identities on this core and massless operators.

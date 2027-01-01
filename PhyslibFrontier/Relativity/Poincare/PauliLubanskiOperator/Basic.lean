@@ -309,6 +309,18 @@ lemma dense_domain_pauliLubanskiOperator (hL : Measurable fun p => (L p).1) (μ 
   rintro f ⟨r, hf⟩
   exact mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL μ r f hf
 
+/-- Cutting a state off at bounded four-momentum puts it in the domain of every
+Pauli–Lubanski component. -/
+lemma toLp_indicator_mem_domain_pauliLubanskiOperator
+    (hL : Measurable fun p => (L p).1) (μ : Fin 1 ⊕ Fin 3) (r : ℝ)
+    {f : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) →
+      EuclideanSpace ℂ (Fin (n + 1))}
+    (hf : MemLp ({k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) |
+      ‖(k : Vector 3)‖ ≤ r}.indicator f) 2 ρ) :
+    hf.toLp _ ∈ (pauliLubanskiOperator ρ L n μ).domain :=
+  mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL μ r _
+    (toLp_indicator_ae_eq_zero_of_lt_norm hf)
+
 /-!
 
 ## D. Poincaré covariance

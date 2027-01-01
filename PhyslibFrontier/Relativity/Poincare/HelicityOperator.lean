@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator
+public import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Basic
 /-!
 
 # The helicity operator of a massive particle

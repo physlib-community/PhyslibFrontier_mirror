@@ -162,6 +162,10 @@ lemma measurableSet_abs_minkowskiProduct_le {q : Vector d} (a : Vector d) (r : �
     MeasurableSet {k : MulAction.orbit (restricted d) q | |⟪(k : Vector d), a⟫ₘ| ≤ r} :=
   measurableSet_le (Continuous.measurable (by fun_prop)) measurable_const
 
+lemma measurableSet_norm_le {q : Vector d} (r : ℝ) :
+    MeasurableSet {k : MulAction.orbit (restricted d) q | ‖(k : Vector d)‖ ≤ r} :=
+  measurableSet_le ((continuous_norm.comp continuous_subtypeVal).measurable) measurable_const
+
 /-- The four-momenta `k` of an orbit whose time component is at most the real bound `r` form a
 measurable set. -/
 lemma measurableSet_timeComponent_le {q : Vector d} (r : ℝ) :
@@ -284,20 +288,32 @@ open MeasureTheory Filter
 
 variable {q : Vector d} {ν : Measure (MulAction.orbit (restricted d) q)}
 
+open scoped Topology in
+/-- Removing the cut-off on the Euclidean norm of four-momentum recovers the state in L². -/
+lemma tendsto_toLp_indicator_norm_le {E : Type*} [NormedAddCommGroup E] (f : Lp E 2 ν) :
+    Tendsto (fun r : ℕ => ((Lp.memLp f).indicator
+      (measurableSet_norm_le (q := q) r).nullMeasurableSet).toLp _) atTop (𝓝 f) :=
+  L2.tendsto_toLp_indicator (fun r : ℕ => measurableSet_norm_le (q := q) r)
+    (ae_of_all _ fun k => (eventually_ge_atTop ⌈‖(k : Vector d)‖⌉₊).mono
+      fun _ hr => (Nat.le_ceil _).trans (Nat.cast_le.2 hr)) f
+
+/-- A wave function cut off at the Euclidean norm `r` of the four-momentum, a real bound, vanishes
+at almost every four-momentum beyond that bound. -/
+lemma toLp_indicator_ae_eq_zero_of_lt_norm {E : Type*} [NormedAddCommGroup E] {r : ℝ}
+    {f : MulAction.orbit (restricted d) q → E}
+    (hf : MemLp ({k : MulAction.orbit (restricted d) q | ‖(k : Vector d)‖ ≤ r}.indicator f) 2 ν) :
+    ∀ᵐ (k : MulAction.orbit (restricted d) q) ∂ν, r < ‖(k : Vector d)‖ → hf.toLp _ k = 0 := by
+  filter_upwards [hf.coeFn_toLp] with k hk hlt
+  rw [hk, Set.indicator_of_notMem (not_le.2 hlt)]
+
 variable (ν) in
 /-- The states whose wave functions vanish beyond some Euclidean norm of the four-momentum are dense
 in the space `Lp E 2 ν` of square-integrable wave functions on the orbit. -/
 lemma dense_setOf_ae_eq_zero_of_lt_norm {E : Type*} [NormedAddCommGroup E] :
     Dense {f : Lp E 2 ν | ∃ r : ℝ, ∀ᵐ (k : MulAction.orbit (restricted d) q) ∂ν,
-      r < ‖(k : Vector d)‖ → f k = 0} := by
-  have hS (r : ℕ) : MeasurableSet {k : MulAction.orbit (restricted d) q | ‖(k : Vector d)‖ ≤ r} :=
-    measurableSet_le ((continuous_norm.comp continuous_subtypeVal).measurable) measurable_const
-  refine fun f => mem_closure_of_tendsto (L2.tendsto_toLp_indicator hS
-    (ae_of_all _ fun k => (eventually_ge_atTop ⌈‖(k : Vector d)‖⌉₊).mono
-      fun _ hr => (Nat.le_ceil _).trans (Nat.cast_le.2 hr)) f)
-    (Eventually.of_forall fun r => ⟨r, ?_⟩)
-  filter_upwards [((Lp.memLp f).indicator (hS r).nullMeasurableSet).coeFn_toLp] with k hk hlt
-  rw [hk, Set.indicator_of_notMem (not_le.2 hlt)]
+      r < ‖(k : Vector d)‖ → f k = 0} :=
+  fun f => mem_closure_of_tendsto (tendsto_toLp_indicator_norm_le f)
+    (Eventually.of_forall fun r => ⟨r, toLp_indicator_ae_eq_zero_of_lt_norm _⟩)
 
 /-- Cut a square-integrable wave function `ψ` on the orbit off at time component `r`, a real
 bound. The result is integrable. Here the measure `ν` gives finite measure to the four-momenta
