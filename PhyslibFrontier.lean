@@ -238,6 +238,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCond
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave.EnergyConservation
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
+import PhyslibFrontier.Mathematics.Calculus.PartialDerivative
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Action.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
@@ -764,6 +765,9 @@ import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.VSpinor
 import PhyslibFrontier.Relativity.Fermions.Weyl.DualRightHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
+import PhyslibFrontier.Relativity.General.CoordinateMetric.Basic
+import PhyslibFrontier.Relativity.General.CoordinateMetric.Christoffel
+import PhyslibFrontier.Relativity.General.CoordinateMetric.RicciTensor
 import PhyslibFrontier.Relativity.General.JacobiMatrixOn
 import PhyslibFrontier.Relativity.General.LorentzianMetric.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.CausalCone
@@ -819,6 +823,12 @@ import PhyslibFrontier.Relativity.General.MetricPerturbation.Trace
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TraceReverse
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TransverseTraceless
 import PhyslibFrontier.Relativity.General.OpticalRiccatiOn
+import PhyslibFrontier.Relativity.General.PoincareAdS.Basic
+import PhyslibFrontier.Relativity.General.PoincareAdS.Christoffel
+import PhyslibFrontier.Relativity.General.PoincareAdS.CoordinateMetric
+import PhyslibFrontier.Relativity.General.PoincareAdS.InverseMetric
+import PhyslibFrontier.Relativity.General.PoincareAdS.Metric
+import PhyslibFrontier.Relativity.General.PoincareAdS.RicciTensor
 import PhyslibFrontier.Relativity.General.RaychaudhuriInequality
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Basic
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.HawkingTemperature
