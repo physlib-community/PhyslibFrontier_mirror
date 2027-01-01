@@ -57,6 +57,12 @@ lemma mass_pos : 0 < P.mass :=
 lemma mass_sq : P.mass ^ 2 = 2 * P.coupling * P.vacuumAmplitude ^ 2 := by
   rw [mass, mul_pow, Real.sq_sqrt (mul_pos two_pos P.coupling_pos).le]
 
+lemma sqrt_coupling_div_two_mul_vacuumAmplitude :
+    Real.sqrt (P.coupling / 2) * P.vacuumAmplitude = P.mass / 2 := by
+  rw [show P.coupling / 2 = 2 * P.coupling / 2 ^ 2 by ring,
+    Real.sqrt_div (mul_pos two_pos P.coupling_pos).le, Real.sqrt_sq zero_le_two, mass]
+  ring
+
 /-- The curvature at either vacuum is the squared mass of the linearized field. -/
 lemma deriv_deriv_potential_eq_mass_sq_of_potential_eq_zero {φ : ℝ} (h : P.potential φ = 0) :
     deriv (deriv P.potential) φ = P.mass ^ 2 := by

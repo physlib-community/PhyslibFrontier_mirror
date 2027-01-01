@@ -8,24 +8,26 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 /-!
 
-# Inequalities for the hyperbolic tangent
+# The hyperbolic tangent
 
 ## i. Overview
 
 The hyperbolic tangent is non-negative exactly on the non-negative real numbers. It rises by at
 most `2 * tanh a` over any interval of length `2 * a`. The largest rise is over the interval
-centred at zero.
+centred at zero. One minus its square is the inverse square of the hyperbolic cosine.
 
 ## ii. Key results
 
 - `Real.tanh_nonneg_iff` : `tanh x` is non-negative exactly when `x` is.
 - `Real.tanh_add_sub_tanh_sub_le` : for `0 ≤ a`, the rise of `tanh` from `u - a` to `u + a` is at
   most `2 * tanh a`.
+- `Real.one_sub_tanh_sq` : `1 - tanh x ^ 2 = 1 / cosh x ^ 2`.
 
 ## iii. Table of contents
 
 - A. Sign
 - B. Rise over an interval
+- C. Relations to the hyperbolic cosine
 
 ## iv. References
 
@@ -68,5 +70,16 @@ lemma tanh_add_sub_tanh_sub_le {a : ℝ} (ha : 0 ≤ a) (u : ℝ) :
     div_le_div_iff₀ (mul_pos (cosh_pos _) (cosh_pos _)) (cosh_pos _)]
   rw [mul_assoc (2 * sinh a), ← sq]
   exact mul_le_mul_of_nonneg_left hcosh (mul_nonneg zero_le_two hsinh₀)
+
+/-! ## C. Relations to the hyperbolic cosine -/
+
+lemma sinh_eq_tanh_mul_cosh (x : ℝ) : sinh x = tanh x * cosh x := by
+  rw [tanh_eq_sinh_div_cosh, div_mul_cancel₀ _ (cosh_pos x).ne']
+
+lemma one_sub_tanh_sq (x : ℝ) : 1 - tanh x ^ 2 = 1 / cosh x ^ 2 := by
+  have h := (cosh_pos x).ne'
+  rw [tanh_eq_sinh_div_cosh, div_pow, sinh_sq]
+  field_simp
+  ring
 
 end Real
