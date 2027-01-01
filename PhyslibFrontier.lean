@@ -439,6 +439,10 @@ import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
 import PhyslibFrontier.QFT.BosonicMode.Basic
 import PhyslibFrontier.QFT.BosonicMode.BogoliubovTransformation
 import PhyslibFrontier.QFT.BosonicMode.NumberSpectrum
+import PhyslibFrontier.QFT.EuclideanAdS.Basic
+import PhyslibFrontier.QFT.EuclideanAdS.BoundaryReflection
+import PhyslibFrontier.QFT.EuclideanAdS.BulkToBoundaryPropagator
+import PhyslibFrontier.QFT.EuclideanAdS.ContactDiagram
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
 import PhyslibFrontier.QFT.FermionRepresentation.AntisymmetricSquare
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
@@ -513,6 +517,7 @@ import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.EffectiveMassSquared
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Integrand
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Kernel
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.Basic
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxIntegral
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.PowerIntegral
 import PhyslibFrontier.QFT.PerturbationTheory.SchwingerKernel
 import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv

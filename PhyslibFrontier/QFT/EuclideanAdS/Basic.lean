@@ -1,0 +1,96 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import Physlib.SpaceAndTime.Space.Integrals.Basic
+public import Physlib.SpaceAndTime.Space.Slice
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+/-!
+
+# The bulk and boundary of Euclidean AdS₄
+
+## i. Overview
+
+In Poincaré coordinates, Euclidean AdS₄ with unit radius is the half of four-dimensional
+Euclidean space where the last coordinate `X 3` of a point `X` of `Space 4` is positive. Its
+metric is the flat metric divided by `X 3 ^ 2`. Its boundary is the hyperplane `X 3 = 0`, and
+we describe boundary positions by `Space 3`.
+
+## ii. Key results
+
+- `EuclideanAdS.upperHalfSpace` is the bulk and `EuclideanAdS.boundaryPoint` embeds the
+  boundary.
+- `EuclideanAdS.mem_range_boundaryPoint_iff` says the boundary is the hyperplane `X 3 = 0`.
+- `EuclideanAdS.volume_range_boundaryPoint` says the boundary has zero volume.
+
+## iii. Table of contents
+
+- A. Boundary points and the bulk
+
+## iv. References
+
+* Till Heckelbacher, Ivo Sachs, Evgeny Skvortsov, Pierre Vanhove, Analytical evaluation of
+  AdS₄ Witten diagrams as flat space multi-loop Feynman integrals, section 2, equations
+  (2.2) and (2.3). <https://ar5iv.labs.arxiv.org/html/2201.09626#S2>.
+  [ref: heckelbacher_sachs_skvortsov_vanhove_2022]
+
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open MeasureTheory Set
+open scoped InnerProductSpace
+
+namespace EuclideanAdS
+
+/-!
+
+## A. Boundary points and the bulk
+
+-/
+
+/-- The point of the boundary hyperplane of Euclidean AdS₄, where the last coordinate
+vanishes, with boundary position `y`. -/
+def boundaryPoint (y : Space 3) : Space 4 := (Space.slice 3).symm (0, y)
+
+/-- The bulk of Euclidean AdS₄ in Poincaré coordinates, the region where the last coordinate
+is positive. -/
+def upperHalfSpace : Set (Space 4) := {X | 0 < X 3}
+
+@[simp]
+lemma mem_upperHalfSpace {X : Space 4} : X ∈ upperHalfSpace ↔ 0 < X 3 := Iff.rfl
+
+lemma measurableSet_upperHalfSpace : MeasurableSet upperHalfSpace :=
+  measurableSet_lt measurable_const (Space.eval_continuous 3).measurable
+
+@[simp]
+lemma boundaryPoint_apply_three (y : Space 3) : boundaryPoint y 3 = 0 :=
+  Space.slice_symm_apply_self 3 0 y
+
+/-- The boundary of Euclidean AdS₄ in Poincaré coordinates is the hyperplane where the last
+coordinate vanishes. -/
+lemma mem_range_boundaryPoint_iff {X : Space 4} : X ∈ range boundaryPoint ↔ X 3 = 0 := by
+  refine ⟨fun ⟨y, hy⟩ => hy ▸ boundaryPoint_apply_three y, fun h => ⟨(Space.slice 3 X).2, ?_⟩⟩
+  apply (Space.slice 3).injective
+  rw [boundaryPoint, ContinuousLinearEquiv.apply_symm_apply]
+  exact Prod.ext h.symm rfl
+
+/-- The boundary of Euclidean AdS₄ has zero volume in four-dimensional Euclidean space. -/
+lemma volume_range_boundaryPoint : volume (range boundaryPoint) = 0 := by
+  have h : range boundaryPoint = ((ℝ ∙ (Space.basis (3 : Fin 4)))ᗮ : Set (Space 4)) := by
+    ext X
+    rw [mem_range_boundaryPoint_iff, SetLike.mem_coe,
+      Submodule.mem_orthogonal_singleton_iff_inner_right, Space.basis_inner]
+  rw [h]
+  refine Measure.addHaar_submodule volume _ fun htop => ?_
+  have hm : Space.basis 3 ∈ (ℝ ∙ (Space.basis (3 : Fin 4)))ᗮ := htop ▸ Submodule.mem_top
+  rw [Submodule.mem_orthogonal_singleton_iff_inner_right, Space.basis_inner,
+    Space.basis_self] at hm
+  exact one_ne_zero hm
+
+end EuclideanAdS
