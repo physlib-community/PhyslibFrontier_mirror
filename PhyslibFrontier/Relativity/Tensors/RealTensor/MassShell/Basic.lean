@@ -39,6 +39,9 @@ of the four-momentum of the particle at rest.
 A massive particle moves slower than light. So its light-front momentum `p⁰ + p^i` is positive
 along every spatial axis `i`, where `p⁰` is the time component and `p^i` the component along the
 axis. This makes the light-front boost of a massive particle defined on the whole mass shell.
+In one space dimension, a four-momentum on a massive shell is fixed by its light-front momentum.
+So two particles of the same positive mass can scatter elastically there only by keeping or
+exchanging their four-momenta.
 
 Negating each four-momentum preserves its Minkowski square but reverses its energy. This gives
 the negative-energy shell. The restricted Lorentz group cannot connect the two energy branches,
@@ -63,6 +66,8 @@ masses `m` and `m'`. This is the threshold for producing the pair in a collision
   determined by its spatial part.
 - `Lorentz.Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell` : a massive particle has a
   positive light-front momentum `p⁰ + p^i` along every axis `i`.
+- `Lorentz.Vector.add_eq_add_iff_of_mem_massShell` : in one space dimension, elastic scattering
+  of two particles of the same positive mass keeps or exchanges their four-momenta.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
 - `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
@@ -215,6 +220,77 @@ lemma apply_inl_zero_add_apply_inr_pos_of_mem_massShell (hm : m ≠ 0) (hp : p �
   have hle : p (Sum.inr i) ^ 2 ≤ ∑ j, p (Sum.inr j) ^ 2 :=
     Finset.single_le_sum (fun j _ => sq_nonneg (p (Sum.inr j))) (Finset.mem_univ i)
   nlinarith
+
+/-- In one space dimension, the sum and the difference of the time and space components of a
+four-momentum on the mass shell multiply to the square of the mass times the speed of light. -/
+lemma apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell {p : Vector 1}
+    (hp : p ∈ massShell c m) :
+    (p (Sum.inl 0) + p (Sum.inr 0)) * (p (Sum.inl 0) - p (Sum.inr 0)) = (m * c.val) ^ 2 := by
+  have h := apply_inl_zero_sq_eq_of_mem_massShell hp
+  simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton] at h
+  linear_combination h
+
+/-- In one space dimension, a four-momentum on the mass shell of a positive mass is determined by
+the sum of its time and space components, its light-front momentum. -/
+lemma eq_of_mem_massShell_of_apply_inl_zero_add_apply_inr_eq {p k : Vector 1} (hm : 0 < m)
+    (hp : p ∈ massShell c m) (hk : k ∈ massShell c m)
+    (h : p (Sum.inl 0) + p (Sum.inr 0) = k (Sum.inl 0) + k (Sum.inr 0)) : p = k := by
+  have hp₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hp
+  have hk₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hk
+  have hp₂ := apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 0
+  have hv : p (Sum.inl 0) - p (Sum.inr 0) = k (Sum.inl 0) - k (Sum.inr 0) := by
+    rw [h] at hp₁
+    exact mul_left_cancel₀ (h ▸ hp₂.ne') (hp₁.trans hk₁.symm)
+  ext i
+  rcases i with i | i <;> obtain rfl := Subsingleton.elim i 0
+  · linarith
+  · linarith
+
+/-- In one space dimension, two particles of the same positive mass can scatter elastically only
+by keeping or exchanging their four-momenta. -/
+lemma add_eq_add_iff_of_mem_massShell {p k p' k' : Vector 1} (hm : 0 < m)
+    (hp : p ∈ massShell c m) (hk : k ∈ massShell c m) (hp' : p' ∈ massShell c m)
+    (hk' : k' ∈ massShell c m) :
+    p + k = p' + k' ↔ p' = p ∧ k' = k ∨ p' = k ∧ k' = p := by
+  refine ⟨fun h => ?_, ?_⟩
+  · have hp₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hp
+    have hk₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hk
+    have hp'₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hp'
+    have hk'₁ := apply_inl_zero_add_apply_inr_mul_sub_eq_of_mem_massShell hk'
+    have hp₂ := apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hp 0
+    have hk₂ := apply_inl_zero_add_apply_inr_pos_of_mem_massShell hm.ne' hk 0
+    have h₀ := congrArg (fun v : Vector 1 => v (Sum.inl 0)) h
+    have h₁ := congrArg (fun v : Vector 1 => v (Sum.inr 0)) h
+    simp only [apply_add] at h₀ h₁
+    set u₁ := p (Sum.inl 0) + p (Sum.inr 0)
+    set u₂ := k (Sum.inl 0) + k (Sum.inr 0)
+    set u₃ := p' (Sum.inl 0) + p' (Sum.inr 0)
+    set u₄ := k' (Sum.inl 0) + k' (Sum.inr 0)
+    set v₁ := p (Sum.inl 0) - p (Sum.inr 0)
+    set v₂ := k (Sum.inl 0) - k (Sum.inr 0)
+    set v₃ := p' (Sum.inl 0) - p' (Sum.inr 0)
+    set v₄ := k' (Sum.inl 0) - k' (Sum.inr 0)
+    have hU : u₁ + u₂ = u₃ + u₄ := by simp only [u₁, u₂, u₃, u₄]; linarith
+    have hV : v₁ + v₂ = v₃ + v₄ := by simp only [v₁, v₂, v₃, v₄]; linarith
+    have hμ : 0 < (m * c.val) ^ 2 := pow_pos (mul_pos hm c.pos) 2
+    have hv₁ : 0 < v₁ := pos_of_mul_pos_right (hp₁ ▸ hμ) hp₂.le
+    have hv₂ : 0 < v₂ := pos_of_mul_pos_right (hk₁ ▸ hμ) hk₂.le
+    have hP : u₁ * u₂ = u₃ * u₄ := by
+      have h' : (u₁ * u₂ - u₃ * u₄) * (v₁ + v₂) = 0 := by
+        linear_combination u₂ * hp₁ + u₁ * hk₁ - u₃ * u₄ * hV - u₄ * hp'₁ - u₃ * hk'₁ +
+          (m * c.val) ^ 2 * hU
+      exact sub_eq_zero.mp ((mul_eq_zero.mp h').resolve_right (by positivity))
+    have hq : (u₃ - u₁) * (u₃ - u₂) = 0 := by linear_combination (-u₃) * hU + hP
+    rcases mul_eq_zero.mp hq with h₃ | h₃
+    · have he := eq_of_mem_massShell_of_apply_inl_zero_add_apply_inr_eq hm hp' hp
+        (sub_eq_zero.mp h₃)
+      exact Or.inl ⟨he, add_left_cancel (h.symm.trans (by rw [he]))⟩
+    · have he := eq_of_mem_massShell_of_apply_inl_zero_add_apply_inr_eq hm hp' hk
+        (sub_eq_zero.mp h₃)
+      exact Or.inr ⟨he, add_left_cancel (h.symm.trans (by rw [he, add_comm]))⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · rfl
+    · exact add_comm _ _
 
 /-!
 

@@ -52,6 +52,12 @@ The signs of the outgoing momenta are restored before evaluating the charge. -/
 def chargeDefect (q : V → ℝ) : ℝ :=
   q (K.momentum 0) + q (K.momentum 1) - (q (-K.momentum 2) + q (-K.momentum 3))
 
+/-- A one-particle charge is conserved exactly when the incoming total equals the outgoing total,
+with the outgoing four-momenta restored to their physical signs. -/
+lemma chargeDefect_eq_zero_iff (q : V → ℝ) : K.chargeDefect q = 0 ↔
+    q (K.momentum 0) + q (K.momentum 1) = q (-K.momentum 2) + q (-K.momentum 3) :=
+  sub_eq_zero
+
 /-- A constant one-particle charge is conserved in every two-to-two transition. -/
 lemma chargeDefect_const (a : ℝ) : K.chargeDefect (fun _ => a) = 0 :=
   sub_self _

@@ -6,7 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.RespectsCharge
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant
 /-!
 
 # Allowed charges of a two-particle amplitude
@@ -16,19 +18,29 @@ public import PhyslibFrontier.QFT.TwoToTwoKinematics.RespectsCharge
 We collect the additive charges compatible with a family of complex amplitudes.
 For continuous charges the selection rule can constrain even a zero of the amplitude.
 
+For elastic scattering of two particles of the same mass, a charge allowed by amplitudes that vanish
+nowhere in the physical region is a collision invariant on the mass shell. Conversely, every
+collision invariant is allowed by any amplitudes for this elastic scattering.
+
 ## ii. Key results
 
 - `TwoToTwoKinematics.chargeDefect_eq_zero_of_dense` : conservation extends across amplitude zeros.
+- `TwoToTwoKinematics.mem_allowedCharges_iff_isCollisionInvariant` : the charges allowed in
+  elastic scattering are the collision invariants.
 
 ## iii. Table of contents
 
 - A. Charges allowed by a family of amplitudes
+- B. Charges allowed in elastic scattering
 
 ## iv. References
 
 * S. Weinberg, The Quantum Theory of Fields, Vol. I,
   [Chapter 3](https://doi.org/10.1017/CBO9781139644167.005), §3.3, S-matrix symmetries
   [ref: weinberg1995_qft1].
+* S. Weinberg, The Quantum Theory of Fields, Vol. III,
+  [Chapter 24](https://doi.org/10.1017/CBO9781139644198.003), Appendix, the
+  Coleman–Mandula theorem [ref: weinberg2000_qft3].
 
 -/
 
@@ -128,5 +140,52 @@ lemma exists_squared_notMem_allowedCharges_of_dense [TopologicalSpace X] [Topolo
   apply hx
   exact (k x).forall_chargeDefect_squared_eq_zero_iff_isMomentumPermutation.mp fun f =>
     chargeDefect_eq_zero_of_dense k A hk hA ((hc f).pow 2) (h f) x
+
+/-!
+
+## B. Charges allowed in elastic scattering
+
+-/
+
+variable {d : ℕ} {c : SpeedOfLight} {m : ℝ} {X : Type*}
+variable {k : X → TwoToTwoKinematics (Lorentz.Vector d)} {A : X → ℂ} {q : Lorentz.Vector d → ℝ}
+
+/-- A charge allowed by amplitudes that do not vanish anywhere in the physical region of elastic
+scattering of two particles of mass `m` is a collision invariant on their mass shell. -/
+lemma isCollisionInvariant_of_mem_allowedCharges
+    (hk : ∀ K ∈ physicalRegion c (fun _ => m) 0 1, ∃ x, k x = K ∧ A x ≠ 0)
+    (hq : q ∈ allowedCharges k A) : Lorentz.Vector.IsCollisionInvariant c m q := by
+  intro p₁ p₂ p₃ p₄ h₁ h₂ h₃ h₄ h
+  obtain ⟨x, hx, hA⟩ := hk (ofIncomingOutgoing p₁ p₂ p₃ p₄ h)
+    (ofIncomingOutgoing_mem_physicalRegion_iff.mpr ⟨h₁, h₂, h₃, h₄⟩)
+  have he := ((k x).respectsCharge_iff_of_ne_zero hA q).mp (hq x)
+  rw [hx, chargeDefect_eq_zero_iff] at he
+  simpa using he
+
+/-- A collision invariant on the mass shell of mass `m` is allowed by any amplitudes for elastic
+scattering of two particles of this mass. -/
+lemma mem_allowedCharges_of_isCollisionInvariant
+    (hk : ∀ x, k x ∈ physicalRegion c (fun _ => m) 0 1)
+    (hq : Lorentz.Vector.IsCollisionInvariant c m q) : q ∈ allowedCharges k A := by
+  intro x
+  obtain ⟨h₀, h₁, h₂⟩ := hk x
+  have h₂' := h₂ 2 (by decide) (by decide)
+  have h₃' := h₂ 3 (by decide) (by decide)
+  rw [Set.mem_neg] at h₂' h₃'
+  have h := hq h₀ h₁ h₂' h₃' (by rw [(k x).momentum_zero_add_momentum_one, neg_add])
+  simp [RespectsCharge, ((k x).chargeDefect_eq_zero_iff q).mpr h]
+
+/-- For amplitudes that do not vanish anywhere in the physical region of elastic scattering of two
+particles of mass `m`, and vanish outside it, the allowed charges are exactly the collision
+invariants on the mass shell. -/
+lemma mem_allowedCharges_iff_isCollisionInvariant
+    (hk : ∀ K ∈ physicalRegion c (fun _ => m) 0 1, ∃ x, k x = K ∧ A x ≠ 0)
+    (hA : ∀ x, k x ∉ physicalRegion c (fun _ => m) 0 1 → A x = 0) :
+    q ∈ allowedCharges k A ↔ Lorentz.Vector.IsCollisionInvariant c m q := by
+  refine ⟨isCollisionInvariant_of_mem_allowedCharges hk, fun hq x => ?_⟩
+  by_cases hx : k x ∈ physicalRegion c (fun _ => m) 0 1
+  · exact mem_allowedCharges_of_isCollisionInvariant (k := fun _ : Unit => k x) (A := fun _ => A x)
+      (fun _ => hx) hq ()
+  · simp [RespectsCharge, hA x hx]
 
 end TwoToTwoKinematics

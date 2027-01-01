@@ -77,6 +77,13 @@ lemma centerOfMassTimeComponent_add_of_ne_zero (c : SpeedOfLight) (m n : ℝ) (h
   field_simp
   ring
 
+/-- Two particles of the same mass share the total centre-of-mass energy equally. -/
+lemma centerOfMassTimeComponent_self (c : SpeedOfLight) (m : ℝ) (hw : w ≠ 0) :
+    centerOfMassTimeComponent c m m w = w / 2 := by
+  simp only [centerOfMassTimeComponent]
+  field_simp
+  ring
+
 /-- At or above threshold each particle has at least its rest energy. -/
 lemma mul_le_centerOfMassTimeComponent (hm : 0 < m) (hn : 0 < n)
     (hw : (m + n) * c.val ≤ w) : m * c.val ≤ centerOfMassTimeComponent c m n w := by
@@ -103,6 +110,20 @@ lemma centerOfMassTimeComponent_sq_sub_eq (c : SpeedOfLight) (m n : ℝ) (hw : w
 lemma timeComponent_centerOfMassMomentum (i : Fin d) (c : SpeedOfLight) (m n w : ℝ) :
     (centerOfMassMomentum i c m n w).timeComponent = centerOfMassTimeComponent c m n w := by
   simp [centerOfMassMomentum, timeComponent]
+
+/-- In the centre-of-mass frame of two particles whose first momentum is chosen along the axis
+`i`, the first particle's momentum along `i` is the magnitude given by the two-body decay
+formula. -/
+lemma centerOfMassMomentum_apply_inr_self (i : Fin d) (c : SpeedOfLight) (m n w : ℝ) :
+    centerOfMassMomentum i c m n w (Sum.inr i) =
+      √(centerOfMassTimeComponent c m n w ^ 2 - (m * c.val) ^ 2) := by
+  simp [centerOfMassMomentum]
+
+/-- In the centre-of-mass frame of two particles whose first momentum is chosen along the axis
+`i`, the first particle has no momentum along any other axis. -/
+lemma centerOfMassMomentum_apply_inr_of_ne {i j : Fin d} (h : i ≠ j) (c : SpeedOfLight)
+    (m n w : ℝ) : centerOfMassMomentum i c m n w (Sum.inr j) = 0 := by
+  simp [centerOfMassMomentum, h]
 
 lemma minkowskiProduct_centerOfMassMomentum_self (i : Fin d) (hm : 0 < m) (hn : 0 < n)
     (hw : (m + n) * c.val ≤ w) :

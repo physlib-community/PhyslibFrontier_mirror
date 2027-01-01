@@ -33,6 +33,10 @@ each pair of sectors through its diagonal block. Such an operator is a symmetry 
 exactly when this action intertwines every block. So the symmetries commuting with
 translations can be found block by block.
 
+On a mass shell whose four-momenta each carry a single state, a symmetry commuting with
+translations acts as a number on each sector. When no block of elastic scattering on the shell
+vanishes, these numbers form a collision invariant on the shell.
+
 ## ii. Key results
 
 - `PairChannel.sectorBlock` : the block of scattering between pairs of sharp momenta.
@@ -45,12 +49,15 @@ translations can be found block by block.
   sector as a number.
 - `PairChannel.mem_translationCentralizer_iff_sectorBlock` : an operator commuting with the
   momenta is a symmetry exactly when it intertwines every block.
+- `PairChannel.exists_isCollisionInvariant_sectorAction_eq_smul_one` : on a nondegenerate mass
+  shell, a symmetry commuting with translations acts through a collision invariant.
 
 ## iii. Table of contents
 
 - A. Blocks of the scattering operator
 - B. Symmetries commuting with translations
 - C. Operators commuting with the momenta
+- D. Charges on a mass shell
 
 ## iv. References
 
@@ -283,5 +290,48 @@ lemma mem_translationCentralizer_iff_sectorBlock (hQ : ∀ i, Commute Q (P i)) :
   rw [mem_translationCentralizer, ← mem_symmetryAlgebra_iff_sectorBlock ht
     (mapsTo_momentumSector_of_commute hQ)]
   exact ⟨fun h => h.1, fun h => ⟨h, hQ⟩⟩
+
+/-!
+
+## D. Charges on a mass shell
+
+-/
+
+section MassShell
+
+open Lorentz.Vector
+
+/-- A symmetry commuting with translations, acting on each sharp momentum sector of a mass shell
+as a number, gives a collision invariant on the shell when no block of elastic scattering on the
+shell vanishes. -/
+lemma isCollisionInvariant_of_sectorBlock_ne_zero (Q : translationCentralizer S P)
+    {c : SpeedOfLight} {m : ℝ} {b : Lorentz.Vector d → ℂ}
+    (hb : ∀ p ∈ massShell c m, sectorAction p Q = b p • 1)
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → sectorBlock ht S p k p' k' ≠ 0) :
+    IsCollisionInvariant c m b := fun _ _ _ _ hp hk hp' hk' h =>
+  add_eq_add_of_sectorBlock_ne_zero ht Q (hb _ hp) (hb _ hk) (hb _ hp') (hb _ hk')
+    (hS hp hk hp' hk' h)
+
+/-- When each four-momentum on a mass shell carries a single state and no block of elastic
+scattering on the shell vanishes, every symmetry commuting with translations acts on the shell as
+multiplication by a collision invariant. -/
+lemma exists_isCollisionInvariant_sectorAction_eq_smul_one {c : SpeedOfLight} {m : ℝ}
+    (hr : ∀ p ∈ massShell c m, Module.finrank ℂ (momentumSector P p) = 1)
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → sectorBlock ht S p k p' k' ≠ 0)
+    (Q : translationCentralizer S P) :
+    ∃ b : Lorentz.Vector d → ℂ, IsCollisionInvariant c m b ∧
+      ∀ p ∈ massShell c m, sectorAction p Q = b p • 1 := by
+  have h : ∀ p, ∃ z : ℂ, p ∈ massShell c m → sectorAction p Q = z • 1 := by
+    intro p
+    by_cases hp : p ∈ massShell c m
+    · obtain ⟨z, hz⟩ := exists_sectorAction_eq_smul_one (hr p hp) Q
+      exact ⟨z, fun _ => hz⟩
+    · exact ⟨0, fun h => absurd h hp⟩
+  choose b hb using h
+  exact ⟨b, isCollisionInvariant_of_sectorBlock_ne_zero ht Q hb hS, hb⟩
+
+end MassShell
 
 end PairChannel
