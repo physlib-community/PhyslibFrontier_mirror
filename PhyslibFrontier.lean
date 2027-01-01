@@ -886,6 +886,7 @@ import PhyslibFrontier.Relativity.General.MetricPerturbation.TraceReverse
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TransverseTraceless
 import PhyslibFrontier.Relativity.General.OpticalRiccatiOn
 import PhyslibFrontier.Relativity.General.PoincareAdS.Basic
+import PhyslibFrontier.Relativity.General.PoincareAdS.BreitenlohnerFreedmanBound
 import PhyslibFrontier.Relativity.General.PoincareAdS.Christoffel
 import PhyslibFrontier.Relativity.General.PoincareAdS.CoordinateMetric
 import PhyslibFrontier.Relativity.General.PoincareAdS.CosmologicalConstant
@@ -897,6 +898,8 @@ import PhyslibFrontier.Relativity.General.PoincareAdS.Metric
 import PhyslibFrontier.Relativity.General.PoincareAdS.RicciTensor
 import PhyslibFrontier.Relativity.General.PoincareAdS.ScalarCurvature
 import PhyslibFrontier.Relativity.General.PoincareAdS.ScalarMassSquared
+import PhyslibFrontier.Relativity.General.PoincareAdS.ScalingDimensionMinus
+import PhyslibFrontier.Relativity.General.PoincareAdS.ScalingDimensionPlus
 import PhyslibFrontier.Relativity.General.RaychaudhuriInequality
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Basic
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Entropy
