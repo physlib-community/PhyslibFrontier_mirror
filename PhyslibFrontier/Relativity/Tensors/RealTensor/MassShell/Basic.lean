@@ -64,6 +64,8 @@ masses `m` and `m'`. This is the threshold for producing the pair in a collision
 - `Lorentz.Vector.timeComponent_eq_sqrt_of_mem_massShell` : the energy-momentum relation.
 - `Lorentz.Vector.eq_of_mem_massShell_of_spatialPart_eq` : a four-momentum on the mass shell is
   determined by its spatial part.
+- `Lorentz.Vector.exists_mem_massShell_spatialPart_eq` : for a nonzero mass, every momentum is
+  the momentum of a four-momentum on the mass shell.
 - `Lorentz.Vector.apply_inl_zero_add_apply_inr_pos_of_mem_massShell` : a massive particle has a
   positive light-front momentum `p⁰ + p^i` along every axis `i`.
 - `Lorentz.Vector.add_eq_add_iff_of_mem_massShell` : in one space dimension, elastic scattering
@@ -198,6 +200,30 @@ lemma eq_of_mem_massShell_of_spatialPart_eq (hp : p ∈ massShell c m) (hq : q �
   · rw [timeComponent_sub, timeComponent_eq_sqrt_of_mem_massShell hp,
       timeComponent_eq_sqrt_of_mem_massShell hq, h, sub_self]
   · rw [spatialPart_sub, h, sub_self]
+
+/-- A particle of nonzero mass `m` with momentum `x` and energy given by the energy-momentum
+relation is on the mass shell. -/
+lemma ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell (hm : m ≠ 0)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    ofTemporalComponent √((m * c.val) ^ 2 + ‖x‖ ^ 2) + ofSpatialComponent x ∈ massShell c m := by
+  have hmc : 0 < (m * c.val) ^ 2 := by have := c.pos; positivity
+  rw [mem_massShell_iff, minkowskiProduct_self_eq_sq_sub,
+    timeComponent_ofTemporalComponent_add_ofSpatialComponent,
+    spatialPart_ofTemporalComponent_add_ofSpatialComponent, Real.sq_sqrt (by positivity),
+    add_sub_cancel_right]
+  exact ⟨rfl, Real.sqrt_pos.mpr (by positivity)⟩
+
+/-- For a nonzero mass, every momentum is the momentum of a four-momentum on the mass shell. -/
+lemma exists_mem_massShell_spatialPart_eq (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin d)) :
+    ∃ p ∈ (massShell c m : Set (Vector d)), p.spatialPart = x :=
+  ⟨_, ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell hm x,
+    spatialPart_ofTemporalComponent_add_ofSpatialComponent _ x⟩
+
+/-- Two four-momenta on the mass shell with momenta of the same size have the same energy. -/
+lemma timeComponent_eq_of_mem_massShell_of_norm_eq (hp : p ∈ massShell c m)
+    (hq : q ∈ massShell c m) (h : ‖p.spatialPart‖ = ‖q.spatialPart‖) :
+    p.timeComponent = q.timeComponent := by
+  rw [timeComponent_eq_sqrt_of_mem_massShell hp, timeComponent_eq_sqrt_of_mem_massShell hq, h]
 
 /-- The energy-momentum relation in components. The square of the time component
 `p (Sum.inl 0)` of a four-momentum `p` on the mass shell is `(m c)²` plus the sum of the squares

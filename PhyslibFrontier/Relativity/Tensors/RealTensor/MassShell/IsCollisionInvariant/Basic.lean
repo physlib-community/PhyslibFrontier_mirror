@@ -22,7 +22,8 @@ so are their sums. In the Coleman–Mandula theorem, a symmetry commuting with t
 operators acts on a one-particle state of sharp momentum `p` as a number `b p`, when `p` carries
 a single state. If the symmetry commutes with scattering, `b` is a collision invariant. The
 theorem then needs the converse. In two or more space dimensions, a continuous collision
-invariant is a linear function of the four-momentum plus a constant.
+invariant is a linear function of the four-momentum plus a constant. The file
+`MassShell/IsCollisionInvariant/SpatialTransferChange.lean` takes the first step of this converse.
 
 In one space dimension the converse fails. There, two particles of equal positive mass can
 scatter elastically only by keeping or exchanging their four-momenta. So every function of the

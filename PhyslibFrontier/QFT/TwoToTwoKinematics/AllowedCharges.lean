@@ -8,7 +8,7 @@ module
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.PhysicalRegion
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.RespectsCharge
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.Basic
 /-!
 
 # Allowed charges of a two-particle amplitude
