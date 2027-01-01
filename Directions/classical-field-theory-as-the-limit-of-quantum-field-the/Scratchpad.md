@@ -165,6 +165,19 @@ argument order `f p q`, momentum first).
   `D² q_k = -ω_k² q_k`, at every `ℏ ≠ 0`), and the classical limit of the mean of `D² q_k` for
   smeared fields.
 
+- Existence of quasi-free states for every phase space.
+  - `WeylSystem/QuasiFreeCovariance/Basic.lean`: the structure `QuasiFreeCovariance ω` (symmetric `η`,
+    antisymmetric `ω`, `2ω(x,y) ≤ η(x,x) + η(y,y)`). In `QuasiFreeCovariance/QuantumHilbertSpace.lean`:
+    `η.QuantumHilbertSpace` (Mathlib's `RKHS.OfKernel`) and its displaced vacua. In
+    `QuasiFreeCovariance/WeylIsometry.lean`: the isometries `η.weylIsometry x` with their
+    Weyl relation (`weylIsometry_mul_weylIsometry`), value at zero and adjoint
+    (`star_weylIsometry`). In `QuasiFreeCovariance/WeylSystem.lean`: `η.weylSystem`, `η.vacuum`
+    (cyclic, quasi-free, regular).
+  - `WeylSystem/HbarFamily/QuasiFreeRepresentation.lean`: `HbarFamily.quasiFreeRepresentation η R`,
+    for a time reversal `R` of phase space (`ω(Rx,Ry) = -ω(x,y)`); when `R` preserves `η`
+    (`hη`), vacuum covariance `|ℏ| • η` and the classical limit of its coherent states, with no
+    separate quasi-free assumption on the vacuum.
+
 ## Notes
 
 - `HbarFamily` asks for a Weyl system at every real `ℏ`, negative ones too. This is why the
@@ -175,11 +188,8 @@ argument order `f p q`, momentum first).
   `HbarFamily` Schrödinger representation timed out; use `isIrreducible_iff_inner_apply_eq_zero`.
 - Opening both `WeylSystem` and `WeylSystem.HbarFamily` makes `schrodingerRepresentation`
   ambiguous.
-- The coherent-state results for the scalar field assume quasi-free vacua with covariance `|ℏ| • η`.
-  No example is constructed for the field yet (next step 4). `WeylSystem.twistedRegularRepresentation`
-  for `ℏ • ω` at each `ℏ` gives an `HbarFamily` for every phase space, but only as an example for
-  the commutator results. It has no quasi-free vector state. The mass enters only through `η` and
-  through the dynamics.
+- `WeylSystem.twistedRegularRepresentation` for `ℏ • ω` gives an `HbarFamily` for every phase space,
+  but has no quasi-free vector state. Use `QuasiFreeCovariance` for states.
 - `SchwartzMap.toLp` needs its measure written out in `rw` arguments (`π.toLp 2 volume`), or the
   pattern is not found. There is no `toLp_neg` or `toLp_add`; use `map_neg` of
   `SchwartzMap.toLpCLM ℝ ℝ 2 volume`.
@@ -209,11 +219,24 @@ argument order `f p q`, momentum first).
    Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
    `Constants.ℏ`).
    Then anharmonic potentials (Hepp).
-4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
-   space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
-   `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
-   `QFT/ScalarField/CoherentState.lean`, which until then assume it. Then the dynamics: the
-   classical Klein–Gordon flow on pairs of test functions preserves `ScalarField.symplecticForm`,
-   and coherent states follow it (use `map_displacedState` and `tendsto_inner_map_displacedState`,
-   with the unitary from `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for
-   `quantumEvolution`).
+4. The free scalar field of mass `m > 0` (do this first; it was built and compiled at about 290
+   lines, then left out to keep the change small).
+   - `QFT/ScalarField/OneParticleEnergy.lean`: `E(w) = √((2π‖w‖)² + m²)`, positive, and
+     `E^s` has temperate growth (`Function.hasTemperateGrowth_one_add_norm_sq_rpow` composed with
+     `w ↦ (2π/m) w`).
+   - `QFT/ScalarField/VacuumCovariance.lean`: `weightedFourier s : 𝓢(Space d, ℝ) →ₗ[ℝ] L²(ℂ)`, the
+     composite `toLpCLM ∘ smulLeftCLM (E^s) ∘ fourierCLM ∘ postcompCLM ofRealCLM`, and
+     `vacuumCovariance : QuasiFreeCovariance (symplecticForm d)` with
+     `η(x,x) = ‖A x.1‖² + ‖B x.2‖²`, `A` at `s = -1/2`, `B` at `s = 1/2`. By
+     `SchwartzMap.integral_inner_fourier_fourier`, `∫ f g = re ⟪A f, B g⟫`, so the uncertainty
+     relation is `norm_sub_sq_real` and `norm_add_sq_real`. The real inner product on `L²(ℂ)` is
+     the real part of the complex one by `L2.inner_def` and `integral_re`, not by `rfl`.
+   - `QFT/ScalarField/FreeField.lean`: `QuantumScalarField.free` as
+     `HbarFamily.quasiFreeRepresentation` with `R = LinearMap.prodMap id (-id)`, and the limits of
+     Weyl products and field correlations from `CoherentState.lean`. Then update the overview
+     there. Cite Fewster–Rejzner, Section 4.3, Examples, and give a section for Hepp.
+5. Dynamics of the free field: the classical Klein–Gordon flow on pairs of test functions
+   (`f̂, ĝ` rotated with frequency `E`; check that it keeps Schwartz functions) preserves
+   `ScalarField.symplecticForm` and the vacuum covariance, and coherent states follow it (use
+   `map_displacedState` and `tendsto_inner_map_displacedState`, with the unitary from
+   `IsQuasiFree.exists_linearIsometryEquiv_apply_comp`, as for `quantumEvolution`).

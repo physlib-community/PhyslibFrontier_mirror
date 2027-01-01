@@ -263,6 +263,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.LinearM
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.WeakOperatorTopology
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.EigenbasisStarAlgEquiv
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.PosSemidefExp
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
@@ -705,6 +706,7 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.GeneratedAlgebra
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Generator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.DisplacedState
+import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.QuasiFreeRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.ScaledCommutator
 import PhyslibFrontier.QuantumMechanics.WeylSystem.HbarFamily.SchrodingerRepresentation
 import PhyslibFrontier.QuantumMechanics.WeylSystem.Intertwining
@@ -722,6 +724,10 @@ import PhyslibFrontier.QuantumMechanics.WeylSystem.IsQuasiFree.WickRule
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsRegular
 import PhyslibFrontier.QuantumMechanics.WeylSystem.IsUnitarilyEquivalent
 import PhyslibFrontier.QuantumMechanics.WeylSystem.NormLinearCombination
+import PhyslibFrontier.QuantumMechanics.WeylSystem.QuasiFreeCovariance.Basic
+import PhyslibFrontier.QuantumMechanics.WeylSystem.QuasiFreeCovariance.QuantumHilbertSpace
+import PhyslibFrontier.QuantumMechanics.WeylSystem.QuasiFreeCovariance.WeylIsometry
+import PhyslibFrontier.QuantumMechanics.WeylSystem.QuasiFreeCovariance.WeylSystem
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Basic
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.Fourier
 import PhyslibFrontier.QuantumMechanics.WeylSystem.SchrodingerRepresentation.PositionMoments
