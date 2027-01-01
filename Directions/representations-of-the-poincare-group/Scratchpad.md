@@ -3595,21 +3595,39 @@ boosts, `timeReversalSpinOne_spinOneOperator` (negates), four-momentum domain an
 (through `spinOneEquiv` it is `timeReversalSpin c hm 2`, no sign). All proofs copy the spin `j` and
 parity spin-one files.
 
-Next (not done): time reversal of the Proca field of a state (by hand: the complex field of
-`timeReversalSpinOne f` at `x` is `η μμ * conj` of the old one at `-(parity • x)`, so the real field
-is `parity •` the old at `-(parity • x)`, the usual `A⁰(t) ↦ A⁰(-t)`, `A⃗(t) ↦ -A⃗(-t)`; needs a
-scalar `PlaneWaveIntegral.lean` lemma for `fun k => star (ψ (momentumReversal q k))` (conjugate
-field at `-(parity • x)`, via `planeWave_neg`), a pointwise
-`procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` beside the parity one, and
-the two field lemmas in `TimeReversalSpinOne.lean`); parity of the field strength of the Proca field
-(`toFieldStrength` of the parity state, a tensor reflected by parity); a nontrivial
-intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
-`gamma_inl_zero_vSpinor_apply`); parity and time reversal for the helicity spaces (both reverse the
-momentum; parity reverses the helicity, time reversal keeps it; `parityConjugation` of the
-light-front boost is not upper triangular, so the helicity case needs its own Wigner computation);
-the helicity operator under both; parity on the scalar space of
-`inducedUnitaryRepresentationSpinZero` (`ℂ`-valued, unlike `paritySpin c hm 0` on `ℂ¹`) and its
-scalar field (one line from `planeWaveIntegral_momentumReversal`).
+Done: time reversal of fields. `PlaneWave.lean` `planeWave_apply_neg` (plane wave at `-x` is the
+conjugate). Scalar `PlaneWaveIntegral.lean` section I `planeWaveIntegral_star_momentumReversal`
+(`fun k => conj (ψ (momentumReversal q k))` gives `conj` of the field at `-(parity • x)`, any
+measure kept by momentum reversal; via `integral_conj`; reuse it for every time-reversed field).
+`StandardBoost.lean` section E `toLorentzGroup_standardBoost_parity_smul_smul_basis_inr`
+(`Λ_{B(parity • p)} e_i = -(parity • Λ_{B p} e_i)`; the parity and time-reversal Proca pointwise
+proofs now both use it; reuse it for any polarization carried by the standard boost).
+`ProcaMomentumSpacePotential/Basic.lean` (now imports `RestMomentum/SpinOneFlip.lean`) section F
+`procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` (`η μμ * conj` of the
+potential at the reversed momentum) and the field form (`η μμ * conj` of the field at
+`-(parity • x)`); `ProcaPlaneWaveIntegral.lean`
+`procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal` (real field: `parity •` the old
+at `-(parity • x)`); `TimeReversalSpinOne.lean` section E (opens `Electromagnetism`) the complex and
+real Proca fields of `timeReversalSpinOne f`. New `Poincare/TimeReversalSpinZero.lean`:
+`ISL2C.timeReversalSpinZero c hm` (antiunitary on `Lp ℂ 2 μₘ`, built like `timeReversalSpin` with
+Mathlib's `starₗᵢ ℂ`), `coeFn_…` (a.e. `conj (f (momentumReversal _ k))`; state the raw a.e. form
+as a `have` with the CLM written out, then rewrite: the metavariables otherwise stay stuck),
+`inner_…`, `Θ² = 1`, Poincaré law, translations, `SU(2)` rotations, pure boosts, four-momentum
+domain and operator, and `planeWaveIntegral_timeReversalSpinZero` (the field of `Θ f` at `x` is
+`conj` of the old at `-(parity • x)`). Cites Wikipedia T-symmetry `#Odd` for the odd vector
+potential. Tip: for `star` vs `starRingEnd ℂ` goals add `Complex.star_def` to the `rw` list.
+
+Next (not done): parity on the scalar space of `inducedUnitaryRepresentationSpinZero` (`ℂ`-valued,
+unlike `paritySpin c hm 0` on `ℂ¹`; copy `ParitySpin.lean`) and its scalar field (one line from
+`planeWaveIntegral_momentumReversal`), and parity and time reversal commuting there; the relation
+of `timeReversalSpinZero` to `timeReversalSpin c hm 0` through `spinZeroEquiv`; parity and time
+reversal of the field strength of the Proca field (`toFieldStrength` of the transformed state, a
+tensor reflected by parity, resp. by `-parity` in time); a nontrivial intrinsic parity and its
+relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`, `gamma_inl_zero_vSpinor_apply`);
+parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
+helicity, time reversal keeps it; `parityConjugation` of the light-front boost is not upper
+triangular, so the helicity case needs its own Wigner computation); the helicity operator under
+both.
 
 ## Next steps
 

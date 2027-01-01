@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneFlip
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 /-!
 
@@ -52,6 +52,13 @@ boosts `Lorentz.ISL2C.standardBoost`. Reversing both the momentum and the polari
 the wave function then reflects the potential by parity, `LorentzGroup.parity`. So the Proca field
 transforms under parity as a polar four-vector field, with the event reflected in space.
 
+Time reversal also reverses the momentum. It replaces the polarization vector by the spin flip
+`Lorentz.Vector.spinOneFlip`, minus its complex conjugate. This turns the potential into the complex
+conjugate of the potential reflected by parity. So the new Proca field at the event `x` is the
+complex conjugate of the old field reflected by parity, taken at the event
+`-(LorentzGroup.parity • x)`, reflected in time. Its time component is kept and its spatial
+components change sign, as for a vector potential.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.procaMomentumSpacePotential` : the momentum-space potential of a massive
@@ -82,6 +89,12 @@ transforms under parity as a polar four-vector field, with the event reflected i
 - `planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal` : reversing
   the momentum and the polarization vector reflects the Proca field by parity, as a polar
   four-vector field.
+- `Lorentz.ISL2C.procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` :
+  reversing the momentum and flipping the polarization vector conjugates the parity-reflected
+  potential.
+- `planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` :
+  reversing the momentum and flipping the polarization vector conjugates the Proca field,
+  reflects it by parity and reverses it in time.
 
 ## iii. Table of contents
 
@@ -90,6 +103,7 @@ transforms under parity as a polar four-vector field, with the event reflected i
 - C. Poincaré transformations
 - D. The Proca field in spacetime
 - E. Parity
+- F. Time reversal
 
 ## iv. References
 
@@ -104,6 +118,9 @@ transforms under parity as a polar four-vector field, with the event reflected i
   odd intrinsic parity under parity.
   <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
   [ref: wikipedia_parity_physics]
+* Wikipedia, T-symmetry, section Effect of time reversal on some variables of classical physics,
+  subsection Odd, the vector potential changes sign under time reversal.
+  <https://en.wikipedia.org/wiki/T-symmetry#Odd>. [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -597,14 +614,10 @@ lemma procaMomentumSpacePotential_standardBoost_neg_momentumReversal
         procaMomentumSpacePotential (standardBoost c hm) ψ (momentumReversal _ k) μ := by
   have hk : (k : Vector 3) = (parity : LorentzGroup 3) • (momentumReversal _ k : Vector 3) := by
     rw [coe_momentumReversal_apply, parity_smul_parity_smul]
-  have hΛ (A : SL(2, ℂ)) (i : Fin 3) : toLorentzGroup (parityConjugation A) • basis (Sum.inr i) =
-      -((parity : LorentzGroup 3) • toLorentzGroup A • basis (Sum.inr i)) := by
-    rw [← toLorentzGroup_parityConjugation_smul_parity_smul, parity_smul_basis_inr, smul_neg,
-      neg_neg]
-  rw [procaMomentumSpacePotential_def, procaMomentumSpacePotential_def, Finset.mul_sum, hk,
-    standardBoost_parity_smul_eq_parityConjugation]
+  rw [procaMomentumSpacePotential_def, procaMomentumSpacePotential_def, Finset.mul_sum, hk]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [hΛ, neg_apply, parity_smul_apply, PiLp.neg_apply]
+  rw [toLorentzGroup_standardBoost_parity_smul_smul_basis_inr, neg_apply, parity_smul_apply,
+    PiLp.neg_apply]
   push_cast
   ring
 
@@ -629,5 +642,58 @@ lemma planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumRe
   exact h
 
 end Parity
+
+/-!
+
+## F. Time reversal
+
+-/
+
+section TimeReversal
+
+variable (hm : 0 < m)
+
+/-- Reversing the momentum of a massive spin-one wave function `ψ` and flipping its polarization
+vector by `spinOneFlip` turns its momentum-space potential, built with the standard boosts, into
+the complex conjugate of the potential reflected by parity. -/
+lemma procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) (μ : Fin 1 ⊕ Fin 3) :
+    procaMomentumSpacePotential (standardBoost c hm)
+        (fun k => spinOneFlip (ψ (momentumReversal _ k))) k μ =
+      (minkowskiMatrix μ μ : ℂ) * starRingEnd ℂ
+        (procaMomentumSpacePotential (standardBoost c hm) ψ (momentumReversal _ k) μ) := by
+  have hk : (k : Vector 3) = (parity : LorentzGroup 3) • (momentumReversal _ k : Vector 3) := by
+    rw [coe_momentumReversal_apply, parity_smul_parity_smul]
+  rw [procaMomentumSpacePotential_def, procaMomentumSpacePotential_def, map_sum, Finset.mul_sum,
+    hk]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [toLorentzGroup_standardBoost_parity_smul_smul_basis_inr, neg_apply, parity_smul_apply,
+    ofLp_spinOneFlip_apply, map_mul, Complex.conj_ofReal, Complex.star_def]
+  push_cast
+  ring
+
+/-- Reversing the momentum of a massive spin-one wave function `ψ` and flipping its polarization
+vector by `spinOneFlip` reverses its Proca field in time, as the complex conjugate of a polar
+four-vector field, when it is built with the standard boosts and a measure `ρ` on the orbit that is
+kept by momentum reversal. -/
+lemma planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal
+    (ℏ : ℝ) {ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    planeWaveIntegral ℏ ρ (fun k => procaMomentumSpacePotential (standardBoost c hm)
+        (fun k => spinOneFlip (ψ (momentumReversal _ k))) k μ) x =
+      (minkowskiMatrix μ μ : ℂ) * starRingEnd ℂ (planeWaveIntegral ℏ ρ
+        (fun k => procaMomentumSpacePotential (standardBoost c hm) ψ k μ)
+        (-((parity : LorentzGroup 3) • x))) := by
+  simp only [procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal hm]
+  have h := congrFun (planeWaveIntegral_smul ℏ ρ (minkowskiMatrix μ μ : ℂ) fun k =>
+    starRingEnd ℂ (procaMomentumSpacePotential (standardBoost c hm) ψ (momentumReversal _ k) μ)) x
+  rw [Pi.smul_apply, smul_eq_mul, planeWaveIntegral_star_momentumReversal ℏ ρ hρ
+    fun k => procaMomentumSpacePotential (standardBoost c hm) ψ k μ] at h
+  exact h
+
+end TimeReversal
 
 end Lorentz.ISL2C

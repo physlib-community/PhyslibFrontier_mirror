@@ -37,6 +37,10 @@ part of the complex Proca field.
 Built with the standard boosts `Lorentz.ISL2C.standardBoost`, the real field is a polar
 four-vector field under parity. Reversing both the momentum and the polarization vector of the
 wave function reflects the field by parity, `LorentzGroup.parity`, at the reflected event.
+Time reversal reverses the momentum and replaces the polarization vector by its spin flip
+`Lorentz.Vector.spinOneFlip`. This reflects the field by parity, at the event reflected in time,
+`-(LorentzGroup.parity • x)`. So the time component of the field is even and its spatial
+components are odd under time reversal, as for a vector potential.
 
 The states of the one-particle Hilbert space of a massive spin-one particle have real Proca fields
 too. Under the unitary action of the Poincaré cover, the real field of a state transforms as a
@@ -57,6 +61,8 @@ function, so a massive vector field has no gauge freedom.
   four-vector field under Poincaré transformations.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_standardBoost_neg_momentumReversal` :
   reversing the momentum and the polarization vector reflects it by parity.
+- `ElectromagneticPotential.procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal` :
+  reversing the momentum and flipping the polarization vector reverses it in time.
 - `ElectromagneticPotential.dAlembertian_procaPlaneWaveIntegral_apply` : each component solves
   the Klein–Gordon equation.
 - `ElectromagneticPotential.sum_deriv_procaPlaneWaveIntegral_apply_eq_zero` : it satisfies the
@@ -112,6 +118,9 @@ function, so a massive vector field has no gauge freedom.
   odd intrinsic parity under parity.
   <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
   [ref: wikipedia_parity_physics]
+* Wikipedia, T-symmetry, section Effect of time reversal on some variables of classical physics,
+  subsections Even and Odd, the electric potential is even and the vector potential is odd under
+  time reversal. <https://en.wikipedia.org/wiki/T-symmetry#Odd>. [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -246,6 +255,23 @@ lemma procaPlaneWaveIntegral_standardBoost_neg_momentumReversal (hm : 0 < m)
   rw [procaPlaneWaveIntegral_apply_apply, parity_smul_apply,
     ISL2C.planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal hm ℏ hρ,
     Complex.re_ofReal_mul, procaPlaneWaveIntegral_apply_apply]
+
+/-- Reversing the momentum of a massive spin-one wave function `ψ` and flipping its polarization
+vector by `spinOneFlip` reverses its real Proca field in time, as a vector potential, when it is
+built with the standard boosts and a measure `ρ` on the orbit that is kept by momentum
+reversal. -/
+lemma procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal (hm : 0 < m)
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (x : SpaceTime 3) :
+    procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+        (fun k => spinOneFlip (ψ (momentumReversal _ k))) x =
+      (parity : LorentzGroup 3) • procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ ψ
+        (-((parity : LorentzGroup 3) • x)) := by
+  ext μ
+  rw [procaPlaneWaveIntegral_apply_apply, parity_smul_apply,
+    ISL2C.planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal
+      hm ℏ hρ, Complex.re_ofReal_mul, Complex.conj_re, procaPlaneWaveIntegral_apply_apply]
 
 /-- The real Proca field of a massive spin-one wave function is differentiable. -/
 lemma differentiable_procaPlaneWaveIntegral
