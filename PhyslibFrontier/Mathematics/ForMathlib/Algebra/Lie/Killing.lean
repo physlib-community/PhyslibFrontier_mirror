@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Lie.Killing
 public import Mathlib.Algebra.Lie.Prod
+public import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Pi
 /-!
 
 # The Killing form of a product of Lie algebras
@@ -16,8 +17,9 @@ public import Mathlib.Algebra.Lie.Prod
 In the product `L₁ × L₂` of two Lie algebras the two factors commute with each other, so the
 adjoint action of `(x₁, x₂)` is the adjoint action of `x₁` on `L₁` together with that of `x₂` on
 `L₂`. The Killing form of the product is therefore the sum of the Killing forms of the factors.
-If both of these are non-degenerate, so is that of the product. Mathlib has the Killing form and
-the product of Lie algebras, but not this relation between them.
+If both of these are non-degenerate, so is that of the product. The same holds for a finite
+product `∀ i, L i` of a family of Lie algebras. Mathlib has the Killing form and the product of
+Lie algebras, but not this relation between them.
 
 Over a field, a finite-dimensional Lie algebra with non-degenerate Killing form is semisimple.
 This is one direction of Cartan's criterion, `LieAlgebra.IsKilling.instSemisimple` in Mathlib. So
@@ -29,10 +31,13 @@ a direct sum of such Lie algebras, such as `su(4) ⊕ su(2) ⊕ su(2)`, is semis
   forms of the factors.
 - `LieAlgebra.IsKilling.prod` : a product of Lie algebras with non-degenerate Killing forms has
   a non-degenerate Killing form.
+- `LieAlgebra.IsKilling.pi` : a finite product of a family of Lie algebras with non-degenerate
+  Killing forms has a non-degenerate Killing form.
 
 ## iii. Table of contents
 
 - A. The Killing form of a product
+- B. The Killing form of a finite product of a family
 
 ## iv. References
 
@@ -92,5 +97,44 @@ instance IsKilling.prod [IsKilling R L₁] [IsKilling R L₂] : IsKilling R (L�
       simpa [killingForm_prod_apply] using hx (0, y) (LieSubmodule.mem_top _)
     rw [ker_killingForm_eq_bot, Submodule.mem_bot] at h₁ h₂
     exact Prod.ext h₁ h₂
+
+/-!
+
+## B. The Killing form of a finite product of a family
+
+-/
+
+section Pi
+
+variable {ι : Type*} {L : ι → Type*} [∀ i, LieRing (L i)] [∀ i, LieAlgebra R (L i)] [Finite ι]
+  [∀ i, Module.Free R (L i)] [∀ i, Module.Finite R (L i)]
+
+/-- Pairing with an element of one factor of a product of Lie algebras, the Killing form of the
+  product is the Killing form of that factor. -/
+lemma killingForm_pi_single [DecidableEq ι] (x : ∀ i, L i) (i : ι) (y : L i) :
+    killingForm R (∀ i, L i) x (Pi.single i y) = killingForm R (L i) (x i) y := by
+  have h : ad R (∀ i, L i) x ∘ₗ ad R (∀ i, L i) (Pi.single i y) =
+      LinearMap.single R L i ∘ₗ ((ad R (L i) (x i) ∘ₗ ad R (L i) y) ∘ₗ LinearMap.proj i) := by
+    refine LinearMap.ext fun z => funext fun j => ?_
+    by_cases hj : j = i
+    · subst hj
+      simp
+    · simp [hj]
+  rw [killingForm_apply_apply, killingForm_apply_apply, h, LinearMap.trace_comp_comm',
+    LinearMap.comp_assoc, LinearMap.proj_comp_single_same, LinearMap.comp_id]
+
+/-- A finite product of Lie algebras with non-degenerate Killing forms has a non-degenerate Killing
+  form. -/
+instance IsKilling.pi [∀ i, IsKilling R (L i)] : IsKilling R (∀ i, L i) where
+  killingCompl_top_eq_bot := by
+    classical
+    refine (LieSubmodule.eq_bot_iff _).mpr fun x hx => funext fun i => ?_
+    rw [LieIdeal.mem_killingCompl] at hx
+    have h : x i ∈ LinearMap.ker (killingForm R (L i)) := LinearMap.ext fun y => by
+      rw [← killingForm_pi_single, LieModule.traceForm_comm]
+      exact hx (Pi.single i y) (LieSubmodule.mem_top _)
+    rwa [ker_killingForm_eq_bot, Submodule.mem_bot] at h
+
+end Pi
 
 end LieAlgebra

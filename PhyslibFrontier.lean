@@ -241,6 +241,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Action.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
+import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Pi
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Star.Subalgebra
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
@@ -352,6 +353,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.O
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.GaugeAlgebra.StandardModelFermionOrder
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.HalfBaryonMinusLepton
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.Hypercharge
+import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.SharedGaugeAlgebra
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.ThirdRightIsospin
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.AddGeneration
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
@@ -373,6 +375,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Pati
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Prod
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Restrict
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ShareFirstTwoGenerations
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.SharedPatiSalam
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.SpecialUnitary
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreeGeorgiGlashow.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreeGeorgiGlashow.IsMinimal
