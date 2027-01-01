@@ -471,6 +471,7 @@ import PhyslibFrontier.QFT.FermionRepresentation.Trivial
 import PhyslibFrontier.QFT.IsLorentzCovariant.Basic
 import PhyslibFrontier.QFT.IsLorentzCovariant.LittleGroupRepresentation
 import PhyslibFrontier.QFT.IsLorentzCovariant.SectorEquiv
+import PhyslibFrontier.QFT.IsLorentzCovariant.SectorMeanCharge
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Amplitude
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Basic
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Mass

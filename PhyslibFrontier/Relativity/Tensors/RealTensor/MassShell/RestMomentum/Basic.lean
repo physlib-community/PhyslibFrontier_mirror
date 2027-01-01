@@ -81,6 +81,9 @@ For positive mass, the negative-energy massive shell is the orbit of `-restMomen
   a particle moving with any given four-velocity.
 - `Lorentz.Vector.massShell_eq_orbit_restMomentum` : for a positive mass, the mass shell is the
   orbit of the four-momentum at rest under the restricted Lorentz group.
+- `Lorentz.Vector.exists_smul_restMomentum_eq_of_restricted_le_range` : a group acting through
+  every restricted Lorentz transformation moves the particle at rest to every four-momentum on
+  the mass shell.
 - `Lorentz.Vector.abs_mul_abs_val_apply_le_abs_timeComponent_smul_restMomentum` : the entries of
   a Lorentz transformation that moves a particle from rest are bounded by the new energy.
 - `Lorentz.Vector.minkowskiProduct_add_restMomentum_self` : the Minkowski square of a four-momentum
@@ -272,6 +275,15 @@ lemma massShell_eq_orbit_restMomentum (hm : 0 < m) :
   · rintro ⟨Λ, rfl⟩
     exact lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_of_restricted Λ)
       (restMomentum_mem_massShell hm)
+
+/-- For a positive mass, a group whose Lorentz transformations include every proper
+orthochronous one moves the particle at rest to every four-momentum on the mass shell. -/
+lemma exists_smul_restMomentum_eq_of_restricted_le_range {G : Type*} [Group G]
+    {Λ : G →* LorentzGroup d} (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hp : p ∈ massShell c m) : ∃ g : G, Λ g • restMomentum c m = p := by
+  obtain ⟨u, hu⟩ := exists_generalizedBoost_smul_restMomentum_eq hm hp
+  obtain ⟨g, hg⟩ := hΛ (LorentzGroup.generalizedBoost_mem_restricted 0 u)
+  exact ⟨g, by rw [hg, hu]⟩
 
 /-- A Lorentz transformation `Λ` that moves a particle from rest has every matrix entry
 `Λ.1 μ ν` bounded by the energy it gives the particle. The product of the mass `m`, the speed of

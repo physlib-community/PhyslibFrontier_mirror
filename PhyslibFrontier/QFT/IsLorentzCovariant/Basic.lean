@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.MomentumSector.Basic
 public import PhyslibFrontier.QFT.PairChannel.Transform
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 /-!
 
 # Lorentz covariance of one-particle momentum
@@ -28,6 +29,8 @@ symmetries that commute with translations.
 
 - `PairChannel.IsLorentzCovariant` : the vector transformation law for momentum.
 - `PairChannel.IsLorentzCovariant.map_momentumSector` : transport of whole sectors.
+- `PairChannel.IsLorentzCovariant.finrank_momentumSector_eq_of_mem_massShell` : every sector of
+  a massive shell has as many states as the sector at rest.
 - `PairChannel.IsLorentzCovariant.conj_mem_translationCentralizer_iff` : invariance
   of the translation centralizer.
 - `PairChannel.isLorentzCovariant_iff_transform` : external state criterion for covariance.
@@ -114,6 +117,25 @@ lemma IsLorentzCovariant.rank_momentumSector (h : IsLorentzCovariant P Λ U) (g 
     (p : Lorentz.Vector d) :
     Module.rank ℂ (momentumSector P p) = Module.rank ℂ (momentumSector P (Λ g • p)) :=
   ((U g).ofSubmodules _ _ (h.map_momentumSector g p)).rank_eq
+
+/-- The number of sharp states of a momentum is the same at every Lorentz-transformed
+momentum. -/
+lemma IsLorentzCovariant.finrank_momentumSector_smul (h : IsLorentzCovariant P Λ U) (g : G)
+    (p : Lorentz.Vector d) :
+    Module.finrank ℂ (momentumSector P (Λ g • p)) = Module.finrank ℂ (momentumSector P p) :=
+  ((U g).ofSubmodules _ _ (h.map_momentumSector g p)).finrank_eq.symm
+
+/-- For a positive mass, when the group acts through every proper orthochronous Lorentz
+transformation, every sector of the mass shell has as many sharp states as the sector of the
+particle at rest. -/
+lemma IsLorentzCovariant.finrank_momentumSector_eq_of_mem_massShell
+    (h : IsLorentzCovariant P Λ U) {c : SpeedOfLight} {m : ℝ}
+    (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hp : p ∈ Lorentz.Vector.massShell c m) :
+    Module.finrank ℂ (momentumSector P p) =
+      Module.finrank ℂ (momentumSector P (Lorentz.Vector.restMomentum c m)) := by
+  obtain ⟨g, rfl⟩ := Lorentz.Vector.exists_smul_restMomentum_eq_of_restricted_le_range hΛ hm hp
+  exact h.finrank_momentumSector_smul g _
 
 /-!
 

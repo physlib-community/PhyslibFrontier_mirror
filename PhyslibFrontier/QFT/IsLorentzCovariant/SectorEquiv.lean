@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.IsLorentzCovariant.Basic
 public import PhyslibFrontier.QFT.MomentumSector.SectorAction
+public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 /-!
 
 # Lorentz transport between momentum sectors
@@ -19,7 +20,9 @@ symmetry `Q` commuting with translations acts on the sector at `p` (Weinberg's `
 the transformation preserves scattering, it carries `sectorAction p Q` to the operator of the
 transformed symmetry at the transformed momentum. For an internal symmetry, one that
 commutes with the whole state action, these operators along a Lorentz orbit are therefore
-all similar.
+all similar, and have the same characteristic polynomial. For a positive mass, when the group
+acts through every proper orthochronous Lorentz transformation, the mass shell is one orbit. An
+internal symmetry then has the same eigenvalues on every sector of the shell.
 
 ## ii. Key results
 
@@ -27,11 +30,16 @@ all similar.
 - `PairChannel.IsLorentzCovariant.sectorAction_conj` : covariance of `sectorAction p Q`.
 - `PairChannel.IsLorentzCovariant.sectorAction_of_conj_eq` : similarity of the operators
   `sectorAction p Q` of an internal symmetry along a Lorentz orbit.
+- `PairChannel.IsLorentzCovariant.charpoly_sectorAction_conj` : covariance of the
+  characteristic polynomial of `sectorAction p Q`.
+- `PairChannel.IsLorentzCovariant.charpoly_sectorAction_eq_of_mem_massShell` : an internal
+  symmetry has the same characteristic polynomial on every sector of a massive shell.
 
 ## iii. Table of contents
 
 - A. Transport between momentum sectors
 - B. Symmetries commuting with translations
+- C. Internal symmetries on a mass shell
 
 ## iv. References
 
@@ -111,5 +119,43 @@ lemma IsLorentzCovariant.sectorAction_of_conj_eq {Q : translationCentralizer S P
     sectorAction (Λ g • p) Q = (h.sectorEquiv g p).conj (sectorAction p Q) := by
   ext v
   simpa using (LinearMap.congr_fun hQ v).symm
+
+/-- A Lorentz transformation preserving scattering carries the characteristic polynomial of the
+action of a symmetry on a sharp momentum sector to that of the transformed symmetry on the sector
+of the transformed momentum. -/
+lemma IsLorentzCovariant.charpoly_sectorAction_conj {g : G} (hs : U g ∈ symmetryGroup S)
+    (Q : translationCentralizer S P) [Module.Finite ℂ (momentumSector P p)]
+    [Module.Finite ℂ (momentumSector P (Λ g • p))] :
+    (sectorAction (Λ g • p)
+        ⟨(U g).conj Q, (h.conj_mem_translationCentralizer_iff hs).mpr Q.2⟩).charpoly =
+      (sectorAction p Q).charpoly := by
+  rw [h.sectorAction_conj hs, LinearEquiv.charpoly_conj]
+
+/-- The actions of an internal symmetry on the sharp states of two Lorentz-related momenta have
+the same characteristic polynomial. -/
+lemma IsLorentzCovariant.charpoly_sectorAction_smul_of_conj_eq {Q : translationCentralizer S P}
+    (g : G) (hQ : (U g).conj (Q : Module.End ℂ H) = Q) [Module.Finite ℂ (momentumSector P p)]
+    [Module.Finite ℂ (momentumSector P (Λ g • p))] :
+    (sectorAction (Λ g • p) Q).charpoly = (sectorAction p Q).charpoly := by
+  rw [h.sectorAction_of_conj_eq g hQ, LinearEquiv.charpoly_conj]
+
+/-!
+
+## C. Internal symmetries on a mass shell
+
+-/
+
+/-- For a positive mass, when the group acts through every proper orthochronous Lorentz
+transformation, an internal symmetry has on every sector of the mass shell the characteristic
+polynomial it has on the particle at rest. -/
+lemma IsLorentzCovariant.charpoly_sectorAction_eq_of_mem_massShell {c : SpeedOfLight} {m : ℝ}
+    {Q : translationCentralizer S P} (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hQ : ∀ g, (U g).conj (Q : Module.End ℂ H) = Q) (hp : p ∈ Lorentz.Vector.massShell c m)
+    [Module.Finite ℂ (momentumSector P p)]
+    [Module.Finite ℂ (momentumSector P (Lorentz.Vector.restMomentum c m))] :
+    (sectorAction p Q).charpoly =
+      (sectorAction (Lorentz.Vector.restMomentum c m) Q).charpoly := by
+  obtain ⟨g, rfl⟩ := Lorentz.Vector.exists_smul_restMomentum_eq_of_restricted_le_range hΛ hm hp
+  exact h.charpoly_sectorAction_smul_of_conj_eq g (hQ g)
 
 end PairChannel
