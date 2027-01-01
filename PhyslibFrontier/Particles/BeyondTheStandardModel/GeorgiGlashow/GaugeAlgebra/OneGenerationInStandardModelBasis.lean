@@ -11,6 +11,7 @@ public import PhyslibFrontier.Particles.BeyondTheStandardModel.GeorgiGlashow.Gau
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.HyperchargeConservation
 public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.MultipletIndex
+public import PhyslibFrontier.QFT.FermionRepresentation.ActsTriviallyOn
 public import PhyslibFrontier.QFT.FermionRepresentation.ChangeBasis
 public import PhyslibFrontier.QFT.FermionRepresentation.Reindex
 /-!
@@ -39,6 +40,8 @@ matrix as in the Standard Model. For example, the hypercharge generator is
   with a right-handed neutrino, in the Standard Model basis.
 - `GeorgiGlashow.oneGenerationInStandardModelBasis_comp_inclStandardModel` : restricted to the
   Standard Model gauge algebra, it is the Standard Model action.
+- `GeorgiGlashow.actsTriviallyOn_oneGenerationInStandardModelBasis` : `su(5)` does not act on the
+  right-handed neutrino.
 
 ## iii. Table of contents
 
@@ -212,6 +215,17 @@ lemma representationMatrix_oneGenerationInStandardModelBasis_rightHandedNeutrino
   rw [representationMatrix_oneGenerationInStandardModelBasis_apply,
     standardModelFermionLabel_rightHandedNeutrinoIndex,
     representationMatrix_fermionLabelEquiv_inr_right, mul_zero, zero_mul]
+
+/-- The Georgi–Glashow gauge algebra acts trivially on the right-handed neutrino in the Standard
+  Model basis. -/
+lemma actsTriviallyOn_oneGenerationInStandardModelBasis :
+    oneGenerationInStandardModelBasis.ActsTriviallyOn {rightHandedNeutrinoIndex} := by
+  intro a i hi j
+  rw [Set.mem_singleton_iff] at hi
+  subst hi
+  rw [representationMatrix_oneGenerationInStandardModelBasis_apply,
+    standardModelFermionLabel_rightHandedNeutrinoIndex,
+    representationMatrix_fermionLabelEquiv_inr_left, mul_zero, zero_mul]
 
 /-- The hypercharge generator, embedded in `su(5)`, acts on each fermion by its hypercharge. -/
 lemma representationMatrix_oneGenerationInStandardModelBasis_inclStandardModel_hypercharge

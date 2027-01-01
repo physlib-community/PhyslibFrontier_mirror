@@ -23,6 +23,7 @@ gauge algebra studied by Allanach, Gripaios and Tooby-Smith.
 - `FermionRepresentation.defining` : `su(n)` acting on `n` fermions in its defining way.
 - `FermionRepresentation.defining_representationMatrix` : in it, a generator acts by its own
   matrix.
+- `FermionRepresentation.defining_toLieHom_injective` : it is faithful.
 
 ## iii. Table of contents
 
@@ -57,5 +58,9 @@ noncomputable def defining (n : ℕ) : FermionRepresentation (SULieAlgebra n ℂ
 @[simp]
 lemma defining_representationMatrix (X : SULieAlgebra n ℂ) :
     (defining n).representationMatrix X = X.1 := rfl
+
+/-- Different generators of `su(n)` act differently on `n` fermions in its defining way. -/
+lemma defining_toLieHom_injective (n : ℕ) : Function.Injective (defining n).toLieHom :=
+  fun _ _ h => h
 
 end FermionRepresentation

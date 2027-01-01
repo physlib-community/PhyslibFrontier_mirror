@@ -289,6 +289,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Complex.Module
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Eigenspace.Commute
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ExtendByZero
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerPi
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.KroneckerSum
@@ -361,6 +362,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.Hypercharge
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.SharedGaugeAlgebra
 import PhyslibFrontier.Particles.BeyondTheStandardModel.PatiSalam.ThirdRightIsospin
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.AddGeneration
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.AddSingletGaugeAlgebra
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.GeorgiGlashow
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.GeorgiGlashowPatiSalam
@@ -384,6 +386,7 @@ import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.Shar
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.SpecialUnitary
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreeGeorgiGlashow.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreeGeorgiGlashow.IsMinimal
+import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreeGeorgiGlashow.NeutrinoDoublet
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreePatiSalam.Basic
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.ThreePatiSalam.IsMinimal
 import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.TwoColorAlgebraPatiSalam
@@ -415,11 +418,13 @@ import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Basis
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Center
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.ElectricCharge
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.Exponential
+import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.FirstTwoGenerationsRightHandedNeutrinoIndex
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GaugeField
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.GenerationsWithRightHandedNeutrinos
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.HyperchargeConservation
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.MultipletIndex
 import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.OneGeneration
+import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.ThreeGenerationsRightHandedNeutrinoIndex
 import PhyslibFrontier.Particles.StandardModel.HiggsBoson.Basic
 import PhyslibFrontier.Particles.StandardModel.HiggsBoson.CovariantDerivative
 import PhyslibFrontier.Particles.StandardModel.HiggsBoson.GaugeAlgebraRepresentation
@@ -450,6 +455,7 @@ import PhyslibFrontier.QFT.EuclideanAdS.ContactDiagram
 import PhyslibFrontier.QFT.EuclideanAdS.Inversion
 import PhyslibFrontier.QFT.EuclideanAdS.LaplaceBeltrami
 import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagator
+import PhyslibFrontier.QFT.FermionRepresentation.ActsTriviallyOn
 import PhyslibFrontier.QFT.FermionRepresentation.AddOfCommute
 import PhyslibFrontier.QFT.FermionRepresentation.AntisymmetricSquare
 import PhyslibFrontier.QFT.FermionRepresentation.Basic
@@ -460,6 +466,7 @@ import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
 import PhyslibFrontier.QFT.FermionRepresentation.Defining
 import PhyslibFrontier.QFT.FermionRepresentation.DefiningSymplectic
 import PhyslibFrontier.QFT.FermionRepresentation.DirectSum
+import PhyslibFrontier.QFT.FermionRepresentation.Extend
 import PhyslibFrontier.QFT.FermionRepresentation.IsAnomalyFree
 import PhyslibFrontier.QFT.FermionRepresentation.IsSelfConjugate
 import PhyslibFrontier.QFT.FermionRepresentation.OfCharges

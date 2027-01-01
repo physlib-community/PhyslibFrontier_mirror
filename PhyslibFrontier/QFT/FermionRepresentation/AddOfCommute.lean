@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.FermionRepresentation.Basic
+public import PhyslibFrontier.QFT.FermionRepresentation.CubicAnomaly
 /-!
 
 # Adding two commuting actions on the same fermions
@@ -23,10 +23,13 @@ actions commute: the commutator of `T_a + T'_a` with `T_b + T'_b` is `[T_a, T_b]
 - `FermionRepresentation.addOfCommute` : the sum of two commuting actions on the same fermions.
 - `FermionRepresentation.representationMatrix_addOfCommute` : a generator acts by the sum of its
   two representation matrices.
+- `FermionRepresentation.cubicAnomaly_addOfCommute` : when no fermion is acted on by both actions,
+  the cubic anomaly is the sum of those of the two actions.
 
 ## iii. Table of contents
 
 - A. The sum of two commuting actions
+- B. The cubic anomaly of the sum
 
 ## iv. References
 
@@ -75,5 +78,28 @@ lemma representationMatrix_addOfCommute (R R' : FermionRepresentation L n)
     (h : ∀ a b, Commute (R.representationMatrix a) (R'.representationMatrix b)) (a : L) :
     (R.addOfCommute R' h).representationMatrix a =
       R.representationMatrix a + R'.representationMatrix a := rfl
+
+/-!
+
+## B. The cubic anomaly of the sum
+
+-/
+
+/-- The cubic anomaly of the sum of two actions on disjoint sets of fermions is the sum of their
+  cubic anomalies. -/
+lemma cubicAnomaly_addOfCommute (R R' : FermionRepresentation L n)
+    (h : ∀ a b, Commute (R.representationMatrix a) (R'.representationMatrix b))
+    (h₁ : ∀ a b, R.representationMatrix a * R'.representationMatrix b = 0)
+    (h₂ : ∀ a b, R'.representationMatrix a * R.representationMatrix b = 0) (a b c : L) :
+    (R.addOfCommute R' h).cubicAnomaly a b c = R.cubicAnomaly a b c + R'.cubicAnomaly a b c := by
+  have h₁' (a b : L) (M : Matrix (Fin n) (Fin n) ℂ) :
+      R.representationMatrix a * (R'.representationMatrix b * M) = 0 := by
+    rw [← Matrix.mul_assoc, h₁, Matrix.zero_mul]
+  have h₂' (a b : L) (M : Matrix (Fin n) (Fin n) ℂ) :
+      R'.representationMatrix a * (R.representationMatrix b * M) = 0 := by
+    rw [← Matrix.mul_assoc, h₂, Matrix.zero_mul]
+  simp only [cubicAnomaly, representationMatrix_addOfCommute, mul_add, add_mul, h₁, h₂, h₁', h₂',
+    zero_add, add_zero, Matrix.trace_add]
+  abel
 
 end FermionRepresentation
