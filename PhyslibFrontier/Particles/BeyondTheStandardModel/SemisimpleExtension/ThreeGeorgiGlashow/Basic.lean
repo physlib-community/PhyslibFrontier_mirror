@@ -7,6 +7,8 @@ module
 
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.AddGeneration
 public import PhyslibFrontier.Particles.BeyondTheStandardModel.SemisimpleExtension.GeorgiGlashow
+public import PhyslibFrontier.Particles.StandardModel.GaugeAlgebra.ThreeGenerationsRightHandedNeutrinoIndex
+public import PhyslibFrontier.QFT.FermionRepresentation.ActsTriviallyOn
 /-!
 
 # Three Georgi–Glashow gauge algebras, one for each generation
@@ -25,6 +27,8 @@ corresponds to row 121 of Table II of Allanach, Gripaios and Tooby-Smith.
 
 - `SemisimpleExtension.threeGeorgiGlashow` : the extension `su(5)^⊕3` of three generations.
 - `SemisimpleExtension.isAnomalyFree_threeGeorgiGlashow` : it is anomaly free.
+- `SemisimpleExtension.actsTriviallyOn_threeGeorgiGlashow` : it does not act on the right-handed
+  neutrinos.
 
 ## iii. Table of contents
 
@@ -78,5 +82,13 @@ lemma isAnomalyFree_threeGeorgiGlashow :
   rw [threeGeorgiGlashow_fermionRepresentation, FermionRepresentation.isAnomalyFree_prod_iff,
     FermionRepresentation.isAnomalyFree_prod_iff]
   exact ⟨⟨isAnomalyFree_georgiGlashow, isAnomalyFree_georgiGlashow⟩, isAnomalyFree_georgiGlashow⟩
+
+/-- The extension `su(5)^⊕3` acts trivially on the right-handed neutrinos. -/
+lemma actsTriviallyOn_threeGeorgiGlashow :
+    threeGeorgiGlashow.fermionRepresentation.ActsTriviallyOn
+      threeGenerationsRightHandedNeutrinoIndex :=
+  (GeorgiGlashow.actsTriviallyOn_oneGenerationInStandardModelBasis.prod
+    GeorgiGlashow.actsTriviallyOn_oneGenerationInStandardModelBasis).prod
+    GeorgiGlashow.actsTriviallyOn_oneGenerationInStandardModelBasis
 
 end SemisimpleExtension
