@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import Physlib.StatisticalMechanics.CanonicalEnsemble.Basic
+public import Physlib.StatisticalMechanics.CanonicalEnsemble.Finite
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -36,6 +36,8 @@ The energy of the combined system is the sum of the two energies. So its Hamilto
 * `hamiltonianMatrix` is the Hamiltonian in the energy eigenbasis.
 * `hamiltonianMatrix_isHermitian` shows that it is self-adjoint.
 * `exp_smul_hamiltonianMatrix` gives the exponential of a multiple of the Hamiltonian.
+* `trace_exp_smul_hamiltonianMatrix` says that the trace of the Boltzmann factor is the partition
+  function.
 * `hamiltonianMatrix_add` writes the Hamiltonian of two independent systems as the sum of their
   Hamiltonians.
 
@@ -90,6 +92,19 @@ lemma exp_smul_hamiltonianMatrix (c : ℂ) :
       Matrix.diagonal fun i => Complex.exp (c * 𝓒.energy i) := by
   rw [hamiltonianMatrix, ← Matrix.diagonal_smul, Matrix.exp_diagonal, Pi.exp_def]
   simp [Complex.exp_eq_exp_ℂ]
+
+/-- The trace of the Boltzmann factor `e^{-βH}` of a finite canonical ensemble is its partition
+function, where `H` is the Hamiltonian matrix of the ensemble and `β` the inverse temperature. -/
+lemma trace_exp_smul_hamiltonianMatrix [MeasurableSingletonClass ι] [IsFinite 𝓒]
+    (kB : BoltzmannConstant) (T : Temperature) :
+    (NormedSpace.exp ((-(T.β kB : ℝ) : ℂ) • 𝓒.hamiltonianMatrix)).trace =
+      (𝓒.partitionFunction kB T : ℂ) := by
+  rw [exp_smul_hamiltonianMatrix, Matrix.trace_diagonal, 𝓒.partitionFunction_of_fintype kB T,
+    Complex.ofReal_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Complex.ofReal_exp]
+  push_cast
+  rfl
 
 /-! ## C. Two independent systems -/
 

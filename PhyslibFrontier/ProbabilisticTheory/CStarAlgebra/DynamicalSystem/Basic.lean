@@ -25,6 +25,10 @@ evolution is a C⋆-dynamical system.
 The time evolution can be run backwards. Its time reversal `t ↦ τ (-t)` is again a time evolution
 of the same algebra.
 
+A ⋆-isomorphism between two C⋆-algebras carries a time evolution of one algebra to a time evolution
+of the other, for example when a change of basis identifies the operators of two descriptions of a
+system.
+
 ## ii. Key results
 
 * `CStarDynamicalSystem` is a time evolution of the operators of a C⋆-algebra.
@@ -32,12 +36,14 @@ of the same algebra.
 * `CStarDynamicalSystem.evolution_symm` writes the inverse of the evolution as evolution back
   in time.
 * `CStarDynamicalSystem.timeReversal` is the time evolution run backwards.
+* `CStarDynamicalSystem.transport` carries a time evolution along a ⋆-isomorphism of the algebras.
 
 ## iii. Table of contents
 
 - A. C⋆-dynamical systems
 - B. Evolution back in time
 - C. Time reversal
+- D. Change of description
 
 ## iv. References
 
@@ -143,6 +149,29 @@ over the time `-t`. -/
 /-- Reversing time twice gives back the original system. -/
 @[simp] lemma timeReversal_timeReversal : τ.timeReversal.timeReversal = τ := by
   ext t A
+  simp
+
+/-! ## D. Change of description -/
+
+variable {ℬ : Type*} [CStarAlgebra ℬ] (E : 𝒜 ≃⋆ₐ[ℂ] ℬ)
+
+/-- The time evolution of the operators `ℬ` obtained from a time evolution `τ` of the operators `𝒜`
+by identifying the two algebras through the ⋆-isomorphism `E`. An operator of `ℬ` is taken to `𝒜`,
+evolved there, and taken back. -/
+def transport : CStarDynamicalSystem ℬ where
+  evolution t := E.symm.trans ((τ t).trans E)
+  evolution_zero' B := by simp
+  evolution_add' s t B := by simp [apply_add]
+  continuous_evolution' B :=
+    (StarAlgEquiv.isometry E).continuous.comp (τ.continuous_apply (E.symm B))
+
+/-- The transported time evolution evolves an operator of `ℬ` by evolving the corresponding
+operator of `𝒜`. -/
+@[simp] lemma transport_apply (t : ℝ) (B : ℬ) : τ.transport E t B = E (τ t (E.symm B)) := rfl
+
+/-- Taking an operator of `𝒜` to `ℬ` and evolving it there is evolving it in `𝒜` and then taking it
+to `ℬ`. -/
+lemma transport_apply_map (t : ℝ) (A : 𝒜) : τ.transport E t (E A) = E (τ t A) := by
   simp
 
 end CStarDynamicalSystem
