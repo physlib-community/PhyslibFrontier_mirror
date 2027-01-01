@@ -23,6 +23,8 @@ internal.
 - `PairChannel.internalSymmetryAlgebra` : the Lie algebra of internal symmetries.
 - `PairChannel.mem_internalSymmetryAlgebra_iff_commute` : internal symmetries are those commuting
   with the state action.
+- `PairChannel.lie_internalSymmetryAlgebraOne_left` : the identity generator commutes with every
+  internal symmetry.
 
 ## iii. Table of contents
 
@@ -104,5 +106,26 @@ lemma one_mem_internalSymmetryAlgebra :
 /-- The identity generator, as an internal symmetry. -/
 abbrev internalSymmetryAlgebraOne : internalSymmetryAlgebra S P U :=
   ⟨⟨1, one_mem_translationCentralizer⟩, one_mem_internalSymmetryAlgebra⟩
+
+/-- The identity generator commutes with every internal symmetry. -/
+lemma lie_internalSymmetryAlgebraOne_left (Q : internalSymmetryAlgebra S P U) :
+    ⁅(internalSymmetryAlgebraOne : internalSymmetryAlgebra S P U), Q⁆ = 0 := by
+  refine Subtype.ext (Subtype.ext ?_)
+  rw [LieSubalgebra.coe_bracket, LieSubalgebra.coe_bracket, Ring.lie_def]
+  simp
+
+/-- Every internal symmetry commutes with the identity generator. -/
+lemma lie_internalSymmetryAlgebraOne_right (Q : internalSymmetryAlgebra S P U) :
+    ⁅Q, (internalSymmetryAlgebraOne : internalSymmetryAlgebra S P U)⁆ = 0 := by
+  rw [← lie_skew, lie_internalSymmetryAlgebraOne_left, neg_zero]
+
+/-- On a one-particle space with a nonzero state, the identity generator is a nonzero internal
+symmetry. -/
+lemma internalSymmetryAlgebraOne_ne_zero [Nontrivial H] :
+    (internalSymmetryAlgebraOne : internalSymmetryAlgebra S P U) ≠ 0 := fun h0 => by
+  have h1 : (1 : Module.End ℂ H) = 0 :=
+    congrArg (fun Q : internalSymmetryAlgebra S P U => ((Q : translationCentralizer S P) :
+      Module.End ℂ H)) h0
+  exact one_ne_zero h1
 
 end PairChannel

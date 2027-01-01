@@ -24,7 +24,8 @@ commutes with the little group, which contains the rotations. So the internal sy
 the operators on the states at rest that commute with the little group. When the particle at rest
 has finitely many states, the internal symmetries form a finite-dimensional Lie algebra. This is
 the finiteness of the internal symmetry algebra in the Coleman–Mandula theorem, here for a single
-massive multiplet.
+massive multiplet. If the particle at rest has a single state, the only internal symmetries are
+the multiples of the identity.
 
 ## ii. Key results
 
@@ -37,11 +38,14 @@ massive multiplet.
 - `PairChannel.IsLorentzCovariant.finrank_internalSymmetryAlgebra_le_centralizer` : there are at
   most as many independent internal symmetries as operators at rest commuting with the little
   group.
+- `PairChannel.IsLorentzCovariant.exists_eq_smul_internalSymmetryAlgebraOne` : for a particle with
+  a single state at rest, every internal symmetry is a multiple of the identity.
 
 ## iii. Table of contents
 
 - A. Action on the particle at rest
 - B. Finite dimension
+- C. A single state at rest
 
 ## iv. References
 
@@ -173,5 +177,44 @@ lemma IsLorentzCovariant.finrank_internalSymmetryAlgebra_le_centralizer
     fun Q => h.sectorAction_restMomentum_mem_centralizer Q.2
   refine LinearMap.finrank_le_finrank_of_injective (f := f) fun Q R he => ?_
   exact h.injective_sectorAction_restMomentum (S := S) hΛ hm hs (congrArg Subtype.val he)
+
+/-!
+
+## C. A single state at rest
+
+-/
+
+omit [Module.Finite ℂ (momentumSector P (restMomentum c m))] in
+/-- For a massive particle with a single state at rest whose sharp states lie on its mass shell,
+there is exactly one independent internal symmetry. -/
+lemma IsLorentzCovariant.finrank_internalSymmetryAlgebra_eq_one
+    (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hs : ⨆ p ∈ massShell c m, momentumSector P p = ⊤)
+    (hr : Module.finrank ℂ (momentumSector P (restMomentum c m)) = 1) :
+    Module.finrank ℂ (internalSymmetryAlgebra S P U) = 1 := by
+  have := Module.finite_of_finrank_eq_succ hr
+  have := h.finite_internalSymmetryAlgebra (S := S) hΛ hm hs
+  have := Module.nontrivial_of_finrank_eq_succ hr
+  have : Nontrivial H := Subtype.val_injective.nontrivial
+    (α := momentumSector P (restMomentum c m))
+  refine le_antisymm ?_ (Module.finrank_pos_iff_exists_ne_zero.mpr
+    ⟨_, internalSymmetryAlgebraOne_ne_zero⟩)
+  simpa [hr] using h.finrank_internalSymmetryAlgebra_le (S := S) hΛ hm hs
+
+omit [Module.Finite ℂ (momentumSector P (restMomentum c m))] in
+/-- For a massive particle with a single state at rest whose sharp states lie on its mass shell,
+every internal symmetry is a multiple of the identity. -/
+lemma IsLorentzCovariant.exists_eq_smul_internalSymmetryAlgebraOne
+    (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hs : ⨆ p ∈ massShell c m, momentumSector P p = ⊤)
+    (hr : Module.finrank ℂ (momentumSector P (restMomentum c m)) = 1)
+    (Q : internalSymmetryAlgebra S P U) :
+    ∃ z : ℂ, Q = z • internalSymmetryAlgebraOne := by
+  have := Module.nontrivial_of_finrank_eq_succ hr
+  have : Nontrivial H := Subtype.val_injective.nontrivial
+    (α := momentumSector P (restMomentum c m))
+  obtain ⟨z, hz⟩ := (finrank_eq_one_iff_of_ne_zero' _ internalSymmetryAlgebraOne_ne_zero).mp
+    (h.finrank_internalSymmetryAlgebra_eq_one hΛ hm hs hr) Q
+  exact ⟨z, hz.symm⟩
 
 end PairChannel
