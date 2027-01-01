@@ -38,6 +38,9 @@ problem from the probability estimate.
 
 ## iv. References
 
+* R. Peierls, On Ising's model of ferromagnetism, Math. Proc. Camb. Philos. Soc. 32 (1936),
+  pp. 477–481, <https://doi.org/10.1017/S0305004100019174> (the Boltzmann-factor bound on a
+  domain wall in the Peierls argument). [ref: peierls_1936]
 * H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
   Section 2.6, [equation (4)](https://arxiv.org/html/math/9905031#S2.E4)
   (finite-volume Gibbs distribution). [ref: georgii_haggstrom_maes_1999]

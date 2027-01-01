@@ -30,7 +30,13 @@ those boundary conditions. The distributions coincide precisely in the uniquenes
 
 ## iv. References
 
-- No references.
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
+  [Proposition 4.14](https://arxiv.org/html/math/9905031#S4.Thmthm14) (existence and invariance of
+  the plus and minus states) and [Theorem 4.15](https://arxiv.org/html/math/9905031#S4.Thmthm15)
+  (the plus and minus states and uniqueness). [ref: georgii_haggstrom_maes_1999]
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases, Section 2.6,
+  Definition 2.1 with [equation (3)](https://arxiv.org/html/math/9905031#S2.E3) (the DLR
+  condition). [ref: georgii_haggstrom_maes_1999]
 
 -/
 

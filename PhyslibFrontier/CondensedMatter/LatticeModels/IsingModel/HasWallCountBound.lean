@@ -30,7 +30,14 @@ the energy cost per bond outweighs the growth in the number of walls.
 
 ## iv. References
 
-- No references.
+* R. Peierls, On Ising's model of ferromagnetism, Math. Proc. Camb. Philos. Soc. 32 (1936),
+  pp. 477–481, <https://doi.org/10.1017/S0305004100019174> (the argument that sums the
+  Boltzmann weights of domain walls, using an exponential bound on their number).
+  [ref: peierls_1936]
+* R. B. Griffiths, Peierls proof of spontaneous magnetization in a two-dimensional Ising
+  ferromagnet, Phys. Rev. 136 (1964), A437,
+  <https://doi.org/10.1103/PhysRev.136.A437> (a rigorous form of the Peierls argument).
+  [ref: griffiths_1964]
 
 -/
 
