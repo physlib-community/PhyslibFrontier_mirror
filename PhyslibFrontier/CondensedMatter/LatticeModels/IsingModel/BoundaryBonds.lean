@@ -34,6 +34,9 @@ uniform spins. This allows other domain walls inside it in the Peierls argument.
 * H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
   Section 2.5 (finite-region Hamiltonian), <https://arxiv.org/pdf/math/9905031#page=8>.
   [ref: georgii_haggstrom_maes_1999]
+* R. Peierls, On Ising's model of ferromagnetism, Math. Proc. Camb. Philos. Soc. 32 (1936),
+  pp. 477–481, <https://doi.org/10.1017/S0305004100019174> (the Peierls argument, in which
+  spins inside a domain wall are flipped). [ref: peierls_1936]
 
 -/
 

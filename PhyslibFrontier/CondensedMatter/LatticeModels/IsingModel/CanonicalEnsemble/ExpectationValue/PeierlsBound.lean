@@ -39,7 +39,17 @@ is assumed in the definition of the model.
 
 ## iv. References
 
-- No references.
+* R. Peierls, On Ising's model of ferromagnetism, Math. Proc. Camb. Philos. Soc. 32 (1936),
+  pp. 477–481, <https://doi.org/10.1017/S0305004100019174> (the Peierls argument for
+  spontaneous magnetisation of the two-dimensional Ising model). [ref: peierls_1936]
+* R. B. Griffiths, Peierls proof of spontaneous magnetization in a two-dimensional Ising
+  ferromagnet, Phys. Rev. 136 (1964), A437,
+  <https://doi.org/10.1103/PhysRev.136.A437>. [ref: griffiths_1964]
+* H.-O. Georgii, O. Häggström and C. Maes, The random geometry of equilibrium phases,
+  [Proposition 4.14](https://arxiv.org/html/math/9905031#S4.Thmthm14) and
+  [Theorem 4.15](https://arxiv.org/html/math/9905031#S4.Thmthm15) (the plus and minus states,
+  and uniqueness of the Gibbs state exactly when they agree).
+  [ref: georgii_haggstrom_maes_1999]
 
 -/
 
