@@ -7,6 +7,8 @@ module
 
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Mass
 public import PhyslibFrontier.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
@@ -49,7 +51,7 @@ Differentiating this first-order equation gives the static field equation.
 
 namespace ScalarField.PhiFour
 
-open Filter Topology
+open Filter Topology MeasureTheory
 
 variable (P : PhiFour)
 
@@ -152,6 +154,25 @@ lemma contDiff_kink (x₀ : ℝ) {n : ℕ} : ContDiff ℝ n (P.kink x₀) :=
 
 lemma contDiff_one_kink (x₀ : ℝ) : ContDiff ℝ 1 (P.kink x₀) :=
   P.contDiff_kink x₀
+
+lemma integrable_deriv_kink (x₀ : ℝ) : Integrable (deriv (P.kink x₀)) := by
+  have hc : Continuous (deriv (P.kink x₀)) :=
+    (P.contDiff_one_kink x₀).continuous_deriv le_rfl
+  have hn : Tendsto (fun r : ℝ => -r) atTop atBot := tendsto_neg_atTop_atBot
+  refine integrable_of_intervalIntegral_norm_tendsto _ (fun _ => hc.integrableOn_Ioc) hn
+    tendsto_id (((P.tendsto_kink_atTop x₀).sub ((P.tendsto_kink_atBot x₀).comp hn)).congr
+      fun r => ?_)
+  simp only [id, Function.comp_apply, Real.norm_of_nonneg (P.deriv_kink_pos x₀ _).le]
+  exact (intervalIntegral.integral_deriv_eq_sub
+    (fun x _ => (P.hasDerivAt_kink x₀ x).differentiableAt) (hc.intervalIntegrable _ _)).symm
+
+lemma memLp_two_of_sq_le_mul_deriv_kink (x₀ : ℝ) {f : ℝ → ℝ} (hf : Continuous f) {C : ℝ}
+    (h : ∀ x, f x ^ 2 ≤ C * deriv (P.kink x₀) x) : MemLp f 2 := by
+  rw [memLp_two_iff_integrable_sq hf.aestronglyMeasurable]
+  refine ((P.integrable_deriv_kink x₀).const_mul C).mono' (hf.pow 2).aestronglyMeasurable
+    (Eventually.of_forall fun x => ?_)
+  rw [Real.norm_of_nonneg (sq_nonneg _)]
+  exact h x
 
 /-!
 

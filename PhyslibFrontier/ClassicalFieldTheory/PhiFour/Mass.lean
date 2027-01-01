@@ -54,6 +54,9 @@ def mass : ℝ := Real.sqrt (2 * P.coupling) * P.vacuumAmplitude
 lemma mass_pos : 0 < P.mass :=
   mul_pos (Real.sqrt_pos.2 (mul_pos two_pos P.coupling_pos)) P.vacuumAmplitude_pos
 
+lemma mass_mul_vacuumAmplitude_div_two_pos : 0 < P.mass * P.vacuumAmplitude / 2 :=
+  half_pos (mul_pos P.mass_pos P.vacuumAmplitude_pos)
+
 lemma mass_sq : P.mass ^ 2 = 2 * P.coupling * P.vacuumAmplitude ^ 2 := by
   rw [mass, mul_pow, Real.sq_sqrt (mul_pos two_pos P.coupling_pos).le]
 

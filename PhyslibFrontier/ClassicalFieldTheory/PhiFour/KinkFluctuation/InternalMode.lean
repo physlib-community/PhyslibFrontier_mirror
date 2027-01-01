@@ -57,6 +57,13 @@ and phase). -/
 def kinkInternalMode (x : ℝ) : ℝ :=
   tanh (P.mass / 2 * (x - x₀)) / cosh (P.mass / 2 * (x - x₀))
 
+lemma kinkInternalMode_apply (x : ℝ) : P.kinkInternalMode x₀ x =
+    tanh (P.mass / 2 * (x - x₀)) / cosh (P.mass / 2 * (x - x₀)) := rfl
+
+lemma contDiff_kinkInternalMode {n : ℕ} : ContDiff ℝ n (P.kinkInternalMode x₀) :=
+  (contDiff_tanh.comp (by fun_prop)).div (contDiff_cosh.comp (by fun_prop))
+    fun _ => (cosh_pos _).ne'
+
 lemma kinkInternalMode_ne_zero : P.kinkInternalMode x₀ ≠ 0 := fun h => by
   have h1 := congrFun h (x₀ + 2 / P.mass)
   have h2 : P.mass / 2 * (x₀ + 2 / P.mass - x₀) = 1 := by

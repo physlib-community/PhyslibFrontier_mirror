@@ -1,3 +1,5 @@
+The direction is finished. Nothing is left to do for it.
+
 Done, in `ClassicalFieldTheory/PhiFour/`:
 
 - `FieldEquationResidual.lean`: the time-dependent field equation.
@@ -5,11 +7,16 @@ Done, in `ClassicalFieldTheory/PhiFour/`:
   the coordinate `y = m (x - x₀) / 2`, the solution each eigenfunction gives, which
   oscillates when `ω² > 0`, and the translational mode with `ω² = 0`, which gives a linear drift.
 - `KinkFluctuation/InternalMode.lean`: the internal mode with `ω² = 3 m² / 4`.
+- `KinkSuperpotential.lean`: the superpotential `W = m tanh y`.
+- `KinkFluctuation/KinkFactorizationOperator.lean`: `A = d/dx + W` and its kernel.
+- `KinkFluctuation/KinkFactorizationOperatorAdjoint.lean`: `A† = -d/dx + W` and `H = A† A`.
+- `KinkFluctuation/IsNormalizableKinkFluctuation.lean`: the class of C² profiles `ψ` with `ψ`, `ψ'`
+  and `H ψ` square integrable. Both modes belong to it. On it `∫ ψ H ψ` is nonnegative and vanishes
+  only on multiples of the slope of the kink, and every eigenvalue is nonnegative. The square
+  integrability criterion for the modes is in `Kink.lean`.
 
-Next step: linear stability. With `W = m tanh y` the operator is `(-d/dx + W) (d/dx + W)`, so on C²
-functions that are square integrable with their first two derivatives the quadratic form is
-`∫ (ψ' + W ψ)²`. It vanishes only on multiples of the slope of the kink. Both modes should be shown to
-be such functions. That completes the direction.
+Not asked by the direction, as possible further work elsewhere: the continuum (scattering) modes,
+completeness of the spectrum, and nonlinear stability.
 
 Lizunova and van Wezel print the internal mode as `sinh² / cosh³` in Eq. (A.8). That is even and not
 an eigenfunction. Evslin, Eq. (3.4), has the right `tanh / cosh`.
