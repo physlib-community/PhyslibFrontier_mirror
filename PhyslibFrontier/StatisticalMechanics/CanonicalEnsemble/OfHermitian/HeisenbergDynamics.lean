@@ -29,6 +29,8 @@ the ⋆-isomorphism `A ↦ U A U†`, and show that it is given by the formula a
 
 * `Matrix.IsHermitian.heisenbergDynamics` is the Heisenberg dynamics of a Hermitian Hamiltonian.
 * `Matrix.IsHermitian.heisenbergDynamics_apply` gives it as conjugation by `e^{itH/ℏ}`.
+* `Matrix.IsHermitian.heisenbergDynamics_neg` says that reversing the sign of the Hamiltonian runs
+  the dynamics backwards.
 * `Matrix.IsHermitian.heisenbergDynamics_of_commute` says that an observable commuting with the
   Hamiltonian is conserved, in particular the energy (`heisenbergDynamics_self`).
 * `Matrix.IsHermitian.heisenbergDynamics_hamiltonianMatrix` says that for a diagonal Hamiltonian
@@ -89,6 +91,13 @@ lemma eigenbasisStarAlgEquiv_heisenbergDynamics (t : ℝ) (A : Matrix ι ι ℂ)
     hH.eigenbasisStarAlgEquiv (hH.canonicalEnsemble.heisenbergDynamics t A) =
       hH.heisenbergDynamics t (hH.eigenbasisStarAlgEquiv A) :=
   (CStarDynamicalSystem.transport_apply_map _ _ t A).symm
+
+/-- Reversing the sign of a Hermitian Hamiltonian runs its Heisenberg dynamics backwards. -/
+lemma heisenbergDynamics_neg : hH.neg.heisenbergDynamics = hH.heisenbergDynamics.timeReversal := by
+  ext t A
+  rw [CStarDynamicalSystem.timeReversal_apply, hH.neg.heisenbergDynamics_eq_heisenbergEvolution,
+    hH.heisenbergDynamics_eq_heisenbergEvolution, hH.heisenbergEvolution_neg]
+  simp
 
 /-! ## B. Conserved quantities -/
 

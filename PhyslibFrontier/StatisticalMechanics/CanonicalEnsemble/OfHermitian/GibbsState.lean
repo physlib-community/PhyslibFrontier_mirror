@@ -25,6 +25,10 @@ temperature. So the KMS condition characterizes thermal equilibrium of a finite 
 Hermitian Hamiltonian, not only for a Hamiltonian that is diagonal in the chosen basis. For a
 diagonal Hamiltonian this is the Gibbs state of the ensemble.
 
+At a negative inverse temperature `-β`, the only KMS state of the dynamics of `H` is the Gibbs state
+of the reversed Hamiltonian `-H` at `β`. Reversing the sign of the Hamiltonian runs the dynamics
+backwards.
+
 ## ii. Key results
 
 * `Matrix.IsHermitian.gibbsState` is the Gibbs state, with `Tr(ρ A)` as the expectation value of
@@ -34,12 +38,16 @@ diagonal Hamiltonian this is the Gibbs state of the ensemble.
 * `Matrix.IsHermitian.isKMSState_gibbsState` says that the Gibbs state satisfies the KMS condition.
 * `Matrix.IsHermitian.isKMSState_iff_eq_gibbsState` says that it is the only KMS state at its
   inverse temperature.
+* `Matrix.IsHermitian.isKMSState_neg_gibbsState` and
+  `Matrix.IsHermitian.isKMSState_neg_iff_eq_gibbsState` are the same at a negative inverse
+  temperature.
 
 ## iii. Table of contents
 
 - A. The Gibbs state
 - B. Equilibrium
 - C. Diagonal Hamiltonians
+- D. Negative inverse temperatures
 
 ## iv. References
 
@@ -49,6 +57,9 @@ diagonal Hamiltonian this is the Gibbs state of the ensemble.
 * O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
   [§5.3 KMS-States, Example 5.3.2](https://doi.org/10.1007/978-3-662-03444-6_3) (the Gibbs state
   of a finite system is its KMS state). [ref: bratteli_robinson_2]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3 KMS-States, Definition 5.3.1](https://doi.org/10.1007/978-3-662-03444-6_3) (the KMS
+  condition at a real `β` of either sign). [ref: bratteli_robinson_2]
 -/
 
 @[expose] public noncomputable section
@@ -155,5 +166,23 @@ lemma gibbsState_hamiltonianMatrix (𝓒 : CanonicalEnsemble ι) [IsFinite 𝓒]
     rw [gibbsState_extend, CanonicalEnsemble.gibbsState_extend,
       gibbsDensityMatrix_hamiltonianMatrix]
   exact (State.complexEquiv _).injective (Subtype.ext hext)
+
+/-! ## D. Negative inverse temperatures -/
+
+/-- The Gibbs state of a Hermitian Hamiltonian reversed in sign is a KMS state of the dynamics of
+the original Hamiltonian at minus the inverse temperature. -/
+lemma isKMSState_neg_gibbsState :
+    hH.heisenbergDynamics.IsKMSState (-(T.β kB : ℝ)) (hH.neg.gibbsState kB T) := by
+  have h := (hH.neg.isKMSState_gibbsState kB T).timeReversal
+  rwa [heisenbergDynamics_neg, CStarDynamicalSystem.timeReversal_timeReversal] at h
+
+/-- The Gibbs state of a Hermitian Hamiltonian reversed in sign is the only KMS state of the
+dynamics of the original Hamiltonian at minus the inverse temperature. -/
+lemma isKMSState_neg_iff_eq_gibbsState :
+    hH.heisenbergDynamics.IsKMSState (-(T.β kB : ℝ)) ω ↔ ω = hH.neg.gibbsState kB T := by
+  have h := hH.heisenbergDynamics.isKMSState_timeReversal_iff (β := -(T.β kB : ℝ)) (ω := ω)
+  rw [neg_neg] at h
+  rw [← h, ← heisenbergDynamics_neg]
+  exact hH.neg.isKMSState_iff_eq_gibbsState kB T
 
 end Matrix.IsHermitian

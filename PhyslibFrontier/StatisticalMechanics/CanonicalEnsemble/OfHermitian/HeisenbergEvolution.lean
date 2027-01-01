@@ -26,6 +26,8 @@ time, and an observable commuting with the Hamiltonian does not evolve.
 
 * `Matrix.IsHermitian.heisenbergEvolution` is the evolution of observables at complex time.
 * `Matrix.IsHermitian.heisenbergEvolution_add` is the group law of the evolution.
+* `Matrix.IsHermitian.heisenbergEvolution_neg` says that reversing the sign of the Hamiltonian
+  reverses the time.
 * `Matrix.IsHermitian.heisenbergEvolution_of_commute` says that an observable commuting with the
   Hamiltonian is conserved.
 * `Matrix.IsHermitian.differentiable_heisenbergEvolution` says that an evolved observable is
@@ -95,6 +97,14 @@ lemma heisenbergEvolution_add (z w : ℂ) (A : Matrix ι ι ℂ) :
     hH.heisenbergEvolution (z + w) A = hH.heisenbergEvolution z (hH.heisenbergEvolution w A) := by
   simp only [heisenbergEvolution_eq_eigenbasisStarAlgEquiv, StarAlgEquiv.symm_apply_apply,
     hH.canonicalEnsemble.heisenbergEvolution_add]
+
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
+/-- Reversing the sign of a Hermitian Hamiltonian reverses the complex time of its Heisenberg
+evolution. -/
+lemma heisenbergEvolution_neg (z : ℂ) (A : Matrix ι ι ℂ) :
+    hH.neg.heisenbergEvolution z A = hH.heisenbergEvolution (-z) A := by
+  rw [hH.neg.heisenbergEvolution_apply, hH.heisenbergEvolution_apply]
+  simp only [smul_neg, neg_smul, mul_neg, neg_div, neg_neg]
 
 omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
 /-- An observable that commutes with a Hermitian Hamiltonian does not change under its Heisenberg
