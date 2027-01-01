@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.MomentumReversal
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 /-!
 # Spatial coordinates on a future massive momentum orbit
@@ -17,7 +18,8 @@ every spatial momentum is the spatial part of exactly one four-momentum of the o
 on-shell four-momentum (`OnShellMomentum.lean`). These coordinates are continuous both ways, so
 four-momenta of the orbit are close exactly when their spatial momenta are. The Jacobian of a
 Lorentz transformation in these coordinates is proved there, for massive and massless shells
-alike.
+alike. Momentum reversal, the action of parity and time reversal on the orbit, reverses the
+spatial momentum coordinates.
 
 ## ii. Key results
 
@@ -28,11 +30,13 @@ alike.
   times the speed of light) upwards occurs.
 - `bijective_spatialPart_smul_massiveOrbitEquiv` : a restricted Lorentz transformation acts
   bijectively on spatial momenta.
+- `massiveOrbitEquiv_neg` : momentum reversal reverses the spatial momentum coordinates.
 
 ## iii. Table of contents
 
 - A. Spatial coordinates
 - B. Lorentz transformations in spatial coordinates
+- C. Momentum reversal in spatial coordinates
 
 ## iv. References
 
@@ -138,5 +142,18 @@ lemma bijective_spatialPart_smul_massiveOrbitEquiv :
     Function.Bijective (fun p => (Λ • (massiveOrbitEquiv hm ht p).val).spatialPart) :=
   (massiveOrbitEquiv hm ht).symm.bijective.comp
     ((MulAction.toPerm Λ).bijective.comp (massiveOrbitEquiv hm ht).bijective)
+
+/-!
+## C. Momentum reversal in spatial coordinates
+-/
+
+/-- In spatial momentum coordinates, momentum reversal on the orbit is the reversal of the spatial
+momentum. -/
+lemma massiveOrbitEquiv_neg (p : P) :
+    massiveOrbitEquiv hm ht (-p) = momentumReversal q (massiveOrbitEquiv hm ht p) :=
+  (massiveOrbitEquiv hm ht).symm.injective (by
+    rw [MeasurableEquiv.symm_apply_apply, massiveOrbitEquiv_symm_apply,
+      spatialPart_momentumReversal, ← massiveOrbitEquiv_symm_apply hm ht,
+      MeasurableEquiv.symm_apply_apply])
 
 end Lorentz.Vector

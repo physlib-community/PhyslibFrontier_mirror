@@ -34,6 +34,9 @@ we like. This property, inner regularity, is what is needed to show that a one-p
 changes continuously under Lorentz transformations (`InducedUnitaryRepresentation.lean`, via
 Mathlib's `Continuous.compMeasurePreservingLp`).
 
+Parity reverses the momentum and keeps the Minkowski square and the energy. So it keeps every
+orbit, although it is not a restricted Lorentz transformation.
+
 The proof writes the orbit of a four-momentum as a mass shell or a tachyonic shell, using the
 results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so this module is too.
 
@@ -61,10 +64,13 @@ results of `MomentumOrbit.lean`. Those are proved only in `3 + 1` dimensions, so
 - `Lorentz.Vector.measurableSet_orbit` : every momentum orbit is a measurable set, so integrals
   over an orbit are integrals over four-momenta.
 - `Lorentz.Vector.instPolishSpaceOrbit` : every momentum orbit is a Polish space.
+- `Lorentz.Vector.parity_smul_mem_orbit` : reversing the momentum keeps a four-momentum in its
+  orbit.
 
 ## iii. Table of contents
 
 - A. The orbits are fixed by their invariants
+- B. Parity keeps each orbit
 
 ## iv. References
 
@@ -253,6 +259,19 @@ lemma measurableSet_orbit (p : Vector 3) : MeasurableSet (MulAction.orbit (restr
 complete metric giving its topology. -/
 instance instPolishSpaceOrbit (p : Vector 3) : PolishSpace (MulAction.orbit (restricted 3) p) :=
   (isGδ_orbit p).polishSpace
+
+/-!
+
+## B. Parity keeps each orbit
+
+-/
+
+/-- In `3 + 1` dimensions, reversing the momentum of a four-momentum keeps it in its orbit. -/
+lemma parity_smul_mem_orbit {p q : Vector 3} (h : p ∈ MulAction.orbit (restricted 3) q) :
+    (parity : LorentzGroup 3) • p ∈ MulAction.orbit (restricted 3) q := by
+  obtain ⟨hsq, hs⟩ := mem_orbit_iff.1 h
+  exact mem_orbit_iff.2 ⟨by rw [minkowskiProduct_invariant, hsq], by
+    rwa [timeComponent_parity_smul]⟩
 
 end Vector
 

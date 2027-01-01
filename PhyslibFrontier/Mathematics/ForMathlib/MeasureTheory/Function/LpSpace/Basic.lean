@@ -21,16 +21,25 @@ at most that of `L`. So it commutes with the exponential series. For example, th
 matrix, acting pointwise on vector-valued `L²` functions, is the exponential of the pointwise
 action of the matrix.
 
+A measure-preserving map `e` also acts on `Lp` functions, by the change of variables `f ↦ f ∘ e`.
+Following it by a continuous semilinear map `L` gives, almost everywhere, the function
+`a ↦ L (f (e a))`. Two such composites are inverse to each other when their maps are.
+
 ## ii. Key results
 
 - `ContinuousLinearMap.id_compLpL` : the identity acts as the identity.
 - `ContinuousLinearMap.comp_compLpL` : a composition acts as the composition of the actions.
 - `ContinuousLinearMap.exp_compLpL` : the exponential acts as the exponential of the action.
+- `ContinuousLinearMap.coeFn_compLpₗ_comp_compMeasurePreservingₗ` : a change of variables followed
+  by a semilinear map, almost everywhere.
+- `ContinuousLinearMap.compLpₗ_comp_compMeasurePreservingₗ_comp_eq_id` : two such composites are
+  inverse to each other when their maps are.
 
 ## iii. Table of contents
 
 - A. Composition with the identity and with a composition
 - B. The exponential
+- C. Composition with a change of variables
 
 ## iv. References
 
@@ -101,5 +110,43 @@ lemma exp_compLpL [CompleteSpace E] (L : E →L[𝕜] E) :
     exact norm_compLpL_le L
   exact NormedSpace.map_exp_of_mem_ball (𝕂 := 𝕜) φ hφ L
     ((NormedSpace.expSeries_radius_eq_top 𝕜 (E →L[𝕜] E)).symm ▸ edist_lt_top _ _)
+
+/-!
+
+## C. Composition with a change of variables
+
+-/
+
+section ChangeOfVariables
+
+variable {β F : Type*} [MeasurableSpace β] {ν : Measure β} [NormedAddCommGroup F]
+  [NormedSpace 𝕜 F] {σ σ' : 𝕜 →+* 𝕜} [RingHomIsometric σ] [RingHomIsometric σ']
+
+omit [Fact (1 ≤ p)]
+
+/-- Composing a function `f` in `Lp E p ν` first with a measure-preserving map `e` and then with a
+continuous semilinear map `L` gives, almost everywhere, the function `a ↦ L (f (e a))`. -/
+lemma coeFn_compLpₗ_comp_compMeasurePreservingₗ (L : E →SL[σ] F) {e : α → β}
+    (he : MeasurePreserving e μ ν) (f : Lp E p ν) :
+    (L.compLpₗ p μ).comp (Lp.compMeasurePreservingₗ 𝕜 e he) f =ᵐ[μ] fun a => L (f (e a)) :=
+  (L.coeFn_compLp' _).trans ((Lp.coeFn_compMeasurePreserving f he).fun_comp L)
+
+/-- If `e'` undoes the measure-preserving map `e` and `L` undoes the continuous semilinear map
+`L'`, then the change of variables by `e` followed by `L` undoes the change of variables by `e'`
+followed by `L'`. -/
+lemma compLpₗ_comp_compMeasurePreservingₗ_comp_eq_id [RingHomCompTriple σ' σ (RingHom.id 𝕜)]
+    (L : E →SL[σ] F) (L' : F →SL[σ'] E) (hL : ∀ v, L (L' v) = v) {e : α → β} {e' : β → α}
+    (he : MeasurePreserving e μ ν) (he' : MeasurePreserving e' ν μ) (h : ∀ a, e' (e a) = a) :
+    ((L.compLpₗ p μ).comp (Lp.compMeasurePreservingₗ 𝕜 e he)).comp
+      ((L'.compLpₗ p ν).comp (Lp.compMeasurePreservingₗ 𝕜 e' he')) = LinearMap.id :=
+  LinearMap.ext fun f => Lp.ext (by
+    filter_upwards [coeFn_compLpₗ_comp_compMeasurePreservingₗ (p := p) L he _,
+      he.quasiMeasurePreserving.ae (coeFn_compLpₗ_comp_compMeasurePreservingₗ (p := p) L' he' f)]
+      with a h1 h2
+    refine h1.trans ?_
+    rw [h2, h, hL]
+    rfl)
+
+end ChangeOfVariables
 
 end ContinuousLinearMap
