@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer
+public import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer.Basic
 public import Physlib.Relativity.Tensors.RealTensor.Vector.MinkowskiProduct
 public import Mathlib.LinearAlgebra.Eigenspace.Pi
 /-!
