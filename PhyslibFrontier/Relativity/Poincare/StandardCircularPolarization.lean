@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularPolarization
 /-!
 
@@ -31,6 +32,11 @@ Two results say how this depends on the choices made:
   helicity representation for `-2 s`, which the induced representation applies to the amplitude
   of a photon of that helicity.
 
+A photon state can also be written as a covariant wave function, which gives a complex
+polarization at each momentum, with the Poincaré action `Lorentz.ISL2C.polarizationRepresentation`.
+A covariant wave function circularly polarized with sign `s` at every momentum stays so under every
+Poincaré transformation. So the helicity of a photon does not depend on the frame.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.standardCircularPolarization` : the circular polarization at a momentum on the
@@ -44,12 +50,15 @@ Two results say how this depends on the choices made:
   choice.
 - `Lorentz.ISL2C.baseChange_transport_standardCircularPolarization` : a Poincaré transformation
   changes it by the helicity phase of its Wigner element.
+- `Lorentz.ISL2C.polarizationRepresentation_apply_mem_span_standardCircularPolarization` : a
+  covariant wave function of definite helicity keeps it under Poincaré transformations.
 
 ## iii. Table of contents
 
 - A. The standard circular polarization
 - B. Changing the standard transformations
 - C. Poincaré transformations
+- D. Covariant wave functions of definite helicity
 
 ## iv. References
 
@@ -192,5 +201,46 @@ lemma baseChange_transport_standardCircularPolarization_eq_helicityRepresentatio
         standardCircularPolarization L s hk := by
   rw [baseChange_transport_standardCircularPolarization L s hE g hp hk h,
     Lorentz.Vector.helicityRepresentation_apply, mul_one]
+
+/-!
+
+## D. Covariant wave functions of definite helicity
+
+-/
+
+variable (ℏ : ℝ)
+
+/-- A Poincaré transformation keeps the sign of a circularly polarized covariant photon wave
+function and multiplies its amplitude by a phase. -/
+lemma polarizationRepresentation_apply_of_eq_smul_standardCircularPolarization (hE : E ≠ 0)
+    (g : ISL2C)
+    (ψ : (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) →
+      ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace (k : Vector 3))
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) (a : ℂ)
+    (hψ : ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k) = a • standardCircularPolarization L s
+      (toRestrictedLorentzGroup g⁻¹.lorentz • k).2) :
+    polarizationRepresentation ℏ _ g ψ k =
+      ((translationPhase ℏ g (toRestrictedLorentzGroup g⁻¹.lorentz • k) : ℂ) *
+        (helicityPhase c hE ⟨wignerElement L g (toRestrictedLorentzGroup g⁻¹.lorentz • k),
+          L.wignerElement_mem_comap_stabilizer g (toRestrictedLorentzGroup g⁻¹.lorentz • k).2⟩ :
+            ℂ) ^ (-2 * (s : ℤ)) * a) • standardCircularPolarization L s k.2 := by
+  rw [polarizationRepresentation_apply, hψ, map_smul,
+    baseChange_transport_standardCircularPolarization L s hE g _ k.2, smul_smul, smul_smul]
+  exact congrArg (· • standardCircularPolarization L s k.2) (mul_right_comm _ _ _)
+
+/-- The helicity of a covariant photon wave function of definite circular polarization does not
+depend on the frame. -/
+lemma polarizationRepresentation_apply_mem_span_standardCircularPolarization (hE : E ≠ 0)
+    (g : ISL2C)
+    (ψ : (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) →
+      ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace (k : Vector 3))
+    (hψ : ∀ k, ψ k ∈ ℂ ∙ standardCircularPolarization L s k.2)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    polarizationRepresentation ℏ _ g ψ k ∈ ℂ ∙ standardCircularPolarization L s k.2 := by
+  obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp
+    (hψ (toRestrictedLorentzGroup g⁻¹.lorentz • k))
+  rw [polarizationRepresentation_apply_of_eq_smul_standardCircularPolarization L s ℏ hE g ψ k a
+    ha.symm]
+  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
 end Lorentz.ISL2C
