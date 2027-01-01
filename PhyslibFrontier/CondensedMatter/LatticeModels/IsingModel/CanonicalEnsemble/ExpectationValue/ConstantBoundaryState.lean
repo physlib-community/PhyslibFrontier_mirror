@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.ExpectationValue.SingleSite
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.ExpectationValue.ThermodynamicLimit
-public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice
+public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.Basic
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.LocalObservables
 public import Mathlib.Order.Filter.AtTopBot.Finset
 public import Mathlib.Topology.Algebra.Module.Basic

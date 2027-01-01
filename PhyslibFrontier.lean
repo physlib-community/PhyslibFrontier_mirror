@@ -63,7 +63,9 @@ import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.LieAlgebra
 import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Basic
 import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.ModeHamiltonian
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
+import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicBox
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
+import PhyslibFrontier.CondensedMatter.Crystal.Bravais.SquarePlaquetteGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhase
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochPhaseQuotient
 import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochWave
@@ -106,7 +108,9 @@ import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsembl
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.CanonicalEnsemble.PeierlsBound
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.HasWallCountBound
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.MinimalWallInteriors
-import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.Basic
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.BoundaryBonds
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.MinimalWallInteriors
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.CylinderObservable
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.LocalObservables
@@ -221,6 +225,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ReflectedPlaneWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.SatisfiesBoundaryCondition
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.StandingWave
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneWaveIntegral
+import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Action.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
