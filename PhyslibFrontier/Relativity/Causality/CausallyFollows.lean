@@ -43,6 +43,9 @@ causal order.
   of a light signal lie on its straight path.
 - `causallyFollows_lorentzGroup_smul_iff` : orthochronous Lorentz transformations preserve the
   causal order.
+- `minkowskiProduct_pos_of_causallyFollows_of_mem_interiorFutureLightCone` : a nonzero
+  four-vector in the causal future of the origin has positive Minkowski product with every
+  four-vector in the chronological future of the origin.
 
 ## iii. Table of contents
 
@@ -51,6 +54,7 @@ causal order.
 - C. Light signals
 - D. Events between two given events
 - E. Transformations which preserve the causal order
+- F. Sums and Minkowski products
 
 ## iv. References
 
@@ -276,6 +280,39 @@ lemma causallyFollows_lorentzGroup_smul_iff {Λ : LorentzGroup d}
     causallyFollows (Λ • p) (Λ • q) ↔ causallyFollows p q := by
   refine ⟨fun h => ?_, causallyFollows_lorentzGroup_smul hΛ⟩
   simpa using causallyFollows_lorentzGroup_smul (LorentzGroup.isOrthochronous_inv_iff.mpr hΛ) h
+
+/-!
+
+## F. Sums and Minkowski products
+
+-/
+
+/-- The causal future of the origin is closed under addition. -/
+lemma causallyFollows_zero_add {u v : Vector d} (hu : causallyFollows 0 u)
+    (hv : causallyFollows 0 v) : causallyFollows 0 (u + v) := by
+  have h := sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows hu hv
+  have h0 := causallyFollows_zero_iff.mp hu
+  have h1 := causallyFollows_zero_iff.mp hv
+  refine causallyFollows_zero_iff.mpr ⟨?_, ?_⟩
+  · rw [minkowskiProduct_add_self]
+    nlinarith [mul_nonneg (Real.sqrt_nonneg ⟪u, u⟫ₘ) (Real.sqrt_nonneg ⟪v, v⟫ₘ)]
+  · rw [timeComponent_add]
+    exact add_nonneg h0.2 h1.2
+
+/-- A nonzero four-vector in the causal future of the origin has positive Minkowski product with
+every four-vector in the chronological future of the origin. -/
+lemma minkowskiProduct_pos_of_causallyFollows_of_mem_interiorFutureLightCone {a b : Vector d}
+    (ha : causallyFollows 0 a) (ha0 : a ≠ 0) (hb : b ∈ interiorFutureLightCone 0) :
+    0 < ⟪a, b⟫ₘ := by
+  rcases causallyFollows_iff.mp ha with h | h
+  · have haa := (mem_interiorFutureLightCone_iff.mp h).1
+    have hbb := (mem_interiorFutureLightCone_iff.mp hb).1
+    rw [sub_zero] at haa hbb
+    exact (mul_pos (Real.sqrt_pos.mpr haa) (Real.sqrt_pos.mpr hbb)).trans_le
+      (sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows ha
+        (causallyFollows_iff.mpr (Or.inl hb)))
+  · rw [minkowskiProduct_symm]
+    simpa using minkowskiProduct_pos_of_mem_interiorFutureLightCone hb h ha0
 
 end Vector
 
