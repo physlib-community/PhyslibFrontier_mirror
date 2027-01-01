@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.MomentumSector.Basic
+public import Mathlib.Analysis.InnerProductSpace.Trace
 /-!
 
 # Symmetries commuting with translations on a momentum sector
@@ -22,6 +23,9 @@ When the sharp incoming states span the one-particle space, a symmetry is fixed 
 restrictions to the sectors of the incoming momenta. On a momentum carrying a single state,
 every such restriction is a number.
 
+When the one-particle states carry an inner product, a Hermitian symmetry acts on each sector as
+a Hermitian matrix, as Weinberg's `b(p)` does.
+
 ## ii. Key results
 
 - `PairChannel.sectorAction` : the restriction to a sector as a Lie algebra homomorphism.
@@ -29,11 +33,16 @@ every such restriction is a number.
   incoming sectors.
 - `PairChannel.exists_sectorAction_eq_smul_one` : the restriction to a nondegenerate sector
   is a number.
+- `PairChannel.isSymmetric_sectorAction` : a Hermitian symmetry acts on each sector as a
+  Hermitian operator.
+- `PairChannel.trace_sectorAction_mul_eq_sum_inner` : the trace of the product of two actions
+  as a sum of overlaps on an orthonormal basis.
 
 ## iii. Table of contents
 
 - A. Restriction to a momentum sector
 - B. Determination by the incoming sectors
+- C. Hermitian symmetries
 
 ## iv. References
 
@@ -55,6 +64,8 @@ open scoped TensorProduct
 namespace PairChannel
 
 attribute [local instance 100] LieRing.ofAssociativeRing
+
+section Algebraic
 
 variable {H : Type*}
 variable? [AlgebraicOneParticleSpace H] => [AddCommGroup H] [Module ℂ H]
@@ -122,5 +133,40 @@ lemma exists_sectorAction_eq_smul_one (hr : Module.finrank ℂ (momentumSector P
     (Q : translationCentralizer S P) : ∃ c : ℂ, sectorAction p Q = c • 1 := by
   obtain ⟨c, hc, -⟩ := (sectorAction p Q).existsUnique_eq_smul_id_of_finrank_eq_one hr
   exact ⟨c, hc⟩
+
+end Algebraic
+
+/-!
+
+## C. Hermitian symmetries
+
+-/
+
+section Hermitian
+
+variable {H : Type*}
+variable? [InnerProductOneParticleSpace H] => [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {d : ℕ} {S : Module.End ℂ (H ⊗[ℂ] H)} {P : Fin 1 ⊕ Fin d → Module.End ℂ H}
+variable {p : Lorentz.Vector d} {Q R : translationCentralizer S P}
+
+open scoped InnerProductSpace
+
+/-- A Hermitian symmetry commuting with translations acts as a Hermitian operator on the sharp
+states of each momentum. -/
+lemma isSymmetric_sectorAction (hQ : (Q : Module.End ℂ H).IsSymmetric) (p : Lorentz.Vector d) :
+    (sectorAction p Q).IsSymmetric :=
+  fun v w => hQ v w
+
+/-- The trace of the product of the actions of a Hermitian symmetry and of another symmetry on
+the sharp states of a momentum is the sum of the overlaps of their actions on an orthonormal
+basis of these states. -/
+lemma trace_sectorAction_mul_eq_sum_inner (hQ : (Q : Module.End ℂ H).IsSymmetric) {ι : Type*}
+    [Fintype ι] (b : OrthonormalBasis ι ℂ (momentumSector P p)) :
+    LinearMap.trace ℂ _ (sectorAction p Q * sectorAction p R) =
+      ∑ i, ⟪sectorAction p Q (b i), sectorAction p R (b i)⟫_ℂ := by
+  rw [LinearMap.trace_eq_sum_inner _ b]
+  exact Finset.sum_congr rfl fun i _ => (isSymmetric_sectorAction hQ p (b i) _).symm
+
+end Hermitian
 
 end PairChannel

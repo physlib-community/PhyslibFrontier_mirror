@@ -33,6 +33,10 @@ sector of the shell with zero trace. This is the abelian half of the Coleman–M
 momenta of any finite multiplicity. It leaves the symmetries with zero trace on each sector, the
 semisimple part.
 
+When the one-particle states carry an inner product, the mean charge of a Hermitian symmetry is
+real. A Hermitian symmetry is then a real combination of Hermitian momentum operators and the
+identity, plus a Hermitian symmetry with zero trace on every sector of the shell.
+
 ## ii. Key results
 
 - `PairChannel.sectorMeanCharge` : the mean charge of the sharp states of a momentum.
@@ -44,12 +48,17 @@ semisimple part.
 - `PairChannel.exists_eq_sum_smul_momentum_add_smul_one_add` : every symmetry commuting with
   translations is a combination of the momentum operators and the identity, plus a symmetry with
   zero trace on every sector of the shell.
+- `PairChannel.sectorMeanCharge_im_eq_zero` : a Hermitian symmetry has a real mean charge.
+- `PairChannel.exists_eq_sum_smul_momentum_add_smul_one_add_of_isSymmetric` : a Hermitian
+  symmetry is a real combination of the momentum operators and the identity, plus a Hermitian
+  symmetry with zero trace on every sector of the shell.
 
 ## iii. Table of contents
 
 - A. The mean charge
 - B. Pairs and invertible blocks of scattering
 - C. Mean charges on a mass shell
+- D. Hermitian symmetries
 
 ## iv. References
 
@@ -73,6 +82,8 @@ open scoped TensorProduct
 namespace PairChannel
 
 attribute [local instance 100] LieRing.ofAssociativeRing
+
+section Algebraic
 
 variable {H : Type*}
 variable? [AlgebraicOneParticleSpace H] => [AddCommGroup H] [Module ℂ H]
@@ -222,6 +233,23 @@ lemma exists_sectorMeanCharge_eq_sum_mul_add (hm : m ≠ 0) (hd : 2 ≤ d)
       sectorMeanCharge p Q = ∑ μ, a μ * (p μ : ℂ) + z :=
   (isCollisionInvariant_sectorMeanCharge ht hr hS Q).exists_eq_sum_mul_add hm hd hc
 
+/-- A symmetry whose mean charge on the mass shell is a combination of the components of the
+four-momentum plus a constant has zero trace on every sector of the shell once the same
+combination of the momentum operators and the identity is removed. -/
+lemma trace_sectorAction_sub_sum_smul_momentum_sub_smul_one_eq_zero
+    (hP : ∀ i, P i ∈ translationCentralizer S P)
+    (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    {a : Fin 1 ⊕ Fin d → ℂ} {z : ℂ}
+    (h : ∀ p ∈ massShell c m, sectorMeanCharge p Q = ∑ μ, a μ * (p μ : ℂ) + z)
+    (hp : p ∈ massShell c m) :
+    LinearMap.trace ℂ _ (sectorAction p
+      (Q - (∑ μ, a μ • (⟨P μ, hP μ⟩ : translationCentralizer S P) +
+        z • (⟨1, one_mem_translationCentralizer⟩ : translationCentralizer S P)))) = 0 := by
+  have hp0 := (hr p hp).ne'
+  rw [trace_sectorAction_eq_zero_iff hp0, map_sub, map_add, map_sum, map_smul,
+    sectorMeanCharge_one hp0, h p hp]
+  simp only [map_smul, sectorMeanCharge_momentum (hP _) hp0, smul_eq_mul, mul_one, sub_self]
+
 /-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
 every symmetry commuting with translations with a continuous mean charge is a combination of the
 momentum operators and the identity plus a symmetry with zero trace on every sector of the mass
@@ -238,14 +266,86 @@ lemma exists_eq_sum_smul_momentum_add_smul_one_add (hm : m ≠ 0) (hd : 2 ≤ d)
         z • (⟨1, one_mem_translationCentralizer⟩ : translationCentralizer S P) + Q₀ ∧
       ∀ p ∈ massShell c m, LinearMap.trace ℂ _ (sectorAction p Q₀) = 0 := by
   obtain ⟨a, z, h⟩ := exists_sectorMeanCharge_eq_sum_mul_add ht hm hd hr hS Q hc
-  refine ⟨a, z, Q - (∑ μ, a μ • (⟨P μ, hP μ⟩ : translationCentralizer S P) +
-    z • (⟨1, one_mem_translationCentralizer⟩ : translationCentralizer S P)),
-    (add_sub_cancel _ _).symm, fun p hp => ?_⟩
-  have hp0 := (hr p hp).ne'
-  rw [trace_sectorAction_eq_zero_iff hp0, map_sub, map_add, map_sum, map_smul,
-    sectorMeanCharge_one hp0, h p hp]
-  simp only [map_smul, sectorMeanCharge_momentum (hP _) hp0, smul_eq_mul, mul_one, sub_self]
+  exact ⟨a, z, _, (add_sub_cancel _ _).symm, fun p hp =>
+    trace_sectorAction_sub_sum_smul_momentum_sub_smul_one_eq_zero hP hr h hp⟩
 
 end MassShell
+
+end Algebraic
+
+/-!
+
+## D. Hermitian symmetries
+
+-/
+
+section Hermitian
+
+variable {H : Type*}
+variable? [InnerProductOneParticleSpace H] => [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {d : ℕ} {S : Module.End ℂ (H ⊗[ℂ] H)} {P : Fin 1 ⊕ Fin d → Module.End ℂ H}
+
+/-- A Hermitian symmetry commuting with translations has a real mean charge on the sharp states
+of each momentum. -/
+lemma sectorMeanCharge_im_eq_zero {Q : translationCentralizer S P}
+    (hQ : (Q : Module.End ℂ H).IsSymmetric) (p : Lorentz.Vector d) :
+    (sectorMeanCharge p Q).im = 0 := by
+  by_cases hf : FiniteDimensional ℂ (momentumSector P p)
+  · rw [sectorMeanCharge_apply, (isSymmetric_sectorAction hQ p).trace_eq_sum_eigenvalues rfl]
+    simp [Complex.div_natCast_im]
+  · rw [sectorMeanCharge_apply, Module.finrank_of_not_finite hf, Nat.cast_zero, div_zero,
+      Complex.zero_im]
+
+section MassShell
+
+open Lorentz.Vector
+
+variable {c : SpeedOfLight} {m : ℝ} {Q : translationCentralizer S P}
+variable (ht : ⨆ p, momentumSector P p = ⊤)
+
+/-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
+the continuous mean charge of a Hermitian symmetry commuting with translations is a real linear
+function of the four-momentum plus a real constant on the mass shell. -/
+lemma exists_sectorMeanCharge_eq_sum_mul_add_of_isSymmetric (hm : m ≠ 0) (hd : 2 ≤ d)
+    (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → Function.Bijective (sectorBlock ht S p k p' k'))
+    (hH : (Q : Module.End ℂ H).IsSymmetric)
+    (hc : ContinuousOn (fun p => sectorMeanCharge p Q) (massShell c m)) :
+    ∃ a : Fin 1 ⊕ Fin d → ℝ, ∃ z : ℝ, ∀ p ∈ massShell c m,
+      sectorMeanCharge p Q = ∑ μ, (a μ : ℂ) * (p μ : ℂ) + z := by
+  obtain ⟨a, z, h⟩ := exists_sectorMeanCharge_eq_sum_mul_add ht hm hd hr hS Q hc
+  refine ⟨fun μ => (a μ).re, z.re, fun p hp => Complex.ext ?_ ?_⟩
+  · simp [h p hp, Complex.re_sum]
+  · simp [sectorMeanCharge_im_eq_zero hH p, Complex.im_sum]
+
+/-- In two or more space dimensions, when elastic scattering of massive particles is invertible
+and the momentum operators are Hermitian, every Hermitian symmetry commuting with translations
+with a continuous mean charge is a real combination of the momentum operators and the identity
+plus a Hermitian symmetry with zero trace on every sector of the mass shell. -/
+lemma exists_eq_sum_smul_momentum_add_smul_one_add_of_isSymmetric (hm : m ≠ 0) (hd : 2 ≤ d)
+    (hP : ∀ i, P i ∈ translationCentralizer S P) (hPH : ∀ i, (P i).IsSymmetric)
+    (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → Function.Bijective (sectorBlock ht S p k p' k'))
+    (hH : (Q : Module.End ℂ H).IsSymmetric)
+    (hc : ContinuousOn (fun p => sectorMeanCharge p Q) (massShell c m)) :
+    ∃ a : Fin 1 ⊕ Fin d → ℝ, ∃ z : ℝ, ∃ Q₀ : translationCentralizer S P,
+      Q = ∑ μ, (a μ : ℂ) • (⟨P μ, hP μ⟩ : translationCentralizer S P) +
+        (z : ℂ) • (⟨1, one_mem_translationCentralizer⟩ : translationCentralizer S P) + Q₀ ∧
+      (Q₀ : Module.End ℂ H).IsSymmetric ∧
+      ∀ p ∈ massShell c m, LinearMap.trace ℂ _ (sectorAction p Q₀) = 0 := by
+  obtain ⟨a, z, h⟩ := exists_sectorMeanCharge_eq_sum_mul_add_of_isSymmetric ht hm hd hr hS hH hc
+  refine ⟨a, z, _, (add_sub_cancel _ _).symm, ?_, fun p hp =>
+    trace_sectorAction_sub_sum_smul_momentum_sub_smul_one_eq_zero hP hr h hp⟩
+  simp only [AddSubgroupClass.coe_sub, AddMemClass.coe_add, AddSubmonoidClass.coe_finsetSum,
+    SetLike.val_smul]
+  exact hH.sub ((Finset.sum_induction _ LinearMap.IsSymmetric (fun _ _ => .add) .zero
+    fun μ _ => (hPH μ).smul (Complex.conj_ofReal _)).add
+    (LinearMap.IsSymmetric.one.smul (Complex.conj_ofReal _)))
+
+end MassShell
+
+end Hermitian
 
 end PairChannel
