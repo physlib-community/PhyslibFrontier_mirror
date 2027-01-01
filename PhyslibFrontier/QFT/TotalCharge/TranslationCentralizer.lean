@@ -87,6 +87,10 @@ lemma mem_translationCentralizer : Q ∈ translationCentralizer S P ↔
 lemma translationCentralizer_le_symmetryAlgebra :
     translationCentralizer S P ≤ symmetryAlgebra S := fun _ h => h.1
 
+/-- The identity generator commutes with scattering and with translations. -/
+lemma one_mem_translationCentralizer : (1 : Module.End ℂ H) ∈ translationCentralizer S P :=
+  ⟨one_mem_symmetryAlgebra S, fun _ => Commute.one_left _⟩
+
 /-- Mutually commuting conserved momentum components belong to the translation centralizer. -/
 lemma mem_translationCentralizer_of_commute (hs : ∀ i, P i ∈ symmetryAlgebra S)
     (hp : ∀ i j, Commute (P i) (P j)) (i : ι) : P i ∈ translationCentralizer S P :=

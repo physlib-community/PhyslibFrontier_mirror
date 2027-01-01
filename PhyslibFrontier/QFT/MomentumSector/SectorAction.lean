@@ -92,6 +92,12 @@ lemma sectorAction_momentum {i : Fin 1 ⊕ Fin d} (hP : P i ∈ translationCentr
   ext v
   exact mem_momentumSector.mp v.2 i
 
+/-- The identity generator acts as the identity on each sharp momentum sector. -/
+lemma sectorAction_one :
+    sectorAction p (⟨1, one_mem_translationCentralizer⟩ : translationCentralizer S P) = 1 := by
+  ext v
+  rfl
+
 /-!
 
 ## B. Determination by the incoming sectors

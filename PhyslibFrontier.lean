@@ -483,6 +483,7 @@ import PhyslibFrontier.QFT.MomentumSector.Basic
 import PhyslibFrontier.QFT.MomentumSector.PairSectorAction
 import PhyslibFrontier.QFT.MomentumSector.SectorAction
 import PhyslibFrontier.QFT.MomentumSector.SectorBlock
+import PhyslibFrontier.QFT.MomentumSector.SectorMeanCharge
 import PhyslibFrontier.QFT.MomentumSector.SectorProjection
 import PhyslibFrontier.QFT.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.PairAction.Basic

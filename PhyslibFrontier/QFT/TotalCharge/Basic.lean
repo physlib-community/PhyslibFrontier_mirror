@@ -84,6 +84,12 @@ lemma totalCharge_lie (R : Module.End ℂ H) :
     map_add, TensorProduct.sub_tmul, TensorProduct.tmul_sub]
   abel
 
+/-- The total charge of the identity generator is two on every two-particle state. -/
+lemma totalCharge_one : totalCharge (1 : Module.End ℂ H) = (2 : ℂ) • 1 := by
+  apply TensorProduct.ext'
+  intro u v
+  simp [totalCharge_tmul, two_smul]
+
 variable (U : H ≃ₗ[ℂ] H)
 
 /-- Taking the total charge of a generator conjugated by a one-particle transformation
