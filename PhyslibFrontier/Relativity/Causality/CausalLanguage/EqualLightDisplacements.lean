@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.CommonWavefronts
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 /-!
 
 # Equal light displacements in the causal language
@@ -85,7 +84,7 @@ lemma realize_equalLightDisplacementsFormula {α : Type*} {n : ℕ} (p q r s : �
       EqualLightDisplacements (Sum.elim v xs p) (Sum.elim v xs q) (Sum.elim v xs r)
         (Sum.elim v xs s) := by
   simp [equalLightDisplacementsFormula, equalLightDisplacements_iff_exists_commonWavefronts,
-    Sum.elim_map_apply, ← Function.comp_assoc, Fin.snoc_comp_castSucc]
+    Sum.elim_map, ← Function.comp_assoc, Fin.snoc_comp_castSucc]
 
 /-- Causal isomorphisms preserve the test for equal light displacements. -/
 @[simp]

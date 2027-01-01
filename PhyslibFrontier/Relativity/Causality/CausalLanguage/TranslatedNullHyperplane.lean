@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.ParallelLightSignals
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 /-!
 
 # Translated null hyperplanes in the causal language
@@ -84,7 +83,7 @@ lemma realize_translatedNullHyperplaneFormula {α : Type*} {n : ℕ} (p q r x : 
       Sum.elim v xs x ∈ translatedNullHyperplane (Sum.elim v xs p) (Sum.elim v xs q)
         (Sum.elim v xs r) := by
   simp [translatedNullHyperplaneFormula, mem_translatedNullHyperplane_iff,
-    Sum.elim_map_apply, Fin.snoc_comp_castSucc]
+    Sum.elim_map, Fin.snoc_comp_castSucc]
 
 /-- Causal isomorphisms preserve translated null hyperplanes. -/
 @[simp]

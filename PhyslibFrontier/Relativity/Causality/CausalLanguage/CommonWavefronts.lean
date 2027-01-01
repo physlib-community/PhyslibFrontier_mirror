@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.TranslatedNullHyperplane
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 /-!
 
 # Parallel light signals between common wavefronts
@@ -81,7 +80,7 @@ lemma realize_commonWavefrontsFormula {α : Type*} {n : ℕ} (p q r s : α ⊕ F
     (v : α → M) (xs : Fin n → M) : (commonWavefrontsFormula p q r s).Realize v xs ↔
       CommonWavefronts (Sum.elim v xs p) (Sum.elim v xs q) (Sum.elim v xs r)
         (Sum.elim v xs s) := by
-  simp [commonWavefrontsFormula, commonWavefronts_iff, Sum.elim_map_apply,
+  simp [commonWavefrontsFormula, commonWavefronts_iff, Sum.elim_map,
     Fin.snoc_comp_castSucc]
 
 /-- Causal isomorphisms preserve the comparison of parallel signals between wavefronts. -/
