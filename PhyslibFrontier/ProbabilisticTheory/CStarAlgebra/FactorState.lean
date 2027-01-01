@@ -26,7 +26,12 @@ each represented operator since multiplication by a fixed operator is weakly con
 
 ## iv. References
 
-* None.
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.4](https://doi.org/10.1007/978-3-662-02520-8_2) (von Neumann algebras and factors).
+  [ref: bratteli_robinson_1]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3) (factor states as the extremal equilibrium
+  states). [ref: bratteli_robinson_2]
 -/
 
 @[expose] public section
@@ -40,7 +45,8 @@ variable {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜] [StarOrderedRing
 /-! ## A. Central observables -/
 
 /-- A factor state has only scalar central observables in the weak operator closure
-of its GNS representation. -/
+of its GNS representation (the factor condition for von Neumann algebras, Bratteli and Robinson,
+Volume 1, §2.4 [ref: bratteli_robinson_1]). -/
 def IsFactor (ω : (ofCStarAlgebra 𝒜).State) : Prop :=
   ∀ T : ω.extend.GNS →L[ℂ] ω.extend.GNS, IsSelfAdjoint T → ofCLM T ∈ ω.gnsWeakClosure →
     (∀ A, Commute T (ω.extend.gnsStarAlgHom A)) → ∃ c : ℂ, T = c • 1

@@ -27,7 +27,12 @@ whether the component is in equilibrium at the same inverse temperature.
 
 ## iv. References
 
-* None.
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.5.2, Theorem 2.5.14](https://doi.org/10.1007/978-3-662-02520-8_2) (the Tomita–Takesaki
+  theorem, on modular conjugation and the commutant). [ref: bratteli_robinson_1]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3) (the structure of the set of equilibrium
+  states). [ref: bratteli_robinson_2]
 -/
 
 @[expose] public section
