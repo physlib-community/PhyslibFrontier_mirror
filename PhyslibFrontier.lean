@@ -801,6 +801,10 @@ import PhyslibFrontier.Relativity.General.MetricPerturbation.TraceReverse
 import PhyslibFrontier.Relativity.General.MetricPerturbation.TransverseTraceless
 import PhyslibFrontier.Relativity.General.OpticalRiccatiOn
 import PhyslibFrontier.Relativity.General.RaychaudhuriInequality
+import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Basic
+import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.HawkingTemperature
+import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.HeatCapacity
+import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.HorizonMass
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.Basic
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.Energy
 import PhyslibFrontier.Relativity.General.SchwarzschildConstants.HorizonArea
