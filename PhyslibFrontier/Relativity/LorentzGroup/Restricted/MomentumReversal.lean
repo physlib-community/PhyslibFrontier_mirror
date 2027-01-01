@@ -23,7 +23,8 @@ module we define momentum reversal `Lorentz.Vector.momentumReversal q` as a map 
 four-momentum `q` to itself. It is what parity and time reversal do to the momentum of a
 one-particle wave function.
 
-Reversing the momentum twice gives back the four-momentum. The energy does not change. The
+Reversing the momentum twice gives back the four-momentum. The energy does not change. Each
+spatial component changes sign, and the length of the spatial momentum does not change. The
 component of the reversed four-momentum along a four-vector `a` is the component of the original
 one along the parity transform of `a`. Momentum reversal is a measurable bijection with measurable
 inverse. It commutes with every rotation, since reversing the momentum and then rotating it gives
@@ -35,6 +36,10 @@ the same four-momentum as rotating first.
 - `Lorentz.Vector.momentumReversal_momentumReversal` : reversing the momentum twice changes
   nothing.
 - `Lorentz.Vector.timeComponent_momentumReversal` : momentum reversal keeps the energy.
+- `Lorentz.Vector.momentumReversal_apply_inr` : momentum reversal reverses each spatial
+  component.
+- `Lorentz.Vector.norm_spatialPart_momentumReversal` : momentum reversal keeps the length of the
+  spatial momentum.
 - `Lorentz.Vector.minkowskiProduct_momentumReversal` : the component along a four-vector after
   momentum reversal is the component along the parity transform of that four-vector.
 - `Lorentz.Vector.momentumReversal_smul_of_mem_rotations` : momentum reversal commutes with
@@ -107,6 +112,16 @@ lemma timeComponent_momentumReversal (k : MulAction.orbit (restricted 3) q) :
 lemma spatialPart_momentumReversal (k : MulAction.orbit (restricted 3) q) :
     (momentumReversal q k : Vector 3).spatialPart = -(k : Vector 3).spatialPart :=
   spatialPart_parity_smul _
+
+/-- Reversing the momentum reverses each spatial component of a four-momentum. -/
+lemma momentumReversal_apply_inr (k : MulAction.orbit (restricted 3) q) (i : Fin 3) :
+    (momentumReversal q k : Vector 3) (Sum.inr i) = -(k : Vector 3) (Sum.inr i) := by
+  rw [coe_momentumReversal_apply, parity_smul_apply, minkowskiMatrix.inr_i_inr_i, neg_one_mul]
+
+/-- Reversing the momentum keeps the length of the spatial momentum. -/
+lemma norm_spatialPart_momentumReversal (k : MulAction.orbit (restricted 3) q) :
+    ‖(momentumReversal q k : Vector 3).spatialPart‖ = ‖(k : Vector 3).spatialPart‖ := by
+  rw [spatialPart_momentumReversal, norm_neg]
 
 /-- The component of the reversed four-momentum along the four-vector `a` is the component of the
 original four-momentum along the parity transform of `a`. -/

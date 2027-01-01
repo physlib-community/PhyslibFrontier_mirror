@@ -40,6 +40,14 @@ conjugation by parity. So parity turns a boost with velocity `v⃗` into the boo
 `-v⃗`, and leaves rotations unchanged. The proof uses that the reflected transformation has the
 same Wigner elements at the reflected four-momenta, for the standard boosts.
 
+Helicity is the spin along the direction of motion. Parity reverses the direction of motion and
+keeps the spin, so it reverses the helicity. The helicity operator
+`Lorentz.ISL2C.helicityOperator` after parity is minus parity after the helicity operator. A
+state of definite helicity `s` goes to a state of helicity `-s`. For the standard boosts, parity
+also reverses the time component of the Pauli–Lubanski operator
+`Lorentz.ISL2C.pauliLubanskiOperator`, the spin along the spatial momentum. It keeps the spatial
+components, since the Pauli–Lubanski vector is a pseudovector.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.paritySpin` : parity of massive states of spin `n / 2`, a unitary operator.
@@ -58,12 +66,18 @@ same Wigner elements at the reflected four-momenta, for the standard boosts.
 - `Lorentz.ISL2C.fourMomentumOperator_paritySpin` : parity turns the four-momentum operator along
   a four-vector into the one along its parity transform.
 - `Lorentz.ISL2C.paritySpin_timeReversalSpin` : parity commutes with time reversal.
+- `Lorentz.ISL2C.paritySpin_helicityOperator` : parity reverses the helicity.
+- `Lorentz.ISL2C.helicityOperator_paritySpin_of_helicityOperator_eq_smul` : parity sends a state
+  of definite helicity to a state of the opposite helicity.
+- `Lorentz.ISL2C.paritySpin_pauliLubanskiOperator` : for the standard boosts, parity reverses the
+  time component of the Pauli–Lubanski operator and keeps its spatial components.
 
 ## iii. Table of contents
 
 - A. Parity
 - B. Poincaré transformations
 - C. Spin, four-momentum and time reversal
+- D. Helicity and the Pauli–Lubanski vector
 
 ## iv. References
 
@@ -74,6 +88,11 @@ same Wigner elements at the reflected four-momenta, for the standard boosts.
   which reverses the momentum and keeps the angular momentum.
   <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_mechanics>.
   [ref: wikipedia_parity_physics]
+* Wikipedia contributors, Parity (physics), section Odd, helicity as a quantity odd under parity.
+  <https://en.wikipedia.org/wiki/Parity_(physics)#Odd>. [ref: wikipedia_parity_physics]
+* Wikipedia, Pseudovector, section Details, a pseudovector as a quantity which picks up an extra
+  sign under improper transformations such as parity.
+  <https://en.wikipedia.org/wiki/Pseudovector#Details>. [ref: wikipedia_pseudovector]
 
 -/
 
@@ -245,5 +264,66 @@ lemma paritySpin_timeReversalSpin (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 �
     coeFn_timeReversalSpin c hm n (paritySpin c hm n f),
     (hRev).quasiMeasurePreserving.ae (coeFn_paritySpin c hm n f)] with k h1 h2 h3 h4
   rw [h1, h2, h3, h4]
+
+/-!
+
+## D. Helicity and the Pauli–Lubanski vector
+
+-/
+
+/-- Parity reverses the helicity of a massive particle of spin `n / 2`. -/
+lemma paritySpin_helicityOperator (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    paritySpin c hm n (helicityOperator μₘ n f) = -helicityOperator μₘ n (paritySpin c hm n f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_paritySpin c hm n (helicityOperator μₘ n f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_helicityOperator μₘ n f),
+    Lp.coeFn_neg (helicityOperator μₘ n (paritySpin c hm n f)),
+    coeFn_helicityOperator μₘ n (paritySpin c hm n f),
+    coeFn_paritySpin c hm n f] with k h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.neg_apply, h4, h5]
+  simp only [momentumReversal_apply_inr, norm_spatialPart_momentumReversal, neg_div,
+    Complex.ofReal_neg, _root_.neg_smul, Finset.sum_neg_distrib, map_neg, _root_.neg_apply]
+
+/-- Parity sends a massive state of spin `n / 2` and definite helicity `s` to a state of helicity
+`-s`. -/
+lemma helicityOperator_paritySpin_of_helicityOperator_eq_smul
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ} {s : ℝ}
+    (hf : helicityOperator μₘ n f = (s : ℂ) • f) :
+    helicityOperator μₘ n (paritySpin c hm n f) = ((-s : ℝ) : ℂ) • paritySpin c hm n f := by
+  rw [← neg_neg (helicityOperator μₘ n (paritySpin c hm n f)), ← paritySpin_helicityOperator, hf,
+    LinearIsometryEquiv.map_smul, Complex.ofReal_neg, _root_.neg_smul]
+
+/-- Parity sends the domain of each component of the Pauli–Lubanski operator of a massive particle
+of spin `n / 2` to itself, for the standard boosts. -/
+lemma paritySpin_mem_domain_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ}
+    (hf : f ∈ (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain) :
+    paritySpin c hm n f ∈ (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain := by
+  refine ((((mem_domain_pauliLubanskiOperator_iff μₘ _ n μ f).1 hf).comp_measurePreserving
+    hRev).const_smul ((-minkowskiMatrix μ μ : ℝ) : ℂ)).ae_eq ?_
+  filter_upwards [coeFn_paritySpin c hm n f] with k hk
+  rw [Pi.smul_apply, Function.comp_apply, hk, coe_momentumReversal_apply,
+    pauliLubanskiMatrix_standardBoost_parity_smul, map_smul, _root_.smul_apply, smul_smul,
+    ← Complex.ofReal_mul, neg_mul_neg, minkowskiMatrix.η_apply_mul_η_apply_diag,
+    Complex.ofReal_one, one_smul]
+
+/-- Parity reverses the time component of the Pauli–Lubanski operator of a massive particle of spin
+`n / 2` and keeps its spatial components, for the standard boosts. -/
+lemma paritySpin_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
+    (f : (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain) :
+    paritySpin c hm n (pauliLubanskiOperator μₘ (standardBoost c hm) n μ f) =
+      ((-minkowskiMatrix μ μ : ℝ) : ℂ) • pauliLubanskiOperator μₘ (standardBoost c hm) n μ
+        ⟨_, paritySpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_paritySpin c hm n (pauliLubanskiOperator μₘ (standardBoost c hm) n μ f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_pauliLubanskiOperator μₘ _ n μ f),
+    Lp.coeFn_smul ((-minkowskiMatrix μ μ : ℝ) : ℂ)
+      (pauliLubanskiOperator μₘ (standardBoost c hm) n μ
+        ⟨_, paritySpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩),
+    coeFn_pauliLubanskiOperator μₘ _ n μ
+      ⟨_, paritySpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩,
+    coeFn_paritySpin c hm n f] with k h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.smul_apply, h4, h5, coe_momentumReversal_apply,
+    pauliLubanskiMatrix_standardBoost_parity_smul, map_smul, _root_.smul_apply]
 
 end Lorentz.ISL2C
