@@ -19,7 +19,8 @@ and `k` it acts through `pairSectorAction p k Q = sectorAction p Q ⊗ 1 + 1 ⊗
 one particle at a time. This is how the total charge of `Q` acts on such pairs. A conserved
 momentum component acts on these pairs as the same component of the total momentum `p + k`.
 For sectors with finitely many states, the trace on the pairs is fixed by the traces and numbers
-of states of the two sectors.
+of states of the two sectors, and so is the trace of the product of the actions of two
+symmetries.
 
 ## ii. Key results
 
@@ -28,6 +29,7 @@ of states of the two sectors.
 - `PairChannel.pairSectorAction_momentum` : conserved momentum components act as the total
   momentum.
 - `PairChannel.trace_pairSectorAction` : the trace of the action on pairs.
+- `PairChannel.trace_pairSectorAction_mul` : the trace of the product of two actions on pairs.
 
 ## iii. Table of contents
 
@@ -129,5 +131,22 @@ lemma trace_pairSectorAction [Module.Finite ℂ (momentumSector P p)]
         Module.finrank ℂ (momentumSector P p) * LinearMap.trace ℂ _ (sectorAction k Q) := by
   rw [pairSectorAction, map_add, LinearMap.trace_tensorProduct', LinearMap.trace_tensorProduct',
     LinearMap.trace_id, LinearMap.trace_id]
+
+/-- The trace of the product of the actions of two symmetries on the pairs of sharp momenta `p`
+and `k` is fixed by the traces of their actions and of the products of their actions on the two
+sectors. -/
+lemma trace_pairSectorAction_mul [Module.Finite ℂ (momentumSector P p)]
+    [Module.Finite ℂ (momentumSector P k)] {R : translationCentralizer S P} :
+    LinearMap.trace ℂ _ (pairSectorAction p k Q * pairSectorAction p k R) =
+      LinearMap.trace ℂ _ (sectorAction p Q * sectorAction p R) *
+          Module.finrank ℂ (momentumSector P k) +
+        LinearMap.trace ℂ _ (sectorAction p Q) * LinearMap.trace ℂ _ (sectorAction k R) +
+        LinearMap.trace ℂ _ (sectorAction p R) * LinearMap.trace ℂ _ (sectorAction k Q) +
+        Module.finrank ℂ (momentumSector P p) *
+          LinearMap.trace ℂ _ (sectorAction k Q * sectorAction k R) := by
+  simp only [pairSectorAction, ← Module.End.one_eq_id, add_mul, mul_add,
+    ← TensorProduct.map_mul, one_mul, mul_one, map_add, LinearMap.trace_tensorProduct',
+    LinearMap.trace_one]
+  ring
 
 end PairChannel

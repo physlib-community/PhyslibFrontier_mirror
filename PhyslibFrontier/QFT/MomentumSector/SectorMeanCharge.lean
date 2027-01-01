@@ -219,15 +219,8 @@ lemma exists_sectorMeanCharge_eq_sum_mul_add (hm : m ≠ 0) (hd : 2 ≤ d)
     (Q : translationCentralizer S P)
     (hc : ContinuousOn (fun p => sectorMeanCharge p Q) (massShell c m)) :
     ∃ a : Fin 1 ⊕ Fin d → ℂ, ∃ z : ℂ, ∀ p ∈ massShell c m,
-      sectorMeanCharge p Q = ∑ μ, a μ * (p μ : ℂ) + z := by
-  obtain ⟨f, z, hf⟩ :=
-    (isCollisionInvariant_iff_exists_eq_continuousLinearMap_add_const hm hd hc).mp
-      (isCollisionInvariant_sectorMeanCharge ht hr hS Q)
-  refine ⟨fun μ => f (basis μ), z, fun p hp => ?_⟩
-  rw [hf p hp]
-  congr 1
-  conv_lhs => rw [← basis.sum_repr p]
-  simp only [map_sum, map_smul, basis_repr_apply, Complex.real_smul, mul_comm]
+      sectorMeanCharge p Q = ∑ μ, a μ * (p μ : ℂ) + z :=
+  (isCollisionInvariant_sectorMeanCharge ht hr hS Q).exists_eq_sum_mul_add hm hd hc
 
 /-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
 every symmetry commuting with translations with a continuous mean charge is a combination of the

@@ -28,6 +28,8 @@ is a combination of the momentum and a constant.
   continuous collision invariants are the linear functions of the four-momentum plus a constant.
 - `Lorentz.Vector.isCollisionInvariant_iff_exists_eq_minkowskiProduct_add_const` : the real
   continuous collision invariants are the Minkowski products with a four-vector plus a constant.
+- `Lorentz.Vector.IsCollisionInvariant.exists_eq_sum_mul_add` : a complex continuous collision
+  invariant is a combination of the components of the four-momentum plus a constant.
 
 ## iii. Table of contents
 
@@ -102,6 +104,21 @@ lemma isCollisionInvariant_iff_exists_eq_minkowskiProduct_add_const {q : Vector 
     linear_combination (-(p μ * f (basis μ))) * hη
   · rintro ⟨a, b, h⟩
     exact (isCollisionInvariant_minkowskiProduct_add_const a b).congr fun p hp => (h p hp).symm
+
+/-- In two or more space dimensions, a complex collision invariant continuous on the mass shell of
+a nonzero mass is there a combination of the components of the four-momentum plus a constant. -/
+lemma IsCollisionInvariant.exists_eq_sum_mul_add {q : Vector d → ℂ}
+    (hq : IsCollisionInvariant c m q) (hm : m ≠ 0) (hd : 2 ≤ d)
+    (hc : ContinuousOn q (massShell c m)) :
+    ∃ a : Fin 1 ⊕ Fin d → ℂ, ∃ z : ℂ,
+      ∀ p ∈ (massShell c m : Set (Vector d)), q p = ∑ μ, a μ * (p μ : ℂ) + z := by
+  obtain ⟨f, z, hf⟩ :=
+    (isCollisionInvariant_iff_exists_eq_continuousLinearMap_add_const hm hd hc).mp hq
+  refine ⟨fun μ => f (basis μ), z, fun p hp => ?_⟩
+  rw [hf p hp]
+  congr 1
+  conv_lhs => rw [← basis.sum_repr p]
+  simp only [map_sum, map_smul, basis_repr_apply, Complex.real_smul, mul_comm]
 
 end Vector
 

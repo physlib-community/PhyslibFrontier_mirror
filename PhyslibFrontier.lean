@@ -483,6 +483,7 @@ import PhyslibFrontier.QFT.IsLorentzCovariant.InternalTracelessPart
 import PhyslibFrontier.QFT.IsLorentzCovariant.LittleGroupRepresentation
 import PhyslibFrontier.QFT.IsLorentzCovariant.SectorEquiv
 import PhyslibFrontier.QFT.IsLorentzCovariant.SectorMeanCharge
+import PhyslibFrontier.QFT.IsLorentzCovariant.SectorTraceForm
 import PhyslibFrontier.QFT.IsLorentzCovariant.TracelessInternalSymmetryIdeal
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Amplitude
 import PhyslibFrontier.QFT.KaluzaKleinCircle.Basic
@@ -498,6 +499,7 @@ import PhyslibFrontier.QFT.MomentumSector.SectorAction
 import PhyslibFrontier.QFT.MomentumSector.SectorBlock
 import PhyslibFrontier.QFT.MomentumSector.SectorMeanCharge
 import PhyslibFrontier.QFT.MomentumSector.SectorProjection
+import PhyslibFrontier.QFT.MomentumSector.SectorTraceForm
 import PhyslibFrontier.QFT.NontrivialAnalyticAmplitude
 import PhyslibFrontier.QFT.PairAction.Basic
 import PhyslibFrontier.QFT.PairAction.SymmetryGroup
