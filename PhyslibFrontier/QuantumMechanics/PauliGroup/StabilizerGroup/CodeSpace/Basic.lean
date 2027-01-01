@@ -27,6 +27,8 @@ orthogonal to all codewords. Measuring that element then detects the error.
 ## ii. Key results
 
 - `PauliGroup.StabilizerGroup.codeSpace` : the code space of a stabilizer code.
+- `PauliGroup.StabilizerGroup.eq_smul_of_forall_inner_eq` : two codewords with proportional
+  overlaps with every codeword are proportional.
 - `PauliGroup.StabilizerGroup.mem_codeSpace_closure_iff` : a state is a codeword exactly when every
   generator leaves it unchanged.
 - `PauliGroup.StabilizerGroup.registerRepresentation_apply_mem_codeSpace` : an error that commutes
@@ -93,6 +95,14 @@ lemma mem_codeSpace_iff (ψ : 𝓗[ι → ZMod 2]) :
 lemma registerRepresentation_apply_of_mem_codeSpace (hp : p ∈ S) {ψ : 𝓗[ι → ZMod 2]}
     (hψ : ψ ∈ S.codeSpace) : (registerRepresentation p : 𝓑(𝓗[ι → ZMod 2])) ψ = ψ :=
   hψ p hp
+
+/-- Two codewords are proportional when their overlaps with every codeword are proportional with
+the same factor. -/
+lemma eq_smul_of_forall_inner_eq {χ ψ : 𝓗[ι → ZMod 2]} {c : ℂ} (hχ : χ ∈ S.codeSpace)
+    (hψ : ψ ∈ S.codeSpace) (h : ∀ φ ∈ S.codeSpace, ⟪φ, χ⟫_ℂ = c * ⟪φ, ψ⟫_ℂ) : χ = c • ψ := by
+  have hsub := sub_mem hχ (S.codeSpace.smul_mem c hψ)
+  rw [← sub_eq_zero, ← inner_self_eq_zero (𝕜 := ℂ), inner_sub_right, inner_smul_right,
+    h _ hsub, sub_self]
 
 /-!
 

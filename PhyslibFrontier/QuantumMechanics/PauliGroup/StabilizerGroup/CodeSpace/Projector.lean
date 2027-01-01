@@ -182,12 +182,7 @@ lemma trace_codeSpaceProjector :
   classical
   rw [S.codeSpaceProjector_toLinearMap, map_smul, map_sum, smul_eq_mul]
   congr 1
-  have htr (p : S) :
-      LinearMap.trace ℂ 𝓗[ι → ZMod 2]
-          (registerRepresentation p.1 : 𝓑(𝓗[ι → ZMod 2])).toLinearMap =
-        (toMatrix p.1).trace := by
-    rw [coe_registerRepresentation, FiniteHilbertSpace.trace_toOperator]
-  simp_rw [htr]
+  simp_rw [trace_registerRepresentation]
   rw [Finset.sum_eq_single (1 : S)]
   · exact trace_toMatrix_one
   · intro p _ hp

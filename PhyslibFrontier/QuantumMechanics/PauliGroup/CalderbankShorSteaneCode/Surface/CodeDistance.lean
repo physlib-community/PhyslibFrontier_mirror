@@ -23,6 +23,8 @@ column, and either takes at least `n + 1` qubits. A full row attains this bound.
 - `PauliGroup.CalderbankShorSteaneCode.le_weight_of_isNontrivialLogicalPauli_surface` :
   the lower bound on the weight of an undetected error that acts on the encoded qubit.
 - `PauliGroup.CalderbankShorSteaneCode.codeDistance_surface` : the distance is `n + 1`.
+- `PauliGroup.CalderbankShorSteaneCode.registerOperatorsOn_le_detectableErrors_surface` :
+  arbitrary errors on at most `n` qubits are detected.
 
 ## iii. Table of contents
 
@@ -74,5 +76,15 @@ lemma codeDistance_surface (n : ℕ) : (surface n).stabilizerGroup.codeDistance 
   · rw [StabilizerGroup.le_codeDistance_iff]
     intro p hp
     exact_mod_cast le_weight_of_isNontrivialLogicalPauli_surface hp
+
+/-- The planar surface code with `n + 1` qubits along each boundary detects arbitrary errors on
+at most `n` qubits. -/
+lemma registerOperatorsOn_le_detectableErrors_surface {T : Finset (SurfaceEdge n)}
+    (hT : T.card ≤ n) :
+    registerOperatorsOn T ≤ (surface n).stabilizerGroup.detectableErrors := by
+  refine (surface n).stabilizerGroup.registerOperatorsOn_le_detectableErrors_of_card_lt_codeDistance
+    ?_
+  rw [codeDistance_surface]
+  exact_mod_cast Nat.lt_succ_of_le hT
 
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode

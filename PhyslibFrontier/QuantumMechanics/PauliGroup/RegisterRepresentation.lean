@@ -96,6 +96,12 @@ matrix. -/
 lemma coe_registerRepresentation (p : PauliGroup ι) :
     (registerRepresentation p : 𝓑(𝓗[ι → ZMod 2])) = toOperator (toMatrix p) := rfl
 
+/-- The trace of the operator of an element of the Pauli group is the trace of its matrix. -/
+lemma trace_registerRepresentation (p : PauliGroup ι) :
+    LinearMap.trace ℂ 𝓗[ι → ZMod 2]
+        (registerRepresentation p : 𝓑(𝓗[ι → ZMod 2])).toLinearMap = (toMatrix p).trace := by
+  rw [coe_registerRepresentation, trace_toOperator]
+
 /-!
 
 ## B. The action on states

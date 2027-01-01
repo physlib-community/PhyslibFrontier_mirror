@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Data.ENat.Lattice
+public import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterOperatorsOn
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.TrivialLogicalPaulis.IsNontrivialLogicalPauli.Basic
 /-!
 
@@ -29,11 +30,16 @@ up to a common global phase.
   when their relative error is a stabilizer up to phase.
 - `exists_registerRepresentation_inv_mul_apply_eq_smul_of_syndrome_eq_of_two_mul_lt_codeDistance` :
   recovery for matching syndromes below half the distance.
+- `le_codeDistance_iff_registerOperatorsOn_le_detectableErrors` : the distance bounds the number
+  of qubits on which every error, Pauli or not, is detected.
+- `star_mul_mem_detectableErrors_of_card_add_card_lt_codeDistance` : the quantum error correction
+  condition for arbitrary errors on few qubits.
 
 ## iii. Table of contents
 
 - A. Minimum logical weight
 - B. Error correction
+- C. Arbitrary errors
 
 ## iv. References
 
@@ -145,5 +151,42 @@ lemma exists_registerRepresentation_inv_mul_apply_eq_smul_of_syndrome_eq_of_two_
   apply S.exists_registerRepresentation_apply_eq_smul_of_mem_trivialLogicalPaulis
   exact (S.inv_mul_mem_trivialLogicalPaulis_iff_of_weight_add_weight_lt_codeDistance
     (e := e) (f := f) (lt_of_le_of_lt (by exact_mod_cast hw) hd)).mpr hs
+
+/-!
+
+## C. Arbitrary errors
+
+-/
+
+variable [DecidableEq ι] {T U : Finset ι} {A B : 𝓑(𝓗[ι → ZMod 2])}
+
+/-- A stabilizer code detects every error on fewer qubits than its distance. -/
+lemma registerOperatorsOn_le_detectableErrors_of_card_lt_codeDistance
+    (hT : (T.card : ℕ∞) < S.codeDistance) : registerOperatorsOn T ≤ S.detectableErrors := by
+  rw [registerOperatorsOn_eq_span, Submodule.span_le]
+  rintro _ ⟨p, hp, rfl⟩
+  refine (S.registerRepresentation_mem_detectableErrors_iff p).mpr fun h => ?_
+  have hw : p.weight ≤ T.card := Finset.card_le_card hp
+  exact hT.not_ge ((S.codeDistance_le_weight h).trans (by exact_mod_cast hw))
+
+/-- The distance of a stabilizer code is at least `d` exactly when the code detects every error on
+fewer than `d` qubits. -/
+lemma le_codeDistance_iff_registerOperatorsOn_le_detectableErrors (d : ℕ∞) :
+    d ≤ S.codeDistance ↔
+      ∀ T : Finset ι, (T.card : ℕ∞) < d → registerOperatorsOn T ≤ S.detectableErrors := by
+  refine ⟨fun hd T hT =>
+    S.registerOperatorsOn_le_detectableErrors_of_card_lt_codeDistance (hT.trans_le hd),
+    fun h => (S.le_codeDistance_iff d).mpr fun e he => not_lt.mp fun hw => ?_⟩
+  exact (S.registerRepresentation_mem_detectableErrors_iff e).mp
+    (h e.support hw (registerRepresentation_mem_registerOperatorsOn subset_rfl)) he
+
+/-- A stabilizer code satisfies the quantum error correction condition for any two errors whose
+numbers of qubits add up to less than its distance. -/
+lemma star_mul_mem_detectableErrors_of_card_add_card_lt_codeDistance
+    (hd : ((T.card + U.card : ℕ) : ℕ∞) < S.codeDistance) (hA : A ∈ registerOperatorsOn T)
+    (hB : B ∈ registerOperatorsOn U) : star A * B ∈ S.detectableErrors := by
+  refine S.registerOperatorsOn_le_detectableErrors_of_card_lt_codeDistance
+    (lt_of_le_of_lt ?_ hd) (mul_mem_registerOperatorsOn (star_mem_registerOperatorsOn hA) hB)
+  exact_mod_cast Finset.card_union_le T U
 
 end QuantumMechanics.PauliGroup.StabilizerGroup

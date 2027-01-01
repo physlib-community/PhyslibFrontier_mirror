@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.DetectableErrors
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.TrivialLogicalPaulis.Basic
 /-!
 
@@ -23,11 +24,14 @@ error by a stabilizer can change its weight but not its action on codewords.
 - `isNontrivialLogicalPauli_mul_iff_of_right_mem_trivialLogicalPaulis` : invariance under
   right multiplication by a trivial logical Pauli.
 - `isNontrivialLogicalPauli_inv_mul_iff` : logical errors after correction.
+- `registerRepresentation_mem_detectableErrors_iff` : the code detects every Pauli error except
+  the nontrivial logical Paulis.
 
 ## iii. Table of contents
 
 - A. Nontrivial logical operators
 - B. Representatives and relative errors
+- C. Detectable Pauli errors
 
 ## iv. References
 
@@ -39,6 +43,8 @@ error by a stabilizer can change its weight but not its action on codewords.
 @[expose] public section
 
 namespace QuantumMechanics.PauliGroup.StabilizerGroup
+
+open scoped CStarAlgebra InnerProductSpace
 
 variable {ι : Type*} [Fintype ι] (S : StabilizerGroup ι)
 
@@ -102,5 +108,32 @@ lemma isNontrivialLogicalPauli_inv_mul_iff (e f : PauliGroup ι) :
       S.syndrome e = S.syndrome f ∧ e⁻¹ * f ∉ S.trivialLogicalPaulis := by
   rw [isNontrivialLogicalPauli_iff_syndrome_eq_zero_and_notMem,
     syndrome_inv_mul_eq_zero_iff]
+
+/-!
+
+## C. Detectable Pauli errors
+
+-/
+
+/-- A stabilizer code detects a Pauli error exactly when it is not a nontrivial logical Pauli. -/
+lemma registerRepresentation_mem_detectableErrors_iff [DecidableEq ι] (e : PauliGroup ι) :
+    (registerRepresentation e : 𝓑(𝓗[ι → ZMod 2])) ∈ S.detectableErrors ↔
+      ¬ S.IsNontrivialLogicalPauli e := by
+  rw [mem_detectableErrors_iff_exists_forall_inner_eq]
+  refine ⟨fun ⟨c, hc⟩ h => h.2 ?_, fun h => ?_⟩
+  · refine (S.mem_trivialLogicalPaulis_iff_exists_registerRepresentation_apply_eq_smul e).mpr
+      ⟨c, fun ψ hψ => ?_⟩
+    exact S.eq_smul_of_forall_inner_eq
+      (S.registerRepresentation_apply_mem_codeSpace_of_syndrome_eq_zero h.1 hψ) hψ
+      fun φ hφ => hc φ hφ ψ hψ
+  · by_cases hs : S.syndrome e = 0
+    · have ht : e ∈ S.trivialLogicalPaulis := by
+        by_contra ht
+        exact h ⟨hs, ht⟩
+      obtain ⟨c, hc⟩ :=
+        (S.mem_trivialLogicalPaulis_iff_exists_registerRepresentation_apply_eq_smul e).mp ht
+      exact ⟨c, fun φ _ ψ hψ => by rw [hc ψ hψ, inner_smul_right]⟩
+    · exact ⟨0, fun φ hφ ψ hψ => by
+        rw [zero_mul, S.inner_registerRepresentation_eq_zero_of_syndrome_ne_zero hs hφ hψ]⟩
 
 end QuantumMechanics.PauliGroup.StabilizerGroup

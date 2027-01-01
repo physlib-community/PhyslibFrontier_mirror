@@ -260,6 +260,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
 import PhyslibFrontier.Mathematics.ForMathlib.Combinatorics.SimpleGraph.ConnectedSets
+import PhyslibFrontier.Mathematics.ForMathlib.Data.Finset.Restrict
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.Lift
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
@@ -651,9 +652,11 @@ import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.Tori
 import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.ToricStar
 import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
 import PhyslibFrontier.QuantumMechanics.PauliGroup.PauliOperator
+import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterOperatorsOn
 import PhyslibFrontier.QuantumMechanics.PauliGroup.RegisterRepresentation
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Basic
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Basic
+import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.DetectableErrors
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Finrank
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Projector
 import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Syndrome

@@ -23,6 +23,8 @@ can each act on just the first, second and fourth qubits.
 - `PauliGroup.CalderbankShorSteaneCode.finrank_codeSpace_steane` : one logical qubit.
 - `PauliGroup.CalderbankShorSteaneCode.isNontrivialLogicalPauli_steane_iff` : parity test.
 - `PauliGroup.CalderbankShorSteaneCode.codeDistance_steane` : distance three.
+- `PauliGroup.CalderbankShorSteaneCode.star_mul_mem_detectableErrors_steane` : the error
+  correction condition for arbitrary single-qubit errors.
 
 ## iii. Table of contents
 
@@ -165,6 +167,16 @@ lemma exists_registerRepresentation_inv_mul_apply_eq_smul_of_syndrome_steane_eq
     |>.exists_registerRepresentation_inv_mul_apply_eq_smul_of_syndrome_eq_of_two_mul_lt_codeDistance
     _ he hf hs
   rw [codeDistance_steane]
+  decide
+
+/-- The Steane code satisfies the quantum error correction condition for arbitrary errors on
+single qubits. -/
+lemma star_mul_mem_detectableErrors_steane {i j : Fin 7} {A B : 𝓑(𝓗[Fin 7 → ZMod 2])}
+    (hA : A ∈ registerOperatorsOn {i}) (hB : B ∈ registerOperatorsOn {j}) :
+    star A * B ∈ steane.stabilizerGroup.detectableErrors := by
+  refine steane.stabilizerGroup.star_mul_mem_detectableErrors_of_card_add_card_lt_codeDistance
+    ?_ hA hB
+  rw [codeDistance_steane, Finset.card_singleton, Finset.card_singleton]
   decide
 
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode

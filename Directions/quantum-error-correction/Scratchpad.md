@@ -157,13 +157,29 @@ translates a label to the `Fin 2` of `Qubit`.
   needs at least `n + 1` qubits, so no deformation of strings is needed. For `n = 0`
   the code is a single qubit with no checks.
 
+- Quantum error correction conditions. `StabilizerGroup/CodeSpace/DetectableErrors.lean`:
+  `detectableErrors`, the submodule of operators `A` with `P A P = c P`.
+  `PauliGroup/RegisterOperatorsOn.lean`: `registerOperatorsOn T`, the operators on the qubits in
+  `T`, spanned by the Pauli operators supported on `T`. The general facts about functions that
+  vanish outside `T` (the dot product, splitting `a = b + x`) are in
+  `Mathematics/ForMathlib/Data/Finset/Restrict.lean`. Extension by zero is Mathlib's
+  `Function.extend Subtype.val w 0`, with `Function.extend_val_apply` and `Function.extend_val_apply'`.
+  `eq_smul_of_forall_inner_eq` (codewords with proportional overlaps are proportional) is in
+  `CodeSpace/Basic.lean`.
+  A Pauli acts on codewords as a number exactly when it is in `trivialLogicalPaulis`, and it is
+  detectable exactly when it is not a nontrivial logical Pauli. The code distance is at least `d`
+  exactly when every operator on fewer than `d` qubits is detectable
+  (`le_codeDistance_iff_registerOperatorsOn_le_detectableErrors`), with corollaries for the Steane
+  and surface codes.
+
 ## Next steps
 
-The planar surface code and its exact distance are complete, and no further step is planned.
-Each thing the direction names is in the library: Pauli groups, code spaces, logical operators,
-syndromes, code distance, CSS codes, and the Steane, toric and surface codes. None is missing. The
-direction isn't marked finished, because the rest of the library hasn't been searched for places
-that should follow it.
+- For a general stabilizer code, show that there are `k` pairs of logical Paulis `X_i`, `Z_i`
+  with the Pauli commutation relations, where the code space has dimension `2 ^ k`. So far
+  `LogicalBasis` is only for CSS codes, and it is constructed only for the toric and surface codes.
+- The error correction conditions are stated, but no recovery operation is built from them for
+  non-Pauli errors. The Knill–Laflamme theorem (a recovery channel exists exactly when the
+  conditions hold) would close this.
 
 ## Notes
 
@@ -180,6 +196,9 @@ that should follow it.
   need `[DecidableEq ι]`; the weight lemmas avoid it with `classical` in the proof.
 - The operators are built from matrices with Physlib's `FiniteHilbertSpace.toOperator`, a star
   algebra equivalence, so identities between them can be proved for `toMatrix` and transferred.
+- The rest of `PhyslibFrontier/` has no qubit registers or quantum codes outside
+  `QuantumMechanics/PauliGroup/` (searched for qubit, Pauli group, stabilizer and error
+  correction).
 - On states, rewrite with `registerRepresentation_mul_apply` and `registerRepresentation_one_apply`
   instead of unfolding the coercion from `unitary 𝓑(_)`. For `(-f) x` the lemma is
   `IsNegApply.neg_apply`; `ContinuousLinearMap.mul_apply` does not exist in this Mathlib.

@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.Center
+public import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.CodeSpace.Finrank
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.StabilizerGroup.Syndrome
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.Weight
 /-!
@@ -24,6 +25,10 @@ on the whole code space.
 - `trivialLogicalPaulis` : the stabilizer group enlarged by global phases.
 - `mem_trivialLogicalPaulis_iff` : decomposition into a phase and a stabilizer.
 - `exists_registerRepresentation_apply_eq_smul_of_mem_trivialLogicalPaulis` : action on codewords.
+- `trace_registerRepresentation_mul_codeSpaceProjector_eq_zero` : a Pauli operator that is not a
+  stabilizer up to phase, multiplied by the code space projection, has zero trace.
+- `mem_trivialLogicalPaulis_iff_exists_registerRepresentation_apply_eq_smul` : a Pauli operator
+  acts on the codewords as a number exactly when it is a stabilizer up to phase.
 
 ## iii. Table of contents
 
@@ -121,5 +126,47 @@ lemma exists_registerRepresentation_apply_eq_smul_of_mem_trivialLogicalPaulis {e
     rw [pow_succ', registerRepresentation_mul_apply, ih, registerRepresentation_imaginaryUnit,
       pow_succ', mul_smul]
     rfl
+
+/-- The product of a Pauli operator that is not a stabilizer up to phase with the code space
+projection has zero trace. -/
+lemma trace_registerRepresentation_mul_codeSpaceProjector_eq_zero {e : PauliGroup ι}
+    (he : e ∉ S.trivialLogicalPaulis) :
+    LinearMap.trace ℂ 𝓗[ι → ZMod 2]
+      ((registerRepresentation e : 𝓑(𝓗[ι → ZMod 2])).toLinearMap *
+        S.codeSpaceProjector.toLinearMap) = 0 := by
+  classical
+  rw [S.codeSpaceProjector_toLinearMap, mul_smul_comm, Finset.mul_sum, map_smul, map_sum,
+    Finset.sum_eq_zero fun p _ => ?_, smul_zero]
+  rw [← ContinuousLinearMap.toLinearMap_mul, ← Submonoid.coe_mul, ← map_mul,
+    trace_registerRepresentation, trace_toMatrix, ite_eq_right]
+  rintro ⟨hx, hz⟩
+  exact he ((S.mem_trivialLogicalPaulis_iff_exists_mem_and_xPart_eq_and_zPart_eq e).mpr
+    ⟨p.1, p.2, (add_eq_zero_iff_eq_neg.mp hx).trans (ZModModule.neg_eq_self _),
+      (add_eq_zero_iff_eq_neg.mp hz).trans (ZModModule.neg_eq_self _)⟩)
+
+/-- A Pauli operator multiplies every codeword by one common number exactly when it is a
+stabilizer up to phase. -/
+lemma mem_trivialLogicalPaulis_iff_exists_registerRepresentation_apply_eq_smul
+    (e : PauliGroup ι) :
+    e ∈ S.trivialLogicalPaulis ↔ ∃ c : ℂ, ∀ ψ ∈ S.codeSpace,
+      (registerRepresentation e : 𝓑(𝓗[ι → ZMod 2])) ψ = c • ψ := by
+  refine ⟨fun h => ?_, fun ⟨c, hc⟩ => ?_⟩
+  · obtain ⟨k, hk⟩ := S.exists_registerRepresentation_apply_eq_smul_of_mem_trivialLogicalPaulis h
+    exact ⟨_, hk⟩
+  by_contra he
+  classical
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    obtain ⟨ψ, hψ, hne⟩ := S.codeSpace.ne_bot_iff.mp S.codeSpace_ne_bot
+    have h := Unitary.norm_map (registerRepresentation e) ψ
+    rw [hc ψ hψ, zero_smul, norm_zero, eq_comm, norm_eq_zero] at h
+    exact hne h
+  have hEP : (registerRepresentation e : 𝓑(𝓗[ι → ZMod 2])).toLinearMap *
+      S.codeSpaceProjector.toLinearMap = c • S.codeSpaceProjector.toLinearMap :=
+    LinearMap.ext fun ψ => hc _ (S.codeSpaceProjector_apply_mem_codeSpace ψ)
+  have htrace := S.trace_registerRepresentation_mul_codeSpaceProjector_eq_zero he
+  rw [hEP, map_smul, S.trace_codeSpaceProjector_eq_finrank, smul_eq_mul, mul_eq_zero,
+    Nat.cast_eq_zero, Submodule.finrank_eq_zero] at htrace
+  exact htrace.elim hc0 S.codeSpace_ne_bot
 
 end QuantumMechanics.PauliGroup.StabilizerGroup
