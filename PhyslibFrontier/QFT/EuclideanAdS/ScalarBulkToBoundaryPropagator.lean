@@ -1,0 +1,295 @@
+/-
+Copyright (c) 2027 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.QFT.EuclideanAdS.Inversion
+public import PhyslibFrontier.QFT.EuclideanAdS.LaplaceBeltrami
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+/-!
+
+# The scalar bulk-to-boundary propagator
+
+## i. Overview
+
+In Euclidean anti-de Sitter space of dimension `d + 1`, a scalar field sourced at the boundary
+point `y` is described by the bulk-to-boundary propagator
+`K_Δ(z, x; y) = (z / (z² + ‖x − y‖²))^Δ`. Here `Δ` is the scaling dimension of the dual
+boundary operator. We leave out the normalisation constant of the propagator.
+
+The propagator solves the Klein–Gordon equation for the squared mass `massSq` fixed by
+`massSq * radius² = Δ (Δ − d)`, where `radius` is the anti-de Sitter radius. It also transforms
+covariantly under the conformal maps of the boundary, extended into the bulk.
+
+## ii. Key results
+
+- `EuclideanAdS.scalarBulkToBoundaryPropagator` : the unnormalised propagator.
+- `EuclideanAdS.laplaceBeltrami_scalarBulkToBoundaryPropagator_sub_mul_eq_zero` :
+  its Klein–Gordon equation.
+- `EuclideanAdS.scalarBulkToBoundaryPropagator_inversion` : its covariance under inversion.
+
+## iii. Table of contents
+
+- A. The propagator
+- B. Conformal covariance
+- C. Derivatives
+- D. The Klein–Gordon equation
+
+## iv. References
+
+* D. Z. Freedman, S. D. Mathur, A. Matusis and L. Rastelli, Correlation functions in the
+  CFT(d)/AdS(d+1) correspondence, section 2, equations (4), the inversion, and (11).
+  <https://ar5iv.labs.arxiv.org/html/hep-th/9804058#S2>. [ref: freedman_mathur_matusis_rastelli_1999]
+
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Real InnerProductSpace
+open scoped Topology
+
+namespace EuclideanAdS
+
+variable {d : ℕ}
+
+/-!
+
+## A. The propagator
+
+-/
+
+/-- The unnormalised bulk-to-boundary propagator of scaling dimension `Δ`, from the boundary
+point `y` to a bulk point, in any boundary dimension `d`. The first component of the bulk point is
+its radial coordinate and the second is its boundary position. -/
+def scalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d)
+    (p : ℝ × Space d) : ℝ :=
+  (p.1 / (p.1 ^ 2 + ‖p.2 - y‖ ^ 2)) ^ Δ
+
+variable {Δ z : ℝ} {x y : Space d}
+
+lemma scalarBulkToBoundaryPropagator_eq (Δ : ℝ) (y : Space d) (z : ℝ)
+    (x : Space d) :
+    scalarBulkToBoundaryPropagator Δ y (z, x) = (z / (z ^ 2 + ‖x - y‖ ^ 2)) ^ Δ := rfl
+
+lemma scalarBulkToBoundaryPropagator_pos (hz : 0 < z) :
+    0 < scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  rw [scalarBulkToBoundaryPropagator_eq]
+  positivity
+
+/-!
+
+## B. Conformal covariance
+
+-/
+
+/-- The bulk-to-boundary propagator is unchanged when the bulk and boundary points are
+translated together. -/
+lemma scalarBulkToBoundaryPropagator_add (a : Space d) :
+    scalarBulkToBoundaryPropagator Δ (y + a) (z, x + a) =
+      scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  rw [scalarBulkToBoundaryPropagator_eq, add_sub_add_right_eq_sub,
+    scalarBulkToBoundaryPropagator_eq]
+
+/-- The bulk-to-boundary propagator is unchanged when the bulk and boundary points are rotated
+or reflected together. -/
+lemma scalarBulkToBoundaryPropagator_linearIsometryEquiv
+    (R : Space d ≃ₗᵢ[ℝ] Space d) :
+    scalarBulkToBoundaryPropagator Δ (R y) (z, R x) =
+      scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  rw [scalarBulkToBoundaryPropagator_eq, ← map_sub, R.norm_map,
+    scalarBulkToBoundaryPropagator_eq]
+
+/-- Under a common rescaling of the bulk and boundary points the bulk-to-boundary propagator has
+weight minus the scaling dimension `Δ`. -/
+lemma scalarBulkToBoundaryPropagator_smul {c : ℝ} {p : ℝ × Space d} (hc : 0 < c)
+    (hz : 0 ≤ p.1) :
+    scalarBulkToBoundaryPropagator Δ (c • y) (c • p) =
+      c ^ (-Δ) * scalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have h : c * z / ((c * z) ^ 2 + ‖c • x - c • y‖ ^ 2) =
+      c⁻¹ * (z / (z ^ 2 + ‖x - y‖ ^ 2)) := by
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg hc.le, mul_pow, mul_pow, ← mul_add, sq c,
+      mul_assoc c c, mul_div_mul_left _ _ hc.ne', inv_mul_eq_div, div_div, mul_comm c]
+  rw [Prod.smul_mk, smul_eq_mul, scalarBulkToBoundaryPropagator_eq, h,
+    mul_rpow (inv_nonneg.mpr hc.le) (by positivity),
+    inv_rpow hc.le, ← rpow_neg hc.le, scalarBulkToBoundaryPropagator_eq]
+
+/-- Inverting the bulk point in anti-de Sitter space and the boundary point `y` in the unit sphere
+multiplies the bulk-to-boundary propagator by the norm `‖y‖` to the power twice the scaling
+dimension `Δ`. -/
+lemma scalarBulkToBoundaryPropagator_inversion {p : ℝ × Space d} (hz : 0 < p.1)
+    (hy : y ≠ 0) :
+    scalarBulkToBoundaryPropagator Δ (EuclideanGeometry.inversion 0 1 y) (inversion p) =
+      (‖y‖ ^ 2) ^ Δ * scalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have hr : 0 < z ^ 2 + ‖x‖ ^ 2 := by positivity
+  have hq : 0 < ‖y‖ ^ 2 := by positivity
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have h : (z / (z ^ 2 + ‖x‖ ^ 2)) ^ 2 +
+      ‖(z ^ 2 + ‖x‖ ^ 2)⁻¹ • x - (‖y‖ ^ 2)⁻¹ • y‖ ^ 2 =
+      (z ^ 2 + ‖x - y‖ ^ 2) / ((z ^ 2 + ‖x‖ ^ 2) * ‖y‖ ^ 2) := by
+    rw [norm_sub_sq_real, norm_sub_sq_real x y, norm_smul, norm_smul, real_inner_smul_left,
+      real_inner_smul_right, Real.norm_of_nonneg (inv_nonneg.mpr hr.le),
+      Real.norm_of_nonneg (inv_nonneg.mpr hq.le)]
+    have hr' := hr.ne'
+    have hy' : ‖y‖ ≠ 0 := norm_ne_zero_iff.mpr hy
+    field_simp
+    ring
+  have h' : z / (z ^ 2 + ‖x‖ ^ 2) /
+      ((z ^ 2 + ‖x - y‖ ^ 2) / ((z ^ 2 + ‖x‖ ^ 2) * ‖y‖ ^ 2)) =
+      ‖y‖ ^ 2 * (z / (z ^ 2 + ‖x - y‖ ^ 2)) := by
+    field_simp
+  have hb : EuclideanGeometry.inversion 0 1 y = (‖y‖ ^ 2)⁻¹ • y := by
+    simpa [inversion_apply] using (congrArg Prod.snd (inversion_zero_mk y)).symm
+  rw [hb, inversion_apply, scalarBulkToBoundaryPropagator_eq, h, h', mul_rpow hq.le (by positivity),
+    scalarBulkToBoundaryPropagator_eq]
+
+/-!
+
+## C. Derivatives
+
+-/
+
+/-- The radial derivative of the bulk-to-boundary propagator at positive radial coordinate. -/
+lemma hasDerivAt_scalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasDerivAt (fun s => scalarBulkToBoundaryPropagator Δ y (s, x))
+      (Δ * scalarBulkToBoundaryPropagator Δ y (z, x) *
+        (z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2))) z := by
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have hq : 0 < z / (z ^ 2 + ‖x - y‖ ^ 2) := div_pos hz hD
+  refine (((hasDerivAt_id' z).fun_div ((hasDerivAt_pow 2 z).add_const _) hD.ne').rpow_const
+    (p := Δ) (Or.inl hq.ne')).congr_deriv ?_
+  rw [rpow_sub_one hq.ne', scalarBulkToBoundaryPropagator_eq]
+  field_simp
+  push_cast
+  ring
+
+/-- The second radial derivative of the bulk-to-boundary propagator at positive radial
+coordinate. -/
+lemma hasDerivAt_deriv_scalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasDerivAt
+      (fun s => Δ * scalarBulkToBoundaryPropagator Δ y (s, x) *
+        (s⁻¹ - 2 * s / (s ^ 2 + ‖x - y‖ ^ 2)))
+      (scalarBulkToBoundaryPropagator Δ y (z, x) *
+        (Δ ^ 2 * (z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2)) ^ 2 +
+          Δ * (-(z ^ 2)⁻¹ - 2 / (z ^ 2 + ‖x - y‖ ^ 2) +
+            4 * z ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2))) z := by
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  refine (((hasDerivAt_scalarBulkToBoundaryPropagator hz).const_mul Δ).fun_mul
+    ((hasDerivAt_inv hz.ne').fun_sub (((hasDerivAt_id' z).const_mul 2).fun_div
+      ((hasDerivAt_pow 2 z).add_const _) hD.ne'))).congr_deriv ?_
+  have hz' := hz.ne'
+  have hD' := hD.ne'
+  push_cast
+  field_simp
+  ring
+
+/-- The derivative of the bulk-to-boundary propagator along the boundary directions at positive
+radial coordinate. -/
+lemma hasFDerivAt_scalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasFDerivAt (fun v => scalarBulkToBoundaryPropagator Δ y (z, v))
+      ((-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, x) / (z ^ 2 + ‖x - y‖ ^ 2))) •
+        innerSL ℝ (x - y)) x := by
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have hq : 0 < z / (z ^ 2 + ‖x - y‖ ^ 2) := div_pos hz hD
+  have hN : HasFDerivAt (fun v => z ^ 2 + ‖v - y‖ ^ 2) (2 • (innerSL ℝ) (x - y)) x := by
+    simpa using (((hasFDerivAt_id x).sub_const y).norm_sq).const_add (z ^ 2)
+  refine (((hasDerivAt_const _ z).fun_div (hasDerivAt_id' _) hD.ne' |>.rpow_const
+    (p := Δ) (Or.inl hq.ne')).comp_hasFDerivAt x hN).congr_fderiv ?_
+  rw [two_nsmul, ← two_smul ℝ, smul_smul]
+  congr 1
+  rw [rpow_sub_one hq.ne', scalarBulkToBoundaryPropagator_eq]
+  field_simp
+  ring
+
+/-- The flat Laplacian of the bulk-to-boundary propagator along the boundary directions. -/
+lemma laplacian_scalarBulkToBoundaryPropagator (hz : 0 < z) :
+    Space.laplacian (fun v => scalarBulkToBoundaryPropagator Δ y (z, v)) x =
+      scalarBulkToBoundaryPropagator Δ y (z, x) *
+        (4 * Δ * (Δ + 1) * ‖x - y‖ ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2
+          - 2 * d * Δ / (z ^ 2 + ‖x - y‖ ^ 2)) := by
+  have hD (w : Space d) : 0 < z ^ 2 + ‖w - y‖ ^ 2 := by positivity
+  have hK (w : Space d) :
+      HasFDerivAt (fun v => scalarBulkToBoundaryPropagator Δ y (z, v))
+      ((-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) / (z ^ 2 + ‖w - y‖ ^ 2))) •
+        innerSL ℝ (w - y)) w := hasFDerivAt_scalarBulkToBoundaryPropagator hz
+  have hN : HasFDerivAt (fun v => z ^ 2 + ‖v - y‖ ^ 2) (2 • (innerSL ℝ) (x - y)) x := by
+    simpa using (((hasFDerivAt_id x).sub_const y).norm_sq).const_add (z ^ 2)
+  have hc := ((hK x).fun_mul
+    ((hasDerivAt_inv (hD x).ne').comp_hasFDerivAt x hN)).const_mul (-2 * Δ)
+  have h₂ := hc.fun_smul ((innerSL ℝ).hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const y))
+  have hf : fderiv ℝ (fun v => scalarBulkToBoundaryPropagator Δ y (z, v)) = fun w =>
+      (-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) * (z ^ 2 + ‖w - y‖ ^ 2)⁻¹)) •
+        innerSL ℝ (w - y) := by
+    funext w
+    rw [(hK w).fderiv, div_eq_mul_inv]
+  rw [Space.laplacian_eq_mathlib_laplacian _ _ (by rw [hf]; exact h₂.differentiableAt),
+    laplacian_eq_iteratedFDeriv_orthonormalBasis _ (Space.basis)]
+  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one, hf]
+  generalize hb : Space.basis = b
+  have hterm (i : Fin d) : fderiv ℝ (fun w =>
+      (-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) * (z ^ 2 + ‖w - y‖ ^ 2)⁻¹)) •
+        innerSL ℝ (w - y)) x (b i) (b i) =
+      scalarBulkToBoundaryPropagator Δ y (z, x) *
+        (4 * Δ * (Δ + 1) * inner ℝ (x - y) (b i) ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2
+          - 2 * Δ / (z ^ 2 + ‖x - y‖ ^ 2)) := by
+    have hbi : inner ℝ (b i) (b i) = (1 : ℝ) := b.inner_eq_one i
+    refine (DFunLike.congr_fun (DFunLike.congr_fun h₂.fderiv (b i)) (b i)).trans ?_
+    have happly (v w : Space d) : innerSL ℝ v w = inner ℝ v w := rfl
+    simp only [Function.comp_apply, id_eq, ContinuousLinearMap.comp_id, add_apply, smul_apply,
+      ContinuousLinearMap.smulRight_apply, happly, hbi, smul_eq_mul, nsmul_eq_mul,
+      Nat.cast_ofNat]
+    generalize z ^ 2 + ‖x - y‖ ^ 2 = q
+    ring
+  rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.mul_sum, Finset.sum_sub_distrib,
+    ← Finset.sum_div, ← Finset.mul_sum, b.sum_sq_inner_left, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+/-!
+
+## D. The Klein–Gordon equation
+
+-/
+
+variable (A : EuclideanAdS d)
+
+/-- The bulk-to-boundary propagator is an eigenfunction of the anti-de Sitter Laplacian with
+eigenvalue `Δ (Δ − d) / radius²`, where `Δ` is the scaling dimension, `d` is the dimension of the
+boundary and `radius` is the anti-de Sitter radius. -/
+lemma laplaceBeltrami_scalarBulkToBoundaryPropagator {p : ℝ × Space d}
+    (hz : 0 < p.1) :
+    A.laplaceBeltrami (scalarBulkToBoundaryPropagator Δ y) p =
+      Δ * (Δ - d) / A.radius ^ 2 * scalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  rw [A.laplaceBeltrami_eq hz.ne'
+    (by filter_upwards [eventually_gt_nhds hz] with s hs
+        exact hasDerivAt_scalarBulkToBoundaryPropagator hs)
+    (hasDerivAt_deriv_scalarBulkToBoundaryPropagator hz),
+    laplacian_scalarBulkToBoundaryPropagator hz, div_mul_eq_mul_div]
+  congr 1
+  have hD : z ^ 2 + ‖x - y‖ ^ 2 ≠ 0 := by positivity
+  have hz' := hz.ne'
+  field_simp
+  ring
+
+/-- The bulk-to-boundary propagator solves the Klein–Gordon equation in anti-de Sitter space
+when the squared mass times the squared anti-de Sitter radius equals `Δ (Δ − d)`, where `Δ` is
+the scaling dimension and `d` is the dimension of the boundary. -/
+lemma laplaceBeltrami_scalarBulkToBoundaryPropagator_sub_mul_eq_zero {massSq : ℝ}
+    {p : ℝ × Space d} (hm : massSq * A.radius ^ 2 = Δ * (Δ - d))
+    (hz : 0 < p.1) :
+    A.laplaceBeltrami (scalarBulkToBoundaryPropagator Δ y) p -
+      massSq * scalarBulkToBoundaryPropagator Δ y p = 0 := by
+  rw [A.laplaceBeltrami_scalarBulkToBoundaryPropagator hz, ← hm,
+    mul_div_cancel_right₀ _ (pow_ne_zero 2 A.radius_ne_zero), sub_self]
+
+end EuclideanAdS
