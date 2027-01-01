@@ -242,7 +242,6 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.Lift
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra

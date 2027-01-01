@@ -6,7 +6,6 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Causality.CausalLanguage.CausalStructure
-import PhyslibFrontier.Mathematics.ForMathlib.Data.Sum.Basic
 /-!
 
 # Parallel light signals in the causal language
@@ -89,7 +88,7 @@ lemma realize_parallelLightSignalsFormula {α : Type*} {n : ℕ} (p q r s : α �
       ParallelLightSignals (Sum.elim v xs p) (Sum.elim v xs q) (Sum.elim v xs r)
         (Sum.elim v xs s) := by
   simp [parallelLightSignalsFormula, parallelLightSignals_iff,
-    Sum.elim_map_apply, Fin.snoc_comp_castSucc]
+    Sum.elim_map, Fin.snoc_comp_castSucc]
 
 /-- Causal isomorphisms preserve parallel light signals. -/
 @[simp]
