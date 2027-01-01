@@ -35,6 +35,7 @@ exactly the sites at this smallest distance, the nearest neighbours.
 - `Crystal.hypercubicGraph_neighborFinset` : the neighbours indexed by axis and sign.
 - `Crystal.hypercubicGraph_degree` : every site has `2 * d` neighbours.
 - `Crystal.hypercubicGraph_connected` : any two sites are joined by a path of bonds.
+- `Crystal.latticeBond` : the bond from a site one step along an axis.
 - `Crystal.hypercubicGraph_adj_iff_dist_eq` : neighbours are the sites separated by the lattice
   spacing.
 
@@ -43,7 +44,8 @@ exactly the sites at this smallest distance, the nearest neighbours.
 - A. The graph
 - B. The number of neighbours
 - C. Paths between sites
-- D. Distances between sites
+- D. Bonds
+- E. Distances between sites
 
 ## iv. References
 
@@ -155,7 +157,23 @@ lemma hypercubicGraph_connected : (hypercubicGraph d).toSimpleGraph.Connected :=
   convert hreach (y.cell - x.cell) x
   simp [bravais_site_ext_iff]
 
-/-! ## D. Distances between sites -/
+/-! ## D. Bonds -/
+
+/-- The bond from the site `x` one step along the lattice axis `j`. -/
+def latticeBond (x : (bravais d).Site) (j : Fin d) : Sym2 (bravais d).Site :=
+  s(x, (Pi.single j 1 : Fin d → ℤ) +ᵥ x)
+
+/-- Every pair of neighbouring sites is joined by a step in the positive direction of an axis. -/
+lemma exists_latticeBond_eq {x y : (bravais d).Site}
+    (h : (hypercubicGraph d).toSimpleGraph.Adj x y) : ∃ z j, latticeBond z j = s(x, y) := by
+  obtain ⟨j, u, rfl⟩ := hypercubicGraph_adj_iff.1 h
+  rcases Int.units_eq_one_or u with rfl | rfl
+  · exact ⟨x, j, rfl⟩
+  · refine ⟨_, j, Sym2.eq_swap.trans (congrArg (fun z => s(z, _)) ?_)⟩
+    rw [← add_vadd]
+    simp [Pi.single_neg]
+
+/-! ## E. Distances between sites -/
 
 section Distance
 

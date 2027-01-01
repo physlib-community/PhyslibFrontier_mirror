@@ -21,6 +21,7 @@ uniform spins. This allows other domain walls inside it in the Peierls argument.
 ## ii. Key results
 
 - `IsingModel.boundaryBonds` : bonds crossing the boundary of a finite set.
+- `IsingModel.boundaryBonds_symmDiff` : boundaries add under symmetric difference.
 - `IsingModel.brokenBonds_ite_neg` : removal of a domain wall by a spin flip.
 - `IsingModel.energy_sub_energy_ite_neg` : energy cost of the domain wall.
 
@@ -96,6 +97,16 @@ lemma brokenBonds_withBoundaryCondition_up (I : IsingModel V) (σ : Λ → Ising
     dsimp only [τ] at ha hb
     cases ea : withBoundaryCondition σ (fun _ => up) a <;>
       cases eb : withBoundaryCondition σ (fun _ => up) b <;> grind
+
+/-- The boundary of the symmetric difference of two sets of sites is the symmetric difference
+of their boundaries. -/
+lemma boundaryBonds_symmDiff (B : Finset V) :
+    I.boundaryBonds (symmDiff A B) = symmDiff (I.boundaryBonds A) (I.boundaryBonds B) := by
+  ext e
+  induction e using Sym2.ind with
+  | _ x y =>
+    simp only [Finset.mem_symmDiff, mk_mem_boundaryBonds]
+    tauto
 
 /-! ## B. Removal of a domain wall -/
 
