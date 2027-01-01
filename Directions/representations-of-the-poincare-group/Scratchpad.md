@@ -3564,8 +3564,8 @@ is `rfl`, `= -Lp.compMeasurePreserving _ hRev f`, note the argument order), `coe
 (same reflected transformation as for spin `j`; proof as `paritySpin`, plus `map_neg`,
 `_root_.smul_neg`, `congrArg Neg.neg`), translations, `SU(2)` rotations, pure boosts,
 `paritySpinOne_spinOneOperator`, four-momentum domain and operator,
-`inducedUnitaryRepresentationCongr_paritySpinOne` (through `spinOneEquiv` it is
-`-paritySpin c hm 2`; a `local notation "𝓔[" ℏ "]"` abbreviates the congr equivalence), and the
+`inducedUnitaryRepresentationSpinOneEquiv_paritySpinOne` (through `spinOneEquiv` it is
+`-paritySpin c hm 2`), and the
 Proca field of states: complex `planeWaveIntegral_procaMomentumSpacePotential_paritySpinOne`
 (`η μμ` times the old field at `parity • x`) and real `procaPlaneWaveIntegral_paritySpinOne`
 (`parity •` the old real field at `parity • x`). Helpers: `LorentzGroup/Basic.lean`
@@ -3591,7 +3591,7 @@ the spatial part of a vector potential is T-odd; `ofLp_spinOneFlip_apply` is `rf
 `timeReversalSpin`, with `spinOneFlip` as its own inverse), `coeFn_…`, `inner_…`, `Θ² = 1`, the
 Poincaré law (same reflected transformation as for spin `j`), translations, `SU(2)` rotations, pure
 boosts, `timeReversalSpinOne_spinOneOperator` (negates), four-momentum domain and operator,
-`paritySpinOne_timeReversalSpinOne` (commute) and `inducedUnitaryRepresentationCongr_timeReversalSpinOne`
+`paritySpinOne_timeReversalSpinOne` (commute) and `inducedUnitaryRepresentationSpinOneEquiv_timeReversalSpinOne`
 (through `spinOneEquiv` it is `timeReversalSpin c hm 2`, no sign). All proofs copy the spin `j` and
 parity spin-one files.
 
@@ -3634,13 +3634,35 @@ intertwining, norm. `TimeReversalSpinZero.lean` (now imports `TimeReversalSpin.l
 section E `inducedUnitaryRepresentationSpinZeroEquiv_timeReversalSpinZero` (it is
 `timeReversalSpin c hm 0`), via the new `RestMomentum/SpinFlip.lean` section E
 `spinFlip_zero_spinZeroEquiv` (the spin flip of `ℂ¹` is complex conjugation; `SpinFlip.lean` now
-imports `SpinZeroEquiv.lean`). Possible follow-up: a named spin-one equivalence from
-`inducedUnitaryRepresentationSpinOne` to `inducedUnitaryRepresentationSpin ℏ c hm 2` would replace
-the `local notation "𝓔[" ℏ "]"` still used in `ParitySpinOne.lean` and `TimeReversalSpinOne.lean`.
+imports `SpinZeroEquiv.lean`).
 
-Next (not done): parity and time
-reversal of the field strength of the Proca field (`toFieldStrength` of the transformed state, a
-tensor reflected by parity, resp. by `-parity` in time); a nontrivial intrinsic parity and its
+Done: the named spin-one equivalence and the Proca field strength under parity and time reversal.
+New `Poincare/InducedUnitaryRepresentationSpinOneEquiv.lean`:
+`ISL2C.inducedUnitaryRepresentationSpinOneEquiv ℏ c hm` (the `Representation.Equiv` from
+`inducedUnitaryRepresentationSpinOne` to `inducedUnitaryRepresentationSpin ℏ c hm 2`,
+`inducedUnitaryRepresentationCongr` of `spinOneEquiv`), `coeFn_…`, intertwining, norm, inner
+product. The `local notation "𝓔[" ℏ "]"` is gone from `ParitySpinOne.lean` and
+`TimeReversalSpinOne.lean`; their comparisons are renamed
+`inducedUnitaryRepresentationSpinOneEquiv_paritySpinOne` / `_timeReversalSpinOne` (reuse the
+equivalence, never the nine-argument congr term). General helpers:
+`SpaceTime/Derivatives.lean` section H `SpaceTime.deriv_comp_neg` (differentiable `f`);
+`Kinematics/FieldStrength.lean` (now imports frontier `LorentzGroup/Basic.lean`) section E
+`parity_smul_toFieldStrength_eval` (components of `parity • A.toFieldStrength x` are
+`η μμ η νν` times the old: electric odd, magnetic even; by `TensorProduct.inductionOn` and
+`Tensorial.smul_prod`), `toFieldStrength_comp_neg` (`⟨fun y => A (-y)⟩` has field strength
+`-F(-x)`) and `toFieldStrength_parity_smul`. `ProcaPlaneWaveIntegral.lean` section D:
+`toFieldStrength_procaPlaneWaveIntegral_standardBoost_neg_momentumReversal` (`parity • F(parity • x)`)
+and `…_spinOneFlip_momentumReversal` (`-(parity • F(-(parity • x)))`), hypotheses on the old
+potential only (integrable, first moment). `ParitySpinOne.lean` / `TimeReversalSpinOne.lean`
+section E: `toFieldStrength_procaPlaneWaveIntegral_paritySpinOne` / `_timeReversalSpinOne`
+(moments 1, 2 of `f`) and the component forms `toFieldStrength_eval_…` (parity: electric
+reversed, magnetic kept; time reversal: electric kept, magnetic reversed). Tips: the 86-character
+wave-function lemma names fit only after `open ElectromagneticPotential in` (placed before the
+docstring); `Physlib`'s `differentiable_action` gives differentiability of `Λ • A`; for the
+component of `-T` use `toScalar_eval_eval_eq_tensorProduct_repr, map_neg, _root_.neg_apply` and
+rewrite back; `smul_neg` is ambiguous there (`Vector.smul_neg`).
+
+Next (not done): a nontrivial intrinsic parity and its
 relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`, `gamma_inl_zero_vSpinor_apply`);
 parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
 helicity, time reversal keeps it; `parityConjugation` of the light-front boost is not upper

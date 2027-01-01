@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.ParitySpin
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpinOneEquiv
 public import PhyslibFrontier.Relativity.Poincare.SpinOneOperator
 public import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.ProcaPlaneWaveIntegral
 /-!
@@ -38,13 +39,18 @@ transform `LorentzGroup.parity • a`.
 The same particle is described by the spin `1` states of
 `Lorentz.ISL2C.inducedUnitaryRepresentationSpin` with `n = 2`. There parity
 `Lorentz.ISL2C.paritySpin` has intrinsic parity `1`. The change from polarization vectors to spin
-states, `Lorentz.Vector.spinOneEquiv` at each momentum, turns `paritySpinOne` into minus that
-parity. So the two differ only by the intrinsic parity.
+states is the equivalence `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneEquiv`, which applies
+`Lorentz.Vector.spinOneEquiv` at each momentum. It turns `paritySpinOne` into minus that parity.
+So the two differ only by the intrinsic parity.
 
 The intrinsic parity `-1` is the one of the Proca field. Parity of a state reflects its real Proca
 field `ElectromagneticPotential.procaPlaneWaveIntegral` as a polar four-vector
 field. The new field at the event `x` is the parity transform of the old field at the reflected
 event `LorentzGroup.parity • x`. Its time component is kept and its spatial components change sign.
+The field strength of the real Proca field is reflected by parity as a tensor field. Its electric
+components, those with one time index, change sign. Its magnetic components, those with two
+spatial indices, are kept. This is how parity acts on the electric and magnetic fields in
+classical electromagnetism.
 
 ## ii. Key results
 
@@ -62,10 +68,14 @@ event `LorentzGroup.parity • x`. Its time component is kept and its spatial co
 - `Lorentz.ISL2C.paritySpinOne_spinOneOperator` : parity keeps the spin.
 - `Lorentz.ISL2C.fourMomentumOperator_paritySpinOne` : parity turns the four-momentum operator
   along a four-vector into the one along its parity transform.
-- `Lorentz.ISL2C.inducedUnitaryRepresentationCongr_paritySpinOne` : on spin states it is minus the
-  parity of spin `1`.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpinOneEquiv_paritySpinOne` : on spin states it is
+  minus the parity of spin `1`.
 - `Lorentz.ISL2C.procaPlaneWaveIntegral_paritySpinOne` : parity reflects the real Proca field of a
   state as a polar four-vector field.
+- `Lorentz.ISL2C.toFieldStrength_procaPlaneWaveIntegral_paritySpinOne` : parity reflects the field
+  strength of the real Proca field of a state as a tensor field.
+- `Lorentz.ISL2C.toFieldStrength_eval_procaPlaneWaveIntegral_paritySpinOne` : parity reverses its
+  electric components and keeps its magnetic components.
 
 ## iii. Table of contents
 
@@ -86,6 +96,10 @@ event `LorentzGroup.parity • x`. Its time component is kept and its spatial co
   [ref: wikipedia_parity_physics]
 * Wikipedia contributors, Parity (physics), section Quantum field theory, the odd intrinsic parity
   of vector bosons. <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
+  [ref: wikipedia_parity_physics]
+* Wikipedia contributors, Parity (physics), section Effect of spatial inversion on some variables
+  of classical physics, subsections Odd and Even. The electric field changes sign under parity and
+  the magnetic field is kept. <https://en.wikipedia.org/wiki/Parity_(physics)#Odd>.
   [ref: wikipedia_parity_physics]
 
 -/
@@ -264,31 +278,20 @@ lemma fourMomentumOperator_paritySpinOne (a : SpaceTime 3)
 
 -/
 
-local notation "𝓔[" ℏ "]" => inducedUnitaryRepresentationCongr ℏ (standardBoost c hm)
-  (measurable_coe_standardBoost hm) (spinOneEquiv c hm.ne') (norm_spinOneEquiv_apply hm.ne')
-  (continuous_spinOneRepresentation_apply hm.ne') (norm_spinOneRepresentation_apply hm.ne')
-  continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
-
 /-- Changing from polarization vectors to spin states, by `spinOneEquiv` at each momentum, turns
 parity of massive states of spin one into minus the parity of spin `1`. -/
-lemma inducedUnitaryRepresentationCongr_paritySpinOne (ℏ : ℝ)
+lemma inducedUnitaryRepresentationSpinOneEquiv_paritySpinOne (ℏ : ℝ)
     (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
-    𝓔[ℏ] (paritySpinOne c hm f) = -paritySpin c hm 2 (𝓔[ℏ] f) := by
+    inducedUnitaryRepresentationSpinOneEquiv ℏ c hm (paritySpinOne c hm f) =
+      -paritySpin c hm 2 (inducedUnitaryRepresentationSpinOneEquiv ℏ c hm f) := by
   refine Lp.ext ?_
-  filter_upwards [coeFn_inducedUnitaryRepresentationCongr ℏ (standardBoost c hm)
-      (measurable_coe_standardBoost hm) (spinOneEquiv c hm.ne') (norm_spinOneEquiv_apply hm.ne')
-      (continuous_spinOneRepresentation_apply hm.ne') (norm_spinOneRepresentation_apply hm.ne')
-      continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm.ne') μₘ
-      (paritySpinOne c hm f),
-    coeFn_paritySpinOne c hm f, Lp.coeFn_neg (paritySpin c hm 2 (𝓔[ℏ] f)),
-    coeFn_paritySpin c hm 2 (𝓔[ℏ] f),
-    (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationCongr ℏ
-      (standardBoost c hm) (measurable_coe_standardBoost hm) (spinOneEquiv c hm.ne')
-      (norm_spinOneEquiv_apply hm.ne') (continuous_spinOneRepresentation_apply hm.ne')
-      (norm_spinOneRepresentation_apply hm.ne') continuous_spinRepresentation_apply
-      (norm_spinRepresentation_apply hm.ne') μₘ f)] with k h1 h2 h3 h4 h5
-  rw [h1, inducedRepresentationCongr_apply, h2, h3, Pi.neg_apply, h4, h5,
-    inducedRepresentationCongr_apply, map_neg]
+  filter_upwards [coeFn_inducedUnitaryRepresentationSpinOneEquiv ℏ c hm (paritySpinOne c hm f),
+    coeFn_paritySpinOne c hm f,
+    Lp.coeFn_neg (paritySpin c hm 2 (inducedUnitaryRepresentationSpinOneEquiv ℏ c hm f)),
+    coeFn_paritySpin c hm 2 (inducedUnitaryRepresentationSpinOneEquiv ℏ c hm f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationSpinOneEquiv ℏ c hm f)]
+    with k h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.neg_apply, h4, h5, map_neg]
 
 /-!
 
@@ -325,5 +328,46 @@ lemma procaPlaneWaveIntegral_paritySpinOne (ℏ : ℝ) (f : Lp (EuclideanSpace �
     (coeFn_paritySpinOne c hm f)]
   exact ElectromagneticPotential.procaPlaneWaveIntegral_standardBoost_neg_momentumReversal
     ℏ μₘ hm hRev f x
+
+open ElectromagneticPotential in
+/-- Parity reflects the field strength of the real Proca field of a massive state of spin one as a
+tensor field. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_paritySpinOne (ℏ : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+    (hf₁ : Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖f k‖) μₘ)
+    (hf₂ : Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖f k‖) μₘ) (x : SpaceTime 3) :
+    (ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+        ⇑(paritySpinOne c hm f)).toFieldStrength x =
+      (LorentzGroup.parity : LorentzGroup 3) •
+        (ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+          ⇑f).toFieldStrength ((LorentzGroup.parity : LorentzGroup 3) • x) := by
+  have hL := measurable_coe_standardBoost (c := c) hm
+  have hf := Lp.aestronglyMeasurable f
+  rw [ElectromagneticPotential.procaPlaneWaveIntegral_congr_ae ℏ _ μₘ
+    (coeFn_paritySpinOne c hm f)]
+  exact toFieldStrength_procaPlaneWaveIntegral_standardBoost_neg_momentumReversal ℏ μₘ hm hRev
+    (integrable_procaMomentumSpacePotential _ hm.ne' hL hf hf₁)
+    (by simpa using integrable_pow_mul_norm_procaMomentumSpacePotential _ hm.ne' hL hf (n := 1) hf₂)
+    x
+
+open TensorSpecies.Tensor (toScalar) in
+/-- Parity reverses the electric components of the field strength of the real Proca field of a
+massive state of spin one and keeps its magnetic components. -/
+lemma toFieldStrength_eval_procaPlaneWaveIntegral_paritySpinOne (ℏ : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+    (hf₁ : Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ * ‖f k‖) μₘ)
+    (hf₂ : Integrable (fun k : MulAction.orbit (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3) => ‖(k : Vector 3)‖ ^ 2 * ‖f k‖) μₘ) (x : SpaceTime 3)
+    (μ ν : Fin 1 ⊕ Fin 3) :
+    toScalar {(ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+        ⇑(paritySpinOne c hm f)).toFieldStrength x | [μ] [ν]}ᵀ =
+      minkowskiMatrix μ μ * minkowskiMatrix ν ν *
+        toScalar {(ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+          ⇑f).toFieldStrength ((LorentzGroup.parity : LorentzGroup 3) • x) | [μ] [ν]}ᵀ := by
+  rw [toFieldStrength_procaPlaneWaveIntegral_paritySpinOne c hm ℏ f hf₁ hf₂,
+    ElectromagneticPotential.parity_smul_toFieldStrength_eval]
 
 end Lorentz.ISL2C

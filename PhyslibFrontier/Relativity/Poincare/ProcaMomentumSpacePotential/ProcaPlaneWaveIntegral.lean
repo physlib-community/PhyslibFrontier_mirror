@@ -53,6 +53,12 @@ potential, through the Proca equation. So the field strength determines the wave
 state as well. Two real Proca fields that differ by a gauge transformation come from the same wave
 function, so a massive vector field has no gauge freedom.
 
+Reversing the momentum and the polarization vector of the wave function reflects the field
+strength by parity, as a tensor field, at the reflected event. So its electric components, those
+with one time index, change sign, and its magnetic components are kept. Time reversal of the wave
+function gives minus the parity-reflected field strength, at the event reflected in time. So the
+electric components are kept and the magnetic ones change sign.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.procaPlaneWaveIntegral` : the real Proca field of a massive spin-one
@@ -76,6 +82,10 @@ function, so a massive vector field has no gauge freedom.
   field strength transforms as a tensor field under Poincaré transformations.
 - `ElectromagneticPotential.dAlembertian_toFieldStrength_eval_procaPlaneWaveIntegral` : each
   component of its field strength solves the Klein–Gordon equation.
+- `toFieldStrength_procaPlaneWaveIntegral_standardBoost_neg_momentumReversal` : reversing the
+  momentum and the polarization vector reflects the field strength by parity.
+- `toFieldStrength_procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal` :
+  reversing the momentum and flipping the polarization vector reverses the field strength in time.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_inj` : it determines the wave function.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_inducedUnitaryRepresentationSpinOne` : the
   real Proca field of a state transforms as a four-vector field under the unitary action.
@@ -398,7 +408,8 @@ lemma sum_deriv_toFieldStrength_eval_procaPlaneWaveIntegral
 
 The field strength of the real Proca field is Physlib's `toFieldStrength`. It transforms as a
 tensor field under Poincaré transformations of the wave function. Each of its components solves
-the Klein–Gordon equation with the mass `m`.
+the Klein–Gordon equation with the mass `m`. With the standard boosts, reversing the momentum of
+the wave function reflects the field strength by parity or reverses it in time.
 
 -/
 
@@ -450,6 +461,56 @@ lemma dAlembertian_toFieldStrength_eval_procaPlaneWaveIntegral
       (ISL2C.contDiff_planeWaveIntegral ℏ ρ fun n hn => hψ₃ n (by exact_mod_cast hn) σ)
   exact dAlembertian_toFieldStrength_eval hC
     (dAlembertian_procaPlaneWaveIntegral_apply ℏ L ρ hψ (hψ₃ 2 (by norm_num))) μ ν
+
+/-- Reversing both the momentum and the polarization vector of a massive spin-one wave function
+reflects the field strength of its real Proca field by parity, as a tensor field. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_standardBoost_neg_momentumReversal (hm : 0 < m)
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable
+      (fun k => procaMomentumSpacePotential (ISL2C.standardBoost c hm) ψ k μ) ρ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential (ISL2C.standardBoost c hm) ψ k μ‖) ρ)
+    (x : SpaceTime 3) :
+    (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+        (fun k => -ψ (momentumReversal _ k))).toFieldStrength x =
+      (parity : LorentzGroup 3) • (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+        ψ).toFieldStrength ((parity : LorentzGroup 3) • x) := by
+  have hA : procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+      (fun k => -ψ (momentumReversal _ k)) =
+        (parity : LorentzGroup 3) • procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ ψ := by
+    ext y μ
+    rw [procaPlaneWaveIntegral_standardBoost_neg_momentumReversal ℏ ρ hm hρ ψ y, action_val,
+      inv_eq_of_mul_eq_one_right parity_mul_parity]
+  rw [hA, toFieldStrength_parity_smul _ (differentiable_procaPlaneWaveIntegral ℏ _ ρ hψ hψ₁)]
+
+/-- Reversing the momentum of a massive spin-one wave function and flipping its polarization
+vector by `spinOneFlip` reverses the field strength of its real Proca field in time. -/
+lemma toFieldStrength_procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal
+    (hm : 0 < m) (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    {ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3)}
+    (hψ : ∀ μ, Integrable
+      (fun k => procaMomentumSpacePotential (ISL2C.standardBoost c hm) ψ k μ) ρ)
+    (hψ₁ : ∀ μ, Integrable (fun k : MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3) =>
+        ‖(k : Vector 3)‖ * ‖procaMomentumSpacePotential (ISL2C.standardBoost c hm) ψ k μ‖) ρ)
+    (x : SpaceTime 3) :
+    (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+        (fun k => spinOneFlip (ψ (momentumReversal _ k)))).toFieldStrength x =
+      -((parity : LorentzGroup 3) • (procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+        ψ).toFieldStrength (-((parity : LorentzGroup 3) • x))) := by
+  set A := procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ ψ
+  have hA : procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ
+      (fun k => spinOneFlip (ψ (momentumReversal _ k))) =
+        ⟨fun y => ((parity : LorentzGroup 3) • A) (-y)⟩ := by
+    ext y μ
+    rw [procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal ℏ ρ hm hρ ψ y]
+    simp only [action_val, inv_eq_of_mul_eq_one_right parity_mul_parity, Vector.smul_neg, A]
+  rw [hA, toFieldStrength_comp_neg _
+      (differentiable_action _ _ (differentiable_procaPlaneWaveIntegral ℏ _ ρ hψ hψ₁)),
+    toFieldStrength_parity_smul _ (differentiable_procaPlaneWaveIntegral ℏ _ ρ hψ hψ₁),
+    Vector.smul_neg]
 
 /-!
 

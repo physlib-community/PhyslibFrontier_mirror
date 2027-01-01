@@ -7,6 +7,7 @@ module
 
 public import Physlib.Electromagnetism.Kinematics.FieldStrength
 public import PhyslibFrontier.Electromagnetism.Kinematics.EMPotential
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 /-!
 
@@ -14,8 +15,13 @@ public import PhyslibFrontier.SpaceAndTime.SpaceTime.DAlembertian
 
 ## i. Overview
 
-The field strength of an electromagnetic potential is `ElectromagneticPotential.toFieldStrength`
-in Physlib. This module adds four kinds of results about it.
+The field strength of an electromagnetic potential is the electromagnetic tensor
+`F^{μν} = ∂^μ A^ν - ∂^ν A^μ`, the antisymmetrized derivative of the four-potential `A`. Its
+components with one time index form the electric field, and those with two spatial indices form
+the magnetic field. In Physlib it is `ElectromagneticPotential.toFieldStrength`. This module
+compares field strengths by their components and extends linearity to finite superpositions. It
+derives the Proca equation for massive vector fields, and shows how the field strength behaves
+under translations, parity and time reversal.
 
 A field strength is determined by its components `F^{μν}`. So two field strengths can be compared
 component by component.
@@ -39,6 +45,12 @@ strength.
 
 Shifting a potential in spacetime shifts its field strength in the same way.
 
+Parity reflects a polar four-vector potential `A` to `LorentzGroup.parity • A`. Its field strength
+is then reflected as a tensor field. The components with one time index form the electric field,
+and parity reverses them. The components with two spatial indices form the magnetic field, and
+parity keeps them. Reflecting a potential through the origin of spacetime reverses the sign of its
+field strength. Time reversal is parity combined with this reflection.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.toFieldStrength_apply_eq_iff` : two field strengths are equal exactly
@@ -61,6 +73,12 @@ Shifting a potential in spacetime shifts its field strength in the same way.
   of the Klein–Gordon equation solves it too.
 - `ElectromagneticPotential.toFieldStrength_comp_sub` : the field strength of a translated
   potential is the translated field strength.
+- `ElectromagneticPotential.parity_smul_toFieldStrength_eval` : parity reverses the electric
+  components of a field strength and keeps the magnetic ones.
+- `ElectromagneticPotential.toFieldStrength_comp_neg` : reflecting a potential through the origin
+  reverses the sign of its field strength.
+- `ElectromagneticPotential.toFieldStrength_parity_smul` : the field strength of a potential
+  reflected by parity is reflected by parity as a tensor field.
 
 ## iii. Table of contents
 
@@ -68,6 +86,7 @@ Shifting a potential in spacetime shifts its field strength in the same way.
 - B. Finite superpositions
 - C. The divergence of the field strength and the Proca equation
 - D. Translations
+- E. Parity and time reversal
 
 ## iv. References
 
@@ -78,6 +97,13 @@ Shifting a potential in spacetime shifts its field strength in the same way.
 * Wikipedia, Proca action, section "Equation". The Proca equation, and its split into the Lorenz
   condition and the Klein–Gordon equation for each component.
   <https://en.wikipedia.org/wiki/Proca_action#Equation>. [ref: wikipedia_proca_action]
+* Wikipedia, T-symmetry, section Effect of time reversal on some variables of classical physics,
+  subsections Even and Odd. The electric field is kept by time reversal and the magnetic field
+  changes sign. <https://en.wikipedia.org/wiki/T-symmetry#Even>. [ref: wikipedia_t_symmetry]
+* Wikipedia, Parity (physics), section Effect of spatial inversion on some variables of classical
+  physics, subsections Odd and Even. The electric field changes sign under parity and the magnetic
+  field is kept. <https://en.wikipedia.org/wiki/Parity_(physics)#Odd>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -297,5 +323,56 @@ lemma toFieldStrength_comp_sub (A : ElectromagneticPotential d) (a x : SpaceTime
       ∂_ σ (⟨fun y => A (y - a)⟩ : ElectromagneticPotential d) x = ∂_ σ A (x - a) :=
     congrFun (deriv_comp_sub σ A a) x
   rw [h, h]
+
+/-!
+
+## E. Parity and time reversal
+
+-/
+
+open TensorSpecies Tensor in
+/-- Parity reverses the electric components of a field strength and keeps its magnetic
+components. -/
+lemma parity_smul_toFieldStrength_eval (A : ElectromagneticPotential d) (x : SpaceTime d)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    toScalar {(LorentzGroup.parity : LorentzGroup d) • A.toFieldStrength x | [μ] [ν]}ᵀ =
+      minkowskiMatrix μ μ * minkowskiMatrix ν ν * toScalar {A.toFieldStrength x | [μ] [ν]}ᵀ := by
+  simp only [Lorentz.Vector.toScalar_eval_eval_eq_tensorProduct_repr]
+  generalize A.toFieldStrength x = F
+  induction F using TensorProduct.inductionOn with
+  | tmul v w =>
+    rw [Tensorial.smul_prod]
+    simp only [Module.Basis.tensorProduct_repr_tmul_apply, Lorentz.Vector.basis_repr_apply,
+      smul_eq_mul, LorentzGroup.parity_smul_apply]
+    ring
+  | add F1 F2 h1 h2 =>
+    simp only [_root_.smul_add, map_add, FunLike.coe_add, Pi.add_apply, h1, h2, mul_add]
+
+/-- The field strength of a differentiable potential reflected through the origin of spacetime is
+minus the reflected field strength. -/
+lemma toFieldStrength_comp_neg (A : ElectromagneticPotential d) (hA : Differentiable ℝ A)
+    (x : SpaceTime d) :
+    (⟨fun y => A (-y)⟩ : ElectromagneticPotential d).toFieldStrength x =
+      -A.toFieldStrength (-x) := by
+  have h (σ : Fin 1 ⊕ Fin d) :
+      ∂_ σ (⟨fun y => A (-y)⟩ : ElectromagneticPotential d) x = -∂_ σ A (-x) :=
+    congrFun (SpaceTime.deriv_comp_neg σ hA) x
+  rw [toFieldStrength_eq_sum_basis_eval (A := ⟨fun y => A (-y)⟩),
+    toFieldStrength_eq_sum_basis_eval (A := A)]
+  simp only [← Finset.sum_neg_distrib, ← neg_smul]
+  refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
+  rw [toFieldStrength_eval_apply_eq_single, toFieldStrength_eval_apply_eq_single, h, h,
+    Lorentz.Vector.neg_apply, Lorentz.Vector.neg_apply]
+  ring_nf
+
+/-- The field strength of a differentiable potential reflected by parity, as a polar four-vector
+field, is the field strength reflected by parity, as a tensor field. -/
+lemma toFieldStrength_parity_smul (A : ElectromagneticPotential d) (hA : Differentiable ℝ A)
+    (x : SpaceTime d) :
+    ((LorentzGroup.parity : LorentzGroup d) • A).toFieldStrength x =
+      (LorentzGroup.parity : LorentzGroup d) •
+        A.toFieldStrength ((LorentzGroup.parity : LorentzGroup d) • x) := by
+  rw [toFieldStrength_equivariant A _ hA,
+    inv_eq_of_mul_eq_one_right LorentzGroup.parity_mul_parity]
 
 end Electromagnetism.ElectromagneticPotential

@@ -25,6 +25,9 @@ equation.
 A field with several components, such as the chiral components of a Dirac spinor field, is
 differentiated component by component.
 
+Reflecting a field through the origin of spacetime, as time reversal combined with parity does,
+reverses the sign of each of its derivatives.
+
 ## ii. Key results
 
 - `SpaceTime.deriv_finset_sum` : the derivative of a finite sum of fields is the sum of their
@@ -42,6 +45,8 @@ differentiated component by component.
   conjugate of its derivative.
 - `SpaceTime.hasDerivAt_comp_toTimeAndSpace_symm` : the derivative in time, at a fixed position, of
   a field on spacetime.
+- `SpaceTime.deriv_comp_neg` : reflecting a field through the origin reverses the sign of its
+  derivatives.
 
 ## iii. Table of contents
 
@@ -52,6 +57,7 @@ differentiated component by component.
 - E. Derivatives of static fields
 - F. Derivatives of the complex conjugate
 - G. Derivatives in time at a fixed position
+- H. Derivatives of a field reflected through the origin
 
 ## iv. References
 
@@ -233,5 +239,20 @@ lemma hasDerivAt_comp_toTimeAndSpace_symm {d : ℕ} {M : Type} [NormedAddCommGro
   rw [deriv_sum_inl c f hf, ContinuousLinearEquiv.apply_symm_apply, smul_smul,
     mul_one_div_cancel c.val_ne_zero, one_smul]
   exact h
+
+/-!
+
+## H. Derivatives of a field reflected through the origin
+
+-/
+
+/-- Reflecting a differentiable field through the origin of spacetime reverses the sign of each of
+its derivatives. -/
+lemma deriv_comp_neg {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    (μ : Fin 1 ⊕ Fin d) {f : SpaceTime d → M} (hf : Differentiable ℝ f) :
+    ∂_ μ (fun x => f (-x)) = fun x => -∂_ μ f (-x) := by
+  funext x
+  rw [deriv_eq, deriv_eq, fderiv_fun_comp _ (hf (-x)) (by fun_prop), fderiv_fun_neg]
+  simp
 
 end SpaceTime
