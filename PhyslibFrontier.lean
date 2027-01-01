@@ -65,7 +65,8 @@ import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.GoldstoneTheorem
 import PhyslibFrontier.ClassicalMechanics.UnbrokenSubgroup.LieAlgebra
 import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Basic
 import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.ModeHamiltonian
-import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Ring
+import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Ring.Basic
+import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Ring.FrequencySq
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicBox
 import PhyslibFrontier.CondensedMatter.Crystal.Bravais.HypercubicGraph
@@ -575,6 +576,7 @@ import PhyslibFrontier.QuantumMechanics.CCRSystem.Basic
 import PhyslibFrontier.QuantumMechanics.CCRSystem.CoupledModeDerivation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.DiracCorrespondence
 import PhyslibFrontier.QuantumMechanics.CCRSystem.Faithful
+import PhyslibFrontier.QuantumMechanics.CCRSystem.FourierMode
 import PhyslibFrontier.QuantumMechanics.CCRSystem.ModeDerivation
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PolynomialCCRAlgebra
 import PhyslibFrontier.QuantumMechanics.CCRSystem.PositionMomentum
