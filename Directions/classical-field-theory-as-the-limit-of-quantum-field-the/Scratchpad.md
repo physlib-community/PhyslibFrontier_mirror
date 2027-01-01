@@ -135,6 +135,23 @@ argument order `f p q`, momentum first).
   canonical field modes. Canonical labels are given as hypotheses
   (`ω (x i) (y j) = if i = j then 1 else 0`, zero pairings among positions, among momenta), not
   as a new definition.
+- Quantum coupled oscillators, `CCRSystem/CoupledModeDerivation.lean`: defines
+  `CCRSystem.coupledModeDerivation` (equal to `A.quadraticDerivation (C.modeHamiltonian x y)`,
+  see `coupledModeDerivation_eq`), and states its results in terms of it: exact action on field
+  operators (`coupledModeDerivation_apply_field`), conservation (`_apply_field_eq_zero`), and for canonical
+  labels velocity (`_position`), force (`_momentum`) and Newton's equation (`_twice_position`),
+  at every nonzero `ℏ`. The classical limit of mean rates is
+  `tendsto_coupledModeDerivation_smearedField` for fields and
+  `tendsto_coupledModeDerivation_linearObservable` for particles.
+  Note that `Bool` cases in `rintro (_ | _)` come as `false` first, so `Sum.inr (i, j)` gives
+  `x j` before `x i`.
+- A ring of oscillators, `ClassicalMechanics/Vibrations/CoupledOscillators/Ring.lean`:
+  `CoupledOscillators.ring N m κ μ hm` on `ZMod N` (mass `m`, nearest-neighbour spring `κ`,
+  anchoring spring `μ`), its restoring force (`ring_sum_K_smul`, lattice Laplacian plus
+  mass term, for any real module, and `ring_sum_K_mul` for real numbers), the classical field
+  momentum rate (`poissonBracket_smearedField_momentum_ring`), and in
+  `CoupledModeDerivation.lean` the discretized Klein–Gordon equation for the operators
+  (`CCRSystem.coupledModeDerivation_twice_position_ring`).
 
 ## Notes
 
@@ -166,28 +183,18 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Quantum coupled oscillators, `CCRSystem/CoupledModeDerivation.lean` (left out of the change
-   that added `CoupledOscillators` to stay within 500 lines): from
-   `quadraticDerivation_apply_field`, the exact action of
-   `A.quadraticDerivation (C.modeHamiltonian x y)` on `A z`
-   (`∑ i, (m i)⁻¹ ω(z, y i) A(y i) + ∑ i j, K i j ω(z, x i) A(x j)`, use `Finset.sum_comm` and
-   `C.K_comm` as in the classical proof, then `push_cast; module`); for canonical labels the
-   velocity `(m k)⁻¹ A(y k)`, the force `-∑ j, K k j A(x j)` and Newton's equations (simp needs
-   `apply_ite (fun r : ℝ => (r : ℂ))` and `ite_smul`); and the classical limit for fields and
-   particles from `tendsto_quadraticDerivation_smearedField` by cases on the index
-   (`Sum.inl i` gives `y i`, `Sum.inr (i, j)` gives `x i` or `x j`).
-2. Coupled oscillators: normal modes (diagonalize `M^{-1/2} K M^{-1/2}`) and the quantum
-   evolution of coupled oscillators as a product of one-mode evolutions; a finite periodic
-   lattice field (a ring of oscillators with nearest-neighbour `K`) as a discretized
-   Klein–Gordon field.
-3. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
+1. Coupled oscillators: normal modes (diagonalize `M^{-1/2} K M^{-1/2}`) and the quantum
+   evolution of coupled oscillators as a product of one-mode evolutions. For the ring: its
+   normal modes are plane waves with `ω(k) = √((μ + 4κ sin²(πk/N))/m)` (the lattice dispersion),
+   and the continuum limit of the ring to the Klein–Gordon field is not yet stated.
+2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
-4. More on dynamics. For the oscillator: show that `quantumEvolution` of
+3. More on dynamics. For the oscillator: show that `quantumEvolution` of
    `QuantumMechanics/HarmonicOscillator/QuantumEvolution.lean` is `e^{-it(H - E₀)/ℏ}` for the quantum
    Hamiltonian (Physlib's `QuantumMechanics.HarmonicOscillator.hamiltonian` is at
    `Constants.ℏ`).
    Then anharmonic potentials (Hepp).
-5. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
+4. The free scalar field of mass `m`: a regular `QuantumScalarField d` on Fock
    space, with a quasi-free vacuum of covariance `|ℏ| • η`, where `η` is built from
    `√(k² + m²)` in momentum space. This gives an example for the coherent-state results of
    `QFT/ScalarField/CoherentState.lean`, which until then assume it. Then the dynamics: the
