@@ -29,6 +29,8 @@ diagonal Hamiltonian this is the Gibbs state of the ensemble.
 
 * `Matrix.IsHermitian.gibbsState` is the Gibbs state, with `Tr(ρ A)` as the expectation value of
   an observable `A` (`gibbsState_extend`).
+* `Matrix.IsHermitian.isInvariant_gibbsState` says that the Gibbs state is stationary, and
+  `Matrix.IsHermitian.gibbsState_extend_self` that the energy expectation value is the mean energy.
 * `Matrix.IsHermitian.isKMSState_gibbsState` says that the Gibbs state satisfies the KMS condition.
 * `Matrix.IsHermitian.isKMSState_iff_eq_gibbsState` says that it is the only KMS state at its
   inverse temperature.
@@ -81,6 +83,19 @@ def gibbsState : (ofCStarAlgebra (Matrix ι ι ℂ)).State :=
   rw [Matrix.trace_mul_comm (hH.eigenvectorUnitary : Matrix ι ι ℂ)]
   simp only [Matrix.mul_assoc]
 
+/-- The expectation value of the Hamiltonian in the Gibbs state of a Hermitian Hamiltonian is the
+mean energy of the ensemble of its energy eigenstates. -/
+lemma gibbsState_extend_self :
+    (hH.gibbsState kB T).extend H = (hH.canonicalEnsemble.meanEnergy kB T : ℂ) := by
+  rw [gibbsState_extend, trace_gibbsDensityMatrix_mul_self]
+
+/-- The Gibbs state of a Hermitian Hamiltonian is stationary under the Heisenberg dynamics of the
+Hamiltonian. -/
+lemma isInvariant_gibbsState :
+    (hH.gibbsState kB T).IsInvariant hH.heisenbergDynamics.reversibleAction :=
+  hH.heisenbergDynamics.isInvariant_reversibleAction_iff.mpr fun t A => by
+    simp [hH.trace_gibbsDensityMatrix_mul_heisenbergDynamics kB T]
+
 /-! ## B. Equilibrium -/
 
 variable {ω : (ofCStarAlgebra (Matrix ι ι ℂ)).State}
@@ -102,8 +117,8 @@ lemma isKMSState_gibbsState :
   rw [gibbsState_comap_eigenbasisStarAlgEquiv]
   exact hH.canonicalEnsemble.isKMSState_gibbsState kB T
 
-/-- The Gibbs state is the only KMS state of the Heisenberg dynamics of a Hermitian Hamiltonian at
-the inverse temperature `β` of the temperature. -/
+/-- The Gibbs state of a Hermitian Hamiltonian is the only KMS state of the Heisenberg dynamics of
+the Hamiltonian at the inverse temperature `β` of the temperature. -/
 lemma isKMSState_iff_eq_gibbsState :
     hH.heisenbergDynamics.IsKMSState (T.β kB) ω ↔ ω = hH.gibbsState kB T := by
   refine ⟨fun h => ?_, fun h => h ▸ hH.isKMSState_gibbsState kB T⟩

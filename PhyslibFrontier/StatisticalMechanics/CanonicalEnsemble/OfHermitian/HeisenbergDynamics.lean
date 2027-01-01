@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.EigenbasisStarAlgEquiv
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.HeisenbergDynamics
 public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.OfHermitian.Basic
+public import PhyslibFrontier.StatisticalMechanics.CanonicalEnsemble.OfHermitian.HeisenbergEvolution
 
 /-!
 # Heisenberg dynamics of a Hermitian Hamiltonian
@@ -28,13 +29,16 @@ the ⋆-isomorphism `A ↦ U A U†`, and show that it is given by the formula a
 
 * `Matrix.IsHermitian.heisenbergDynamics` is the Heisenberg dynamics of a Hermitian Hamiltonian.
 * `Matrix.IsHermitian.heisenbergDynamics_apply` gives it as conjugation by `e^{itH/ℏ}`.
+* `Matrix.IsHermitian.heisenbergDynamics_of_commute` says that an observable commuting with the
+  Hamiltonian is conserved, in particular the energy (`heisenbergDynamics_self`).
 * `Matrix.IsHermitian.heisenbergDynamics_hamiltonianMatrix` says that for a diagonal Hamiltonian
   it is the Heisenberg dynamics of the ensemble.
 
 ## iii. Table of contents
 
 - A. The Heisenberg dynamics
-- B. Diagonal Hamiltonians
+- B. Conserved quantities
+- C. Diagonal Hamiltonians
 
 ## iv. References
 
@@ -73,6 +77,12 @@ lemma heisenbergDynamics_apply (t : ℝ) (A : Matrix ι ι ℂ) :
     heisenbergEvolution_eq_exp_mul_mul_exp, hH.exp_smul_eq, hH.exp_smul_eq]
   simp only [Matrix.mul_assoc]
 
+/-- The Heisenberg dynamics of a Hermitian Hamiltonian at a real time `t` is its complex-time
+Heisenberg evolution at `t`. -/
+lemma heisenbergDynamics_eq_heisenbergEvolution (t : ℝ) (A : Matrix ι ι ℂ) :
+    hH.heisenbergDynamics t A = hH.heisenbergEvolution t A := by
+  rw [heisenbergDynamics_apply, heisenbergEvolution_apply]
+
 /-- The Heisenberg dynamics of a Hermitian Hamiltonian is the Heisenberg dynamics of the ensemble of
 energy eigenstates, with matrices in the energy eigenbasis written in the basis of the system. -/
 lemma eigenbasisStarAlgEquiv_heisenbergDynamics (t : ℝ) (A : Matrix ι ι ℂ) :
@@ -80,7 +90,20 @@ lemma eigenbasisStarAlgEquiv_heisenbergDynamics (t : ℝ) (A : Matrix ι ι ℂ)
       hH.heisenbergDynamics t (hH.eigenbasisStarAlgEquiv A) :=
   (CStarDynamicalSystem.transport_apply_map _ _ t A).symm
 
-/-! ## B. Diagonal Hamiltonians -/
+/-! ## B. Conserved quantities -/
+
+/-- An observable that commutes with a Hermitian Hamiltonian is conserved by its Heisenberg
+dynamics. -/
+lemma heisenbergDynamics_of_commute {X : Matrix ι ι ℂ} (hX : Commute X H) (t : ℝ) :
+    hH.heisenbergDynamics t X = X := by
+  rw [heisenbergDynamics_eq_heisenbergEvolution, hH.heisenbergEvolution_of_commute hX]
+
+/-- The energy of a finite quantum system with a Hermitian Hamiltonian is conserved by its
+Heisenberg dynamics. -/
+@[simp] lemma heisenbergDynamics_self (t : ℝ) : hH.heisenbergDynamics t H = H :=
+  hH.heisenbergDynamics_of_commute (Commute.refl H) t
+
+/-! ## C. Diagonal Hamiltonians -/
 
 /-- For the diagonal Hamiltonian matrix of an ensemble, the Heisenberg dynamics of the Hamiltonian
 is the Heisenberg dynamics of the ensemble. -/

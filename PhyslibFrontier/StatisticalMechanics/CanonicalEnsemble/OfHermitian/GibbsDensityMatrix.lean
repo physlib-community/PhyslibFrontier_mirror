@@ -20,8 +20,9 @@ equilibrium at the inverse temperature `β` in the Gibbs state. Its density matr
 
 The density matrix is `U ρ₀ U†`, where `ρ₀` is the diagonal Gibbs density matrix of the ensemble
 of energy eigenstates and `U` the unitary matrix of the eigenbasis. So it has trace one and is
-positive semidefinite. Thermal expectation values do not change in time. For a diagonal
-Hamiltonian it is the Gibbs density matrix of the ensemble.
+positive semidefinite. Thermal expectation values do not change in time. Moving an observable
+across the density matrix shifts its time by the imaginary amount `iℏβ`, the KMS condition. For a
+diagonal Hamiltonian it is the Gibbs density matrix of the ensemble.
 
 ## ii. Key results
 
@@ -29,17 +30,25 @@ Hamiltonian it is the Gibbs density matrix of the ensemble.
 * `Matrix.IsHermitian.gibbsDensityMatrix_posSemidef` says that it is positive semidefinite.
 * `Matrix.IsHermitian.trace_gibbsDensityMatrix_mul_heisenbergDynamics` says that thermal
   expectation values do not change in time.
+* `Matrix.IsHermitian.trace_gibbsDensityMatrix_mul_self` says that the thermal expectation value of
+  the Hamiltonian is the mean energy of the ensemble of its energy eigenstates.
+* `Matrix.IsHermitian.kms_condition` is the KMS condition for the Gibbs state, with the imaginary
+  time shift `iℏβ`.
 
 ## iii. Table of contents
 
 - A. The Gibbs density matrix
-- B. Diagonal Hamiltonians
+- B. Thermal equilibrium in time
+- C. Diagonal Hamiltonians
 
 ## iv. References
 
 * L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
   [equations (2.1) and (2.2)](https://arxiv.org/html/math-ph/0204023v1#S2.E2) (the Gibbs state
   of a finite system and its thermal expectations as traces). [ref: birke_frohlich_kms]
+* L. Birke and J. Fröhlich, KMS, etc., Section 2.1,
+  [equation (2.4)](https://arxiv.org/html/math-ph/0204023v1#S2.E4) (the KMS identity, in units
+  with `ℏ = 1`). [ref: birke_frohlich_kms]
 -/
 
 @[expose] public noncomputable section
@@ -81,36 +90,86 @@ lemma gibbsDensityMatrix_posSemidef [Nonempty ι] : (hH.gibbsDensityMatrix kB T)
   exact (hH.canonicalEnsemble.gibbsDensityMatrix_posSemidef kB T).mul_mul_conjTranspose_same _
 
 omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
-/-- Conjugating the Gibbs density matrix of a Hermitian Hamiltonian `H` by the exponential `e^{cH}`
-of a complex multiple `c` of `H` does not change it. -/
-lemma exp_mul_gibbsDensityMatrix_mul_exp (c : ℂ) :
-    NormedSpace.exp (c • H) * hH.gibbsDensityMatrix kB T * NormedSpace.exp (-c • H) =
-      hH.gibbsDensityMatrix kB T := by
-  have hc (a b : ℂ) :
-      NormedSpace.exp (a • H) * NormedSpace.exp (b • H) = NormedSpace.exp ((a + b) • H) := by
-    rw [← Matrix.exp_add_of_commute _ _ (((Commute.refl _).smul_left _).smul_right _), ← add_smul]
-  rw [gibbsDensityMatrix, Matrix.mul_smul, Matrix.smul_mul,
-    show NormedSpace.exp (c • H) * NormedSpace.exp ((-(T.β kB : ℝ) : ℂ) • H) =
-      NormedSpace.exp ((-(T.β kB : ℝ) : ℂ) • H) * NormedSpace.exp (c • H) by rw [hc, hc, add_comm],
-    Matrix.mul_assoc, hc, add_neg_cancel, zero_smul, NormedSpace.exp_zero, Matrix.mul_one]
+/-- The Gibbs density matrix of a Hermitian Hamiltonian commutes with the Hamiltonian. -/
+lemma commute_gibbsDensityMatrix : Commute (hH.gibbsDensityMatrix kB T) H :=
+  (((Commute.refl H).smul_left _).exp_left).smul_left _
 
-/-- The thermal expectation value of an observable does not change under the Heisenberg dynamics
-of a Hermitian Hamiltonian. -/
+/-- The expectation value of a Hermitian Hamiltonian in its Gibbs density matrix is the mean energy
+of the ensemble of its energy eigenstates. -/
+lemma trace_gibbsDensityMatrix_mul_self :
+    (hH.gibbsDensityMatrix kB T * H).trace = (hH.canonicalEnsemble.meanEnergy kB T : ℂ) := by
+  have h1 : hH.gibbsDensityMatrix kB T =
+      hH.eigenbasisStarAlgEquiv (hH.canonicalEnsemble.gibbsDensityMatrix kB T) :=
+    hH.gibbsDensityMatrix_eq_mul_mul_star kB T
+  have h2 : H = hH.eigenbasisStarAlgEquiv hH.canonicalEnsemble.hamiltonianMatrix :=
+    hH.eq_eigenvectorUnitary_mul_hamiltonianMatrix_mul_star
+  calc (hH.gibbsDensityMatrix kB T * H).trace
+      = (hH.eigenbasisStarAlgEquiv (hH.canonicalEnsemble.gibbsDensityMatrix kB T) *
+        hH.eigenbasisStarAlgEquiv hH.canonicalEnsemble.hamiltonianMatrix).trace := by
+        rw [← h1, ← h2]
+    _ = (hH.canonicalEnsemble.gibbsDensityMatrix kB T *
+        hH.canonicalEnsemble.hamiltonianMatrix).trace := by
+        rw [← map_mul, Matrix.trace_map]
+    _ = _ := hH.canonicalEnsemble.trace_gibbsDensityMatrix_mul_hamiltonianMatrix kB T
+
+/-! ## B. Thermal equilibrium in time -/
+
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
+/-- The Gibbs density matrix of a Hermitian Hamiltonian is conserved by the Heisenberg evolution of
+the Hamiltonian at every complex time. -/
+@[simp] lemma heisenbergEvolution_gibbsDensityMatrix (z : ℂ) :
+    hH.heisenbergEvolution z (hH.gibbsDensityMatrix kB T) = hH.gibbsDensityMatrix kB T :=
+  hH.heisenbergEvolution_of_commute (hH.commute_gibbsDensityMatrix kB T) z
+
+/-- The Gibbs density matrix of a Hermitian Hamiltonian is conserved by the Heisenberg dynamics of
+the Hamiltonian. -/
+@[simp] lemma heisenbergDynamics_gibbsDensityMatrix (t : ℝ) :
+    hH.heisenbergDynamics t (hH.gibbsDensityMatrix kB T) = hH.gibbsDensityMatrix kB T :=
+  hH.heisenbergDynamics_of_commute (hH.commute_gibbsDensityMatrix kB T) t
+
+omit [MeasurableSpace ι] [MeasurableSingletonClass ι] in
+/-- The expectation value of an observable in the Gibbs density matrix of a Hermitian Hamiltonian
+does not depend on the complex time for which the Hamiltonian evolves the observable. -/
+lemma trace_gibbsDensityMatrix_mul_heisenbergEvolution (z : ℂ) (A : Matrix ι ι ℂ) :
+    (hH.gibbsDensityMatrix kB T * hH.heisenbergEvolution z A).trace =
+      (hH.gibbsDensityMatrix kB T * A).trace := by
+  rw [← hH.trace_heisenbergEvolution z (hH.gibbsDensityMatrix kB T * A), map_mul,
+    heisenbergEvolution_gibbsDensityMatrix]
+
+/-- The expectation value of an observable in the Gibbs density matrix of a Hermitian Hamiltonian
+does not change under the Heisenberg dynamics of the Hamiltonian. -/
 lemma trace_gibbsDensityMatrix_mul_heisenbergDynamics (t : ℝ) (A : Matrix ι ι ℂ) :
     (hH.gibbsDensityMatrix kB T * hH.heisenbergDynamics t A).trace =
       (hH.gibbsDensityMatrix kB T * A).trace := by
-  have hF := exp_mul_gibbsDensityMatrix_mul_exp hH kB T (-(I * t / ℏ))
-  rw [neg_neg] at hF
-  rw [heisenbergDynamics_apply]
-  generalize NormedSpace.exp ((I * t / ℏ) • H) = E at *
-  generalize NormedSpace.exp (-(I * t / ℏ) • H) = F at *
-  generalize hH.gibbsDensityMatrix kB T = ρ at *
-  calc (ρ * (E * A * F)).trace = (ρ * (E * A) * F).trace := by simp only [Matrix.mul_assoc]
-    _ = (F * (ρ * (E * A))).trace := Matrix.trace_mul_comm _ _
-    _ = (F * ρ * E * A).trace := by simp only [Matrix.mul_assoc]
-    _ = (ρ * A).trace := by rw [hF]
+  rw [heisenbergDynamics_eq_heisenbergEvolution, trace_gibbsDensityMatrix_mul_heisenbergEvolution]
 
-/-! ## B. Diagonal Hamiltonians -/
+/-- Moving the Gibbs density matrix of a Hermitian Hamiltonian from the left to the right of an
+observable `A` evolves `A` for the imaginary time `iℏβ`, where `β` is the inverse temperature. -/
+lemma gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul (A : Matrix ι ι ℂ) :
+    hH.gibbsDensityMatrix kB T * A =
+      hH.heisenbergEvolution (I * ℏ * (T.β kB : ℝ)) A * hH.gibbsDensityMatrix kB T := by
+  have h1 : hH.gibbsDensityMatrix kB T =
+      hH.eigenbasisStarAlgEquiv (hH.canonicalEnsemble.gibbsDensityMatrix kB T) :=
+    hH.gibbsDensityMatrix_eq_mul_mul_star kB T
+  have hA : A = hH.eigenbasisStarAlgEquiv (hH.eigenbasisStarAlgEquiv.symm A) :=
+    (StarAlgEquiv.apply_symm_apply _ _).symm
+  generalize hH.eigenbasisStarAlgEquiv.symm A = B at hA
+  subst hA
+  rw [heisenbergEvolution_eq_eigenbasisStarAlgEquiv, StarAlgEquiv.symm_apply_apply, h1,
+    ← map_mul, ← map_mul,
+    hH.canonicalEnsemble.gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul kB T B]
+
+/-- In a thermal correlation of two observables under a Hermitian Hamiltonian, moving the first
+observable, evolved for a complex time, to the right of the second shifts its time by `iℏβ`, where
+`β` is the inverse temperature. -/
+lemma kms_condition (z : ℂ) (A B : Matrix ι ι ℂ) :
+    (hH.gibbsDensityMatrix kB T * (hH.heisenbergEvolution z A * B)).trace =
+      (hH.gibbsDensityMatrix kB T *
+        (B * hH.heisenbergEvolution (z + I * ℏ * (T.β kB : ℝ)) A)).trace := by
+  rw [← mul_assoc, ← mul_assoc, Matrix.trace_mul_cycle (hH.gibbsDensityMatrix kB T) B, add_comm z,
+    heisenbergEvolution_add, ← gibbsDensityMatrix_mul_eq_heisenbergEvolution_mul]
+
+/-! ## C. Diagonal Hamiltonians -/
 
 /-- For the diagonal Hamiltonian matrix of an ensemble, the Gibbs density matrix of the
 Hamiltonian is the Gibbs density matrix of the ensemble. -/
