@@ -983,6 +983,7 @@ import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.OneEq
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinFlip
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
 import PhyslibFrontier.Relativity.SL2C.LittleGroupConj
+import PhyslibFrontier.Relativity.SL2C.ParityConjugation
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Special.TransverseMass
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic

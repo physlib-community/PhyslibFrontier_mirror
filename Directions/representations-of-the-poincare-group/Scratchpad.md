@@ -3527,14 +3527,40 @@ and `fourMomentumOperator_timeReversalSpin` (`P_{parity • a} Θ = Θ P_a`). Ne
 `paritySpin_timeReversalSpin`. Tips: in an involution proof for `compMeasurePreservingₗ`, `rw` with
 `Lp.coeFn_compMeasurePreserving` fails (the ₗ coercion differs syntactically); use
 `Lp.ext ((Lp.coeFn_compMeasurePreserving _ hR).trans ?_)` and `exact hk.trans …`; the `SU(2)`
-proofs pull back along `(measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ)`. Next
-(not done): time reversal and parity with boosts, `Θ U(a, A) Θ⁻¹ = U(-(parity • a), (A⁻¹)ᴴ)` and
-`P U(a, A) P⁻¹ = U(parity • a, (A⁻¹)ᴴ)` (needs `toLorentzGroup (A⁻¹)ᴴ = parity * toLorentzGroup A *
-parity` and, for `standardBoost`, the Wigner element of `(A⁻¹)ᴴ` at `parity • p` equal to that of `A`
-at `p`, from `standardBoost_parity_smul`, Hermiticity and unitarity of the Wigner element); a
-nontrivial intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
+proofs pull back along `(measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ)`.
+
+Done: parity and time reversal with boosts on the massive spin `j` space. New
+`SL2C/ParityConjugation.lean`: `Lorentz.SL2C.parityConjugation : SL(2, ℂ) ≃* SL(2, ℂ)`
+(`A ↦ (A⁻¹)ᴴ`, built with `SpecialLinearGroup.mk`; `coe_parityConjugation` is `rfl`), involutive
+(`_parityConjugation`, `_symm` is `rfl`), fixes `SU(2)` (`_of_mem_specialUnitaryGroup`), inverts
+Hermitian elements (`_of_isHermitian`), `toLorentzGroup_parityConjugation` (`= parity * Λ_A *
+parity`, via `toHermitianMatrix (parity • v) = adj (toHermitianMatrix v)`,
+`Matrix.adjugate_mul_distrib`, `adjugate_adjugate'`), `toLorentzGroup_parityConjugation_smul_parity_smul`
+and on orbits `momentumReversal_toRestrictedLorentzGroup_parityConjugation_smul` (the file imports
+`MomentumReversal.lean`). `MomentumAction.lean` `momentumAction_smul_parity_smul` (any translation
+`b` in `⟨b, parityConjugation g.lorentz⟩`); `TranslationPhase.lean` `translationPhase_parity_smul`
+(translation `parity • a`: same phase) and `translationPhase_neg_parity_smul` (`-(parity • a)`:
+inverse phase); `StandardBoost.lean` section E `standardBoost_parity_smul_eq_parityConjugation`
+and `wignerElement_standardBoost_parity_smul` (`p` on the shell; via `wignerElement_eq_iff` and
+`parityConjugation W = W` for the `SU(2)` Wigner element). Shared orbit forms (reviewers rejected
+repeating them as `have`s in the two main proofs; reuse them for the helicity and spin-one cases):
+`MomentumAction.lean` `toRestrictedLorentzGroup_inv_lorentz_smul_momentumReversal` (and `_coe_`
+vector form), `TranslationPhase.lean` `translationPhase_inv_lorentz_smul_momentumReversal` /
+`translationPhase_neg_inv_lorentz_smul_momentumReversal`, `StandardBoost.lean`
+`wignerElement_standardBoost_inv_lorentz_smul_momentumReversal`. `ParitySpin.lean`
+`paritySpin_inducedUnitaryRepresentationSpin` (`P U(g) = U(⟨parity • a, parityConjugation A⟩) P`)
+and `TimeReversalSpin.lean` `timeReversalSpin_inducedUnitaryRepresentationSpin`
+(`⟨-(parity • a), parityConjugation A⟩`); the translation and rotation lemmas are now corollaries,
+plus new `_ofSL2C_of_isHermitian` (pure boosts go to the opposite boost `B⁻¹`). Proof tips: the
+`D ⟨W, proof⟩ (f k')` terms cannot be rewritten (the proof mentions the orbit point); close with
+`congrArg₂ (· • ·) _ (congrArg₂ (fun A v => D A v) (Subtype.ext …) (congrArg f hk))`, with the
+shared orbit lemmas above; `smul_zero` is ambiguous with `Vector.smul_zero` (write `_root_.`). Next (not done): a nontrivial
+intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
 `gamma_inl_zero_vSpinor_apply`); parity and time reversal for the helicity spaces (both reverse the
-momentum; parity reverses the helicity, time reversal keeps it); the helicity operator under both.
+momentum; parity reverses the helicity, time reversal keeps it; `parityConjugation` of the
+light-front boost is not upper triangular, so the helicity case needs its own Wigner computation);
+the helicity operator under both; parity and time reversal on the spin-one space
+`inducedUnitaryRepresentationSpinOne`.
 
 ## Next steps
 

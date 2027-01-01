@@ -54,7 +54,11 @@ components by these two square roots.
 Parity, `LorentzGroup.parity`, reverses the spatial momentum `p⃗` and fixes the rest momentum. So it
 turns the matrix `P + m c` of `p + q` into `P̄ + m c`. The standard boost at the parity-reflected
 four-momentum is therefore the inverse of the standard boost at `p`. A mirror turns the boost from
-rest to `p` into the boost from `p` back to rest.
+rest to `p` into the boost from `p` back to rest. In other words, it is the parity conjugate
+`Lorentz.SL2C.parityConjugation`, the map `A ↦ (A⁻¹)ᴴ` which lifts the conjugation of Lorentz
+transformations by parity. So a Poincaré transformation and its reflection by parity have the same
+Wigner elements, at four-momenta related by parity. This is why parity and time reversal act on the
+one-particle states without a Wigner rotation.
 
 The standard boost depends continuously on the four-momentum on the positive-energy mass shell.
 This shell is a measurable set. Off the shell the standard boost is the identity. So it is a
@@ -97,6 +101,10 @@ The proof uses the identity `V(a) adj(V(x)) V(a) = V(2 ⟪a, x⟫ₘ a - ⟪a, a
 - `Lorentz.ISL2C.measurable_coe_standardBoost` : it is measurable.
 - `Lorentz.ISL2C.standardBoost_parity_smul` : at the parity-reflected four-momentum it is the
   inverse of the standard boost.
+- `Lorentz.ISL2C.standardBoost_parity_smul_eq_parityConjugation` : at the parity-reflected
+  four-momentum it is the parity conjugate of the standard boost.
+- `Lorentz.ISL2C.wignerElement_standardBoost_parity_smul` : a Poincaré transformation reflected by
+  parity has the same Wigner elements at the reflected four-momenta.
 - `Lorentz.ISL2C.toLorentzGroup_standardBoost_smul` : the action of its Lorentz transformation on
   a four-vector.
 - `Lorentz.ISL2C.toLorentzGroup_standardBoost` : its Lorentz transformation is Physlib's
@@ -421,6 +429,48 @@ lemma standardBoost_parity_smul (p : Vector 3) :
     rw [coe_standardBoost hm (hiff.mpr hp), coe_standardBoost_inv hm hp, hq,
       Vector.minkowskiProduct_invariant, Vector.toHermitianMatrix_parity_smul]
   · rw [standardBoost_of_notMem hm hp, standardBoost_of_notMem hm (mt hiff.mp hp), inv_one]
+
+/-- The standard boost at the parity-reflected four-momentum is the parity conjugate of the
+standard boost at the four-momentum `p`. -/
+lemma standardBoost_parity_smul_eq_parityConjugation (p : Vector 3) :
+    standardBoost c hm ((LorentzGroup.parity : LorentzGroup 3) • p) =
+      parityConjugation (standardBoost c hm p) := by
+  rw [standardBoost_parity_smul,
+    parityConjugation_of_isHermitian (conjTranspose_standardBoost hm p)]
+
+/-- A Poincaré transformation reflected by parity has the same Wigner element, with respect to the
+standard boosts, at the parity-reflected four-momentum. -/
+lemma wignerElement_standardBoost_parity_smul (g : ISL2C) (b : SpaceTime 3)
+    (hp : p ∈ Vector.massShell c m) :
+    wignerElement (standardBoost c hm) ⟨b, parityConjugation g.lorentz⟩
+      ((LorentzGroup.parity : LorentzGroup 3) • p) = wignerElement (standardBoost c hm) g p := by
+  set W := wignerElement (standardBoost c hm) g p
+  have hW : parityConjugation W = W := parityConjugation_of_mem_specialUnitaryGroup
+    ((Vector.mem_comap_stabilizer_restMomentum_iff hm.ne' W).mp
+      ((standardBoost c hm).wignerElement_mem_comap_stabilizer g
+        ((Set.ext_iff.1 (Vector.massShell_eq_orbit_restMomentum hm) p).1 hp)))
+  rw [wignerElement_eq_iff, momentumAction_smul_parity_smul,
+    standardBoost_parity_smul_eq_parityConjugation, standardBoost_parity_smul_eq_parityConjugation,
+    ← hW, ← map_inv, ← map_mul, ← map_mul]
+  exact congrArg parityConjugation ((wignerElement_eq_iff _ g p W).1 rfl)
+
+/-- For a four-momentum `k` on the massive orbit, the Wigner element of a Poincaré transformation,
+with respect to the standard boosts, at the momentum it sends to the reversal of `k` equals that of
+its parity reflection at the momentum it sends to `k`. -/
+lemma wignerElement_standardBoost_inv_lorentz_smul_momentumReversal (g : ISL2C) (b : SpaceTime 3)
+    (k : MulAction.orbit (restricted 3) (Vector.restMomentum c m)) :
+    wignerElement (standardBoost c hm) g
+        (toRestrictedLorentzGroup g⁻¹.lorentz • (Vector.momentumReversal _ k : Vector 3)) =
+      wignerElement (standardBoost c hm) ⟨b, parityConjugation g.lorentz⟩
+        (toRestrictedLorentzGroup (⟨b, parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz •
+          (k : Vector 3)) := by
+  set k' := toRestrictedLorentzGroup (⟨b, parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz • k
+  have hk : (Vector.momentumReversal _ k' : Vector 3) ∈ Vector.massShell c m :=
+    (Set.ext_iff.1 (Vector.massShell_eq_orbit_restMomentum hm) _).2 (Vector.momentumReversal _ k').2
+  rw [toRestrictedLorentzGroup_inv_lorentz_smul_coe_momentumReversal g b k,
+    ← wignerElement_standardBoost_parity_smul hm g b hk, Vector.coe_momentumReversal_apply,
+    parity_smul_parity_smul]
+  rfl
 
 /-!
 

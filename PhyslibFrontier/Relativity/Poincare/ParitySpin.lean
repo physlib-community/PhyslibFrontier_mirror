@@ -33,7 +33,12 @@ opposite spatial part. It turns the four-momentum operator `Lorentz.ISL2C.fourMo
 along `a` into the one along `LorentzGroup.parity • a`. Parity commutes with time reversal
 `Lorentz.ISL2C.timeReversalSpin`.
 
-The action of parity on boosts is not treated here.
+Parity acts on boosts too. It turns every Poincaré transformation into its reflection by parity.
+The reflected transformation translates by the parity transform of the old translation. Its
+Lorentz part is the parity conjugate `Lorentz.SL2C.parityConjugation`, the lift to `SL(2, ℂ)` of
+conjugation by parity. So parity turns a boost with velocity `v⃗` into the boost with velocity
+`-v⃗`, and leaves rotations unchanged. The proof uses that the reflected transformation has the
+same Wigner elements at the reflected four-momenta, for the standard boosts.
 
 ## ii. Key results
 
@@ -41,10 +46,14 @@ The action of parity on boosts is not treated here.
 - `Lorentz.ISL2C.coeFn_paritySpin` : the new wave function is the old one at the reversed
   momentum.
 - `Lorentz.ISL2C.paritySpin_paritySpin` : applied twice it gives back every state.
+- `Lorentz.ISL2C.paritySpin_inducedUnitaryRepresentationSpin` : parity turns every Poincaré
+  transformation into its reflection by parity.
 - `Lorentz.ISL2C.paritySpin_inducedUnitaryRepresentationSpin_ofTranslation` : parity reverses the
   spatial part of a translation.
 - `Lorentz.ISL2C.paritySpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem` : parity commutes with
   rotations.
+- `Lorentz.ISL2C.paritySpin_inducedUnitaryRepresentationSpin_ofSL2C_of_isHermitian` : parity
+  reverses pure boosts.
 - `Lorentz.ISL2C.paritySpin_spinOperator` : parity keeps the spin.
 - `Lorentz.ISL2C.fourMomentumOperator_paritySpin` : parity turns the four-momentum operator along
   a four-vector into the one along its parity transform.
@@ -59,7 +68,8 @@ The action of parity on boosts is not treated here.
 ## iv. References
 
 * Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, the action of parity on massive
-  one-particle states, which reverses the momentum and keeps the spin. [ref: weinberg1995_qft1]
+  one-particle states, which reverses the momentum and keeps the spin, and the conjugation of
+  Poincaré transformations by parity. [ref: weinberg1995_qft1]
 * Wikipedia contributors, Parity (physics), section Quantum mechanics, parity as a unitary operator
   which reverses the momentum and keeps the angular momentum.
   <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_mechanics>.
@@ -125,6 +135,29 @@ lemma paritySpin_paritySpin (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) 
 
 -/
 
+/-- Parity turns every Poincaré transformation of massive states of spin `n / 2` into the one with
+the parity-reflected translation and the parity-conjugated Lorentz part. -/
+lemma paritySpin_inducedUnitaryRepresentationSpin (ℏ : ℝ) (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    paritySpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n g f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n
+        ⟨(LorentzGroup.parity : LorentzGroup 3) • g.translation,
+          SL2C.parityConjugation g.lorentz⟩ (paritySpin c hm n f) := by
+  set b := (LorentzGroup.parity : LorentzGroup 3) • g.translation
+  refine Lp.ext ?_
+  filter_upwards [coeFn_paritySpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n g f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationSpin ℏ c hm n g f),
+    coeFn_inducedUnitaryRepresentationSpin ℏ c hm n _ (paritySpin c hm n f),
+    (measurePreserving_smul (SL2C.toRestrictedLorentzGroup
+      (⟨b, SL2C.parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz) μₘ).quasiMeasurePreserving.ae
+      (coeFn_paritySpin c hm n f)] with k h1 h2 h3 h4
+  rw [h1, h2, h3, inducedRepresentation_apply, inducedRepresentation_apply, h4]
+  exact congrArg₂ (· • ·)
+    (congrArg _ (translationPhase_inv_lorentz_smul_momentumReversal ℏ g k))
+    (congrArg₂ (fun A v => spinRepresentation c m n A v)
+      (Subtype.ext (wignerElement_standardBoost_inv_lorentz_smul_momentumReversal hm g b k))
+      (congrArg f (toRestrictedLorentzGroup_inv_lorentz_smul_momentumReversal g b k)))
+
 /-- Parity turns a translation by the four-vector `a` into the translation by the parity transform
 of `a`. -/
 lemma paritySpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ) (a : SpaceTime 3)
@@ -132,14 +165,9 @@ lemma paritySpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ) (a :
     paritySpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation a) f) =
       inducedUnitaryRepresentationSpin ℏ c hm n
         (ofTranslation ((LorentzGroup.parity : LorentzGroup 3) • a)) (paritySpin c hm n f) := by
-  refine Lp.ext ?_
-  filter_upwards [coeFn_paritySpin c hm n
-      (inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation a) f),
-    (hRev).quasiMeasurePreserving.ae
-      (coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n a f),
-    coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n _ (paritySpin c hm n f),
-    coeFn_paritySpin c hm n f] with k h1 h2 h3 h4
-  rw [h1, h2, h3, h4, minkowskiProduct_momentumReversal]
+  rw [paritySpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext rfl (map_one _)
 
 /-- Parity commutes with every rotation in the little group `SU(2)` of a massive particle of spin
 `n / 2`. -/
@@ -149,17 +177,20 @@ lemma paritySpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem (ℏ : ℝ) {R :
     (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
     paritySpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f) =
       inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) (paritySpin c hm n f) := by
-  have hΛ : (SL2C.toRestrictedLorentzGroup R⁻¹).1 ∈ LorentzGroup.Rotations 3 :=
-    (littleGroupToRotations c hm.ne' ⟨R⁻¹, inv_mem hR⟩).2
-  refine Lp.ext ?_
-  filter_upwards [coeFn_paritySpin c hm n
-      (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f),
-    (hRev).quasiMeasurePreserving.ae
-      (coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR f),
-    coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR (paritySpin c hm n f),
-    (measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ).quasiMeasurePreserving.ae
-      (coeFn_paritySpin c hm n f)] with k h1 h2 h3 h4
-  rw [h1, h2, h3, h4, momentumReversal_smul_of_mem_rotations hΛ]
+  rw [paritySpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext (_root_.smul_zero _) (SL2C.parityConjugation_of_mem_specialUnitaryGroup
+    ((mem_comap_stabilizer_restMomentum_iff hm.ne' R).mp hR))
+
+/-- Parity turns every pure boost of massive states of spin `n / 2`, a Poincaré transformation
+whose Lorentz part is a Hermitian matrix, into the opposite boost. -/
+lemma paritySpin_inducedUnitaryRepresentationSpin_ofSL2C_of_isHermitian (ℏ : ℝ) {B : SL(2, ℂ)}
+    (hB : B.1.IsHermitian) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    paritySpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C B) f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C B⁻¹) (paritySpin c hm n f) := by
+  rw [paritySpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext (_root_.smul_zero _) (SL2C.parityConjugation_of_isHermitian hB)
 
 /-!
 
