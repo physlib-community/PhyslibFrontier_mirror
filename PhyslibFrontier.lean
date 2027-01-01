@@ -982,6 +982,7 @@ import PhyslibFrontier.Relativity.Poincare.StandardCircularPolarization
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
 import PhyslibFrontier.Relativity.Poincare.TimeReversalSpinOne
+import PhyslibFrontier.Relativity.Poincare.TimeReversalSpinZero
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
 import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation

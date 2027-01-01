@@ -43,6 +43,12 @@ The same particle is described by the spin `1` states of
 `Lorentz.Vector.spinOneEquiv` at each momentum, turns `timeReversalSpinOne` into that time
 reversal.
 
+Time reversal of a state reverses its real Proca field
+`ElectromagneticPotential.procaPlaneWaveIntegral` in time, as a vector potential. The new field at
+the event `x` is the parity transform of the old field at the event reflected in time,
+`-(LorentzGroup.parity • x)`. Its time component is kept and its spatial components change sign.
+The complex Proca field is also complex conjugated.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.timeReversalSpinOne` : time reversal of massive states of spin one on
@@ -65,6 +71,10 @@ reversal.
 - `Lorentz.ISL2C.paritySpinOne_timeReversalSpinOne` : parity and time reversal commute.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationCongr_timeReversalSpinOne` : on spin states it is the
   time reversal of spin `1`.
+- `Lorentz.ISL2C.planeWaveIntegral_procaMomentumSpacePotential_timeReversalSpinOne` : time
+  reversal conjugates the complex Proca field of a state and reverses it in time.
+- `Lorentz.ISL2C.procaPlaneWaveIntegral_timeReversalSpinOne` : time reversal reverses the real
+  Proca field of a state in time, as a vector potential.
 
 ## iii. Table of contents
 
@@ -72,6 +82,7 @@ reversal.
 - B. Poincaré transformations
 - C. Spin, four-momentum and parity
 - D. Polarization vectors and spin states
+- E. The Proca field
 
 ## iv. References
 
@@ -81,6 +92,9 @@ reversal.
 * Wikipedia, T-symmetry, section Anti-unitary representation of time reversal.
   <https://en.wikipedia.org/wiki/T-symmetry#Anti-unitary_representation_of_time_reversal>.
   [ref: wikipedia_t_symmetry]
+* Wikipedia, T-symmetry, section Effect of time reversal on some variables of classical physics,
+  subsection Odd, the vector potential changes sign under time reversal.
+  <https://en.wikipedia.org/wiki/T-symmetry#Odd>. [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -88,7 +102,7 @@ reversal.
 
 namespace Lorentz.ISL2C
 
-open Lorentz.Vector MeasureTheory MatrixGroups
+open Lorentz.Vector MeasureTheory MatrixGroups Electromagnetism
 open scoped Lorentz.Vector
 
 variable (c : SpeedOfLight) {m : ℝ} (hm : 0 < m)
@@ -314,5 +328,41 @@ lemma inducedUnitaryRepresentationCongr_timeReversalSpinOne (ℏ : ℝ)
       (norm_spinRepresentation_apply hm.ne') μₘ f)] with k h1 h2 h3 h4
   rw [h1, inducedRepresentationCongr_apply, h2, h3, h4, inducedRepresentationCongr_apply]
   exact spinOneEquiv_spinOneFlip hm.ne' _
+
+/-!
+
+## E. The Proca field
+
+-/
+
+/-- Time reversal turns the complex Proca field of a massive state of spin one into the complex
+conjugate of the parity-reflected field at the event reflected in time. -/
+lemma planeWaveIntegral_procaMomentumSpacePotential_timeReversalSpinOne (ℏ : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    planeWaveIntegral ℏ μₘ (fun k => procaMomentumSpacePotential (standardBoost c hm)
+        ⇑(timeReversalSpinOne c hm f) k μ) x =
+      (minkowskiMatrix μ μ : ℂ) * starRingEnd ℂ (planeWaveIntegral ℏ μₘ
+        (fun k => procaMomentumSpacePotential (standardBoost c hm) ⇑f k μ)
+        (-((LorentzGroup.parity : LorentzGroup 3) • x))) := by
+  rw [planeWaveIntegral_congr_ae ℏ μₘ (φ := fun k => procaMomentumSpacePotential
+    (standardBoost c hm) (fun k => spinOneFlip (f (momentumReversal _ k))) k μ)
+    ((coeFn_timeReversalSpinOne c hm f).mono fun k hk => by
+      simp only [procaMomentumSpacePotential_def, hk])]
+  exact planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal
+    hm ℏ hRev f x μ
+
+/-- Time reversal turns the real Proca field of a massive state of spin one into the parity
+reflection of the old field at the event reflected in time, as for a vector potential. -/
+lemma procaPlaneWaveIntegral_timeReversalSpinOne (ℏ : ℝ) (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ)
+    (x : SpaceTime 3) :
+    ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+        ⇑(timeReversalSpinOne c hm f) x =
+      (LorentzGroup.parity : LorentzGroup 3) •
+        ElectromagneticPotential.procaPlaneWaveIntegral ℏ (standardBoost c hm) μₘ
+          ⇑f (-((LorentzGroup.parity : LorentzGroup 3) • x)) := by
+  rw [ElectromagneticPotential.procaPlaneWaveIntegral_congr_ae ℏ _ μₘ
+    (coeFn_timeReversalSpinOne c hm f)]
+  exact ElectromagneticPotential.procaPlaneWaveIntegral_standardBoost_spinOneFlip_momentumReversal
+    ℏ μₘ hm hRev f x
 
 end Lorentz.ISL2C

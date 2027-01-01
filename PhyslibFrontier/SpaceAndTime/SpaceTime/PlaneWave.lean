@@ -20,7 +20,8 @@ frequency in time.
 
 In this module we define the plane wave and prove its basic properties:
 
-- the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave;
+- the plane wave of the opposite four-momentum `-k` is the complex conjugate of the plane wave.
+  So is the plane wave at the reflected event `-x`;
 - it is a pure phase, of modulus one, and depends continuously on the four-momentum. So plane
   waves can be superposed by integrating over momenta;
 - at time zero it is the spatial wave `exp(i p⃗ · x⃗ / ℏ)`, a Fourier mode in space. So the plane
@@ -51,6 +52,8 @@ In this module we define the plane wave and prove its basic properties:
 
 - `SpaceTime.planeWave` : the plane wave of a four-momentum.
 - `SpaceTime.planeWave_neg` : the plane wave of the opposite four-momentum is the complex
+  conjugate.
+- `SpaceTime.planeWave_apply_neg` : the plane wave at the reflected event is the complex
   conjugate.
 - `SpaceTime.planeWave_of_timeComponent_eq_zero` : at time zero the plane wave is a Fourier mode
   in space.
@@ -133,6 +136,12 @@ lemma planeWave_neg (k : Lorentz.Vector d) (x : SpaceTime d) :
     planeWave ℏ (-k) x = starRingEnd ℂ (planeWave ℏ k x) := by
   rw [planeWave_def, planeWave_def, ← Complex.exp_conj, map_neg, _root_.neg_apply, map_mul,
     Complex.conj_I, map_neg, Complex.conj_ofReal, neg_div, Complex.ofReal_neg, neg_neg, neg_mul_neg]
+
+/-- The plane wave of the four-momentum `k` at the reflected event `-x` is the complex conjugate of
+the plane wave at `x`. -/
+lemma planeWave_apply_neg (k : Lorentz.Vector d) (x : SpaceTime d) :
+    planeWave ℏ k (-x) = starRingEnd ℂ (planeWave ℏ k x) := by
+  rw [← planeWave_neg, planeWave_def, planeWave_def, map_neg, map_neg, _root_.neg_apply]
 
 /-- A plane wave is a pure phase: its modulus is one at every event `x`, for every four-momentum
 `k`. -/

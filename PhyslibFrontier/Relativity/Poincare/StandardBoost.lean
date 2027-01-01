@@ -58,7 +58,9 @@ rest to `p` into the boost from `p` back to rest. In other words, it is the pari
 `Lorentz.SL2C.parityConjugation`, the map `A ↦ (A⁻¹)ᴴ` which lifts the conjugation of Lorentz
 transformations by parity. So a Poincaré transformation and its reflection by parity have the same
 Wigner elements, at four-momenta related by parity. This is why parity and time reversal act on the
-one-particle states without a Wigner rotation.
+one-particle states without a Wigner rotation. The standard boost at the reflected four-momentum
+also carries each spatial basis vector to minus the parity reflection of its image under the
+standard boost at `p`.
 
 The standard boost depends continuously on the four-momentum on the positive-energy mass shell.
 This shell is a measurable set. Off the shell the standard boost is the identity. So it is a
@@ -103,6 +105,9 @@ The proof uses the identity `V(a) adj(V(x)) V(a) = V(2 ⟪a, x⟫ₘ a - ⟪a, a
   inverse of the standard boost.
 - `Lorentz.ISL2C.standardBoost_parity_smul_eq_parityConjugation` : at the parity-reflected
   four-momentum it is the parity conjugate of the standard boost.
+- `Lorentz.ISL2C.toLorentzGroup_standardBoost_parity_smul_smul_basis_inr` : at the
+  parity-reflected four-momentum it carries each spatial basis vector to minus the parity
+  reflection of its old image.
 - `Lorentz.ISL2C.wignerElement_standardBoost_parity_smul` : a Poincaré transformation reflected by
   parity has the same Wigner elements at the reflected four-momenta.
 - `Lorentz.ISL2C.toLorentzGroup_standardBoost_smul` : the action of its Lorentz transformation on
@@ -437,6 +442,17 @@ lemma standardBoost_parity_smul_eq_parityConjugation (p : Vector 3) :
       parityConjugation (standardBoost c hm p) := by
   rw [standardBoost_parity_smul,
     parityConjugation_of_isHermitian (conjTranspose_standardBoost hm p)]
+
+/-- The standard boost at the parity-reflected four-momentum carries each spatial basis vector to
+minus the parity reflection of its image under the standard boost at the four-momentum `p`. -/
+lemma toLorentzGroup_standardBoost_parity_smul_smul_basis_inr (p : Vector 3) (i : Fin 3) :
+    toLorentzGroup (standardBoost c hm ((LorentzGroup.parity : LorentzGroup 3) • p)) •
+        Vector.basis (Sum.inr i) =
+      -((LorentzGroup.parity : LorentzGroup 3) • toLorentzGroup (standardBoost c hm p) •
+        Vector.basis (Sum.inr i)) := by
+  rw [standardBoost_parity_smul_eq_parityConjugation,
+    ← toLorentzGroup_parityConjugation_smul_parity_smul, parity_smul_basis_inr, Vector.smul_neg,
+    neg_neg]
 
 /-- A Poincaré transformation reflected by parity has the same Wigner element, with respect to the
 standard boosts, at the parity-reflected four-momentum. -/

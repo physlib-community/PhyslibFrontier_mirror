@@ -81,7 +81,10 @@ In this module we define the plane-wave integral and prove:
 
 Parity reverses the spatial momentum of a particle, `Lorentz.Vector.momentumReversal`. When the
 measure on the orbit is kept by momentum reversal, reversing the momenta of the wave function
-reflects its field in space, as for a scalar field.
+reflects its field in space, as for a scalar field. Time reversal also reverses the spatial
+momentum, and conjugates the wave function. Reversing the momenta of the wave function and taking
+its complex conjugate gives the complex conjugate of the field at the event reflected in time,
+`-(LorentzGroup.parity • x)`.
 
 The derivatives need moment conditions on the wave function. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
@@ -136,6 +139,8 @@ under the integral sign.
   are smooth solutions of the wave equation are dense.
 - `Lorentz.ISL2C.planeWaveIntegral_momentumReversal` : reversing the momenta of the wave function
   reflects its field in space.
+- `Lorentz.ISL2C.planeWaveIntegral_star_momentumReversal` : reversing the momenta of the wave
+  function and conjugating it conjugates its field and reverses it in time.
 
 ## iii. Table of contents
 
@@ -1010,5 +1015,19 @@ lemma planeWaveIntegral_momentumReversal
   refine (integral_congr_ae (ae_of_all _ fun k => ?_)).trans (hν.integral_comp'
     fun k => ψ k * SpaceTime.planeWave ℏ k ((parity : LorentzGroup 3) • x))
   rw [Vector.coe_momentumReversal_apply, SpaceTime.planeWave_lorentzGroup_smul]
+
+/-- Reversing the momenta of a spin-zero wave function `ψ` and taking its complex conjugate
+conjugates its field and reverses it in time, when the measure `ν` on the orbit is kept by momentum
+reversal. -/
+lemma planeWaveIntegral_star_momentumReversal
+    (hν : MeasurePreserving (Vector.momentumReversal q) ν ν)
+    (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν (fun k => starRingEnd ℂ (ψ (Vector.momentumReversal q k))) x =
+      starRingEnd ℂ (planeWaveIntegral ℏ ν ψ (-((parity : LorentzGroup 3) • x))) := by
+  rw [← smul_neg, ← planeWaveIntegral_momentumReversal ℏ ν hν, planeWaveIntegral_def,
+    planeWaveIntegral_def, ← integral_conj]
+  refine integral_congr_ae (ae_of_all _ fun k => ?_)
+  beta_reduce
+  rw [map_mul, SpaceTime.planeWave_apply_neg, Complex.conj_conj]
 
 end Lorentz.ISL2C
