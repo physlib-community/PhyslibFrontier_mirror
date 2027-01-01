@@ -38,6 +38,8 @@ differentiated component by component.
   component.
 - `SpaceTime.deriv_inl_comp_space` and `SpaceTime.deriv_inr_comp_space` : the derivatives of a
   static field.
+- `SpaceTime.deriv_conj` : the derivative of the complex conjugate of a complex field is the
+  conjugate of its derivative.
 
 ## iii. Table of contents
 
@@ -46,6 +48,7 @@ differentiated component by component.
 - C. Second derivatives of a field composed with a Lorentz transformation
 - D. Derivatives of fields with several components
 - E. Derivatives of static fields
+- F. Derivatives of the complex conjugate
 
 ## iv. References
 
@@ -196,5 +199,17 @@ lemma deriv_inr_comp_space {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSp
   rw [deriv_sum_inr 1 (fun x => f x.space) (hf.fun_comp space.differentiable)]
   simp only [space_toTimeAndSpace_symm]
   rfl
+
+/-!
+
+## F. Derivatives of the complex conjugate
+
+-/
+
+/-- The derivative of the complex conjugate of a differentiable complex field is the complex
+conjugate of its derivative. -/
+lemma deriv_conj {d : ℕ} {φ : SpaceTime d → ℂ} (hφ : Differentiable ℝ φ) (μ : Fin 1 ⊕ Fin d) :
+    ∂_ μ (fun x => starRingEnd ℂ (φ x)) = fun x => starRingEnd ℂ (∂_ μ φ x) :=
+  deriv_clm_comp μ (Complex.conjCLE : ℂ →L[ℝ] ℂ) hφ
 
 end SpaceTime
