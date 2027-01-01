@@ -8,6 +8,7 @@ module
 public import Physlib.Electromagnetism.Dynamics.Basic
 public import PhyslibFrontier.Electromagnetism.Kinematics.ElectricField
 public import PhyslibFrontier.Electromagnetism.Kinematics.MagneticField
+public import PhyslibFrontier.SpaceAndTime.Time.Derivatives
 /-!
 
 # The energy density of the electromagnetic field
@@ -34,11 +35,14 @@ density depends only on the electric and magnetic fields, so it is gauge invaria
 - `ElectromagneticPotential.energyDensity_nonneg` : the energy density is never negative.
 - `ElectromagneticPotential.energyDensity_eq_electricField_magneticField` : in three
   dimensions, the energy density in terms of the electric and magnetic field vectors.
+- `ElectromagneticPotential.time_deriv_energyDensity` : the rate of change of the energy density
+  at a point.
 
 ## iii. Table of contents
 
 - A. The energy density
 - B. The energy density in three dimensions
+- C. The time derivative of the energy density
 
 ## iv. References
 
@@ -131,6 +135,50 @@ lemma energyDensity_eq_electricField_magneticField (𝓕 : FreeSpace) {A : Elect
     magneticField_eq_magneticFieldMatrix A hA]
   simp [Fin.sum_univ_three, magneticFieldMatrix_antisymm A t x 1 0,
     magneticFieldMatrix_antisymm A t x 2 0, magneticFieldMatrix_antisymm A t x 2 1]
+  ring
+
+/-!
+
+## C. The time derivative of the energy density
+
+-/
+
+open Time in
+/-- The energy density at a point changes in time at the rate at which the electric field and
+the magnetic field matrix change, weighted by the fields themselves. -/
+lemma time_deriv_energyDensity (𝓕 : FreeSpace) {A : ElectromagneticPotential d}
+    (hA : ContDiff ℝ 2 A) (t : Time) (x : Space d) :
+    ∂ₜ (fun t => A.energyDensity 𝓕 t x) t =
+      𝓕.ε₀ * ∑ i, A.electricField 𝓕.c t x i * ∂ₜ (A.electricField 𝓕.c · x) t i +
+      1 / (2 * 𝓕.μ₀) * ∑ i, ∑ j, A.magneticFieldMatrix 𝓕.c t x (i, j) *
+        ∂ₜ (A.magneticFieldMatrix 𝓕.c · x (i, j)) t := by
+  have hE : ∀ i, DifferentiableAt ℝ (fun t => A.electricField 𝓕.c t x i) t := fun i =>
+    (by fun_prop : Differentiable ℝ fun t => A.electricField 𝓕.c t x i) t
+  have hB : ∀ ij, DifferentiableAt ℝ (fun t => A.magneticFieldMatrix 𝓕.c t x ij) t := fun ij =>
+    (by fun_prop : Differentiable ℝ fun t => A.magneticFieldMatrix 𝓕.c t x ij) t
+  have hfun : (fun t => A.energyDensity 𝓕 t x) = fun t =>
+      𝓕.ε₀ / 2 * ∑ i, (A.electricField 𝓕.c t x i) ^ 2 +
+        1 / (4 * 𝓕.μ₀) * ∑ i, ∑ j, (A.magneticFieldMatrix 𝓕.c t x (i, j)) ^ 2 := by
+    funext t
+    rw [energyDensity_eq_add, EuclideanSpace.norm_sq_eq]
+    simp
+  have hEd : ∀ i, DifferentiableAt ℝ (fun s => A.electricField 𝓕.c s x i ^ 2) t := fun i =>
+    (hE i).pow 2
+  have hBd : ∀ i j, DifferentiableAt ℝ (fun s => A.magneticFieldMatrix 𝓕.c s x (i, j) ^ 2) t :=
+    fun i j => (hB (i, j)).pow 2
+  have hBs : DifferentiableAt ℝ
+      (fun s => ∑ i, ∑ j, A.magneticFieldMatrix 𝓕.c s x (i, j) ^ 2) t :=
+    .fun_sum fun i _ => .fun_sum fun j _ => hBd i j
+  have hin : ∀ i, ∂ₜ (fun a => ∑ j, A.magneticFieldMatrix 𝓕.c a x (i, j) ^ 2) t =
+      ∑ j, ∂ₜ (fun a => A.magneticFieldMatrix 𝓕.c a x (i, j) ^ 2) t := fun i =>
+    Time.deriv_fun_sum _ _ fun j _ => hBd i j
+  have hEv : Differentiable ℝ (A.electricField 𝓕.c · x) := by fun_prop
+  rw [hfun, Time.deriv_add _ _ (.const_mul (.fun_sum fun i _ => hEd i) _) (.const_mul hBs _),
+    Time.deriv_const_mul _ (.fun_sum fun i _ => hEd i), Time.deriv_const_mul _ hBs,
+    Time.deriv_fun_sum _ _ fun i _ => hEd i,
+    Time.deriv_fun_sum _ _ fun i _ => .fun_sum fun j _ => hBd i j]
+  simp only [hin, Time.deriv_sq (hE _), Time.deriv_sq (hB _), Time.deriv_euclid hEv, mul_assoc,
+    ← Finset.mul_sum]
   ring
 
 end ElectromagneticPotential

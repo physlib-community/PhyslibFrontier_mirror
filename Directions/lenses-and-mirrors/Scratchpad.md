@@ -23,6 +23,8 @@ harmonic resonance frequencies. Later: field operators and dielectric interfaces
    (Done) Integrated energy of one cavity mode. (Done) Two-mode Maxwell superposition, field orthogonality and energy additivity.
    (Done) Corrected Jackson's resonant-cavity section throughout the standing-wave modules.
    (Done) Finite mode sums. (Done) Single polarized mode oscillator and photon energies. Next: field operators.
+   (Done) Poynting's theorem from Maxwell's equations in `d` dimensions and its check on the
+   standing wave. Next: the Poynting flux through a surface and the integrated energy balance.
 4. Later: dielectric media, refraction, lenses; quantized cavity modes and single photons.
 
 ## Done
@@ -51,7 +53,7 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - `ImagePotential.lean`: the method of images, `imagePotential A = -(lorentzReflection • A)`. The
   original plus its image solves vacuum Maxwell and meets the boundary condition. Section F has the
   uniqueness of the reflected plane wave, up to static fields.
-- `StandingWave.lean`: `standingWaveX`, normal incidence of Physlib's `harmonicWaveX`: fields,
+- `StandingWave/Basic.lean`: `standingWaveX`, normal incidence of Physlib's `harmonicWaveX`: fields,
   nodes, energy density and Poynting vector.
 
 ### The plane-parallel cavity, `Vacuum/PlaneMirror/PlaneParallelCavity/`
@@ -97,10 +99,16 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - `Vacuum/HarmonicWaveX/Basic.lean`: transverse field relation for `harmonicWaveX`.
 - `Vacuum/HarmonicWaveX/EnergyDensity.lean`: energy density with explicit permittivity factor.
 - `Vacuum/HarmonicWaveX/PoyntingVector.lean`: longitudinal flux equal to speed of
-  light times density, with zero transverse flux. `PlaneMirror/StandingWave.lean` now gives the
+  light times density, with zero transverse flux. `PlaneMirror/StandingWave/Basic.lean` now gives the
   net flux as incident flux minus incident flux at the reflected point.
 
-- `Dynamics/EnergyDensity.lean`: `energyDensity`. `Dynamics/PoyntingVector.lean`: `poyntingVector`.
+- `Dynamics/EnergyDensity.lean`: `energyDensity` and its time derivative `time_deriv_energyDensity`.
+  `Dynamics/PoyntingVector.lean`: `poyntingVector` and its divergence (`div_poyntingVector`,
+  `div_poyntingVector_eq_neg_electricField_mul_deriv_add_magneticFieldMatrix_mul_deriv`).
+- `Dynamics/PoyntingTheorem.lean`: Poynting's theorem `∂ₜ u + ∇·S = -⟪E, J⟫` from `IsExtrema`
+  (`poynting_theorem`) and its vacuum form (`poynting_theorem_of_isExtrema_zero`). `Vacuum/PlaneMirror/
+  StandingWave/EnergyConservation.lean` applies it to `standingWaveX`: the continuity equation
+  along the `x`-axis and the explicit rate of change of the energy density.
 - `Dynamics/IsExtrema.lean`: `IsExtrema.add` (superposition), `isExtrema_neg_iff`.
 - `Kinematics/MagneticFluxThrough.lean`: `magneticFluxThrough` and Faraday's law for it.
 - `Kinematics/ElectricField.lean`, `Kinematics/MagneticField.lean`: fields of sums of potentials.
@@ -113,9 +121,10 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
 - Derive the boundary condition itself (tangential E vanishes at a perfect conductor) from
   Maxwell's equations; at present it is taken as the defining property of the mirror.
 - Uniqueness of the reflected field beyond plane waves (needs an energy argument).
-- Poynting's theorem `∂ₜ u + ∇·S = -E·J` from Maxwell's equations (Physlib's
-  `time_deriv_magneticFieldMatrix`, and Gauss/Ampère from `IsExtrema`), then check it on
-  `standingWaveX`.
+- Integrated Poynting theorem: the rate of change of the energy in a region equals minus the
+  Poynting flux through its boundary (needs the divergence theorem, which Physlib may not have in
+  `d` dimensions), then use it for the cavity `PlaneParallelCavity.normalX`. The local theorem is
+  done, see `Dynamics/PoyntingTheorem.lean`.
 - Tie `energyDensity` to Physlib's `hamiltonian`. For `hA : ContDiff ℝ 2 A`, `hamiltonian` equals
   `energyDensity` plus `𝓕.ε₀ * ⟪E, grad scalarPotential⟫` plus `scalarPotential * chargeDensity`
   minus `∑ i, Aᵢ Jᵢ`, by `hamiltonian_eq_electricField_magneticField`, `energyDensity_def`,
