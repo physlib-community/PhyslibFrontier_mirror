@@ -12,8 +12,8 @@ in `PauliGroup (Fin 3)`, are proved by `decide`.
 Physlib has no register of qubits yet (only `Qubit = 𝓗[Fin 2]` and `Qubit.pauli μ : 𝓑(Qubit)` in
 `Physlib/QuantumMechanics/HilbertSpaces/Qubit/`). We use `𝓗[ι → ZMod 2]` for the register, with one
 basis state for every bit string. The labels are `ZMod 2` and not `Fin 2`, so that they have the
-same type as `xPart` and `zPart` and a bit flip is an addition. `ZMod.finEquiv 2` translates a
-label to the `Fin 2` of `Qubit`.
+same type as `xPart` and `zPart` and a bit flip is an addition. `(ZMod.finEquiv 2).symm`
+translates a label to the `Fin 2` of `Qubit`.
 
 ## Done
 
@@ -137,10 +137,34 @@ label to the `Fin 2` of `Qubit`.
   nontrivial logical Pauli anticommutes with all translates of some loop, and
   `codeDistance_toric` gives exact distance equal to the side length.
 
+- CSS `SurfaceEdge.lean`, `SurfaceRowString.lean`, `SurfaceColumnString.lean`, `SurfaceStar.lean`
+  and `SurfacePlaquette.lean`: the planar surface code lattice with `n + 1` qubits along each
+  boundary, on `SurfaceEdge n`. The edge `horizontal a b` is in row `b` and meets the
+  vertex in column `x` when `a = x.castSucc` or `a = x.succ`, so left and right are rough.
+  The edge `vertical x b` joins the rows `b.castSucc` and `b.succ`, so top and bottom are
+  smooth. This is Terhal's Figure 7 turned through 90 degrees. Stars `(x, y) : Fin n × Fin (n + 1)`
+  and plaquettes `(a, b) : Fin (n + 1) × Fin n` have weight three or four and commute.
+  The star patterns and the plaquette patterns are each linearly independent over `ZMod 2`. `surfaceRowString row stop` (phase flips) and `surfaceColumnString column stop`
+  (bit flips) use horizontal edges only. Among the generators of the opposite type, a proper prefix
+  is detected only by the one at its endpoint and a full string by none.
+  `SurfaceEdge.transpose` turns stars into plaquettes and row strings into column strings, so prove
+  results for stars and rows and transfer them.
+
 ## Next steps
 
-1. Develop planar surface codes, starting with boundary checks and their ranks.
-2. Use `LogicalBasis` for boundary-to-boundary logical strings and prove distance.
+1. The planar surface code itself: `ofChecks surfaceStar surfacePlaquette`, local syndromes, and
+   code space dimension 2 from `linearIndependent_surfaceStar` and
+   `linearIndependent_surfacePlaquette`. For `n = 0` it is a single qubit with no checks.
+2. Logical operators: a full row of phase flips and a full column of bit flips have zero
+   syndrome, by `surfaceStar_dotProduct_surfaceRowString` and
+   `surfacePlaquette_dotProduct_surfaceColumnString` with `stop = Fin.last n`. Those are about
+   the generators and `LogicalBasis` asks for the whole check spaces: `syndrome_ofChecks_eq_zero_iff`
+   and `syndrome_eq_zero_iff` pass between them. Any full row and any full column cross once, so
+   each such pair is a `LogicalBasis` with `κ = Unit`.
+3. `(surface n).stabilizerGroup.codeDistance = n + 1`. An error of smaller weight misses some full
+   row and some full column, since the rows are disjoint and so are the columns. Take that pair
+   as the logical basis: both parities vanish, so the error is trivial if undetected. No
+   deformation of strings is needed.
 
 ## Notes
 
