@@ -51,14 +51,38 @@ Done:
   where it enters the Einstein equation), never with how the definition is wired in Lean. A lemma
   stating `... = 0` is named `..._eq_zero`.
 
+- Scalar field. `CoordinateMetric/LaplaceBeltrami.lean`: the general wave operator in the covariant
+  form `laplaceBeltrami g φ p = ∑ a b, g^ab (∂_a ∂_b φ - Γ^c_ab ∂_c φ)`, which needs only
+  `christoffel` (no determinant, so not the `√|g|` form), with `laplaceBeltrami_const` and
+  `laplaceBeltrami_of_diagonal`. `CoordinateMetric/KleinGordonEquation.lean`: the proposition
+  `KleinGordonEquation g massSq φ` (`□φ - massSq φ = 0` on the domain; the parameter is the squared
+  mass because it may be negative), `kleinGordonEquation_iff_laplaceBeltrami_eq` and
+  `KleinGordonEquation.unique` (the squared mass of a field that is nonzero somewhere is unique).
+- `PoincareAdS/LaplaceBeltrami.lean`: `laplaceBeltrami`, its closed form `laplaceBeltrami_eq`
+  (`□φ = (z²/L²)(∑ a, η_aa ∂_a ∂_a φ - (d-1)/z ∂_z φ)` for any `φ`, no smoothness needed), and
+  `laplaceBeltrami_of_hasDerivAt` for a field `fun q => f (q none)` of `z` alone.
+- `PoincareAdS/ScalarMassSquared.lean`: `scalarMassSquared Δ = Δ(Δ-d)/L²` (with
+  `scalarMassSquared_mul_radius_sq`, `eq_scalarMassSquared_iff`, and `scalarMassSquared_sub`: `Δ`
+  and `d - Δ` give the same mass) and `laplaceBeltrami_rpow` (`□ z^Δ = Δ(Δ-d)/L² z^Δ`, the field is
+  `fun q => q none ^ Δ` with real `Δ`).
+- `PoincareAdS/KleinGordonEquation.lean` (imports `ScalarMassSquared.lean`; results whose statement
+  is about `KleinGordonEquation A.coordinateMetric` go here, not in `ScalarMassSquared.lean`):
+  `kleinGordonEquation_coordinateMetric_rpow`, and the mass–dimension relation
+  `kleinGordonEquation_coordinateMetric_rpow_iff`: `(□ - massSq) z^Δ = 0 ↔ Δ(Δ-d) = massSq L²`.
+
 Next steps, in order:
-1. Scalar field: the Laplace–Beltrami operator `□φ = (1/√|g|) ∂_a(√|g| g^ab ∂_b φ)` with
-   `√|g| = (L/z)^(d+1)`, so `□φ = (z²/L²)(φ_zz - (d-1)/z φ_z + η^μν φ_μν)`; then `□ z^Δ = Δ(Δ-d)/L² z^Δ`,
-   so `(□ - m²) z^Δ = 0 ↔ Δ(Δ-d) = m²L²`. Put it in `Relativity/General/PoincareAdS/` (for example
-   `ScalarField.lean`) or under `QuantumFieldTheory/`. As for the curvature, a general operator for
-   any `CoordinateMetric` should go in a general file, with the anti-de Sitter value beside it.
-2. `Δ± = d/2 ± √(d²/4 + m²L²)` are the two roots of `Δ(Δ-d) = m²L²`, and they are real iff
-   `m²L² ≥ -d²/4` (Breitenlohner–Freedman bound), equal at the bound. Then write `finished` to `Status`.
+1. `Δ± = d/2 ± √(d²/4 + m²L²)` as functions of the squared mass (for example
+   `PoincareAdS/ScalingDimension.lean`): they are the two roots of `Δ(Δ-d) = m²L²`, that is
+   `A.scalarMassSquared Δ = massSq ↔ Δ = Δ+ ∨ Δ = Δ-` when `massSq L² ≥ -d²/4`; a real root exists
+   iff `massSq L² ≥ -d²/4` (Breitenlohner–Freedman bound; `Δ(Δ-d) = (Δ - d/2)² - d²/4`); `Δ+ + Δ- = d`
+   (see `scalarMassSquared_sub`); they are equal exactly at the bound. A statement that `z^Δ±`
+   solves the Klein–Gordon equation belongs in `PoincareAdS/KleinGordonEquation.lean` or a file
+   importing it.
+2. Before writing `finished` to `Status`, decide whether the direction's "near-boundary" relation
+   also needs a field that depends on the boundary coordinates. From `laplaceBeltrami_eq`, for
+   `φ = z^Δ h(x)`: `□φ - m²φ = z^Δ ((Δ(Δ-d)/L² - m²) h + (z²/L²) η^μν ∂_μ ∂_ν h)`, so the relation is
+   the leading order as `z → 0` (McGreevy (4.36)–(4.38), where the `k² z²` term is dropped). So far
+   only the exact solution `z^Δ` (no boundary dependence) is done.
 
 Optional, not needed for the direction:
 - The sign of `Λ` in `PoincareAdS/CosmologicalConstant.lean`: `cosmologicalConstant < 0 ↔ 2 ≤ card ι`
