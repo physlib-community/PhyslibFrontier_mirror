@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
+public import PhyslibFrontier.Relativity.Poincare.SpinOperator
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 /-!
 
@@ -36,10 +37,16 @@ This is Kramers' theorem for a free massive particle.
 
 Time reversal turns a translation by the four-vector `a` into the translation by
 `-(LorentzGroup.parity • a)`, the four-vector with opposite time component and the same spatial
-part. This is the time-reversed translation.
+part. This is the time-reversed translation. Time reversal commutes with every rotation, an element
+of the little group `SU(2)` of the rest momentum.
 
-The action of time reversal on rotations, on boosts, on the spin operators and on the
-four-momentum operators is not treated here.
+Time reversal reverses the spin. It turns each spin operator `Lorentz.ISL2C.spinOperator` into
+its negative. It also reverses the momentum and keeps the energy. The four-momentum operator
+`Lorentz.ISL2C.fourMomentumOperator` along the four-vector `a` becomes the one along the parity
+transform `LorentzGroup.parity • a`. So the energy operator, along the time axis, commutes with
+time reversal, and each momentum component changes sign.
+
+The action of time reversal on boosts is not treated here.
 
 ## ii. Key results
 
@@ -55,12 +62,18 @@ four-momentum operators is not treated here.
   Kramers' theorem for half-integer spin.
 - `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation` : time reversal
   reverses the time component of a translation.
+- `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem` : time reversal
+  commutes with rotations.
+- `Lorentz.ISL2C.timeReversalSpin_spinOperator` : time reversal reverses the spin.
+- `Lorentz.ISL2C.fourMomentumOperator_timeReversalSpin` : time reversal turns the four-momentum
+  operator along a four-vector into the one along its parity transform.
 
 ## iii. Table of contents
 
 - A. Time reversal
 - B. The square of time reversal and Kramers' theorem
 - C. Poincaré transformations
+- D. Spin and four-momentum
 
 ## iv. References
 
@@ -81,7 +94,7 @@ four-momentum operators is not treated here.
 
 namespace Lorentz.ISL2C
 
-open Lorentz.Vector MeasureTheory
+open Lorentz.Vector MeasureTheory MatrixGroups
 open scoped Lorentz.Vector
 
 variable (c : SpeedOfLight) {m : ℝ} (hm : 0 < m) (n : ℕ)
@@ -200,5 +213,75 @@ lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ
     coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
   rw [h1, h2, h3, h4, LinearIsometryEquiv.map_smulₛₗ, minkowskiProduct_momentumReversal,
     map_neg, neg_div, Circle.exp_neg, Circle.coe_inv_eq_conj]
+
+/-- Time reversal commutes with every rotation in the little group `SU(2)` of a massive particle of
+spin `n / 2`. -/
+lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem (ℏ : ℝ) {R : SL(2, ℂ)}
+    (hR : R ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3)).comap SL2C.toRestrictedLorentzGroup)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) (timeReversalSpin c hm n f) := by
+  have hΛ : (SL2C.toRestrictedLorentzGroup R⁻¹).1 ∈ LorentzGroup.Rotations 3 :=
+    (littleGroupToRotations c hm.ne' ⟨R⁻¹, inv_mem hR⟩).2
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n
+      (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f),
+    (hRev).quasiMeasurePreserving.ae
+      (coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR f),
+    coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR (timeReversalSpin c hm n f),
+    (measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ).quasiMeasurePreserving.ae
+      (coeFn_timeReversalSpin c hm n f)] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, momentumReversal_smul_of_mem_rotations hΛ,
+    spinRepresentation_spinFlip hm.ne']
+
+/-!
+
+## D. Spin and four-momentum
+
+-/
+
+/-- Time reversal turns the spin operator along each coordinate axis of a massive particle of spin
+`n / 2` into its negative. -/
+lemma timeReversalSpin_spinOperator (i : Fin 3) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (spinOperator μₘ n i f) =
+      -spinOperator μₘ n i (timeReversalSpin c hm n f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n (spinOperator μₘ n i f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_spinOperator μₘ n i f),
+    Lp.coeFn_neg (spinOperator μₘ n i (timeReversalSpin c hm n f)),
+    coeFn_spinOperator μₘ n i (timeReversalSpin c hm n f),
+    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.neg_apply, h4, h5, spinFlip_toEuclideanCLM_spinMatrix_apply]
+
+/-- Time reversal sends the domain of the four-momentum operator along the four-vector `a` to the
+domain of the one along the parity transform of `a`. -/
+lemma timeReversalSpin_mem_domain_fourMomentumOperator (a : SpaceTime 3)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ} (hf : f ∈ (fourMomentumOperator μₘ a).domain) :
+    timeReversalSpin c hm n f ∈
+      (fourMomentumOperator μₘ ((LorentzGroup.parity : LorentzGroup 3) • a)).domain := by
+  refine (ContinuousLinearMap.comp_memLp'
+    (spinFlip n).toContinuousLinearEquiv.toContinuousLinearMap
+    (((mem_domain_fourMomentumOperator_iff μₘ a f).1 hf).comp_measurePreserving hRev)).ae_eq ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n f] with k hk
+  rw [Function.comp_apply, Function.comp_apply, hk, ContinuousLinearEquiv.coe_coe,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.map_smulₛₗ,
+    minkowskiProduct_momentumReversal, Complex.conj_ofReal]
+
+/-- Time reversal turns the four-momentum operator along the four-vector `a` into the one along
+the parity transform of `a`. -/
+lemma fourMomentumOperator_timeReversalSpin (a : SpaceTime 3)
+    (f : (fourMomentumOperator (E := EuclideanSpace ℂ (Fin (n + 1))) μₘ a).domain) :
+    fourMomentumOperator μₘ ((LorentzGroup.parity : LorentzGroup 3) • a)
+        ⟨_, timeReversalSpin_mem_domain_fourMomentumOperator c hm n a f.2⟩ =
+      timeReversalSpin c hm n (fourMomentumOperator μₘ a f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator μₘ _
+      ⟨_, timeReversalSpin_mem_domain_fourMomentumOperator c hm n a f.2⟩,
+    coeFn_timeReversalSpin c hm n (fourMomentumOperator μₘ a f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_fourMomentumOperator μₘ a f),
+    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, LinearIsometryEquiv.map_smulₛₗ, minkowskiProduct_momentumReversal,
+    Complex.conj_ofReal]
 
 end Lorentz.ISL2C

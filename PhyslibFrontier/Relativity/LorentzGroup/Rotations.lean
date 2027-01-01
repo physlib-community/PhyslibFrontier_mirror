@@ -8,6 +8,7 @@ module
 public import Physlib.Relativity.LorentzGroup.Rotations
 public import Physlib.Relativity.SL2C.CayleyKlein
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Basic
+public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 /-!
 
 # Rotations do not mix time and space
@@ -20,7 +21,9 @@ between the time row or column and a spatial row or column vanish. So a rotation
 the time component of a Lorentz vector, and it acts on the spatial part by the spatial block of its
 matrix. For a four-momentum, this means a rotation does not change the energy, and it rotates the
 momentum. The spatial block keeps the length of every spatial vector, and its rows are
-orthonormal.
+orthonormal. A rotation also commutes with parity `LorentzGroup.parity`, which reverses the spatial
+components. Reversing the momentum and then rotating it gives the same as rotating first. This is
+why parity and time reversal commute with rotations on one-particle states.
 
 In `3 + 1` dimensions a rotation can also turn the z axis into any direction. So every Lorentz
 vector is a rotation of the vector with the same time component and with spatial part of the same
@@ -33,6 +36,9 @@ the particles.
 
 - `LorentzGroup.rotation_val_inr_inl` : a rotation does not move the time direction into space.
 - `LorentzGroup.rotation_val_inl_inr` : a rotation does not move a spatial direction into time.
+- `LorentzGroup.rotation_mul_parity` : a rotation commutes with parity.
+- `LorentzGroup.rotation_smul_parity_smul` : rotating the parity transform of a Lorentz vector
+  gives the parity transform of the rotated vector.
 - `LorentzGroup.rotation_smul_basis_inr` : a rotation sends each spatial basis vector to a
   combination of spatial basis vectors.
 - `LorentzGroup.timeComponent_rotation_smul` : a rotation does not change the time component.
@@ -100,6 +106,27 @@ row and a spatial column vanishes. -/
 lemma rotation_val_inl_inr (R : Rotations d) (i : Fin d) : R.1.1 (Sum.inl 0) (Sum.inr i) = 0 := by
   simpa [transpose_val] using
     rotation_val_inr_inl ⟨transpose R.1, (transpose_mem_rotations R.1).mpr R.2⟩ i
+
+/-- A rotation commutes with parity, the Lorentz transformation reversing the spatial axes. -/
+lemma rotation_mul_parity (R : Rotations d) : R.1 * (parity : LorentzGroup d) = parity * R.1 := by
+  refine Subtype.ext ?_
+  rw [lorentzGroupIsGroup_mul_coe, lorentzGroupIsGroup_mul_coe, val_parity,
+    minkowskiMatrix.as_diagonal]
+  ext μ ν
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
+  rcases μ with μ | μ <;> rcases ν with ν | ν
+  · simp
+  · obtain rfl : μ = 0 := Subsingleton.elim _ _
+    simp [rotation_val_inl_inr]
+  · obtain rfl : ν = 0 := Subsingleton.elim _ _
+    simp [rotation_val_inr_inl]
+  · simp
+
+/-- Rotating the parity transform of a Lorentz vector gives the parity transform of the rotated
+vector. -/
+lemma rotation_smul_parity_smul (R : Rotations d) (v : Lorentz.Vector d) :
+    R.1 • (parity : LorentzGroup d) • v = (parity : LorentzGroup d) • R.1 • v := by
+  rw [smul_smul, smul_smul, rotation_mul_parity]
 
 /-- A rotation sends the spatial basis vector `basis (Sum.inr j)` to a combination of spatial
 basis vectors. The coefficients are the column `j` of the spatial block of its matrix. -/

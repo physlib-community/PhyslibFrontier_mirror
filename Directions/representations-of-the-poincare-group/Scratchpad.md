@@ -3506,26 +3506,35 @@ via `L2.inner_def` and `MeasurePreserving.integral_comp'`), `Θ² = (-1) ^ n`, K
 are one line each from `ContinuousLinearMap.compLpₗ_comp_compMeasurePreservingₗ_comp_eq_id` (any
 measure-preserving `e`, `e'` with `e' (e a) = a`, any semilinear `L`, `L'` with `L (L' v) = v`),
 in `Mathematics/ForMathlib/MeasureTheory/Function/LpSpace/Basic.lean` section C (reviewers
-rejected these as lemmas in the physics file, before the definition; reuse them for parity and
+rejected these as lemmas in the physics file, before the definition; reuse them for
 helicity-space time reversal). Tips: a `local notation "hRev"` for the measure-preserving proof needs parentheses for dot
 notation (`(hRev).quasiMeasurePreserving.ae`); in the inverse proofs use `refine h1.trans ?_`
-rather than `simp`/`rw` on the goal (simp exposes `.toFun` of `compMeasurePreserving`). Next
-(left out to keep the change within 500 lines; all compiled): time reversal commutes with `SU(2)`
-rotations (`Rotations.lean` `rotation_mul_parity`, `R.1 * parity = parity * R.1`, by `Subtype.ext`,
-`ext μ ν`, `val_parity`, `minkowskiMatrix.as_diagonal`, `Matrix.mul_diagonal`, `diagonal_mul`, then
-cases on `μ`, `ν` with `rotation_val_inl_inr`/`_inr_inl`; `rotation_smul_parity_smul`; then in
-`MomentumReversal.lean` `momentumReversal_smul_of_mem_rotations`, and in `TimeReversalSpin.lean` an
-a.e. chase with `coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem`, the rotation of `R⁻¹` from
-`littleGroupToRotations c hm.ne' ⟨R⁻¹, inv_mem hR⟩` and `spinRepresentation_spinFlip hm.ne'`); the spin operators,
-`Θ S_i = -S_i Θ` (a.e. chase with `coeFn_spinOperator` and `spinFlip_toEuclideanCLM_spinMatrix_apply`;
-needs importing `SpinOperator.lean`), and the four-momentum operators, `Θ P_a = P_{parity • a} Θ` with the domain statement (the domain proof is `comp_memLp'` of the spin flip CLM applied to
-`MemLp.comp_measurePreserving`, then `Complex.conj_ofReal` and `minkowskiProduct_momentumReversal`;
-it compiled); time reversal and boosts, `Θ U(a, A) Θ⁻¹ = U(-(parity • a), (A⁻¹)ᴴ)` (needs
-`toLorentzGroup (A⁻¹)ᴴ = parity * toLorentzGroup A * parity` and, for `standardBoost`, the Wigner
-element of `(A⁻¹)ᴴ` at `parity • p` equal to that of `A` at `p`, from `standardBoost_parity_smul`,
-Hermiticity and unitarity of the Wigner element); parity on the one-particle space
-(`f ↦ f ∘ momentumReversal`, linear, commuting with the spin); time reversal for the helicity
-spaces (reverses momentum but keeps helicity).
+rather than `simp`/`rw` on the goal (simp exposes `.toFun` of `compMeasurePreserving`).
+
+Done: time reversal with rotations, spin and four-momentum, and parity on the massive spin `j`
+space. `LorentzGroup/Rotations.lean` (now imports frontier `LorentzGroup/Basic.lean`)
+`rotation_mul_parity`, `rotation_smul_parity_smul`; `MomentumReversal.lean` (imports
+`Rotations.lean`) `momentumReversal_smul_of_mem_rotations` (`Λ : restricted 3`, `Λ.1 ∈ Rotations 3`).
+`TimeReversalSpin.lean` (now imports `SpinOperator.lean`, opens `MatrixGroups`):
+`timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem` (SU(2) rotations commute; the
+rotation of `R⁻¹` is `(littleGroupToRotations c hm.ne' ⟨R⁻¹, inv_mem hR⟩).2`),
+`timeReversalSpin_spinOperator` (`Θ S_i = -S_i Θ`), `timeReversalSpin_mem_domain_fourMomentumOperator`
+and `fourMomentumOperator_timeReversalSpin` (`P_{parity • a} Θ = Θ P_a`). New
+`Poincare/ParitySpin.lean`: `ISL2C.paritySpin c hm n` (unitary `≃ₗᵢ[ℂ]`,
+`LinearEquiv.ofInvolutive (Lp.compMeasurePreservingₗ ℂ _ hR)`, intrinsic parity `1`),
+`coeFn_paritySpin`, `paritySpin_paritySpin`, translations (`U(parity • a)`), SU(2) rotations,
+`paritySpin_spinOperator` (commutes), four-momentum (domain and `P_{parity • a}`),
+`paritySpin_timeReversalSpin`. Tips: in an involution proof for `compMeasurePreservingₗ`, `rw` with
+`Lp.coeFn_compMeasurePreserving` fails (the ₗ coercion differs syntactically); use
+`Lp.ext ((Lp.coeFn_compMeasurePreserving _ hR).trans ?_)` and `exact hk.trans …`; the `SU(2)`
+proofs pull back along `(measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ)`. Next
+(not done): time reversal and parity with boosts, `Θ U(a, A) Θ⁻¹ = U(-(parity • a), (A⁻¹)ᴴ)` and
+`P U(a, A) P⁻¹ = U(parity • a, (A⁻¹)ᴴ)` (needs `toLorentzGroup (A⁻¹)ᴴ = parity * toLorentzGroup A *
+parity` and, for `standardBoost`, the Wigner element of `(A⁻¹)ᴴ` at `parity • p` equal to that of `A`
+at `p`, from `standardBoost_parity_smul`, Hermiticity and unitarity of the Wigner element); a
+nontrivial intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
+`gamma_inl_zero_vSpinor_apply`); parity and time reversal for the helicity spaces (both reverse the
+momentum; parity reverses the helicity, time reversal keeps it); the helicity operator under both.
 
 ## Next steps
 
@@ -3554,8 +3563,9 @@ spaces (reverses momentum but keeps helicity).
    `spinOneHalfRepresentation`, see Done; so are charge conjugation of position-space Dirac
    fields, the negative-frequency plane waves `v(p) e^{+i p x}`, Majorana plane waves and the
    charge conjugate of the Dirac plane-wave integral, see Done; so is the antiunitary spin flip
-   `Lorentz.Vector.spinFlip` on every `spinRepresentation c m n`, and time reversal
-   `timeReversalSpin` on the massive spin `j` one-particle space, see Done), a general Dirac field with both
+   `Lorentz.Vector.spinFlip` on every `spinRepresentation c m n`, time reversal
+   `timeReversalSpin` on the massive spin `j` one-particle space with rotations, spin and
+   four-momentum, and parity `paritySpin` there, see Done), a general Dirac field with both
    frequencies (particle integral plus antiparticle integral, and its Majorana condition for
    `L²` pairs `(ξ, -ε ξ*)`), and `uSpinor` in the Dirac plane-wave integral of
    `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,

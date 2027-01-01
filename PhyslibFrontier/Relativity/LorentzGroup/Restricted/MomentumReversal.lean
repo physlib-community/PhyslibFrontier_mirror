@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
 public import PhyslibFrontier.Relativity.LorentzGroup.Basic
+public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 /-!
 
 # Momentum reversal on a momentum orbit
@@ -25,7 +26,8 @@ one-particle wave function.
 Reversing the momentum twice gives back the four-momentum. The energy does not change. The
 component of the reversed four-momentum along a four-vector `a` is the component of the original
 one along the parity transform of `a`. Momentum reversal is a measurable bijection with measurable
-inverse.
+inverse. It commutes with every rotation, since reversing the momentum and then rotating it gives
+the same four-momentum as rotating first.
 
 ## ii. Key results
 
@@ -35,6 +37,8 @@ inverse.
 - `Lorentz.Vector.timeComponent_momentumReversal` : momentum reversal keeps the energy.
 - `Lorentz.Vector.minkowskiProduct_momentumReversal` : the component along a four-vector after
   momentum reversal is the component along the parity transform of that four-vector.
+- `Lorentz.Vector.momentumReversal_smul_of_mem_rotations` : momentum reversal commutes with
+  rotations.
 
 ## iii. Table of contents
 
@@ -110,6 +114,15 @@ lemma minkowskiProduct_momentumReversal (k : MulAction.orbit (restricted 3) q) (
     ⟪(momentumReversal q k : Vector 3), a⟫ₘ =
       ⟪(k : Vector 3), (parity : LorentzGroup 3) • a⟫ₘ :=
   minkowskiProduct_parity_smul_left _ _
+
+/-- Momentum reversal commutes with every rotation. -/
+lemma momentumReversal_smul_of_mem_rotations {Λ : restricted 3} (hΛ : Λ.1 ∈ Rotations 3)
+    (k : MulAction.orbit (restricted 3) q) :
+    momentumReversal q (Λ • k) = Λ • momentumReversal q k := by
+  refine Subtype.ext ?_
+  rw [coe_momentumReversal_apply, MulAction.orbit.coe_smul, MulAction.orbit.coe_smul,
+    coe_momentumReversal_apply, Subgroup.smul_def, Subgroup.smul_def]
+  exact (rotation_smul_parity_smul ⟨Λ.1, hΛ⟩ _).symm
 
 end Vector
 
