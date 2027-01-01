@@ -80,6 +80,7 @@ import PhyslibFrontier.CondensedMatter.Crystal.Embedding.ReciprocalLattice
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.Basic
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.DiracPoint
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.EnergyBand
+import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.FermiVelocity
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.NearestNeighbourGraph
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.ReciprocalVector
 import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.StructureFactor
@@ -251,6 +252,8 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Sqrt
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod

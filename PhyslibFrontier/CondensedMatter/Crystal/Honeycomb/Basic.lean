@@ -134,6 +134,20 @@ lemma vector_honeycomb_basisFun (j : Fin 2) :
       ![!₂[3 * a / 2, √3 * a / 2], !₂[3 * a / 2, -(√3 * a / 2)]] j := by
   rw [vector_honeycomb_eq_vector_ofVectors, vector_ofVectors_basisFun]
 
+/-- With the carbon-carbon distance `a`, the scalar product of a vector `q` of the plane with the
+primitive vector `a₁` is `a/2 (3 q 0 + √3 q 1)`. -/
+lemma inner_vector_honeycomb_one_zero (q : EuclideanSpace ℝ (Fin 2)) :
+    ⟪q, (honeycomb a).vector ![1, 0]⟫ = a / 2 * (3 * q 0 + √3 * q 1) := by
+  simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
+  ring
+
+/-- With the carbon-carbon distance `a`, the scalar product of a vector `q` of the plane with the
+primitive vector `a₂` is `a/2 (3 q 0 - √3 q 1)`. -/
+lemma inner_vector_honeycomb_zero_one (q : EuclideanSpace ℝ (Fin 2)) :
+    ⟪q, (honeycomb a).vector ![0, 1]⟫ = a / 2 * (3 * q 0 - √3 * q 1) := by
+  simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
+  ring
+
 /-- The site of sublattice A in the cell `n` is at the vector of the translation `n`. -/
 lemma position_honeycomb_A (n : Fin 2 → ℤ) :
     (honeycomb a).position ⟨n, HoneycombSublattice.A⟩ = (honeycomb a).vector n := by

@@ -186,9 +186,28 @@
   (`exists_forall_energyBand_le`, `exists_forall_le_energyBand`, by compactness of the zone),
   also for every honeycomb model (`exists_forall_energyBand_honeycomb_le`, `exists_forall_le_energyBand_honeycomb`).
 
+- `Honeycomb/StructureFactor` section D: `f(K + q)` is `(3a/2)(q 1 - I q 0)` up to
+  `(9/2) a² ‖q‖²` for every `q` (uses `coe_blochPhase_honeycombDiracPoint_K_apply_one_zero` and
+  `_zero_one` in `Honeycomb/DiracPoint`), hence `|‖f(K+q)‖ - (3a/2)‖q‖| ≤ (9/2) a² ‖q‖²`.
+  `Honeycomb/FermiVelocity`: `honeycombFermiVelocity a t = 3 a |t| / 2` (`ħ = 1`); both bands of
+  nearest-neighbour graphene are cones `±v_F ‖q‖` at either valley, with quadratic error bounds, and
+  the upper band has slope `v_F` (`tendsto_..._div_norm`); for a gapped model the splitting is that
+  of a massive Dirac fermion, `√((V A - V B)² + 4 (v_F ‖q‖)²)`, with error `9 |t| a² ‖q‖²`.
+  `Real.abs_sqrt_add_sq_sub_sqrt_add_sq_le` (ForMathlib `Analysis/SpecialFunctions/Sqrt`) is the
+  Lipschitz bound used for the massive Dirac splitting.
+  `exists_norm_eq_energyBand_honeycombDiracPoint_add_eq` in `Honeycomb/EnergyBand` reduces the
+  valley `K'` to `K`.
+  The scalar products of a plane vector with `a₁`, `a₂` are `inner_vector_honeycomb_one_zero` and
+  `_zero_one` in `Honeycomb/Basic`.
+  `Complex.norm_exp_I_mul_ofReal_sub_one_sub_I_mul_ofReal_le` (ForMathlib
+  `Analysis/SpecialFunctions/Trigonometric/Bounds`) bounds `exp (I x) - 1 - I x` by `x²`.
+
 ## Next steps
 
-4. Graphene: include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
+4. Graphene: include next-nearest hopping `t'` (Eq. (6) of Castro Neto et al., bands shifted by
+   `-t' f(k)`, so the cone is tilted and the Dirac point energy moves).
+4b. Dirac Hamiltonian: the `2 × 2` Bloch Hamiltonian near a valley is `v_F (σ · q)` up to the
+   phase convention, with the chirality of the two valleys; eigenvectors of the gapped cone.
 5. Descend Hamiltonian and band data to the torus.
 6. Bloch's theorem: with periodic boundary conditions (a finite
    translation group) the Bloch waves span the wave functions on the sites.

@@ -35,6 +35,9 @@ the hexagonal zone. The same holds for `K'`, with `b₂` and `b₁ + b₂`.
 - `Crystal.Embedding.blochPhase_honeycombDiracPoint_K_ne_K'` : the two Dirac points have different
   Bloch phases.
 - `Crystal.Embedding.blochPhase_neg_honeycombDiracPoint_K` : time reversal exchanges the valleys.
+- `Crystal.Embedding.coe_blochPhase_honeycombDiracPoint_K_apply_one_zero` and
+  `Crystal.Embedding.coe_blochPhase_honeycombDiracPoint_K_apply_zero_one` : the Bloch phases of `K`
+  for the two primitive translations.
 - `Crystal.Embedding.honeycombDiracPoint_mem_firstBrillouinZone` : the Dirac points lie in the
   first Brillouin zone.
 - `Crystal.Embedding.norm_honeycombDiracPoint_sub_sum_honeycombReciprocalVector_eq_norm`,
@@ -124,23 +127,65 @@ lemma blochPhase_neg_honeycombDiracPoint_K (ha : a ≠ 0) :
   rw [vector_honeycomb_basisFun]
   fin_cases j <;> simp [PiLp.inner_apply, Fin.sum_univ_two] <;> field_simp <;> ring
 
+/-- The Dirac point `K` pairs with the first primitive translation of graphene, with
+carbon-carbon distance `a`, to the phase angle `π + π/3`. -/
+lemma inner_honeycombDiracPoint_K_vector_one_zero (ha : a ≠ 0) :
+    inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![1, 0]) = π + π / 3 := by
+  rw [inner_vector_honeycomb_one_zero]
+  simp only [Fin.isValue, honeycombDiracPoint_K, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  field_simp
+
+/-- The Dirac point `K` pairs with the second primitive translation of graphene, with
+carbon-carbon distance `a`, to the phase angle `π - π/3`. -/
+lemma inner_honeycombDiracPoint_K_vector_zero_one (ha : a ≠ 0) :
+    inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![0, 1]) = π - π / 3 := by
+  rw [inner_vector_honeycomb_zero_one]
+  simp only [Fin.isValue, honeycombDiracPoint_K, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one]
+  field_simp
+
+open Complex in
+/-- With carbon-carbon distance `a`, the Bloch phase of the Dirac point `K` for the first
+primitive translation is `-1/2 - (√3/2) I`. -/
+lemma coe_blochPhase_honeycombDiracPoint_K_apply_one_zero (ha : a ≠ 0) :
+    ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![1, 0] : ℂ) =
+      -1 / 2 - (√3 / 2 : ℝ) * I := by
+  have hc : Real.cos (π + π / 3) = -1 / 2 := by
+    rw [Real.cos_add, Real.cos_pi, Real.sin_pi, Real.cos_pi_div_three]
+    ring
+  have hs : Real.sin (π + π / 3) = -(√3 / 2) := by
+    rw [Real.sin_add, Real.cos_pi, Real.sin_pi, Real.sin_pi_div_three]
+    ring
+  rw [coe_blochPhase_apply, inner_honeycombDiracPoint_K_vector_one_zero ha, mul_comm I,
+    exp_ofReal_mul_I, hc, hs]
+  push_cast
+  ring
+
+open Complex in
+/-- With carbon-carbon distance `a`, the Bloch phase of the Dirac point `K` for the second
+primitive translation is `-1/2 + (√3/2) I`. -/
+lemma coe_blochPhase_honeycombDiracPoint_K_apply_zero_one (ha : a ≠ 0) :
+    ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![0, 1] : ℂ) =
+      -1 / 2 + (√3 / 2 : ℝ) * I := by
+  have hc : Real.cos (π - π / 3) = -1 / 2 := by
+    rw [Real.cos_sub, Real.cos_pi, Real.sin_pi, Real.cos_pi_div_three]
+    ring
+  have hs : Real.sin (π - π / 3) = √3 / 2 := by
+    rw [Real.sin_sub, Real.cos_pi, Real.sin_pi, Real.sin_pi_div_three]
+    ring
+  rw [coe_blochPhase_apply, inner_honeycombDiracPoint_K_vector_zero_one ha, mul_comm I,
+    exp_ofReal_mul_I, hc, hs]
+  push_cast
+  ring
+
 /-- The three nearest-neighbour cell phases cancel at the valley centre `K` for
 carbon-carbon distance `a`. -/
 lemma one_add_blochPhase_honeycombDiracPoint_K_add_eq_zero (ha : a ≠ 0) :
     1 + ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![1, 0] : ℂ) +
       (honeycomb a).blochPhase (honeycombDiracPoint a .K) ![0, 1] = 0 := by
-  have h₁ : inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![1, 0]) =
-      π + π / 3 := by
-    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
-    field_simp
-  have h₂ : inner ℝ (honeycombDiracPoint a .K) ((honeycomb a).vector ![0, 1]) =
-      π - π / 3 := by
-    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two]
-    field_simp
-    ring
-  rw [coe_blochPhase_apply, coe_blochPhase_apply, h₁, h₂, mul_comm Complex.I,
-    mul_comm Complex.I, Complex.exp_ofReal_mul_I, Complex.exp_ofReal_mul_I]
-  simp [Real.cos_add, Real.cos_sub, Real.sin_add, Real.sin_sub]
+  rw [coe_blochPhase_honeycombDiracPoint_K_apply_one_zero ha,
+    coe_blochPhase_honeycombDiracPoint_K_apply_zero_one ha]
   ring
 
 /-! ## C. The Dirac points in the first Brillouin zone -/

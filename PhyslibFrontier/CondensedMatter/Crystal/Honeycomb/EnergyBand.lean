@@ -29,6 +29,8 @@ Each band of every honeycomb model attains its highest and its lowest energy.
 - `Crystal.TightBindingModel.energyBand_honeycombDiracPoint_K_add` : opposite displacements
   from the two valley centres give the same energies for real hopping amplitudes.
 
+- `Crystal.TightBindingModel.exists_norm_eq_energyBand_honeycombDiracPoint_add_eq` : a displacement
+  from either valley centre has the energies of a displacement of the same length from `K`.
 - `Crystal.TightBindingModel.energyBand_honeycombTightBindingModel_zero` : the upper band from the
   sublattice energies and the hopping contribution.
 - `Crystal.TightBindingModel.isLeast_energyBand_honeycombTightBindingModel_sub` :
@@ -82,6 +84,19 @@ lemma energyBand_honeycombDiracPoint_K_eq_K' (ha : a ≠ 0)
     T.energyBand (Embedding.honeycomb a) (Embedding.honeycombDiracPoint a .K) =
       T.energyBand (Embedding.honeycomb a) (Embedding.honeycombDiracPoint a .K') := by
   simpa using T.energyBand_honeycombDiracPoint_K_add ha h 0
+
+/-- For a real-space tight-binding Hamiltonian with real matrix elements on the honeycomb crystal
+with carbon-carbon distance `a`, the energies at a displacement from either valley centre are the
+energies at a displacement of the same length from the valley centre `K`. -/
+lemma exists_norm_eq_energyBand_honeycombDiracPoint_add_eq (ha : a ≠ 0)
+    (h : ∀ x y, conj (T.matrixElement x y) = T.matrixElement x y)
+    (v : HoneycombValley) (q : EuclideanSpace ℝ (Fin 2)) :
+    ∃ p : EuclideanSpace ℝ (Fin 2), ‖p‖ = ‖q‖ ∧
+      T.energyBand (Embedding.honeycomb a) (Embedding.honeycombDiracPoint a v + q) =
+        T.energyBand (Embedding.honeycomb a) (Embedding.honeycombDiracPoint a .K + p) := by
+  cases v
+  · exact ⟨q, rfl, rfl⟩
+  · exact ⟨-q, norm_neg q, by rw [T.energyBand_honeycombDiracPoint_K_add ha h, sub_neg_eq_add]⟩
 
 /-! ## B. Band splitting from hopping and sublattice asymmetry -/
 

@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.CondensedMatter.Crystal.Honeycomb.DiracPoint
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 
 # Honeycomb structure factor
@@ -17,18 +18,24 @@ The cell convention assigns unit phase to the bond inside the reference cell.
 Using the actual bond vectors instead multiplies the structure factor by a common phase.
 In graphene destructive interference is complete precisely at the two valley centres modulo
 reciprocal lattice vectors.
+Near the valley centre `K` the structure factor is linear in the displacement, up to a quadratic
+error. With the carbon-carbon distance `a`, its magnitude is then `3a/2` times the length of the
+displacement.
 
 ## ii. Key results
 
 - `Crystal.Embedding.norm_honeycombStructureFactor_honeycomb_sq` : the cosine form of the
   squared magnitude in graphene.
 - `Crystal.Embedding.honeycombStructureFactor_honeycomb_eq_zero_iff` : the two classes of zeros.
+- `Crystal.Embedding.abs_norm_honeycombStructureFactor_honeycombDiracPoint_K_add_sub_le` : the
+  magnitude near the valley centre `K` is `3a/2` times the displacement, up to a quadratic error.
 
 ## iii. Table of contents
 
 - A. Cell phases
 - B. Bond phases and planar dispersion
 - C. Destructive interference
+- D. Linearisation at the valley centre
 
 ## iv. References
 
@@ -106,10 +113,12 @@ lemma honeycombStructureFactor_honeycomb_eq_cos :
   let x := 3 * a * p 0 / 2
   let y := √3 * a * p 1 / 2
   have h₁ : ⟪p, (honeycomb a).vector ![1, 0]⟫ = x + y := by
-    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two, x, y]
+    rw [inner_vector_honeycomb_one_zero]
+    simp only [x, y]
     ring
   have h₂ : ⟪p, (honeycomb a).vector ![0, 1]⟫ = x - y := by
-    simp [vector_honeycomb, PiLp.inner_apply, Fin.sum_univ_two, x, y]
+    rw [inner_vector_honeycomb_zero_one]
+    simp only [x, y]
     ring
   rw [honeycombStructureFactor_eq, coe_blochPhase_apply, coe_blochPhase_apply, h₁, h₂,
     mul_comm I, mul_comm I, exp_ofReal_mul_I, exp_ofReal_mul_I, exp_ofReal_mul_I,
@@ -222,5 +231,62 @@ lemma honeycombStructureFactor_honeycomb_eq_zero_iff (ha : a ≠ 0) :
   · rintro ⟨v, hv⟩
     rw [honeycombStructureFactor_eq, hv, ← honeycombStructureFactor_eq,
       honeycombStructureFactor_honeycombDiracPoint ha]
+
+/-! ## D. Linearisation at the valley centre -/
+
+open Complex in
+/-- With carbon-carbon distance `a`, the graphene structure factor at a displacement `q` from the
+valley centre `K` is linear in `q` up to a quadratic error. -/
+lemma norm_honeycombStructureFactor_honeycombDiracPoint_K_add_sub_le (ha : a ≠ 0)
+    (q : EuclideanSpace ℝ (Fin 2)) :
+    ‖(honeycomb a).honeycombStructureFactor (honeycombDiracPoint a .K + q) -
+        (3 * a / 2 : ℝ) * ((q 1 : ℂ) - I * q 0)‖ ≤ 9 / 2 * a ^ 2 * ‖q‖ ^ 2 := by
+  let φ₁ := a / 2 * (3 * q 0 + √3 * q 1)
+  let φ₂ := a / 2 * (3 * q 0 - √3 * q 1)
+  have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hφ : φ₁ ^ 2 + φ₂ ^ 2 ≤ 9 / 2 * a ^ 2 * ‖q‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
+    simp only [Fin.sum_univ_two, φ₁, φ₂, RCLike.inner_apply, conj_trivial]
+    nlinarith [mul_nonneg (sq_nonneg a) (sq_nonneg (q 0)),
+      mul_nonneg (sq_nonneg a) (sq_nonneg (q 1))]
+  have key : (honeycomb a).honeycombStructureFactor (honeycombDiracPoint a .K + q) -
+        (3 * a / 2 : ℝ) * ((q 1 : ℂ) - I * q 0) =
+      ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![1, 0] : ℂ) *
+        (exp (I * φ₁) - 1 - I * φ₁) +
+      ((honeycomb a).blochPhase (honeycombDiracPoint a .K) ![0, 1] : ℂ) *
+        (exp (I * φ₂) - 1 - I * φ₂) := by
+    rw [honeycombStructureFactor_eq, blochPhase_add, mul_apply, mul_apply, Circle.coe_mul,
+      Circle.coe_mul, (honeycomb a).coe_blochPhase_apply q ![1, 0],
+      (honeycomb a).coe_blochPhase_apply q ![0, 1], inner_vector_honeycomb_one_zero,
+      inner_vector_honeycomb_zero_one, coe_blochPhase_honeycombDiracPoint_K_apply_one_zero ha,
+      coe_blochPhase_honeycombDiracPoint_K_apply_zero_one ha]
+    have h3' : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by exact_mod_cast h3
+    simp only [φ₁, φ₂]
+    push_cast
+    linear_combination (-((a : ℂ) * q 1 / 2) * I ^ 2) * h3' +
+      (-(3 * (a : ℂ) * q 1 / 2)) * I_sq
+  rw [key]
+  refine (norm_add_le _ _).trans (le_trans ?_ hφ)
+  rw [norm_mul, norm_mul, Circle.norm_coe, Circle.norm_coe, one_mul, one_mul]
+  exact add_le_add (Complex.norm_exp_I_mul_ofReal_sub_one_sub_I_mul_ofReal_le φ₁)
+    (Complex.norm_exp_I_mul_ofReal_sub_one_sub_I_mul_ofReal_le φ₂)
+
+/-- With carbon-carbon distance `a`, the magnitude of the graphene structure factor at a
+displacement `q` from the valley centre `K` is `3a/2` times the length of `q`, up to a quadratic
+error. -/
+lemma abs_norm_honeycombStructureFactor_honeycombDiracPoint_K_add_sub_le (ha : 0 < a)
+    (q : EuclideanSpace ℝ (Fin 2)) :
+    |‖(honeycomb a).honeycombStructureFactor (honeycombDiracPoint a .K + q)‖ -
+        3 * a / 2 * ‖q‖| ≤ 9 / 2 * a ^ 2 * ‖q‖ ^ 2 := by
+  have hL : ‖((3 * a / 2 : ℝ) : ℂ) * ((q 1 : ℂ) - Complex.I * q 0)‖ = 3 * a / 2 * ‖q‖ := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+    congr 1
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm, Complex.normSq_apply,
+      ← real_inner_self_eq_norm_sq, PiLp.inner_apply]
+    simp [Fin.sum_univ_two]
+    ring
+  rw [← hL]
+  exact (abs_norm_sub_norm_le _ _).trans
+    (norm_honeycombStructureFactor_honeycombDiracPoint_K_add_sub_le ha.ne' q)
 
 end Physlib.CondensedMatter.Crystal.Embedding
