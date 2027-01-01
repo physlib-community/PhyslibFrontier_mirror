@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.IsLorentzCovariant.SectorMeanCharge
 public import PhyslibFrontier.QFT.MomentumSector.SectorTraceForm
+public import PhyslibFrontier.QFT.IsLorentzCovariant.InternalSymmetryAlgebra
 /-!
 
 # Lorentz covariance of the trace form
@@ -26,6 +27,12 @@ orthochronous Lorentz transformation, the mass shell is a single orbit. So inter
 have the same trace form on every sector of the shell as on the particle at rest. This needs
 neither scattering nor continuity.
 
+When the one-particle states carry an inner product, the trace form of a Hermitian symmetry with
+itself is never negative. For a massive particle whose sharp states lie on its mass shell, an
+internal symmetry is fixed by its action on the particle at rest. So a nonzero Hermitian internal
+symmetry has a positive trace form with itself on every sector of the shell. This is the
+positive invariant form which makes the internal symmetry algebra compact in Weinberg's argument.
+
 ## ii. Key results
 
 - `PairChannel.IsLorentzCovariant.sectorTraceForm_conj` : Lorentz covariance of the trace form.
@@ -33,11 +40,15 @@ neither scattering nor continuity.
   the same trace form along a Lorentz orbit.
 - `PairChannel.IsLorentzCovariant.sectorTraceForm_eq_of_mem_massShell` : internal symmetries
   have the same trace form on every sector of a massive shell.
+- `PairChannel.IsLorentzCovariant.sectorTraceForm_self_pos_iff_of_mem_massShell` : a Hermitian
+  internal symmetry has a positive trace form with itself on the shell exactly when it is
+  nonzero.
 
 ## iii. Table of contents
 
 - A. Lorentz covariance of the trace form
 - B. Internal symmetries
+- C. Hermitian internal symmetries
 
 ## iv. References
 
@@ -62,6 +73,8 @@ open Lorentz.Vector
 namespace PairChannel
 
 attribute [local instance 100] LieRing.ofAssociativeRing
+
+section Algebraic
 
 variable {H : Type*}
 variable? [AlgebraicOneParticleSpace H] => [AddCommGroup H] [Module ℂ H]
@@ -155,5 +168,56 @@ lemma IsLorentzCovariant.sectorTraceForm_sub_eq_of_mem_massShell
   rw [h.sectorTraceForm_eq_of_mem_massShell hΛ hm hQ hR hp,
     h.sectorMeanCharge_eq_of_mem_massShell hΛ hm hQ hp,
     h.sectorMeanCharge_eq_of_mem_massShell hΛ hm hR hp]
+
+end Algebraic
+
+/-!
+
+## C. Hermitian internal symmetries
+
+-/
+
+section Hermitian
+
+open scoped ComplexOrder
+
+variable {H : Type*}
+variable? [InnerProductOneParticleSpace H] => [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {d : ℕ} {G : Type*} [Group G]
+variable {S : Module.End ℂ (H ⊗[ℂ] H)} {P : Fin 1 ⊕ Fin d → Module.End ℂ H}
+variable {Λ : G →* LorentzGroup d} {U : G →* (H ≃ₗ[ℂ] H)}
+variable (h : IsLorentzCovariant P Λ U) {c : SpeedOfLight} {m : ℝ}
+include h
+
+/-- For a massive particle whose sharp states lie on its mass shell and which has finitely many
+states at rest, a Hermitian internal symmetry has a positive trace form with itself at rest
+exactly when it is nonzero. -/
+lemma IsLorentzCovariant.sectorTraceForm_restMomentum_self_pos_iff
+    (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hs : ⨆ p ∈ massShell c m, momentumSector P p = ⊤)
+    [FiniteDimensional ℂ (momentumSector P (restMomentum c m))]
+    {Q : internalSymmetryAlgebra S P U}
+    (hH : ((Q : translationCentralizer S P) : Module.End ℂ H).IsSymmetric) :
+    0 < sectorTraceForm (restMomentum c m) (Q : translationCentralizer S P) Q ↔ Q ≠ 0 := by
+  rw [sectorTraceForm_self_pos_iff hH, not_iff_not]
+  refine ⟨fun h0 => h.injective_sectorAction_restMomentum hΛ hm hs ?_, fun h0 => by
+    rw [h0, ZeroMemClass.coe_zero, map_zero]⟩
+  simpa only [LieHom.coe_comp, Function.comp_apply, LieSubalgebra.coe_incl, map_zero] using h0
+
+/-- For a massive particle whose sharp states lie on its mass shell and which has finitely many
+states at rest, a Hermitian internal symmetry has a positive trace form with itself on every
+sector of the shell exactly when it is nonzero. -/
+lemma IsLorentzCovariant.sectorTraceForm_self_pos_iff_of_mem_massShell
+    (hΛ : LorentzGroup.restricted d ≤ Λ.range) (hm : 0 < m)
+    (hs : ⨆ p ∈ massShell c m, momentumSector P p = ⊤)
+    [FiniteDimensional ℂ (momentumSector P (restMomentum c m))]
+    {Q : internalSymmetryAlgebra S P U}
+    (hH : ((Q : translationCentralizer S P) : Module.End ℂ H).IsSymmetric)
+    {p : Lorentz.Vector d} (hp : p ∈ massShell c m) :
+    0 < sectorTraceForm p (Q : translationCentralizer S P) Q ↔ Q ≠ 0 := by
+  rw [h.sectorTraceForm_eq_of_mem_massShell hΛ hm Q.2 Q.2 hp,
+    h.sectorTraceForm_restMomentum_self_pos_iff hΛ hm hs hH]
+
+end Hermitian
 
 end PairChannel

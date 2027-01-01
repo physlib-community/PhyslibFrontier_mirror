@@ -141,6 +141,13 @@ lemma IsCollisionInvariant.add_const (hq : IsCollisionInvariant c m q) (a : A) :
     IsCollisionInvariant c m (fun p => q p + a) :=
   hq.add (isCollisionInvariant_const a)
 
+/-- An additive function of a collision invariant, such as its real part, is a collision
+invariant. -/
+lemma IsCollisionInvariant.comp_addMonoidHom {B : Type*} [AddCommGroup B]
+    (hq : IsCollisionInvariant c m q) (f : A →+ B) : IsCollisionInvariant c m (f ∘ q) := by
+  intro p k p' k' hp hk hp' hk' h
+  simp only [Function.comp_apply, ← map_add, hq hp hk hp' hk' h]
+
 /-!
 
 ## B. Linear functions of the four-momentum

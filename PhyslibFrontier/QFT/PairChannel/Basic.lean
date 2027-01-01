@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.Tactic.Variable
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Defs
 /-!
 
 # Two-particle scattering channels
@@ -18,10 +19,13 @@ We model a channel by momentum-labelled one-particle kets and bras. Pairs live i
 an ordered algebraic tensor product. This lets us study the algebra of additive
 symmetries without assuming that sharp momentum states are normalizable.
 The scattering map may represent just the two-to-two block and need not be unitary.
+When Hermiticity of the symmetry generators matters, the one-particle states carry an inner
+product, as for momenta quantized in a box, where sharp momentum states are normalizable.
 
 ## ii. Key results
 
 - `PairChannel.matrixElement` : scattering between product states.
+- `InnerProductOneParticleSpace` : one-particle states with an inner product.
 
 ## iii. Table of contents
 
@@ -50,6 +54,11 @@ open scoped TensorProduct
 /-- A complex one-particle state space without an inner product or completeness assumption. -/
 @[variable_alias]
 structure AlgebraicOneParticleSpace (H : Type*) [AddCommGroup H] [Module ℂ H]
+
+/-- A complex one-particle state space with an inner product, without a completeness assumption.
+Its sharp momentum states are normalizable, as for momenta quantized in a box. -/
+@[variable_alias]
+structure InnerProductOneParticleSpace (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
 /-- One-particle external states for an ordered two-particle scattering channel.
 The momentum labels `V` need not index a basis of the state space `H`.

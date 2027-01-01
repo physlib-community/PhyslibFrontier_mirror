@@ -30,6 +30,13 @@ form itself is then a collision invariant. In two or more space dimensions and f
 mass, a continuous trace form of such symmetries is a linear function of the four-momentum plus
 a constant. This is the step of the Coleman–Mandula theorem which starts on the semisimple part.
 
+When the one-particle states carry an inner product and the symmetries are Hermitian, their
+trace form is real, and the trace form of a symmetry with itself is the mean squared norm of its
+action on an orthonormal basis of the sector. It is never negative, and it vanishes only when the
+symmetry acts trivially on the sector. On a mass shell, the trace form of a Hermitian symmetry
+with zero trace on every sector with itself is then a nonnegative affine function of the
+four-momentum.
+
 ## ii. Key results
 
 - `PairChannel.sectorTraceForm` : the trace form of the sharp states of a momentum.
@@ -41,12 +48,20 @@ a constant. This is the step of the Coleman–Mandula theorem which starts on th
   invariant.
 - `PairChannel.exists_sectorTraceForm_eq_sum_mul_add` : such a continuous trace form is a linear
   function of the four-momentum plus a constant on the shell.
+- `PairChannel.sectorTraceForm_im_eq_zero` : Hermitian symmetries have a real trace form.
+- `PairChannel.sectorTraceForm_self_nonneg` : the trace form of a Hermitian symmetry with itself
+  is never negative.
+- `PairChannel.sectorTraceForm_self_eq_zero_iff` : this trace form vanishes exactly when the
+  symmetry acts trivially on the sector.
+- `PairChannel.exists_sectorTraceForm_self_eq_minkowskiProduct_add_and_nonneg` : on a mass
+  shell this trace form is a nonnegative affine function of the four-momentum.
 
 ## iii. Table of contents
 
 - A. The trace form
 - B. Pairs and invertible blocks of scattering
 - C. Trace forms on a mass shell
+- D. Hermitian symmetries
 
 ## iv. References
 
@@ -70,6 +85,8 @@ open scoped TensorProduct
 namespace PairChannel
 
 attribute [local instance 100] LieRing.ofAssociativeRing
+
+section Algebraic
 
 variable {H : Type*}
 variable? [AlgebraicOneParticleSpace H] => [AddCommGroup H] [Module ℂ H]
@@ -272,5 +289,110 @@ lemma exists_sectorTraceForm_eq_sum_mul_add (hm : m ≠ 0) (hd : 2 ≤ d)
   (isCollisionInvariant_sectorTraceForm ht hr hS hQ R).exists_eq_sum_mul_add hm hd hc
 
 end MassShell
+
+end Algebraic
+
+/-!
+
+## D. Hermitian symmetries
+
+-/
+
+section Hermitian
+
+open scoped ComplexOrder InnerProductSpace
+
+variable {H : Type*}
+variable? [InnerProductOneParticleSpace H] => [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {d : ℕ} {S : Module.End ℂ (H ⊗[ℂ] H)} {P : Fin 1 ⊕ Fin d → Module.End ℂ H}
+variable {p : Lorentz.Vector d} {Q R : translationCentralizer S P}
+
+/-- Two Hermitian symmetries commuting with translations have a real trace form on the sharp
+states of each momentum. -/
+lemma sectorTraceForm_im_eq_zero (hQ : (Q : Module.End ℂ H).IsSymmetric)
+    (hR : (R : Module.End ℂ H).IsSymmetric) : (sectorTraceForm p Q R).im = 0 := by
+  by_cases hf : FiniteDimensional ℂ (momentumSector P p)
+  · have h : starRingEnd ℂ (LinearMap.trace ℂ _ (sectorAction p Q * sectorAction p R)) =
+        LinearMap.trace ℂ _ (sectorAction p R * sectorAction p Q) := by
+      rw [trace_sectorAction_mul_eq_sum_inner hQ (stdOrthonormalBasis ℂ _),
+        trace_sectorAction_mul_eq_sum_inner hR (stdOrthonormalBasis ℂ _), map_sum]
+      simp only [inner_conj_symm]
+    rw [LinearMap.trace_mul_comm (f := sectorAction p R)] at h
+    rw [sectorTraceForm_apply, Complex.div_natCast_im, Complex.conj_eq_iff_im.mp h, zero_div]
+  · rw [sectorTraceForm_apply, Module.finrank_of_not_finite hf, Nat.cast_zero, div_zero,
+      Complex.zero_im]
+
+/-- The trace form of a Hermitian symmetry with itself on the sharp states of a momentum is the
+mean squared norm of its action on an orthonormal basis of these states. -/
+lemma sectorTraceForm_self_eq_sum_norm_sq (hQ : (Q : Module.End ℂ H).IsSymmetric) {ι : Type*}
+    [Fintype ι] (b : OrthonormalBasis ι ℂ (momentumSector P p)) :
+    sectorTraceForm p Q Q = (((∑ i, ‖sectorAction p Q (b i)‖ ^ 2) /
+      Module.finrank ℂ (momentumSector P p) : ℝ) : ℂ) := by
+  rw [sectorTraceForm_apply, trace_sectorAction_mul_eq_sum_inner hQ b]
+  simp only [inner_self_eq_norm_sq_to_K]
+  push_cast
+  rfl
+
+/-- The trace form of a Hermitian symmetry with itself on the sharp states of a momentum is never
+negative. -/
+lemma sectorTraceForm_self_nonneg (hQ : (Q : Module.End ℂ H).IsSymmetric) :
+    0 ≤ sectorTraceForm p Q Q := by
+  by_cases hf : FiniteDimensional ℂ (momentumSector P p)
+  · rw [sectorTraceForm_self_eq_sum_norm_sq hQ (stdOrthonormalBasis ℂ _)]
+    exact Complex.zero_le_real.mpr (by positivity)
+  · rw [sectorTraceForm_apply, Module.finrank_of_not_finite hf, Nat.cast_zero, div_zero]
+
+/-- On a momentum of finite multiplicity, the trace form of a Hermitian symmetry with itself
+vanishes exactly when the symmetry acts trivially on the sharp states of this momentum. -/
+lemma sectorTraceForm_self_eq_zero_iff [FiniteDimensional ℂ (momentumSector P p)]
+    (hQ : (Q : Module.End ℂ H).IsSymmetric) :
+    sectorTraceForm p Q Q = 0 ↔ sectorAction p Q = 0 := by
+  refine ⟨fun h => ?_, fun h => by rw [sectorTraceForm_apply, h, zero_mul, map_zero, zero_div]⟩
+  by_cases hn : Module.finrank ℂ (momentumSector P p) = 0
+  · have := Module.finrank_zero_iff.mp hn
+    exact LinearMap.ext fun v => Subsingleton.elim _ _
+  · rw [sectorTraceForm_self_eq_sum_norm_sq hQ (stdOrthonormalBasis ℂ _), Complex.ofReal_eq_zero,
+      div_eq_zero_iff, or_iff_left (Nat.cast_ne_zero.mpr hn)] at h
+    have h' := (Finset.sum_eq_zero_iff_of_nonneg fun i _ => by positivity).mp h
+    exact (stdOrthonormalBasis ℂ _).toBasis.ext fun i => Subtype.ext <| by
+      simpa using h' i (Finset.mem_univ _)
+
+/-- On a momentum of finite multiplicity, the trace form of a Hermitian symmetry with itself is
+positive exactly when the symmetry acts nontrivially on the sharp states of this momentum. -/
+lemma sectorTraceForm_self_pos_iff [FiniteDimensional ℂ (momentumSector P p)]
+    (hQ : (Q : Module.End ℂ H).IsSymmetric) :
+    0 < sectorTraceForm p Q Q ↔ sectorAction p Q ≠ 0 := by
+  rw [lt_iff_le_and_ne, ne_comm, Ne, sectorTraceForm_self_eq_zero_iff hQ,
+    and_iff_right (sectorTraceForm_self_nonneg hQ)]
+
+section MassShell
+
+open Lorentz.Vector
+
+variable {c : SpeedOfLight} {m : ℝ} (ht : ⨆ p, momentumSector P p = ⊤)
+
+/-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
+the continuous trace form with itself of a Hermitian symmetry with zero trace on every sector of
+the mass shell is a nonnegative affine function of the four-momentum on the shell. -/
+lemma exists_sectorTraceForm_self_eq_minkowskiProduct_add_and_nonneg (hm : m ≠ 0) (hd : 2 ≤ d)
+    (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → Function.Bijective (sectorBlock ht S p k p' k'))
+    (hH : (Q : Module.End ℂ H).IsSymmetric)
+    (hQ : ∀ p ∈ massShell c m, LinearMap.trace ℂ _ (sectorAction p Q) = 0)
+    (hc : ContinuousOn (fun p => sectorTraceForm p Q Q) (massShell c m)) :
+    ∃ a : Lorentz.Vector d, ∃ b : ℝ, ∀ p ∈ massShell c m,
+      sectorTraceForm p Q Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ) ∧ 0 ≤ ⟪a, p⟫ₘ + b := by
+  obtain ⟨a, b, h⟩ := (isCollisionInvariant_iff_exists_eq_minkowskiProduct_add_const hm hd
+    (Complex.continuous_re.comp_continuousOn hc)).mp
+    ((isCollisionInvariant_sectorTraceForm ht hr hS hQ Q).comp_addMonoidHom Complex.reAddGroupHom)
+  refine ⟨a, b, fun p hp => ?_⟩
+  have he : sectorTraceForm p Q Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ) :=
+    Complex.ext (by simpa using h p hp) (by simpa using sectorTraceForm_im_eq_zero hH hH)
+  exact ⟨he, Complex.zero_le_real.mp (he ▸ sectorTraceForm_self_nonneg hH)⟩
+
+end MassShell
+
+end Hermitian
 
 end PairChannel
