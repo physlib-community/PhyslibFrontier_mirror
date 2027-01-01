@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Ring
+public import PhyslibFrontier.ClassicalMechanics.Vibrations.CoupledOscillators.Ring.Basic
 public import PhyslibFrontier.QuantumMechanics.CCRSystem.QuadraticDerivation
 import Mathlib.Tactic.Module
 /-!

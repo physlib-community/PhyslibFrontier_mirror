@@ -145,13 +145,25 @@ argument order `f p q`, momentum first).
   `tendsto_coupledModeDerivation_linearObservable` for particles.
   Note that `Bool` cases in `rintro (_ | _)` come as `false` first, so `Sum.inr (i, j)` gives
   `x j` before `x i`.
-- A ring of oscillators, `ClassicalMechanics/Vibrations/CoupledOscillators/Ring.lean`:
+- A ring of oscillators, `ClassicalMechanics/Vibrations/CoupledOscillators/Ring/Basic.lean`:
   `CoupledOscillators.ring N m κ μ hm` on `ZMod N` (mass `m`, nearest-neighbour spring `κ`,
   anchoring spring `μ`), its restoring force (`ring_sum_K_smul`, lattice Laplacian plus
   mass term, for any real module, and `ring_sum_K_mul` for real numbers), the classical field
   momentum rate (`poissonBracket_smearedField_momentum_ring`), and in
   `CoupledModeDerivation.lean` the discretized Klein–Gordon equation for the operators
   (`CCRSystem.coupledModeDerivation_twice_position_ring`).
+
+- Normal modes of the ring. `ClassicalMechanics/Vibrations/CoupledOscillators/Ring/FrequencySq.lean`:
+  `ringFrequencySq` (`ω_k² = (μ + 4κ sin²(πk/N))/m`, also in cosine form), even in `k`,
+  nonnegative, and plane waves `stdAddChar (-(j * k))` are eigenvectors of the stiffness matrix
+  with eigenvalue `m ω_k²` (`ring_sum_K_mul_stdAddChar`). `QuantumMechanics/CCRSystem/FourierMode.lean`:
+  `A.fourierMode x k = ∑ j, stdAddChar (-(j * k)) • A (x j)` (Mathlib's `ZMod.dft`, see
+  `fourierMode_eq_dft`, so its inversion `ZMod.dft_dft` applies), its adjoint (`k ↦ -k`),
+  with `q_k = A.fourierMode x k` and `p_k = A.fourierMode y k`: `[q_k, p_l] = iℏ N δ_{k+l,0}` for
+  canonical labels, exact Heisenberg equations of the modes under `D`, the
+  `coupledModeDerivation` of a ring (`D q_k = p_k/m`, `D p_k = -m ω_k² q_k`,
+  `D² q_k = -ω_k² q_k`, at every `ℏ ≠ 0`), and the classical limit of the mean of `D² q_k` for
+  smeared fields.
 
 ## Notes
 
@@ -183,10 +195,13 @@ argument order `f p q`, momentum first).
 
 ## Next steps
 
-1. Coupled oscillators: normal modes (diagonalize `M^{-1/2} K M^{-1/2}`) and the quantum
-   evolution of coupled oscillators as a product of one-mode evolutions. For the ring: its
-   normal modes are plane waves with `ω(k) = √((μ + 4κ sin²(πk/N))/m)` (the lattice dispersion),
-   and the continuum limit of the ring to the Klein–Gordon field is not yet stated.
+1. Coupled oscillators: ladder operators `a_k = (√(m ω_k) q_k + i p_k/√(m ω_k))/√(2ℏN)` for
+   the ring with `ω_k > 0`, the energy as `∑ ℏ ω_k (a_k† a_k + ½)`, and the quantum evolution of
+   the ring as a product of one-mode evolutions (general `CoupledOscillators`: diagonalize
+   `M^{-1/2} K M^{-1/2}`). The continuum limit of the ring to the Klein–Gordon field
+   (`ω_k → √(k² + μ/m)`) is not yet stated. The infinite chain without anchoring is in
+   `CondensedMatter/LatticeModels/HarmonicChain/`; its `HarmonicChain.dispersion` is not yet
+   related to `ringFrequencySq` at `μ = 0`.
 2. More on classical states: the displaced ground state of `HbarFamily.schrodingerRepresentation`
    as an explicit Gaussian wave packet.
 3. More on dynamics. For the oscillator: show that `quantumEvolution` of
