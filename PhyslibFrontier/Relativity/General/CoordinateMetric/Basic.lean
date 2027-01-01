@@ -53,6 +53,8 @@ structure CoordinateMetric (ι : Type*) [Fintype ι] [DecidableEq ι] where
   components : (ι → ℝ) → ι → ι → ℝ
   /-- The components `g^ab` of the inverse of the metric at each point. -/
   inverse : (ι → ℝ) → ι → ι → ℝ
+  /-- On the region, the metric is symmetric. -/
+  components_comm {p : ι → ℝ} (hp : p ∈ domain) (a b : ι) : components p a b = components p b a
   /-- On the region, the inverse metric times the metric is the identity. -/
   sum_inverse_mul_components {p : ι → ℝ} (hp : p ∈ domain) (a c : ι) :
     ∑ b, inverse p a b * components p b c = if a = c then 1 else 0

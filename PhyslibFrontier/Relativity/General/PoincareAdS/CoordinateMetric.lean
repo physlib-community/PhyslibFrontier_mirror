@@ -54,8 +54,13 @@ noncomputable def coordinateMetric : CoordinateMetric (Option ι) where
   domain := {p | 0 < p none}
   components := A.metric
   inverse := A.inverseMetric
+  components_comm := fun {p} _ a b => A.metric_comm p a b
   sum_inverse_mul_components := fun {p} (hp : 0 < p none) a c =>
     A.sum_inverseMetric_mul_metric hp.ne' a c
+
+@[simp]
+lemma mem_coordinateMetric_domain {p : Option ι → ℝ} :
+    p ∈ A.coordinateMetric.domain ↔ 0 < p none := Iff.rfl
 
 @[simp]
 lemma coordinateMetric_components : A.coordinateMetric.components = A.metric := rfl

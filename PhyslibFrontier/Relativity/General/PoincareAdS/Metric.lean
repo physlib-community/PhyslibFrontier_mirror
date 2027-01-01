@@ -69,6 +69,12 @@ lemma metric_self (p : Option ι → ℝ) (a : Option ι) :
 lemma metric_of_ne (p : Option ι → ℝ) {a b : Option ι} (h : a ≠ b) : A.metric p a b = 0 := by
   simp [metric, h]
 
+/-- The anti-de Sitter metric in Poincaré coordinates is symmetric. -/
+lemma metric_comm (p : Option ι → ℝ) (a b : Option ι) : A.metric p a b = A.metric p b a := by
+  rcases eq_or_ne a b with rfl | h
+  · rfl
+  · rw [A.metric_of_ne p h, A.metric_of_ne p h.symm]
+
 /-!
 
 ## B. Its coordinate derivatives

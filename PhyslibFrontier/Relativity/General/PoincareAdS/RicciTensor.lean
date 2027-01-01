@@ -129,6 +129,11 @@ lemma ricciTensor_eq {p : Option ι → ℝ} (hp : 0 < p none) (a b : Option ι)
     field_simp
   · simp [hab]
 
+lemma ricciTensor_coordinateMetric_eq {p : Option ι → ℝ} (hp : 0 < p none) (a b : Option ι) :
+    GeneralRelativity.ricciTensor A.coordinateMetric p a b =
+      -(Fintype.card ι / A.radius ^ 2) * A.coordinateMetric.components p a b :=
+  A.ricciTensor_eq hp a b
+
 end PoincareAdS
 
 end GeneralRelativity
