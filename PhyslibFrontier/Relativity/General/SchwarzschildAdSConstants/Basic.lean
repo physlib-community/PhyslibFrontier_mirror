@@ -8,6 +8,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Order.IntermediateValue
 /-!
 
@@ -62,6 +63,9 @@ structure SchwarzschildAdSConstants where
 namespace SchwarzschildAdSConstants
 
 variable (B : SchwarzschildAdSConstants)
+
+lemma adsRadius_div_sqrt_three_lt_adsRadius : B.adsRadius / √3 < B.adsRadius :=
+  div_lt_self B.adsRadius_pos (by rw [Real.lt_sqrt zero_le_one]; norm_num)
 
 /-!
 
