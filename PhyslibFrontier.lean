@@ -10,8 +10,11 @@ import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.EquationOfMotion
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Basic
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Energy
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.EnergyDensity
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.FieldEquationResidual
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Kink
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.KinkEnergy
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.KinkFluctuation.Basic
+import PhyslibFrontier.ClassicalFieldTheory.PhiFour.KinkFluctuation.InternalMode
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Mass
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Potential
 import PhyslibFrontier.ClassicalFieldTheory.ScalarField.Basic

@@ -7,7 +7,8 @@ module
 
 public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 public import Mathlib.Analysis.Real.Sqrt
-public import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Potential
+public import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Mass
+public import PhyslibFrontier.Mathematics.ForMathlib.Trigonometry.Tanh
 /-!
 
 # The static φ⁴ kink
@@ -26,11 +27,14 @@ Differentiating this first-order equation gives the static field equation.
 - `ScalarField.PhiFour.deriv_kink_eq_sqrt_two_mul_potential`
   gives the positive Bogomolny equation.
 - `ScalarField.PhiFour.deriv_deriv_kink` gives the static field equation.
+- `ScalarField.PhiFour.deriv_kink_eq_mul_one_div_cosh_sq`
+  gives the slope of the kink in terms of the mass.
 
 ## iii. Table of contents
 
 - A. The profile and its boundary conditions
 - B. The first-order and static field equations
+- C. The kink in terms of the mass
 
 ## iv. References
 
@@ -143,8 +147,29 @@ lemma deriv_deriv_kink (x₀ x : ℝ) :
     deriv (deriv (P.kink x₀)) x = deriv P.potential (P.kink x₀ x) :=
   (P.hasDerivAt_deriv_kink x₀ x).deriv
 
+lemma contDiff_kink (x₀ : ℝ) {n : ℕ} : ContDiff ℝ n (P.kink x₀) :=
+  contDiff_const.mul (contDiff_tanh.comp (contDiff_const.mul (contDiff_id.sub contDiff_const)))
+
 lemma contDiff_one_kink (x₀ : ℝ) : ContDiff ℝ 1 (P.kink x₀) :=
-  contDiff_one_iff_deriv.mpr ⟨fun x => (P.hasDerivAt_kink x₀ x).differentiableAt,
-    continuous_iff_continuousAt.mpr fun x => (P.hasDerivAt_deriv_kink x₀ x).continuousAt⟩
+  P.contDiff_kink x₀
+
+/-!
+
+## C. The kink in terms of the mass
+
+-/
+
+lemma kink_eq_mul_tanh_mass (x₀ x : ℝ) :
+    P.kink x₀ x = P.vacuumAmplitude * Real.tanh (P.mass / 2 * (x - x₀)) := by
+  rw [kink, sqrt_coupling_div_two_mul_vacuumAmplitude]
+
+/-- The slope of the φ⁴ kink at the position `x` is proportional to `1 / cosh² y` with
+`y = m (x - x₀) / 2`, where `m` is the mass of small oscillations about either vacuum and `x₀` the
+center of the kink. -/
+lemma deriv_kink_eq_mul_one_div_cosh_sq (x₀ x : ℝ) : deriv (P.kink x₀) x =
+    P.mass * P.vacuumAmplitude / 2 * (1 / Real.cosh (P.mass / 2 * (x - x₀)) ^ 2) := by
+  rw [P.deriv_kink, P.kink_eq_mul_tanh_mass, ← Real.one_sub_tanh_sq]
+  linear_combination P.vacuumAmplitude * (1 - Real.tanh (P.mass / 2 * (x - x₀)) ^ 2) *
+    P.sqrt_coupling_div_two_mul_vacuumAmplitude
 
 end ScalarField.PhiFour
