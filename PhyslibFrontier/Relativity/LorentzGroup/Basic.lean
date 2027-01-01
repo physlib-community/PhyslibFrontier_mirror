@@ -228,6 +228,16 @@ lemma parity_smul_basis_inl :
     rw [minkowskiMatrix.inl_0_inl_0, mul_one]
   · rw [mul_zero]
 
+/-- Parity reverses each basis four-vector along a spatial axis. -/
+lemma parity_smul_basis_inr (i : Fin d) :
+    (parity : LorentzGroup d) • (basis (Sum.inr i) : Lorentz.Vector d) = -basis (Sum.inr i) := by
+  ext μ
+  rw [parity_smul_apply, Lorentz.Vector.neg_apply, basis_apply]
+  split_ifs with h
+  · subst h
+    rw [minkowskiMatrix.inr_i_inr_i, neg_one_mul]
+  · rw [mul_zero, neg_zero]
+
 /-- Applying parity twice gives the identity. -/
 lemma parity_mul_parity : (parity : LorentzGroup d) * parity = 1 :=
   Subtype.ext minkowskiMatrix.sq

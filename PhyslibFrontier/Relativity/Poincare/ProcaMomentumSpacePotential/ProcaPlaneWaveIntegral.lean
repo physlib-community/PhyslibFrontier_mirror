@@ -34,6 +34,10 @@ The real field is real-linear in the wave function. With the invariant measure `
 the positive-energy mass shell, it determines the wave function, although it is only the real
 part of the complex Proca field.
 
+Built with the standard boosts `Lorentz.ISL2C.standardBoost`, the real field is a polar
+four-vector field under parity. Reversing both the momentum and the polarization vector of the
+wave function reflects the field by parity, `LorentzGroup.parity`, at the reflected event.
+
 The states of the one-particle Hilbert space of a massive spin-one particle have real Proca fields
 too. Under the unitary action of the Poincaré cover, the real field of a state transforms as a
 four-vector field. The states whose real Proca fields are smooth solutions of the Proca equation
@@ -51,6 +55,8 @@ function, so a massive vector field has no gauge freedom.
   wave function.
 - `ElectromagneticPotential.procaPlaneWaveIntegral_inducedRepresentation` : it transforms as a
   four-vector field under Poincaré transformations.
+- `ElectromagneticPotential.procaPlaneWaveIntegral_standardBoost_neg_momentumReversal` :
+  reversing the momentum and the polarization vector reflects it by parity.
 - `ElectromagneticPotential.dAlembertian_procaPlaneWaveIntegral_apply` : each component solves
   the Klein–Gordon equation.
 - `ElectromagneticPotential.sum_deriv_procaPlaneWaveIntegral_apply_eq_zero` : it satisfies the
@@ -102,6 +108,10 @@ function, so a massive vector field has no gauge freedom.
   dimension, section 3.2, massive representations. A massive field satisfies the Klein–Gordon
   equation.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS2>. [ref: bekaert2006_poincare]
+* Wikipedia contributors, Parity (physics), section Quantum field theory, vector fields and their
+  odd intrinsic parity under parity.
+  <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -221,6 +231,21 @@ lemma procaPlaneWaveIntegral_inducedRepresentation (hm : m ≠ 0)
     ISL2C.planeWaveIntegral_procaMomentumSpacePotential_inducedRepresentation L hm ℏ ρ hL g hψ,
     Complex.re_sum]
   simp only [Complex.re_ofReal_mul, procaPlaneWaveIntegral_apply_apply]
+
+/-- Reversing both the momentum and the polarization vector of a massive spin-one wave function
+`ψ` reflects its real Proca field by parity, as a polar four-vector field, when it is built with
+the standard boosts and a measure `ρ` on the orbit that is kept by momentum reversal. -/
+lemma procaPlaneWaveIntegral_standardBoost_neg_momentumReversal (hm : 0 < m)
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (x : SpaceTime 3) :
+    procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ (fun k => -ψ (momentumReversal _ k)) x =
+      (parity : LorentzGroup 3) • procaPlaneWaveIntegral ℏ (ISL2C.standardBoost c hm) ρ ψ
+        ((parity : LorentzGroup 3) • x) := by
+  ext μ
+  rw [procaPlaneWaveIntegral_apply_apply, parity_smul_apply,
+    ISL2C.planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal hm ℏ hρ,
+    Complex.re_ofReal_mul, procaPlaneWaveIntegral_apply_apply]
 
 /-- The real Proca field of a massive spin-one wave function is differentiable. -/
 lemma differentiable_procaPlaneWaveIntegral

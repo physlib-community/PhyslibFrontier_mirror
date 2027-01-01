@@ -3554,13 +3554,43 @@ and `TimeReversalSpin.lean` `timeReversalSpin_inducedUnitaryRepresentationSpin`
 plus new `_ofSL2C_of_isHermitian` (pure boosts go to the opposite boost `B⁻¹`). Proof tips: the
 `D ⟨W, proof⟩ (f k')` terms cannot be rewritten (the proof mentions the orbit point); close with
 `congrArg₂ (· • ·) _ (congrArg₂ (fun A v => D A v) (Subtype.ext …) (congrArg f hk))`, with the
-shared orbit lemmas above; `smul_zero` is ambiguous with `Vector.smul_zero` (write `_root_.`). Next (not done): a nontrivial
+shared orbit lemmas above; `smul_zero` is ambiguous with `Vector.smul_zero` (write `_root_.`).
+
+Done: parity on the spin-one space with intrinsic parity `-1` (vector bosons; Wikipedia Parity
+(physics) `#Quantum_field_theory`). New `Poincare/ParitySpinOne.lean`: `ISL2C.paritySpinOne c hm`
+(`LinearEquiv.ofInvolutive (-Lp.compMeasurePreservingₗ ℂ _ hR)`; technical `paritySpinOne_apply`
+is `rfl`, `= -Lp.compMeasurePreserving _ hRev f`, note the argument order), `coeFn_…` (a.e.
+`-f (momentumReversal _ k)`), involution, Poincaré law `paritySpinOne_inducedUnitaryRepresentationSpinOne`
+(same reflected transformation as for spin `j`; proof as `paritySpin`, plus `map_neg`,
+`_root_.smul_neg`, `congrArg Neg.neg`), translations, `SU(2)` rotations, pure boosts,
+`paritySpinOne_spinOneOperator`, four-momentum domain and operator,
+`inducedUnitaryRepresentationCongr_paritySpinOne` (through `spinOneEquiv` it is
+`-paritySpin c hm 2`; a `local notation "𝓔[" ℏ "]"` abbreviates the congr equivalence), and the
+Proca field of states: complex `planeWaveIntegral_procaMomentumSpacePotential_paritySpinOne`
+(`η μμ` times the old field at `parity • x`) and real `procaPlaneWaveIntegral_paritySpinOne`
+(`parity •` the old real field at `parity • x`). Helpers: `LorentzGroup/Basic.lean`
+`parity_smul_basis_inr`; scalar `PlaneWaveIntegral.lean` section I
+`planeWaveIntegral_momentumReversal` (measure kept by momentum reversal: field at `parity • x`;
+the file now imports `MomentumReversal.lean`; reuse it for scalar and Dirac parity of fields);
+`ProcaMomentumSpacePotential/Basic.lean` (now imports `StandardBoost.lean`) section E
+`procaMomentumSpacePotential_standardBoost_neg_momentumReversal` (pointwise) and
+`planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal`;
+`ProcaPlaneWaveIntegral.lean` `procaPlaneWaveIntegral_standardBoost_neg_momentumReversal`.
+Tip: `rw [planeWaveIntegral_momentumReversal ℏ ρ hρ]` needs its `ψ` given explicitly
+(higher-order pattern); for `planeWaveIntegral_congr_ae` give `(φ := …)`.
+
+Next (not done): time reversal on the spin-one space (`w ↦ -star w` on Cartesian polarizations
+matches `spinFlip 2` through `spinOneEquiv`: `spinFlip 2 (spinOneEquiv w) = -spinOneEquiv (star w)`,
+checked by hand on components; a lemma beside `spinOneEquiv`, then `timeReversalSpinOne` with the
+comparison to `timeReversalSpin c hm 2`); parity of the field strength of the Proca field
+(`toFieldStrength` of the parity state, a tensor reflected by parity); a nontrivial
 intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
 `gamma_inl_zero_vSpinor_apply`); parity and time reversal for the helicity spaces (both reverse the
 momentum; parity reverses the helicity, time reversal keeps it; `parityConjugation` of the
 light-front boost is not upper triangular, so the helicity case needs its own Wigner computation);
-the helicity operator under both; parity and time reversal on the spin-one space
-`inducedUnitaryRepresentationSpinOne`.
+the helicity operator under both; parity on the scalar space of
+`inducedUnitaryRepresentationSpinZero` (`ℂ`-valued, unlike `paritySpin c hm 0` on `ℂ¹`) and its
+scalar field (one line from `planeWaveIntegral_momentumReversal`).
 
 ## Next steps
 

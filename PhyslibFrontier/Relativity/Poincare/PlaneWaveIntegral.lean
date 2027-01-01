@@ -13,7 +13,7 @@ public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.L1Sp
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessOrbitMeasure
-public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.MomentumReversal
 public import Mathlib.Analysis.Fourier.FourierTransformDeriv
 /-!
 
@@ -79,6 +79,10 @@ In this module we define the plane-wave integral and prove:
   and the fields solve the wave equation
   (`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero`).
 
+Parity reverses the spatial momentum of a particle, `Lorentz.Vector.momentumReversal`. When the
+measure on the orbit is kept by momentum reversal, reversing the momenta of the wave function
+reflects its field in space, as for a scalar field.
+
 The derivatives need moment conditions on the wave function. We ask that
 `‖k‖ * ‖ψ k‖` is integrable for one derivative, and `‖k‖ ^ 2 * ‖ψ k‖` for two. Here `‖k‖` is
 Physlib's Euclidean norm of the components of the four-momentum. Then one may differentiate
@@ -130,6 +134,8 @@ under the integral sign.
 - `Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero` :
   on the positive-energy massless shell, with the measure `d³p / (2 ‖p‖)`, the states whose fields
   are smooth solutions of the wave equation are dense.
+- `Lorentz.ISL2C.planeWaveIntegral_momentumReversal` : reversing the momenta of the wave function
+  reflects its field in space.
 
 ## iii. Table of contents
 
@@ -141,6 +147,7 @@ under the integral sign.
 - F. Real fields on the massless shell
 - G. Real fields on the massive shell
 - H. States of bounded energy
+- I. Momentum reversal
 
 ## iv. References
 
@@ -985,5 +992,23 @@ lemma dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_
   rw [hf', hm, zero_div, neg_zero, zero_smul]
 
 end BoundedEnergy
+
+/-!
+
+## I. Momentum reversal
+
+-/
+
+/-- Reversing the momenta of a spin-zero wave function `ψ` reflects its field in space, when the
+measure `ν` on the orbit is kept by momentum reversal. -/
+lemma planeWaveIntegral_momentumReversal
+    (hν : MeasurePreserving (Vector.momentumReversal q) ν ν)
+    (ψ : MulAction.orbit (restricted 3) q → ℂ) (x : SpaceTime 3) :
+    planeWaveIntegral ℏ ν (fun k => ψ (Vector.momentumReversal q k)) x =
+      planeWaveIntegral ℏ ν ψ ((parity : LorentzGroup 3) • x) := by
+  rw [planeWaveIntegral_def, planeWaveIntegral_def]
+  refine (integral_congr_ae (ae_of_all _ fun k => ?_)).trans (hν.integral_comp'
+    fun k => ψ k * SpaceTime.planeWave ℏ k ((parity : LorentzGroup 3) • x))
+  rw [Vector.coe_momentumReversal_apply, SpaceTime.planeWave_lorentzGroup_smul]
 
 end Lorentz.ISL2C

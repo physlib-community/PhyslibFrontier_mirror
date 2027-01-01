@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
+public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 /-!
@@ -46,6 +47,11 @@ divided by the reduced Planck constant, times the field. When the wave function 
 moments, the field is smooth. With the invariant measure `d³p / (2 p⁰)` on the positive-energy
 mass shell, the field determines the wave function.
 
+Parity reverses the momentum of a particle. Build the momentum-space potential with the standard
+boosts `Lorentz.ISL2C.standardBoost`. Reversing both the momentum and the polarization vector of
+the wave function then reflects the potential by parity, `LorentzGroup.parity`. So the Proca field
+transforms under parity as a polar four-vector field, with the event reflected in space.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.procaMomentumSpacePotential` : the momentum-space potential of a massive
@@ -71,6 +77,11 @@ mass shell, the field determines the wave function.
   wave function with finite moments is smooth.
 - `Lorentz.ISL2C.planeWaveIntegral_procaMomentumSpacePotential_inj` : the Proca field determines
   the wave function.
+- `Lorentz.ISL2C.procaMomentumSpacePotential_standardBoost_neg_momentumReversal` : reversing the
+  momentum and the polarization vector reflects the potential by parity.
+- `planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal` : reversing
+  the momentum and the polarization vector reflects the Proca field by parity, as a polar
+  four-vector field.
 
 ## iii. Table of contents
 
@@ -78,6 +89,7 @@ mass shell, the field determines the wave function.
 - B. The Lorenz condition
 - C. Poincaré transformations
 - D. The Proca field in spacetime
+- E. Parity
 
 ## iv. References
 
@@ -88,6 +100,10 @@ mass shell, the field determines the wave function.
 * Wikipedia, Proca action, section "Equation". The Proca equation splits into the Lorenz
   condition and the Klein–Gordon equation for each component.
   <https://en.wikipedia.org/wiki/Proca_action#Equation>. [ref: wikipedia_proca_action]
+* Wikipedia contributors, Parity (physics), section Quantum field theory, vector fields and their
+  odd intrinsic parity under parity.
+  <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -559,5 +575,59 @@ lemma planeWaveIntegral_procaMomentumSpacePotential_inj (hℏ : ℏ ≠ 0)
   exact Finset.sum_congr rfl fun ν _ => by rw [hk ν]
 
 end MassiveOrbit
+
+/-!
+
+## E. Parity
+
+-/
+
+section Parity
+
+variable (hm : 0 < m)
+
+/-- Reversing both the momentum and the polarization vector of a massive spin-one wave function
+`ψ` reflects its momentum-space potential by parity, as a polar four-vector, when it is built with
+the standard boosts. -/
+lemma procaMomentumSpacePotential_standardBoost_neg_momentumReversal
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) (μ : Fin 1 ⊕ Fin 3) :
+    procaMomentumSpacePotential (standardBoost c hm) (fun k => -ψ (momentumReversal _ k)) k μ =
+      (minkowskiMatrix μ μ : ℂ) *
+        procaMomentumSpacePotential (standardBoost c hm) ψ (momentumReversal _ k) μ := by
+  have hk : (k : Vector 3) = (parity : LorentzGroup 3) • (momentumReversal _ k : Vector 3) := by
+    rw [coe_momentumReversal_apply, parity_smul_parity_smul]
+  have hΛ (A : SL(2, ℂ)) (i : Fin 3) : toLorentzGroup (parityConjugation A) • basis (Sum.inr i) =
+      -((parity : LorentzGroup 3) • toLorentzGroup A • basis (Sum.inr i)) := by
+    rw [← toLorentzGroup_parityConjugation_smul_parity_smul, parity_smul_basis_inr, smul_neg,
+      neg_neg]
+  rw [procaMomentumSpacePotential_def, procaMomentumSpacePotential_def, Finset.mul_sum, hk,
+    standardBoost_parity_smul_eq_parityConjugation]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [hΛ, neg_apply, parity_smul_apply, PiLp.neg_apply]
+  push_cast
+  ring
+
+/-- Reversing both the momentum and the polarization vector of a massive spin-one wave function
+`ψ` reflects its Proca field by parity, as a polar four-vector field, when it is built with the
+standard boosts and a measure `ρ` on the orbit that is kept by momentum reversal. -/
+lemma planeWaveIntegral_procaMomentumSpacePotential_standardBoost_neg_momentumReversal (ℏ : ℝ)
+    {ρ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3))}
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (x : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) :
+    planeWaveIntegral ℏ ρ (fun k => procaMomentumSpacePotential (standardBoost c hm)
+        (fun k => -ψ (momentumReversal _ k)) k μ) x =
+      (minkowskiMatrix μ μ : ℂ) * planeWaveIntegral ℏ ρ
+        (fun k => procaMomentumSpacePotential (standardBoost c hm) ψ k μ)
+        ((parity : LorentzGroup 3) • x) := by
+  simp only [procaMomentumSpacePotential_standardBoost_neg_momentumReversal hm]
+  have h := congrFun (planeWaveIntegral_smul ℏ ρ (minkowskiMatrix μ μ : ℂ)
+    fun k => procaMomentumSpacePotential (standardBoost c hm) ψ (momentumReversal _ k) μ) x
+  rw [Pi.smul_apply, smul_eq_mul, planeWaveIntegral_momentumReversal ℏ ρ hρ
+    fun k => procaMomentumSpacePotential (standardBoost c hm) ψ k μ] at h
+  exact h
+
+end Parity
 
 end Lorentz.ISL2C
