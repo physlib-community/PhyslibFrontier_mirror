@@ -235,6 +235,8 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.LpSpace
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.LinearMap
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle

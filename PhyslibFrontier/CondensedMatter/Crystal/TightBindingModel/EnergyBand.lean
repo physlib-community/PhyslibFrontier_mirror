@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.BlochHamiltonian
 public import PhyslibFrontier.CondensedMatter.Crystal.Embedding.FirstBrillouinZone
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Eigenspace.Matrix
 /-!
@@ -24,12 +25,20 @@ equation. It suffices to compute them in the first Brillouin zone.
 For real hopping amplitudes,
 opposite wave vectors have the same band energies.
 
+Each band varies continuously with the wave vector. In a space-filling crystal with reciprocal
+primitive vectors, the first Brillouin zone is compact. So each band attains its highest and its
+lowest energy, and the bands are bounded.
+
 ## ii. Key results
 
 - `Crystal.TightBindingModel.energyBand` : the energy of a band at a wave vector.
 - `Crystal.TightBindingModel.mem_range_energyBand_iff` : the energies of stationary Bloch waves.
 - `Crystal.TightBindingModel.exists_mem_firstBrillouinZone_energyBand_eq` : reduction to the zone.
 - `Crystal.TightBindingModel.energyBand_neg_of_conj_matrixElement_eq` : spinless time reversal.
+- `Crystal.TightBindingModel.continuous_energyBand` : each band varies continuously with the wave
+  vector.
+- `Crystal.TightBindingModel.exists_forall_energyBand_le` : each band attains its highest energy.
+- `Crystal.TightBindingModel.exists_forall_le_energyBand` : each band attains its lowest energy.
 
 ## iii. Table of contents
 
@@ -38,6 +47,7 @@ opposite wave vectors have the same band energies.
 - C. Periodicity and time reversal
 - D. Sum and product of band energies
 - E. Band degeneracy
+- F. Continuity and band extrema
 
 ## iv. References
 
@@ -196,5 +206,43 @@ lemma exists_ne_energyBand_eq_iff_not_nodup_roots_charpoly (k : E) :
       ¬ (T.blochHamiltonian R k).charpoly.roots.Nodup := by
   rw [← injective_energyBand_iff_nodup_roots_charpoly, Function.not_injective_iff]
   exact exists_congr fun _ => exists_congr fun _ => and_comm
+
+/-! ## F. Continuity and band extrema -/
+
+/-- Each band energy varies continuously with the wave vector. -/
+lemma continuous_energyBand (i : Fin (Fintype.card C.UnitCell)) :
+    Continuous fun k : E => T.energyBand R k i :=
+  Matrix.IsHermitian.continuous_eigenvalues₀ (T.continuous_blochHamiltonian R)
+    (T.isHermitian_blochHamiltonian R) i
+
+section
+
+variable {ι : Type*} [Fintype ι] {B : Module.Basis ι ℤ G} {b : ι → E} [FiniteDimensional ℝ E]
+
+/-- In a space-filling crystal with reciprocal primitive vectors, each band attains its highest
+energy over all wave vectors. -/
+lemma exists_forall_energyBand_le (hb : R.IsReciprocalBasis B b) (h : R.IsSpaceFilling)
+    (i : Fin (Fintype.card C.UnitCell)) :
+    ∃ k₀ : E, ∀ k, T.energyBand R k i ≤ T.energyBand R k₀ i := by
+  obtain ⟨k₀, -, hk₀⟩ := (hb.isCompact_firstBrillouinZone h).exists_isMaxOn
+    ⟨0, R.zero_mem_firstBrillouinZone⟩ (T.continuous_energyBand R i).continuousOn
+  refine ⟨k₀, fun k => ?_⟩
+  obtain ⟨k', hk', hkk'⟩ := T.exists_mem_firstBrillouinZone_energyBand_eq R k
+  rw [← hkk']
+  exact hk₀ hk'
+
+/-- In a space-filling crystal with reciprocal primitive vectors, each band attains its lowest
+energy over all wave vectors. -/
+lemma exists_forall_le_energyBand (hb : R.IsReciprocalBasis B b) (h : R.IsSpaceFilling)
+    (i : Fin (Fintype.card C.UnitCell)) :
+    ∃ k₀ : E, ∀ k, T.energyBand R k₀ i ≤ T.energyBand R k i := by
+  obtain ⟨k₀, -, hk₀⟩ := (hb.isCompact_firstBrillouinZone h).exists_isMinOn
+    ⟨0, R.zero_mem_firstBrillouinZone⟩ (T.continuous_energyBand R i).continuousOn
+  refine ⟨k₀, fun k => ?_⟩
+  obtain ⟨k', hk', hkk'⟩ := T.exists_mem_firstBrillouinZone_energyBand_eq R k
+  rw [← hkk']
+  exact hk₀ hk'
+
+end
 
 end Physlib.CondensedMatter.Crystal.TightBindingModel
