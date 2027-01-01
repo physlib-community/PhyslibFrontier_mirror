@@ -14,7 +14,8 @@ public import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Horiz
 
 The Hawking temperature is the surface gravity `f'(rh)/2` of the horizon divided by `2π`. It
 falls with the horizon radius `rh` for small black holes and rises for large ones. Its minimum is
-at `rh = L/√3`, where `L` is the anti-de Sitter radius.
+at `rh = L/√3`, where `L` is the anti-de Sitter radius. At `rh = L` the temperature is
+`1/(πL)`.
 
 ## ii. Key results
 
@@ -22,12 +23,14 @@ at `rh = L/√3`, where `L` is the anti-de Sitter radius.
 - `SchwarzschildAdSConstants.sqrt_three_div_le_hawkingTemperature` : the minimum temperature.
 - `SchwarzschildAdSConstants.strictAntiOn_hawkingTemperature` : the small black hole branch.
 - `SchwarzschildAdSConstants.strictMonoOn_hawkingTemperature` : the large black hole branch.
+- `SchwarzschildAdSConstants.hawkingTemperature_adsRadius` : the temperature at `rh = L`.
 
 ## iii. Table of contents
 
 - A. Hawking temperature
 - B. Minimum temperature
 - C. Small and large black holes
+- D. Temperature at the anti-de Sitter radius
 
 ## iv. References
 
@@ -172,5 +175,20 @@ lemma strictMonoOn_hawkingTemperature :
       (hmin.trans_le hr).ne').hasDerivAt.continuousAt.continuousWithinAt) fun r hr => ?_
   rw [interior_Ici, Set.mem_Ioi] at hr
   exact (B.deriv_hawkingTemperature_pos_iff (hmin.trans hr)).2 hr
+
+/-!
+
+## D. Temperature at the anti-de Sitter radius
+
+-/
+
+/-- The Schwarzschild–anti-de Sitter black hole whose horizon radius equals the anti-de Sitter
+radius has Hawking temperature one over `π` times that radius. -/
+lemma hawkingTemperature_adsRadius :
+    B.hawkingTemperature B.adsRadius = 1 / (π * B.adsRadius) := by
+  have := B.adsRadius_pos.ne'
+  rw [B.hawkingTemperature_eq this]
+  field_simp
+  ring
 
 end SchwarzschildAdSConstants
