@@ -4,6 +4,9 @@ Released under Apache 2.0 license.
 Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
+import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Basic
+import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Current
+import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.EquationOfMotion
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Basic
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Energy
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.EnergyDensity
