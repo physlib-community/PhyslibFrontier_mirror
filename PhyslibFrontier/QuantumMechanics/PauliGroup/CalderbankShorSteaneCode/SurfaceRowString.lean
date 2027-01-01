@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QuantumMechanics.PauliGroup.CalderbankShorSteaneCode.SurfaceEdge
+public import Mathlib.InformationTheory.Hamming
 /-!
 
 # Row strings of the planar surface code
@@ -25,6 +26,7 @@ prefix of the row ends at one vertex. The full row reaches the right boundary an
 
 - A. Strings
 - B. Endpoint
+- C. Full rows
 
 ## iv. References
 
@@ -74,5 +76,40 @@ lemma surfaceRowString_castSucc_add_succ (x : Fin n) (y : Fin (n + 1)) :
   simp only [surfaceRowString_horizontal, Fin.le_iff_val_le_val, Fin.ext_iff, Fin.val_castSucc,
     Fin.val_succ]
   split_ifs <;> first | omega | decide
+
+/-!
+
+## C. Full rows
+
+-/
+
+/-- The overlap of a pattern with a full row of the planar surface code is its sum over the
+horizontal edges of that row. -/
+lemma surfaceRowString_last_dotProduct (v : SurfaceEdge n → ZMod 2) :
+    surfaceRowString row (Fin.last n) ⬝ᵥ v = ∑ a, v (.horizontal a row) := by
+  simp [dotProduct, SurfaceEdge.sum_eq, surfaceRowString_horizontal, surfaceRowString_vertical,
+    Fin.le_last]
+
+/-- A full row of the planar surface code contains `n + 1` qubits, the number along each
+boundary. -/
+lemma hammingNorm_surfaceRowString_last :
+    hammingNorm (surfaceRowString row (Fin.last n)) = n + 1 := by
+  rw [hammingNorm, Finset.card_filter, SurfaceEdge.sum_eq]
+  simp [surfaceRowString_horizontal, surfaceRowString_vertical, Fin.le_last]
+
+/-- A pattern with odd overlap with every full row of the planar surface code has weight at
+least the number `n + 1` of qubits along each boundary. -/
+lemma le_hammingNorm_of_surfaceRowString_dotProduct_ne_zero {v : SurfaceEdge n → ZMod 2}
+    (h : ∀ row, surfaceRowString row (Fin.last n) ⬝ᵥ v ≠ 0) : n + 1 ≤ hammingNorm v := by
+  have hv (row : Fin (n + 1)) : ∃ a, v (.horizontal a row) ≠ 0 := by
+    have hr := h row
+    rw [surfaceRowString_last_dotProduct] at hr
+    obtain ⟨a, _, ha⟩ := Finset.exists_ne_zero_of_sum_ne_zero hr
+    exact ⟨a, ha⟩
+  choose a ha using hv
+  refine (Finset.card_fin (n + 1)).symm.trans_le
+    (Finset.card_le_card_of_injOn (fun row => .horizontal (a row) row) (by simp [ha]) ?_)
+  intro row _ row' _ hr
+  exact (SurfaceEdge.horizontal.inj hr).2
 
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode

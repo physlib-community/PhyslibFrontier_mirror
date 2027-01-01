@@ -150,21 +150,20 @@ translates a label to the `Fin 2` of `Qubit`.
   `SurfaceEdge.transpose` turns stars into plaquettes and row strings into column strings, so prove
   results for stars and rows and transfer them.
 
+- CSS `Surface/Basic.lean`, `Surface/LogicalBasis.lean` and `Surface/CodeDistance.lean`: the planar surface code `surface n`, local
+  syndromes, one logical qubit, any full column of bit flips and full row of phase flips as a
+  `LogicalBasis`, and `codeDistance_surface : codeDistance = n + 1`. A nontrivial logical
+  Pauli has odd X overlap with every full row or odd Z overlap with every full column, and either
+  needs at least `n + 1` qubits, so no deformation of strings is needed. For `n = 0`
+  the code is a single qubit with no checks.
+
 ## Next steps
 
-1. The planar surface code itself: `ofChecks surfaceStar surfacePlaquette`, local syndromes, and
-   code space dimension 2 from `linearIndependent_surfaceStar` and
-   `linearIndependent_surfacePlaquette`. For `n = 0` it is a single qubit with no checks.
-2. Logical operators: a full row of phase flips and a full column of bit flips have zero
-   syndrome, by `surfaceStar_dotProduct_surfaceRowString` and
-   `surfacePlaquette_dotProduct_surfaceColumnString` with `stop = Fin.last n`. Those are about
-   the generators and `LogicalBasis` asks for the whole check spaces: `syndrome_ofChecks_eq_zero_iff`
-   and `syndrome_eq_zero_iff` pass between them. Any full row and any full column cross once, so
-   each such pair is a `LogicalBasis` with `κ = Unit`.
-3. `(surface n).stabilizerGroup.codeDistance = n + 1`. An error of smaller weight misses some full
-   row and some full column, since the rows are disjoint and so are the columns. Take that pair
-   as the logical basis: both parities vanish, so the error is trivial if undetected. No
-   deformation of strings is needed.
+The planar surface code and its exact distance are complete, and no further step is planned.
+Each thing the direction names is in the library: Pauli groups, code spaces, logical operators,
+syndromes, code distance, CSS codes, and the Steane, toric and surface codes. None is missing. The
+direction isn't marked finished, because the rest of the library hasn't been searched for places
+that should follow it.
 
 ## Notes
 

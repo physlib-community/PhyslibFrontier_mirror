@@ -25,6 +25,7 @@ coordinates exchanged.
 ## iii. Table of contents
 
 - A. Strings
+- B. Full columns
 
 ## iv. References
 
@@ -62,5 +63,21 @@ row string into a column string. -/
 lemma surfaceRowString_comp_transpose :
     surfaceRowString column stop ∘ SurfaceEdge.transpose n = surfaceColumnString column stop := by
   ext (_ | _) <;> rfl
+
+/-!
+
+## B. Full columns
+
+-/
+
+/-- A pattern with odd overlap with every full column of the planar surface code has weight at
+least the number `n + 1` of qubits along each boundary. -/
+lemma le_hammingNorm_of_surfaceColumnString_dotProduct_ne_zero {v : SurfaceEdge n → ZMod 2}
+    (h : ∀ column, surfaceColumnString column (Fin.last n) ⬝ᵥ v ≠ 0) : n + 1 ≤ hammingNorm v := by
+  refine (le_hammingNorm_of_surfaceRowString_dotProduct_ne_zero
+    (v := v ∘ (SurfaceEdge.transpose n).symm) fun column => ?_).trans_eq
+    (Finset.card_equiv (SurfaceEdge.transpose n).symm (by simp))
+  rw [dotProduct_comp_equiv_symm, surfaceRowString_comp_transpose]
+  exact h column
 
 end QuantumMechanics.PauliGroup.CalderbankShorSteaneCode
