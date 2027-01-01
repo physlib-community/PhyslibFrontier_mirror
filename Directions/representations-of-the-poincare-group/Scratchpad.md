@@ -3391,9 +3391,35 @@ helicity in every nonzero continuous finite-dimensional unitary representation; 
 the eigenvalue via `isClosedEmbedding_smul_left`, then `Circle.exists_eq_zpow_of_continuous`;
 reviewers wanted `helicityRepresentation` in its statement, as it sits in that file). Tips:
 `LinearIsometry.inner_map_map ⟨D A, hD A⟩` then `simp only [LinearIsometry.coe_mk] at h`; `rw`
-with it directly fails. Next: an orthonormal basis of helicity states in every continuous
-finite-dimensional unitary representation (orthogonal sum of helicity lines); possibly the same
-for massive spin (finite-dimensional unitary `SU(2)` irreducibles are spin `j`).
+with it directly fails.
+
+Done: helicity content of every continuous finite-dimensional unitary representation.
+ForMathlib `RepresentationTheory/Eigenvector.lean` section B (any `CommGroup`, norm-preserving,
+finite-dimensional complex inner product space): `Representation.exists_orthonormal_span_eq_forall_exists_apply_eq_smul`
+(every invariant subspace is spanned by an orthonormal set of common eigenvectors; induction on
+`finrank` with `W' = (ℂ ∙ u)ᗮ ⊓ W`, glued by Mathlib's `sup_orthogonal_inf_of_hasOrthogonalProjection`)
+and `Representation.exists_orthonormalBasis_forall_exists_apply_eq_smul` (indexed by
+`Fin (finrank ℂ V)`, via `OrthonormalBasis.mk` and `reindex`). `HelicityRep.lean` section F:
+`exists_forall_representation_apply_eq_helicityRepresentation_smul_of_axialRotation` (a nonzero
+common eigenvector of the axial rotations has definite helicity; the old nonzero-state lemma now
+uses it, reuse it); section G: `exists_orthonormalBasis_forall_representation_apply_eq_helicityRepresentation_smul`,
+`repr_representation_apply_of_forall_apply_eq_helicityRepresentation_smul` (coordinates transform
+diagonally), `exists_nonempty_equiv_directSum_helicityRepresentation` (Mathlib's
+`Representation.directSum`; the linear equivalence is `b.toBasis.equivFun` then
+`(DirectSum.linearEquivFunOnFintype …).symm`), `finrank_iInf_eigenspace_eq_card_of_forall_apply_eq_helicityRepresentation_smul`
+(the space of helicity `-k / 2` is `⨅ A, eigenspace (D A) (helicityRepresentation c hE k A 1)`,
+with a type ascription `: Submodule ℂ V`), `card_eq_card_of_…` (labels unique up to
+permutation), `inner_eq_zero_of_forall_apply_eq_helicityRepresentation_smul` (different
+helicities are orthogonal) and `isInternal_iInf_eigenspace_helicityRepresentation` (orthogonal
+direct sum, via Mathlib's root `orthogonalFamily_iff_pairwise` and `OrthogonalFamily.isInternal_iff`).
+Tips: `IsAlgClosed ℂ` needs `Mathlib.Analysis.Complex.Polynomial.Basic`; `Basis` lemmas are
+`Module.Basis.coord_apply`, `Module.Basis.equivFun_apply`; `eq_of_forall_helicityRepresentation_apply_eq`
+needs `(c := c)`. The cited `wikipedia_commuting_matrices` entry was already in
+`docs/references.bib` (added with `Eigenspace/Commute.lean`); reviewers may not see it when a
+change does not touch that file, so say so in the description. Docs: reviewers reject a bare
+"a little-group element"; write "an element of the lifted massless little group". Next: possibly the same for massive spin (finite-dimensional unitary `SU(2)`
+irreducibles are spin `j`; a decomposition of continuous finite-dimensional unitary
+representations of the lifted massive little group into spin `j` pieces).
 
 Done: MasslessMomentum/LinearBasis.lean bundles the real photon basis and computes transverse coordinates and rotation matrices. PolarizationIrrep.lean proves real irreducibility by a quarter turn. Real irreducibility now holds on both light cones away from zero.
 
@@ -3550,7 +3576,10 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
    representations `helicityRepresentation` and their classification (one-dimensional,
    continuous, unitary, trivial on null rotations) are done (see Done), and so is the classification
    of every continuous finite-dimensional unitary irreducible (null rotations are automatically
-   trivial, see Done). Possible addition: the
+   trivial, see Done), and so is the decomposition of every continuous finite-dimensional
+   unitary representation into orthogonal helicity spaces, with an orthonormal basis of
+   helicity states, an equivalence to a direct sum of helicity representations and unique
+   multiplicities (see Done). Possible addition: the
    massive analogue (irreducible continuous unitary `SU(2)` representations are
    spin `j`, a much bigger step). The spin `n / 2` representations of `SL(2, ℂ)` on homogeneous
    polynomials are defined, with their weights, the `2 π` sign, spin zero, the helicity line and

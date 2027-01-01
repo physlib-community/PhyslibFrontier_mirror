@@ -48,7 +48,17 @@ rotations is automatic. So every continuous irreducible finite-dimensional unita
 is equivalent to exactly one helicity representation. Every nonzero continuous finite-dimensional
 unitary representation contains a state of definite helicity. This is Wigner's
 classification of the massless particles of definite helicity: the helicity is quantized in
-half-integers. Inducing a helicity representation to the Poincaré cover, with
+half-integers.
+
+A general continuous finite-dimensional unitary representation may describe several helicities at
+once, for example both helicities of the photon. It has an orthonormal basis of states of definite
+helicity. So it is equivalent to a direct sum of helicity representations, one for each basis
+state. The number of basis states of each helicity is the dimension of the space of states of that
+helicity. So the helicity content does not depend on the choice of basis. States of different
+helicity are orthogonal. The whole space is the orthogonal direct sum of the spaces of states of
+definite helicity.
+
+Inducing a helicity representation to the Poincaré cover, with
 `Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a massless particle of
 definite helicity.
 
@@ -91,6 +101,20 @@ definite helicity.
 - `exists_ne_zero_forall_representation_apply_eq_helicityRepresentation_smul` (in
   `Lorentz.Vector`) : every nonzero continuous finite-dimensional unitary representation contains
   a state of definite helicity.
+- `exists_orthonormalBasis_forall_representation_apply_eq_helicityRepresentation_smul` (in
+  `Lorentz.Vector`) : every continuous finite-dimensional unitary representation has an
+  orthonormal basis of states of definite helicity.
+- `Lorentz.Vector.exists_nonempty_equiv_directSum_helicityRepresentation` : such a representation
+  is equivalent to a direct sum of helicity representations.
+- `finrank_iInf_eigenspace_eq_card_of_forall_apply_eq_helicityRepresentation_smul` (in
+  `Lorentz.Vector`) : the number of basis states of a given helicity is the dimension of the
+  space of states of that helicity.
+- `Lorentz.Vector.card_eq_card_of_forall_apply_eq_helicityRepresentation_smul` : the helicity
+  content does not depend on the basis.
+- `Lorentz.Vector.inner_eq_zero_of_forall_apply_eq_helicityRepresentation_smul` : in a unitary
+  representation, states of different helicity are orthogonal.
+- `Lorentz.Vector.isInternal_iInf_eigenspace_helicityRepresentation` : such a representation is
+  the orthogonal direct sum of its spaces of states of definite helicity.
 
 ## iii. Table of contents
 
@@ -100,6 +124,7 @@ definite helicity.
 - D. Classification of the one-dimensional representations
 - E. Classification up to equivalence
 - F. Finite-dimensional unitary representations
+- G. Decomposition into states of definite helicity
 
 ## iv. References
 
@@ -488,6 +513,34 @@ lemma existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible_of_nor
   existsUnique_nonempty_equiv_helicityRepresentation_of_isIrreducible hE D hirr
     (representation_nullRotation_eq_one_of_norm_apply_eq hE D hD) hc
 
+/-- In a continuous finite-dimensional unitary representation of the lifted massless little
+group, a nonzero state turned into a multiple of itself by every axial rotation has definite
+helicity. -/
+lemma exists_forall_representation_apply_eq_helicityRepresentation_smul_of_axialRotation
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
+    (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ A v, ‖D A v‖ = ‖v‖)
+    (hc : ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v)
+    {x : V} (hx : x ≠ 0) (h : ∀ w : Circle, ∃ a : ℂ, D (axialRotation c hE w) x = a • x) :
+    ∃ n : ℤ, ∀ A, D A x = helicityRepresentation c hE n A 1 • x := by
+  obtain ⟨f, hf⟩ := Representation.exists_monoidHom_circle_forall_apply_eq_smul
+    (D.comp (axialRotation c hE)) (fun _ => hD _) hx h
+  have hf' (w : Circle) : D (axialRotation c hE w) x = (f w : ℂ) • x := hf w
+  have hcont : Continuous fun w => (f w : ℂ) := by
+    refine (isClosedEmbedding_smul_left hx).isInducing.continuous_iff.2 ?_
+    have h := (hc x).comp (continuous_axialRotation hE)
+    simp only [Function.comp_def, hf'] at h
+    exact h
+  obtain ⟨n, hn⟩ := Circle.exists_eq_zpow_of_continuous f (hcont.subtype_mk _)
+  refine ⟨n, fun A => ?_⟩
+  rw [representation_apply_eq_representation_axialRotation_helicityPhase hE D
+    (representation_nullRotation_eq_one_of_norm_apply_eq hE D hD) A]
+  rw [helicityRepresentation_apply, mul_one, ← Circle.coe_zpow, ← hn]
+  exact hf' _
+
 /-- Every nonzero continuous finite-dimensional unitary representation of the lifted massless
 little group contains a state of definite helicity. -/
 lemma exists_ne_zero_forall_representation_apply_eq_helicityRepresentation_smul {V : Type*}
@@ -503,20 +556,183 @@ lemma exists_ne_zero_forall_representation_apply_eq_helicityRepresentation_smul 
     (fun w : Circle => D (axialRotation c hE w))
     (fun w w' => ((Commute.all w w').map (axialRotation c hE)).map D) ⊤
     (fun _ _ _ => Submodule.mem_top) top_ne_bot
-  obtain ⟨f, hf⟩ := Representation.exists_monoidHom_circle_forall_apply_eq_smul
-    (D.comp (axialRotation c hE)) (fun _ => hD _) hx h
-  have hf' (w : Circle) : D (axialRotation c hE w) x = (f w : ℂ) • x := hf w
-  have hcont : Continuous fun w => (f w : ℂ) := by
-    refine (isClosedEmbedding_smul_left hx).isInducing.continuous_iff.2 ?_
-    have h := (hc x).comp (continuous_axialRotation hE)
-    simp only [Function.comp_def, hf'] at h
-    exact h
-  obtain ⟨n, hn⟩ := Circle.exists_eq_zpow_of_continuous f (hcont.subtype_mk _)
-  refine ⟨x, hx, n, fun A => ?_⟩
-  rw [representation_apply_eq_representation_axialRotation_helicityPhase hE D
-    (representation_nullRotation_eq_one_of_norm_apply_eq hE D hD) A]
-  rw [helicityRepresentation_apply, mul_one, ← Circle.coe_zpow, ← hn]
-  exact hf' _
+  exact ⟨x, hx,
+    exists_forall_representation_apply_eq_helicityRepresentation_smul_of_axialRotation hE D hD hc
+      hx h⟩
+
+/-!
+
+## G. Decomposition into states of definite helicity
+
+-/
+
+/-- Every continuous finite-dimensional unitary representation of the lifted massless little
+group has an orthonormal basis of states of definite helicity. -/
+lemma exists_orthonormalBasis_forall_representation_apply_eq_helicityRepresentation_smul
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
+    (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ A v, ‖D A v‖ = ‖v‖)
+    (hc : ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v) :
+    ∃ (b : OrthonormalBasis (Fin (Module.finrank ℂ V)) ℂ V) (n : Fin (Module.finrank ℂ V) → ℤ),
+      ∀ i A, D A (b i) = helicityRepresentation c hE (n i) A 1 • b i := by
+  obtain ⟨b, hb⟩ := Representation.exists_orthonormalBasis_forall_exists_apply_eq_smul
+    (D.comp (axialRotation c hE)) (fun _ => hD _)
+  choose n hn using fun i =>
+    exists_forall_representation_apply_eq_helicityRepresentation_smul_of_axialRotation hE D hD hc
+      (b.orthonormal.ne_zero i) (hb i)
+  exact ⟨b, n, hn⟩
+
+/-- In an orthonormal basis of states of definite helicity, an element of the lifted massless
+little group acts on each coordinate by the helicity representation of that basis state. -/
+lemma repr_representation_apply_of_forall_apply_eq_helicityRepresentation_smul {V ι : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Fintype ι] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (b : OrthonormalBasis ι ℂ V) (n : ι → ℤ)
+    (hn : ∀ i A, D A (b i) = helicityRepresentation c hE (n i) A 1 • b i)
+    (A : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) (v : V) (i : ι) :
+    b.repr (D A v) i = helicityRepresentation c hE (n i) A (b.repr v i) := by
+  classical
+  have h := b.toBasis.ext (f₁ := (b.toBasis.coord i).comp (D A))
+    (f₂ := helicityRepresentation c hE (n i) A ∘ₗ b.toBasis.coord i) fun j => by
+      simp only [LinearMap.coe_comp, Function.comp_apply, OrthonormalBasis.coe_toBasis, hn,
+        map_smul, Module.Basis.coord_apply, OrthonormalBasis.coe_toBasis_repr_apply,
+        OrthonormalBasis.repr_apply_apply, orthonormal_iff_ite.1 b.orthonormal i j, smul_eq_mul,
+        helicityRepresentation_apply, mul_one]
+      split_ifs with hij
+      · subst hij
+        rfl
+      · simp
+  simpa only [LinearMap.coe_comp, Function.comp_apply, Module.Basis.coord_apply,
+    OrthonormalBasis.coe_toBasis_repr_apply] using LinearMap.congr_fun h v
+
+/-- A continuous finite-dimensional unitary representation of the lifted massless little group is
+equivalent to a direct sum of helicity representations. -/
+lemma exists_nonempty_equiv_directSum_helicityRepresentation
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
+    (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ A v, ‖D A v‖ = ‖v‖)
+    (hc : ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v) :
+    ∃ n : Fin (Module.finrank ℂ V) → ℤ,
+      Nonempty (D.Equiv (Representation.directSum fun i => helicityRepresentation c hE (n i))) := by
+  obtain ⟨b, n, hn⟩ :=
+    exists_orthonormalBasis_forall_representation_apply_eq_helicityRepresentation_smul hE D hD hc
+  let e : V ≃ₗ[ℂ] DirectSum (Fin (Module.finrank ℂ V)) fun _ => ℂ :=
+    b.toBasis.equivFun.trans (DirectSum.linearEquivFunOnFintype ℂ _ fun _ => ℂ).symm
+  refine ⟨n, ⟨Representation.Equiv.mk e fun A => LinearMap.ext fun v => ?_⟩⟩
+  refine (DirectSum.linearEquivFunOnFintype ℂ _ fun _ => ℂ).injective (funext fun i => ?_)
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, e,
+    LinearEquiv.trans_apply, Representation.directSum_apply,
+    DirectSum.linearEquivFunOnFintype_apply, DirectSum.lmap_apply,
+    OrthonormalBasis.coe_toBasis_repr]
+  exact repr_representation_apply_of_forall_apply_eq_helicityRepresentation_smul hE D b n hn A v i
+
+/-- For an orthonormal basis of states of definite helicity in a representation of the lifted
+massless little group, the number of basis states of a given helicity is the dimension of the
+space of states of that helicity. -/
+lemma finrank_iInf_eigenspace_eq_card_of_forall_apply_eq_helicityRepresentation_smul
+    {V ι : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Fintype ι] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (b : OrthonormalBasis ι ℂ V) (n : ι → ℤ)
+    (hn : ∀ i A, D A (b i) = helicityRepresentation c hE (n i) A 1 • b i) (k : ℤ) :
+    Module.finrank ℂ (⨅ A, Module.End.eigenspace (D A) (helicityRepresentation c hE k A 1) :
+      Submodule ℂ V) = Fintype.card {i // n i = k} := by
+  classical
+  have hspan : (⨅ A, Module.End.eigenspace (D A) (helicityRepresentation c hE k A 1) :
+      Submodule ℂ V) =
+      Submodule.span ℂ (Set.range fun i : {i // n i = k} => b i) := by
+    refine le_antisymm (fun v hv => ?_) (Submodule.span_le.2 ?_)
+    · rw [← b.sum_repr v]
+      refine Submodule.sum_mem _ fun i _ => ?_
+      by_cases hi : b.repr v i = 0
+      · rw [hi, zero_smul]
+        exact Submodule.zero_mem _
+      · have hik : n i = k := by
+          refine eq_of_forall_helicityRepresentation_apply_eq (c := c) hE hi fun A => ?_
+          have hA := Module.End.mem_eigenspace_iff.1 (Submodule.mem_iInf _ |>.1 hv A)
+          rw [← repr_representation_apply_of_forall_apply_eq_helicityRepresentation_smul hE D b n
+            hn A v i, hA, map_smul, PiLp.smul_apply, smul_eq_mul, helicityRepresentation_apply,
+            helicityRepresentation_apply, mul_one]
+        exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨i, hik⟩, rfl⟩)
+    · rintro _ ⟨⟨i, rfl⟩, rfl⟩
+      refine Submodule.mem_iInf _ |>.2 fun A => Module.End.mem_eigenspace_iff.2 ?_
+      exact hn i A
+  rw [hspan, finrank_span_eq_card]
+  exact b.orthonormal.linearIndependent.comp _ Subtype.val_injective
+
+/-- Two orthonormal bases of states of definite helicity in a representation of the lifted
+massless little group contain the same number of states of each helicity. -/
+lemma card_eq_card_of_forall_apply_eq_helicityRepresentation_smul
+    {V ι ι' : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [Fintype ι] [Fintype ι']
+    (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (b : OrthonormalBasis ι ℂ V) (n : ι → ℤ)
+    (hn : ∀ i A, D A (b i) = helicityRepresentation c hE (n i) A 1 • b i)
+    (b' : OrthonormalBasis ι' ℂ V) (n' : ι' → ℤ)
+    (hn' : ∀ i A, D A (b' i) = helicityRepresentation c hE (n' i) A 1 • b' i) (k : ℤ) :
+    Fintype.card {i // n i = k} = Fintype.card {i // n' i = k} := by
+  rw [← finrank_iInf_eigenspace_eq_card_of_forall_apply_eq_helicityRepresentation_smul hE D b n
+    hn, finrank_iInf_eigenspace_eq_card_of_forall_apply_eq_helicityRepresentation_smul hE D b' n'
+    hn']
+
+/-- In a unitary representation of the lifted massless little group, states of different helicity
+are orthogonal. -/
+lemma inner_eq_zero_of_forall_apply_eq_helicityRepresentation_smul {V : Type*}
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ A v, ‖D A v‖ = ‖v‖) {k l : ℤ} (hkl : k ≠ l) {v w : V}
+    (hv : ∀ A, D A v = helicityRepresentation c hE k A 1 • v)
+    (hw : ∀ A, D A w = helicityRepresentation c hE l A 1 • w) :
+    inner ℂ v w = 0 := by
+  by_cases hv0 : v = 0
+  · rw [hv0, inner_zero_left]
+  obtain ⟨A, hA⟩ : ∃ A, helicityRepresentation c hE k A 1 ≠ helicityRepresentation c hE l A 1 := by
+    by_contra h
+    push Not at h
+    exact hkl (eq_of_forall_helicityRepresentation_apply_eq (c := c) hE one_ne_zero h)
+  exact LinearIsometry.inner_eq_zero_of_apply_eq_smul_of_ne ⟨D A, hD A⟩ (hv A) (hw A) hv0 hA
+
+/-- Every continuous finite-dimensional unitary representation of the lifted massless little group
+is the orthogonal direct sum of its spaces of states of definite helicity. -/
+lemma isInternal_iInf_eigenspace_helicityRepresentation
+    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
+    (hE : E ≠ 0)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup) V)
+    (hD : ∀ A v, ‖D A v‖ = ‖v‖)
+    (hc : ∀ v, Continuous fun A : (MulAction.stabilizer (restricted 3)
+      (masslessMomentum c E (2 : Fin 3))).comap toRestrictedLorentzGroup => D A v) :
+    DirectSum.IsInternal fun k : ℤ =>
+      (⨅ A, Module.End.eigenspace (D A) (helicityRepresentation c hE k A 1) : Submodule ℂ V) := by
+  have hO : OrthogonalFamily ℂ (fun k : ℤ =>
+      (⨅ A, Module.End.eigenspace (D A) (helicityRepresentation c hE k A 1) : Submodule ℂ V))
+      fun k => (⨅ A, Module.End.eigenspace (D A) (helicityRepresentation c hE k A 1) :
+        Submodule ℂ V).subtypeₗᵢ := by
+    refine orthogonalFamily_iff_pairwise.2 fun k l hkl => ?_
+    refine Submodule.isOrtho_iff_inner_eq.2 fun v hv w hw => ?_
+    exact inner_eq_zero_of_forall_apply_eq_helicityRepresentation_smul hE D hD hkl
+      (fun A => Module.End.mem_eigenspace_iff.1 ((Submodule.mem_iInf _).1 hv A))
+      (fun A => Module.End.mem_eigenspace_iff.1 ((Submodule.mem_iInf _).1 hw A))
+  obtain ⟨b, n, hn⟩ :=
+    exists_orthonormalBasis_forall_representation_apply_eq_helicityRepresentation_smul hE D hD hc
+  have htop : (⨆ k : ℤ, (⨅ A, Module.End.eigenspace (D A)
+      (helicityRepresentation c hE k A 1) : Submodule ℂ V)) = ⊤ := by
+    refine eq_top_iff.2 ?_
+    rw [← b.toBasis.span_eq, Submodule.span_le]
+    rintro _ ⟨i, rfl⟩
+    refine Submodule.mem_iSup_of_mem (n i) ((Submodule.mem_iInf _).2 fun A => ?_)
+    exact Module.End.mem_eigenspace_iff.2 (hn i A)
+  rw [hO.isInternal_iff, htop, Submodule.top_orthogonal_eq_bot]
 
 end Vector
 
