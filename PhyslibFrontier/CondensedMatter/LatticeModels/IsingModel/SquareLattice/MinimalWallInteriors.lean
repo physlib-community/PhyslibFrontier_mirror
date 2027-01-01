@@ -16,16 +16,21 @@ public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLat
 The Peierls argument sums over the minimal walls around a site. Counting them needs each wall to
 be in one piece. A part of a wall which is closed under sharing plaquettes is itself a wall. A
 minimal wall therefore cannot split into pieces with no common plaquette, so its bonds are
-connected through plaquettes.
+connected through plaquettes. A wall around a site crosses the ray leaving the site along the first
+lattice axis. Because the wall is connected, it crosses the ray within as many steps as it has
+bonds.
 
 ## ii. Key results
 
 - `IsingModel.preconnected_boundaryBonds_of_mem_minimalWallInteriors` : minimal walls are
   connected.
+- `IsingModel.exists_lt_card_latticeBond_mem_boundaryBonds` : a minimal wall of perimeter `n`
+  crosses the first ray within `n` steps of the site.
 
 ## iii. Table of contents
 
 - A. Connectedness of minimal walls
+- B. Where a wall crosses a lattice axis
 
 ## iv. References
 
@@ -75,5 +80,38 @@ lemma preconnected_boundaryBonds_of_mem_minimalWallInteriors
     exact ((Finset.mem_sdiff.1 (h he)).2 heE).elim
   obtain ⟨-, _, hr⟩ := Finset.mem_filter.1 (hSE he')
   exact hr
+
+/-! ## B. Where a wall crosses a lattice axis -/
+
+/-- A minimal wall of perimeter `n` around a site contains one of the first `n` bonds which cross
+the ray leaving the site along the first lattice axis. -/
+lemma exists_lt_card_latticeBond_mem_boundaryBonds
+    (hA : A ∈ (squareLattice J).minimalWallInteriors (hypercubicBox 2 L) x) :
+    ∃ k < ((squareLattice J).boundaryBonds A).card,
+      latticeBond ((Pi.single 0 (k : ℤ) : Fin 2 → ℤ) +ᵥ x) 0 ∈
+        (squareLattice J).boundaryBonds A := by
+  have hxA := (mem_minimalWallInteriors.1 hA).2.1
+  obtain ⟨k, hk, hk'⟩ := exists_vadd_mem_and_succ_vadd_notMem hxA 0 1
+  obtain ⟨m, hm, hm'⟩ := exists_vadd_mem_and_succ_vadd_notMem hxA 0 (-1)
+  simp only [Units.val_one, mul_one, Units.val_neg, mul_neg] at hk hk' hm hm'
+  have hr : latticeBond ((Pi.single 0 (k : ℤ) : Fin 2 → ℤ) +ᵥ x) 0 ∈
+      (squareLattice J).boundaryBonds A := by
+    rw [latticeBond_mem_squareLattice_boundaryBonds, ← add_vadd, ← Pi.single_add, add_comm,
+      ← Nat.cast_add_one]
+    exact fun h => hk' (h.1 hk)
+  have hl : latticeBond ((Pi.single 0 (-((m + 1 : ℕ) : ℤ)) : Fin 2 → ℤ) +ᵥ x) 0 ∈
+      (squareLattice J).boundaryBonds A := by
+    rw [latticeBond_mem_squareLattice_boundaryBonds, ← add_vadd, ← Pi.single_add,
+      show (1 : ℤ) + -((m + 1 : ℕ) : ℤ) = -(m : ℤ) by omega]
+    exact fun h => hm' (h.2 hm)
+  obtain ⟨p, hp⟩ :=
+    (preconnected_boundaryBonds_of_mem_minimalWallInteriors hA ⟨_, hl⟩ ⟨_, hr⟩).exists_isPath
+  have hlength := hp.length_lt
+  have hcolumn := natAbs_squareBondColumn_sub_le_length
+    (p.map (SimpleGraph.Embedding.induce _).toHom)
+  refine ⟨k, ?_, hr⟩
+  rw [SimpleGraph.Walk.length_map] at hcolumn
+  simp at hlength hcolumn
+  omega
 
 end Physlib.CondensedMatter.IsingModel

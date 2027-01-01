@@ -204,24 +204,27 @@
   bonds `Crystal.latticeBond`. `IsingModel/SquareLattice.lean` moved to `SquareLattice/Basic.lean`.
   Facts on boundary bonds of the square lattice, including that a plaquette-closed part of a wall
   is a wall, are in `SquareLattice/BoundaryBonds.lean`.
+- Low-temperature coexistence on the square lattice: distinct plus and minus measures and
+  non-uniqueness when `log 216 < 2 J β`
+  (`squareLattice_constantBoundaryMeasure_down_ne_up_of_log_lt`, in
+  `SquareLattice/PeierlsBound.lean`). The wall count is `squareLattice_hasWallCountBound`
+  (`C = 72`, in `SquareLattice/HasWallCountBound.lean`); the fact that a minimal wall crosses the
+  first ray within its perimeter, `exists_lt_card_latticeBond_mem_boundaryBonds`, is in
+  `SquareLattice/MinimalWallInteriors.lean`. It uses
+  `Mathematics/ForMathlib/Combinatorics/SimpleGraph/ConnectedSets.lean` (counting connected
+  sets), `squarePlaquetteGraph_degree_le`, `squareBondColumn` and `boundaryBonds_injective`.
 
 ## Next steps
 
 1. Optional: the DLR consistency as a statement about measures (`μProd` of `Λ'` conditioned with
    `ProbabilityTheory.cond` on the spins outside `Λ`), if later steps need it in that form.
-2. Count the walls and conclude low-temperature coexistence (about 300 lines). This approach
-   works. (a) `squarePlaquetteGraph` has degree at most 6. (b) A ForMathlib lemma: with degrees
-   at most `Δ`, at most `Δ ^ (2 (n - 1))` connected sets of `n` vertices contain a given vertex
-   (grow a closed walk by one detour per new vertex, then count walks). (c) A minimal wall of
-   perimeter `n` contains `latticeBond (k e₀ + x) 0` for some `k < n`: it has such bonds on both
-   sides of `x`, and a path between them in the plaquette graph moves one coordinate step at a
-   time. (d) `boundaryBonds` is injective on an infinite connected lattice, by
-   `boundaryBonds_symmDiff`. This gives `HasWallCountBound` on boxes with `C = 72`, and
-   `constantBoundaryMeasure_down_ne_up_of_hasWallCountBound` gives distinct plus and minus
-   measures when `log 216 < 2 J β`. Put the bound beside `SquareLattice/MinimalWallInteriors.lean`.
-3. Use `constantBoundaryState_up_spinProduct_mono_β` to show coexistence persists at
-   higher inverse temperature and define a critical inverse temperature.
-4. Phase diagram on the square lattice: uniqueness below and coexistence above the critical
+2. Define the critical inverse temperature of the square lattice, for `0 < J`. Use
+   `constantBoundaryState_up_spinProduct_mono_β` with `spinProduct_singleton` to show that the
+   plus magnetisation increases with `β`, so coexistence persists at lower temperature. The set
+   of coexisting `β` is non-empty by
+   `squareLattice_constantBoundaryMeasure_down_ne_up_of_log_lt` and bounded below by the
+   high-temperature uniqueness at `tanh (β J) < 1 / 4`.
+3. Phase diagram on the square lattice: uniqueness below and coexistence above the critical
    point `β_c J = (1 / 2) * log (1 + √2)` (Kramers–Wannier duality and
    sharpness of the transition). Uniqueness is so far only proved for `tanh (β J) < 1 / 4`;
    it is wanted up to `tanh (β J) = √2 - 1`.

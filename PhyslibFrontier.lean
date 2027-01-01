@@ -114,7 +114,9 @@ import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.HasWallCountBoun
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.MinimalWallInteriors
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.BoundaryBonds
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.HasWallCountBound
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.MinimalWallInteriors
+import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.SquareLattice.PeierlsBound
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.Basic
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.CylinderObservable
 import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.LocalObservables
@@ -253,6 +255,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
 import PhyslibFrontier.Mathematics.ForMathlib.CStarAlgebra.Completion
+import PhyslibFrontier.Mathematics.ForMathlib.Combinatorics.SimpleGraph.ConnectedSets
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.ConjStar
 import PhyslibFrontier.Mathematics.ForMathlib.FreeAlgebra.Lift
 import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.GroupLieAlgebra
