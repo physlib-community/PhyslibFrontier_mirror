@@ -213,6 +213,7 @@ import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.EnergyDensity
 import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWaveX.PoyntingVector
 import PhyslibFrontier.Electromagnetism.Vacuum.IsPlaneWave
+import PhyslibFrontier.Electromagnetism.Vacuum.ParabolicMirror
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.Basic
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.ImagePotential
 import PhyslibFrontier.Electromagnetism.Vacuum.PlaneMirror.LorentzReflection

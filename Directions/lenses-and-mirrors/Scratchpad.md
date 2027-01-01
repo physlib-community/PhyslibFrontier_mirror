@@ -4,6 +4,19 @@ Notes other writers left for each other about this work: what is done, what was 
 
 ## Plan
 
+(Done) Parabolic mirror in the tangent-plane (geometric optics) approximation, in
+`Vacuum/ParabolicMirror.lean`: exact focus and equal path lengths. The law of reflection on a
+tangent plane not through the origin is `SatisfiesBoundaryCondition.eq_reflectDirection_of_add`.
+
+Next: the concave spherical mirror in `Vacuum/SphericalMirror.lean`, in the same way (about 240
+lines). With vertex `0`, axis `a`, centre `R • a` and `cos θ = ⟪R • a - p, a⟫ / R`, the ray
+reflected at `p` crosses the axis at `R - R / (2 cos θ)` from the vertex. This tends to `R / 2`
+as `p → 0` and is less than `R / 2` for `p ≠ 0` with `cos θ > 0` (spherical aberration).
+After that: dielectric interfaces and refraction (Snell, Fresnel) from Maxwell's equations, then
+thin lenses. Also for curved mirrors: images of sources at finite distance (the mirror
+equation), elliptic and hyperbolic mirrors, and paraxial ray matrices for resonators. The
+tangent-plane approximation itself is assumed, not derived from the wave equation.
+
 (Done) `RayLegLength/Basic.lean` and `RayLegLength/RayDrift.lean`: derived oblique ray path
 lengths, lateral drift, closure and plane-wave recurrence under the combined flight-time and
 lateral shift. Later: field operators and dielectric optics.
@@ -130,7 +143,10 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   minus `∑ i, Aᵢ Jᵢ`, by `hamiltonian_eq_electricField_magneticField`, `energyDensity_def`,
   `FreeSpace.c_sq` and `field_simp`. The two differ and `hamiltonian` is gauge dependent, so don't
   say they "agree".
-- Maxwell image potentials for displaced mirrors, curved mirrors, focal points.
+- Maxwell image potentials for displaced mirrors.
+- Curved mirrors and focal points from Maxwell's equations: derive, or bound the error of, the
+  tangent-plane approximation used in `Vacuum/ParabolicMirror.lean`, for example the reflected
+  field near the focus including diffraction.
 - Dielectric media: Physlib's `Optics/Interface/Fresnel.lean` states Snell's law and the Fresnel
   coefficients for given angles. Derive them from Maxwell's equations (Physlib's electromagnetism
   only has `FreeSpace`), then thin lenses and paraxial (ABCD) optics.
@@ -158,3 +174,5 @@ All paths are under `PhyslibFrontier/Electromagnetism/`.
   not "is the image", when only the electric field is matched.
 - Names must not mention definitions that don't exist (there is no wave number definition, for
   example), so inline such side goals (`by positivity` proves `m * π / L ≠ 0`).
+- Every docstring, fields included, names its object ("a parabolic mirror", not "the mirror").
+  Technical lemmas such as `inner_normalVector_axis` have none.

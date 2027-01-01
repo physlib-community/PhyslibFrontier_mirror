@@ -44,6 +44,8 @@ boundary condition at a perfect conductor.
   mirror.
 - `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectDirection` : the law of reflection, derived
   from the boundary condition.
+- `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectDirection_of_add` : the law of reflection
+  for a mirror plane passing through any point.
 - `PlaneMirror.SatisfiesBoundaryCondition.eq_reflectedElectricFunction` : the electric field
   profile of the reflected wave, derived from the boundary condition.
 - `PlaneMirror.SatisfiesBoundaryCondition.electricField_eq_reflectedPlaneWave` : the electric
@@ -183,6 +185,23 @@ lemma SatisfiesBoundaryCondition.eq_reflectDirection
     (hE : ⟪E₀ u₁, basis.repr v⟫_ℝ ≠ ⟪E₀ u₂, basis.repr v⟫_ℝ) (hs : s' ≠ s) :
     s' = M.reflectDirection s :=
   (M.eq_or_eq_reflectDirection fun _ hx => h.inner_direction_eq hc hv hE hx).resolve_left hs
+
+/-- A plane wave reflected at a perfectly conducting plane through any point travels in the
+reflected direction. -/
+lemma SatisfiesBoundaryCondition.eq_reflectDirection_of_add {p : Space d}
+    (h : M.SatisfiesBoundaryCondition
+      fun t x => (planeWave E₀ c s + planeWave E₁ c s') t (p + x))
+    (hc : c ≠ 0) {v : Space d} (hv : v ∈ M.plane) {u₁ u₂ : ℝ}
+    (hE : ⟪E₀ u₁, basis.repr v⟫_ℝ ≠ ⟪E₀ u₂, basis.repr v⟫_ℝ) (hs : s' ≠ s) :
+    s' = M.reflectDirection s := by
+  have hshift : (fun t x => (planeWave E₀ c s + planeWave E₁ c s') t (p + x)) =
+      planeWave (fun u => E₀ (u + ⟪p, s.unit⟫_ℝ)) c s +
+        planeWave (fun u => E₁ (u + ⟪p, s'.unit⟫_ℝ)) c s' := by
+    funext t x
+    simp only [Pi.add_apply, planeWave_eq, inner_add_left, add_sub_assoc, add_comm]
+  rw [hshift] at h
+  exact h.eq_reflectDirection hc hv (u₁ := u₁ - ⟪p, s.unit⟫_ℝ) (u₂ := u₂ - ⟪p, s.unit⟫_ℝ)
+    (by simpa only [sub_add_cancel] using hE) hs
 
 /-- The law of reflection for the plane waves of two electromagnetic potentials in vacuum, when
 their total electric field meets the boundary condition. As in
