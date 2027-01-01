@@ -55,6 +55,8 @@ three-vector rotates `a⃗`.
   group.
 - `Lorentz.SL2C.toLorentzGroup_smul_eq_of_mem_comap_stabilizer` : a little-group matrix leaves
   its four-vector unchanged.
+- `Lorentz.SL2C.exists_eq_mul_of_toLorentzGroup_smul_eq` : two matrices that take a four-vector to
+  the same four-vector differ by a little-group matrix.
 - `Lorentz.SL2C.minkowskiProduct_toLorentzGroup_smul_of_mem_comap_stabilizer` : a little-group
   matrix keeps the Minkowski product with its four-vector.
 - `Lorentz.SL2C.mul_mul_inv_mem_comap_stabilizer` : conjugation maps little groups to little
@@ -168,6 +170,17 @@ lemma toLorentzGroup_smul_eq_of_mem_comap_stabilizer {A : SL(2, ℂ)} {p : Loren
     toLorentzGroup A • p = p := by
   rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def]
   exact hA
+
+/-- Two `SL(2, ℂ)` matrices whose Lorentz transformations take a four-vector `p` to the same
+four-vector `p'` differ by a matrix of the little group of `p`. -/
+lemma exists_eq_mul_of_toLorentzGroup_smul_eq {A A' : SL(2, ℂ)} {p p' : Lorentz.Vector 3}
+    (h : toLorentzGroup A • p = p') (h' : toLorentzGroup A' • p = p') :
+    ∃ B : (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap toRestrictedLorentzGroup,
+      A' = A * B := by
+  refine ⟨⟨A⁻¹ * A', ?_⟩, by simp⟩
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Subgroup.smul_def,
+    coe_toRestrictedLorentzGroup, map_mul, map_inv, mul_smul, h', inv_smul_eq_iff]
+  exact h.symm
 
 open Lorentz.Vector in
 /-- The Lorentz transformation `toLorentzGroup A` of a matrix `A` in the little group of a

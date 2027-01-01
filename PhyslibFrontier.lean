@@ -974,6 +974,7 @@ import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.ProcaPlan
 import PhyslibFrontier.Relativity.Poincare.SpinOneOperator
 import PhyslibFrontier.Relativity.Poincare.SpinOperator
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
+import PhyslibFrontier.Relativity.Poincare.StandardCircularPolarization
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase

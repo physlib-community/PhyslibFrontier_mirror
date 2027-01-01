@@ -37,6 +37,11 @@ The two circular polarizations are linearly independent and span the complex pol
 the photon has exactly two helicity states, of helicities `± 1`, and no state of helicity zero.
 Which of them is called positive depends on the sign convention for the phase of a rotation.
 
+Two matrices of `SL(2, ℂ)` can take the momentum of this photon to the same momentum. They differ
+by a little-group element. The transported circular polarizations then differ by the phase through
+which this element acts. So the line of polarizations of one helicity at a momentum is well
+defined, although its generator is not.
+
 ## ii. Key results
 
 - `Lorentz.Vector.circularPolarization` : the circular polarizations `e_x ± i e_y` of a photon
@@ -51,12 +56,18 @@ Which of them is called positive depends on the sign convention for the phase of
 - `Lorentz.Vector.linearIndependent_circularPolarization` and
   `Lorentz.Vector.span_range_circularPolarization` : for nonzero energy, the two circular
   polarizations form a basis of the complex polarizations.
+- `Lorentz.Vector.baseChange_transport_circularPolarization` : two `SL(2, ℂ)` matrices that take
+  the momentum of a photon moving along the z axis to the same momentum carry its circular
+  polarization to polarizations differing by a helicity phase.
+- `Lorentz.Vector.span_baseChange_transport_circularPolarization_eq` : the line of polarizations
+  of one helicity at the new momentum does not depend on the matrix.
 
 ## iii. Table of contents
 
 - A. The circular polarizations
 - B. The circular polarizations have definite helicity
 - C. The circular polarizations form a basis
+- D. Transport by two matrices with the same final momentum
 
 ## iv. References
 
@@ -204,6 +215,38 @@ lemma span_range_circularPolarization (hE : E ≠ 0) :
     rw [Module.finrank_baseChange, finrank_of_minkowskiProduct_self_eq_zero
       (masslessMomentum_ne_zero hE 2) (minkowskiProduct_masslessMomentum_self 2),
       Fintype.card_fin])
+
+/-!
+
+## D. Transport by two matrices with the same final momentum
+
+-/
+
+/-- Two `SL(2, ℂ)` matrices that take the momentum of a photon moving along the z axis to the same
+momentum carry its circular polarization with sign `s` to polarizations differing by a power of a
+helicity phase. -/
+lemma baseChange_transport_circularPolarization (hE : E ≠ 0) {A₁ A₂ : SL(2, ℂ)} {p : Vector 3}
+    (B : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup)
+    (hB : A₂ = A₁ * B) (h : toLorentzGroup A₁ • masslessMomentum c E (2 : Fin 3) = p)
+    (h' : toLorentzGroup A₂ • masslessMomentum c E (2 : Fin 3) = p) (s : ℤˣ) :
+    (transport h').baseChange ℂ (circularPolarization c E s) =
+      ((helicityPhase c hE B : ℂ) ^ (-2 * (s : ℤ))) •
+        (transport h).baseChange ℂ (circularPolarization c E s) := by
+  rw [baseChange_transport_eq_comp_complexLittleGroupRep B hB h h', LinearMap.comp_apply,
+    complexLittleGroupRep_circularPolarization hE, map_smul]
+
+/-- The line of circular polarizations of one helicity of a photon does not depend on which
+`SL(2, ℂ)` matrix carries it to its momentum from the momentum of a photon moving along the z
+axis. -/
+lemma span_baseChange_transport_circularPolarization_eq (hE : E ≠ 0) {A₁ A₂ : SL(2, ℂ)}
+    {p : Vector 3} (h : toLorentzGroup A₁ • masslessMomentum c E (2 : Fin 3) = p)
+    (h' : toLorentzGroup A₂ • masslessMomentum c E (2 : Fin 3) = p) (s : ℤˣ) :
+    ℂ ∙ (transport h').baseChange ℂ (circularPolarization c E s) =
+      ℂ ∙ (transport h).baseChange ℂ (circularPolarization c E s) := by
+  obtain ⟨B, hB⟩ := exists_eq_mul_of_toLorentzGroup_smul_eq h h'
+  rw [baseChange_transport_circularPolarization hE B hB h h' s]
+  exact Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (zpow_ne_zero _ (Circle.coe_ne_zero _))) _
 
 end Vector
 

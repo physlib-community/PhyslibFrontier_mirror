@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexLittleGroupRep
 public import PhyslibFrontier.Relativity.SL2C.LittleGroupConj
 /-!
 
@@ -19,16 +20,31 @@ physical polarization spaces even for photons, where different four-vectors can 
 the same polarization. For a transformation in the Poincaré cover the identification
 intertwines the two little groups related by conjugation.
 
+Two matrices of `SL(2, ℂ)` can take the same four-momentum `v` to the same four-momentum `u`.
+Then one is the other times an element of the little group of `v`. Transport along the two
+differs by the action of that little-group element on the polarizations. For a photon this
+changes only the phases of its two circular polarizations.
+
 ## ii. Key results
 
 - `Lorentz.Vector.PolarizationSpace.transport` : Lorentz transport of real polarizations.
 - `Lorentz.Vector.PolarizationSpace.transport_mul_apply` : successive changes of frame.
 - `Lorentz.Vector.PolarizationSpace.transport_littleGroupRep_apply` : little-group covariance.
+- `Lorentz.Vector.PolarizationSpace.transport_eq_comp_transport` : transport along a product of
+  Lorentz transformations.
+- `Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one` : the identity transformation
+  leaves polarizations unchanged.
+- `Lorentz.Vector.PolarizationSpace.transport_eq_comp_littleGroupRep` : two `SL(2, ℂ)` matrices
+  that take a four-momentum to the same momentum transport its polarizations in ways differing by
+  the little-group action.
+- `Lorentz.Vector.PolarizationSpace.baseChange_transport_eq_comp_complexLittleGroupRep` : the same
+  holds for the complex polarizations.
 
 ## iii. Table of contents
 
 - A. Transport of polarization classes
 - B. Transport of the little-group action
+- C. Two matrices with the same final momentum
 
 ## iv. References
 
@@ -42,7 +58,7 @@ intertwines the two little groups related by conjugation.
 
 namespace Lorentz.Vector.PolarizationSpace
 
-open MatrixGroups SL2C
+open MatrixGroups SL2C TensorProduct
 
 variable {d : ℕ} {k p q : Vector d} {Λ Γ : LorentzGroup d}
 
@@ -95,6 +111,21 @@ lemma transport_inv_transport (h : Λ • k = p) (x : PolarizationSpace k) :
   rw [transport_mk, transport_mk]
   exact mk_congr _ _ (inv_smul_smul _ _)
 
+/-- Transport of polarizations along a product of two Lorentz transformations is transport along
+the one applied first, followed by transport along the other. -/
+lemma transport_eq_comp_transport {Θ : LorentzGroup d} (e : Θ = Γ * Λ)
+    (h₀ : Λ • k = p) (h₁ : Γ • p = q) (h : Θ • k = q) :
+    transport h = (transport h₁).comp (transport h₀) := by
+  subst e
+  exact LinearMap.ext (transport_mul_apply h₀ h₁)
+
+/-- The identity Lorentz transformation leaves every polarization unchanged, however it is
+written. -/
+lemma transport_apply_of_eq_one (e : Λ = 1) (h : Λ • k = k) (x : PolarizationSpace k) :
+    transport h x = x := by
+  subst e
+  exact transport_one_apply x
+
 /-!
 
 ## B. Transport of the little-group action
@@ -120,5 +151,33 @@ lemma transport_littleGroupRep_apply (x : PolarizationSpace v) :
   rw [littleGroupRep_mk, transport_mk, transport_mk, littleGroupRep_mk]
   refine mk_congr _ _ ?_
   rw [coe_littleGroupConj_apply, map_mul, map_mul, map_inv, mul_smul, inv_smul_smul, mul_smul]
+
+/-!
+
+## C. Two matrices with the same final momentum
+
+-/
+
+variable {u : Vector 3}
+
+/-- Two `SL(2, ℂ)` matrices `A₁` and `A₂ = A₁ * B` that take a four-momentum to the same momentum
+transport its polarizations in ways differing by the action of the little-group element `B`. -/
+lemma transport_eq_comp_littleGroupRep {A₁ A₂ : SL(2, ℂ)} (hB : A₂ = A₁ * B)
+    (h : toLorentzGroup A₁ • v = u) (h' : toLorentzGroup A₂ • v = u) :
+    transport h' = (transport h).comp (littleGroupRep v B) := by
+  subst hB
+  refine LinearMap.ext fun x => ?_
+  obtain ⟨ε, hε, rfl⟩ := exists_mk_eq x
+  rw [LinearMap.comp_apply, littleGroupRep_mk, transport_mk, transport_mk]
+  exact mk_congr _ _ (by rw [map_mul, mul_smul])
+
+/-- Two `SL(2, ℂ)` matrices `A₁` and `A₂ = A₁ * B` that take a four-momentum to the same momentum
+transport its complex polarizations in ways differing by the action of the little-group element
+`B`. -/
+lemma baseChange_transport_eq_comp_complexLittleGroupRep {A₁ A₂ : SL(2, ℂ)} (hB : A₂ = A₁ * B)
+    (h : toLorentzGroup A₁ • v = u) (h' : toLorentzGroup A₂ • v = u) :
+    (transport h').baseChange ℂ = (transport h).baseChange ℂ ∘ₗ complexLittleGroupRep v B := by
+  rw [complexLittleGroupRep_apply, ← LinearMap.baseChange_comp,
+    transport_eq_comp_littleGroupRep B hB h h']
 
 end Lorentz.Vector.PolarizationSpace

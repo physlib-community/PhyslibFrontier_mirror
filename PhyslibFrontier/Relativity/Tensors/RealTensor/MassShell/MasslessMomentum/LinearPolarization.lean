@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Transport
 /-!
 
 # The linear polarizations of a photon
@@ -51,11 +52,16 @@ Over the complex numbers, the circular polarizations `e_x ± i e_y` therefore pi
 - `Lorentz.Vector.littleGroupRep_axialRotation_linearPolarization_zero` and
   `Lorentz.Vector.littleGroupRep_axialRotation_linearPolarization_one` : an axial rotation rotates
   the linear polarizations into each other.
+- `Lorentz.Vector.transport_linearPolarization_zero` and
+  `Lorentz.Vector.transport_linearPolarization_one` : two `SL(2, ℂ)` matrices that take the
+  momentum of a photon moving along the z axis to the same momentum carry its linear
+  polarizations to polarizations related by a rotation.
 
 ## iii. Table of contents
 
 - A. The linear polarizations
 - B. The axial rotations rotate the polarizations
+- C. Transport by two matrices with the same final momentum
 
 ## iv. References
 
@@ -154,6 +160,42 @@ lemma littleGroupRep_axialRotation_linearPolarization_one (hE : E ≠ 0) (w : Ci
   rw [linearPolarization_eq_mk, linearPolarization_eq_mk, littleGroupRep_mk,
     ← mk_smul _ _ (by simp), ← mk_smul _ _ (by simp), ← mk_add _ _ (by simp)]
   exact mk_congr _ _ (toLorentzGroup_axialRotation_smul_basis_inr_one hE w)
+
+/-!
+
+## C. Transport by two matrices with the same final momentum
+
+-/
+
+/-- Two `SL(2, ℂ)` matrices that take the momentum of a photon moving along the z axis to the same
+momentum carry its linear polarization along the x axis to polarizations differing by a rotation
+about the direction of motion. -/
+lemma transport_linearPolarization_zero (hE : E ≠ 0) {A₁ A₂ : SL(2, ℂ)} {p : Vector 3}
+    (B : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup)
+    (hB : A₂ = A₁ * B) (h : toLorentzGroup A₁ • masslessMomentum c E (2 : Fin 3) = p)
+    (h' : toLorentzGroup A₂ • masslessMomentum c E (2 : Fin 3) = p) :
+    transport h' (linearPolarization c E 0) =
+      ((helicityPhase c hE B : ℂ) ^ 2).re • transport h (linearPolarization c E 0) +
+        ((helicityPhase c hE B : ℂ) ^ 2).im • transport h (linearPolarization c E 1) := by
+  rw [transport_eq_comp_littleGroupRep B hB h h', LinearMap.comp_apply,
+    littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase hE B,
+    littleGroupRep_axialRotation_linearPolarization_zero, map_add, map_smul, map_smul]
+
+/-- Two `SL(2, ℂ)` matrices that take the momentum of a photon moving along the z axis to the same
+momentum carry its linear polarization along the y axis to polarizations differing by a rotation
+about the direction of motion. -/
+lemma transport_linearPolarization_one (hE : E ≠ 0) {A₁ A₂ : SL(2, ℂ)} {p : Vector 3}
+    (B : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup)
+    (hB : A₂ = A₁ * B) (h : toLorentzGroup A₁ • masslessMomentum c E (2 : Fin 3) = p)
+    (h' : toLorentzGroup A₂ • masslessMomentum c E (2 : Fin 3) = p) :
+    transport h' (linearPolarization c E 1) =
+      (-((helicityPhase c hE B : ℂ) ^ 2).im) • transport h (linearPolarization c E 0) +
+        ((helicityPhase c hE B : ℂ) ^ 2).re • transport h (linearPolarization c E 1) := by
+  rw [transport_eq_comp_littleGroupRep B hB h h', LinearMap.comp_apply,
+    littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase hE B,
+    littleGroupRep_axialRotation_linearPolarization_one, map_add, map_smul, map_smul]
 
 end Vector
 

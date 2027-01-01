@@ -26,6 +26,10 @@ on the corresponding circular polarization line.
 A Lorentz transformation carries this decomposition to any momentum on the same orbit.
 The two amplitudes still transform separately under the conjugate little group.
 
+Two matrices of `SL(2, ℂ)` can take the momentum of this photon to the same momentum. Then they
+differ by a little-group element, and the transported polarizations differ by its action. It acts
+separately on the two helicity amplitudes.
+
 ## ii. Key results
 
 - `Lorentz.Vector.photonHelicityEquiv` : the equivalence from pairs of amplitudes to physical
@@ -36,12 +40,16 @@ The two amplitudes still transform separately under the conjugate little group.
   polarizations of definite helicity.
 - `Lorentz.Vector.forall_complexLittleGroupRep_toLorentzGroup_smul_eq_smul_iff` : definite
   helicity in a transformed frame.
+- `Lorentz.Vector.baseChange_transport_photonHelicityEquiv` : two `SL(2, ℂ)` matrices that take
+  the momentum of a photon moving along the z axis to the same momentum transport its
+  polarizations in ways differing by a phase on each helicity amplitude.
 
 ## iii. Table of contents
 
 - A. From amplitudes to polarizations
 - B. Polarizations of definite helicity
 - C. Helicity along the photon orbit
+- D. Transport by two matrices with the same final momentum
 
 ## iv. References
 
@@ -195,6 +203,28 @@ lemma forall_complexLittleGroupRep_toLorentzGroup_smul_eq_smul_iff
   rw [MulEquiv.symm_apply_apply, ← (EquivLike.injective (complexTransport A q₀)).eq_iff
     (a := complexLittleGroupRep q₀ B _), complexTransport_complexLittleGroupRep_apply,
     map_smul, Representation.Equiv.apply_symm_apply]
+
+/-!
+
+## D. Transport by two matrices with the same final momentum
+
+-/
+
+variable {p : Vector 3} {A₁ A₂ : SL(2, ℂ)}
+
+/-- Two `SL(2, ℂ)` matrices that take the momentum of a photon moving along the z axis to the same
+momentum transport its polarizations in ways differing only by a phase on each of the two helicity
+amplitudes. -/
+lemma baseChange_transport_photonHelicityEquiv
+    (B : (MulAction.stabilizer (restricted 3) q₀).comap toRestrictedLorentzGroup)
+    (hB : A₂ = A₁ * B) (h : toLorentzGroup A₁ • q₀ = p) (h' : toLorentzGroup A₂ • q₀ = p)
+    (a : ℂ × ℂ) :
+    (transport h').baseChange ℂ (photonHelicityEquiv c hE a) =
+      (transport h).baseChange ℂ (photonHelicityEquiv c hE
+        (helicityRepresentation c hE (-2) B a.1, helicityRepresentation c hE 2 B a.2)) := by
+  rw [baseChange_transport_eq_comp_complexLittleGroupRep B hB h h', LinearMap.comp_apply]
+  exact congrArg _ (Representation.IntertwiningMap.isIntertwining _ _
+    (photonHelicityEquiv c hE).toIntertwiningMap B a).symm
 
 end Vector
 

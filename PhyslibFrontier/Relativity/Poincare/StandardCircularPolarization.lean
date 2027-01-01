@@ -1,0 +1,196 @@
+/-
+Copyright (c) 2026 Physlib Frontier Contributors. All rights reserved.
+Released under Apache 2.0 license.
+Authors: Physlib Frontier Contributors
+-/
+module
+
+public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularPolarization
+/-!
+
+# Circular polarizations of a moving photon
+
+## i. Overview
+
+A photon with four-momentum `p` on the positive-energy light cone has two circular polarizations.
+They are defined for a photon moving along the z axis, where they have helicity `+1` and `-1`.
+We call its four-momentum the reference momentum. To define the polarizations at `p`, we carry them
+there along the standard Lorentz transformation taking the reference momentum to `p`. This is
+`Lorentz.ISL2C.standardCircularPolarization`.
+
+Two results say how this depends on the choices made:
+
+- Another choice of standard transformations multiplies the circular polarization by a phase. It
+  is the power `-2 s` of the helicity phase of the little-group element relating the two choices,
+  for the polarization with sign `s`. So the line spanned by the circular polarization does not
+  depend on the choice.
+- A Poincaré transformation carries the circular polarization at a momentum `p` to its value at
+  the new momentum, up to the same kind of phase. Here the phase is the power `-2 s` of the
+  helicity phase of the Wigner element of the transformation at `p`. It is the value of the
+  helicity representation for `-2 s`, which the induced representation applies to the amplitude
+  of a photon of that helicity.
+
+## ii. Key results
+
+- `Lorentz.ISL2C.standardCircularPolarization` : the circular polarization at a momentum on the
+  orbit of the reference momentum.
+- `Lorentz.ISL2C.standardCircularPolarization_masslessMomentum` : at the reference momentum it is
+  the circular polarization itself.
+- `Lorentz.ISL2C.standardCircularPolarization_ne_zero` : it is not zero.
+- `Lorentz.ISL2C.standardCircularPolarization_eq_smul` : another choice of standard
+  transformations changes it by a helicity phase.
+- `Lorentz.ISL2C.span_standardCircularPolarization_eq` : the line it spans does not depend on the
+  choice.
+- `Lorentz.ISL2C.baseChange_transport_standardCircularPolarization` : a Poincaré transformation
+  changes it by the helicity phase of its Wigner element.
+
+## iii. Table of contents
+
+- A. The standard circular polarization
+- B. Changing the standard transformations
+- C. Poincaré transformations
+
+## iv. References
+
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 5.3.1, for the polarizations of massless vector fields.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S5.SS3.SSS1>. [ref: bekaert2006_poincare]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 3.1, equations (10)–(13), the induced representation.
+  <https://arxiv.org/pdf/hep-th/0611263#page=10>. [ref: bekaert2006_poincare]
+
+-/
+
+@[expose] public section
+
+namespace Lorentz.ISL2C
+
+open MatrixGroups SL2C LorentzGroup TensorProduct
+open Lorentz.Vector (masslessMomentum circularPolarization circularPolarization_eq helicityPhase
+  helicityRepresentation)
+open Lorentz.Vector.PolarizationSpace (transport)
+
+variable {c : SpeedOfLight} {E : ℝ}
+
+/-!
+
+## A. The standard circular polarization
+
+-/
+
+/-- The circular polarization with sign `s` at a four-momentum `p` on the orbit of the momentum of a
+photon of energy `E` moving along the z axis. It is the circular polarization of that photon,
+carried to `p` by the standard Lorentz transformation `L p`. Here `c` is the speed of light. -/
+noncomputable def standardCircularPolarization
+    (L : StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) (s : ℤˣ)
+    {p : Vector 3} (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace p :=
+  (transport (L.toLorentzGroup_smul_eq hp)).baseChange ℂ (circularPolarization c E s)
+
+variable (L : StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) (s : ℤˣ)
+
+/-- If the standard Lorentz transformation at the momentum of a photon moving along the z axis is
+the identity, then carrying the circular polarization of that photon by it leaves the polarization
+unchanged. -/
+lemma standardCircularPolarization_masslessMomentum (hL : L (masslessMomentum c E (2 : Fin 3)) = 1)
+    (hp : masslessMomentum c E (2 : Fin 3) ∈
+      MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    standardCircularPolarization L s hp = circularPolarization c E s := by
+  rw [standardCircularPolarization, circularPolarization_eq, map_add, LinearMap.baseChange_tmul,
+    LinearMap.baseChange_tmul, Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one
+      (by rw [hL, map_one]), Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one
+      (by rw [hL, map_one]), ← circularPolarization_eq]
+
+/-- The circular polarization of a photon of nonzero energy moving along the z axis stays nonzero
+when carried to another momentum by the standard Lorentz transformation. -/
+lemma standardCircularPolarization_ne_zero (hE : E ≠ 0) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    standardCircularPolarization L s hp ≠ 0 := by
+  intro h0
+  have hid : (transport (inv_smul_eq_iff.mpr (L.toLorentzGroup_smul_eq hp).symm)).comp
+      (transport (L.toLorentzGroup_smul_eq hp)) = LinearMap.id :=
+    LinearMap.ext (Lorentz.Vector.PolarizationSpace.transport_inv_transport _)
+  have h1 := congrArg ((transport (inv_smul_eq_iff.mpr
+    (L.toLorentzGroup_smul_eq hp).symm)).baseChange ℂ) h0
+  rw [standardCircularPolarization, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, hid,
+    LinearMap.baseChange_id, map_zero, LinearMap.id_apply] at h1
+  obtain rfl | rfl := Int.units_eq_one_or s
+  · exact (Lorentz.Vector.linearIndependent_circularPolarization (c := c) hE).ne_zero 0 h1
+  · exact (Lorentz.Vector.linearIndependent_circularPolarization (c := c) hE).ne_zero 1 h1
+
+/-!
+
+## B. Changing the standard transformations
+
+-/
+
+/-- Carrying the circular polarization of a photon moving along the z axis to another momentum by
+a different choice of standard Lorentz transformations changes it only by a power of a helicity
+phase. -/
+lemma standardCircularPolarization_eq_smul (hE : E ≠ 0)
+    (L' : StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    standardCircularPolarization L' s hp =
+      (helicityPhase c hE ⟨(L p)⁻¹ * L' p, L.inv_mul_mem_comap_stabilizer L' hp⟩ : ℂ) ^
+        (-2 * (s : ℤ)) • standardCircularPolarization L s hp :=
+  Lorentz.Vector.baseChange_transport_circularPolarization hE _
+    (mul_inv_cancel_left (L p) (L' p)).symm (L.toLorentzGroup_smul_eq hp)
+    (L'.toLorentzGroup_smul_eq hp) s
+
+/-- The line spanned by the circular polarization of a photon moving along the z axis, carried to
+another momentum by a standard Lorentz transformation, does not depend on the choice of that
+transformation. -/
+lemma span_standardCircularPolarization_eq (hE : E ≠ 0)
+    (L' : StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3))) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    ℂ ∙ standardCircularPolarization L' s hp = ℂ ∙ standardCircularPolarization L s hp :=
+  Lorentz.Vector.span_baseChange_transport_circularPolarization_eq hE
+    (L.toLorentzGroup_smul_eq hp) (L'.toLorentzGroup_smul_eq hp) s
+
+/-!
+
+## C. Poincaré transformations
+
+-/
+
+/-- A Poincaré transformation carries a photon's circular polarization, obtained from that of a
+photon moving along the z axis by the standard Lorentz transformation, to the one obtained in the
+same way at the new momentum, up to a power of the helicity phase of its Wigner element. -/
+lemma baseChange_transport_standardCircularPolarization (hE : E ≠ 0) (g : ISL2C)
+    {p k : Vector 3} (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (hk : k ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (h : toLorentzGroup g.lorentz • p = k) :
+    (transport h).baseChange ℂ (standardCircularPolarization L s hp) =
+      (helicityPhase c hE ⟨wignerElement L g p, L.wignerElement_mem_comap_stabilizer g hp⟩ : ℂ) ^
+        (-2 * (s : ℤ)) • standardCircularPolarization L s hk := by
+  have hgk : momentumAction.smul g p = k := by
+    rw [momentumAction_smul, ← h]
+    rfl
+  have hW := lorentz_eq_mul_wignerElement L g p
+  rw [hgk] at hW
+  have h₂ : toLorentzGroup (g.lorentz * L p) • masslessMomentum c E (2 : Fin 3) = k := by
+    rw [map_mul, mul_smul, L.toLorentzGroup_smul_eq hp, h]
+  rw [standardCircularPolarization, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp,
+    ← Lorentz.Vector.PolarizationSpace.transport_eq_comp_transport (map_mul _ _ _)
+      (L.toLorentzGroup_smul_eq hp) h h₂]
+  exact Lorentz.Vector.baseChange_transport_circularPolarization hE _
+    ((congrArg (· * L p) hW).trans (by group)) (L.toLorentzGroup_smul_eq hk) h₂ s
+
+/-- A Poincaré transformation carries a photon's circular polarization with sign `s`, obtained from
+that of a photon moving along the z axis by the standard Lorentz transformation, to the one at the
+new momentum times the phase by which its Wigner element acts in the helicity representation for
+`-2 s`. -/
+lemma baseChange_transport_standardCircularPolarization_eq_helicityRepresentation (hE : E ≠ 0)
+    (g : ISL2C) {p k : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (hk : k ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (h : toLorentzGroup g.lorentz • p = k) :
+    (transport h).baseChange ℂ (standardCircularPolarization L s hp) =
+      helicityRepresentation c hE (-2 * (s : ℤ))
+        ⟨wignerElement L g p, L.wignerElement_mem_comap_stabilizer g hp⟩ 1 •
+        standardCircularPolarization L s hk := by
+  rw [baseChange_transport_standardCircularPolarization L s hE g hp hk h,
+    Lorentz.Vector.helicityRepresentation_apply, mul_one]
+
+end Lorentz.ISL2C
