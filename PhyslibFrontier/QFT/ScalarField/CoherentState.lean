@@ -31,9 +31,10 @@ The same holds for the smeared field operators themselves. In a coherent state t
 operator of `x` is exactly `∫ f φ + ∫ g π`. As `ℏ → 0`, the correlation functions of the field
 operators tend to the products of these classical values.
 
-The classical limit is proved for any quantum scalar field with such vacuum states. No example is
-constructed yet. The expected example is the vacuum of the free field on Fock space. The twisted
-regular representation, which is an example for the commutators in
+The classical limit is proved for any quantum scalar field with such vacuum states. The expected
+example is the vacuum of the free field. `WeylSystem.HbarFamily.quasiFreeRepresentation` builds a
+field from a covariance and a time reversal, and the covariance of the free field is not yet
+constructed. The twisted regular representation, which is an example for the commutators in
 `PhyslibFrontier/QFT/ScalarField/Basic.lean`, has no quasi-free vacuum.
 
 ## ii. Key results
