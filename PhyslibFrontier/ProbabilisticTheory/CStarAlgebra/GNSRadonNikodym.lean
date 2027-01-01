@@ -32,7 +32,10 @@ This allows different phases of an equilibrium state to be studied on one Hilber
 
 ## iv. References
 
-* None.
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.3, Theorem 2.3.19](https://doi.org/10.1007/978-3-662-02520-8_2) (the correspondence between
+  positive functionals majorized by a state and positive operators of norm at most one in the
+  commutant of its GNS representation). [ref: bratteli_robinson_1]
 -/
 
 @[expose] public section
@@ -112,7 +115,8 @@ lemma eq_of_inner_of_commute_gnsStarAlgHom (hs : ∀ A, Commute S (π₀ A))
     ((he _).trans (congrArg (inner ℂ Ω) (DFunLike.congr_fun (ht (star A)).eq Ω)))
 
 /-- A positive functional dominated by a state is represented by a unique positive
-contraction in the commutant of the state's GNS representation. -/
+contraction in the commutant of the state's GNS representation (Bratteli and Robinson, Volume 1,
+Theorem 2.3.19 [ref: bratteli_robinson_1]). -/
 lemma radonNikodym_theorem (h : ∀ A, 0 ≤ A → φ A ≤ ω.extend A) :
     ∃! T : ω.extend.GNS →L[ℂ] ω.extend.GNS, 0 ≤ T ∧ ‖T‖ ≤ 1 ∧
       (∀ A, Commute T (π₀ A)) ∧ ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = φ A := by
@@ -133,7 +137,8 @@ variable {ρ σ : (ofCStarAlgebra 𝒜).State} {t : unitInterval}
 
 /-- Each probability-weighted component of a mixture is represented by a unique
 positive contraction in the commutant of the mixture’s GNS representation,
-even at zero weight. -/
+even at zero weight (see Bratteli and Robinson, Volume 1, Theorem 2.3.19
+[ref: bratteli_robinson_1]). -/
 lemma existsUnique_commute_gnsStarAlgHom_inner_of_mix (hm : Channel.mix ρ σ t = ω) :
     ∃! T : ω.extend.GNS →L[ℂ] ω.extend.GNS, 0 ≤ T ∧ ‖T‖ ≤ 1 ∧
       (∀ A, Commute T (π₀ A)) ∧

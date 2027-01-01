@@ -33,7 +33,17 @@ into a right action. At zero inverse temperature the imaginary shift vanishes.
 
 ## iv. References
 
-* None.
+* R. Haag, N. M. Hugenholtz and M. Winnink, On the equilibrium states in quantum statistical
+  mechanics, Commun. Math. Phys. 5 (1967), pp. 215–236, abstract (a conjugation on the
+  representation space of an equilibrium state which maps the observable algebra onto its
+  commutant). <https://projecteuclid.org/euclid.cmp/1103840050>.
+  [ref: haag_hugenholtz_winnink_1967]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 1, 2nd ed.,
+  [§2.5.2, Theorem 2.5.14](https://doi.org/10.1007/978-3-662-02520-8_2) (the Tomita–Takesaki
+  theorem, on modular conjugation). [ref: bratteli_robinson_1]
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3](https://doi.org/10.1007/978-3-662-03444-6_3) (the state vector of an equilibrium state separates the weak
+  closure of the represented algebra). [ref: bratteli_robinson_2]
 -/
 
 @[expose] public section
@@ -61,7 +71,8 @@ private def analyticPairs :
 
 variable {τ β ω}
 
-/-- Modular conjugation on the GNS space of an equilibrium state. -/
+/-- Modular conjugation on the GNS space of an equilibrium state, the conjugation of Haag,
+Hugenholtz and Winnink [ref: haag_hugenholtz_winnink_1967]. -/
 @[no_expose] noncomputable def modularConjugation (_h : τ.IsKMSState β ω) :
     ω.extend.GNS → ω.extend.GNS :=
   fun x => Classical.epsilon fun y => (x, y) ∈ closure (analyticPairs τ β ω)
@@ -299,7 +310,8 @@ lemma modularConjugation_star_apply {A : 𝒜} {f : ℂ → 𝒜} (hf : Differen
 
 open ContinuousLinearMapWOT
 
-/-- The equilibrium vector separates the weak operator closure of the GNS algebra. -/
+/-- The equilibrium vector separates the weak operator closure of the GNS algebra (Bratteli and
+Robinson, Volume 2, §5.3 [ref: bratteli_robinson_2]). -/
 lemma eq_zero_of_mem_gnsWeakClosure_apply_one {T : ω.extend.GNS →L[ℂ] ω.extend.GNS}
     (ht : ofCLM T ∈ ω.gnsWeakClosure) (hz : T Ω = 0) : T = 0 := by
   apply ContinuousLinearMap.ext
