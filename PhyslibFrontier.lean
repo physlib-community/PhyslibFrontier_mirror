@@ -981,6 +981,7 @@ import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardCircularPolarization
 import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
+import PhyslibFrontier.Relativity.Poincare.TimeReversalSpinOne
 import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 import PhyslibFrontier.Relativity.Poincare.WignerElement
 import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
@@ -1048,6 +1049,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Pola
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationIrreducible
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneFlip
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Irreducible
