@@ -74,9 +74,9 @@ Done: KMSState §J proves central reweighting. ExtremeKMSState §§D–E prove f
 
 Done: State §D gives the GNS unit cyclic vector and separation for the commutant. KMSState §§K–L identify the KMS null space with the representation kernel and prove faithfulness on simple rings. ExtremeKMSState §F proves scalar action of central operators in extremal phases.
 
-Done: State defines gnsWeakClosure and CStarAlgebra/FactorState defines IsFactor using self-adjoint central operators. DynamicalSystem/FactorState extends the analytic identity by weak operator continuity, gives central reweightings and proves IsExtremeKMSState.isFactor at every β, with the converse for commutative systems. GibbsState gives isFactor_gibbsState.
+Done: State defines gnsWeakClosure and CStarAlgebra/FactorState defines IsFactor using self-adjoint central operators. DynamicalSystem/FactorState extends the analytic identity by weak operator continuity, gives central reweightings and proves IsExtremeKMSState.isFactor at every β. GibbsState gives isFactor_gibbsState.
 
-Done: GNSRadonNikodym represents dominated positive functionals uniquely by positive contractions in the GNS commutant, including weighted components of mixtures. DynamicalSystem/FactorState §D translates KMS to the inserted analytic identity and reduces factor implies extremal to weak closure membership.
+Done: GNSRadonNikodym represents dominated positive functionals uniquely by positive contractions in the GNS commutant, including weighted components of mixtures. DynamicalSystem/FactorState §D translates KMS to the inserted analytic identity.
 
 
 Done: clarified the GNS spaces and represented states in the comparison, mixture and equilibrium lemmas.
@@ -87,11 +87,21 @@ Done: clarified the input and output of modular conjugation in the overview and 
 
 Done: placed both definitions immediately after the local notation, before the supporting lemmas.
 
-Done: RightAction builds the cyclic right action commuting with the GNS algebra. RightAction §B characterizes equilibrium components by commutation with the right action.
+Done: RightAction builds the cyclic right action commuting with the GNS algebra. RightAction §C characterizes equilibrium components by commutation with the right action.
 
-Next: prove that the commutant of the right action lies in the GNS weak closure, then apply isExtremeKMSState_of_commute_rightAction for the general factor criterion.
+Done (commutation theorem, Bratteli–Robinson 1, Thm. 2.5.14; Bratteli–Robinson 2, Thm. 5.3.30):
+
+- New file Mathematics/ForMathlib/Analysis/VonNeumannAlgebra/Commutant: von Neumann's density theorem (bicommutant inside the weak operator closure) and a commutation criterion for commutants of commuting ⋆-algebras (real-subspace argument, proved in the file). Mathlib had neither.
+- RightAction §B: `rightActionStarSubalgebra`, mem_gnsWeakClosure_iff_commute_rightAction, and Tomita's commutation theorem tomita_commutation_theorem. The proof needs no unbounded modular operator: real orthogonality to both subspaces makes `z ↦ ⟨x, π(f z) Ω⟩` antiperiodic and bounded on strips. §C: isKMSState_iff_mem_gnsWeakClosure.
+- FactorState: an equilibrium state is extremal iff it is a factor state (isExtremeKMSState_iff_isFactor), for every β. It replaces the earlier commutative-case and conditional criteria.
+
+Possible next steps (none started): distinct extremal KMS states at the same β are disjoint; KMS states on the CCR/Weyl side (QuantumMechanics/WeylSystem/IsKMSOnWeylOperators) have not been compared with `IsKMSState`; perturbations of the dynamics.
 
 Done: RightAction uses qualified IsKMSState declarations. The shared insertion criterion isKMSState_iff_inner_mul_apply now lives in KMSState §H. State §D provides inner_eq_mul_inner_of_commute.
 
 Done: shortened the insertion identity docstring while distinguishing the two GNS spaces.
 Done: ModularConjugationCriterion gives the modular conjugation test. GNSRadonNikodym provides State.eq_of_mix_inner_smul_one.
+
+Done: general lemmas sit with their objects. ForMathlib/Analysis/InnerProductSpace/Amplification has the amplification `ContinuousLinearMap.amplification` of an operator to finite families of vectors, and .../WeakOperatorTopology has `ContinuousLinearMapWOT.commute_of_mem_closure`. ForMathlib/LinearAlgebra/Complex/Module has `ComplexStarModule.eq_of_forall_isSelfAdjoint_of_I_smul` (plain functions with additivity hypotheses); apply it on a ⋆-subalgebra (as a subtype) to reduce an identity to self-adjoint elements, as the commutation criterion in Commutant does. PeriodicStrip has `Complex.eq_zero_of_half_shift_eq_neg`.
+
+Note: the Rieffel–van Daele papers (1975 Bull. LMS, 1977 Pacific J. Math.) could not be read with the fetch tool (paywall, scanned PDF), so Commutant cites Longo–Morinelli (arXiv:2401.02345, Section 2) for the real-subspace fact `H'' = H` behind the argument and says the criterion is proved in the file. A writer who can read the 1977 paper may add a page-precise citation.

@@ -237,6 +237,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Action.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Group.Subgroup.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Killing
 import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Lie.Semisimple
+import PhyslibFrontier.Mathematics.ForMathlib.Algebra.Star.Subalgebra
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.LineDeriv
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.ParametricIntervalIntegral
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Calculus.SmoothSeries
@@ -247,14 +248,17 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Distribution.SchwartzSpac
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.Inversion
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Fourier.LpSpace
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.Amplification
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.LinearMap
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.Spectrum
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.InnerProductSpace.WeakOperatorTopology
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Sqrt
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.VonNeumannAlgebra.Commutant
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Fin
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.NoncommProd
 import PhyslibFrontier.Mathematics.ForMathlib.BigOperators.Prod
@@ -269,6 +273,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Geometry.Manifold.VelocityWithin
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Basis.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Basic
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.SymplecticBasis
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Complex.Module
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Eigenspace.Commute
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose

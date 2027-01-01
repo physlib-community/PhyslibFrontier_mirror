@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
 public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
 public import Physlib.ProbabilisticTheory.CStarAlgebra.Statistics
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Complex.Module
 
 /-!
 # Mixtures, correlations and weak-star limits of states of a C⋆-algebra
@@ -273,6 +274,21 @@ lemma inner_eq_mul_inner_of_commute (hc : ∀ A, Commute T (π₀ A))
     ← map_star, hm, he]
   simp only [State.gnsStarAlgHom_apply_toPreGNS, mul_one]
   simp [PositiveLinearMap.preGNS_inner_def]
+
+lemma inner_gnsStarAlgHom_star_apply_one_eq_neg_of_re_eq_zero
+    {x : ω.extend.GNS}
+    (hl : ∀ A : 𝒜, IsSelfAdjoint A → (⟪x, π₀ A Ω⟫_ℂ).re = 0) (A : 𝒜) :
+    ⟪x, π₀ (star A) Ω⟫_ℂ = -⟪π₀ A Ω, x⟫_ℂ := by
+  refine ComplexStarModule.eq_of_forall_isSelfAdjoint_of_I_smul (c := -Complex.I)
+    (f := fun A => ⟪x, π₀ (star A) Ω⟫_ℂ) (g := fun A => -⟪π₀ A Ω, x⟫_ℂ)
+    (fun A B => by simp [inner_add_right]) (fun A B => by simp [inner_add_left, add_comm])
+    (fun A => ?_) (fun A => ?_) (fun B hB => ?_) A
+  · simp only [star_smul, Complex.star_def, Complex.conj_I, map_smul,
+      _root_.smul_apply, inner_smul_right]
+  · simp [inner_smul_left]
+  · rw [hB.star_eq, eq_neg_iff_add_eq_zero, ← inner_conj_symm (π₀ B Ω) x, Complex.add_conj,
+      hl B hB]
+    simp
 
 end
 

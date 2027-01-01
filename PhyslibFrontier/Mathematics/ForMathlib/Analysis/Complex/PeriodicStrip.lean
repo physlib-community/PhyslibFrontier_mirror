@@ -5,7 +5,9 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Fourier.AddCircle
 
 /-!
@@ -31,11 +33,16 @@ term of the series is nonzero.
   bounded.
 - `Complex.apply_ofReal_eq_of_isBounded_strip` : a bounded analytic function on the strip with
   equal values on the two edges is constant on the real axis.
+- `Complex.apply_eq_of_periodic_of_isBounded_strip` : an entire function with an imaginary period
+  that is bounded on one period strip is constant.
+- `Complex.eq_zero_of_half_shift_eq_neg` : an entire function bounded on a strip, whose values at
+  `t + a * I / 2` and `t - a * I / 2` are opposite for real `t`, vanishes.
 
 ## iii. Table of contents
 
 - A. Integrals over vertical segments
 - B. Liouville's theorem on a strip
+- C. Entire functions with an imaginary period
 
 ## iv. References
 
@@ -140,5 +147,50 @@ lemma apply_ofReal_eq_of_isBounded_strip (ha : 0 < a) (hd : DifferentiableOn ℂ
     rw [ContinuousMap.coe_mk, hcoeff, AddCircle.liftIco_zero_coe_apply (by simpa using ha)] at h
     simpa using h
   rw [hval, hval, show V 0 s = V 0 t from integral_exp_mul_vertical_eq ha hd hc hf 0 _ _]
+
+/-! ## C. Entire functions with an imaginary period -/
+
+/-- An entire function with period `a * I` that is bounded on the strip `0 ≤ Im z ≤ a` is
+constant. -/
+lemma apply_eq_of_periodic_of_isBounded_strip (ha : a ≠ 0) (hd : Differentiable ℂ f)
+    (hp : Function.Periodic f (a * I)) (hb : Bornology.IsBounded (f '' (im ⁻¹' uIcc 0 a)))
+    (z w : ℂ) : f z = f w := by
+  refine hd.apply_eq_apply_of_bounded (hb.subset ?_) z w
+  rintro _ ⟨u, rfl⟩
+  refine ⟨u - ⌊u.im / a⌋ * (a * I), ?_, hp.sub_int_mul_eq _⟩
+  have he : (u - ⌊u.im / a⌋ * (a * I)).im = Int.fract (u.im / a) * a := by
+    rw [Int.fract, sub_mul, div_mul_cancel₀ _ ha]
+    simp
+  rw [mem_preimage, he, ← segment_eq_uIcc, segment_eq_image]
+  exact ⟨Int.fract (u.im / a), ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩, by simp⟩
+
+/-- An entire function vanishes if its values at `t + a * I / 2` and `t - a * I / 2` are
+opposite for every real `t`, and it is bounded on the strip `0 ≤ Im z ≤ 2 * a`. -/
+lemma eq_zero_of_half_shift_eq_neg (hd : Differentiable ℂ f)
+    (hb : Bornology.IsBounded (f '' (im ⁻¹' uIcc 0 (2 * a))))
+    (h : ∀ t : ℝ, f (t + a * I / 2) = -f (t - a * I / 2)) : f = 0 := by
+  have hreal : Filter.Tendsto ((↑) : ℝ → ℂ) (nhdsWithin 0 {0}ᶜ) (nhdsWithin 0 {0}ᶜ) := by
+    rw [tendsto_nhdsWithin_iff]
+    exact ⟨tendsto_nhdsWithin_of_tendsto_nhds continuous_ofReal.continuousAt,
+      eventually_nhdsWithin_iff.mpr (Filter.Eventually.of_forall fun t ht => ofReal_ne_zero.mpr ht)⟩
+  have hshift : (fun z => f (z + a * I / 2)) = fun z => -f (z - a * I / 2) :=
+    AnalyticOnNhd.eq_of_frequently_eq (z₀ := 0)
+      (fun z _ => (hd.comp (differentiable_id.add_const _)).analyticAt z)
+      (fun z _ => (hd.comp (differentiable_id.sub_const _)).neg.analyticAt z)
+      (hreal.frequently (Filter.Frequently.of_forall h))
+  have hanti : Function.Antiperiodic f (a * I) := fun z => by
+    have he := congrFun hshift (z + a * I / 2)
+    rwa [add_assoc, add_halves, add_sub_cancel_right] at he
+  by_cases ha : a = 0
+  · funext z
+    have he := congrFun hshift z
+    simp only [ha, ofReal_zero, zero_mul, zero_div, add_zero, sub_zero] at he
+    exact (self_eq_neg.mp he : f z = 0)
+  have hconst (z : ℂ) : f z = f 0 :=
+    apply_eq_of_periodic_of_isBounded_strip (mul_ne_zero two_ne_zero ha) hd
+      (by simpa only [ofReal_mul, ofReal_ofNat, mul_assoc] using hanti.periodic_two_mul) hb _ _
+  have he := hanti 0
+  rw [zero_add, hconst (a * I)] at he
+  exact funext fun z => (hconst z).trans (self_eq_neg.mp he)
 
 end Complex

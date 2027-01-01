@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Calculus.Deriv.Star
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.GaussianSmearing
 public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.State
@@ -48,6 +49,8 @@ time is bounded on every horizontal strip of complex times.
   say that products and adjoints of entire analytic operators are entire analytic.
 * `CStarDynamicalSystem.isBounded_extend_mul_of_differentiable` says that correlations in a state
   with an entire analytic operator evolved in complex time are bounded on every horizontal strip.
+* `CStarDynamicalSystem.isBounded_image_strip_inner_gnsStarAlgHom` gives the same bound for
+  matrix elements in the GNS space of the state.
 
 * `CStarDynamicalSystem.dense_isEntireAnalytic` gives norm density for every system.
 
@@ -205,6 +208,24 @@ lemma isBounded_extend_mul_of_differentiable [PartialOrder 𝒜] [StarOrderedRin
   rintro _ ⟨z, hz, rfl⟩
   exact (hC _).trans (mul_le_mul_of_nonneg_left ((norm_mul_le _ _).trans
     (mul_le_mul_of_nonneg_left (hD _ ⟨z, hz, rfl⟩) (norm_nonneg _))) C.2)
+
+open ProbabilisticTheory ComplexOrder
+open scoped InnerProductSpace in
+/-- The matrix elements in the GNS space of an operator evolved in complex time are bounded on every
+horizontal strip. -/
+lemma isBounded_image_strip_inner_gnsStarAlgHom [PartialOrder 𝒜] [StarOrderedRing 𝒜]
+    (ω : (ofCStarAlgebra 𝒜).State) (hf : Differentiable ℂ f) (hfB : ∀ t : ℝ, f t = τ t B)
+    (x : ω.extend.GNS) (a b : ℝ) :
+    Bornology.IsBounded ((fun z => ⟪x, ω.extend.gnsStarAlgHom (f z) (ω.extend.toPreGNS 1)⟫_ℂ) ''
+      (im ⁻¹' Set.uIcc a b)) := by
+  obtain ⟨C, hC⟩ :=
+    isBounded_iff_forall_norm_le.mp (isBounded_image_strip_of_differentiable hf hfB a b)
+  refine isBounded_iff_forall_norm_le.mpr ⟨‖x‖ * C, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  refine (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
+  refine ((ω.extend.gnsStarAlgHom (f z)).le_opNorm _).trans ?_
+  rw [ω.norm_toPreGNS_one, mul_one]
+  exact (NonUnitalStarAlgHom.norm_apply_le ω.extend.gnsStarAlgHom _).trans (hC _ ⟨z, hz, rfl⟩)
 
 /-! ## E. Density of entire analytic operators -/
 
