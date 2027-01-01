@@ -149,7 +149,28 @@ Section D bounds the deficit from the quadratic loop approximation with leading 
 `4 α t⁴ / (35 π)`. The potential minus its contact coefficient has leading term
 `k α (ℏ / (m c))⁴ q² / 35`, strictly positive at nonzero wave number for attraction.
 
+Bethe's 1947 nonrelativistic calculation is in `QuantumMechanics/DipoleSpectrum/`. `Basic.lean`
+has the structure `DipoleSpectrum` (the distribution of `|<m|p|n>|^2` over `omega = E_m - E_n`, a
+measure bounded below), `EnergyWeightedStrength.lean`, `LogarithmicStrength.lean` and
+`BetheLogarithm.lean` the energy weighted strength, logarithmic strength and Bethe logarithm, and `BetheSelfEnergy.lean` the renormalized self-energy, mass
+renormalization (no downward transitions) and its large cutoff limit. The limit of the photon
+integral, `tendsto_integral_mul_log_sub`, is in `LogarithmicStrength.lean`. Hydrogen does not use
+`DipoleSpectrum` yet. Bethe's paper is closed access, so cite it only as a whole and cite
+specific content to open sources.
+
 ## Next steps
+
+0. Apply `DipoleSpectrum` to hydrogen in `Hydrogen/BetheLambShift.lean` (this built before being
+   left out for size). Define `betheLambShift S P` as the `betheSelfEnergy` of `2S` minus `2P`
+   with `alpha`, `m`, `c` of the atom and cutoff `m c^2`; put it first in the file. Take the sum
+   rule as hypothesis: `S.energyWeightedStrength = 2 pi hbar^2 k contactDensity nr kappa`. Then
+   `2 alpha / (3 pi (m c)^2) * strength * log (1 / alpha^2) = leadingLogarithmicCorrection`
+   (`field_simp; ring`), and for `E0 = Ry`, `log (m c^2 / Ry) = log 2 + log (1 / alpha^2)`, so by
+   `tendsto_integral_mul_log_sub` composed with `m c^2 -> atTop`, as `c` tends to infinity,
+   `(betheLambShift - leadingLogarithmicLambShift) / alpha^3` tends to
+   `Ry / (3 pi) * (log 2 - S.betheLogarithm Ry + P.logarithmicStrength Ry / S strength)`,
+   with `P` strength zero. Cite Eides et al. eq. (40),
+   <https://ar5iv.labs.arxiv.org/html/hep-ph/0002158#S8.E40> (it adds relativistic constants).
 
 Bound-state averaging of the full kernel remains separate from the low momentum expansion.
 
@@ -160,8 +181,11 @@ Bound-state averaging of the full kernel remains separate from the low momentum 
    `diracEnergyLevel_sub_mul_sq_add_rydbergEnergy_div` and
    `add_abs_sub_diracEffectivePrincipalQuantumNumber` are the starting points: bound `t` and
    `N` instead of taking their limits.
-2. Derive the radiative radius and the contact interaction itself from QED. Derive the electron loop integral from QED and include nonlogarithmic self-energy with Bethe logarithms. For ions keep the radiative
-   coupling separate from the Coulomb coupling.
+2. Prove the energy weighted sum rule and build the dipole spectrum of hydrogen states from the spectral
+   theorem (needs the Hamiltonian's spectrum); numerical bounds on the Bethe logarithms.
+   Add the relativistic part of one-loop self-energy and the anomalous moment as further terms.
+   Derive the radiative radius, the contact interaction and the electron loop integral from QED.
+   For ions keep the radiative coupling separate from the Coulomb coupling.
 3. Derive the contact density from the wavefunction at the origin `|ψ_{n00}(0)|² = 1 / (π n³ a³)` with Bohr radius
    `a = ℏ / (m c α)`; Physlib has the hydrogen Hamiltonian but no eigenfunctions yet.
 4. Long term: derive the Dirac levels from the Dirac Hamiltonian with a Coulomb potential
