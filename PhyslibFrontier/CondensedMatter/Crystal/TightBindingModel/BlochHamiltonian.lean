@@ -9,6 +9,7 @@ public import PhyslibFrontier.CondensedMatter.Crystal.Embedding.BlochWave
 public import PhyslibFrontier.CondensedMatter.Crystal.TightBindingModel.Basic
 public import Mathlib.Algebra.FiniteSupport.Basic
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Topology.Instances.Matrix
 /-!
 
 # The Bloch Hamiltonian of a tight-binding model
@@ -27,7 +28,9 @@ eigenvector of the Bloch Hamiltonian with eigenvalue `ε`. As the wave vector va
 eigenvalues form the energy bands. Counted with multiplicity, there are as many
 bands as sites in a cell. Graphene, with two sites in each cell, has two bands.
 
-The Bloch Hamiltonian is Hermitian. It repeats with the periodicity of the reciprocal lattice.
+The Bloch Hamiltonian is Hermitian. It repeats with the periodicity of the reciprocal lattice. It
+varies continuously with the wave vector, because each matrix element reaches only finitely many
+cells.
 
 The Bloch Hamiltonian here uses the phase of the cell of a site. Some texts use the phase of the
 position of the site instead. Their matrix has the same eigenvalues. It need not repeat with the
@@ -40,6 +43,8 @@ periodicity of the reciprocal lattice.
 - `Crystal.TightBindingModel.isHermitian_blochHamiltonian` : the Bloch Hamiltonian is Hermitian.
 - `Crystal.TightBindingModel.blochHamiltonian_add_of_mem_reciprocalLattice` : the Bloch Hamiltonian
   repeats with the periodicity of the reciprocal lattice.
+- `Crystal.TightBindingModel.continuous_blochHamiltonian` : the Bloch Hamiltonian varies
+  continuously with the wave vector.
 - `Crystal.TightBindingModel.hamiltonian_blochWave` : the Hamiltonian acts on Bloch waves by the
   Bloch Hamiltonian.
 - `Crystal.TightBindingModel.hamiltonian_blochWave_eq_smul_iff` : the Schrödinger equation for a
@@ -49,7 +54,7 @@ periodicity of the reciprocal lattice.
 
 - A. The Bloch Hamiltonian
 - B. Hermiticity
-- C. Periodicity in the wave vector
+- C. Periodicity and continuity in the wave vector
 - D. The Schrödinger equation for Bloch waves
 - E. Spinless time reversal
 
@@ -103,7 +108,7 @@ lemma isHermitian_blochHamiltonian (k : E) : (T.blochHamiltonian R k).IsHermitia
   simp [T.conj_matrixElement, ← h, AddChar.map_neg_eq_inv, Circle.coe_inv_eq_conj,
     -Circle.coe_inv]
 
-/-! ## C. Periodicity in the wave vector -/
+/-! ## C. Periodicity and continuity in the wave vector -/
 
 /-- The Bloch Hamiltonian does not change when a reciprocal lattice vector is added to the wave
 vector. -/
@@ -112,6 +117,20 @@ lemma blochHamiltonian_add_of_mem_reciprocalLattice (k : E) {g : E}
     T.blochHamiltonian R (k + g) = T.blochHamiltonian R k := by
   ext i j
   simp only [blochHamiltonian_apply, R.blochPhase_add_of_mem_reciprocalLattice k hg]
+
+/-- The Bloch Hamiltonian varies continuously with the wave vector. -/
+lemma continuous_blochHamiltonian : Continuous (T.blochHamiltonian R) := by
+  refine continuous_matrix fun i j => ?_
+  have hfin : (fun a : G => T.matrixElement (Site.ref i) ⟨a, j⟩).HasFiniteSupport :=
+    Function.HasFiniteSupport.fun_comp_of_injective
+      (g := fun a : G => (⟨a, j⟩ : C.Site)) (fun a b h => congrArg Site.cell h)
+      (T.hasFiniteSupport_matrixElement (Site.ref i))
+  have hs : ∀ k : E, Function.support
+      (fun a : G => T.matrixElement (Site.ref i) ⟨a, j⟩ * (R.blochPhase k a : ℂ)) ⊆ hfin.toFinset :=
+    fun k a ha => hfin.mem_toFinset.2 (left_ne_zero_of_mul ha)
+  simp_rw [blochHamiltonian_apply, finsum_eq_sum_of_support_subset _ (hs _)]
+  exact continuous_finsetSum _ fun a _ =>
+    continuous_const.mul (continuous_subtypeVal.comp (R.continuous_blochPhase_apply a))
 
 /-! ## D. The Schrödinger equation for Bloch waves -/
 

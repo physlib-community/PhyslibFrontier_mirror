@@ -22,6 +22,7 @@ For nearest-neighbour hopping the bands are symmetric about the mean sublattice 
 The minimum splitting is the absolute difference of the sublattice energies.
 Both valley centres attain this minimum for the planar honeycomb lattice.
 For nonzero hopping these are the only minima up to reciprocal lattice translations.
+Each band of every honeycomb model attains its highest and its lowest energy.
 
 ## ii. Key results
 
@@ -40,6 +41,7 @@ For nonzero hopping these are the only minima up to reciprocal lattice translati
 - C. Ordered bands and graphene
 - D. Valley energies and band edges
 - E. Planar dispersion and all band contacts
+- F. Band extrema
 
 ## iv. References
 
@@ -342,5 +344,25 @@ lemma energyBand_honeycombTightBindingModel_eq_iff_exists_honeycombDiracPoint
     blochHamiltonian_honeycombTightBindingModel_A_B, ← Embedding.honeycombStructureFactor_eq,
     ← Embedding.honeycombStructureFactor_honeycomb_eq_zero_iff p ha]
   simp [ht]
+
+/-! ## F. Band extrema -/
+
+/-- Each band of a tight-binding model on the honeycomb crystal with carbon-carbon distance `a`
+attains its highest energy over all wave vectors. -/
+lemma exists_forall_energyBand_honeycomb_le (ha : a ≠ 0)
+    (i : Fin (Fintype.card Crystal.honeycomb.UnitCell)) :
+    ∃ k₀ : EuclideanSpace ℝ (Fin 2), ∀ k,
+      T.energyBand (Embedding.honeycomb a) k i ≤ T.energyBand (Embedding.honeycomb a) k₀ i :=
+  T.exists_forall_energyBand_le _ (Embedding.isReciprocalBasis_honeycomb ha)
+    (Embedding.isSpaceFilling_honeycomb ha) i
+
+/-- Each band of a tight-binding model on the honeycomb crystal with carbon-carbon distance `a`
+attains its lowest energy over all wave vectors. -/
+lemma exists_forall_le_energyBand_honeycomb (ha : a ≠ 0)
+    (i : Fin (Fintype.card Crystal.honeycomb.UnitCell)) :
+    ∃ k₀ : EuclideanSpace ℝ (Fin 2), ∀ k,
+      T.energyBand (Embedding.honeycomb a) k₀ i ≤ T.energyBand (Embedding.honeycomb a) k i :=
+  T.exists_forall_le_energyBand _ (Embedding.isReciprocalBasis_honeycomb ha)
+    (Embedding.isSpaceFilling_honeycomb ha) i
 
 end Physlib.CondensedMatter.Crystal.TightBindingModel

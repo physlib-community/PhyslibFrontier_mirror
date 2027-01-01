@@ -174,9 +174,20 @@
   the quotient. `BrillouinTorusEquiv`: `hb.brillouinTorusEquiv h` identifies the quotient
   with a product of circles for reciprocal basis `hb` and space filling `h`.
 
+- Continuity in the wave vector. `TightBindingModel/BlochHamiltonian`: `continuous_blochHamiltonian`
+  (each entry is a finite sum, uniformly in `k`). `Mathematics/ForMathlib/Analysis/InnerProductSpace/
+  Spectrum`: Weyl's inequality for the ordered eigenvalues of symmetric operators
+  (`eigenvalues_le_add_of_re_inner_le`, proved by intersecting the span of the top `i + 1`
+  eigenvectors of one operator with the span of the eigenvectors from `i` on of the other).
+  `.../Analysis/Matrix/Spectrum`: `abs_eigenvalues₀_sub_le` (difference at most the `L2Operator`
+  norm of the difference of the matrices) and `continuous_eigenvalues₀`.
+  `TightBindingModel/EnergyBand`: `continuous_energyBand`; for a space-filling crystal with
+  reciprocal primitive vectors each band attains its highest and lowest energy
+  (`exists_forall_energyBand_le`, `exists_forall_le_energyBand`, by compactness of the zone),
+  also for every honeycomb model (`exists_forall_energyBand_honeycomb_le`, `exists_forall_le_energyBand_honeycomb`).
+
 ## Next steps
 
-1. Continuity of the Bloch Hamiltonian and ordered bands in the wave vector.
 4. Graphene: include next-nearest hopping and prove the Dirac cone with Fermi velocity `3ta/2`.
 5. Descend Hamiltonian and band data to the torus.
 6. Bloch's theorem: with periodic boundary conditions (a finite
