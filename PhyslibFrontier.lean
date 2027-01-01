@@ -478,6 +478,8 @@ import PhyslibFrontier.QFT.FermionRepresentation.TensorProduct
 import PhyslibFrontier.QFT.FermionRepresentation.Trivial
 import PhyslibFrontier.QFT.IsLorentzCovariant.Basic
 import PhyslibFrontier.QFT.IsLorentzCovariant.InternalSymmetryAlgebra
+import PhyslibFrontier.QFT.IsLorentzCovariant.InternalSymmetryAlgebraEquivProd
+import PhyslibFrontier.QFT.IsLorentzCovariant.InternalTracelessPart
 import PhyslibFrontier.QFT.IsLorentzCovariant.LittleGroupRepresentation
 import PhyslibFrontier.QFT.IsLorentzCovariant.SectorEquiv
 import PhyslibFrontier.QFT.IsLorentzCovariant.SectorMeanCharge
@@ -552,6 +554,7 @@ import PhyslibFrontier.QFT.TotalCharge.LieHom
 import PhyslibFrontier.QFT.TotalCharge.SymmetryAlgebra
 import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer.Basic
 import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer.InternalSymmetryAlgebra.Basic
+import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer.InternalSymmetryAlgebra.InternalTracelessPart
 import PhyslibFrontier.QFT.TotalCharge.TranslationCentralizer.InternalSymmetryAlgebra.TracelessInternalSymmetryIdeal
 import PhyslibFrontier.QFT.TwoToTwoKinematics.AllowedCharges
 import PhyslibFrontier.QFT.TwoToTwoKinematics.Basic
