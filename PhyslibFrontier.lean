@@ -824,7 +824,10 @@ import PhyslibFrontier.Relativity.Fermions.Weyl.LeftHanded
 import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 import PhyslibFrontier.Relativity.General.CoordinateMetric.Basic
 import PhyslibFrontier.Relativity.General.CoordinateMetric.Christoffel
+import PhyslibFrontier.Relativity.General.CoordinateMetric.EinsteinTensor
 import PhyslibFrontier.Relativity.General.CoordinateMetric.RicciTensor
+import PhyslibFrontier.Relativity.General.CoordinateMetric.ScalarCurvature
+import PhyslibFrontier.Relativity.General.CoordinateMetric.VacuumEinsteinEquation
 import PhyslibFrontier.Relativity.General.JacobiMatrixOn
 import PhyslibFrontier.Relativity.General.LorentzianMetric.Basic
 import PhyslibFrontier.Relativity.General.LorentzianMetric.CausalCone
@@ -883,9 +886,12 @@ import PhyslibFrontier.Relativity.General.OpticalRiccatiOn
 import PhyslibFrontier.Relativity.General.PoincareAdS.Basic
 import PhyslibFrontier.Relativity.General.PoincareAdS.Christoffel
 import PhyslibFrontier.Relativity.General.PoincareAdS.CoordinateMetric
+import PhyslibFrontier.Relativity.General.PoincareAdS.CosmologicalConstant
+import PhyslibFrontier.Relativity.General.PoincareAdS.EinsteinTensor
 import PhyslibFrontier.Relativity.General.PoincareAdS.InverseMetric
 import PhyslibFrontier.Relativity.General.PoincareAdS.Metric
 import PhyslibFrontier.Relativity.General.PoincareAdS.RicciTensor
+import PhyslibFrontier.Relativity.General.PoincareAdS.ScalarCurvature
 import PhyslibFrontier.Relativity.General.RaychaudhuriInequality
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Basic
 import PhyslibFrontier.Relativity.General.SchwarzschildAdSConstants.Entropy
