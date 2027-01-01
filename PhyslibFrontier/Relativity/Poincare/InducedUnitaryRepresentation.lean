@@ -37,6 +37,8 @@ function. So it also keeps the inner product of any two wave functions, the tran
 between the two states. This makes the induced representation unitary. A Poincaré transformation
 also keeps the moments of a state, the integrals of a power of `‖k‖` times the length of its wave
 function. So the states with finite moments form a subspace carried into itself by the action.
+Likewise a Poincaré transformation carries a state whose wave function vanishes beyond some
+Euclidean norm of the four-momentum to another such state.
 
 A translation by the four-vector `a` multiplies the wave function at the four-momentum `k` by the
 phase `Circle.exp (⟪k, a⟫ₘ / ℏ)`, the complex number `e^{I ⟪k, a⟫ₘ / ℏ}`. Here `I` is the
@@ -76,6 +78,8 @@ massless orbit away from the ray along the negative z axis, which has measure ze
 - `Lorentz.ISL2C.inner_inducedUnitaryRepresentation` : it keeps transition amplitudes.
 - `Lorentz.ISL2C.integrable_pow_mul_norm_inducedUnitaryRepresentation` : it keeps the moments
   of each state.
+- `Lorentz.ISL2C.inducedUnitaryRepresentation_ae_eq_zero_of_lt_norm` : it keeps the states of
+  bounded four-momentum.
 - `Lorentz.ISL2C.continuous_inducedUnitaryRepresentation_ofTranslation` : translations act
   continuously on each state.
 - `Lorentz.ISL2C.hasDerivAt_inducedUnitaryRepresentation_ofTranslation_smul_zero` : the
@@ -227,6 +231,23 @@ lemma integrable_pow_mul_norm_inducedUnitaryRepresentation (g : ISL2C) (f : Lp E
   (integrable_pow_mul_norm_inducedRepresentation ℏ L hL D hD hD' g (Lp.aestronglyMeasurable f)
     hf).congr ((coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f).mono
       fun k hk => by beta_reduce; rw [hk])
+
+/-- Every Poincaré transformation keeps a state of bounded four-momentum bounded, with the bound
+multiplied by the operator norm of its Lorentz transformation on four-vectors. -/
+lemma inducedUnitaryRepresentation_ae_eq_zero_of_lt_norm (g : ISL2C) (r : ℝ) (f : Lp E 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < ‖(k : Vector 3)‖ → f k = 0) :
+    ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ,
+      ‖Vector.actionCLM (toLorentzGroup g.lorentz)‖ * r < ‖(k : Vector 3)‖ →
+        inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f k = 0 := by
+  set C := ‖Vector.actionCLM (toLorentzGroup g.lorentz)‖
+  filter_upwards [(measurePreserving_smul (toRestrictedLorentzGroup g⁻¹.lorentz)
+      μ).quasiMeasurePreserving.ae hf,
+    coeFn_inducedUnitaryRepresentation ℏ L hL D hD hD' μ g f] with k hk hU hlt
+  rw [hU, inducedRepresentation_apply_eq_zero_iff]
+  refine hk (lt_of_mul_lt_mul_left (hlt.trans_le ?_) (norm_nonneg _))
+  conv_lhs => rw [← toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul g.lorentz k,
+    ← Vector.actionCLM_apply]
+  exact (Vector.actionCLM (toLorentzGroup g.lorentz)).le_opNorm _
 
 /-!
 

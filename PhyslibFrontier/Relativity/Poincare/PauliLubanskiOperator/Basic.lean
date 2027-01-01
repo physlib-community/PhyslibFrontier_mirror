@@ -34,16 +34,22 @@ The Pauli–Lubanski operator is a combination of the three spin operators
 `Lorentz.ISL2C.standardBoost`, the spin operators measure the canonical spin. The Pauli–Lubanski
 operator is then the canonical spin carried from the rest frame to the four-momentum `k`.
 
-The Pauli–Lubanski operator is symmetric, so its expectation values are real. It is orthogonal to
+The Pauli–Lubanski operator is symmetric, so its expectation values are real. It commutes with the
+four-momentum, since both act at each four-momentum separately. It is orthogonal to
 the four-momentum. Its Minkowski square is the constant `-(m c)² j (j + 1)`. This is the second
 Casimir operator of the Poincaré group. The first is the square of the four-momentum, `(m c)²`.
-Together they label the particle by its mass and spin, as in Wigner's classification.
+Together they label the particle by its mass and spin, as in Wigner's classification. Each
+Pauli–Lubanski component and each component of the four-momentum keeps a state of bounded
+four-momentum within the same bound. So on these states the identities hold with no conditions on
+domains.
 
 The Pauli–Lubanski operator is a four-vector operator for the unitary action of the Poincaré
 group, induced from the spin representation `Lorentz.Vector.spinRepresentation`. Transforming a
 state by `g` and then applying the component along `μ` gives the transform of a combination of
 the components. The coefficients are the row `μ` of the Lorentz part of `g`. In particular the
-Pauli–Lubanski operator commutes with translations, like the four-momentum.
+Pauli–Lubanski operator commutes with translations, like the four-momentum. Poincaré
+transformations keep the states of bounded four-momentum, so the four-vector law holds on them
+with no conditions on domains.
 
 ## ii. Key results
 
@@ -52,24 +58,34 @@ Pauli–Lubanski operator commutes with translations, like the four-momentum.
   four-momentum.
 - `Lorentz.ISL2C.coeFn_pauliLubanskiOperator_eq_sum_spinOperator` : it is a combination of the
   spin operators.
-- `Lorentz.ISL2C.isFormalAdjoint_pauliLubanskiOperator` : it is symmetric.
-- `Lorentz.ISL2C.sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero` : it is orthogonal to
-  the four-momentum.
-- `Lorentz.ISL2C.sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator` : its
-  square is `-(m c)² j (j + 1)`.
 - `Lorentz.ISL2C.mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm` : every state of
   bounded four-momentum is in each domain.
 - `Lorentz.ISL2C.dense_domain_pauliLubanskiOperator` : each domain is dense.
+- `Lorentz.ISL2C.isFormalAdjoint_pauliLubanskiOperator` : it is symmetric.
+- `Lorentz.ISL2C.sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero` : it is orthogonal to
+  the four-momentum.
+- `Lorentz.ISL2C.sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero_of_ae_eq_zero_of_lt_norm` :
+  it is orthogonal to the four-momentum on states of bounded four-momentum.
+- `Lorentz.ISL2C.sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator` : its
+  square is `-(m c)² j (j + 1)`.
+- `sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm`
+  (in `Lorentz.ISL2C`) : its square is `-(m c)² j (j + 1)` on states of bounded four-momentum.
+- `Lorentz.ISL2C.fourMomentumOperator_pauliLubanskiOperator_comm` : it commutes with the
+  four-momentum.
+- `Lorentz.ISL2C.fourMomentumOperator_pauliLubanskiOperator_comm_of_ae_eq_zero_of_lt_norm` : it
+  commutes with the four-momentum on states of bounded four-momentum.
 - `Lorentz.ISL2C.pauliLubanskiOperator_inducedUnitaryRepresentation` : it is a four-vector
   operator.
+- `Lorentz.ISL2C.pauliLubanskiOperator_inducedUnitaryRepresentation_of_ae_eq_zero_of_lt_norm` :
+  it is a four-vector operator on states of bounded four-momentum.
 - `Lorentz.ISL2C.pauliLubanskiOperator_inducedUnitaryRepresentation_ofTranslation` : it commutes
   with translations.
 
 ## iii. Table of contents
 
 - A. The Pauli–Lubanski operator
-- B. Symmetry, orthogonality to the four-momentum and the square
-- C. The dense domain
+- B. The dense domain
+- C. Symmetry, the four-momentum and the square
 - D. Poincaré covariance
 
 ## iv. References
@@ -188,71 +204,7 @@ lemma coeFn_pauliLubanskiOperator_eq_sum_spinOperator (μ : Fin 1 ⊕ Fin 3)
 
 /-!
 
-## B. Symmetry, orthogonality to the four-momentum and the square
-
--/
-
-/-- The Pauli–Lubanski operator of a massive particle is symmetric. -/
-lemma isFormalAdjoint_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3) :
-    (pauliLubanskiOperator ρ L n μ).IsFormalAdjoint (pauliLubanskiOperator ρ L n μ) := by
-  intro f f'
-  rw [L2.inner_def, L2.inner_def]
-  refine integral_congr_ae ?_
-  filter_upwards [coeFn_pauliLubanskiOperator ρ L n μ f, coeFn_pauliLubanskiOperator ρ L n μ f']
-    with k hk hk'
-  rw [hk, hk']
-  have h : IsSelfAdjoint (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
-      (pauliLubanskiMatrix L n (k : Vector 3) μ)) :=
-    (isHermitian_pauliLubanskiMatrix L n (k : Vector 3) μ).isSelfAdjoint.map _
-  exact h.isSymmetric _ _
-
-/-- The Pauli–Lubanski operator of a massive particle is orthogonal to the four-momentum. -/
-lemma sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero
-    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
-    (hf : ∀ μ, f ∈ (pauliLubanskiOperator ρ L n μ).domain)
-    (hf' : ∀ μ, pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩ ∈
-      (fourMomentumOperator ρ (Vector.basis μ)).domain) :
-    ∑ μ, fourMomentumOperator ρ (Vector.basis μ) ⟨_, hf' μ⟩ = 0 := by
-  refine Lp.ext ?_
-  filter_upwards [Lp.coeFn_finsetSum Finset.univ fun μ =>
-      fourMomentumOperator ρ (Vector.basis μ) ⟨_, hf' μ⟩,
-    ae_all_iff.2 fun μ => coeFn_fourMomentumOperator ρ _ ⟨_, hf' μ⟩,
-    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩,
-    Lp.coeFn_zero (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ] with k hk hP hW h0
-  rw [hk, h0, Finset.sum_apply, Pi.zero_apply]
-  simp only [hP, hW, Vector.minkowskiProduct_basis_right]
-  have h := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) M (f k))
-    (sum_smul_pauliLubanskiMatrix_eq_zero L n k.2)
-  simpa only [map_sum, map_smul, sum_apply, smul_apply, map_zero,
-    _root_.zero_apply] using h
-
-/-- The Minkowski square of the Pauli–Lubanski operator of a massive particle of spin `j = n / 2`
-is `-(m c)² j (j + 1)`, with `m` its mass and `c` the speed of light. -/
-lemma sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator
-    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
-    (hf : ∀ μ, f ∈ (pauliLubanskiOperator ρ L n μ).domain)
-    (hf' : ∀ μ, pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩ ∈ (pauliLubanskiOperator ρ L n μ).domain) :
-    ∑ μ, (minkowskiMatrix μ μ : ℂ) • pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩ =
-      (-((m * c.val : ℂ) ^ 2 * ((n / 2 : ℂ) * (n / 2 + 1)))) • f := by
-  refine Lp.ext ?_
-  filter_upwards [Lp.coeFn_finsetSum Finset.univ fun μ =>
-      (minkowskiMatrix μ μ : ℂ) • pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩,
-    ae_all_iff.2 fun μ => Lp.coeFn_smul (minkowskiMatrix μ μ : ℂ)
-      (pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩),
-    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩,
-    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩,
-    Lp.coeFn_smul (-((m * c.val : ℂ) ^ 2 * ((n / 2 : ℂ) * (n / 2 + 1)))) f]
-    with k hk hs h2 h1 hq
-  rw [hk, Finset.sum_apply, hq, Pi.smul_apply]
-  simp only [hs, Pi.smul_apply, h2, h1]
-  have h := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) M (f k))
-    (sum_minkowskiMatrix_smul_pauliLubanskiMatrix_mul_self L n (k : Vector 3))
-  simpa only [map_sum, map_smul, map_mul, sum_apply, smul_apply, mul_apply_eq_comp, map_one,
-    one_apply_eq_self] using h
-
-/-!
-
-## C. The dense domain
+## B. The dense domain
 
 -/
 
@@ -320,6 +272,138 @@ lemma toLp_indicator_mem_domain_pauliLubanskiOperator
     hf.toLp _ ∈ (pauliLubanskiOperator ρ L n μ).domain :=
   mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL μ r _
     (toLp_indicator_ae_eq_zero_of_lt_norm hf)
+
+/-!
+
+## C. Symmetry, the four-momentum and the square
+
+-/
+
+/-- The Pauli–Lubanski operator of a massive particle is symmetric. -/
+lemma isFormalAdjoint_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3) :
+    (pauliLubanskiOperator ρ L n μ).IsFormalAdjoint (pauliLubanskiOperator ρ L n μ) := by
+  intro f f'
+  rw [L2.inner_def, L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [coeFn_pauliLubanskiOperator ρ L n μ f, coeFn_pauliLubanskiOperator ρ L n μ f']
+    with k hk hk'
+  rw [hk, hk']
+  have h : IsSelfAdjoint (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+      (pauliLubanskiMatrix L n (k : Vector 3) μ)) :=
+    (isHermitian_pauliLubanskiMatrix L n (k : Vector 3) μ).isSelfAdjoint.map _
+  exact h.isSymmetric _ _
+
+/-- The Pauli–Lubanski operator of a massive particle is orthogonal to the four-momentum. -/
+lemma sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ μ, f ∈ (pauliLubanskiOperator ρ L n μ).domain)
+    (hf' : ∀ μ, pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩ ∈
+      (fourMomentumOperator ρ (Vector.basis μ)).domain) :
+    ∑ μ, fourMomentumOperator ρ (Vector.basis μ) ⟨_, hf' μ⟩ = 0 := by
+  refine Lp.ext ?_
+  filter_upwards [Lp.coeFn_finsetSum Finset.univ fun μ =>
+      fourMomentumOperator ρ (Vector.basis μ) ⟨_, hf' μ⟩,
+    ae_all_iff.2 fun μ => coeFn_fourMomentumOperator ρ _ ⟨_, hf' μ⟩,
+    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩,
+    Lp.coeFn_zero (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ] with k hk hP hW h0
+  rw [hk, h0, Finset.sum_apply, Pi.zero_apply]
+  simp only [hP, hW, Vector.minkowskiProduct_basis_right]
+  have h := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) M (f k))
+    (sum_smul_pauliLubanskiMatrix_eq_zero L n k.2)
+  simpa only [map_sum, map_smul, sum_apply, smul_apply, map_zero,
+    _root_.zero_apply] using h
+
+/-- On every state of bounded four-momentum, the Pauli–Lubanski vector of a massive particle is
+orthogonal to the four-momentum. -/
+lemma sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero_of_ae_eq_zero_of_lt_norm
+    (hL : Measurable fun p => (L p).1) (r : ℝ) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) ∂ρ,
+      r < ‖(k : Vector 3)‖ → f k = 0) :
+    ∑ μ, fourMomentumOperator ρ (Vector.basis μ)
+      ⟨_, mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm ρ _ r _
+        (pauliLubanskiOperator_ae_eq_zero_of_lt_norm ρ L n hL μ r f hf)⟩ = 0 :=
+  sum_fourMomentumOperator_pauliLubanskiOperator_eq_zero ρ L n f _ _
+
+/-- The Minkowski square of the Pauli–Lubanski operator of a massive particle of spin `j = n / 2`
+is `-(m c)² j (j + 1)`, with `m` its mass and `c` the speed of light. -/
+lemma sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ μ, f ∈ (pauliLubanskiOperator ρ L n μ).domain)
+    (hf' : ∀ μ, pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩ ∈ (pauliLubanskiOperator ρ L n μ).domain) :
+    ∑ μ, (minkowskiMatrix μ μ : ℂ) • pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩ =
+      (-((m * c.val : ℂ) ^ 2 * ((n / 2 : ℂ) * (n / 2 + 1)))) • f := by
+  refine Lp.ext ?_
+  filter_upwards [Lp.coeFn_finsetSum Finset.univ fun μ =>
+      (minkowskiMatrix μ μ : ℂ) • pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩,
+    ae_all_iff.2 fun μ => Lp.coeFn_smul (minkowskiMatrix μ μ : ℂ)
+      (pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩),
+    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨_, hf' μ⟩,
+    ae_all_iff.2 fun μ => coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hf μ⟩,
+    Lp.coeFn_smul (-((m * c.val : ℂ) ^ 2 * ((n / 2 : ℂ) * (n / 2 + 1)))) f]
+    with k hk hs h2 h1 hq
+  rw [hk, Finset.sum_apply, hq, Pi.smul_apply]
+  simp only [hs, Pi.smul_apply, h2, h1]
+  have h := congrArg (fun M => Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ) M (f k))
+    (sum_minkowskiMatrix_smul_pauliLubanskiMatrix_mul_self L n (k : Vector 3))
+  simpa only [map_sum, map_smul, map_mul, sum_apply, smul_apply, mul_apply_eq_comp, map_one,
+    one_apply_eq_self] using h
+
+/-- On every state of bounded four-momentum, the Minkowski square of the Pauli–Lubanski vector of
+a massive particle of spin `j = n / 2` is `-(m c)² j (j + 1)`, with `m` its mass and `c` the speed
+of light. -/
+lemma
+    sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm
+    (hL : Measurable fun p => (L p).1) (r : ℝ) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) ∂ρ,
+      r < ‖(k : Vector 3)‖ → f k = 0) :
+    ∑ μ, (minkowskiMatrix μ μ : ℂ) • pauliLubanskiOperator ρ L n μ
+      ⟨_, mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL μ r _
+        (pauliLubanskiOperator_ae_eq_zero_of_lt_norm ρ L n hL μ r f hf)⟩ =
+      (-((m * c.val : ℂ) ^ 2 * ((n / 2 : ℂ) * (n / 2 + 1)))) • f :=
+  sum_minkowskiMatrix_smul_pauliLubanskiOperator_pauliLubanskiOperator ρ L n f _ _
+
+/-- A Pauli–Lubanski component moves a state into the domain of a four-momentum component whenever
+the four-momentum component moves it into the domain of the Pauli–Lubanski component. -/
+lemma pauliLubanskiOperator_mem_domain_fourMomentumOperator (a : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ) (ha : f ∈ (fourMomentumOperator ρ a).domain)
+    (hW : f ∈ (pauliLubanskiOperator ρ L n μ).domain)
+    (haW : fourMomentumOperator ρ a ⟨f, ha⟩ ∈ (pauliLubanskiOperator ρ L n μ).domain) :
+    pauliLubanskiOperator ρ L n μ ⟨f, hW⟩ ∈ (fourMomentumOperator ρ a).domain := by
+  refine (Lp.memLp (pauliLubanskiOperator ρ L n μ ⟨_, haW⟩)).ae_eq ?_
+  filter_upwards [coeFn_pauliLubanskiOperator ρ L n μ ⟨_, haW⟩,
+    coeFn_fourMomentumOperator ρ a ⟨f, ha⟩, coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hW⟩]
+    with k h1 h2 h3
+  rw [h1, h2, map_smul, h3]
+
+/-- The Pauli–Lubanski operator of a massive particle commutes with the four-momentum. -/
+lemma fourMomentumOperator_pauliLubanskiOperator_comm (a : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ) (ha : f ∈ (fourMomentumOperator ρ a).domain)
+    (hW : f ∈ (pauliLubanskiOperator ρ L n μ).domain)
+    (haW : fourMomentumOperator ρ a ⟨f, ha⟩ ∈ (pauliLubanskiOperator ρ L n μ).domain) :
+    fourMomentumOperator ρ a
+        ⟨_, pauliLubanskiOperator_mem_domain_fourMomentumOperator ρ L n a μ f ha hW haW⟩ =
+      pauliLubanskiOperator ρ L n μ ⟨_, haW⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator ρ a
+      ⟨_, pauliLubanskiOperator_mem_domain_fourMomentumOperator ρ L n a μ f ha hW haW⟩,
+    coeFn_pauliLubanskiOperator ρ L n μ ⟨_, haW⟩, coeFn_pauliLubanskiOperator ρ L n μ ⟨f, hW⟩,
+    coeFn_fourMomentumOperator ρ a ⟨f, ha⟩] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, map_smul]
+
+/-- On every state of bounded four-momentum, each Pauli–Lubanski component of a massive particle
+commutes with each component of the four-momentum. -/
+lemma fourMomentumOperator_pauliLubanskiOperator_comm_of_ae_eq_zero_of_lt_norm
+    (hL : Measurable fun p => (L p).1) (a : SpaceTime 3) (μ : Fin 1 ⊕ Fin 3) (r : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) ∂ρ,
+      r < ‖(k : Vector 3)‖ → f k = 0) :
+    fourMomentumOperator ρ a
+        ⟨_, mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm ρ a r _
+          (pauliLubanskiOperator_ae_eq_zero_of_lt_norm ρ L n hL μ r f hf)⟩ =
+      pauliLubanskiOperator ρ L n μ
+        ⟨_, mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL μ r _
+          (fourMomentumOperator_ae_eq_zero_of_lt_norm ρ a r f hf)⟩ :=
+  fourMomentumOperator_pauliLubanskiOperator_comm ρ L n a μ f _ _ _
 
 /-!
 
@@ -397,6 +481,22 @@ lemma pauliLubanskiOperator_inducedUnitaryRepresentation (g : ISL2C) (μ : Fin 1
   Lp.ext ((coeFn_pauliLubanskiOperator ρ L n μ _).trans
     (coeFn_inducedUnitaryRepresentation_sum_smul_pauliLubanskiOperator ρ L n ℏ hL hm g μ f
       hf).symm)
+
+/-- On every state of bounded four-momentum, the Pauli–Lubanski operator of a massive particle is
+a four-vector operator under Poincaré transformations. -/
+lemma pauliLubanskiOperator_inducedUnitaryRepresentation_of_ae_eq_zero_of_lt_norm (g : ISL2C)
+    (μ : Fin 1 ⊕ Fin 3) (r : ℝ) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ρ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) ∂ρ,
+      r < ‖(k : Vector 3)‖ → f k = 0) :
+    pauliLubanskiOperator ρ L n μ ⟨_, mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm
+        ρ L n hL μ _ _ (inducedUnitaryRepresentation_ae_eq_zero_of_lt_norm ℏ L hL
+          (spinRepresentation c m n) continuous_spinRepresentation_apply
+          (norm_spinRepresentation_apply hm) ρ g r f hf)⟩ =
+      inducedUnitaryRepresentation ℏ L hL (spinRepresentation c m n)
+        continuous_spinRepresentation_apply (norm_spinRepresentation_apply hm) ρ g
+        (∑ ν, (((toLorentzGroup g.lorentz).1 μ ν : ℝ) : ℂ) • pauliLubanskiOperator ρ L n ν
+          ⟨f, mem_domain_pauliLubanskiOperator_of_ae_eq_zero_of_lt_norm ρ L n hL ν r f hf⟩) :=
+  pauliLubanskiOperator_inducedUnitaryRepresentation ρ L n ℏ hL hm g μ f _
 
 /-- Translations keep the domain of each Pauli–Lubanski operator. -/
 lemma inducedUnitaryRepresentation_ofTranslation_mem_domain_pauliLubanskiOperator

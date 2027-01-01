@@ -22,7 +22,7 @@ The states of bounded four-momentum form such a core for every component, for an
 choice of standard Lorentz transformations. A momentum cut-off commutes with each component. So
 applying a component to a cut-off state converges to its action on the original state as the
 cut-off is lifted. The cut-off uses the Euclidean norm of the four-momentum, not its invariant
-mass.
+mass. The Casimir identities on these states are in `PauliLubanskiOperator/Basic.lean`.
 
 ## ii. Key results
 
@@ -43,6 +43,9 @@ mass.
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 4, equation (63),
   the relation between spin and the Pauli–Lubanski vector.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S4.E63>. [ref: polyzou2012_spin]
+* Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
+  dimension, section 1.2, equations (5) and (6), the quadratic Casimir operators `P^μ P_μ` and
+  `W^μ W_μ`. <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S1.SS2>. [ref: bekaert2006_poincare]
 * Wikipedia, Self-adjoint operator, section Multiplication operator form of the spectral theorem,
   for the scalar analogue of the domain used here.
   <https://en.wikipedia.org/wiki/Self-adjoint_operator#Multiplication_operator_form_of_the_spectral_theorem>

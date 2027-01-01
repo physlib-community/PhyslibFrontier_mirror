@@ -20,7 +20,9 @@ since the four-momenta on an orbit are unbounded. So the four-momentum operator 
 the states for which the product stays square integrable. This is its domain. It is an unbounded
 operator, a Mathlib `LinearPMap`. Its domain is dense. To see this, cut off a state to the
 four-momenta `k` with `|⟪k, a⟫ₘ| ≤ n`, for a natural number `n`. This cut-off is in the domain. As
-`n` grows, the cut-offs tend to the state.
+`n` grows, the cut-offs tend to the state. Every state whose wave function vanishes beyond some
+Euclidean norm of the four-momentum is in the domain of every component, and stays within that
+bound.
 
 The four-momentum operator is linear in the four-vector `a` on the states where the operators are
 defined. So the four operators along the basis vectors determine all the others. In particular
@@ -35,7 +37,7 @@ be applied twice. On it, the square of the four-momentum is the
 constant `⟪q, q⟫ₘ` of the orbit of the reference momentum `q`. This is the mass-shell condition as
 an operator identity. On a massive orbit this constant is the square of the product of the mass and
 the speed of light. The square of the four-momentum is the first Casimir operator of the Poincaré
-group.
+group. On states of bounded four-momentum it holds with no conditions on domains.
 
 The four-momentum operator is the generator of the translations. Translate a state by `t • a`. The
 derivative in `t` is `I / ℏ` times the four-momentum operator along `a` applied to the translated
@@ -57,6 +59,10 @@ four-momentum.
 - `Lorentz.ISL2C.toLp_indicator_mem_domain_fourMomentumOperator` : so are the cut-offs of wave
   functions to the four-momenta `k` with `|⟪k, a⟫ₘ| ≤ r`, for a real bound `r`.
 - `Lorentz.ISL2C.dense_domain_fourMomentumOperator` : the domain is dense.
+- `Lorentz.ISL2C.mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm` : every state of
+  bounded four-momentum is in the domain.
+- `Lorentz.ISL2C.fourMomentumOperator_ae_eq_zero_of_lt_norm` : the operator keeps such a state
+  bounded.
 - `Lorentz.ISL2C.fourMomentumOperator_add` : it is additive in the four-vector.
 - `Lorentz.ISL2C.fourMomentumOperator_smul` : it is homogeneous in the four-vector.
 - `Lorentz.ISL2C.fourMomentumOperator_neg` : reversing the four-vector reverses the operator.
@@ -69,6 +75,8 @@ four-momentum.
   `inner ℂ w x` minus the inner product of `g` with the operator applied to `x`.
 - `Lorentz.ISL2C.sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator` : the square
   of the four-momentum is the constant `⟪q, q⟫ₘ` of the orbit.
+- `sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator_of_ae_eq_zero_of_lt_norm`
+  (in `Lorentz.ISL2C`) : the square of the four-momentum on states of bounded four-momentum.
 - `Lorentz.ISL2C.hasDerivAt_inducedUnitaryRepresentation_ofTranslation_fourMomentumOperator` :
   the four-momentum generates the translations.
 - `Lorentz.ISL2C.inducedUnitaryRepresentation_mem_domain_fourMomentumOperator` : Poincaré
@@ -222,6 +230,27 @@ lemma dense_domain_fourMomentumOperator (a : SpaceTime 3) :
     (ae_of_all _ fun k => (eventually_ge_atTop ⌈|⟪(k : Vector 3), a⟫ₘ|⌉₊).mono
       fun _ hn => (Nat.le_ceil _).trans (Nat.cast_le.2 hn)) f)
     (Eventually.of_forall fun n => toLp_indicator_mem_domain_fourMomentumOperator μ a n _)
+
+/-- Every state of bounded four-momentum is in the domain of the four-momentum operator along any
+four-vector. -/
+lemma mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm (a : SpaceTime 3) (r : ℝ)
+    (f : Lp E 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < ‖(k : Vector 3)‖ → f k = 0) :
+    f ∈ (fourMomentumOperator μ a).domain := by
+  refine mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_abs μ a (r * ‖a‖) f ?_
+  filter_upwards [hf] with k hk hlt
+  refine hk (lt_of_mul_lt_mul_right ?_ (norm_nonneg a))
+  exact hlt.trans_le (Vector.abs_minkowskiProduct_le_norm_mul_norm _ _)
+
+/-- The four-momentum operator keeps a state of bounded four-momentum within the same bound. -/
+lemma fourMomentumOperator_ae_eq_zero_of_lt_norm (a : SpaceTime 3) (r : ℝ) (f : Lp E 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < ‖(k : Vector 3)‖ → f k = 0) :
+    ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < ‖(k : Vector 3)‖ →
+      fourMomentumOperator μ a
+        ⟨f, mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm μ a r f hf⟩ k = 0 := by
+  filter_upwards [hf, coeFn_fourMomentumOperator μ a
+    ⟨f, mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm μ a r f hf⟩] with k hk hP hlt
+  rw [hP, hk hlt, smul_zero]
 
 /-!
 
@@ -397,6 +426,17 @@ lemma sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator (f : Lp
   congr 2
   linear_combination (minkowskiMatrix ν ν * (k : Vector 3) ν ^ 2) *
     minkowskiMatrix.η_apply_mul_η_apply_diag ν
+
+/-- On every state of bounded four-momentum, the square of the four-momentum is the constant
+`⟪q, q⟫ₘ` of the orbit of the reference momentum `q`. -/
+lemma sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator_of_ae_eq_zero_of_lt_norm
+    (r : ℝ) (f : Lp E 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, r < ‖(k : Vector 3)‖ → f k = 0) :
+    ∑ ν, (minkowskiMatrix ν ν : ℂ) • fourMomentumOperator μ (Vector.basis ν)
+      ⟨_, mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm μ _ r _
+        (fourMomentumOperator_ae_eq_zero_of_lt_norm μ (Vector.basis ν) r f hf)⟩ =
+      (⟪q, q⟫ₘ : ℂ) • f :=
+  sum_minkowskiMatrix_smul_fourMomentumOperator_fourMomentumOperator μ f _ _
 
 /-!
 

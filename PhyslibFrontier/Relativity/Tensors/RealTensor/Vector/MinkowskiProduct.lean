@@ -34,6 +34,9 @@ Finally we consider maps which are not assumed to be linear. A surjective map wh
 Minkowski interval between any two events is a Lorentz transformation followed by a translation.
 These are the Poincaré transformations.
 
+The Minkowski product of two vectors is bounded by the product of their Euclidean norms. So a
+four-momentum of bounded Euclidean norm has bounded components along every four-vector.
+
 ## ii. Key results
 
 - `Lorentz.Vector.minkowskiProduct_basis_inl_self` : the unit vector in the time direction has
@@ -55,6 +58,8 @@ These are the Poincaré transformations.
 - `Lorentz.Vector.exists_forall_eq_smul_add_of_surjective_of_minkowskiProduct_sub_sub_self_eq` :
   a surjective map which preserves the Minkowski interval between any two events is a Lorentz
   transformation followed by a translation.
+- `Lorentz.Vector.abs_minkowskiProduct_le_norm_mul_norm` : the Minkowski product is at most the
+  product of the Euclidean norms in absolute value.
 
 ## iii. Table of contents
 
@@ -62,6 +67,7 @@ These are the Poincaré transformations.
 - B. Products of a vector with itself
 - C. Linear maps which rescale the Minkowski product
 - D. Maps which preserve the Minkowski interval
+- E. A bound by the Euclidean norms
 
 ## iv. References
 
@@ -218,6 +224,33 @@ lemma exists_forall_eq_smul_add_of_surjective_of_minkowskiProduct_sub_sub_self_e
     fun p q => (hprod p q).trans (one_mul _).symm
   refine ⟨Λ, fun p => sub_eq_iff_eq_add.mp ?_⟩
   simpa [g] using hΛ p
+
+/-!
+
+## E. A bound by the Euclidean norms
+
+-/
+
+/-- The Minkowski product of two vectors is at most the product of their Euclidean norms in
+absolute value. -/
+lemma abs_minkowskiProduct_le_norm_mul_norm (u v : Vector d) : |⟪u, v⟫ₘ| ≤ ‖u‖ * ‖v‖ := by
+  have hu := norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq u
+  have hv := norm_sq_eq_timeComponent_sq_add_norm_spatialPart_sq v
+  have hi := abs_real_inner_le_norm u.spatialPart v.spatialPart
+  rw [minkowskiProduct_eq_timeComponent_spatialPart]
+  refine abs_le_of_sq_le_sq ?_ (by positivity)
+  rw [mul_pow, hu, hv]
+  generalize inner ℝ u.spatialPart v.spatialPart = x at hi ⊢
+  generalize u.timeComponent = a
+  generalize v.timeComponent = b
+  generalize ‖u.spatialPart‖ = U at hi
+  generalize ‖v.spatialPart‖ = V at hi
+  have hx : x ^ 2 ≤ (U * V) ^ 2 := sq_le_sq' (abs_le.1 hi).1 (abs_le.1 hi).2
+  obtain ⟨h₁, h₂⟩ := abs_le.1 hi
+  rcases le_total 0 (a * b) with h | h
+  · nlinarith [mul_nonneg h (by linarith : 0 ≤ U * V + x), sq_nonneg (a * V - b * U)]
+  · nlinarith [mul_nonneg (neg_nonneg.2 h) (by linarith : 0 ≤ U * V - x),
+      sq_nonneg (a * V + b * U)]
 
 end Vector
 

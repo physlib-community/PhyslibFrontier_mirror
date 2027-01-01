@@ -3517,16 +3517,15 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
    characterisation "bounded below iff away from the essential range"), the
    joint spectral measure (e.g. via Mathlib's continuous functional calculus once available for
    unbounded operators; the commuting resolvents are done). The massive Pauli–Lubanski
-   operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done); next for them:
-   their dense domain and Poincaré covariance are done (see Done). Next: possibly
-   `W²` and `W·P` restated on
-   that dense set without domain hypotheses (the matrix-level canonical-spin formulas
-   `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost` are done, see Done, and so
-   is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e., see Done; next for
-   helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of rotation taking
-   `ẑ` to `k̂`, e.g. from `exists_rotation_smul_eq`), its behaviour under boosts along the
-   momentum, and light-front helicity), and a massless version (`W^μ = λ P^μ` on the helicity
-   spaces). The massive light-front boost
+   operators with `W·P = 0` and `W² = -(m c)² j (j + 1)` are done (see Done), and so are
+   their dense domain, Poincaré covariance, and `W²`, `W·P`, `[P_a, W^μ] = 0` and covariance on
+   the core of bounded four-momentum without domain hypotheses (see Done). The matrix-level
+   canonical-spin formulas `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost`
+   are done, and so is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e. (see
+   Done). Next for helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of
+   rotation taking `ẑ` to `k̂`, e.g. from `exists_rotation_smul_eq`), its behaviour under boosts
+   along the momentum, and light-front helicity. Next for `W`: a massless version
+   (`W^μ = λ P^μ` on the helicity spaces) and `[W^μ, W^ν]`. The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
    `inducedUnitaryRepresentationLightFrontSpin` (z boosts relabel, z rotations act as at rest)
@@ -3723,4 +3722,28 @@ The invariant is `sum_squares_linearBasis_equivFun_littleGroupRep`. The positive
 
 Done: PolarizationSpace/TransportEquiv and Irreducible transfer real and complex irreducibility along orbits. PolarizationSpace/IrreducibleOnShell proves the real versus complex contrast at nonzero null momentum and covers complex polarizations at all timelike momenta. Next: compare choices of transport.
 
-Done: PauliLubanskiOperator.lean moved to PauliLubanskiOperator/Basic.lean. `PauliLubanskiOperator/SelfAdjoint.lean` identifies the adjoint and proves self-adjointness (measurable `L`). `PauliLubanskiOperator/Core.lean` (reviewers wanted the core, a separate named property, in its own file): the cut-off commutes with each component, convergence as the cut-off is lifted, and states of bounded four-momentum form a graph core. Shared helper `Restricted/Basic.lean` `toLp_indicator_ae_eq_zero_of_lt_norm` (a cut-off state vanishes beyond the bound; reviewers rejected repeating it, reuse it). Tip: a CLM applied to an indicator is `(Set.indicator_smul_apply S M f k).symm` by defeq with `ContinuousLinearMap.applyModule` (reviewers reject unfolding `Set.indicator`). Next: Casimir identities on this core and massless operators.
+Done: PauliLubanskiOperator.lean moved to PauliLubanskiOperator/Basic.lean. `PauliLubanskiOperator/SelfAdjoint.lean` identifies the adjoint and proves self-adjointness (measurable `L`). `PauliLubanskiOperator/Core.lean` (reviewers wanted the core, a separate named property, in its own file): the cut-off commutes with each component, convergence as the cut-off is lifted, and states of bounded four-momentum form a graph core. Shared helper `Restricted/Basic.lean` `toLp_indicator_ae_eq_zero_of_lt_norm` (a cut-off state vanishes beyond the bound; reviewers rejected repeating it, reuse it). Tip: a CLM applied to an indicator is `(Set.indicator_smul_apply S M f k).symm` by defeq with `ContinuousLinearMap.applyModule` (reviewers reject unfolding `Set.indicator`).
+
+Done: states of bounded Euclidean four-momentum are a common Poincaré-invariant core with the
+Casimir identities on it. `Vector/MinkowskiProduct.lean` section E
+`abs_minkowskiProduct_le_norm_mul_norm` (`|⟪u, v⟫ₘ| ≤ ‖u‖ ‖v‖`, any `d`; reuse it to turn a
+Euclidean momentum bound into a bound on `⟪k, a⟫ₘ`). `FourMomentumOperator/Basic.lean` section A
+`mem_domain_fourMomentumOperator_of_ae_eq_zero_of_lt_norm`, `fourMomentumOperator_ae_eq_zero_of_lt_norm`.
+`InducedUnitaryRepresentation.lean` `inducedUnitaryRepresentation_ae_eq_zero_of_lt_norm` (any
+`L`, `D`; new bound `‖actionCLM Λ_g‖ * r`). New `FourMomentumOperator/Core.lean` (cut-off
+commutes, convergence, core for every `P_a` with `[CompleteSpace E]`; only the core property).
+`P² = ⟪q, q⟫ₘ` on bounded states (`sum_…_fourMomentumOperator_of_ae_eq_zero_of_lt_norm`) is in
+`FourMomentumOperator/Basic.lean` section C, beside the general identity: reviewers rejected it in
+`Core.lean`, since it never uses the core. Likewise `PauliLubanskiOperator/Basic.lean` (sections
+reordered: B is now the dense domain, C symmetry/four-momentum/square, so the bounded-state
+corollaries can sit beside their identities) has `pauliLubanskiOperator_mem_domain_fourMomentumOperator`,
+`fourMomentumOperator_pauliLubanskiOperator_comm` and, each right after the identity it restates,
+`W·P = 0`, `W²`, `[P_a, W^μ] = 0` (section C) and four-vector covariance (section D) on bounded
+states, no domain hypotheses (one-line corollaries; the nested domain proofs are the
+`_of_ae_eq_zero_of_lt_norm` lemmas; put any further bounded-state corollary beside its identity,
+not in a `Core.lean`). Tips: in `FourMomentumOperator/Core.lean` write `(fourMomentumOperator (E := E) μ a).graph`
+in set-builder statements, and `_root_.smul_zero` (the bare name is the Lorentz-vector one). The
+95-character `W²` name fits only on its own line after `lemma`. Next: massless operators (the
+Pauli–Lubanski operator on the helicity spaces, `W^μ = λ P^μ`, needs the Lie-algebra generators of
+the induced representation or a definition through the little-group generators), and the
+commutation relations `[W^μ, W^ν]` (the matrix form needs a Levi-Civita identity for `Λ`).
