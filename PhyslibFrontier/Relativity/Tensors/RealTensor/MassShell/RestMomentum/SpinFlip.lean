@@ -47,6 +47,8 @@ twofold degenerate.
 - `Lorentz.Vector.spinRepresentation_spinFlip` : it commutes with the rotations of the little
   group.
 - `Lorentz.Vector.spinFlip_toEuclideanCLM_spinMatrix_apply` : it reverses every spin component.
+- `Lorentz.Vector.spinFlip_toEuclideanCLM_sum_smul_spinMatrix_apply` : it reverses the spin
+  component along every real direction.
 - `Lorentz.Vector.spinFlip_single` : it reverses the spin component along the z axis of the basis
   states.
 - `Lorentz.Vector.spinFlip_spinFlip` : applied twice it multiplies every state by `(-1) ^ n`.
@@ -180,6 +182,17 @@ lemma spinFlip_toEuclideanCLM_spinMatrix_apply (i : Fin 3) (v : EuclideanSpace �
     star_neg, star_pow, star_one, star_star, pow_add]
   linear_combination (-(lorentzAlgebra.spinMatrix n i l k.rev * (-1) ^ (k.rev : ℕ) *
     star (v.ofLp k))) * h1
+
+/-- The spin flip reverses the spin component along every real direction. -/
+lemma spinFlip_toEuclideanCLM_sum_smul_spinMatrix_apply (u : Fin 3 → ℝ)
+    (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    spinFlip n (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i) v) =
+      -Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (∑ i, (u i : ℂ) • lorentzAlgebra.spinMatrix n i) (spinFlip n v) := by
+  simp only [map_sum, map_smul, _root_.sum_apply, _root_.smul_apply,
+    LinearIsometryEquiv.map_smulₛₗ, Complex.conj_ofReal, spinFlip_toEuclideanCLM_spinMatrix_apply,
+    _root_.smul_neg, Finset.sum_neg_distrib]
 
 /-- The spin flip sends each basis state to the basis state with the opposite spin component along
 the z axis, up to a sign. -/

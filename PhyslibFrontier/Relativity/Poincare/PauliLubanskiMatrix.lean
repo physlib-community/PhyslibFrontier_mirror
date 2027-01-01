@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
-public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 /-!
@@ -53,6 +53,12 @@ spatial component along `j` is `m c S_j` plus `k^j / (k⁰ + m c)` times the tim
 particle moving along the z axis, the transverse components are `m c S_x` and `m c S_y`, as at
 rest. The longitudinal component is `k⁰ S_z`, stretched by the Lorentz factor `k⁰ / (m c)`.
 
+Parity and time reversal both reverse the momentum. Parity keeps the spin, so for the standard
+boosts the time component of the Pauli–Lubanski vector changes sign at the reversed momentum, and
+its spatial components do not. This is what makes it a pseudovector. Time reversal also flips the
+spin, by `Lorentz.Vector.spinFlip`. So it keeps the time component and reverses the spatial
+components. The sign in both cases comes from the Minkowski metric `minkowskiMatrix μ μ`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.pauliLubanskiMatrix` : the Pauli–Lubanski vector in the spin states.
@@ -83,6 +89,11 @@ rest. The longitudinal component is `k⁰ S_z`, stretched by the Lorentz factor 
   time component is the momentum along z times the spin matrix along z.
 - `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_inr_two_of_apply_eq_zero` : for motion along z
   its z component is the time component of the four-momentum times the spin matrix along z.
+- `Lorentz.ISL2C.pauliLubanskiMatrix_standardBoost_parity_smul` : for the standard boosts,
+  reversing the momentum reverses its time component and keeps its spatial components.
+- `spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply` :
+  for the standard boosts, time reversal keeps its time component and reverses its spatial
+  components.
 
 ## iii. Table of contents
 
@@ -91,6 +102,7 @@ rest. The longitudinal component is `k⁰ S_z`, stretched by the Lorentz factor 
 - C. The action on spin states
 - D. Lorentz covariance
 - E. The canonical spin
+- F. Parity and time reversal
 
 ## iv. References
 
@@ -116,6 +128,12 @@ rest. The longitudinal component is `k⁰ S_z`, stretched by the Lorentz factor 
   massive particle of spin `s`.
   <https://en.wikipedia.org/wiki/Pauli%E2%80%93Lubanski_pseudovector#Massive_fields>.
   [ref: wikipedia_pauli_lubanski]
+* Wikipedia, Pseudovector, section Details, a pseudovector as a quantity which picks up an extra
+  sign under improper transformations such as parity.
+  <https://en.wikipedia.org/wiki/Pseudovector#Details>. [ref: wikipedia_pseudovector]
+* Wikipedia, T-symmetry, section Odd, momentum and angular momentum, spin included, as quantities
+  odd under time reversal.
+  <https://en.wikipedia.org/wiki/T-symmetry#Odd>. [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -418,5 +436,38 @@ lemma pauliLubanskiMatrix_standardBoost_inr_two_of_apply_eq_zero (hk : k ∈ mas
   congr 1
   field_simp
   linear_combination -hsq
+
+/-!
+
+## F. Parity and time reversal
+
+-/
+
+/-- For the standard boosts, reversing the momentum of a massive particle reverses the time
+component of its Pauli–Lubanski vector and keeps its spatial components. -/
+lemma pauliLubanskiMatrix_standardBoost_parity_smul (μ : Fin 1 ⊕ Fin 3) :
+    pauliLubanskiMatrix (standardBoost c hm) n ((LorentzGroup.parity : LorentzGroup 3) • k) μ =
+      ((-minkowskiMatrix μ μ : ℝ) : ℂ) • pauliLubanskiMatrix (standardBoost c hm) n k μ := by
+  rw [pauliLubanskiMatrix_def, pauliLubanskiMatrix_def, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← lorentzGroup_smul_basis_apply, ← lorentzGroup_smul_basis_apply,
+    toLorentzGroup_standardBoost_parity_smul_smul_basis_inr, Lorentz.Vector.neg_apply,
+    parity_smul_apply, smul_smul, ← Complex.ofReal_mul]
+  congr 2
+  ring
+
+/-- For the standard boosts, time reversal keeps the time component of the Pauli–Lubanski vector of
+a massive particle and reverses its spatial components. -/
+lemma spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply
+    (μ : Fin 1 ⊕ Fin 3) (v : EuclideanSpace ℂ (Fin (n + 1))) :
+    spinFlip n (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (pauliLubanskiMatrix (standardBoost c hm) n
+          ((LorentzGroup.parity : LorentzGroup 3) • k) μ) v) =
+      ((minkowskiMatrix μ μ : ℝ) : ℂ) • Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (pauliLubanskiMatrix (standardBoost c hm) n k μ) (spinFlip n v) := by
+  rw [pauliLubanskiMatrix_standardBoost_parity_smul, map_smul, _root_.smul_apply,
+    LinearIsometryEquiv.map_smulₛₗ, Complex.conj_ofReal, pauliLubanskiMatrix_def,
+    spinFlip_toEuclideanCLM_sum_smul_spinMatrix_apply, _root_.smul_neg, ← _root_.neg_smul,
+    ← Complex.ofReal_neg, neg_neg]
 
 end Lorentz.ISL2C

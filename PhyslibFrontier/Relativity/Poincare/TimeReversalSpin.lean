@@ -7,7 +7,7 @@ module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
-public import PhyslibFrontier.Relativity.Poincare.SpinOperator
+public import PhyslibFrontier.Relativity.Poincare.HelicityOperator
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 /-!
 
@@ -53,6 +53,12 @@ conjugation by parity. Conjugation by time reversal and by parity agree on restr
 transformations. So time reversal turns a boost with velocity `v⃗` into the boost with velocity
 `-v⃗`, and leaves rotations unchanged.
 
+Helicity is the spin along the direction of motion. Time reversal reverses both, so it keeps the
+helicity. It commutes with the helicity operator `Lorentz.ISL2C.helicityOperator`, and a state of
+definite helicity goes to a state of the same helicity. For the standard boosts, time reversal
+also keeps the time component of the Pauli–Lubanski operator `Lorentz.ISL2C.pauliLubanskiOperator`,
+the spin along the spatial momentum. It reverses the spatial components.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.timeReversalSpin` : time reversal of massive states of spin `n / 2`, an
@@ -76,6 +82,11 @@ transformations. So time reversal turns a boost with velocity `v⃗` into the bo
 - `Lorentz.ISL2C.timeReversalSpin_spinOperator` : time reversal reverses the spin.
 - `Lorentz.ISL2C.fourMomentumOperator_timeReversalSpin` : time reversal turns the four-momentum
   operator along a four-vector into the one along its parity transform.
+- `Lorentz.ISL2C.timeReversalSpin_helicityOperator` : time reversal keeps the helicity.
+- `Lorentz.ISL2C.helicityOperator_timeReversalSpin_of_helicityOperator_eq_smul` : time reversal
+  sends a state of definite helicity to a state of the same helicity.
+- `Lorentz.ISL2C.timeReversalSpin_pauliLubanskiOperator` : for the standard boosts, time reversal
+  keeps the time component of the Pauli–Lubanski operator and reverses its spatial components.
 
 ## iii. Table of contents
 
@@ -83,6 +94,7 @@ transformations. So time reversal turns a boost with velocity `v⃗` into the bo
 - B. The square of time reversal and Kramers' theorem
 - C. Poincaré transformations
 - D. Spin and four-momentum
+- E. Helicity and the Pauli–Lubanski vector
 
 ## iv. References
 
@@ -96,6 +108,13 @@ transformations. So time reversal turns a boost with velocity `v⃗` into the bo
 * Wikipedia, T-symmetry, section Anti-unitary representation of time reversal.
   <https://en.wikipedia.org/wiki/T-symmetry#Anti-unitary_representation_of_time_reversal>.
   [ref: wikipedia_t_symmetry]
+* Wikipedia, T-symmetry, section Odd, momentum and angular momentum, spin included, as quantities
+  odd under time reversal, so that the helicity is even.
+  <https://en.wikipedia.org/wiki/T-symmetry#Odd>. [ref: wikipedia_t_symmetry]
+* Wikipedia, Helicity (particle physics), section Overview, helicity as the projection of the spin
+  onto the direction of the momentum.
+  <https://en.wikipedia.org/wiki/Helicity_(particle_physics)#Overview>.
+  [ref: wikipedia_helicity_particle_physics]
 
 -/
 
@@ -314,5 +333,70 @@ lemma fourMomentumOperator_timeReversalSpin (a : SpaceTime 3)
     coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
   rw [h1, h2, h3, h4, LinearIsometryEquiv.map_smulₛₗ, minkowskiProduct_momentumReversal,
     Complex.conj_ofReal]
+
+/-!
+
+## E. Helicity and the Pauli–Lubanski vector
+
+-/
+
+/-- Time reversal keeps the helicity of a massive particle of spin `n / 2`. -/
+lemma timeReversalSpin_helicityOperator (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (helicityOperator μₘ n f) =
+      helicityOperator μₘ n (timeReversalSpin c hm n f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n (helicityOperator μₘ n f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_helicityOperator μₘ n f),
+    coeFn_helicityOperator μₘ n (timeReversalSpin c hm n f),
+    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4]
+  simp only [momentumReversal_apply_inr, norm_spatialPart_momentumReversal, neg_div,
+    Complex.ofReal_neg, _root_.neg_smul, Finset.sum_neg_distrib, map_neg,
+    _root_.neg_apply]
+  rw [spinFlip_toEuclideanCLM_sum_smul_spinMatrix_apply, neg_neg]
+
+/-- Time reversal sends a massive state of spin `n / 2` and definite helicity `s` to a state of
+the same helicity. -/
+lemma helicityOperator_timeReversalSpin_of_helicityOperator_eq_smul
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ} {s : ℝ}
+    (hf : helicityOperator μₘ n f = (s : ℂ) • f) :
+    helicityOperator μₘ n (timeReversalSpin c hm n f) = (s : ℂ) • timeReversalSpin c hm n f := by
+  rw [← timeReversalSpin_helicityOperator, hf, LinearIsometryEquiv.map_smulₛₗ,
+    Complex.conj_ofReal]
+
+/-- Time reversal sends the domain of each component of the Pauli–Lubanski operator of a massive
+particle of spin `n / 2` to itself, for the standard boosts. -/
+lemma timeReversalSpin_mem_domain_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ}
+    (hf : f ∈ (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain) :
+    timeReversalSpin c hm n f ∈ (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain := by
+  refine ((ContinuousLinearMap.comp_memLp'
+    (spinFlip n).toContinuousLinearEquiv.toContinuousLinearMap
+    (((mem_domain_pauliLubanskiOperator_iff μₘ _ n μ f).1 hf).comp_measurePreserving
+      hRev)).const_smul ((minkowskiMatrix μ μ : ℝ) : ℂ)).ae_eq ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n f] with k hk
+  rw [Pi.smul_apply, Function.comp_apply, Function.comp_apply, hk, ContinuousLinearEquiv.coe_coe,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, coe_momentumReversal_apply,
+    spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply, smul_smul,
+    ← Complex.ofReal_mul, minkowskiMatrix.η_apply_mul_η_apply_diag, Complex.ofReal_one, one_smul]
+
+/-- Time reversal keeps the time component of the Pauli–Lubanski operator of a massive particle of
+spin `n / 2` and reverses its spatial components, for the standard boosts. -/
+lemma timeReversalSpin_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
+    (f : (pauliLubanskiOperator μₘ (standardBoost c hm) n μ).domain) :
+    timeReversalSpin c hm n (pauliLubanskiOperator μₘ (standardBoost c hm) n μ f) =
+      ((minkowskiMatrix μ μ : ℝ) : ℂ) • pauliLubanskiOperator μₘ (standardBoost c hm) n μ
+        ⟨_, timeReversalSpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n
+      (pauliLubanskiOperator μₘ (standardBoost c hm) n μ f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_pauliLubanskiOperator μₘ _ n μ f),
+    Lp.coeFn_smul ((minkowskiMatrix μ μ : ℝ) : ℂ) (pauliLubanskiOperator μₘ (standardBoost c hm) n μ
+      ⟨_, timeReversalSpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩),
+    coeFn_pauliLubanskiOperator μₘ _ n μ
+      ⟨_, timeReversalSpin_mem_domain_pauliLubanskiOperator c hm n μ f.2⟩,
+    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.smul_apply, h4, h5, coe_momentumReversal_apply,
+    spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply]
 
 end Lorentz.ISL2C

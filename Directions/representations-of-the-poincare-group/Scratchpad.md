@@ -3662,12 +3662,37 @@ docstring); `Physlib`'s `differentiable_action` gives differentiability of `Λ �
 component of `-T` use `toScalar_eval_eval_eq_tensorProduct_repr, map_neg, _root_.neg_apply` and
 rewrite back; `smul_neg` is ambiguous there (`Vector.smul_neg`).
 
+Done: massive helicity and Pauli–Lubanski operator under parity and time reversal (standard
+boosts, `μₘ`). `MomentumReversal.lean` `momentumReversal_apply_inr` (`-k^i`) and
+`norm_spatialPart_momentumReversal`. `RestMomentum/SpinFlip.lean` section B
+`spinFlip_toEuclideanCLM_sum_smul_spinMatrix_apply` (the spin flip reverses `∑ u i • S_i` for
+real `u`; reuse it for any real combination of spin matrices, e.g. `pauliLubanskiMatrix_def`).
+`PauliLubanskiMatrix.lean` (now imports `SpinFlip.lean`) section F
+`pauliLubanskiMatrix_standardBoost_parity_smul` (every `k`, no shell hypothesis:
+`M(parity • k) μ = (-η μμ) • M(k) μ`, pseudovector; via
+`toLorentzGroup_standardBoost_parity_smul_smul_basis_inr`) and
+`spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply`
+(`J (M(parity • k) v) = η μμ • M(k) (J v)`). `TimeReversalSpin.lean` (now imports
+`HelicityOperator.lean` instead of `SpinOperator.lean`) section E: `timeReversalSpin_helicityOperator`
+(commute), `helicityOperator_timeReversalSpin_of_helicityOperator_eq_smul` (helicity `s` kept),
+`timeReversalSpin_mem_domain_pauliLubanskiOperator`, `timeReversalSpin_pauliLubanskiOperator`
+(`Θ (W^μ f) = η μμ • W^μ (Θ f)`). `ParitySpin.lean` section D: `paritySpin_helicityOperator`
+(`P H = -H P`), `helicityOperator_paritySpin_of_helicityOperator_eq_smul` (`s ↦ -s`),
+`paritySpin_mem_domain_pauliLubanskiOperator`, `paritySpin_pauliLubanskiOperator`
+(`P (W^μ f) = (-η μμ) • W^μ (P f)`). Cites Wikipedia Parity (physics) `#Odd` (helicity odd),
+T-symmetry `#Odd` and the new `wikipedia_pseudovector` (`#Details`). Tips: in these files
+`neg_smul`, `smul_neg`, `neg_apply`, `sum_apply`, `smul_apply` need `_root_.`
+(`ContinuousLinearMap.neg_apply` does not exist); the coefficient `((x : ℝ) : ℂ)` of
+`pauliLubanskiMatrix_def` and of the helicity matrix matches the `(u i : ℂ)` of the spin-flip
+lemma by `rw` directly.
+
 Next (not done): a nontrivial intrinsic parity and its
 relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`, `gamma_inl_zero_vSpinor_apply`);
 parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
 helicity, time reversal keeps it; `parityConjugation` of the light-front boost is not upper
-triangular, so the helicity case needs its own Wigner computation); the helicity operator under
-both.
+triangular, so the helicity case needs its own Wigner computation); parity and time reversal of
+the light-front spin space and of the spin-one operators' helicity (no spin-one helicity operator
+yet).
 
 ## Next steps
 
@@ -3736,7 +3761,8 @@ both.
    the core of bounded four-momentum without domain hypotheses (see Done). The matrix-level
    canonical-spin formulas `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost`
    are done, and so is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e. (see
-   Done). Next for helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of
+   Done), and so are helicity and `W^μ` under parity and time reversal (see Done). Next for
+   helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of
    rotation taking `ẑ` to `k̂`, e.g. from `exists_rotation_smul_eq`), its behaviour under boosts
    along the momentum, and light-front helicity. Next for `W`: a massless version
    (`W^μ = λ P^μ` on the helicity spaces) and `[W^μ, W^ν]`. The massive light-front boost
