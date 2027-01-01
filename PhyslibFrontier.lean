@@ -922,7 +922,9 @@ import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.TransverseRapidit
 import PhyslibFrontier.Relativity.Tensors.HasMinkowskiProduct
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.CenterOfMassMomentum
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.Additive
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.Basic
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.Linear
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.SpatialTransferChange
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MassiveOrbitMeasure

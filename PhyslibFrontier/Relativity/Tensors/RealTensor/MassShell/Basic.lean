@@ -58,6 +58,10 @@ Two particles have the least total energy in their centre-of-mass frame when bot
 So the Minkowski square of their total four-momentum is at least `((m + m') c)²` for particles of
 masses `m` and `m'`. This is the threshold for producing the pair in a collision.
 
+In two or more space dimensions, two particles of the same mass with any allowed energies can
+scatter elastically so that one of them comes out at rest. An additive function of the
+four-momentum that is continuous on a massive shell is continuous everywhere.
+
 ## ii. Key results
 
 - `Lorentz.Vector.massShell` : the four-momenta of a free particle of mass `m` with positive energy.
@@ -70,6 +74,10 @@ masses `m` and `m'`. This is the threshold for producing the pair in a collision
   positive light-front momentum `p⁰ + p^i` along every axis `i`.
 - `Lorentz.Vector.add_eq_add_iff_of_mem_massShell` : in one space dimension, elastic scattering
   of two particles of the same positive mass keeps or exchanges their four-momenta.
+- `Lorentz.Vector.exists_mem_massShell_add_eq_add_of_le` : in two or more space dimensions, two
+  particles of the same mass can scatter elastically so that one comes out at rest.
+- `Lorentz.Vector.continuous_addMonoidHom_of_continuousOn_massShell` : an additive function of the
+  four-momentum that is continuous on a massive shell is continuous.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
 - `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
@@ -102,6 +110,7 @@ masses `m` and `m'`. This is the threshold for producing the pair in a collision
 - G. The zero orbit and the light cone
 - H. Timelike momenta
 - I. Two particles
+- J. Additive functions of the four-momentum
 
 ## iv. References
 
@@ -212,6 +221,14 @@ lemma ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell (hm : m ≠ 
     spatialPart_ofTemporalComponent_add_ofSpatialComponent, Real.sq_sqrt (by positivity),
     add_sub_cancel_right]
   exact ⟨rfl, Real.sqrt_pos.mpr (by positivity)⟩
+
+/-- A particle of nonzero mass `m` with nonnegative time component `E` and momentum `x` satisfying
+the energy-momentum relation is on the mass shell. -/
+lemma ofTemporalComponent_add_ofSpatialComponent_mem_massShell_of_norm_sq (hm : m ≠ 0) {E : ℝ}
+    {x : EuclideanSpace ℝ (Fin d)} (hE : 0 ≤ E) (hx : ‖x‖ ^ 2 = E ^ 2 - (m * c.val) ^ 2) :
+    ofTemporalComponent E + ofSpatialComponent x ∈ massShell c m := by
+  have h := ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell (c := c) hm x
+  rwa [hx, add_sub_cancel, Real.sqrt_sq hE] at h
 
 /-- For a nonzero mass, every momentum is the momentum of a four-momentum on the mass shell. -/
 lemma exists_mem_massShell_spatialPart_eq (hm : m ≠ 0) (x : EuclideanSpace ℝ (Fin d)) :
@@ -555,6 +572,152 @@ lemma minkowskiProduct_sub_self_le_sq_sub_mul_of_mem_massShell {m' : ℝ} (hp : 
   rw [minkowskiProduct_sub_sub_self, minkowskiProduct_self_eq_of_mem_massShell hp,
     minkowskiProduct_self_eq_of_mem_massShell hq]
   linarith [mul_mul_sq_le_minkowskiProduct_of_mem_massShell hp hq]
+
+open InnerProductSpace in
+/-- In two or more space dimensions, two particles of nonzero mass `m` with time components `x`
+and `y` can scatter elastically into a particle with time component `x + y - |m c|` and a particle
+at rest, where `c` is the speed of light. -/
+lemma exists_mem_massShell_add_eq_add_of_le (hm : m ≠ 0) (hd : 2 ≤ d) {x y : ℝ}
+    (hx : |m * c.val| ≤ x) (hy : |m * c.val| ≤ y) :
+    ∃ p ∈ (massShell c m : Set (Vector d)), ∃ k ∈ (massShell c m : Set (Vector d)),
+    ∃ p' ∈ (massShell c m : Set (Vector d)), ∃ k' ∈ (massShell c m : Set (Vector d)),
+      p + k = p' + k' ∧ p.timeComponent = x ∧ k.timeComponent = y ∧
+      p'.timeComponent = x + y - |m * c.val| ∧ k'.timeComponent = |m * c.val| ∧
+      k'.spatialPart = 0 := by
+  set M := |m * c.val| with hM
+  have hM0 : 0 < M := abs_pos.mpr (mul_ne_zero hm c.pos.ne')
+  have hshell (E : ℝ) (u : EuclideanSpace ℝ (Fin d)) (hE : 0 ≤ E) (hu : ‖u‖ ^ 2 = E ^ 2 - M ^ 2) :
+      ofTemporalComponent E + ofSpatialComponent u ∈ massShell c m :=
+    ofTemporalComponent_add_ofSpatialComponent_mem_massShell_of_norm_sq hm hE
+      (by rw [hu, hM, sq_abs])
+  rcases hx.eq_or_lt with rfl | hx'
+  · have hrest := hshell M 0 hM0.le (by simp)
+    have hu : ‖√(y ^ 2 - M ^ 2) • EuclideanSpace.basisFun (Fin d) ℝ ⟨0, by omega⟩‖ ^ 2 =
+        y ^ 2 - M ^ 2 := by
+      rw [norm_smul, (EuclideanSpace.basisFun (Fin d) ℝ).orthonormal.1, mul_one,
+        Real.norm_eq_abs, sq_abs, Real.sq_sqrt (by nlinarith)]
+    have hk := hshell y _ (hM0.le.trans hy) hu
+    exact ⟨_, hrest, _, hk, _, hk, _, hrest, add_comm _ _, by simp, by simp,
+      by simp, by simp, by simp⟩
+  set a := √(x ^ 2 - M ^ 2)
+  have ha : a ^ 2 = x ^ 2 - M ^ 2 := Real.sq_sqrt (by nlinarith)
+  have ha0 : 0 < a := Real.sqrt_pos.mpr (by nlinarith)
+  set s := (x - M) * (y - M) / a
+  have hs : s ^ 2 ≤ y ^ 2 - M ^ 2 := by
+    rw [div_pow, div_le_iff₀ (by positivity), ha]
+    have h₁ : (x - M) * (y - M) ≤ (x + M) * (y + M) :=
+      mul_le_mul (by linarith) (by linarith) (by linarith) (by linarith)
+    have h₂ := mul_le_mul_of_nonneg_left h₁
+      (mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hy))
+    linear_combination h₂
+  set r := √(y ^ 2 - M ^ 2 - s ^ 2)
+  have hr : r ^ 2 = y ^ 2 - M ^ 2 - s ^ 2 := Real.sq_sqrt (sub_nonneg.mpr hs)
+  set e := EuclideanSpace.basisFun (Fin d) ℝ
+  set i : Fin d := ⟨0, by omega⟩
+  set j : Fin d := ⟨1, by omega⟩
+  have hij : i ≠ j := by simp [i, j, Fin.ext_iff]
+  have hee : ⟪e i, e j⟫_ℝ = 0 := e.orthonormal.2 hij
+  set u := a • e i
+  set v := s • e i + r • e j
+  have hu : ‖u‖ ^ 2 = x ^ 2 - M ^ 2 := by
+    rw [norm_smul, e.orthonormal.1, mul_one, Real.norm_eq_abs, sq_abs, ha]
+  have hv : ‖v‖ ^ 2 = y ^ 2 - M ^ 2 := by
+    rw [norm_add_sq_real, real_inner_smul_left, real_inner_smul_right, hee, norm_smul,
+      norm_smul, e.orthonormal.1, e.orthonormal.1]
+    simp only [mul_zero, add_zero, mul_one, Real.norm_eq_abs, sq_abs]
+    rw [hr, add_sub_cancel]
+  have huv : ⟪u, v⟫_ℝ = (x - M) * (y - M) := by
+    rw [inner_add_right, real_inner_smul_left, real_inner_smul_left, real_inner_smul_right,
+      real_inner_smul_right, hee, real_inner_self_eq_norm_sq, e.orthonormal.1]
+    simp only [one_pow, mul_one, mul_zero, add_zero]
+    exact mul_div_cancel₀ _ ha0.ne'
+  have huv' : ‖u + v‖ ^ 2 = (x + y - M) ^ 2 - M ^ 2 := by
+    rw [norm_add_sq_real, hu, hv, huv]
+    ring
+  refine ⟨_, hshell x u (by linarith) hu, _, hshell y v (by linarith) hv,
+    _, hshell (x + y - M) (u + v) (by linarith) huv', _, hshell M 0 hM0.le (by simp),
+    ?_, by simp, by simp, by simp, by simp, by simp⟩
+  rw [add_add_add_comm, add_add_add_comm (ofTemporalComponent (x + y - M)), ← map_add,
+    ← map_add, ← map_add, ← map_add, sub_add_cancel, add_zero]
+
+/-!
+
+## J. Additive functions of the four-momentum
+
+-/
+
+variable {A : Type*} [AddCommGroup A] [TopologicalSpace A]
+
+/-- An additive function of the four-momentum that is continuous on the mass shell of a nonzero
+mass is continuous in the spatial momentum. -/
+lemma continuous_apply_ofSpatialComponent_of_continuousOn_massShell [IsTopologicalAddGroup A]
+    (hm : m ≠ 0) (f : Vector d →+ A) (hf : ContinuousOn f (massShell c m)) :
+    Continuous (fun x => f (ofSpatialComponent x)) := by
+  set s : EuclideanSpace ℝ (Fin d) → Vector d := fun x =>
+    ofTemporalComponent √((m * c.val) ^ 2 + ‖x‖ ^ 2) + ofSpatialComponent x with hs
+  have hscont : Continuous s := by
+    rw [hs]
+    fun_prop
+  have hfs : Continuous (fun x => f (s x)) :=
+    hf.comp_continuous hscont
+      (ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell hm)
+  have h (x : EuclideanSpace ℝ (Fin d)) : f (ofSpatialComponent x) =
+      f (s ((2 : ℝ)⁻¹ • x)) - f (s (-((2 : ℝ)⁻¹ • x))) := by
+    rw [← map_sub]
+    refine congrArg f ?_
+    simp only [hs, norm_neg, map_neg]
+    rw [add_sub_add_left_eq_sub, sub_neg_eq_add, ← map_add, ← _root_.add_smul]
+    norm_num
+  simp only [h]
+  exact (hfs.comp (continuous_const_smul _)).sub (hfs.comp (continuous_const_smul _).neg)
+
+/-- An additive function of the four-momentum that is continuous on the mass shell of a nonzero
+mass is continuous everywhere. -/
+lemma continuous_addMonoidHom_of_continuousOn_massShell [IsTopologicalAddGroup A] (hm : m ≠ 0)
+    (hd : 1 ≤ d) (f : Vector d →+ A) (hf : ContinuousOn f (massShell c m)) : Continuous f := by
+  set M := |m * c.val| with hM
+  have hspatial := continuous_apply_ofSpatialComponent_of_continuousOn_massShell hm f hf
+  set e := EuclideanSpace.basisFun (Fin d) ℝ
+  set k : ℝ → EuclideanSpace ℝ (Fin d) := fun E => √(E ^ 2 - M ^ 2) • e ⟨0, hd⟩ with hk
+  have hkcont : Continuous k := by
+    rw [hk]
+    fun_prop
+  have hshell : Set.MapsTo (fun E => ofTemporalComponent E + ofSpatialComponent (k E))
+      (Set.Ici M) (massShell c m) := by
+    intro E hE
+    refine ofTemporalComponent_add_ofSpatialComponent_mem_massShell_of_norm_sq hm
+      ((abs_nonneg _).trans hE) ?_
+    have hle : M ^ 2 ≤ E ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hE 2
+    rw [hk, norm_smul, e.orthonormal.1, mul_one, Real.norm_eq_abs, sq_abs,
+      Real.sq_sqrt (sub_nonneg.mpr hle), hM, sq_abs]
+  set g : ℝ →+ A := f.comp (ofTemporalComponent (d := d)).toLinearMap.toAddMonoidHom
+  have hg : ContinuousOn g (Set.Ici M) := by
+    have hγ : Continuous (fun E => ofTemporalComponent E + ofSpatialComponent (k E)) := by
+      fun_prop
+    refine ((hf.comp hγ.continuousOn hshell).sub
+      (hspatial.comp hkcont).continuousOn).congr fun E _ => ?_
+    simp only [Pi.sub_apply, Function.comp_apply, map_add, add_sub_cancel_right]
+    rfl
+  have hg0 : Continuous g := by
+    refine continuous_of_continuousAt_zero g ?_
+    have h₁ : ContinuousAt g (0 + (M + 1)) := by
+      rw [zero_add]
+      exact hg.continuousAt (Ici_mem_nhds (lt_add_one M))
+    have h₂ : ContinuousAt (fun t => g (t + (M + 1)) - g (M + 1)) 0 :=
+      (h₁.comp (f := fun t => t + (M + 1)) (by fun_prop)).sub continuousAt_const
+    simpa only [map_add, add_sub_cancel_right] using h₂
+  have hdec (p : Vector d) :
+      p = ofTemporalComponent p.timeComponent + ofSpatialComponent p.spatialPart := by
+    refine sub_eq_zero.mp (eq_zero_of_timeComponent_of_spatialPart ?_ ?_)
+    · simp
+    · simp [spatialPart_sub]
+  have hfp : (f : Vector d → A) = fun p =>
+      g (temporalCLM d p) + f (ofSpatialComponent (spatialCLM d p)) := by
+    funext p
+    conv_lhs => rw [hdec p, map_add]
+    rfl
+  rw [hfp]
+  exact (hg0.comp (temporalCLM d).continuous).add (hspatial.comp (spatialCLM d).continuous)
 
 end Vector
 

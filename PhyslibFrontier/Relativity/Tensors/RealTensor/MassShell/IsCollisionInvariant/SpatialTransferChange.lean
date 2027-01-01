@@ -30,7 +30,8 @@ the momentum from a collision invariant leaves a collision invariant that depend
 energy.
 
 An additive function need not be linear, since nothing here assumes that `q` is continuous. The
-step from additive to linear needs continuity, and comes later.
+file `MassShell/IsCollisionInvariant/Additive.lean` treats the dependence on the energy, and
+`MassShell/IsCollisionInvariant/Linear.lean` uses continuity to get linearity.
 
 ## ii. Key results
 

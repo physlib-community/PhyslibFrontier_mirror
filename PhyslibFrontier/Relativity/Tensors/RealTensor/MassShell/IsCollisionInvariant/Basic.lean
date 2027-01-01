@@ -22,8 +22,9 @@ so are their sums. In the Coleman–Mandula theorem, a symmetry commuting with t
 operators acts on a one-particle state of sharp momentum `p` as a number `b p`, when `p` carries
 a single state. If the symmetry commutes with scattering, `b` is a collision invariant. The
 theorem then needs the converse. In two or more space dimensions, a continuous collision
-invariant is a linear function of the four-momentum plus a constant. The file
-`MassShell/IsCollisionInvariant/SpatialTransferChange.lean` takes the first step of this converse.
+invariant is a linear function of the four-momentum plus a constant. This converse is proved for
+a nonzero mass in the files `SpatialTransferChange.lean`, `Additive.lean` and `Linear.lean` of the
+folder `MassShell/IsCollisionInvariant/`.
 
 In one space dimension the converse fails. There, two particles of equal positive mass can
 scatter elastically only by keeping or exchanging their four-momenta. So every function of the
@@ -100,6 +101,13 @@ lemma isCollisionInvariant_iff : IsCollisionInvariant c m q ↔
 /-- A quantity taking the same value on every particle is a collision invariant. -/
 lemma isCollisionInvariant_const (a : A) : IsCollisionInvariant c m (fun _ : Vector d => a) :=
   fun _ _ _ _ _ _ _ _ _ => rfl
+
+/-- Whether a quantity is a collision invariant depends only on its values on the mass shell. -/
+lemma IsCollisionInvariant.congr (hq : IsCollisionInvariant c m q)
+    (h : Set.EqOn q r (massShell c m)) : IsCollisionInvariant c m r := by
+  intro p k p' k' hp hk hp' hk' hpk
+  rw [← h hp, ← h hk, ← h hp', ← h hk']
+  exact hq hp hk hp' hk' hpk
 
 /-- The sum of two collision invariants is a collision invariant. -/
 lemma IsCollisionInvariant.add (hq : IsCollisionInvariant c m q)

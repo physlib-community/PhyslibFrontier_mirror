@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.MomentumSector.SectorProjection
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.IsCollisionInvariant.Linear
 /-!
 
 # Scattering between pairs of sharp momentum sectors
@@ -37,6 +38,12 @@ On a mass shell whose four-momenta each carry a single state, a symmetry commuti
 translations acts as a number on each sector. When no block of elastic scattering on the shell
 vanishes, these numbers form a collision invariant on the shell.
 
+Take two or more space dimensions and a nonzero mass, with every sharp momentum of a state on the
+mass shell. If these numbers are continuous on the shell, they are a linear function of the
+momentum plus a constant. The symmetry is then a combination of the momentum operators and the
+identity. This is the conclusion of the Coleman–Mandula theorem for symmetries that commute with
+the momentum operators and act on each sector as a number.
+
 ## ii. Key results
 
 - `PairChannel.sectorBlock` : the block of scattering between pairs of sharp momenta.
@@ -51,6 +58,10 @@ vanishes, these numbers form a collision invariant on the shell.
   momenta is a symmetry exactly when it intertwines every block.
 - `PairChannel.exists_isCollisionInvariant_sectorAction_eq_smul_one` : on a nondegenerate mass
   shell, a symmetry commuting with translations acts through a collision invariant.
+- `PairChannel.exists_eq_sum_smul_momentum_add_smul_one` : when every sharp momentum is on one
+  massive shell and no elastic block on it vanishes, a symmetry commuting with translations and
+  acting on each sector by a number continuous on the shell is a combination of the momentum
+  operators and the identity.
 
 ## iii. Table of contents
 
@@ -331,6 +342,35 @@ lemma exists_isCollisionInvariant_sectorAction_eq_smul_one {c : SpeedOfLight} {m
     · exact ⟨0, fun h => absurd h hp⟩
   choose b hb using h
   exact ⟨b, isCollisionInvariant_of_sectorBlock_ne_zero ht Q hb hS, hb⟩
+
+/-- In two or more space dimensions, when every sharp momentum of a state lies on one massive shell
+and no block of elastic scattering on it vanishes, a symmetry commuting with translations that acts
+on each sector as a number depending continuously on the four-momentum is a combination of the
+momentum operators and the identity. -/
+lemma exists_eq_sum_smul_momentum_add_smul_one {c : SpeedOfLight} {m : ℝ} (hm : m ≠ 0)
+    (hd : 2 ≤ d) (hshell : ∀ p, momentumSector P p ≠ ⊥ → p ∈ massShell c m)
+    (Q : translationCentralizer S P) {b : Lorentz.Vector d → ℂ}
+    (hb : ∀ p ∈ massShell c m, sectorAction p Q = b p • 1)
+    (hbc : ContinuousOn b (massShell c m))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → sectorBlock ht S p k p' k' ≠ 0) :
+    ∃ a : Fin 1 ⊕ Fin d → ℂ, ∃ z : ℂ, (Q : Module.End ℂ H) = ∑ μ, a μ • P μ + z • 1 := by
+  obtain ⟨f, z, hf⟩ :=
+    (isCollisionInvariant_iff_exists_eq_continuousLinearMap_add_const hm hd hbc).mp
+      (isCollisionInvariant_of_sectorBlock_ne_zero ht Q hb hS)
+  refine ⟨fun μ => f (basis μ), z, ext_of_iSup_momentumSector_eq_top ht fun p v hv => ?_⟩
+  rcases eq_or_ne v 0 with rfl | hv0
+  · simp
+  have hp := hshell p ((Submodule.ne_bot_iff _).mpr ⟨v, hv, hv0⟩)
+  have hQ : (Q : Module.End ℂ H) v = b p • v := by
+    have := congrArg Subtype.val (LinearMap.congr_fun (hb p hp) ⟨v, hv⟩)
+    simpa using this
+  have hfp : f p = ∑ μ, f (basis μ) * (p μ : ℂ) := by
+    conv_lhs => rw [← basis.sum_repr p]
+    simp only [map_sum, map_smul, basis_repr_apply, Complex.real_smul, mul_comm]
+  simp only [hQ, hf p hp, hfp, LinearMap.add_apply, LinearMap.sum_apply, LinearMap.smul_apply,
+    mem_momentumSector.mp hv, smul_smul, one_apply_eq_self, _root_.add_smul,
+    Finset.sum_smul]
 
 end MassShell
 
