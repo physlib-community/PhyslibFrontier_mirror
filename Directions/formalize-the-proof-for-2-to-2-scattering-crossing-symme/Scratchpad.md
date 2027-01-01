@@ -167,37 +167,36 @@ they are Minkowski squares of four-momenta.
   `r` (incoming) and `q` (outgoing, from `-k₂`). Proved: orthogonality, `r²` and `q²` from `s`
   and the masses, `t` from `r · q`, and covariance under the complex Lorentz group.
 - `TransverseMomentum.lean`: `e` (`transverseMomentum`), the part of `q` orthogonal to `r`, its
-  orthogonality to `P`, `r`, `k₀` and `k₁`, its expression in the momenta, and covariance.
+  orthogonality to `P`, `r`, `k₀` and `k₁`, its expression in the momenta, and covariance. The part
+  of `k₂` orthogonal to `k₀`, `k₁` has square `e²`
+  (`minkowskiProduct_self_momentum_two_sub_eq_minkowskiProduct_self_transverseMomentum`).
+- `HasNondegenerateScatteringPlane.lean`: `s ≠ 0`, `r² ≠ 0`, `e² ≠ 0`. Lorentz invariant and
+  open in momentum space. For `k₀² ≠ 0` and `s ≠ 0` it is equivalent to `HasNonNullResiduals`.
+  On a mass shell it depends only on `(s, t)` (`transverseMomentumSquare` in
+  `TransverseMomentum.lean`), and for `m 0 ≠ 0` those identify one complex Lorentz orbit.
 
 ## Next steps
 
-1. `HasNondegenerateScatteringPlane.lean`: a `Prop` structure with fields
-   `mandelstam_ne_zero` (`s ≠ 0`), `minkowskiProduct_self_incomingRelativeMomentum_ne_zero` and
-   `minkowskiProduct_self_transverseMomentum_ne_zero`; `.smul` from the covariance lemmas; and
-   `.hasNonNullResiduals` when `k₀² ≠ 0`. The residual of `k₁` off `k₀` is non-null (if its
-   square vanishes it is orthogonal to `P`, so it is a multiple of `r`, which forces the multiple
-   to be zero and then `1 = 0`); state that as its own lemma in `RelativeMomentum.lean`. The
-   residual of `k₂` off `k₀`, `k₁` is `-e`, by
-   `momentum_two_add_smul_momentum_zero_add_smul_momentum_one_eq_neg_transverseMomentum`.
-2. Local analytic lift `mandelstamSection Z : ℂ × ℂ → TwoToTwoKinematics ComplexVector` in its
-   own file. Put `z = (w/s)^½`, `β = (ρ₀₁(w)/r²)^½`, where `ρ₀₁(w)` is `relativeMomentumSquare`
-   of the incoming masses at `w`, `x = ((α(w) - γ(w))² w + ρ₀₁(w) + ρ₂₃(w) - v)/(2 β r²)` and
-   `y = ((ρ₂₃(w) - x² r²)/e²)^½`. The momenta are `α z P + β r`, `(1-α) z P - β r`,
-   `-(γ z P + x r + y e)`, `-((1-γ) z P - x r - y e)`. Then `s = w`, `t = v` (if `w ≠ 0`,
-   `β ≠ 0`), the masses are kept (`w ≠ 0`), it is `Z` at `Z.mandelstamPair` (`z = β = y = 1`,
-   `x = r·q/r²`), and its components are analytic there (`AnalyticAt.cpow`, bases equal `1`).
-   About 450 lines; `Complex.cpow_ofNat_inv_pow` gives the squares.
-3. Prove the converse `HasNonNullResiduals Z → s ≠ 0 → HasNondegenerateScatteringPlane Z`:
-   `r² = 0` would make `r` orthogonal to `k₀` and `k₁`, against the second residual; and the
-   third residual differs from `-e` by a null vector of the span orthogonal to both. Then show
-   `HasNonNullResiduals` is open (for example by Gram determinants), and use the lift to
-   discharge `hi` and `hl` of `isScalarCrossingOn_mandelstamAmplitude` on the on-shell momenta
-   with non-null residuals and `mandelstamPair` in an open set with `s ≠ 0`, for amplitudes
-   analytic in the momentum components (`AnalyticAt.pi`).
-4. Tubes: for real `K` in `physicalRegion c m 0 1`, the incoming total momentum of the lift is
-   `z • (k₀ + k₁)` with `k₀ + k₁` future timelike, and `Im z` has the sign of `Im s` near the
-   base point. So the lift lies in `pairForwardTube 0 1` or `pairBackwardTube 0 1`, and physical
-   points are limits of on-shell tube points. Relabel with `Equiv.swap 1 j` for other channels.
+1. `OfRelativeMomenta.lean`: kinematics `(αP+r, (1-α)P-r, -(γP+q), -((1-γ)P-q))` via
+   `ofIncomingOutgoing`, with mass squares and `s`, `t` for `P·r = P·q = 0`. Put
+   `(a • P + v)² = a² P² + v²` with the `ComplexVector` Minkowski product lemmas.
+   `MandelstamSection.lean`: local momenta `mandelstamSection Z (w, v)`. With `z = (w/s)^½`,
+   `β = (ρ₀₁(w)/r²)^½`, `x = ((α(w)-γ(w))² w + ρ₀₁(w) + ρ₂₃(w) - v)/(2 β r²)` and
+   `y = ((ρ₂₃(w) - x² r²)/e²)^½`, take `P' = z P`, `r' = β r`, `q' = x r + y e`. Then it is `Z`
+   at `Z.mandelstamPair`, keeps the masses (`w ≠ 0`), has pair `(w, v)` (`β ≠ 0`) and is analytic
+   there (`AnalyticAt.cpow`, all bases equal `1`; `Complex.cpow_ofNat_inv_pow` for squares).
+   About 450 lines with `OfRelativeMomenta`. State analyticity of the energy fraction and of
+   `ρ` as separate lemmas, and in docstrings say "the momenta of `mandelstamSection`".
+2. Analytic amplitudes, in a separate file: on `{on shell} ∩ U` (`U` open and nondegenerate,
+   `m 0 ≠ 0`) the `(s, t)` image is open and `mandelstamAmplitude` is analytic there for
+   invariant amplitudes analytic in the sixteen momentum components (define these in their own
+   file or in `Basic.lean`). This discharges `hi` of `isScalarCrossingOn_mandelstamAmplitude`.
+3. Discharge `hl`: at a real physical `K` with a nondegenerate plane, `mandelstamSection` tends
+   to `K.map ofReal`; show it lands in the momentum domain (step 4).
+4. Tubes: for real `K` in `physicalRegion c m 0 1`, the incoming total momentum of the section is
+   `z • (k₀ + k₁)` with `k₀ + k₁` future timelike, and `Im z` has the sign of `Im s` nearby. So it
+   lies in `pairForwardTube 0 1` or `pairBackwardTube 0 1`, and physical points are limits of
+   on-shell tube points. Relabel with `Equiv.swap 1 j` for other channels.
 5. Prove the tube domains and the on-shell domains connected (the `hc` hypothesis of
    `isScalarCrossingOn_mandelstamAmplitude`) and add the `t`-channel tube.
 6. Handle remaining exceptional spans (including nonzero null residuals, forward scattering and

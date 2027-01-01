@@ -545,6 +545,7 @@ import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScattering
 import PhyslibFrontier.QFT.TwoToTwoKinematics.ForwardScatteringOrbit
 import PhyslibFrontier.QFT.TwoToTwoKinematics.HasCompatibleResiduals
 import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNonNullResiduals
+import PhyslibFrontier.QFT.TwoToTwoKinematics.HasNondegenerateScatteringPlane
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsMomentumPermutation
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsOnShell
 import PhyslibFrontier.QFT.TwoToTwoKinematics.IsScalarCrossingOn
