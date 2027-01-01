@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Poincare.ISL2C
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Orbit
+public import PhyslibFrontier.Relativity.SL2C.ParityConjugation
 /-!
 
 # The action of the Poincaré cover on four-momenta
@@ -31,6 +32,8 @@ on spacetime.
 - `Lorentz.ISL2C.momentumAction_smul_ofSL2C_toRestrictedLorentzGroup_inv_smul` : a Lorentz
   transformation undoes its inverse on a momentum orbit.
 - `Lorentz.ISL2C.momentumAction_smul_mem_massShell_iff` : positive-energy shells are invariant.
+- `Lorentz.ISL2C.momentumAction_smul_parity_smul` : a Lorentz part conjugated by parity moves
+  parity-reflected four-momenta like the original moves the original four-momenta.
 
 ## iii. Table of contents
 
@@ -130,5 +133,33 @@ lemma momentumAction_smul_mem_massShell_iff (g : ISL2C) {c : SpeedOfLight} {m : 
     momentumAction.smul g p ∈ massShell c m ↔ p ∈ massShell c m :=
   lorentzGroup_smul_mem_massShell_iff (isOrthochronous_of_restricted
     (toRestrictedLorentzGroup g.lorentz))
+
+/-- Reflecting an element of the Poincaré cover by parity conjugation of its Lorentz part makes it
+send parity-reflected four-momenta to the parity-reflected images. -/
+lemma momentumAction_smul_parity_smul (g : ISL2C) (b : SpaceTime 3) (p : Vector 3) :
+    momentumAction.smul (⟨b, parityConjugation g.lorentz⟩ : ISL2C)
+        ((parity : LorentzGroup 3) • p) =
+      (parity : LorentzGroup 3) • momentumAction.smul g p := by
+  rw [momentumAction_smul, momentumAction_smul, Subgroup.smul_def, Subgroup.smul_def,
+    coe_toRestrictedLorentzGroup, coe_toRestrictedLorentzGroup]
+  exact toLorentzGroup_parityConjugation_smul_parity_smul g.lorentz p
+
+/-- On an orbit of four-momenta, reversing the momentum and then undoing the Lorentz part of an
+element of the Poincaré cover is the same as undoing the parity-conjugated Lorentz part and then
+reversing the momentum. -/
+lemma toRestrictedLorentzGroup_inv_lorentz_smul_momentumReversal (g : ISL2C) (b : SpaceTime 3)
+    {q : Vector 3} (k : MulAction.orbit (restricted 3) q) :
+    toRestrictedLorentzGroup g⁻¹.lorentz • momentumReversal q k =
+      momentumReversal q (toRestrictedLorentzGroup
+        (⟨b, parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz • k) := by
+  rw [lorentz_inv, lorentz_inv, ← map_inv,
+    momentumReversal_toRestrictedLorentzGroup_parityConjugation_smul]
+
+lemma toRestrictedLorentzGroup_inv_lorentz_smul_coe_momentumReversal (g : ISL2C) (b : SpaceTime 3)
+    {q : Vector 3} (k : MulAction.orbit (restricted 3) q) :
+    toRestrictedLorentzGroup g⁻¹.lorentz • (momentumReversal q k : Vector 3) =
+      momentumReversal q (toRestrictedLorentzGroup
+        (⟨b, parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz • k) := by
+  rw [← MulAction.orbit.coe_smul, toRestrictedLorentzGroup_inv_lorentz_smul_momentumReversal g b k]
 
 end Lorentz.ISL2C

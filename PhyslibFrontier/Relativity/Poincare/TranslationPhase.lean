@@ -30,6 +30,8 @@ construction of the one-particle states it multiplies the representation of the 
 - the phase obeys the same cocycle law as the Wigner element, so together they compose
   correctly;
 - it is unchanged when the momentum and the translation are Lorentz transformed together;
+- it is unchanged when the momentum and the translation are reflected by parity together, and it
+  is conjugated when the time component of the translation is reversed instead;
 - on the elements that fix a momentum, it is a group homomorphism to the unit circle;
 - it is the phase picked up by a plane wave `SpaceTime.planeWave` moved by the transformation;
 - it depends continuously on the momentum, so it can multiply square-integrable wave functions.
@@ -48,6 +50,9 @@ units with `ℏ = 1`. Its value in SI units is Physlib's `Constants.ℏ`.
 - `Lorentz.ISL2C.translationPhase_ofSL2C_mul_mul_inv` : Lorentz covariance of the phase.
 - `Lorentz.ISL2C.translationPhase_mul_of_smul_eq` : on the elements that fix a momentum, the
   phase is multiplicative.
+- `Lorentz.ISL2C.translationPhase_parity_smul` and
+  `Lorentz.ISL2C.translationPhase_neg_parity_smul` : the phase under parity and under time
+  reversal.
 - `Lorentz.ISL2C.coe_translationPhase_mul_planeWave` : a transformed plane wave is the plane wave
   of the new momentum times the translation phase.
 - `Lorentz.ISL2C.translationPhase_isDimensionallyCorrect` : the phase does not depend on units.
@@ -196,6 +201,55 @@ lemma translationPhase_mul_of_smul_eq (p : Vector 3) {g h : ISL2C}
     (hh : momentumAction.smul h p = p) :
     translationPhase ℏ (g * h) p = translationPhase ℏ g p * translationPhase ℏ h p := by
   rw [translationPhase_mul, hh]
+
+/-- Reflecting the translation of a Poincaré transformation by parity and conjugating its Lorentz
+part by parity keeps its translation phase at the parity-reflected four-momentum. -/
+lemma translationPhase_parity_smul (g : ISL2C) (p : Vector 3) :
+    translationPhase ℏ ⟨(parity : LorentzGroup 3) • g.translation, parityConjugation g.lorentz⟩
+      ((parity : LorentzGroup 3) • p) = translationPhase ℏ g p := by
+  rw [translationPhase_def, translationPhase_def, momentumAction_smul_parity_smul]
+  exact congrArg (fun r => Circle.exp (r / ℏ)) (minkowskiProduct_invariant _ _ _)
+
+/-- Reversing the time component of the translation of a Poincaré transformation, and conjugating
+its Lorentz part by parity, turns its translation phase at the parity-reflected four-momentum into
+the complex conjugate. -/
+lemma translationPhase_neg_parity_smul (g : ISL2C) (p : Vector 3) :
+    translationPhase ℏ ⟨-((parity : LorentzGroup 3) • g.translation), parityConjugation g.lorentz⟩
+      ((parity : LorentzGroup 3) • p) = (translationPhase ℏ g p)⁻¹ := by
+  rw [translationPhase_def, translationPhase_def, momentumAction_smul_parity_smul, ← Circle.exp_neg,
+    ← neg_div]
+  exact congrArg (fun r => Circle.exp (r / ℏ))
+    ((map_neg _ _).trans (congrArg Neg.neg (minkowskiProduct_invariant _ _ _)))
+
+/-- For a four-momentum `k` on an orbit, the translation phase of a Poincaré transformation at the
+momentum it sends to the reversal of `k` equals that of its parity reflection at the momentum it
+sends to `k`. -/
+lemma translationPhase_inv_lorentz_smul_momentumReversal (g : ISL2C) {q : Vector 3}
+    (k : MulAction.orbit (restricted 3) q) :
+    translationPhase ℏ g
+        (toRestrictedLorentzGroup g⁻¹.lorentz • (momentumReversal q k : Vector 3)) =
+      translationPhase ℏ ⟨(parity : LorentzGroup 3) • g.translation, parityConjugation g.lorentz⟩
+        (toRestrictedLorentzGroup (⟨(parity : LorentzGroup 3) • g.translation,
+          parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz • (k : Vector 3)) := by
+  rw [toRestrictedLorentzGroup_inv_lorentz_smul_coe_momentumReversal g
+    ((parity : LorentzGroup 3) • g.translation), ← translationPhase_parity_smul ℏ g,
+    coe_momentumReversal_apply, parity_smul_parity_smul]
+  rfl
+
+/-- For a four-momentum `k` on an orbit, the translation phase of the time reversal of a Poincaré
+transformation at the momentum it sends to `k` is the complex conjugate of the phase of the
+original transformation at the momentum it sends to the reversal of `k`. -/
+lemma translationPhase_neg_inv_lorentz_smul_momentumReversal (g : ISL2C) {q : Vector 3}
+    (k : MulAction.orbit (restricted 3) q) :
+    translationPhase ℏ ⟨-((parity : LorentzGroup 3) • g.translation), parityConjugation g.lorentz⟩
+        (toRestrictedLorentzGroup (⟨-((parity : LorentzGroup 3) • g.translation),
+          parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz • (k : Vector 3)) =
+      (translationPhase ℏ g
+        (toRestrictedLorentzGroup g⁻¹.lorentz • (momentumReversal q k : Vector 3)))⁻¹ := by
+  rw [toRestrictedLorentzGroup_inv_lorentz_smul_coe_momentumReversal g
+    (-((parity : LorentzGroup 3) • g.translation)), ← translationPhase_neg_parity_smul ℏ g,
+    coe_momentumReversal_apply, parity_smul_parity_smul]
+  rfl
 
 /-!
 

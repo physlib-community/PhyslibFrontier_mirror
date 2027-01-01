@@ -46,7 +46,12 @@ its negative. It also reverses the momentum and keeps the energy. The four-momen
 transform `LorentzGroup.parity • a`. So the energy operator, along the time axis, commutes with
 time reversal, and each momentum component changes sign.
 
-The action of time reversal on boosts is not treated here.
+Time reversal acts on boosts too. It turns every Poincaré transformation into its time reversal.
+The time-reversed transformation translates by the time-reversed old translation. Its Lorentz
+part is the parity conjugate `Lorentz.SL2C.parityConjugation`, the lift to `SL(2, ℂ)` of
+conjugation by parity. Conjugation by time reversal and by parity agree on restricted Lorentz
+transformations. So time reversal turns a boost with velocity `v⃗` into the boost with velocity
+`-v⃗`, and leaves rotations unchanged.
 
 ## ii. Key results
 
@@ -60,10 +65,14 @@ The action of time reversal on boosts is not treated here.
   `(-1) ^ n`.
 - `Lorentz.ISL2C.inner_timeReversalSpin_eq_zero` and `Lorentz.ISL2C.timeReversalSpin_ne_smul_self` :
   Kramers' theorem for half-integer spin.
+- `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin` : time reversal turns every
+  Poincaré transformation into its time reversal.
 - `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation` : time reversal
   reverses the time component of a translation.
 - `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem` : time reversal
   commutes with rotations.
+- `Lorentz.ISL2C.timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_isHermitian` : time
+  reversal reverses pure boosts.
 - `Lorentz.ISL2C.timeReversalSpin_spinOperator` : time reversal reverses the spin.
 - `Lorentz.ISL2C.fourMomentumOperator_timeReversalSpin` : time reversal turns the four-momentum
   operator along a four-vector into the one along its parity transform.
@@ -196,6 +205,30 @@ lemma timeReversalSpin_ne_smul_self (hn : Odd n)
 
 -/
 
+/-- Time reversal turns every Poincaré transformation of massive states of spin `n / 2` into the
+one with the time-reversed translation and the parity-conjugated Lorentz part. -/
+lemma timeReversalSpin_inducedUnitaryRepresentationSpin (ℏ : ℝ) (g : ISL2C)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n g f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n
+        ⟨-((LorentzGroup.parity : LorentzGroup 3) • g.translation),
+          SL2C.parityConjugation g.lorentz⟩ (timeReversalSpin c hm n f) := by
+  set b := -((LorentzGroup.parity : LorentzGroup 3) • g.translation)
+  refine Lp.ext ?_
+  filter_upwards [coeFn_timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n g f),
+    (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationSpin ℏ c hm n g f),
+    coeFn_inducedUnitaryRepresentationSpin ℏ c hm n _ (timeReversalSpin c hm n f),
+    (measurePreserving_smul (SL2C.toRestrictedLorentzGroup
+      (⟨b, SL2C.parityConjugation g.lorentz⟩ : ISL2C)⁻¹.lorentz) μₘ).quasiMeasurePreserving.ae
+      (coeFn_timeReversalSpin c hm n f)] with k h1 h2 h3 h4
+  rw [h1, h2, h3, inducedRepresentation_apply, inducedRepresentation_apply, h4,
+    LinearIsometryEquiv.map_smulₛₗ, ← spinRepresentation_spinFlip hm.ne']
+  exact congrArg₂ (· • ·)
+    (by rw [← Circle.coe_inv_eq_conj, translationPhase_neg_inv_lorentz_smul_momentumReversal])
+    (congrArg₂ (fun A v => spinRepresentation c m n A (spinFlip n v))
+      (Subtype.ext (wignerElement_standardBoost_inv_lorentz_smul_momentumReversal hm g b k))
+      (congrArg f (toRestrictedLorentzGroup_inv_lorentz_smul_momentumReversal g b k)))
+
 /-- Time reversal turns a translation by the four-vector `a` into the translation by the
 time-reversed four-vector, with opposite time component and the same spatial part. -/
 lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ) (a : SpaceTime 3)
@@ -204,15 +237,9 @@ lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofTranslation (ℏ : ℝ
       inducedUnitaryRepresentationSpin ℏ c hm n
         (ofTranslation (-((LorentzGroup.parity : LorentzGroup 3) • a)))
         (timeReversalSpin c hm n f) := by
-  refine Lp.ext ?_
-  filter_upwards [coeFn_timeReversalSpin c hm n
-      (inducedUnitaryRepresentationSpin ℏ c hm n (ofTranslation a) f),
-    (hRev).quasiMeasurePreserving.ae
-      (coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n a f),
-    coeFn_inducedUnitaryRepresentationSpin_ofTranslation ℏ c hm n _ (timeReversalSpin c hm n f),
-    coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4
-  rw [h1, h2, h3, h4, LinearIsometryEquiv.map_smulₛₗ, minkowskiProduct_momentumReversal,
-    map_neg, neg_div, Circle.exp_neg, Circle.coe_inv_eq_conj]
+  rw [timeReversalSpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext rfl (map_one _)
 
 /-- Time reversal commutes with every rotation in the little group `SU(2)` of a massive particle of
 spin `n / 2`. -/
@@ -222,18 +249,22 @@ lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_mem (ℏ : ℝ
     (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
     timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f) =
       inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) (timeReversalSpin c hm n f) := by
-  have hΛ : (SL2C.toRestrictedLorentzGroup R⁻¹).1 ∈ LorentzGroup.Rotations 3 :=
-    (littleGroupToRotations c hm.ne' ⟨R⁻¹, inv_mem hR⟩).2
-  refine Lp.ext ?_
-  filter_upwards [coeFn_timeReversalSpin c hm n
-      (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f),
-    (hRev).quasiMeasurePreserving.ae
-      (coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR f),
-    coeFn_inducedUnitaryRepresentationSpin_ofSL2C_of_mem ℏ c hm n hR (timeReversalSpin c hm n f),
-    (measurePreserving_smul (SL2C.toRestrictedLorentzGroup R⁻¹) μₘ).quasiMeasurePreserving.ae
-      (coeFn_timeReversalSpin c hm n f)] with k h1 h2 h3 h4
-  rw [h1, h2, h3, h4, momentumReversal_smul_of_mem_rotations hΛ,
-    spinRepresentation_spinFlip hm.ne']
+  rw [timeReversalSpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext (neg_eq_zero.2 (_root_.smul_zero _))
+    (SL2C.parityConjugation_of_mem_specialUnitaryGroup
+      ((mem_comap_stabilizer_restMomentum_iff hm.ne' R).mp hR))
+
+/-- Time reversal turns every pure boost of massive states of spin `n / 2`, a Poincaré
+transformation whose Lorentz part is a Hermitian matrix, into the opposite boost. -/
+lemma timeReversalSpin_inducedUnitaryRepresentationSpin_ofSL2C_of_isHermitian (ℏ : ℝ)
+    {B : SL(2, ℂ)} (hB : B.1.IsHermitian) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C B) f) =
+      inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C B⁻¹) (timeReversalSpin c hm n f) := by
+  rw [timeReversalSpin_inducedUnitaryRepresentationSpin]
+  congr 2
+  exact ISL2C.ext (neg_eq_zero.2 (_root_.smul_zero _))
+    (SL2C.parityConjugation_of_isHermitian hB)
 
 /-!
 
