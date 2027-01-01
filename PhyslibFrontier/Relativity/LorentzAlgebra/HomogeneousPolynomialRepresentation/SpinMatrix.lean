@@ -25,8 +25,9 @@ the matrix of the rotation generator about this axis, in the representation
 
 The spin matrix along the z axis is diagonal, with the spin components `m` as its entries. Those
 along the x and y axes only connect states whose spin components `m` and `m'` differ by one. Their
-entries contain the square root `√(j (j + 1) - m m')`. The spin matrices are Hermitian, so they are
-observables.
+entries contain the square root `√(j (j + 1) - m m')`. Reversing the order of the spin states
+sends `m` to `-m`. It turns each spin matrix into minus its complex conjugate, up to signs. The
+spin matrices are Hermitian, so they are observables.
 
 The spin matrices obey the angular momentum commutation relations. The commutator of the spin
 matrices along the axes `i` and `i + 1` is `I` times the spin matrix along the axis `i + 2`. The
@@ -55,6 +56,8 @@ rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) �
 - `lorentzAlgebra.spinMatrix_one_apply` : the entries of the spin matrix along the y axis.
 - `lorentzAlgebra.spinMatrix_two` : the spin matrix along the z axis is diagonal, with the
   spin components as entries.
+- `lorentzAlgebra.spinMatrix_apply_rev_rev` : reversing the order of the spin states turns each
+  spin matrix into minus its complex conjugate, up to signs.
 - `lorentzAlgebra.isHermitian_spinMatrix` : the spin matrices are Hermitian.
 - `lorentzAlgebra.spinMatrix_mul_spinMatrix_sub_spinMatrix_mul_spinMatrix` : the angular
   momentum commutation relations.
@@ -175,6 +178,45 @@ lemma spinMatrix_two (n : ℕ) :
   · subst h
     linear_combination (-(n / 2 - l) : ℂ) * I_sq
   · rfl
+
+/-- Reversing the order of the spin states of a particle of spin `n / 2` turns each spin matrix into
+minus its complex conjugate, up to alternating signs. -/
+lemma spinMatrix_apply_rev_rev (n : ℕ) (i : Fin 3) (l k : Fin (n + 1)) :
+    spinMatrix n i l.rev k.rev = -((-1 : ℂ) ^ ((l : ℕ) + k) * star (spinMatrix n i l k)) := by
+  have hl : (l.rev : ℕ) = n - l := by rw [Fin.val_rev]; omega
+  have hk : (k.rev : ℕ) = n - k := by rw [Fin.val_rev]; omega
+  have hlk : ((n : ℝ) / 2 - (n - k)) * (n / 2 - (n - l)) = (n / 2 - k) * (n / 2 - l) := by ring
+  match i with
+  | 0 =>
+    rw [spinMatrix_zero_apply, spinMatrix_zero_apply, hl, hk, Nat.cast_sub l.is_le,
+      Nat.cast_sub k.is_le, hlk]
+    split_ifs with h1 h2 h2 <;> try omega
+    · rw [(Nat.odd_iff.2 (by omega) : Odd ((l : ℕ) + k)).neg_one_pow]
+      simp
+    · simp
+  | 1 =>
+    rw [spinMatrix_one_apply, spinMatrix_one_apply, hl, hk, Nat.cast_sub l.is_le,
+      Nat.cast_sub k.is_le, hlk]
+    split_ifs with h1 h2 h3 h2 h3 h2 h3 <;> try omega
+    · rw [(Nat.odd_iff.2 (by omega) : Odd ((l : ℕ) + k)).neg_one_pow]
+      simp only [neg_mul, star_mul', star_div₀, RCLike.star_def, conj_I, star_ofNat, conj_ofReal,
+        one_mul, neg_neg]
+      ring
+    · rw [(Nat.odd_iff.2 (by omega) : Odd ((l : ℕ) + k)).neg_one_pow]
+      simp only [neg_mul, star_neg, star_mul', star_div₀, RCLike.star_def, conj_I, star_ofNat,
+        conj_ofReal, mul_neg, one_mul, neg_neg]
+      ring
+    · simp
+  | 2 =>
+    rw [spinMatrix_two, diagonal_apply, diagonal_apply]
+    by_cases h : l = k
+    · subst h
+      simp only [↓reduceIte]
+      rw [hl, Nat.cast_sub l.is_le, ← two_mul, pow_mul]
+      simp only [even_two, Even.neg_pow, one_pow, star_sub, star_div₀, star_natCast, star_ofNat,
+        one_mul, neg_sub]
+      ring
+    · simp [h]
 
 /-!
 

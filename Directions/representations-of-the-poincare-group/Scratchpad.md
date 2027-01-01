@@ -3457,6 +3457,32 @@ antiparticle term of the Majorana plane wave called the charge conjugate of the 
 (the relative phase matters), and reversed-momentum superpositions described with amplitudes
 solving the momentum-space equation at the original `k i` with mass parameter `-m`.
 
+Done: time reversal on massive spin states. New `SL2C/HomogeneousPolynomialRepresentation/SpinFlip.lean`:
+`Lorentz.SL2C.homogeneousPolynomialSpinFlip n` (antilinear `→ₗ⋆[ℂ]` on the homogeneous polynomials:
+conjugate coefficients, substitute `X 0 ↦ -X 1`, `X 1 ↦ X 0`, i.e. `metricRaw *ᵥ star` on every
+index; `coe_…_apply` is `rfl` with `eval₂Hom (C.comp (starRingEnd ℂ)) ![-X 1, X 0]`), on monomials
+(`(-1) ^ (n - k)` times basis `k.rev`), commutes with `SU(2)` (`MvPolynomial.ringHom_ext` after
+`generalize (f : MvPolynomial _ _) = p`, entries from `exists_cayleyKlein_eq_of_mem_specialUnitaryGroup`),
+square `(-1) ^ n` (it equals the action of `-1`), on `spinStateBasis` and on its coordinates
+(`repr (θ f) l = (-1) ^ l * star (repr f l.rev)`). New `RestMomentum/SpinFlip.lean`:
+`Lorentz.Vector.spinFlip n : EuclideanSpace ℂ (Fin (n + 1)) ≃ₗᵢ⋆[ℂ] …` (coordinates
+`(-1) ^ l * star (v l.rev)`; Mathlib's antiunitary `LinearIsometryEquiv`), `ofLp_spinFlip_apply`
+(`rfl`), `spinFlip_toLp_equivFun` (the polynomial one in coordinates), `inner_spinFlip_spinFlip`
+(`inner (J v) (J w) = inner w v`), `spinRepresentation_spinFlip` (`m ≠ 0`, commutes with the little
+group), `spinFlip_toEuclideanCLM_spinMatrix_apply` (`J S_i = -S_i J`, via the new
+`SpinMatrix.lean` `spinMatrix_apply_rev_rev`: `S (rev l) (rev k) = -((-1) ^ (l + k) * star (S l k))`),
+`spinFlip_single`, `spinFlip_spinFlip` (`(-1) ^ n`), Kramers `inner_spinFlip_eq_zero` and
+`spinFlip_ne_smul_self` (odd `n`), and `ofLp_spinFlip_one_eq_metricRaw_mulVec_star` (via the new
+`Weyl/Metric.lean` `metricRaw_mulVec`: `metricRaw *ᵥ v = ![v 1, -v 0]`; use it instead of
+unfolding `metricRaw`). Cites Wikipedia Kramers' theorem `#Mathematical_statement_and_proof`
+(`wikipedia_kramers_theorem`). Tips: reindex sums over `Fin (n + 1)` with
+`Fintype.sum_equiv Fin.revPerm`; `Finsupp.finsetSum_apply` is deprecated (root `sum_apply`).
+Docs: reviewers reject sign formulas such as `(-1) ^ (n - k)` in docstrings (and a mismatch with the
+statement's `k.rev`); say "up to a sign" and leave `rfl` coordinate lemmas undocumented.
+Next: time reversal on the massive one-particle space (`(Θ f)(k) = J f(k̃)` with a Wigner-rotation
+correction, not yet worked out), and comparing `spinFlip 2` with complex conjugation of the
+Cartesian spin-one polarizations through `spinOneEquiv`.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3483,8 +3509,8 @@ solving the momentum-space equation at the original `k i` with mass parameter `-
    intertwining `littleGroupRep c m p` and `littleGroupRep c (-m) p`, and the spin flip on
    `spinOneHalfRepresentation`, see Done; so are charge conjugation of position-space Dirac
    fields, the negative-frequency plane waves `v(p) e^{+i p x}`, Majorana plane waves and the
-   charge conjugate of the Dirac plane-wave integral, see Done), an antiunitary spin flip on
-   every `spinRepresentation c m n` (square `(-1) ^ n`), a general Dirac field with both
+   charge conjugate of the Dirac plane-wave integral, see Done; so is the antiunitary spin flip
+   `Lorentz.Vector.spinFlip` on every `spinRepresentation c m n`, see Done), a general Dirac field with both
    frequencies (particle integral plus antiparticle integral, and its Majorana condition for
    `L²` pairs `(ξ, -ε ξ*)`), and `uSpinor` in the Dirac plane-wave integral of
    `inducedUnitaryRepresentationSpinOneHalf` states. The general `L²` version for isometric `e`,

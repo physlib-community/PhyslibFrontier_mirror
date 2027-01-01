@@ -975,6 +975,7 @@ import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Basic
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.HelicityRep
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.Irreducible
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.OneEquiv
+import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinFlip
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
 import PhyslibFrontier.Relativity.SL2C.LittleGroupConj
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
@@ -1028,6 +1029,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationIrreducible
+import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneHalfRep
 import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic

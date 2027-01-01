@@ -94,6 +94,11 @@ lemma map_star_metricRaw : metricRaw.map star = metricRaw := by
   fin_cases j <;> fin_cases k <;> simp [metricRaw]
 
 open Matrix in
+lemma metricRaw_mulVec (v : Fin 2 → ℂ) : metricRaw *ᵥ v = ![v 1, -v 0] := by
+  ext j
+  fin_cases j <;> simp [metricRaw, mulVec, dotProduct]
+
+open Matrix in
 /-- Flipping a two-component spinor `v` twice, each time by taking the complex conjugate `star` and
 multiplying by the spinor metric `metricRaw`, gives minus the spinor. -/
 lemma metricRaw_mulVec_star_metricRaw_mulVec_star (v : Fin 2 → ℂ) :
