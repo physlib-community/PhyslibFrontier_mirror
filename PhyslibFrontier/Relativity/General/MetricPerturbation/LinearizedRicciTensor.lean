@@ -36,6 +36,7 @@ In terms of the perturbation it is
 - B. The linearized Ricci tensor in terms of the perturbation
 - C. Gauge invariance
 - D. Spacetime derivatives
+- E. Time-independent perturbations
 
 ## iv. References
 
@@ -166,6 +167,23 @@ lemma deriv_linearizedRicciTensor (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d)
       ∑ μ, η μ μ * ∂_ κ (fun y => h.linearizedRiemannTensor y μ ν μ σ) x :=
   congrFun (deriv_sum_const_mul κ Finset.univ (fun μ => η μ μ) fun μ _ =>
     differentiable_linearizedRiemannTensor hh μ ν μ σ) x
+
+/-!
+
+## E. Time-independent perturbations
+
+-/
+
+/-- The time-time component of the linearized Ricci tensor of a time-independent metric
+perturbation is minus half the wave operator applied to the time-time component of the
+perturbation. -/
+lemma linearizedRicciTensor_time_time_of_deriv_time_eq_zero (hh : ContDiff ℝ 2 h.val)
+    (hs : ∀ μ ν, ∂_ (Sum.inl 0) (fun y => h y μ ν) = 0) (x : SpaceTime d) :
+    h.linearizedRicciTensor x (Sum.inl 0) (Sum.inl 0) =
+      -(1 / 2) * dAlembertian (fun y => h y (Sum.inl 0) (Sum.inl 0)) x := by
+  simp only [linearizedRicciTensor, linearizedRiemannTensor_time_of_deriv_time_eq_zero hh hs,
+    dAlembertian_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun μ _ => by ring
 
 end MetricPerturbation
 

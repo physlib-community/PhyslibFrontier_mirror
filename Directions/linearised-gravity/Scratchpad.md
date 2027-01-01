@@ -12,7 +12,10 @@
   density. The scalar curvature changes sign. So `□h̄_μν = -16πG T_μν` holds as written, with
   `□` the `SpaceTime.dAlembertian` of
   `PhyslibFrontier/SpaceAndTime/SpaceTime/DAlembertian.lean`.
-- Physlib's time coordinate is `c t`, so with units kept the constant is `16πG/c^4`.
+- Physlib's time coordinate is `c t`, so with units kept the constant is `16πG/c^4`. Pass
+  `G / c.val ^ 4` as the coupling of `LinearizedEinsteinEquation`, as in `OfNewtonianPotential.lean`.
+- A time-independent perturbation is assumed as `∀ μ ν, ∂_ (Sum.inl 0) (fun y => h y μ ν) = 0`.
+  A static field is `fun x => f x.space`.
 - A perturbation is a structure of its components with lower indices, `h x μ ν`, and a proof of
   symmetry. Smoothness is a hypothesis `ContDiff ℝ n h.val`, as for `ElectromagneticPotential`.
 - The gauge parameter `ξ` is a `Lorentz.CoVector` field. Its smoothness is assumed component by
@@ -44,7 +47,7 @@
   derivatives, wave operator and divergence. Added `SpaceTime.deriv_const_mul`
   and `SpaceTime.deriv_sub_const_mul`.
 - `Divergence.lean`: `divergence` and its component formula.
-- `General/StressEnergyTensorField.lean` and `LinearizedEinsteinEquation.lean`: the source
+- `General/StressEnergyTensorField/Basic.lean` and `LinearizedEinsteinEquation.lean`: the source
   and field equation independent of gauge.
 - `HarmonicGauge.lean`: harmonic gauge, Ricci, scalar
   and Einstein tensors in this gauge,
@@ -78,11 +81,20 @@
   Documented the common phase and vacuum condition and named the vanishing transverse
   derivatives by direction.
 
+- `OfNewtonianPotential.lean`: the Newtonian limit of the field equation. The metric perturbation
+  of a potential `Φ` is in harmonic gauge and solves the equation for `staticDust` (in
+  `General/StressEnergyTensorField/StaticDust.lean`) exactly when `ΔΦ = 4πGρ`. Any
+  time-independent solution with this source obeys Poisson's equation
+  (`LinearizedEinsteinEquation.lean`). The components `R_i0j0` of the linearized Riemann tensor of a
+  time-independent perturbation with `h_00 = 2Φ/c^2` are `-∂_i ∂_j Φ / c^2`
+  (`LinearizedRiemannTensor.lean`). Derivatives and the d'Alembertian of static fields are in
+  `SpaceTime/Derivatives.lean` and `DAlembertian.lean`.
+
 ## Next steps
 
-1. Package the field equation with physical constants and units restored.
-2. The Newtonian limit, `h_00 = 2Φ/c^2` in our signature, giving Poisson's equation.
-3. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
+1. The motion half of the Newtonian limit: a slowly moving test body obeys `d²x/dt² = -∇Φ`. It
+   needs the geodesic equation to first order in `h`.
+2. Prove that `linearizedRiemannTensor` is the first order part of the full Riemann tensor of
    `η + ε h`. So far the formula is the definition. It needs Christoffel symbols of a metric in
    coordinates, which Physlib does not have.
 
@@ -90,6 +102,8 @@
 
 - Contractions are written as single sums `∑ μ, η μ μ * ...`, since `η` is diagonal.
 - The pointwise sum rule for derivatives is `SpaceTime.fun_deriv_add`, not `deriv_fun_add`.
+- `SpaceTime.deriv_const_zero` is the derivative of the zero field `0`. Physlib's `deriv_zero` is
+  only for the real function `fun _ => 0`.
 - arXiv's PDF of Carroll's notes does not decode in the web fetch tool, and the ar5iv page stops
   before chapter 6. The chapter is readable at
   <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll6.html> (NASA/IPAC Extragalactic

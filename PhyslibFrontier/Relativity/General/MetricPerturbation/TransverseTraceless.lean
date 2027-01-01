@@ -105,6 +105,6 @@ lemma TransverseTraceless.linearizedRiemannTensor_time (ht : h.TransverseTracele
     h.linearizedRiemannTensor x (inl 0) (inr i) (inl 0) (inr j) =
       -(1 / 2) * ∂_ (inl 0) (∂_ (inl 0) (fun y => h y (inr i) (inr j))) x := by
   have hz (y) := (h.symm y (inr i) (inl 0)).trans (ht.temporal y (inr i))
-  simp [linearizedRiemannTensor, ht.temporal, hz, SpaceTime.deriv_eq]
+  simp [linearizedRiemannTensor, ht.temporal, hz]
 
 end GeneralRelativity.MetricPerturbation

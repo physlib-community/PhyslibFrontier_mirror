@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.General.MetricPerturbation.SecondBianchiIdentity
-public import PhyslibFrontier.Relativity.General.StressEnergyTensorField
+public import PhyslibFrontier.Relativity.General.StressEnergyTensorField.StaticDust
 /-!
 
 # The linearized Einstein equation
@@ -14,17 +14,21 @@ public import PhyslibFrontier.Relativity.General.StressEnergyTensorField
 ## i. Overview
 
 The linearized Einstein tensor couples to the stress-energy field independently of the
-choice of gauge. We use units in which the speed of light is one.
+choice of gauge. We use units in which the speed of light is one. With the speed of light `c`
+restored, the time coordinate of spacetime is `c t` and the coupling `G` is replaced by `G / c⁴`.
 
 ## ii. Key results
 
 - `MetricPerturbation.LinearizedEinsteinEquation` : the linearized Einstein equation.
 - `MetricPerturbation.LinearizedEinsteinEquation.stress_energy_conservation` : source conservation.
+- `MetricPerturbation.laplacian_eq_of_linearizedEinsteinEquation_staticDust` : Poisson's equation
+  for time-independent solutions with pressureless matter at rest.
 
 ## iii. Table of contents
 
 - A. The linearized Einstein equation
 - B. Constraints on the source
+- C. Time-independent solutions
 
 ## iv. References
 
@@ -32,12 +36,15 @@ choice of gauge. We use units in which the speed of light is one.
   field equation between (2.61) and (2.62).
   <https://arxiv.org/pdf/gr-qc/0501041#page=11>.
   [ref: flanagan_hughes_2005]
+* Carroll, Lecture Notes on General Relativity, chapter 4, Gravitation, equation (4.35),
+  Poisson's equation for the Newtonian potential.
+  <https://ned.ipac.caltech.edu/level5/March01/Carroll3/Carroll4.html>. [ref: Carroll1997]
 
 -/
 
 @[expose] public section
 
-open SpaceTime
+open SpaceTime Space Sum
 open scoped minkowskiMatrix
 
 namespace GeneralRelativity.MetricPerturbation
@@ -50,9 +57,9 @@ variable {d : ℕ}
 
 -/
 
-/-- The linearized Einstein equation in units where the speed of light is one,
-with Newton's constant `G`
-and stress-energy source `T`. -/
+/-- The linearized Einstein tensor equals `8π G` times the stress-energy source `T`, with
+coupling `G`. In units where the speed of light is one the coupling is Newton's constant, and
+for speed of light `c` it is Newton's constant divided by `c⁴`. -/
 def LinearizedEinsteinEquation (h : MetricPerturbation d) (G : ℝ)
     (T : StressEnergyTensorField d) : Prop :=
   ∀ x μ ν, h.linearizedEinsteinTensor x μ ν = 8 * Real.pi * G * T.val x μ ν
@@ -104,5 +111,36 @@ lemma LinearizedEinsteinEquation.stress_energy_conservation (he : h.LinearizedEi
   simp only [he.val_eq hG, deriv_const_mul _ _ (differentiable_linearizedEinsteinTensor hh _ _)]
   simp_rw [mul_left_comm (η _ _) (8 * Real.pi * G)⁻¹, ← Finset.mul_sum]
   rw [linearizedEinsteinTensor_contracted_bianchi hh, mul_zero]
+
+/-!
+
+## C. Time-independent solutions
+
+-/
+
+/-- For any time-independent solution of the linearized Einstein equation for pressureless matter
+at rest, the potential `Φ` defined by its time-time component `2Φ/c²`, with `c` the speed of light,
+solves Poisson's equation. -/
+lemma laplacian_eq_of_linearizedEinsteinEquation_staticDust {c : SpeedOfLight}
+    {h : MetricPerturbation 3} {Φ : Space → ℝ} (hh : ContDiff ℝ 2 h.val)
+    (hs : ∀ μ ν, ∂_ (inl 0) (fun y => h y μ ν) = 0)
+    (hΦ : ContDiff ℝ 2 Φ) (h00 : ∀ x, h x (inl 0) (inl 0) = 2 / c.val ^ 2 * Φ x.space)
+    {G : ℝ} {ρ : Space → ℝ}
+    (he : h.LinearizedEinsteinEquation (G / c.val ^ 4) (StressEnergyTensorField.staticDust c ρ))
+    (y : Space) : Δ Φ y = 4 * Real.pi * G * ρ y := by
+  have hc : c.val ≠ 0 := c.pos.ne'
+  let x : SpaceTime 3 := (toTimeAndSpace 1).symm (0, y)
+  have hx : x.space = y := space_toTimeAndSpace_symm _ _
+  have hR := h.linearizedRicciTensor_eq_linearizedEinsteinTensor_sub (by decide : (3 : ℕ) ≠ 1)
+    x (inl 0) (inl 0)
+  rw [linearizedRicciTensor_time_time_of_deriv_time_eq_zero hh hs] at hR
+  simp only [h00] at hR
+  rw [dAlembertian_const_mul_comp_space _ hΦ] at hR
+  simp only [he x, StressEnergyTensorField.staticDust_val, Fintype.sum_sum_type,
+    Fin.sum_univ_one, and_self, reduceCtorEq, ite_true, ite_false, mul_zero,
+    Finset.sum_const_zero, add_zero, minkowskiMatrix.inl_0_inl_0, hx] at hR
+  field_simp at hR
+  norm_num at hR
+  linear_combination hR / 2
 
 end GeneralRelativity.MetricPerturbation

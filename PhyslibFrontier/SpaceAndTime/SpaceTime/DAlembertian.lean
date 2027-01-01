@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzGroup.Basic
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.Derivatives
+public import Physlib.SpaceAndTime.Space.Derivatives.Laplacian
 /-!
 
 # The d'Alembertian on spacetime
@@ -64,6 +65,7 @@ divergence vanishes identically, since derivatives commute.
 - B. Linearity
 - C. Poincaré invariance
 - D. The divergence of a field strength
+- E. Static fields
 
 ## iv. References
 
@@ -273,5 +275,32 @@ lemma sum_deriv_sum_deriv_smul_deriv_sub_smul_deriv_eq_zero
     _ = 0 := by
         rw [Finset.sum_sub_distrib, ← dAlembertian_finset_sum _ fun ν _ => hdA ν ν, sub_eq_zero]
         rfl
+
+/-!
+
+## E. Static fields
+
+-/
+
+open Space in
+/-- The d'Alembertian of a static real scalar field is minus its Laplacian. -/
+lemma dAlembertian_comp_space {f : Space d → ℝ} (hf : ContDiff ℝ 2 f) :
+    dAlembertian (fun x : SpaceTime d => f x.space) = fun x => -Δ f x.space := by
+  have hd := hf.differentiable two_ne_zero
+  funext x
+  simp only [dAlembertian_apply, Fintype.sum_sum_type, Fin.sum_univ_one,
+    deriv_inl_comp_space hd, deriv_inr_comp_space hd,
+    deriv_inr_comp_space (Space.deriv_differentiable hf _), laplacian_eq_sum_snd_deriv]
+  simp
+
+open Space in
+/-- The d'Alembertian of a constant multiple of a static real scalar field is minus the same
+multiple of its Laplacian. -/
+lemma dAlembertian_const_mul_comp_space (a : ℝ) {f : Space d → ℝ} (hf : ContDiff ℝ 2 f) :
+    dAlembertian (fun x : SpaceTime d => a * f x.space) = fun x => -(a * Δ f x.space) := by
+  rw [show (fun x : SpaceTime d => a * f x.space) = a • fun x : SpaceTime d => f x.space from rfl,
+    dAlembertian_const_smul a (hf.fun_comp space.contDiff), dAlembertian_comp_space hf]
+  funext x
+  simp
 
 end SpaceTime

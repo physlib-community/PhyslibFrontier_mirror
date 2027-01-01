@@ -31,6 +31,10 @@ field, as the field strength is in electromagnetism.
   gauge invariant.
 - `MetricPerturbation.linearizedRiemannTensor_gaugeTransform_zero` : a pure gauge perturbation has
   no curvature.
+- `MetricPerturbation.linearizedRiemannTensor_time_of_deriv_time_eq_zero` : the components
+  `R_μ0ν0` of a time-independent perturbation through second derivatives of `h_00`.
+- `MetricPerturbation.linearizedRiemannTensor_space_time_eq_neg_deriv_deriv` : the components
+  `R_i0j0` through the Newtonian tidal tensor.
 
 ## iii. Table of contents
 
@@ -38,6 +42,7 @@ field, as the field strength is in electromagnetism.
 - B. Symmetries in the indices
 - C. Gauge invariance
 - D. Spacetime derivatives
+- E. Time-independent perturbations
 
 ## iv. References
 
@@ -63,7 +68,7 @@ field, as the field strength is in electromagnetism.
 
 @[expose] public section
 
-open SpaceTime
+open SpaceTime Space Sum
 
 namespace GeneralRelativity
 
@@ -215,6 +220,48 @@ lemma deriv_linearizedRiemannTensor (hh : ContDiff ℝ 3 h.val) (x : SpaceTime d
     fderiv_fun_sub (ha x) (hd μ ρ ν σ x),
     fderiv_fun_add (hd ν ρ μ σ x) (hd μ σ ν ρ x)]
   rfl
+
+/-!
+
+## E. Time-independent perturbations
+
+-/
+
+/-- The components `R_μ0ν0` of the linearized Riemann tensor of a time-independent metric
+perturbation are minus half the second derivatives of its time-time component. -/
+lemma linearizedRiemannTensor_time_of_deriv_time_eq_zero (hh : ContDiff ℝ 2 h.val)
+    (hs : ∀ μ ν, ∂_ (Sum.inl 0) (fun y => h y μ ν) = 0) (x : SpaceTime d)
+    (μ ν : Fin 1 ⊕ Fin d) :
+    h.linearizedRiemannTensor x μ (Sum.inl 0) ν (Sum.inl 0) =
+      -(1 / 2) * ∂_ μ (∂_ ν (fun y => h y (Sum.inl 0) (Sum.inl 0))) x := by
+  have hc (α β γ : Fin 1 ⊕ Fin d) :
+      ∂_ (Sum.inl 0) (∂_ α (fun y => h y β γ)) = 0 := by
+    rw [deriv_commute _ _ _ (contDiff_component hh β γ), hs, deriv_const_zero]
+  simp only [linearizedRiemannTensor, hc, hs, deriv_const_zero, Pi.zero_apply]
+  ring
+
+/-- The components `R_i0j0` of the linearized Riemann tensor of a time-independent metric
+perturbation with time-time component `2Φ/c²` are the Newtonian tidal tensor of the potential `Φ`,
+times `-1/c²`, with `c` the speed of light. -/
+lemma linearizedRiemannTensor_space_time_eq_neg_deriv_deriv (hh : ContDiff ℝ 2 h.val)
+    (hs : ∀ μ ν, ∂_ (inl 0) (fun y => h y μ ν) = 0)
+    {c : SpeedOfLight} {Φ : Space d → ℝ} (hΦ : ContDiff ℝ 2 Φ)
+    (h00 : ∀ x, h x (inl 0) (inl 0) = 2 / c.val ^ 2 * Φ x.space)
+    (x : SpaceTime d) (i j : Fin d) :
+    h.linearizedRiemannTensor x (inr i) (inl 0) (inr j) (inl 0) =
+      -(1 / c.val ^ 2) * ∂[i] (∂[j] Φ) x.space := by
+  have hd := hΦ.differentiable two_ne_zero
+  have hdj := Space.deriv_differentiable hΦ j
+  rw [linearizedRiemannTensor_time_of_deriv_time_eq_zero hh hs]
+  simp only [h00]
+  have hc : ∂[j] (fun y => 2 / c.val ^ 2 * Φ y) = fun y => 2 / c.val ^ 2 * ∂[j] Φ y :=
+    Space.deriv_const_smul (2 / c.val ^ 2) hd
+  have hc' : ∂[i] (fun y => 2 / c.val ^ 2 * ∂[j] Φ y) =
+      fun y => 2 / c.val ^ 2 * ∂[i] (∂[j] Φ) y :=
+    Space.deriv_const_smul (2 / c.val ^ 2) hdj
+  rw [deriv_inr_comp_space (f := fun y => 2 / c.val ^ 2 * Φ y) (hd.const_mul _), hc,
+    deriv_inr_comp_space (f := fun y => 2 / c.val ^ 2 * ∂[j] Φ y) (hdj.const_mul _), hc']
+  ring
 
 end MetricPerturbation
 

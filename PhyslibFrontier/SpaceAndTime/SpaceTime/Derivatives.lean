@@ -36,6 +36,8 @@ differentiated component by component.
   Lorentz transformation.
 - `SpaceTime.deriv_pi` : the derivative of a field with several components is taken component by
   component.
+- `SpaceTime.deriv_inl_comp_space` and `SpaceTime.deriv_inr_comp_space` : the derivatives of a
+  static field.
 
 ## iii. Table of contents
 
@@ -43,6 +45,7 @@ differentiated component by component.
 - B. Derivatives of a scalar field times a constant
 - C. Second derivatives of a field composed with a Lorentz transformation
 - D. Derivatives of fields with several components
+- E. Derivatives of static fields
 
 ## iv. References
 
@@ -160,6 +163,38 @@ lemma deriv_pi {d : ℕ} {ι M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M
     ∂_ μ (fun x i => f i x) = fun x i => ∂_ μ (f i) x := by
   funext x
   rw [deriv_eq, fderiv_pi fun i => hf i x]
+  rfl
+
+/-- The derivative of the zero field vanishes. -/
+@[simp]
+lemma deriv_const_zero {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    (μ : Fin 1 ⊕ Fin d) : ∂_ μ (0 : SpaceTime d → M) = 0 :=
+  deriv_const μ (0 : M)
+
+/-!
+
+## E. Derivatives of static fields
+
+A static field depends only on the position in space, in a chosen inertial frame.
+
+-/
+
+/-- A static field does not change in time. -/
+lemma deriv_inl_comp_space {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {f : Space d → M} (hf : Differentiable ℝ f) :
+    ∂_ (Sum.inl 0) (fun x : SpaceTime d => f x.space) = 0 := by
+  funext x
+  rw [deriv_sum_inl 1 (fun x => f x.space) (hf.fun_comp space.differentiable)]
+  simp
+
+/-- The derivative of a static field along a spatial coordinate of spacetime is its spatial
+derivative. -/
+lemma deriv_inr_comp_space {d : ℕ} {M : Type} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    {f : Space d → M} (hf : Differentiable ℝ f) (i : Fin d) :
+    ∂_ (Sum.inr i) (fun x : SpaceTime d => f x.space) = fun x => Space.deriv i f x.space := by
+  funext x
+  rw [deriv_sum_inr 1 (fun x => f x.space) (hf.fun_comp space.differentiable)]
+  simp only [space_toTimeAndSpace_symm]
   rfl
 
 end SpaceTime

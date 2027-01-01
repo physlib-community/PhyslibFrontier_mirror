@@ -168,7 +168,7 @@ lemma dAlembertian_ofPolarizations (hp : ContDiff ℝ 2 p) (x : SpaceTime 3)
     simpa [Pi.neg_def] using dAlembertian_const_smul (-1 : ℝ) hp
   have hz : dAlembertian (fun _ : SpaceTime 3 => (0 : ℝ)) = 0 := by
     funext y
-    simp [dAlembertian_apply, SpaceTime.deriv_eq]
+    simp [dAlembertian_apply]
   simp only [ofPolarizations_apply]
   split_ifs <;> simp [hn, hz]
 
