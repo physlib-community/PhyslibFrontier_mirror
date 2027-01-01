@@ -150,12 +150,24 @@ Supporting results about Physlib's own definitions, in `PhyslibFrontier/Relativi
   intermediate signal. In at least two spatial dimensions this defines equal nonzero future
   light displacements, unique transport and the midpoint test along a light ray.
 
+- `EqualSignedLightDisplacements.lean`, `EqualDisplacements.lean`, `IsMidpoint.lean`: the affine
+  structure is definable from the causal order in at least two spatial dimensions. Equal lightlike
+  displacements may point to the future or the past, or vanish. Equal displacements split each
+  one into two such pieces through intermediate events, and detect `s - r = q - p`. Midpoints
+  are `midpoint ℝ p q`, and each pair of events has one. Each has a formula and isomorphisms
+  preserve it.
+- `EinsteinSimultaneous.lean`: Einstein's convention (light sent at `o`, reflected at `x`,
+  received at `o'`, simultaneous with the midpoint `m`) is a causal formula. In at least two
+  spatial dimensions `x - m` is orthogonal to `o' - o`.
+
 ## Next
-- Concatenate two signed light displacements (allow zero) for general displacement equality
-  and arbitrary midpoints in at least two spatial dimensions.
-- Construct a causal formula defining observer-relative simultaneity in at least two spatial
-  dimensions. Automorphism invariance alone does not imply definability. Triples without a
-  timelike pair still need classification.
+- Converse of `EinsteinSimultaneous.minkowskiProduct_sub_sub_eq_zero`: every event `x ≠ m` with
+  `x - m` orthogonal to a future timelike `o' - o` is a reflection for some round trip along the
+  same line. It needs that a vector orthogonal to a timelike one is spacelike (or zero).
+- Define "on the same inertial worldline" causally (collinear timelike displacements), so the
+  whole simultaneity hyperplane of an observer becomes a causal formula without a fixed
+  round trip. Then show causal automorphisms preserve it without Alexandrov-Zeeman.
+- Triples without a timelike pair still need classification.
 
 ## Not done yet
 
