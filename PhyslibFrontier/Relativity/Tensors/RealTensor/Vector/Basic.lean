@@ -5,6 +5,8 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Physlib.Relativity.Tensors.RealTensor.Vector.Basic
 /-!
 
@@ -45,6 +47,7 @@ zero exactly when all its components are.
 - A. The time component
 - B. The spatial part
 - C. The vector with given components
+- D. Derivatives of the components
 
 ## iv. References
 
@@ -193,6 +196,20 @@ lemma spatialPart_ofTemporalComponent_add_ofSpatialComponent (t : ℝ)
 /-- The components of a Lorentz vector all vanish exactly when the vector is zero. -/
 lemma val_eq_zero_iff (v : Vector d) : v.val = 0 ↔ v = 0 :=
   (valLinearEquiv d).map_eq_zero_iff
+
+/-!
+
+## D. Derivatives of the components
+
+-/
+
+lemma hasDerivWithinAt_timeComponent_sub_apply_spatialPart {γ : ℝ → Vector d} {v : Vector d}
+    {s : Set ℝ} {t : ℝ} (h : HasDerivWithinAt γ v s t)
+    (u : StrongDual ℝ (EuclideanSpace ℝ (Fin d))) :
+    HasDerivWithinAt (fun r ↦ (γ r).timeComponent - u (γ r).spatialPart)
+      (v.timeComponent - u v.spatialPart) s t :=
+  ((temporalCLM d).hasFDerivAt.comp_hasDerivWithinAt t h).sub
+    ((u.comp (spatialCLM d)).hasFDerivAt.comp_hasDerivWithinAt t h)
 
 end Vector
 

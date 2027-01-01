@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.IsAchronal
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.ChronologicalFuture.Minkowski
 /-!
 
 # Push-up with the timelike leg last
@@ -20,6 +21,8 @@ journey between the same events. This is a hypothesis on the spacetime.
 - `LorentzianMetric.TimeOrientation.HasCausalTimelikePushUp` : timelike-last push-up.
 - `LorentzianMetric.TimeOrientation.hasCausalTimelikePushUp_iff_interior_causalFuture` :
   a criterion for push-up on spacetimes without boundary.
+- `LorentzianMetric.TimeOrientation.minkowski_hasCausalTimelikePushUp` : timelike-last push-up
+  holds in flat spacetime.
 
 ## iii. Table of contents
 
@@ -27,6 +30,7 @@ journey between the same events. This is a hypothesis on the spacetime.
 - B. Topology of causal futures
 - C. Topological criteria for timelike-last push-up
 - D. Timelike encounters with the boundary of a causal future
+- E. Push-up in flat spacetime
 
 ## iv. References
 
@@ -40,7 +44,7 @@ journey between the same events. This is a hypothesis on the spacetime.
 @[expose] public section
 
 
-open Set
+open Set Lorentz Lorentz.Vector
 open scoped Manifold ContDiff Topology
 
 namespace GeneralRelativity
@@ -176,6 +180,21 @@ lemma HasCausalTimelikePushUp.existsUnique_mem_frontier_causalFutureOfSet
   exact ⟨t, ⟨ht, hmem⟩, fun s hs ↦
     (h.isAchronal_frontier_causalFutureOfSet A).subsingleton_preimage_inter
       hγ ordConnected_Icc ⟨hs.2, hs.1⟩ ⟨hmem, ht⟩⟩
+
+/-!
+
+## E. Push-up in flat spacetime
+
+-/
+
+/-- In flat spacetime a signal followed by a journey of an observer can be replaced by a journey
+of an observer. -/
+lemma minkowski_hasCausalTimelikePushUp (d : ℕ) (n : WithTop ℕ∞) :
+    (minkowski d n).HasCausalTimelikePushUp := by
+  intro p q r hpq hqr
+  rw [minkowski_causalFuture] at hpq
+  rw [minkowski_chronologicalFuture] at hqr ⊢
+  exact mem_interiorFutureLightCone_of_causallyFollows_of_mem hpq hqr
 
 end TimeOrientation
 

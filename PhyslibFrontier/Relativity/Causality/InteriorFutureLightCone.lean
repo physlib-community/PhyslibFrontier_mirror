@@ -31,6 +31,8 @@ determine which vectors are orthogonal to a light signal.
   Minkowski product.
 - `Lorentz.Vector.mem_interiorFutureLightCone_iff_norm_spatialPart_lt` : the chronological future in
   terms of distance and elapsed time.
+- `Lorentz.Vector.mem_interiorPastLightCone_iff_mem_interiorFutureLightCone` : the chronological
+  past in terms of the chronological future.
 - `Lorentz.Vector.add_smul_basis_mem_interiorFutureLightCone` : an observer at rest travels into the
   chronological future.
 - `Lorentz.Vector.minkowskiProduct_eq_zero_iff_forall_notMem_interiorFutureLightCone` : the vector
@@ -85,6 +87,13 @@ lemma mem_interiorFutureLightCone_or_mem_iff {p q : Vector d} :
   refine and_iff_left_of_imp fun h => lt_or_gt_of_ne fun ht => ?_
   rw [minkowskiProduct_self_eq_sq_sub, timeComponent_sub, ht, sub_self] at h
   nlinarith [sq_nonneg ‖(q - p).spatialPart‖]
+
+/-- The event `q` is in the chronological past of `p` if and only if `p` is in the chronological
+future of `q`. -/
+lemma mem_interiorPastLightCone_iff_mem_interiorFutureLightCone {p q : Vector d} :
+    q ∈ interiorPastLightCone p ↔ p ∈ interiorFutureLightCone q := by
+  rw [interiorPastLightCone, interiorFutureLightCone, Set.mem_ofPred_eq, Set.mem_ofPred_eq,
+    ← neg_sub p q, neg_causalCharacter_eq_self, neg_apply, neg_lt_zero]
 
 /-!
 

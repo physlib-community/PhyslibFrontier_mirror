@@ -31,12 +31,16 @@ causal order.
 
 ## ii. Key results
 
+- `causallyPrecedes_iff_causallyFollows` : the causal past in terms of the causal future.
 - `causallyFollows_iff_norm_spatialPart_le` : causal order in terms of distance and elapsed time.
 - `norm_le_sqrt_two_mul_timeComponent_of_causallyFollows` : in the causal future of the origin, the
   Euclidean norm of a four-vector is at most `√2` times its time component.
 - `causallyFollows_zero_basis_inl` : the unit vector in the time direction is in the causal
   future of the origin.
 - `causallyFollows_trans`, `causallyFollows_antisymm` : the causal order is a partial order.
+- `mem_interiorFutureLightCone_of_causallyFollows_of_mem`,
+  `mem_interiorFutureLightCone_of_mem_of_causallyFollows` : a causal step before or after a
+  chronological one gives a chronological one.
 - `exists_mem_futureLightConeBoundary_of_causallyFollows` : causally related events are joined by
   two successive light signals.
 - `timeComponent_smul_spatialPart_of_mem_futureLightConeBoundary` : the events between the two ends
@@ -83,6 +87,13 @@ variable {d : ℕ}
 future of that event or on its future light cone. -/
 lemma causallyFollows_iff {p q : Vector d} :
     causallyFollows p q ↔ q ∈ interiorFutureLightCone p ∨ q ∈ futureLightConeBoundary p := Iff.rfl
+
+/-- An event `q` causally precedes an event `p` if and only if `p` is in the causal future of
+`q`. -/
+lemma causallyPrecedes_iff_causallyFollows {p q : Vector d} :
+    causallyPrecedes p q ↔ causallyFollows q p :=
+  or_congr mem_interiorPastLightCone_iff_mem_interiorFutureLightCone
+    mem_pastLightConeBoundary_iff_mem_futureLightConeBoundary
 
 /-- A four-vector `u` in the causal future of the origin has Euclidean norm at most `√2` times its
 time component. Its spatial part is no longer than its time component. -/
@@ -161,6 +172,24 @@ lemma causallyFollows_of_interiorFutureLightCone_subset {p q : Vector d}
     spatialPart_basis_inl, timeComponent_add, timeComponent_smul, timeComponent_basis_sum_inl,
     _root_.smul_zero, add_zero] at hp
   linarith
+
+/-- If `q` is in the causal future of `p`, and `r` is in the chronological future of `q`, then `r`
+is in the chronological future of `p`. -/
+lemma mem_interiorFutureLightCone_of_causallyFollows_of_mem {p q r : Vector d}
+    (hpq : causallyFollows p q) (hqr : r ∈ interiorFutureLightCone q) :
+    r ∈ interiorFutureLightCone p := by
+  rw [causallyFollows_iff_norm_spatialPart_le] at hpq
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt] at *
+  linarith [norm_sub_le_norm_sub_add_norm_sub r.spatialPart q.spatialPart p.spatialPart]
+
+/-- If `q` is in the chronological future of `p`, and `r` is in the causal future of `q`, then `r`
+is in the chronological future of `p`. -/
+lemma mem_interiorFutureLightCone_of_mem_of_causallyFollows {p q r : Vector d}
+    (hpq : q ∈ interiorFutureLightCone p) (hqr : causallyFollows q r) :
+    r ∈ interiorFutureLightCone p := by
+  rw [causallyFollows_iff_norm_spatialPart_le] at hqr
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt] at *
+  linarith [norm_sub_le_norm_sub_add_norm_sub r.spatialPart q.spatialPart p.spatialPart]
 
 /-!
 

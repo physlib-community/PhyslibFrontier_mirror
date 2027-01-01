@@ -6,7 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Logic.Relation
-public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve
+public import PhyslibFrontier.Relativity.General.LorentzianMetric.TimeOrientation.FutureDirectedCurve.Basic
 /-!
 
 # The causal future of an event

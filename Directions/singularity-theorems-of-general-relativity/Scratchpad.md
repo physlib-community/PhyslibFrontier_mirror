@@ -85,7 +85,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   `Relativity/General/` because it uses no Lorentzian metric. The chain rule for a change of parameter
   (`velocityWithin_comp`), a curve run backwards (`velocityWithin_comp_neg`), a part of a curve
   (`velocityWithin_mono`).
-- `Relativity/General/LorentzianMetric/TimeOrientation/FutureDirectedCurve.lean`:
+- `Relativity/General/LorentzianMetric/TimeOrientation/FutureDirectedCurve/Basic.lean`:
   `T.IsFutureDirectedCurveOn γ s`, a `C^1` curve on `s` with future-directed velocity (so causal);
   parts of curves (`mono`), an increasing change of parameter (`comp`), a curve run backwards is
   future-directed for `-T` (`comp_neg`).
@@ -93,7 +93,7 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   (`J⁺`) and `T.causalPast p` (`J⁻`, defined as the causal future for `-T`);
   transitivity; later events of a future-directed curve are in the causal future of earlier ones;
   `mem_causalPast_iff`.
-- `.../TimeOrientation/FutureDirectedTimelikeCurve.lean`: `T.IsFutureDirectedTimelikeCurveOn γ s`
+- `.../TimeOrientation/FutureDirectedTimelikeCurve/Basic.lean`: `T.IsFutureDirectedTimelikeCurveOn γ s`
   (`mono`, `comp`, `comp_neg`); `exists_isFutureDirectedTimelikeCurveOn_of_convex` (straight lines
   in a chart are timelike curves); `eventually_exists_isFutureDirectedTimelikeCurveOn` (the end of
   a timelike curve can be bent to reach every nearby event).
@@ -184,24 +184,31 @@ linear algebra of a Lorentzian scalar product: O'Neill, Semi-Riemannian Geometry
   nonzero `causallyFollows 0`. `TimeOrientation/Minkowski.lean`: `TimeOrientation.minkowski d n`
   (constant field `basis (Sum.inl 0)`), future- and past-directed vectors in terms of Physlib's
   `isFutureDirected`, `isPastDirected`, `causallyFollows`, `interiorFutureLightCone`.
+- Flat spacetime causality. `TimeOrientation/FutureDirectedCurve/Minkowski.lean` and
+  `.../FutureDirectedTimelikeCurve/Minkowski.lean`: straight lines are curves, and curves stay in
+  the light cone. `.../CausalFuture/Minkowski.lean`: `J⁺(p)` and `J⁻(p)` are given by Physlib's
+  `causallyFollows` and `causallyPrecedes`. `.../ChronologicalFuture/Minkowski.lean`: `I⁺(p)` is
+  `interiorFutureLightCone p` and `I⁻(p)` is `interiorPastLightCone p`. Flat spacetime satisfies
+  both push-up hypotheses (at the end of `ChronologicalFuture/HasCausalTimelikePushUp.lean` and
+  `HasTimelikeCausalPushUp.lean`).
 
 ## Next steps
 
-1. Flat spacetime, `I⁺` and `J⁺`: in a new
-   `TimeOrientation/ChronologicalFuture/Minkowski.lean`, prove
-   `(TimeOrientation.minkowski d n).chronologicalFuture p = interiorFutureLightCone p`.
-   `⊇`: the straight line `t ↦ p + t • (q - p)` on `Icc 0 1` (velocity by
-   `velocityWithin_eq_derivWithin`, `contMDiffOn_iff_contDiffOn`). `⊆`: `TransGen` induction;
-   a step uses `strictMonoOn_of_deriv_pos` for `t ↦ ⟪γ t, w⟫ₘ` with `w` future-directed causal
-   (`IsFutureDirected.inner_neg_of_isTimelike`), then a dual-cone lemma "positive Minkowski
-   product with every nonzero `w` with `causallyFollows 0 w` gives `interiorFutureLightCone`"
-   (test `basis (Sum.inl 0)` and `ofTemporalComponent 1 + ofSpatialComponent (‖s‖⁻¹ • s)`);
-   that lemma mentions `causallyFollows`, so it goes in `Relativity/Causality/CausallyFollows.lean`.
-   Chains combine by `add_mem_timeCone_of_mem_timeCone_of_mem_causalCone` and
-   `minkowski_mem_timeCone_iff`. Add a membership lemma `q ∈ interiorFutureLightCone p ↔ q - p ∈
-   interiorFutureLightCone 0` instead of unfolding. Then `J⁺(p) = {q | causallyFollows p q}`
-   the same way, and the past-directed timelike vectors as `interiorPastLightCone 0` (needs a
-   membership lemma for `interiorPastLightCone`, which has none yet).
+1. Flat spacetime is globally hyperbolic and has no trapped sets (one change, about 300 lines).
+   - Add `Relativity/Causality/CausalDiamond.lean`: Physlib's `Lorentz.Vector.causalDiamond p q` is
+     closed (`causallyFollows_iff_norm_spatialPart_le`, `spatialCLM`, `temporalCLM`) and compact (in
+     `closedBall p (√2 * (q - p).timeComponent)` by
+     `norm_le_sqrt_two_mul_timeComponent_of_causallyFollows`).
+   - `.../CausalFuture/CausalDiamond/Minkowski.lean`: `(minkowski d n).causalDiamond p q` is
+     Physlib's (`mem_causalDiamond_iff`), so `IsGloballyHyperbolic` holds (antisymmetry is
+     `causallyFollows_antisymm`).
+   - `.../ChronologicalFutureOfSet/FutureHorismos/Minkowski.lean`:
+     `futureHorismos {p} = futureLightConeBoundary p` (norm characterizations and
+     `le_antisymm_iff`). `TimelikeSplitting` with `S = EuclideanSpace ℝ (Fin d)`, event
+     `(x, t) ↦ ofTemporalComponent t + ofSpatialComponent x`, inverse
+     `(spatialCLM d p, temporalCLM d p)`, worldlines by
+     `minkowski_isFutureDirectedTimelikeCurveOn_add_smul`. For `d + 1` spatial dimensions
+     `TimelikeSplitting.not_isFutureTrappedSet` then applies (`NormedSpace.noncompactSpace`).
 2. Prove the push-up principle (`p ≪ q ≤ r` or `p ≤ q ≪ r` gives `p ≪ r`).
    This is much harder than
    openness: a causal curve has to be deformed to a timelike one (O'Neill, Chapter 10,

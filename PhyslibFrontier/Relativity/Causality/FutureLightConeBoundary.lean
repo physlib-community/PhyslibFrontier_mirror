@@ -35,6 +35,8 @@ With positive spatial dimension we can choose a basis of future-directed lightli
   product.
 - `Lorentz.Vector.mem_futureLightConeBoundary_iff_norm_spatialPart_eq` : the light cone in terms of
   distance and elapsed time.
+- `Lorentz.Vector.mem_pastLightConeBoundary_iff_mem_futureLightConeBoundary` : the past light cone
+  in terms of the future light cone.
 - `Lorentz.Vector.causalCharacter_eq_lightLike_of_mem_futureLightConeBoundary` : a vector on the
   future light cone of the origin is lightlike.
 - `Lorentz.Vector.exists_eq_smul_add_smul_mem_futureLightConeBoundary` : with at least one dimension
@@ -104,6 +106,13 @@ lemma mem_futureLightConeBoundary_or_mem_iff {p q : Vector d} :
     minkowskiProduct_sub_sub_self_comm p q, ← and_or_left,
     timeComponent_sub, timeComponent_sub, sub_nonneg, sub_nonneg]
   exact and_iff_left (le_total _ _)
+
+/-- The event `q` is on the past light cone of `p` if and only if `p` is on the future light cone
+of `q`. -/
+lemma mem_pastLightConeBoundary_iff_mem_futureLightConeBoundary {p q : Vector d} :
+    q ∈ pastLightConeBoundary p ↔ p ∈ futureLightConeBoundary q := by
+  rw [pastLightConeBoundary, futureLightConeBoundary, Set.mem_ofPred_eq, Set.mem_ofPred_eq,
+    ← neg_sub p q, neg_causalCharacter_eq_self, neg_apply, neg_nonpos]
 
 /-!
 

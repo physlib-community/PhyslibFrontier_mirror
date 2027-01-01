@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
@@ -31,6 +32,7 @@ at `t` is the ordinary derivative of the coordinates of the curve.
 ## ii. Key results
 
 - `Manifold.velocityWithin` : the velocity of a curve in a manifold.
+- `Manifold.velocityWithin_add_smul` : the velocity of uniform motion along a straight line.
 - `Manifold.velocityWithin_comp` : a change of parameter multiplies the velocity by the derivative
   of the new parameter.
 - `Manifold.velocityWithin_comp_neg` : a curve run backwards has the opposite velocity.
@@ -83,6 +85,12 @@ lemma velocityWithin_eq_derivWithin (γ : 𝕜 → E) (s : Set 𝕜) (t : 𝕜) 
     velocityWithin 𝓘(𝕜, E) γ s t = derivWithin γ s t := by
   rw [velocityWithin, mfderivWithin_eq_fderivWithin]
   exact fderivWithin_derivWithin (𝕜 := 𝕜)
+
+/-- The velocity of the uniform motion `r ↦ p + r • v` along a straight line is `v`. -/
+lemma velocityWithin_add_smul (p v : E) {s : Set 𝕜} {t : 𝕜} (hs : UniqueDiffWithinAt 𝕜 s t) :
+    velocityWithin 𝓘(𝕜, E) (fun r ↦ p + r • v) s t = (v : E) := by
+  rw [velocityWithin_eq_derivWithin, derivWithin_const_add,
+    derivWithin_smul_const differentiableWithinAt_fun_id, derivWithin_id' _ _ hs, one_smul]
 
 /-!
 
