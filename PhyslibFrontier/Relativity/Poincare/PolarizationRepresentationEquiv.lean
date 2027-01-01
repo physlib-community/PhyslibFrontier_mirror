@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentation
 /-!
 
@@ -24,7 +24,11 @@ The standard Lorentz transformation `L k` takes `q` to `k`. Carrying each polari
 `k` along it turns an induced wave function into a covariant one. This map is an equivalence of
 representations of the Poincaré cover, `Lorentz.ISL2C.polarizationRepresentationEquiv`. So the
 covariant form describes the same particle as the induced one, for every orbit and every choice of
-standard transformations.
+standard transformations. Another choice of standard transformations changes the induced wave
+function at each momentum by the action of a little-group element. It leaves the covariant wave
+function unchanged. The same holds when the induced wave function takes values in any spin
+representation equivalent to the complex polarizations, such as the two photon helicities or the
+spin states of a massive vector boson.
 
 ## ii. Key results
 
@@ -32,10 +36,13 @@ standard transformations.
   functions form equivalent representations.
 - `Lorentz.ISL2C.polarizationRepresentationEquiv_inducedRepresentation` : the equivalence commutes
   with Poincaré transformations.
+- `Lorentz.ISL2C.inducedRepresentationEquiv_trans_polarizationRepresentationEquiv` : the covariant
+  wave function does not depend on the choice of standard transformations.
 
 ## iii. Table of contents
 
 - A. The equivalence
+- B. Independence of the choice of standard transformations
 
 ## iv. References
 
@@ -146,5 +153,46 @@ lemma polarizationRepresentationEquiv_inducedRepresentation (g : ISL2C)
       polarizationRepresentation ℏ q g (polarizationRepresentationEquiv ℏ L φ) :=
   Representation.IntertwiningMap.isIntertwining _ _
     (polarizationRepresentationEquiv ℏ L).toIntertwiningMap g φ
+
+/-!
+
+## B. Independence of the choice of standard transformations
+
+-/
+
+/-- The covariant polarization wave function of a state does not depend on the choice of standard
+Lorentz transformations used to describe it as an induced wave function. -/
+lemma inducedRepresentationEquiv_trans_polarizationRepresentationEquiv
+    (L' : StandardLorentzTransformation q) :
+    (inducedRepresentationEquiv ℏ L (complexLittleGroupRep q) L').trans
+      (polarizationRepresentationEquiv ℏ L') = polarizationRepresentationEquiv ℏ L := by
+  ext φ k
+  rw [Representation.Equiv.trans_apply, polarizationRepresentationEquiv_apply,
+    polarizationRepresentationEquiv_apply, inducedRepresentationEquiv_apply,
+    Lorentz.Vector.PolarizationSpace.baseChange_transport_eq_comp_complexLittleGroupRep
+      ⟨(L' k)⁻¹ * L k, L'.inv_mul_mem_comap_stabilizer L k.2⟩
+      (mul_inv_cancel_left (L' k) (L k)).symm (L'.toLorentzGroup_smul_eq k.2)
+      (L.toLorentzGroup_smul_eq k.2), LinearMap.comp_apply]
+
+/-- A covariant polarization wave function built from any spin representation equivalent to the
+complex polarizations at the reference momentum does not depend on the choice of standard Lorentz
+transformations. -/
+lemma
+  inducedRepresentationEquiv_trans_inducedRepresentationCongr_trans_polarizationRepresentationEquiv
+    {V : Type*} [AddCommGroup V] [Module ℂ V]
+    {D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) V}
+    (e : D.Equiv (complexLittleGroupRep q)) (L' : StandardLorentzTransformation q) :
+    (inducedRepresentationEquiv ℏ L D L').trans
+        ((inducedRepresentationCongr ℏ L' e).trans (polarizationRepresentationEquiv ℏ L')) =
+      (inducedRepresentationCongr ℏ L e).trans (polarizationRepresentationEquiv ℏ L) := by
+  ext ψ k
+  rw [Representation.Equiv.trans_apply, Representation.Equiv.trans_apply,
+    ← Representation.Equiv.trans_apply (inducedRepresentationEquiv ℏ L _ L'),
+    inducedRepresentationEquiv_trans_inducedRepresentationCongr,
+    Representation.Equiv.trans_apply, ← Representation.Equiv.trans_apply _
+      (polarizationRepresentationEquiv ℏ L'),
+    inducedRepresentationEquiv_trans_polarizationRepresentationEquiv,
+    Representation.Equiv.trans_apply]
 
 end Lorentz.ISL2C

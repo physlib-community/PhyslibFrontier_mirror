@@ -44,6 +44,8 @@ Poincaré transformation. So the helicity of a photon does not depend on the fra
 - `Lorentz.ISL2C.standardCircularPolarization_masslessMomentum` : at the reference momentum it is
   the circular polarization itself.
 - `Lorentz.ISL2C.standardCircularPolarization_ne_zero` : it is not zero.
+- `Lorentz.ISL2C.linearIndependent_standardCircularPolarization` : the two circular polarizations
+  at a momentum are linearly independent.
 - `Lorentz.ISL2C.standardCircularPolarization_eq_smul` : another choice of standard
   transformations changes it by a helicity phase.
 - `Lorentz.ISL2C.span_standardCircularPolarization_eq` : the line it spans does not depend on the
@@ -127,6 +129,20 @@ lemma standardCircularPolarization_ne_zero (hE : E ≠ 0) {p : Vector 3}
   obtain rfl | rfl := Int.units_eq_one_or s
   · exact (Lorentz.Vector.linearIndependent_circularPolarization (c := c) hE).ne_zero 0 h1
   · exact (Lorentz.Vector.linearIndependent_circularPolarization (c := c) hE).ne_zero 1 h1
+
+/-- The two circular polarizations of a photon of nonzero energy moving along the z axis stay
+linearly independent when carried to another momentum by the standard Lorentz transformation. -/
+lemma linearIndependent_standardCircularPolarization (hE : E ≠ 0) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    LinearIndependent ℂ
+      ![standardCircularPolarization L 1 hp, standardCircularPolarization L (-1) hp] := by
+  have h := (Lorentz.Vector.linearIndependent_circularPolarization (c := c) hE).map'
+    ((transport (L.toLorentzGroup_smul_eq hp)).baseChange ℂ)
+    (LinearMap.ker_eq_bot.2 (Function.LeftInverse.injective
+      (Lorentz.Vector.PolarizationSpace.baseChange_transport_inv_baseChange_transport _)))
+  convert h using 1
+  ext i
+  fin_cases i <;> rfl
 
 /-!
 

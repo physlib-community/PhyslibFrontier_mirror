@@ -4014,20 +4014,44 @@ fails with a misleading "not type-correct" note; `toLorentzGroup_smul_toRestrict
 does not `rw` on `g⁻¹.lorentz` (syntactically not `g.lorentz⁻¹`): use it through `exact` or a local
 `have hg (g) (k) : … := …`; a goal `t * a * h = t * h' * a` with defeq `h`, `h'` closes by
 `exact congrArg (· • x) (mul_right_comm _ _ _)` (`rw`/`ring` fail on the Circle coercion).
-Next (left out for size): photon helicity section of `PolarizationRepresentationEquiv.lean` (import
-`InducedRepresentationCongr`, `StandardCircularPolarization`, `PhotonHelicityEquiv`):
-`linearIndependent_standardCircularPolarization` in `StandardCircularPolarization.lean` (via
-`(linearIndependent_circularPolarization hE).map'` with the injective base-changed transport, then
-`fin_cases i <;> rfl`), `polarizationRepresentationEquiv_apply_of_eq_smul` (`φ k = a • circ s` ↦
-`a • standardCircularPolarization L s k.2`, `map_smul` then `rfl`),
-`trans_polarizationRepresentationEquiv_apply` (`(inducedRepresentationCongr ℏ L (photonHelicityEquiv
-c hE)).trans (polarizationRepresentationEquiv ℏ L)` sends `ψ` to `(ψ k).1 • scp 1 + (ψ k).2 • scp
-(-1)`) and the two iffs (covariant value in `ℂ ∙ scp L (±1) k.2` iff the other amplitude vanishes;
-`LinearIndependent.pair_iff`, `by rw [sub_smul, ha]; abel`); all were written and compiled once.
-Then: the same for massive vector bosons (`polarizationEquiv` at rest carried along
-`standardBoost`, relating `polarizationRepresentation ℏ (restMomentum c m)` to
-`inducedRepresentation … (spinOneRepresentation c hm)`, and the Proca potential
-`procaMomentumSpacePotential` as a representative of the covariant wave function); the `L²`
-version of `polarizationRepresentation` (needs a norm on the polarization classes, e.g. minus the
-Minkowski square of Lorenz-condition representatives: positive definite on the massive orbit, and
-on the massless one it is unchanged by gauge shifts, since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`).
+Done: named equivalences from Wigner's induced photon and massive spin-one representations to
+the covariant polarization wave functions. `PolarizationRepresentationEquiv.lean` section B
+`inducedRepresentationEquiv_trans_polarizationRepresentationEquiv` (any orbit: changing `L` does
+not change the covariant wave function; via `baseChange_transport_eq_comp_complexLittleGroupRep`).
+`StandardCircularPolarization.lean` `linearIndependent_standardCircularPolarization` (`.map'` of
+`linearIndependent_circularPolarization`, then `fin_cases i <;> rfl`). New
+`Poincare/PhotonPolarizationRepresentationEquiv.lean`: `ISL2C.photonPolarizationRepresentationEquiv
+ℏ L hE` (`(inducedRepresentationCongr ℏ L (photonHelicityEquiv c hE)).trans
+(polarizationRepresentationEquiv ℏ L)`, from the induced product of the helicity representations
+`-2`, `2`; `_eq_trans` is `rfl`, use it instead of unfolding), `_apply` (`(ψ k).1 • scp L 1 k.2 +
+(ψ k).2 • scp L (-1) k.2`), `_symm_apply`, intertwining, `_apply_of_apply_eq_one` (at the
+reference momentum), independence of `L`
+(`inducedRepresentationEquiv_trans_photonPolarizationRepresentationEquiv`, one line from the
+general `PolarizationRepresentationEquiv.lean` section B
+`inducedRepresentationEquiv_trans_inducedRepresentationCongr_trans_polarizationRepresentationEquiv`,
+any `e : D.Equiv (complexLittleGroupRep q)`; reviewers rejected the repeated `rw` chain; the
+97-character name fits only at column 2 after `lemma`, and is not in key results, it passes 100
+characters there; `PolarizationRepresentationEquiv.lean` now imports `InducedRepresentationCongr`) and the
+definite-helicity iffs `_apply_mem_span_iff_snd_eq_zero` / `_fst_eq_zero`. New
+`Poincare/SpinOnePolarizationRepresentationEquiv.lean`: `ISL2C.spinOnePolarizationRepresentationEquiv
+ℏ L hm` (`(inducedRepresentationCongr ℏ L (polarizationEquiv c hm).symm).trans …`, any `L`, not only
+`standardBoost`), `_apply` (`∑ i, ψ k i ⊗ₜ mk k (toLorentzGroup (L k) • basis (inr i)) _`, Lorenz
+condition by the named `StandardLorentzTransformation.lean` section A
+`minkowskiProduct_toLorentzGroup_smul_basis_inr_eq_zero` (any `m`; that file now imports
+`RestMomentum/Basic.lean`; reviewers rejected the inline proof repeated four times, reuse it; they
+want `_eq_zero` in the name, so its key-results entry drops the `Lorentz.ISL2C.` prefix)),
+`_symm_apply`, intertwining, at rest, independence of `L`, `_apply_of_apply_eq_single` (axis `j`)
+and `_apply_of_apply_eq_toLp` (`![1, s I, 0]` ↦ boosted circular polarization). Tip:
+`LinearIndependent.pair_iff` cannot be used with dot notation; write
+`LinearIndependent.pair_iff.1 h`. For any further "independent of `L`" statement through
+`inducedRepresentationCongr`, use the general section B lemma. Docs: say which helicity each
+label goes with (label `-2 s` acts on the amplitude of helicity `s`).
+Next: the Proca potential `procaMomentumSpacePotential` as a representative of the covariant wave
+function of `spinOnePolarizationRepresentationEquiv` (needs a map from complex four-vectors with
+the Lorenz condition to `ℂ ⊗[ℝ] PolarizationSpace k`, e.g. `∑ μ` of real and imaginary parts, or
+`LinearMap.baseChange` of `PolarizationSpace.mk` on the Lorenz subspace); the same for the photon
+`momentumSpacePotential` (its classes are the photon covariant wave function);
+irreducibility of the covariant representations (needs irreducibility of induced representations);
+the `L²` version of `polarizationRepresentation` (needs a norm on the polarization classes, e.g.
+minus the Minkowski square of Lorenz-condition representatives: positive definite on the massive
+orbit, and on the massless one it is unchanged by gauge shifts, since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`).

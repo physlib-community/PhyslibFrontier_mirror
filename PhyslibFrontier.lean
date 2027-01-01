@@ -991,6 +991,7 @@ import PhyslibFrontier.Relativity.Poincare.PauliLubanskiMatrix
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Basic
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Core
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.SelfAdjoint
+import PhyslibFrontier.Relativity.Poincare.PhotonPolarizationRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentation
 import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentationEquiv
@@ -998,6 +999,7 @@ import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.Basic
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.ProcaMomentumSpacePotential.ProcaPlaneWaveIntegral
 import PhyslibFrontier.Relativity.Poincare.SpinOneOperator
+import PhyslibFrontier.Relativity.Poincare.SpinOnePolarizationRepresentationEquiv
 import PhyslibFrontier.Relativity.Poincare.SpinOperator
 import PhyslibFrontier.Relativity.Poincare.StandardBoost
 import PhyslibFrontier.Relativity.Poincare.StandardCircularPolarization

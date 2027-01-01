@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RepresentationTheory.Basic
 public import PhyslibFrontier.Relativity.Poincare.WignerElement
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Basic
 public import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 public import Mathlib.Topology.Algebra.Group.Matrix
@@ -27,7 +28,9 @@ transformations in the double cover `SL(2, ℂ)`.
 In this module we bundle such a choice, `Lorentz.ISL2C.StandardLorentzTransformation`. Every
 orbit has one, and it may be taken to be the identity at the reference momentum. It carries
 Minkowski products with `q` to Minkowski products with `p`. So it carries polarizations satisfying
-the Lorenz condition at `q` to polarizations satisfying it at `p`. For a light-like `q`, a
+the Lorenz condition at `q` to polarizations satisfying it at `p`. For a massive particle with `q`
+at rest, the spatial unit vectors satisfy it at rest, so they are carried to polarizations at
+`p`. For a light-like `q`, a
 polarization with nonzero Minkowski square stays a physical polarization at `p`, not a pure gauge
 mode.
 
@@ -56,6 +59,8 @@ of the standard transformations depend continuously on the four-momentum along t
   the identity at the reference momentum.
 - `Lorentz.ISL2C.StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul` : Minkowski
   products with the reference momentum are carried to Minkowski products with each momentum.
+- `StandardLorentzTransformation.minkowskiProduct_toLorentzGroup_smul_basis_inr_eq_zero` : for a
+  massive particle, the spatial unit vectors carried from rest satisfy the Lorenz condition.
 - `Lorentz.ISL2C.StandardLorentzTransformation.exists_apply_mul_toLorentzGroup_smul_ne` : for a
   light-like reference momentum, a polarization with nonzero square is carried to one that is not
   a pure gauge mode.
@@ -163,6 +168,16 @@ lemma minkowskiProduct_toLorentzGroup_smul (L : StandardLorentzTransformation q)
     (hp : p ∈ MulAction.orbit (restricted 3) q) (v : Vector 3) :
     ⟪p, toLorentzGroup (L p) • v⟫ₘ = ⟪q, v⟫ₘ := by
   rw [← Vector.minkowskiProduct_invariant q v (toLorentzGroup (L p)), L.toLorentzGroup_smul_eq hp]
+
+/-- For a massive particle, the unit vector along a spatial axis, carried from rest to a
+four-momentum on the mass shell by the standard Lorentz transformation there, satisfies the
+Lorenz condition at that four-momentum. -/
+lemma minkowskiProduct_toLorentzGroup_smul_basis_inr_eq_zero {c : SpeedOfLight} {m : ℝ}
+    (L : StandardLorentzTransformation (Vector.restMomentum c m : Vector 3)) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3)) (i : Fin 3) :
+    ⟪p, toLorentzGroup (L p) • Vector.basis (Sum.inr i)⟫ₘ = 0 := by
+  rw [L.minkowskiProduct_toLorentzGroup_smul hp, Vector.minkowskiProduct_restMomentum_left,
+    Vector.timeComponent_basis_sum_inr, mul_zero]
 
 /-- Let the reference momentum `q` be a nonzero light-like four-vector, as for a photon. Let `v`
 satisfy the Lorenz condition `⟪q, v⟫ₘ = 0` and have a nonzero Minkowski square. Let `p` be a
