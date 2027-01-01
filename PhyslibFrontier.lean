@@ -5,8 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 import PhyslibFrontier.Basic
 import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Basic
+import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Charge
 import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Current
 import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.EquationOfMotion
+import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.EulerLagrange
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Basic
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.Energy
 import PhyslibFrontier.ClassicalFieldTheory.PhiFour.EnergyDensity

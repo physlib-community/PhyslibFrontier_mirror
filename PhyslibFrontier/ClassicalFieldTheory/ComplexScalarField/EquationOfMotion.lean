@@ -14,8 +14,10 @@ public import PhyslibFrontier.ClassicalFieldTheory.ComplexScalarField.Basic
 
 The Euler–Lagrange equation of the complex scalar field `φ` with the Lagrangian density
 `∂_μ φ* ∂^μ φ - V(|φ|²)`, varying `φ*`, is `∂_μ ∂^μ φ + V'(|φ|²) φ = 0`. With the d'Alembertian
-`□ = ∂_μ ∂^μ` it reads `□φ + V'(|φ|²) φ = 0`. Here the equation is taken as the definition of the
-equation of motion. It is not derived from an action.
+`□ = ∂_μ ∂^μ` it reads `□φ + V'(|φ|²) φ = 0`. Here this equation is taken as the definition of
+the equation of motion. It is shown to be equivalent to the Euler–Lagrange equations of the
+Lagrangian density, for a differentiable potential and a twice continuously differentiable field,
+in `PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/EulerLagrange.lean`.
 
 The equation of motion is invariant under global phase rotations and under charge conjugation.
 

@@ -40,6 +40,8 @@ differentiated component by component.
   static field.
 - `SpaceTime.deriv_conj` : the derivative of the complex conjugate of a complex field is the
   conjugate of its derivative.
+- `SpaceTime.hasDerivAt_comp_toTimeAndSpace_symm` : the derivative in time, at a fixed position, of
+  a field on spacetime.
 
 ## iii. Table of contents
 
@@ -49,6 +51,7 @@ differentiated component by component.
 - D. Derivatives of fields with several components
 - E. Derivatives of static fields
 - F. Derivatives of the complex conjugate
+- G. Derivatives in time at a fixed position
 
 ## iv. References
 
@@ -211,5 +214,24 @@ conjugate of its derivative. -/
 lemma deriv_conj {d : ℕ} {φ : SpaceTime d → ℂ} (hφ : Differentiable ℝ φ) (μ : Fin 1 ⊕ Fin d) :
     ∂_ μ (fun x => starRingEnd ℂ (φ x)) = fun x => starRingEnd ℂ (∂_ μ φ x) :=
   deriv_clm_comp μ (Complex.conjCLE : ℂ →L[ℝ] ℂ) hφ
+
+/-!
+
+## G. Derivatives in time at a fixed position
+
+-/
+
+/-- At a fixed position, the rate of change in time of a field on spacetime is the speed of light
+times its derivative along the time coordinate of spacetime. -/
+lemma hasDerivAt_comp_toTimeAndSpace_symm {d : ℕ} {M : Type} [NormedAddCommGroup M]
+    [NormedSpace ℝ M] (c : SpeedOfLight) {f : SpaceTime d → M} (hf : Differentiable ℝ f)
+    (x : Space d) (r : ℝ) :
+    HasDerivAt (fun r : ℝ => f ((toTimeAndSpace c).symm (Time.toRealCLE.symm r, x)))
+      ((c : ℝ) • ∂_ (Sum.inl 0) f ((toTimeAndSpace c).symm (Time.toRealCLE.symm r, x))) r := by
+  have h := Time.hasDerivAt_comp_toRealCLE_symm (fun t => f ((toTimeAndSpace c).symm (t, x))) r
+    (by fun_prop)
+  rw [deriv_sum_inl c f hf, ContinuousLinearEquiv.apply_symm_apply, smul_smul,
+    mul_one_div_cancel c.val_ne_zero, one_smul]
+  exact h
 
 end SpaceTime

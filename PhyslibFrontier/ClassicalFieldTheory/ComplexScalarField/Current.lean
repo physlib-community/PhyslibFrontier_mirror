@@ -16,15 +16,18 @@ The global phase rotation `φ → e^{iα} φ` is a symmetry of the complex scala
 density `∂_μ φ* ∂^μ φ - V(|φ|²)`. By Noether's theorem it gives the current
 `j^μ = i (φ ∂^μ φ* - φ* ∂^μ φ)`. It is the sum of the canonical momenta of `φ` and `φ*` times the
 infinitesimal change `δφ = iφ` of the field and `δφ* = -iφ*` of its conjugate. The current is real.
+Equivalently, it is the partial derivative of the Lagrangian density with respect to the derivatives
+of the field, taken in the direction `δφ`.
 
 For a field that satisfies the equation of motion, the current is conserved, `∂_μ j^μ = 0`. This is
 the continuity equation. Equivalently, the time derivative of the charge density `j⁰` is minus the
-divergence of the current `j^i` in space.
+divergence of the current `jⁱ` in space.
 
 The metric is Physlib's mostly minus one. The derivative `∂_μ` is the derivative along the
 coordinate `μ`, and `∂^μ` is `minkowskiMatrix μ μ` times `∂_μ`.
 
-The conservation of the total charge `Q = ∫ j⁰ d³x` is not treated here.
+The conservation of the total charge `Q(t) = ∫ j⁰(t, x) dᵈx` is in
+`PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/Charge.lean`.
 
 ## ii. Key results
 
@@ -32,6 +35,9 @@ The conservation of the total charge `Q = ∫ j⁰ d³x` is not treated here.
 - `ComplexScalarField.ofReal_current` : the current is `i (φ ∂^μ φ* - φ* ∂^μ φ)`.
 - `ComplexScalarField.current_eq_two_re_canonicalMomentum_mul` : the current is the canonical
   momentum times the infinitesimal phase rotation, as in Noether's theorem.
+- `ComplexScalarField.current_eq_fderiv_lagrangianDensityOfValues` : the current is the partial
+  derivative of the Lagrangian density with respect to `∂_μ φ`, in the direction of the
+  infinitesimal phase rotation `δφ = iφ`.
 - `ComplexScalarField.sum_deriv_current_eq_zero` : the continuity equation `∂_μ j^μ = 0`.
 - `ComplexScalarField.deriv_time_current_eq_neg_sum_deriv_space_current` : the time derivative of
   the charge density is minus the divergence of the current in space.
@@ -55,7 +61,8 @@ The conservation of the total charge `Q = ∫ j⁰ d³x` is not treated here.
 
 @[expose] public section
 
-open ComplexConjugate SpaceTime
+open ComplexConjugate SpaceTime Topology
+open scoped RealInnerProductSpace
 
 namespace ComplexScalarField
 
@@ -102,6 +109,18 @@ lemma current_eq_two_re_canonicalMomentum_mul (φ : SpaceTime d → ℂ) (μ : F
   rw [this]
   ring
 
+/-- The Noether current of the phase rotations of a complex scalar field is the partial derivative
+of the Lagrangian density with respect to `∂_μ φ`, in the direction of the infinitesimal phase
+rotation `δφ = iφ`. -/
+lemma current_eq_fderiv_lagrangianDensityOfValues (S : ComplexScalarField) (φ : SpaceTime d → ℂ)
+    (μ : Fin 1 ⊕ Fin d) (x : SpaceTime d) :
+    current φ μ x = fderiv ℝ (lagrangianDensityOfValues S (φ x)) (fun ν => ∂_ ν φ x)
+      (Pi.single μ (Complex.I * φ x)) := by
+  have h : ⟪∂_ μ φ x, Complex.I * φ x⟫ = (starRingEnd ℂ (φ x) * ∂_ μ φ x).im := by
+    simp [Complex.inner, Complex.mul_re, Complex.mul_im]
+    ring
+  rw [fderiv_lagrangianDensityOfValues_momentum, h, current]
+
 /-- The Noether current of a complex scalar field is unchanged by a global phase rotation. -/
 lemma current_phaseRotation (α : ℝ) {φ : SpaceTime d → ℂ} (hφ : Differentiable ℝ φ)
     (μ : Fin 1 ⊕ Fin d) : current (phaseRotation α φ) μ = current φ μ := by
@@ -124,6 +143,24 @@ lemma current_chargeConjugate {φ : SpaceTime d → ℂ} (hφ : Differentiable �
   simp only [current, deriv_chargeConjugate hφ, chargeConjugate, Complex.conj_conj, Pi.neg_apply]
   rw [h]
   ring
+
+lemma contDiff_current {φ : SpaceTime d → ℂ} (hφ : ContDiff ℝ 2 φ) (μ : Fin 1 ⊕ Fin d) :
+    ContDiff ℝ 1 (current φ μ) := by
+  have hconj : ContDiff ℝ 1 fun y => conj (φ y) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).contDiff.comp (hφ.of_le one_le_two)
+  exact contDiff_const.mul (Complex.imCLM.contDiff.comp (hconj.mul (contDiff_deriv μ φ hφ)))
+
+/-- The Noether current and its derivatives vanish at an event near which the complex scalar field
+vanishes. -/
+lemma current_and_deriv_eq_zero_of_eventuallyEq_zero {φ : SpaceTime d → ℂ} {x : SpaceTime d}
+    (h : φ =ᶠ[𝓝 x] 0) (μ ν : Fin 1 ⊕ Fin d) :
+    current φ μ x = 0 ∧ ∂_ ν (current φ μ) x = 0 := by
+  have hzero : current φ μ =ᶠ[𝓝 x] fun _ => 0 := by
+    filter_upwards [h] with y hy
+    simp [current, hy]
+  refine ⟨hzero.eq_of_nhds, ?_⟩
+  rw [SpaceTime.deriv_eq, hzero.fderiv_eq, fderiv_fun_const]
+  rfl
 
 lemma deriv_current {φ : SpaceTime d → ℂ} (hφ : ContDiff ℝ 2 φ) (μ : Fin 1 ⊕ Fin d)
     (x : SpaceTime d) :

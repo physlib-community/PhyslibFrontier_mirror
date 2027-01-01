@@ -21,13 +21,20 @@ The Lagrangian density is invariant under the global phase rotation `φ → e^{i
 U(1) symmetry of the field. It is also invariant under charge conjugation `φ → φ*`.
 
 The equation of motion is in `PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/
-EquationOfMotion.lean`. The Noether current of the phase rotations and its conservation are in
-`PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/Current.lean`.
+EquationOfMotion.lean`. Its derivation as the Euler–Lagrange equations of the Lagrangian density is
+in `PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/EulerLagrange.lean`. The
+Noether current of the phase rotations and its conservation are in
+`PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/Current.lean`. The conservation of the
+total charge is in `PhyslibFrontier/ClassicalFieldTheory/ComplexScalarField/Charge.lean`.
 
 ## ii. Key results
 
 - `ComplexScalarField` : the complex scalar field with a potential `V(|φ|²)`.
 - `ComplexScalarField.lagrangianDensity` : its Lagrangian density.
+- `ComplexScalarField.lagrangianDensityOfValues` : the Lagrangian density as a function of the
+  field value and the derivative values.
+- `ComplexScalarField.fderiv_lagrangianDensityOfValues_momentum` and
+  `ComplexScalarField.fderiv_lagrangianDensityOfValues_field` : its partial derivatives.
 - `ComplexScalarField.canonicalMomentum` : the canonical momentum conjugate to `∂_μ φ`.
 - `ComplexScalarField.phaseRotation` : the global phase rotation of a field.
 - `ComplexScalarField.lagrangianDensity_phaseRotation` : the Lagrangian density is invariant under
@@ -55,6 +62,7 @@ EquationOfMotion.lean`. The Noether current of the phase rotations and its conse
 @[expose] public section
 
 open ComplexConjugate SpaceTime
+open scoped RealInnerProductSpace
 
 /-!
 
@@ -83,6 +91,53 @@ density `∂_μ φ* ∂^μ φ - V(|φ|²)`, conjugate to the derivative `∂_μ 
 noncomputable def canonicalMomentum (φ : SpaceTime d → ℂ) (μ : Fin 1 ⊕ Fin d)
     (x : SpaceTime d) : ℂ :=
   minkowskiMatrix μ μ * conj (∂_ μ φ x)
+
+/-- The Lagrangian density of a complex scalar field as a function of the value `u` of the field
+and of the values `p μ` of its derivatives at one event. -/
+noncomputable def lagrangianDensityOfValues (S : ComplexScalarField) (u : ℂ)
+    (p : Fin 1 ⊕ Fin d → ℂ) : ℝ :=
+  ∑ μ, minkowskiMatrix μ μ * ‖p μ‖ ^ 2 - S.potential (‖u‖ ^ 2)
+
+/-- The Lagrangian density of a complex scalar field at an event is the Lagrangian density evaluated
+on the value and the derivatives of the field there. -/
+lemma lagrangianDensity_eq_lagrangianDensityOfValues (S : ComplexScalarField)
+    (φ : SpaceTime d → ℂ) (x : SpaceTime d) :
+    lagrangianDensity S φ x = lagrangianDensityOfValues S (φ x) (fun μ => ∂_ μ φ x) :=
+  rfl
+
+/-- The partial derivative of the Lagrangian density of a complex scalar field with respect to the
+derivative value `p μ`, in the complex direction `δ`, is twice `minkowskiMatrix μ μ` times the real
+inner product of `p μ` and `δ`. -/
+lemma fderiv_lagrangianDensityOfValues_momentum (S : ComplexScalarField) (u : ℂ)
+    (p : Fin 1 ⊕ Fin d → ℂ) (μ : Fin 1 ⊕ Fin d) (δ : ℂ) :
+    fderiv ℝ (lagrangianDensityOfValues S u) p (Pi.single μ δ) =
+      2 * minkowskiMatrix μ μ * ⟪p μ, δ⟫ := by
+  have h : HasFDerivAt (lagrangianDensityOfValues S u)
+      (∑ ν : Fin 1 ⊕ Fin d, minkowskiMatrix ν ν •
+        (2 • innerSL ℝ (p ν)).comp (ContinuousLinearMap.proj ν)) p := by
+    refine (HasFDerivAt.fun_sum fun ν _ => ?_).sub_const _
+    exact ((hasStrictFDerivAt_norm_sq (p ν)).hasFDerivAt.comp p
+      (hasFDerivAt_apply ν p)).const_mul _
+  rw [h.fderiv, sum_apply, Finset.sum_eq_single μ (fun ν _ hν => by simp [hν]) (by simp)]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.proj_apply, Pi.single_eq_same, innerSL_apply_apply, smul_eq_mul,
+    nsmul_eq_mul, Nat.cast_ofNat]
+  ring
+
+/-- The partial derivative of the Lagrangian density of a complex scalar field with respect to the
+field value `u`, in the complex direction `δ`, is minus twice the derivative of the potential times
+the real inner product of `u` and `δ`. -/
+lemma fderiv_lagrangianDensityOfValues_field (S : ComplexScalarField) {u : ℂ}
+    (hV : DifferentiableAt ℝ S.potential (‖u‖ ^ 2)) (p : Fin 1 ⊕ Fin d → ℂ) (δ : ℂ) :
+    fderiv ℝ (fun v => lagrangianDensityOfValues S v p) u δ =
+      -(2 * _root_.deriv S.potential (‖u‖ ^ 2) * ⟪u, δ⟫) := by
+  have h : HasFDerivAt (fun v => lagrangianDensityOfValues S v p)
+      (-(_root_.deriv S.potential (‖u‖ ^ 2) • (2 • innerSL ℝ u))) u :=
+    (hV.hasDerivAt.comp_hasFDerivAt u (hasStrictFDerivAt_norm_sq u).hasFDerivAt).const_sub _
+  rw [h.fderiv]
+  simp only [neg_apply, smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul,
+    Nat.cast_ofNat]
+  ring
 
 /-!
 
