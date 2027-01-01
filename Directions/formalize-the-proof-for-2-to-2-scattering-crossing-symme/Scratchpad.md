@@ -146,14 +146,36 @@ they are Minkowski squares of four-momenta.
   amplitudes at positive masses. The momentum-space criterion assumes local analytic
   representatives and boundary lifts; no field-theoretic analyticity or prescription follows.
 
+- `CausallyFollows.lean` section F: the causal future of the origin is closed under addition, and a
+  nonzero causal vector has positive Minkowski product with every vector of the open forward cone. `InteriorFutureLightCone.lean` section E: the open cone at the
+  origin is open and closed under positive scaling.
+- `ComplexVector/ForwardTube.lean` defines `forwardTube` and `backwardTube` (imaginary part in the
+  open cone, or its negative), proves openness, and gives the sign of `Im ⟪p, p⟫` from a nonzero
+  causal real part. Continuity of `imaginaryPart` is in `ComplexVector/Topology.lean`.
+- `TwoToTwoKinematics/PairForwardTube.lean` defines `pairForwardTube i j` and `pairBackwardTube i j`
+  (open), and proves that at real parts in `physicalRegion c m i j` the Mandelstam variable of the
+  incoming pair has positive (forward) or negative (backward) imaginary part. `CrossingTube.lean`
+  has `crossingTube` (forward for `0 1`, backward for `0 3`, open): `Im s > 0` at `s`-channel real
+  parts and `Im u < 0` at `u`-channel real parts. `PhysicalRegion.lean` has the causal character of
+  the incoming pair and `Mandelstam.lean` the complex Minkowski form of `mandelstam`. The tubes are
+  not intersected with the shell, and no connectedness or analyticity is proved.
+
 ## Next steps
 
 1. Handle remaining exceptional spans (including nonzero null residuals) and classification
    for the identity component.
-2. Develop tube domains using the imaginary parts.
-3. Construct local representatives for two-variable descent, extend it beyond non-null
+2. Show that real configurations are on the frontier of the pair tubes and of `crossingTube`:
+   real kinematics are limits of `ofRealImaginary K (t • Q)` as `t → 0+` (needs continuity of
+   `ofReal`, a scalar action on kinematics for `t • Q`, and a witness `Q` with particles `0`, `1`
+   and `3` in the cones, e.g. `ofIncomingOutgoing 0 e 0 e` with `e` the time unit vector; real
+   vectors are not in the forward tube since `0` is not in the open cone).
+3. Prove the tube domains connected (a module structure or homeomorphism with real kinematics and
+   imaginary parts in a convex cone is needed), add the `t`-channel, and intersect with the mass
+   shell to obtain on-shell complex points near each physical point (the `hb`, `hl` hypotheses of
+   `isScalarCrossingOn_mandelstamAmplitude`).
+4. Construct local representatives for two-variable descent, extend it beyond non-null
    residuals and full-group invariance, and develop distributional boundary values.
-4. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
+5. The analyticity input of BEG (LSZ reduction, retarded functions, the primitive domain) and the
    analytic completion argument. This is the bulk of the work and will need many changes; read
    the BEG paper section by section before planning it.
 

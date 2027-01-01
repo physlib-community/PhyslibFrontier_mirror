@@ -19,11 +19,13 @@ This topology does not require a positive definite interpretation of the Lorentz
 
 - `Lorentz.ComplexVector.continuous_iff_val` tests continuity component by component.
 - `Lorentz.ComplexVector.continuous_minkowskiProduct` gives joint continuity.
+- `Lorentz.ComplexVector.continuous_imaginaryPart` gives continuity of the imaginary part.
 
 ## iii. Table of contents
 
 - A. Component topology
 - B. Continuous operations
+- C. The imaginary part
 
 ## iv. References
 
@@ -76,5 +78,15 @@ lemma continuous_minkowskiProduct (hp : Continuous p) (hq : Continuous q) :
   have h (μ : Fin 1 ⊕ Fin 3) :=
     (continuous_iff_val.mp hp μ).mul (continuous_iff_val.mp hq μ)
   exact (h _).sub (continuous_finsetSum _ fun _ _ => h _)
+
+/-!
+
+## C. The imaginary part
+
+-/
+
+/-- Taking the imaginary part of a complex four-vector is continuous. -/
+lemma continuous_imaginaryPart : Continuous imaginaryPart :=
+  Vector.continuous_of_apply _ fun μ => Complex.continuous_im.comp (continuous_val μ)
 
 end Lorentz.ComplexVector

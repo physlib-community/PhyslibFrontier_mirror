@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.ComplexLorentzGroupAction
+public import PhyslibFrontier.Relativity.Causality.CausallyFollows
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -55,6 +56,7 @@ proof needs analytic continuation through complex four-momenta.
 - C. Lorentz transformations
 - D. Thresholds and momentum transfers
 - E. The physical regions are disjoint
+- F. The incoming pair
 
 ## iv. References
 
@@ -234,5 +236,26 @@ lemma disjoint_complexLorentzGroup_orbit_map_ofReal_of_mem_physicalRegion
     (mandelstam_eq_of_mem_complexLorentzGroup_orbit _ hWQ i k)
   rw [mandelstam_map_ofReal, mandelstam_map_ofReal, Complex.ofReal_inj] at h
   exact (mandelstam_lt_mandelstam_of_mem_physicalRegion hi hk hki hkj hP hQ).ne h
+
+/-!
+
+## F. The incoming pair
+
+-/
+
+/-- The total four-momentum of the incoming pair in a physical region is in the causal future of
+the origin. -/
+lemma causallyFollows_zero_momentum_add_of_mem_physicalRegion
+    (hK : K ∈ physicalRegion c m i j) : causallyFollows 0 (K.momentum i + K.momentum j) :=
+  causallyFollows_zero_add (causallyFollows_zero_of_mem_massShell hK.1)
+    (causallyFollows_zero_of_mem_massShell hK.2.1)
+
+/-- The total four-momentum of the incoming pair in a physical region is nonzero. -/
+lemma momentum_add_ne_zero_of_mem_physicalRegion (hK : K ∈ physicalRegion c m i j) :
+    K.momentum i + K.momentum j ≠ 0 := fun h => by
+  have := congrArg timeComponent h
+  rw [timeComponent_add] at this
+  linarith [timeComponent_pos_of_mem_massShell hK.1, timeComponent_pos_of_mem_massShell hK.2.1,
+    show (0 : Vector d).timeComponent = 0 from rfl]
 
 end TwoToTwoKinematics

@@ -37,6 +37,8 @@ determine which vectors are orthogonal to a light signal.
   from the start of a light signal to an event is orthogonal to the signal if and only if no
   observer with mass can travel between the event and the light ray which contains the signal. The
   light ray continues the signal in both directions.
+- `Lorentz.Vector.isOpen_interiorFutureLightCone_zero` : the chronological future of the origin is
+  open.
 
 ## iii. Table of contents
 
@@ -44,6 +46,7 @@ determine which vectors are orthogonal to a light signal.
 - B. Distance and elapsed time
 - C. An observer at rest
 - D. Orthogonality to light signals
+- E. The chronological future of the origin
 
 ## iv. References
 
@@ -180,6 +183,37 @@ lemma minkowskiProduct_eq_zero_iff_forall_notMem_interiorFutureLightCone {p q x 
       (by rw [show p + s • (q - p) - q = (s - 1) • (q - p) by module,
         minkowskiProduct_smul_self, hself, mul_zero])
     exact hs.elim hr.1 hr.2
+
+/-!
+
+## E. The chronological future of the origin
+
+-/
+
+/-- A four-vector is in the chronological future of the origin if and only if its spatial part is
+shorter than its time component. -/
+lemma mem_interiorFutureLightCone_zero_iff {u : Vector d} :
+    u ∈ interiorFutureLightCone 0 ↔ ‖u.spatialPart‖ < u.timeComponent := by
+  have h0s : (0 : Vector d).spatialPart = 0 := rfl
+  have h0t : (0 : Vector d).timeComponent = 0 := rfl
+  rw [mem_interiorFutureLightCone_iff_norm_spatialPart_lt, h0s, h0t, sub_zero, sub_zero]
+
+/-- The chronological future of the origin is closed under positive rescaling. -/
+lemma smul_mem_interiorFutureLightCone_zero {t : ℝ} (ht : 0 < t) {u : Vector d}
+    (hu : u ∈ interiorFutureLightCone 0) : t • u ∈ interiorFutureLightCone 0 := by
+  rw [mem_interiorFutureLightCone_zero_iff] at *
+  rw [spatialPart_smul, timeComponent_smul, norm_smul, Real.norm_of_nonneg ht.le]
+  exact mul_lt_mul_of_pos_left hu ht
+
+/-- The chronological future of the origin is open. -/
+lemma isOpen_interiorFutureLightCone_zero :
+    IsOpen (interiorFutureLightCone 0 : Set (Vector d)) := by
+  have h : interiorFutureLightCone 0 =
+      {u : Vector d | ‖spatialCLM d u‖ < temporalCLM d u} := by
+    ext u
+    exact mem_interiorFutureLightCone_zero_iff
+  rw [h]
+  exact isOpen_lt (spatialCLM d).continuous.norm (temporalCLM d).continuous
 
 end Vector
 

@@ -269,6 +269,13 @@ open ComplexVector
 
 variable (Z : TwoToTwoKinematics ComplexVector) (i j : Fin 4)
 
+/-- For complex four-momenta, the Mandelstam invariant of two particles is the complex Minkowski
+product of their total four-momentum with itself. -/
+lemma mandelstam_eq_complexVector_minkowskiProduct :
+    Z.mandelstam i j = minkowskiProduct (Z.momentum i + Z.momentum j)
+      (Z.momentum i + Z.momentum j) := by
+  rw [mandelstam_eq_minkowskiForm, minkowskiForm_complexVector_apply]
+
 /-- The real part of a Mandelstam invariant is the difference of the invariants of the real
 and imaginary momenta. -/
 lemma mandelstam_re : (Z.mandelstam i j).re =
