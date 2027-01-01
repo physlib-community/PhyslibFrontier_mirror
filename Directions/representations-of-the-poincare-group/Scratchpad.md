@@ -3579,10 +3579,29 @@ the file now imports `MomentumReversal.lean`; reuse it for scalar and Dirac pari
 Tip: `rw [planeWaveIntegral_momentumReversal ℏ ρ hρ]` needs its `ψ` given explicitly
 (higher-order pattern); for `planeWaveIntegral_congr_ae` give `(φ := …)`.
 
-Next (not done): time reversal on the spin-one space (`w ↦ -star w` on Cartesian polarizations
-matches `spinFlip 2` through `spinOneEquiv`: `spinFlip 2 (spinOneEquiv w) = -spinOneEquiv (star w)`,
-checked by hand on components; a lemma beside `spinOneEquiv`, then `timeReversalSpinOne` with the
-comparison to `timeReversalSpin c hm 2`); parity of the field strength of the Proca field
+Done: time reversal on the spin-one space. New `RestMomentum/SpinOneFlip.lean`:
+`Lorentz.Vector.spinOneFlip` (antiunitary `≃ₗᵢ⋆[ℂ]` on `EuclideanSpace ℂ (Fin 3)`, `w ↦ -star w`:
+the spatial part of a vector potential is T-odd; `ofLp_spinOneFlip_apply` is `rfl`),
+`inner_spinOneFlip_spinOneFlip`, `spinOneFlip_spinOneFlip` (`= w`), `spinOneRepresentation_spinOneFlip`
+(real rotation matrices), `spinOneFlip_toEuclideanCLM_spinOneMatrix_apply` (`J S_i = -S_i J`, by
+`fin_cases` with the explicit `spinOneMatrix_zero/_one/_two`), `spinOneFlip_toLp_one_I_zero`
+(`![1, I, 0] ↦ -![1, -I, 0]`) and `spinOneEquiv_spinOneFlip`
+(`spinOneEquiv (spinOneFlip w) = spinFlip 2 (spinOneEquiv w)`, signs included). New
+`Poincare/TimeReversalSpinOne.lean`: `ISL2C.timeReversalSpinOne c hm` (built exactly like
+`timeReversalSpin`, with `spinOneFlip` as its own inverse), `coeFn_…`, `inner_…`, `Θ² = 1`, the
+Poincaré law (same reflected transformation as for spin `j`), translations, `SU(2)` rotations, pure
+boosts, `timeReversalSpinOne_spinOneOperator` (negates), four-momentum domain and operator,
+`paritySpinOne_timeReversalSpinOne` (commute) and `inducedUnitaryRepresentationCongr_timeReversalSpinOne`
+(through `spinOneEquiv` it is `timeReversalSpin c hm 2`, no sign). All proofs copy the spin `j` and
+parity spin-one files.
+
+Next (not done): time reversal of the Proca field of a state (by hand: the complex field of
+`timeReversalSpinOne f` at `x` is `η μμ * conj` of the old one at `-(parity • x)`, so the real field
+is `parity •` the old at `-(parity • x)`, the usual `A⁰(t) ↦ A⁰(-t)`, `A⃗(t) ↦ -A⃗(-t)`; needs a
+scalar `PlaneWaveIntegral.lean` lemma for `fun k => star (ψ (momentumReversal q k))` (conjugate
+field at `-(parity • x)`, via `planeWave_neg`), a pointwise
+`procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` beside the parity one, and
+the two field lemmas in `TimeReversalSpinOne.lean`); parity of the field strength of the Proca field
 (`toFieldStrength` of the parity state, a tensor reflected by parity); a nontrivial
 intrinsic parity and its relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`,
 `gamma_inl_zero_vSpinor_apply`); parity and time reversal for the helicity spaces (both reverse the
