@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.Order.Field
 public import PhyslibFrontier.Relativity.General.CoordinateMetric.Basic
 public import PhyslibFrontier.Relativity.General.PoincareAdS.InverseMetric
 /-!
@@ -18,13 +19,19 @@ of the chart where the Poincaré coordinate `z` is positive. Together they form 
 `GeneralRelativity.CoordinateMetric`. The general curvature of a coordinate metric then applies to
 anti-de Sitter space.
 
+The region is open. Its edge `z = 0` is the conformal boundary of anti-de Sitter space. Every point
+of the conformal boundary is a limit of points of the region.
+
 ## ii. Key results
 
 - `PoincareAdS.coordinateMetric` : anti-de Sitter space as a coordinate metric.
+- `PoincareAdS.mem_closure_coordinateMetric_domain` : a point of the conformal boundary is a limit
+  of points of anti-de Sitter space.
 
 ## iii. Table of contents
 
 - A. The coordinate metric
+- B. The region of the chart and the conformal boundary
 
 ## iv. References
 
@@ -35,6 +42,9 @@ anti-de Sitter space.
 -/
 
 @[expose] public section
+
+open Filter
+open scoped Topology
 
 namespace GeneralRelativity
 
@@ -67,6 +77,26 @@ lemma coordinateMetric_components : A.coordinateMetric.components = A.metric := 
 
 @[simp]
 lemma coordinateMetric_inverse : A.coordinateMetric.inverse = A.inverseMetric := rfl
+
+/-!
+
+## B. The region of the chart and the conformal boundary
+
+-/
+
+/-- The region of the chart on which the anti-de Sitter metric is defined is open. -/
+lemma isOpen_coordinateMetric_domain : IsOpen A.coordinateMetric.domain :=
+  isOpen_lt continuous_const (continuous_apply none)
+
+/-- A point of the conformal boundary of anti-de Sitter space, where the Poincaré coordinate `z`
+vanishes, is a limit of points of the region on which the metric is defined. -/
+lemma mem_closure_coordinateMetric_domain {p : Option ι → ℝ} (hp : p none = 0) :
+    p ∈ closure A.coordinateMetric.domain := by
+  have h : Tendsto (fun z : ℝ => Function.update p none z) (𝓝[>] 0) (𝓝 p) := by
+    have hcont : Continuous fun z : ℝ => Function.update p none z :=
+      continuous_const.update none continuous_id
+    simpa [← hp] using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  exact mem_closure_of_tendsto h (eventually_mem_nhdsWithin.mono fun z hz => by simpa using hz)
 
 end PoincareAdS
 

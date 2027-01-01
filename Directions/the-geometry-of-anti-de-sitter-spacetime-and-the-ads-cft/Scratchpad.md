@@ -90,29 +90,56 @@ Done:
     the Klein–Gordon equation, they are the only solutions of the form `z^Δ`, and such a solution
     exists iff `bound ≤ massSq` (`exists_kleinGordonEquation_coordinateMetric_rpow_iff`).
 
-Next steps, in order:
-1. The "near-boundary" relation for a field that depends on the boundary coordinates, the one piece
-   of the direction not yet done (so far only the exact solution `z^Δ`, with no boundary
-   dependence). From `laplaceBeltrami_eq`, for `φ = z^Δ h(x)`:
-   `□φ - m²φ = z^Δ ((Δ(Δ-d)/L² - m²) h + (z²/L²) η^μν ∂_μ ∂_ν h)`, so the relation is the leading
-   order as `z → 0` (McGreevy (4.36)–(4.38), where the `k² z²` term is dropped). A possible
-   statement: `(□φ - massSq φ) / z^Δ` tends to `(A.scalarMassSquared Δ - massSq) * h x` as `z → 0`
-   at fixed boundary point, so a solution of this form with `h x ≠ 0` has
-   `A.scalarMassSquared Δ = massSq`. It needs the partial derivatives of `fun q => q none ^ Δ * h
-   (fun μ => q (some μ))` (a product rule for `partialDerivative`, to go in
-   `Mathematics/Calculus/PartialDerivative.lean`).
-2. Then check the direction sentence by sentence against the library before writing `finished` to
-   `Status`.
+- The near-boundary scaling relation, for a field that depends on all the coordinates (the last
+  piece of the direction). A field near the boundary is written `z^Δ ψ`, with `ψ` any field that is
+  twice continuously differentiable at a boundary point `p` (`p none = 0`, `ContDiffAt ℝ 2 ψ p`).
+  This covers the separated field `z^Δ h(x)` and a plane wave in the boundary coordinates.
+  - `Mathematics/Calculus/PartialDerivative.lean`: `partialDerivative_add`, `partialDerivative_mul`,
+    `partialDerivative_partialDerivative_mul` (second derivatives of a product) and
+    `ContDiffAt.partialDerivative` (one order of smoothness less).
+  - `CoordinateMetric/LaplaceBeltrami.lean`: `laplaceBeltrami_congr` (depends only on the field near
+    the point) and the Leibniz rule `laplaceBeltrami_mul`:
+    `□(φψ) = (□φ)ψ + φ□ψ + ∑ a b, g^ab (∂_a φ ∂_b ψ + ∂_b φ ∂_a ψ)` (the inverse metric is not
+    assumed symmetric, so both cross terms are kept).
+  - `PoincareAdS/LaplaceBeltrami.lean`: `laplaceBeltrami_congr` and `laplaceBeltrami_mul` with the
+    cross term `2 (z²/L²) ∑ a, η_aa ∂_a φ ∂_a ψ`.
+  - `PoincareAdS/ScalarMassSquared.lean`: `laplaceBeltrami_rpow_mul`, for `z > 0`:
+    `□(z^Δ ψ) = z^Δ (m²(Δ) ψ + (2Δ - d + 1) z/L² ∂_z ψ + z²/L² ∑ a, η_aa ∂_a ∂_a ψ)`, and
+    `tendsto_laplaceBeltrami_rpow_mul_sub_div`
+    (`(□ - massSq)(z^Δ ψ) / z^Δ → (m²(Δ) - massSq) ψ(p)` along `𝓝[domain] p`). The limit lemma
+    sits here and not in `KleinGordonEquation.lean` because its statement does not mention
+    `KleinGordonEquation` (reviewers check this).
+  - `PoincareAdS/CoordinateMetric.lean`: `isOpen_coordinateMetric_domain` and
+    `mem_closure_coordinateMetric_domain` (a point with `z = 0` is a limit of points with `z > 0`,
+    so limits towards the boundary are unique).
+  - `PoincareAdS/KleinGordonEquation.lean`, section C: for a solution `φ` of the Klein–Gordon
+    equation that equals `z^Δ ψ` near `p` inside the domain, with `ψ p ≠ 0`: `scalarMassSquared_eq_of_kleinGordonEquation_coordinateMetric`,
+    `mul_sub_card_eq_of_kleinGordonEquation_coordinateMetric` (`Δ(Δ - d) = massSq L²`),
+    `breitenlohnerFreedmanBound_le_of_kleinGordonEquation_coordinateMetric` and
+    `eq_scalingDimensionPlus_or_eq_scalingDimensionMinus_of_kleinGordonEquation_coordinateMetric`.
 
-Optional, not needed for the direction:
-- Left out of the scaling-dimension change to keep it under 500 lines (each has a short proof):
-  `breitenlohnerFreedmanBound_nonpos` and `_neg` (`[Nonempty ι]`), `scalingDimensionPlus_pos`
-  (`[Nonempty ι]`), `scalingDimensionMinus_le_scalingDimensionPlus`, the relation in the form
-  `Δ± (Δ± - d) = massSq L²` (from `eq_scalarMassSquared_iff`), and the relevance of the dual
-  operator: `d < Δ+ ↔ 0 < massSq` (no hypothesis; `Real.lt_sqrt`), `Δ+ = d ↔ massSq = 0` and
-  `Δ+ < d ↔ massSq < 0` (these two need `[Nonempty ι]`; McGreevy, comments on `Δ`, item 2).
-- The sign of `Λ` in `PoincareAdS/CosmologicalConstant.lean`: `cosmologicalConstant < 0 ↔ 2 ≤ card ι`
-  and `cosmologicalConstant ≤ 0` (left out to keep the change near 500 lines; proof: `neg_lt_zero`,
-  `div_pos_iff_of_pos_right`, then `nlinarith` for `d ≥ 2` and `simp` for `d = 0, 1`).
-- `PoincareAdS.ofMinkowski n L` with `signature μ = η μ μ` on `Fin 1 ⊕ Fin n` (`d = n + 1`), the
-  Lorentzian case of the general signature already covered.
+Status: finished. The direction was checked sentence by sentence against the library:
+- metric `ds² = (L²/z²)(dz² + η_μν dx^μ dx^ν)`: `PoincareAdS`, `PoincareAdS.metric`;
+- `R_μν = -(d/L²) g_μν`: `ricciTensor_eq`; `R = -d(d+1)/L²`: `scalarCurvature_eq`;
+- vacuum Einstein equations with `Λ = -d(d-1)/(2L²)`: `cosmologicalConstant`,
+  `vacuumEinsteinEquation_coordinateMetric` (and `_iff`);
+- near-boundary relation `Δ(Δ - d) = m²L²` for a solution of `(□ - m²)φ = 0`:
+  `mul_sub_card_eq_of_kleinGordonEquation_coordinateMetric`, and for the exact solution `z^Δ`
+  `kleinGordonEquation_coordinateMetric_rpow_iff`;
+- `Δ± = d/2 ± √(d²/4 + m²L²)`, real exactly when `m²L² ≥ -d²/4`: `scalingDimensionPlus`,
+  `scalingDimensionMinus`, `exists_scalarMassSquared_eq_iff`, `breitenlohnerFreedmanBound_le_iff`,
+  `scalarMassSquared_eq_iff_of_breitenlohnerFreedmanBound_le`.
+Nothing is left to do for the direction.
+
+Not part of the direction (its text does not ask for them; noted only for work that builds on
+these files):
+- The library has no `breitenlohnerFreedmanBound_nonpos`, no `scalingDimensionPlus_pos`, no
+  `scalingDimensionMinus_le_scalingDimensionPlus`, and no lemma on when the dual operator is
+  relevant (`d < Δ+ ↔ 0 < massSq`; McGreevy, comments on `Δ`, item 2).
+- It has no lemma on the sign of `cosmologicalConstant` (`< 0 ↔ 2 ≤ card ι`).
+- It has no `PoincareAdS.ofMinkowski`; the Lorentzian case is an instance of the general `±1`
+  `signature`.
+- The near-boundary lemmas assume `ψ` is twice continuously differentiable at the boundary point.
+  A solution with both falloffs `z^Δ- (a + …) + z^Δ+ (b + …)` is of this form with `Δ = Δ-` only
+  when `ψ = a + b z^(Δ+ - Δ-) + …` is twice continuously differentiable at `z = 0`, for example
+  when `b = 0`.

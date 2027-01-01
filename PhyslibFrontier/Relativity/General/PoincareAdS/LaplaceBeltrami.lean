@@ -25,18 +25,23 @@ curvature.
 For a field that depends only on `z` the operator reduces to an ordinary differential operator in
 `z`. This is the case that fixes how a field falls off towards the boundary.
 
+On a product of two fields the operator obeys a Leibniz rule,
+`□(φψ) = (□φ) ψ + φ (□ψ) + 2 (z²/L²) η^ab ∂_a φ ∂_b ψ`.
+
 ## ii. Key results
 
 - `PoincareAdS.laplaceBeltrami` : the Laplace–Beltrami operator of the anti-de Sitter metric.
 - `PoincareAdS.laplaceBeltrami_eq` : its value in Poincaré coordinates.
 - `PoincareAdS.laplaceBeltrami_of_hasDerivAt` : its value on a field that depends only on the
   Poincaré coordinate.
+- `PoincareAdS.laplaceBeltrami_mul` : the Leibniz rule for a product of two fields.
 
 ## iii. Table of contents
 
 - A. The Laplace–Beltrami operator
 - B. Its value in Poincaré coordinates
 - C. Fields that depend only on the Poincaré coordinate
+- D. The Leibniz rule
 
 ## iv. References
 
@@ -72,6 +77,12 @@ lemma laplaceBeltrami_eq_sum (φ : (Option ι → ℝ) → ℝ) (p : Option ι �
       (partialDerivative a (partialDerivative a φ) p -
         ∑ c, A.christoffel p c a a * partialDerivative c φ p) :=
   GeneralRelativity.laplaceBeltrami_of_diagonal (fun _ _ h => A.inverseMetric_of_ne p h) φ
+
+/-- The Laplace–Beltrami operator of anti-de Sitter space on a scalar field at a point depends
+only on the values of the field near the point. -/
+lemma laplaceBeltrami_congr {φ ψ : (Option ι → ℝ) → ℝ} {p : Option ι → ℝ} (h : φ =ᶠ[𝓝 p] ψ) :
+    A.laplaceBeltrami φ p = A.laplaceBeltrami ψ p :=
+  GeneralRelativity.laplaceBeltrami_congr A.coordinateMetric h
 
 /-!
 
@@ -134,6 +145,30 @@ lemma laplaceBeltrami_of_hasDerivAt {p : Option ι → ℝ} (hp : 0 < p none) {f
       simp
   rw [A.laplaceBeltrami_eq hp, h1.self_of_nhds none]
   simp [h2]
+
+/-!
+
+## D. The Leibniz rule
+
+-/
+
+/-- The Leibniz rule for the Laplace–Beltrami operator of anti-de Sitter space on a product of two
+scalar fields, with a cross term that contracts the gradients of the two fields with the inverse
+metric. -/
+lemma laplaceBeltrami_mul {φ ψ : (Option ι → ℝ) → ℝ} {p : Option ι → ℝ}
+    (hφ : ContDiffAt ℝ 2 φ p) (hψ : ContDiffAt ℝ 2 ψ p) :
+    A.laplaceBeltrami (fun q => φ q * ψ q) p =
+      A.laplaceBeltrami φ p * ψ p + φ p * A.laplaceBeltrami ψ p +
+        2 * (p none ^ 2 / A.radius ^ 2) *
+          ∑ a, A.flatMetricSign a * (partialDerivative a φ p * partialDerivative a ψ p) := by
+  simp only [laplaceBeltrami, GeneralRelativity.laplaceBeltrami_mul A.coordinateMetric hφ hψ,
+    coordinateMetric_inverse]
+  congr 1
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [Finset.sum_eq_single a (fun b _ hb => by rw [A.inverseMetric_of_ne p hb.symm, zero_mul])
+    (by simp), inverseMetric_self]
+  ring
 
 end PoincareAdS
 
