@@ -20,7 +20,9 @@ public import PhyslibFrontier.ProbabilisticTheory.CStarAlgebra.DynamicalSystem.R
 The weak operator closure of the GNS representation can have more central observables
 than the original algebra. These observables can distinguish phases even when the
 original algebra has trivial center. We show that in an extremal equilibrium state
-all such observables are scalar.
+all such observables are scalar. Conversely, Tomita's commutation theorem places the
+Radon–Nikodym operator of an equilibrium component in the weak operator closure. It is scalar
+in a factor state, so the extremal equilibrium states are exactly the factor equilibrium states.
 
 The analytic KMS identity extends to weak operator limits in the argument that does
 not evolve. This allows a positive central operator of unit expectation to reweight
@@ -30,8 +32,8 @@ the state without changing its equilibrium temperature.
 
 * `CStarDynamicalSystem.IsKMSState.exists_extend_eq_inner_of_central` gives the
   equilibrium state after central reweighting.
-* `CStarDynamicalSystem.IsExtremeKMSState.isFactor` shows that an extremal
-  equilibrium state is a factor state.
+* `CStarDynamicalSystem.IsKMSState.isExtremeKMSState_iff_isFactor` shows that an
+  equilibrium state is extremal exactly when it is a factor state.
 
 ## iii. Table of contents
 
@@ -39,10 +41,13 @@ the state without changing its equilibrium temperature.
 - B. Splitting an equilibrium state
 - C. Factor states
 - D. Radon–Nikodym operators of equilibrium components
-- E. The commutant of the right action
+- E. Extremal equilibrium states
 
 ## iv. References
 
+* O. Bratteli and D. W. Robinson, Operator Algebras and Quantum Statistical Mechanics 2, 2nd ed.,
+  [§5.3, Theorem 5.3.30](https://doi.org/10.1007/978-3-662-03444-6_3) (extremal equilibrium
+  states are factor states and conversely). [ref: bratteli_robinson_2]
 * D. Beltiță, H. Grundling and K.-H. Neeb, Covariant representations for possibly singular
   actions on C*-algebras, [Theorem 6.13(ii), p. 69](https://arxiv.org/pdf/1708.01028#page=69)
   (the W⋆ version of the factor criterion and discussion of the C⋆ case).
@@ -207,23 +212,18 @@ lemma IsExtremeKMSState.isFactor (h : τ.IsExtremeKMSState β ω) : ω.IsFactor 
   exact (inner_sub_right Ω (S Ω) (c • Ω)).trans (by
     rw [inner_smul_right, inner_self_eq_norm_sq_to_K, ω.norm_toPreGNS_one]; simp [c])
 
-/-- For a commutative system an equilibrium state is extremal at its inverse
-temperature exactly when it is a factor state. -/
-lemma IsKMSState.isExtremeKMSState_iff_isFactor_of_commute (h : τ.IsKMSState β ω)
-    (hc : ∀ A B : 𝒜, Commute A B) : τ.IsExtremeKMSState β ω ↔ ω.IsFactor := by
-  refine ⟨IsExtremeKMSState.isFactor, fun hf => h.isExtremeKMSState_of_mul ?_⟩
-  have he (X : selfAdjoint 𝒜) (B : 𝒜) :
-      ω.extend ((X : 𝒜) * B) = ω.extend X * ω.extend B := by
-    obtain ⟨c, hπ⟩ := hf.exists_gnsStarAlgHom_eq_smul X (hc X)
-    rw [← map_one π₀, ← map_smul, h.gnsStarAlgHom_eq_iff] at hπ
-    have hx := hπ 1
-    simp only [mul_one, map_smul, State.extend_one, smul_eq_mul] at hx
-    rw [hπ, smul_mul_assoc, one_mul, map_smul, smul_eq_mul, hx]
-  intro A B
-  rw [← realPart_add_I_smul_imaginaryPart A, add_mul, smul_mul_assoc, map_add, map_smul,
-    he, he, map_add, map_smul, add_mul, smul_mul_assoc]
-
 /-! ## D. Radon–Nikodym operators of equilibrium components -/
+
+/-- For an equilibrium component of positive weight, a positive central contraction in the weak
+operator closure of the mixture’s GNS representation represents the weighted component. -/
+lemma IsKMSState.exists_mem_gnsWeakClosure_of_mix (h : τ.IsKMSState β ω)
+    {ρ σ : (ofCStarAlgebra 𝒜).State} (hρ : τ.IsKMSState β ρ) {t : unitInterval}
+    (ht : 0 < (t : ℝ)) (hm : Channel.mix ρ σ t = ω) :
+    ∃ T : ω.extend.GNS →L[ℂ] ω.extend.GNS, 0 ≤ T ∧ ‖T‖ ≤ 1 ∧ ofCLM T ∈ ω.gnsWeakClosure ∧
+      (∀ A, Commute T (π₀ A)) ∧ ∀ A, ⟪Ω, T (π₀ A Ω)⟫_ℂ = (t : ℂ) * ρ.extend A := by
+  obtain ⟨T, hp, hn, hc, he⟩ := (State.existsUnique_commute_gnsStarAlgHom_inner_of_mix hm).exists
+  exact ⟨T, hp, hn, (h.isKMSState_iff_mem_gnsWeakClosure (Complex.ofReal_ne_zero.mpr ht.ne')
+    hp.isSelfAdjoint hc he).mp hρ, hc, he⟩
 
 /-- For an equilibrium component of positive weight, a positive contraction in the
 commutant of the mixture’s GNS representation represents the weighted component
@@ -239,35 +239,16 @@ lemma IsKMSState.exists_inner_mul_apply {ρ σ : (ofCStarAlgebra 𝒜).State}
   exact ⟨T, hp, hn, hc, he,
     (isKMSState_iff_inner_mul_apply (Complex.ofReal_ne_zero.mpr ht.ne') hc he).mp hρ⟩
 
-/-- A factor equilibrium state is extremal at its inverse temperature if every
-positive contraction in the commutant of its GNS representation satisfying the
-analytic KMS identity belongs to the weak operator closure of the represented algebra. -/
-lemma IsKMSState.isExtremeKMSState_of_mem_gnsWeakClosure (h : τ.IsKMSState β ω)
-    (hf : ω.IsFactor) (hw : ∀ T : ω.extend.GNS →L[ℂ] ω.extend.GNS, 0 ≤ T → ‖T‖ ≤ 1 →
-      (∀ A, Commute T (π₀ A)) →
-      (∀ (A B : 𝒜) (f : ℂ → 𝒜), Differentiable ℂ f → (∀ s : ℝ, f s = τ s B) →
-        ⟪Ω, T (π₀ (A * f (I * ℏ * β)) Ω)⟫_ℂ = ⟪Ω, π₀ B (T (π₀ A Ω))⟫_ℂ) →
-      ofCLM T ∈ ω.gnsWeakClosure) : τ.IsExtremeKMSState β ω := by
-  refine isExtremeKMSState_iff.mpr ⟨h, ?_⟩
-  intro ρ σ hρ _ t ht hu hm
-  obtain ⟨T, hp, hn, hc, he, hk⟩ := hρ.exists_inner_mul_apply ht hm
-  obtain ⟨c, rfl⟩ := hf T hp.isSelfAdjoint (hw T hp hn hc hk) hc
-  exact State.eq_of_mix_inner_smul_one ht hu hm he
+/-! ## E. Extremal equilibrium states -/
 
-/-! ## E. The commutant of the right action -/
-
-/-- A factor KMS state is extremal at its inverse temperature if the commutant
-of the right action lies in the weak closure of the GNS representation. -/
-lemma IsKMSState.isExtremeKMSState_of_commute_rightAction (h : τ.IsKMSState β ω)
-    (hf : ω.IsFactor)
-    (hw : ∀ S : ω.extend.GNS →L[ℂ] ω.extend.GNS, (∀ A, Commute S (h.rightAction A)) →
-      ofCLM S ∈ ω.gnsWeakClosure) : τ.IsExtremeKMSState β ω := by
-  refine isExtremeKMSState_iff.mpr ⟨h, ?_⟩
+/-- An equilibrium state is extremal at its inverse temperature exactly when it is a factor
+state (Bratteli and Robinson, Theorem 5.3.30 [ref: bratteli_robinson_2]). -/
+lemma IsKMSState.isExtremeKMSState_iff_isFactor (h : τ.IsKMSState β ω) :
+    τ.IsExtremeKMSState β ω ↔ ω.IsFactor := by
+  refine ⟨IsExtremeKMSState.isFactor, fun hf => isExtremeKMSState_iff.mpr ⟨h, ?_⟩⟩
   intro ρ σ hρ _ t ht hu hm
-  obtain ⟨T, hp, _, hc, he⟩ := (State.existsUnique_commute_gnsStarAlgHom_inner_of_mix hm).exists
-  have hr := (h.isKMSState_iff_commute_rightAction (Complex.ofReal_ne_zero.mpr ht.ne')
-    hp.isSelfAdjoint hc he).mp hρ
-  obtain ⟨c, rfl⟩ := hf T hp.isSelfAdjoint (hw T hr) hc
+  obtain ⟨T, hp, _, hw, hc, he⟩ := h.exists_mem_gnsWeakClosure_of_mix hρ ht hm
+  obtain ⟨c, rfl⟩ := hf T hp.isSelfAdjoint hw hc
   exact State.eq_of_mix_inner_smul_one ht hu hm he
 
 end CStarDynamicalSystem
