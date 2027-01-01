@@ -67,6 +67,9 @@ instance : ContinuousAdd ComplexVector where
   continuous_add := continuous_iff_val.mpr fun μ =>
     ((continuous_val μ).comp continuous_fst).add ((continuous_val μ).comp continuous_snd)
 
+instance : IsTopologicalAddGroup ComplexVector where
+  continuous_neg := continuous_iff_val.mpr fun μ => (continuous_val μ).neg
+
 instance : ContinuousSMul ℂ ComplexVector where
   continuous_smul := continuous_iff_val.mpr fun μ =>
     continuous_fst.mul ((continuous_val μ).comp continuous_snd)

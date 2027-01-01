@@ -84,6 +84,12 @@ lemma continuous_mandelstam (i j : Fin 4) :
   have h := (continuous_momentum (V := ComplexVector) i).add (continuous_momentum j)
   exact continuous_minkowskiProduct h h
 
+/-- The mass square of each particle varies continuously with the complex external momenta. -/
+lemma continuous_momentumSquare (i : Fin 4) :
+    Continuous fun K : TwoToTwoKinematics ComplexVector => K.momentumSquare i := by
+  simp only [momentumSquare_eq_complexVector_minkowskiProduct]
+  exact continuous_minkowskiProduct (continuous_momentum i) (continuous_momentum i)
+
 /-- Fixing a Mandelstam invariant defines a closed set of complex kinematics. -/
 lemma isClosed_mandelstam_eq (i j : Fin 4) (w : ℂ) :
     IsClosed {K : TwoToTwoKinematics ComplexVector | K.mandelstam i j = w} :=

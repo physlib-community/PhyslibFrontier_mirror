@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.TwoToTwoKinematics.Mandelstam
+public import PhyslibFrontier.QFT.TwoToTwoKinematics.Topology
 /-!
 
 # Centre-of-mass energy fractions of two-particle scattering
@@ -59,6 +60,17 @@ def centerOfMassEnergyFraction (a b w : ℂ) : ℂ := (w + a - b) / (2 * w)
 /-- The Minkowski square of the relative momentum of two particles with mass squares `a` and
 `b`, when the Minkowski square of their total momentum is `w`. -/
 def relativeMomentumSquare (a b w : ℂ) : ℂ := a - centerOfMassEnergyFraction a b w ^ 2 * w
+
+/-- The centre-of-mass energy fraction of particle `i` in the pair `i`, `j`, computed with the
+Mandelstam variable `s`, varies continuously with the momenta. -/
+lemma continuousAt_centerOfMassEnergyFraction {Z : TwoToTwoKinematics ComplexVector}
+    (hs : Z.mandelstam 0 1 ≠ 0) (i j : Fin 4) :
+    ContinuousAt (fun W : TwoToTwoKinematics ComplexVector => centerOfMassEnergyFraction
+      (W.momentumSquare i) (W.momentumSquare j) (W.mandelstam 0 1)) Z := by
+  have h := (continuous_mandelstam 0 1).continuousAt (x := Z)
+  exact ((h.add (continuous_momentumSquare i).continuousAt).sub
+    (continuous_momentumSquare j).continuousAt).div (continuousAt_const.mul h)
+    (mul_ne_zero two_ne_zero hs)
 
 /-!
 

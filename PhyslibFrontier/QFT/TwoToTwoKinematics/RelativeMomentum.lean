@@ -102,13 +102,26 @@ lemma momentum_three_eq_neg_smul_totalMomentum_sub : Z.momentum 3 =
   rw [momentum_three_eq_neg_totalMomentum_add, Z.momentum_two_eq_neg_smul_totalMomentum_add]
   module
 
+variable {Z}
+
+/-- The incoming relative momentum varies continuously with the momenta. -/
+lemma continuousAt_incomingRelativeMomentum (hs : Z.mandelstam 0 1 ≠ 0) :
+    ContinuousAt incomingRelativeMomentum Z :=
+  (continuous_momentum 0).continuousAt.sub ((continuousAt_centerOfMassEnergyFraction hs 0 1).smul
+    ((continuous_momentum 0).add (continuous_momentum 1)).continuousAt)
+
+/-- The outgoing relative momentum varies continuously with the momenta. -/
+lemma continuousAt_outgoingRelativeMomentum (hs : Z.mandelstam 0 1 ≠ 0) :
+    ContinuousAt outgoingRelativeMomentum Z :=
+  (continuous_momentum 2).continuousAt.neg.sub
+    ((continuousAt_centerOfMassEnergyFraction hs 2 3).smul
+      ((continuous_momentum 0).add (continuous_momentum 1)).continuousAt)
+
 /-!
 
 ## B. Orthogonality to the total momentum
 
 -/
-
-variable {Z}
 
 /-- The incoming relative momentum is orthogonal to the total momentum of particles `0` and
 `1`. -/
@@ -148,6 +161,33 @@ lemma minkowskiProduct_self_outgoingRelativeMomentum (hs : Z.mandelstam 0 1 ≠ 
   rw [ComplexVector.minkowskiProduct_neg_neg, relativeMomentumSquare,
     momentumSquare_eq_complexVector_minkowskiProduct (Z := Z) (i := 2),
     minkowskiProduct_self_totalMomentum]
+
+/-- The part of the momentum of particle `1` orthogonal to the momentum of particle `0` has a
+Minkowski square fixed by the Mandelstam variable `s`, the square of the incoming relative
+momentum and the mass square of particle `0`. -/
+lemma minkowskiProduct_self_momentum_one_sub_smul_momentum_zero (hs : Z.mandelstam 0 1 ≠ 0)
+    (h0 : Z.momentumSquare 0 ≠ 0) :
+    let a := minkowskiProduct (Z.momentum 1) (Z.momentum 0) / Z.momentumSquare 0
+    minkowskiProduct (Z.momentum 1 - a • Z.momentum 0) (Z.momentum 1 - a • Z.momentum 0) =
+      Z.mandelstam 0 1 *
+        minkowskiProduct Z.incomingRelativeMomentum Z.incomingRelativeMomentum /
+        Z.momentumSquare 0 := by
+  intro a
+  have h01 : Z.mandelstam 0 1 = Z.momentumSquare 0 +
+      2 * minkowskiProduct (Z.momentum 1) (Z.momentum 0) + Z.momentumSquare 1 := by
+    rw [mandelstam_eq_complexVector_minkowskiProduct, ComplexVector.minkowskiProduct_add_add_self,
+      ComplexVector.minkowskiProduct_symm (Z.momentum 0) (Z.momentum 1),
+      ← momentumSquare_eq_complexVector_minkowskiProduct,
+      ← momentumSquare_eq_complexVector_minkowskiProduct]
+  rw [minkowskiProduct_sub_smul_self (v := Z.momentum 1) (P := Z.momentum 0) (α := a)
+      (div_mul_cancel₀ _ h0).symm, ← momentumSquare_eq_complexVector_minkowskiProduct,
+    ← momentumSquare_eq_complexVector_minkowskiProduct,
+    minkowskiProduct_self_incomingRelativeMomentum hs, relativeMomentumSquare,
+    centerOfMassEnergyFraction]
+  simp only [a]
+  field_simp
+  rw [h01]
+  ring
 
 /-!
 
