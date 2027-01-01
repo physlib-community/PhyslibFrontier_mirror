@@ -38,6 +38,13 @@ analyticity of a scattering amplitude.
 
 ## iv. References
 
+* Mizera, Crossing symmetry in the planar limit, section I.B, the continuation in the upper
+  half-plane of `s` at fixed negative `t`.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S1.SS2>. [ref: mizera2021_crossing]
+* Mizera, Crossing symmetry in the planar limit, section IV.A.1, a path through complex
+  four-momenta along which the Mandelstam variable `s` has positive imaginary part.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S4.SS1.SSS1>. [ref: mizera2021_crossing]
+
 -/
 
 @[expose] public section

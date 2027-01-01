@@ -29,6 +29,17 @@ The orbit statement concerns the full complex Lorentz group, including reflectio
 
 ## iv. References
 
+* S. Mandelstam, Determination of the Pion-Nucleon Scattering Amplitude from Dispersion Relations
+  and Unitarity. General Theory, Phys. Rev. 112 (1958), pp. 1344–1360, abstract, the scattering
+  amplitude as an analytic function of the energy and the momentum transfer.
+  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.112.1344>. [ref: mandelstam_1958]
+* Mizera, Crossing symmetry in the planar limit, section II.D, the Mandelstam invariants of
+  four incoming four-momenta. The reference calls `u` what is `t` here, and conversely.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S2.SS4>. [ref: mizera2021_crossing]
+* Wikipedia, Mandelstam variables, introduction, the definitions of `s`, `t` and `u` for two
+  incoming and two outgoing particles.
+  <https://en.wikipedia.org/wiki/Mandelstam_variables>. [ref: wikipedia_mandelstam_variables]
+
 -/
 
 @[expose] public section
@@ -46,7 +57,8 @@ noncomputable section
 -/
 
 /-- The Mandelstam invariants `s` and `t` of a complex two-to-two configuration,
-with all four external momenta counted as incoming. -/
+with all four external momenta counted as incoming. The variables are due to
+Mandelstam (1958). -/
 def mandelstamPair (Z : TwoToTwoKinematics ComplexVector) : ℂ × ℂ :=
   (Z.mandelstam 0 1, Z.mandelstam 0 2)
 

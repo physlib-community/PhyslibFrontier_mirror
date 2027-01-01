@@ -38,6 +38,13 @@ This construction alone gives no analyticity of the amplitude.
 
 ## iv. References
 
+* Mizera, Crossing symmetry in the planar limit, section I.B, the continuation in the upper
+  half-plane of `s` at fixed negative `t`.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S1.SS2>. [ref: mizera2021_crossing]
+* Mizera, Crossing symmetry in the planar limit, section II.D, the physical regions of the
+  s-, t- and u-channels.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S2.SS4>. [ref: mizera2021_crossing]
+
 -/
 
 @[expose] public section

@@ -39,6 +39,16 @@ needed for crossing is assumed to follow from Lorentz invariance.
 
 ## iv. References
 
+* Bros, Epstein and Glaser, A proof of the crossing property for two-particle amplitudes in
+  general quantum field theory, Commun. Math. Phys. 1 (1965) 240–264, abstract on page 240, the
+  amplitudes of the three processes as one function of `s`, `t` and `u`.
+  <https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-1/issue-3/A-proof-of-the-crossing-property-for-two-particle-amplitudes/cmp/1103758775.pdf#page=1>.
+  [ref: bros_epstein_glaser_1965]
+* S. Mandelstam, Determination of the Pion-Nucleon Scattering Amplitude from Dispersion Relations
+  and Unitarity. General Theory, Phys. Rev. 112 (1958), pp. 1344–1360, abstract, the scattering
+  amplitude as an analytic function of the energy and the momentum transfer.
+  <https://journals.aps.org/pr/abstract/10.1103/PhysRev.112.1344>. [ref: mandelstam_1958]
+
 -/
 
 @[expose] public section

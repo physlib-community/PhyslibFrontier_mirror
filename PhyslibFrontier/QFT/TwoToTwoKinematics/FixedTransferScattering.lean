@@ -38,6 +38,18 @@ No analyticity of scattering amplitudes is assumed or proved here.
 
 ## iv. References
 
+* Mizera, Crossing symmetry in the planar limit, section I.B, the continuation in the upper
+  half-plane of `s` at fixed negative `t`.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S1.SS2>. [ref: mizera2021_crossing]
+* Mizera, Crossing symmetry in the planar limit, section IV.A.1, a path through complex
+  four-momenta along which the Mandelstam variable `s` has positive imaginary part.
+  <https://ar5iv.labs.arxiv.org/html/2104.12776#S4.SS1.SSS1>. [ref: mizera2021_crossing]
+* Bros, Epstein and Glaser, A proof of the crossing property for two-particle amplitudes in
+  general quantum field theory, Commun. Math. Phys. 1 (1965) 240–264, abstract on page 240, the
+  analytic continuation of the amplitudes of the three processes.
+  <https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-1/issue-3/A-proof-of-the-crossing-property-for-two-particle-amplitudes/cmp/1103758775.pdf#page=1>.
+  [ref: bros_epstein_glaser_1965]
+
 -/
 
 @[expose] public section
