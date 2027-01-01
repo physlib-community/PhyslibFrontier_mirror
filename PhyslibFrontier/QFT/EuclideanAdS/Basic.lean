@@ -10,28 +10,38 @@ public import Physlib.SpaceAndTime.Space.Slice
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 /-!
 
-# The bulk and boundary of Euclidean AdS₄
+# Euclidean anti-de Sitter space, its bulk and its boundary
 
 ## i. Overview
 
-In Poincaré coordinates, Euclidean AdS₄ with unit radius is the half of four-dimensional
-Euclidean space where the last coordinate `X 3` of a point `X` of `Space 4` is positive. Its
-metric is the flat metric divided by `X 3 ^ 2`. Its boundary is the hyperplane `X 3 = 0`, and
-we describe boundary positions by `Space 3`.
+Euclidean anti-de Sitter space of dimension `d + 1` is covered by a radial coordinate `z > 0`
+and a boundary position `x` in `d`-dimensional Euclidean space. Its metric is
+`ds² = (radius²/z²)(dz² + dx²)`, where `radius` is the anti-de Sitter radius. The conformal
+boundary lies at `z = 0`.
+
+In particular, in Poincaré coordinates, Euclidean AdS₄ with unit radius is the half of
+four-dimensional Euclidean space where the last coordinate `X 3` of a point `X` of `Space 4` is
+positive. Its metric is the flat metric divided by `X 3 ^ 2`. Its boundary is the hyperplane
+`X 3 = 0`, and we describe boundary positions by `Space 3`.
 
 ## ii. Key results
 
-- `EuclideanAdS.upperHalfSpace` is the bulk and `EuclideanAdS.boundaryPoint` embeds the
+- `EuclideanAdS` is the space of dimension `d + 1`, specified by its radius.
+- `EuclideanAdS.upperHalfSpace` is the bulk of AdS₄ and `EuclideanAdS.boundaryPoint` embeds its
   boundary.
 - `EuclideanAdS.mem_range_boundaryPoint_iff` says the boundary is the hyperplane `X 3 = 0`.
 - `EuclideanAdS.volume_range_boundaryPoint` says the boundary has zero volume.
 
 ## iii. Table of contents
 
-- A. Boundary points and the bulk
+- A. The space
+- B. Boundary points and the bulk of AdS₄
 
 ## iv. References
 
+* D. Z. Freedman, S. D. Mathur, A. Matusis and L. Rastelli, Correlation functions in the
+  CFT(d)/AdS(d+1) correspondence, section 2, equation (3), the metric.
+  <https://ar5iv.labs.arxiv.org/html/hep-th/9804058#S2>. [ref: freedman_mathur_matusis_rastelli_1999]
 * Till Heckelbacher, Ivo Sachs, Evgeny Skvortsov, Pierre Vanhove, Analytical evaluation of
   AdS₄ Witten diagrams as flat space multi-loop Feynman integrals, section 2, equations
   (2.2) and (2.3). <https://ar5iv.labs.arxiv.org/html/2201.09626#S2>.
@@ -46,11 +56,28 @@ noncomputable section
 open MeasureTheory Set
 open scoped InnerProductSpace
 
+/-!
+
+## A. The space
+
+-/
+
+/-- Euclidean anti-de Sitter space of dimension `d + 1`, specified by its radius. -/
+structure EuclideanAdS (d : ℕ) where
+  /-- The anti-de Sitter radius. -/
+  radius : ℝ
+  /-- The anti-de Sitter radius is positive. -/
+  radius_pos : 0 < radius
+
 namespace EuclideanAdS
+
+variable {d : ℕ} (A : EuclideanAdS d)
+
+lemma radius_ne_zero : A.radius ≠ 0 := A.radius_pos.ne'
 
 /-!
 
-## A. Boundary points and the bulk
+## B. Boundary points and the bulk of AdS₄
 
 -/
 
