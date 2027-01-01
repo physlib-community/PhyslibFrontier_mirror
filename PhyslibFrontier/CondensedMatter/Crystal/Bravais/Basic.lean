@@ -27,6 +27,7 @@ smaller than the lattice spacing.
 ## ii. Key results
 
 - `Crystal.bravais_site_ext_iff` : two sites are equal exactly when they lie in the same cell.
+- `Crystal.exists_vadd_mem_and_succ_vadd_notMem` : a ray from inside a finite set leaves it.
 - `Crystal.Embedding.vector_ofVectors` : the vector of a translation is the integer combination
   of the primitive vectors.
 - `Crystal.Embedding.vector_ofVectors_basisFun` : the vector of a basis translation is the
@@ -62,6 +63,33 @@ instance (d : ℕ) : Unique (bravais d).UnitCell := inferInstanceAs (Unique Unit
 /-- Two sites of a Bravais lattice are equal exactly when they lie in the same cell. -/
 lemma bravais_site_ext_iff {d : ℕ} {x y : (bravais d).Site} : x = y ↔ x.cell = y.cell :=
   ⟨congrArg _, fun h => Site.ext h (Subsingleton.elim _ _)⟩
+
+/-- A Bravais lattice of positive dimension has infinitely many sites. -/
+instance (d : ℕ) [NeZero d] : Infinite (bravais d).Site :=
+  Infinite.of_injective (fun n : ℤ => ⟨fun _ => n, default⟩) fun _ _ h =>
+    congrFun (congrArg Site.cell h) 0
+
+/-- A ray along a lattice axis starting inside a finite set of sites has a last site before it
+first steps out of the set. -/
+lemma exists_vadd_mem_and_succ_vadd_notMem {A : Finset (bravais d).Site} {x : (bravais d).Site}
+    (hx : x ∈ A) (j : Fin d) (u : ℤˣ) :
+    ∃ k : ℕ, (Pi.single j (k * u : ℤ) : Fin d → ℤ) +ᵥ x ∈ A ∧
+      (Pi.single j ((k + 1 : ℕ) * u : ℤ) : Fin d → ℤ) +ᵥ x ∉ A := by
+  classical
+  let f (k : ℕ) : (bravais d).Site := (Pi.single j (k * u : ℤ) : Fin d → ℤ) +ᵥ x
+  have hf : Function.Injective f := fun a b h => by
+    have := congrFun (IsCancelVAdd.right_cancel _ _ x h) j
+    simpa using this
+  have hex : ∃ k, f (k + 1) ∉ A := by
+    obtain ⟨N, hN⟩ := (A.finite_toSet.preimage hf.injOn).bddAbove
+    refine ⟨N, fun h => ?_⟩
+    have : N + 1 ≤ N := hN h
+    omega
+  have hmem : f (Nat.find hex) ∈ A := by
+    cases h : Nat.find hex with
+    | zero => simpa [f] using hx
+    | succ m => exact not_not.1 (Nat.find_min hex (h ▸ Nat.lt_succ_self m))
+  exact ⟨Nat.find hex, hmem, Nat.find_spec hex⟩
 
 namespace Embedding
 

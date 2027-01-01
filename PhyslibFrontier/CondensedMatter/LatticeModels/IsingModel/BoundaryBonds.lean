@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingModel.BrokenBonds
 public import PhyslibFrontier.CondensedMatter.LatticeModels.IsingSpin.WithBoundaryCondition
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Tactic.Ring
 /-!
 
@@ -22,6 +23,8 @@ uniform spins. This allows other domain walls inside it in the Peierls argument.
 
 - `IsingModel.boundaryBonds` : bonds crossing the boundary of a finite set.
 - `IsingModel.boundaryBonds_symmDiff` : boundaries add under symmetric difference.
+- `IsingModel.boundaryBonds_injective` : on an infinite connected lattice, the boundary
+  determines the set.
 - `IsingModel.brokenBonds_ite_neg` : removal of a domain wall by a spin flip.
 - `IsingModel.energy_sub_energy_ite_neg` : energy cost of the domain wall.
 
@@ -110,6 +113,29 @@ lemma boundaryBonds_symmDiff (B : Finset V) :
   | _ x y =>
     simp only [Finset.mem_symmDiff, mk_mem_boundaryBonds]
     tauto
+
+/-- On an infinite connected lattice only the empty set of sites has no boundary bonds. -/
+lemma boundaryBonds_eq_empty_iff [Infinite V] (h : I.graph.Preconnected) :
+    I.boundaryBonds A = ∅ ↔ A = ∅ := by
+  refine ⟨fun hA => Finset.eq_empty_of_forall_notMem fun x hx => ?_, ?_⟩
+  · obtain ⟨y, hy⟩ := Infinite.exists_notMem_finset A
+    obtain ⟨p⟩ := h x y
+    obtain ⟨d, -, h₁, h₂⟩ := p.exists_boundary_dart (A : Set V) hx hy
+    have hd : s(d.fst, d.snd) ∈ I.boundaryBonds A :=
+      mk_mem_boundaryBonds.2 ⟨d.adj, fun he => h₂ (he.1 h₁)⟩
+    simp [hA] at hd
+  · rintro rfl
+    refine Finset.eq_empty_of_forall_notMem fun e => ?_
+    induction e using Sym2.ind with
+    | _ x y => simp [mk_mem_boundaryBonds]
+
+/-- On an infinite connected lattice a finite set of sites is determined by its boundary
+bonds. -/
+lemma boundaryBonds_injective [Infinite V] (h : I.graph.Preconnected) :
+    Function.Injective I.boundaryBonds := fun A B hAB => by
+  have he : I.boundaryBonds (symmDiff A B) = ∅ := by
+    rw [boundaryBonds_symmDiff, hAB, symmDiff_self, Finset.bot_eq_empty]
+  exact symmDiff_eq_bot.1 ((boundaryBonds_eq_empty_iff h).1 he)
 
 /-! ## B. Removal of a domain wall -/
 

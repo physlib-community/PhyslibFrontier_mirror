@@ -19,6 +19,7 @@ quantity which does not change there and vanishes far away is zero everywhere ou
 ## ii. Key results
 
 - `Crystal.hypercubicBox` : the sites with all coordinates bounded by a half-width.
+- `Crystal.exists_subset_hypercubicBox` : every finite set of sites lies in a box.
 - `Crystal.eq_zero_of_notMem_hypercubicBox` : vanishing outside a square.
 
 ## iii. Table of contents
@@ -57,6 +58,13 @@ lemma mem_hypercubicBox {x : (bravais d).Site} :
     refine ⟨x.cell, fun j => ?_, bravais_site_ext_iff.2 rfl⟩
     have := h j
     omega
+
+/-- Every finite set of sites lies in a box. -/
+lemma exists_subset_hypercubicBox (s : Finset (bravais d).Site) : ∃ L, s ⊆ hypercubicBox d L :=
+  ⟨s.sup fun x => Finset.univ.sup fun j => (x.cell j).natAbs, fun x hx =>
+    mem_hypercubicBox.2 fun j =>
+      (Finset.le_sup (f := fun j => (x.cell j).natAbs) (Finset.mem_univ j)).trans
+        (Finset.le_sup (f := fun x => Finset.univ.sup fun j => (x.cell j).natAbs) hx)⟩
 
 /-! ## B. The outside of a square -/
 

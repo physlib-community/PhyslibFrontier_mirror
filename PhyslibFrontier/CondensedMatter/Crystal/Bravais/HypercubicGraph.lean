@@ -163,6 +163,21 @@ lemma hypercubicGraph_connected : (hypercubicGraph d).toSimpleGraph.Connected :=
 def latticeBond (x : (bravais d).Site) (j : Fin d) : Sym2 (bravais d).Site :=
   s(x, (Pi.single j 1 : Fin d → ℤ) +ᵥ x)
 
+/-- Two bonds along lattice axes are equal exactly when they start at the same site and point
+along the same axis. -/
+lemma latticeBond_inj {x y : (bravais d).Site} {i j : Fin d} :
+    latticeBond x i = latticeBond y j ↔ x = y ∧ i = j := by
+  refine ⟨fun h => ?_, by rintro ⟨rfl, rfl⟩; rfl⟩
+  rcases Sym2.eq_iff.1 h with ⟨rfl, h'⟩ | ⟨h₁, h₂⟩
+  · have := congrFun (IsCancelVAdd.right_cancel _ _ x h') i
+    rcases eq_or_ne i j with rfl | hij
+    · exact ⟨rfl, rfl⟩
+    · simp [hij] at this
+  · have hx := congrFun (congrArg Site.cell h₁) i
+    have hy := congrFun (congrArg Site.cell h₂) i
+    simp [Pi.single_apply] at hx hy
+    split_ifs at hx <;> omega
+
 /-- Every pair of neighbouring sites is joined by a step in the positive direction of an axis. -/
 lemma exists_latticeBond_eq {x y : (bravais d).Site}
     (h : (hypercubicGraph d).toSimpleGraph.Adj x y) : ∃ z j, latticeBond z j = s(x, y) := by
