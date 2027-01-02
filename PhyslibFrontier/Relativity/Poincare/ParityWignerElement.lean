@@ -29,6 +29,9 @@ The Wigner element of a Poincaré transformation at a reversed momentum is deter
 Wigner element of the parity-reflected transformation at the original momentum. The parity Wigner
 elements relate the two.
 
+When the standard transformations depend measurably on the four-momentum, so does the Wigner
+element of parity. This lets parity act on square-integrable wave functions.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.parityWignerElement` : the little-group element relating the parity conjugate of
@@ -39,11 +42,14 @@ elements relate the two.
   of that of the parity-reflected Poincaré transformation.
 - `Lorentz.ISL2C.parityConjugation_mul_mul_inv_mul_parityWignerElement_parity_smul` : applying the
   parity Wigner element twice gives a constant element of the little group.
+- `Lorentz.ISL2C.aestronglyMeasurable_parityWignerElement` : measurable standard transformations
+  give a measurable Wigner element of parity in the little group.
 
 ## iii. Table of contents
 
 - A. The Wigner element of parity
 - B. Wigner elements at reversed momenta
+- C. Measurability
 
 ## iv. References
 
@@ -60,7 +66,8 @@ elements relate the two.
 
 namespace Lorentz.ISL2C
 
-open MatrixGroups SL2C LorentzGroup
+open MatrixGroups SL2C LorentzGroup MeasureTheory
+open scoped Matrix
 open Lorentz.Vector (momentumReversal parity_smul_mem_orbit)
 
 /-!
@@ -75,6 +82,10 @@ transform. Apply the standard transformation at the reversed momentum `parity �
 parity conjugate of `J * (L p)⁻¹`, which returns to the reference momentum. -/
 def parityWignerElement (L : Vector 3 → SL(2, ℂ)) (J : SL(2, ℂ)) (p : Vector 3) : SL(2, ℂ) :=
   parityConjugation (J * (L p)⁻¹) * L ((parity : LorentzGroup 3) • p)
+
+lemma parityWignerElement_eq (L : Vector 3 → SL(2, ℂ)) (J : SL(2, ℂ)) (p : Vector 3) :
+    parityWignerElement L J p =
+      parityConjugation (J * (L p)⁻¹) * L ((parity : LorentzGroup 3) • p) := rfl
 
 variable {q : Vector 3}
 
@@ -124,5 +135,37 @@ lemma parityConjugation_mul_mul_inv_mul_parityWignerElement_parity_smul
   simp only [parityWignerElement, map_mul, map_inv, parityConjugation_parityConjugation,
     parity_smul_parity_smul]
   group
+
+/-!
+
+## C. Measurability
+
+-/
+
+/-- Measurable standard Lorentz transformations give a measurable matrix of the Wigner element of
+parity. -/
+lemma measurable_coe_parityWignerElement {L : Vector 3 → SL(2, ℂ)}
+    (hL : Measurable fun p => (L p).1) (J : SL(2, ℂ)) :
+    Measurable fun p => (parityWignerElement L J p).1 := by
+  have h1 : Measurable fun p => ((L p).1 * (J⁻¹ : SL(2, ℂ)).1)ᴴ :=
+    (continuous_id.matrix_mul continuous_const).matrix_conjTranspose.measurable.comp hL
+  have h2 : Measurable fun p => (L ((parity : LorentzGroup 3) • p)).1 :=
+    hL.comp (continuous_const_smul _).measurable
+  refine Matrix.measurable_iff.mpr fun i j => ?_
+  simp only [parityWignerElement, Matrix.SpecialLinearGroup.coe_mul, coe_parityConjugation,
+    mul_inv_rev, inv_inv, Matrix.mul_apply]
+  exact Finset.measurable_sum _ fun k _ => h1.eval_matrix.mul h2.eval_matrix
+
+/-- Measurable standard Lorentz transformations give a Wigner element of parity that depends
+measurably on the momentum on the orbit. -/
+lemma aestronglyMeasurable_parityWignerElement (L : StandardLorentzTransformation q)
+    (hL : Measurable fun p => (L p).1) {J : SL(2, ℂ)}
+    (hJ : toLorentzGroup J • q = (parity : LorentzGroup 3) • q)
+    (μ : Measure (MulAction.orbit (restricted 3) q)) :
+    AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
+      (⟨parityWignerElement L J k, parityWignerElement_mem_comap_stabilizer L hJ k.2⟩ :
+        (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
+  SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe
+    ((measurable_coe_parityWignerElement hL J).comp measurable_subtypeVal) μ
 
 end Lorentz.ISL2C

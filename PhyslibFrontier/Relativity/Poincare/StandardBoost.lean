@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzGroup.Orthochronous.Basic
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+public import PhyslibFrontier.Relativity.Poincare.ParityWignerElement
 public import PhyslibFrontier.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
@@ -110,6 +111,9 @@ The proof uses the identity `V(a) adj(V(x)) V(a) = V(2 ⟪a, x⟫ₘ a - ⟪a, a
   reflection of its old image.
 - `Lorentz.ISL2C.wignerElement_standardBoost_parity_smul` : a Poincaré transformation reflected by
   parity has the same Wigner elements at the reflected four-momenta.
+- `Lorentz.ISL2C.parityWignerElement_standardBoost` : with the standard boosts, and the identity
+  as the `SL(2, ℂ)` matrix taking the rest momentum to its parity transform, the Wigner element of
+  parity is the identity.
 - `Lorentz.ISL2C.toLorentzGroup_standardBoost_smul` : the action of its Lorentz transformation on
   a four-vector.
 - `Lorentz.ISL2C.toLorentzGroup_standardBoost` : its Lorentz transformation is Physlib's
@@ -469,6 +473,13 @@ lemma wignerElement_standardBoost_parity_smul (g : ISL2C) (b : SpaceTime 3)
     standardBoost_parity_smul_eq_parityConjugation, standardBoost_parity_smul_eq_parityConjugation,
     ← hW, ← map_inv, ← map_mul, ← map_mul]
   exact congrArg parityConjugation ((wignerElement_eq_iff _ g p W).1 rfl)
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, the Wigner element of parity is the identity at every four-momentum. -/
+lemma parityWignerElement_standardBoost (p : Vector 3) :
+    parityWignerElement (standardBoost c hm) 1 p = 1 := by
+  rw [parityWignerElement_eq, one_mul, standardBoost_parity_smul_eq_parityConjugation, map_inv,
+    inv_mul_cancel]
 
 /-- For a four-momentum `k` on the massive orbit, the Wigner element of a Poincaré transformation,
 with respect to the standard boosts, at the momentum it sends to the reversal of `k` equals that of

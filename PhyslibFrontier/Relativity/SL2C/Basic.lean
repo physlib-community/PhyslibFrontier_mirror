@@ -6,6 +6,9 @@ Authors: Physlib Frontier Contributors
 module
 
 public import Mathlib.Topology.Algebra.Group.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
+public import PhyslibFrontier.Mathematics.ForMathlib.Topology.Algebra.Group.Matrix
 public import Physlib.Relativity.SL2C.Basic
 public import PhyslibFrontier.Relativity.Fermions.Weyl.Metric
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
@@ -35,7 +38,9 @@ Lorentz transformation leaves it unchanged. Such a Lorentz transformation keeps 
 product of the four-vector with any other. Conjugating by an `SL(2, ℂ)` matrix maps the little
 group to the little group of the transformed four-vector. The Lorentz transformation depends
 continuously on the matrix. This is needed for representations of little groups built from
-Lorentz transformations, which must be continuous to be induced to the Poincaré group.
+Lorentz transformations, which must be continuous to be induced to the Poincaré group. The
+one-particle Hilbert space integrates over the orbit of a reference momentum. There a family of
+little-group matrices, one at each momentum of the orbit, is measurable when its entries are.
 
 Finally, we write the defining property of `toLorentzGroup A` for a whole four-vector `v`. Write
 `V` for the matrix `v⁰ - v⃗·σ⃗` of `v`, in Lean `Lorentz.Vector.toHermitianMatrix v`. The matrix
@@ -64,6 +69,8 @@ three-vector rotates `a⃗`.
 - `Lorentz.SL2C.inv_mul_mul_mem_comap_stabilizer` : conjugation by the inverse maps them back.
 - `Lorentz.SL2C.toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul` : the Lorentz
   transformation of a matrix undoes that of its inverse on an orbit.
+- `Lorentz.SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe` : a family of
+  little-group matrices over an orbit is measurable when its entries are.
 - `Lorentz.SL2C.mul_toHermitianMatrix_mul_conjTranspose` : `A (v⁰ - v⃗·σ⃗) Aᴴ` is the matrix
   of the transformed four-vector.
 - `Lorentz.SL2C.mul_pauliMatrix_mul_conjTranspose_of_mem_rotations` : a matrix whose Lorentz
@@ -203,6 +210,22 @@ lemma toLorentzGroup_smul_toRestrictedLorentzGroup_inv_smul (A : SL(2, ℂ))
       MulAction.orbit (LorentzGroup.restricted 3) q) : Lorentz.Vector 3) = k := by
   rw [← coe_toRestrictedLorentzGroup, ← Subgroup.smul_def, ← MulAction.orbit.coe_smul, map_inv,
     smul_inv_smul]
+
+open MeasureTheory in
+/-- A family of elements of the little group of `q` in `SL(2, ℂ)`, one for each four-vector on the
+orbit of `q`, depends measurably on the four-vector when its matrices do. -/
+lemma aestronglyMeasurable_comap_stabilizer_of_measurable_coe {q : Lorentz.Vector 3}
+    {R : MulAction.orbit (LorentzGroup.restricted 3) q →
+      (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap toRestrictedLorentzGroup}
+    (hR : Measurable fun k => ((R k : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ))
+    (μ : Measure (MulAction.orbit (LorentzGroup.restricted 3) q)) : AEStronglyMeasurable R μ := by
+  have he : Topology.IsEmbedding fun A : (MulAction.stabilizer (LorentzGroup.restricted 3)
+      q).comap toRestrictedLorentzGroup => ((A : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ) :=
+    Matrix.SpecialLinearGroup.isClosedEmbedding_val.isEmbedding.comp
+      Topology.IsEmbedding.subtypeVal
+  have := he.isInducing.pseudoMetrizableSpace
+  rw [← he.aestronglyMeasurable_comp_iff]
+  exact hR.aestronglyMeasurable
 
 /-!
 

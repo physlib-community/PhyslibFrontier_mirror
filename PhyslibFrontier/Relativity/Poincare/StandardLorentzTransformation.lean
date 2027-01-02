@@ -335,22 +335,6 @@ lemma representation_inv_mul_apply_inv_mul_apply
 
 open MeasureTheory
 
-/-- A family of lifted little-group elements over the orbit whose `SL(2, ℂ)` matrices depend
-measurably on the four-momentum is almost everywhere strongly measurable, for any measure `μ` on
-the orbit. The little group has the topology of its matrices. -/
-private lemma aestronglyMeasurable_of_measurable_coe
-    {R : MulAction.orbit (restricted 3) q →
-      (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup}
-    (hR : Measurable fun k => ((R k : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ))
-    (μ : Measure (MulAction.orbit (restricted 3) q)) : AEStronglyMeasurable R μ := by
-  have he : Topology.IsEmbedding fun A : (MulAction.stabilizer (restricted 3) q).comap
-      toRestrictedLorentzGroup => ((A : SL(2, ℂ)) : Matrix (Fin 2) (Fin 2) ℂ) :=
-    Matrix.SpecialLinearGroup.isClosedEmbedding_val.isEmbedding.comp
-      Topology.IsEmbedding.subtypeVal
-  have := he.isInducing.pseudoMetrizableSpace
-  rw [← he.aestronglyMeasurable_comp_iff]
-  exact hR.aestronglyMeasurable
-
 /-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the
 four-momentum. Then the Wigner element of each Poincaré transformation `g`, as an element of the
 lifted little group of the reference momentum, depends measurably on the momentum on the orbit.
@@ -361,7 +345,7 @@ lemma aestronglyMeasurable_wignerElement (L : StandardLorentzTransformation q)
     AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
       (⟨wignerElement L g k, L.wignerElement_mem_comap_stabilizer g k.2⟩ :
         (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
-  aestronglyMeasurable_of_measurable_coe
+  SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe
     ((measurable_coe_wignerElement (L := L) hL g).comp measurable_subtypeVal) μ
 
 /-- Suppose the matrices of two choices `L` and `L'` of standard Lorentz transformations depend
@@ -386,7 +370,7 @@ lemma aestronglyMeasurable_inv_mul (L L' : StandardLorentzTransformation q)
     AEStronglyMeasurable (fun k : MulAction.orbit (restricted 3) q =>
       (⟨(L k)⁻¹ * L' k, L.inv_mul_mem_comap_stabilizer L' k.2⟩ :
         (MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)) μ :=
-  aestronglyMeasurable_of_measurable_coe
+  SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe
     ((L.measurable_coe_inv_mul L' hL hL').comp measurable_subtypeVal) μ
 
 /-- Suppose the matrices of the standard Lorentz transformations `L` depend measurably on the

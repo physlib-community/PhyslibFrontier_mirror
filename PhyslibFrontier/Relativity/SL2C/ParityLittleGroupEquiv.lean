@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.SL2C.ParityConjugation
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.Basic
 /-!
 
 # Parity on the lifted little group
@@ -25,6 +26,11 @@ This gives the automorphism `X ↦ parityConjugation (J * X * J⁻¹)` of the li
 little group to `D` composed with it. For a massless particle moving along the z axis, `J` can be
 the lift of the rotation by `π` about the y axis. The automorphism then reverses the helicity.
 
+The automorphism is continuous, so it keeps continuous spin representations continuous. For a
+massive particle at rest, parity leaves the momentum unchanged and `J` can be the identity. The
+little group is then `SU(2)`, the lifts of rotations, which parity conjugation fixes. So the
+automorphism is the identity and parity keeps the spin of a massive particle.
+
 ## ii. Key results
 
 - `Lorentz.SL2C.parityLittleGroupEquiv` : the automorphism `X ↦ parityConjugation (J * X * J⁻¹)`
@@ -32,10 +38,16 @@ the lift of the rotation by `π` about the y axis. The automorphism then reverse
 - `Lorentz.SL2C.coe_parityLittleGroupEquiv_apply` : its value on a little-group matrix.
 - `Lorentz.SL2C.coe_parityLittleGroupEquiv_symm_apply` : the value of its inverse on a
   little-group matrix.
+- `Lorentz.SL2C.continuous_parityLittleGroupEquiv` : it is continuous.
+- `Lorentz.SL2C.continuous_comp_parityLittleGroupEquiv_apply` : composed with it, a continuous
+  spin representation stays continuous.
+- `Lorentz.SL2C.parityLittleGroupEquiv_one_restMomentum` : for a massive particle at rest it is
+  the identity.
 
 ## iii. Table of contents
 
 - A. Parity on the lifted little group
+- B. Massive particles
 
 ## iv. References
 
@@ -99,6 +111,39 @@ lemma coe_parityLittleGroupEquiv_apply
 lemma coe_parityLittleGroupEquiv_symm_apply
     (Y : (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap toRestrictedLorentzGroup) :
     ((parityLittleGroupEquiv J hJ).symm Y : SL(2, ℂ)) = J⁻¹ * parityConjugation Y * J := rfl
+
+/-- Parity on the lifted little group depends continuously on the little-group matrix. -/
+lemma continuous_parityLittleGroupEquiv : Continuous (parityLittleGroupEquiv J hJ) :=
+  (continuous_parityConjugation.comp ((continuous_const.mul continuous_subtypeVal).mul
+    continuous_const)).subtype_mk _
+
+/-- A continuous spin representation `D` on the space `E` stays continuous after composing it
+with parity on the lifted little group. -/
+lemma continuous_comp_parityLittleGroupEquiv_apply {E : Type*} [TopologicalSpace E]
+    [AddCommGroup E] [Module ℂ E] (D : Representation ℂ
+      ((MulAction.stabilizer (LorentzGroup.restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2) :
+    Continuous fun x : (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D.comp (parityLittleGroupEquiv J hJ).toMonoidHom x.1 x.2 :=
+  hD.comp ((continuous_parityLittleGroupEquiv J hJ).prodMap continuous_id)
+
+/-!
+
+## B. Massive particles
+
+-/
+
+/-- Parity on the lifted little group of a massive particle at rest is the identity, when the
+`SL(2, ℂ)` matrix taking the rest momentum to its parity transform is chosen to be the identity. -/
+lemma parityLittleGroupEquiv_one_restMomentum {c : SpeedOfLight} {m : ℝ} (hm : m ≠ 0)
+    (hJ : toLorentzGroup 1 • (Lorentz.Vector.restMomentum c m : Lorentz.Vector 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • Lorentz.Vector.restMomentum c m) :
+    parityLittleGroupEquiv 1 hJ = MulEquiv.refl _ :=
+  MulEquiv.ext fun X => Subtype.ext (by
+    rw [coe_parityLittleGroupEquiv_apply, one_mul, inv_one, mul_one, MulEquiv.refl_apply]
+    exact parityConjugation_of_mem_specialUnitaryGroup
+      ((Lorentz.Vector.mem_comap_stabilizer_restMomentum_iff hm X).1 X.2))
 
 end SL2C
 

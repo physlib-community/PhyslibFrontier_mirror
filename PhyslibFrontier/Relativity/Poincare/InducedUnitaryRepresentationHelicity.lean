@@ -119,6 +119,12 @@ def inducedUnitaryRepresentationHelicity : Representation ℂ ISL2C (Lp ℂ 2 μ
     (helicityRepresentation c hE.ne' n) (continuous_helicityRepresentation_apply hE.ne' n)
     (norm_helicityRepresentation_apply hE.ne' n) μ₀
 
+lemma inducedUnitaryRepresentationHelicity_eq :
+    inducedUnitaryRepresentationHelicity ℏ c hE n =
+      inducedUnitaryRepresentation ℏ (lightFrontBoost c hE) (measurable_coe_lightFrontBoost hE)
+        (helicityRepresentation c hE.ne' n) (continuous_helicityRepresentation_apply hE.ne' n)
+        (norm_helicityRepresentation_apply hE.ne' n) μ₀ := rfl
+
 /-- At almost every momentum the transformed amplitude is given by the induced action of the
 helicity representation with the light-front boosts as the standard Lorentz transformations. -/
 lemma coeFn_inducedUnitaryRepresentationHelicity (g : ISL2C) (f : Lp ℂ 2 μ₀) :

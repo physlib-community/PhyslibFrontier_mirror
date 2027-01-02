@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.MomentumReversal
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.OnShellMomentum
 /-!
 # Spatial coordinates on a future massless momentum orbit
@@ -17,6 +18,8 @@ cannot vanish, since the zero four-vector is its own orbit. Every nonzero spatia
 spatial part of exactly one four-momentum of the orbit, its on-shell four-momentum
 (`OnShellMomentum.lean`). So the nonzero spatial momenta give global coordinates on the orbit.
 This is the massless counterpart of `MassiveOrbitEquiv.lean`, where every spatial momentum occurs.
+Parity and time reversal reverse the momentum of the particle. In these coordinates this is the
+reversal `p ↦ -p` of the spatial momentum.
 
 ## ii. Key results
 
@@ -25,10 +28,12 @@ This is the massless counterpart of `MassiveOrbitEquiv.lean`, where every spatia
 - `exists_timeComponent_masslessOrbitEquiv_eq` : every positive time component occurs.
 - `continuous_masslessOrbitEquiv_symm` : the spatial momentum depends continuously on the
   four-momentum of the orbit.
+- `masslessOrbitEquiv_neg` : momentum reversal is the reversal of the spatial momentum.
 
 ## iii. Table of contents
 
 - A. Spatial coordinates
+- B. Momentum reversal in spatial coordinates
 
 ## iv. References
 
@@ -109,5 +114,18 @@ lemma continuous_masslessOrbitEquiv : Continuous (masslessOrbitEquiv hm ht) :=
 /-- The nonzero spatial momentum of a four-momentum of the orbit depends continuously on it. -/
 lemma continuous_masslessOrbitEquiv_symm : Continuous (masslessOrbitEquiv hm ht).symm :=
   (((spatialCLM 3).continuous.comp continuous_subtypeVal).subtype_mk _)
+
+/-!
+## B. Momentum reversal in spatial coordinates
+-/
+
+/-- In spatial momentum coordinates, momentum reversal on the massless orbit is the reversal of
+the spatial momentum. -/
+lemma masslessOrbitEquiv_neg (p : {p : P // p ≠ 0}) :
+    masslessOrbitEquiv hm ht ⟨-p.1, neg_ne_zero.2 p.2⟩ =
+      momentumReversal q (masslessOrbitEquiv hm ht p) :=
+  (masslessOrbitEquiv hm ht).symm.injective (Subtype.ext (by
+    rw [MeasurableEquiv.symm_apply_apply, masslessOrbitEquiv_symm_apply_val,
+      spatialPart_momentumReversal, spatialPart_masslessOrbitEquiv]))
 
 end Lorentz.Vector

@@ -8,6 +8,8 @@ module
 public import PhyslibFrontier.Relativity.Poincare.ParityWignerElement
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
+public import PhyslibFrontier.Relativity.Poincare.StandardBoost
+public import PhyslibFrontier.Relativity.SL2C.ParityLittleGroupEquiv
 /-!
 
 # Parity on Wigner's induced representations
@@ -29,8 +31,13 @@ The matrix `J` in `SL(2, ℂ)` takes `q` to its parity transform.
 Parity does not in general keep the spin representation. It turns the induced representation of
 `D` into the induced representation of `D` composed with parity on the little group,
 `Lorentz.SL2C.parityLittleGroupEquiv J hJ`. For a massless particle of helicity `-n / 2`, parity
-gives the helicity `n / 2`. These are wave functions on the orbit with no measure yet. The unitary
-operator on square-integrable wave functions is a further step.
+gives the helicity `n / 2`. For a massive particle with the standard boosts
+`Lorentz.ISL2C.standardBoost`, the matrix `J` can be the identity. Parity then just reverses the
+momentum, and keeps the spin representation.
+
+Parity keeps the length of the spin state, and momentum reversal keeps the invariant measures on
+the orbits. So parity sends square-integrable wave functions to square-integrable ones, with the
+same norm. Parity on the one-particle Hilbert space is `Lorentz.ISL2C.inducedUnitaryParity`.
 
 ## ii. Key results
 
@@ -44,12 +51,20 @@ operator on square-integrable wave functions is a further step.
   length of the spin state.
 - `Lorentz.ISL2C.inducedParity_inducedRepresentation_helicityRepresentation` : parity turns a
   massless particle of one helicity into a massless particle of the opposite helicity.
+- `Lorentz.ISL2C.inducedParity_standardBoost_apply` : with the standard boosts, parity on a
+  massive particle only reverses the momentum.
+- `Lorentz.ISL2C.inducedParity_standardBoost_inducedRepresentation` : with the standard boosts,
+  parity keeps the spin representation of a massive particle.
+- `Lorentz.ISL2C.memLp_inducedParity` : parity keeps square-integrable wave functions square
+  integrable.
 
 ## iii. Table of contents
 
 - A. Parity on wave functions
 - B. Poincaré transformations
 - C. Massless particles
+- D. Massive particles
+- E. Square-integrable wave functions
 
 ## iv. References
 
@@ -189,5 +204,109 @@ lemma inducedParity_inducedRepresentation_helicityRepresentation (ℏ : ℝ) {c 
         (inducedParity L J hJ (Vector.helicityRepresentation c hE n) ψ) := by
   rw [inducedParity_inducedRepresentation,
     Vector.helicityRepresentation_comp_parityLittleGroupEquiv]
+
+/-!
+
+## D. Massive particles
+
+-/
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, parity on the wave functions of a massive particle reverses the momentum and
+leaves the spin state unchanged. -/
+lemma inducedParity_standardBoost_apply {c : SpeedOfLight} {m : ℝ} (hm : 0 < m)
+    (hJ : toLorentzGroup 1 • (Vector.restMomentum c m : Vector 3) =
+      (parity : LorentzGroup 3) • Vector.restMomentum c m)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (Vector.restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup) V)
+    (ψ : MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3) → V)
+    (k : MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3)) :
+    inducedParity (standardBoost c hm) 1 hJ D ψ k = ψ (momentumReversal _ k) := by
+  have h : (⟨parityWignerElement (standardBoost c hm) 1 k,
+      parityWignerElement_mem_comap_stabilizer _ hJ k.2⟩ : (MulAction.stabilizer (restricted 3)
+        (Vector.restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup) = 1 :=
+    Subtype.ext (parityWignerElement_standardBoost hm k)
+  rw [inducedParity_apply, h, map_one, one_apply_eq_self]
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, parity turns every Poincaré transformation of the wave functions of a massive
+particle into its parity reflection, with the same spin representation. -/
+lemma inducedParity_standardBoost_inducedRepresentation (ℏ : ℝ) {c : SpeedOfLight} {m : ℝ}
+    (hm : 0 < m) (hJ : toLorentzGroup 1 • (Vector.restMomentum c m : Vector 3) =
+      (parity : LorentzGroup 3) • Vector.restMomentum c m)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+      (Vector.restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup) V) (g : ISL2C)
+    (ψ : MulAction.orbit (restricted 3) (Vector.restMomentum c m : Vector 3) → V) :
+    inducedParity (standardBoost c hm) 1 hJ D (inducedRepresentation ℏ (standardBoost c hm) D g ψ) =
+      inducedRepresentation ℏ (standardBoost c hm) D
+        ⟨(parity : LorentzGroup 3) • g.translation, parityConjugation g.lorentz⟩
+        (inducedParity (standardBoost c hm) 1 hJ D ψ) := by
+  rw [inducedParity_inducedRepresentation, parityLittleGroupEquiv_one_restMomentum hm.ne',
+    MulEquiv.toMonoidHom_eq_coe, MulEquiv.toMonoidHom_refl, MonoidHom.comp_id]
+
+/-!
+
+## E. Square-integrable wave functions
+
+-/
+
+section SquareIntegrable
+
+open MeasureTheory
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  {μ : Measure (MulAction.orbit (restricted 3) q)}
+
+/-- Parity sends wave functions that agree at almost every momentum to wave functions that agree
+at almost every momentum. -/
+lemma inducedParity_ae_eq (hμ : MeasurePreserving (momentumReversal q) μ μ)
+    {ψ φ : MulAction.orbit (restricted 3) q → V} (h : ψ =ᵐ[μ] φ) :
+    inducedParity L J hJ D ψ =ᵐ[μ] inducedParity L J hJ D φ := by
+  filter_upwards [hμ.quasiMeasurePreserving.ae_eq_comp h] with k hk
+  rw [inducedParity_apply, inducedParity_apply]
+  exact congrArg _ hk
+
+/-- Parity sends a measurable wave function on the orbit to a measurable one. -/
+lemma aestronglyMeasurable_inducedParity (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hμ : MeasurePreserving (momentumReversal q) μ μ) {ψ : MulAction.orbit (restricted 3) q → E}
+    (hψ : AEStronglyMeasurable ψ μ) : AEStronglyMeasurable (inducedParity L J hJ D ψ) μ :=
+  hD.comp_aestronglyMeasurable ((aestronglyMeasurable_parityWignerElement L hL hJ μ).prodMk
+    (hψ.comp_measurePreserving hμ))
+
+/-- For a unitary spin representation and a measure on the orbit kept by momentum reversal,
+parity sends a wave function whose norm is integrable to the power `p` to one with the same
+property. -/
+lemma memLp_inducedParity (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (hμ : MeasurePreserving (momentumReversal q) μ μ)
+    {ψ : MulAction.orbit (restricted 3) q → E} {p : ENNReal} (hψ : MemLp ψ p μ) :
+    MemLp (inducedParity L J hJ D ψ) p μ :=
+  (hψ.comp_measurePreserving hμ).congr_norm
+    (aestronglyMeasurable_inducedParity L J hJ hL D hD hμ hψ.aestronglyMeasurable)
+    (ae_of_all _ fun k => (norm_inducedParity_apply L J hJ D hD' ψ k).symm)
+
+/-- For a unitary spin representation and a measure on the orbit kept by momentum reversal,
+parity keeps the norm of a wave function in the space of functions whose norm is integrable to the
+power `p`. -/
+lemma eLpNorm_inducedParity (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ
+      ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup) E)
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × E => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖) (hμ : MeasurePreserving (momentumReversal q) μ μ)
+    {ψ : MulAction.orbit (restricted 3) q → E} (hψ : AEStronglyMeasurable ψ μ) (p : ENNReal) :
+    eLpNorm (inducedParity L J hJ D ψ) p μ = eLpNorm ψ p μ := by
+  rw [← eLpNorm_comp_measurePreserving hψ hμ]
+  exact eLpNorm_congr_norm_ae (aestronglyMeasurable_inducedParity L J hJ hL D hD hμ hψ)
+    (hψ.comp_measurePreserving hμ) (ae_of_all _ (norm_inducedParity_apply L J hJ D hD' ψ))
+
+end SquareIntegrable
 
 end Lorentz.ISL2C

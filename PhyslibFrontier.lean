@@ -988,6 +988,7 @@ import PhyslibFrontier.Relativity.Poincare.InducedHelicityMode
 import PhyslibFrontier.Relativity.Poincare.InducedParity
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
+import PhyslibFrontier.Relativity.Poincare.InducedUnitaryParity
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationContinuousSpin

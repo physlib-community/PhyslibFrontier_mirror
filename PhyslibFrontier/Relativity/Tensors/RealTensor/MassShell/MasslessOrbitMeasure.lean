@@ -46,6 +46,10 @@ at bounded energy is then integrable, and its field is smooth. The states whose 
 solutions of the wave equation are dense
 (`Lorentz.ISL2C.dense_contDiff_and_dAlembertian_planeWaveIntegral_masslessOrbitMeasure_eq_zero`).
 
+Parity reverses the momentum of a particle. In spatial coordinates this is the reflection
+`p ↦ -p`, which keeps Lebesgue measure and the weight `1 / (2 ‖p‖)`. So momentum reversal keeps
+the measure, as on the massive orbits.
+
 ## ii. Key results
 
 - `masslessOrbitMeasure` : a nonzero, σ-finite measure on the orbit.
@@ -62,12 +66,15 @@ solutions of the wave equation are dense
 - `integral_masslessOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_masslessOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
   coordinates.
+- `measurePreserving_momentumReversal_masslessOrbitMeasure` : momentum reversal keeps the
+  measure.
 
 ## iii. Table of contents
 
 - A. The measure in spatial coordinates
 - B. Lorentz invariance
 - C. Integrals in spatial coordinates
+- D. Momentum reversal
 
 ## iv. References
 
@@ -367,5 +374,33 @@ lemma integral_masslessOrbitMeasure {E : Type*} [NormedAddCommGroup E] [NormedSp
       (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   refine integral_congr_ae (ae_of_all _ fun p => ?_)
   by_cases hp : p = 0 <;> simp [G, hp]
+
+/-!
+## D. Momentum reversal
+-/
+
+/-- Reversing the momentum keeps the invariant measure on the massless orbit. -/
+lemma measurePreserving_momentumReversal_masslessOrbitMeasure :
+    MeasurePreserving (momentumReversal q) (masslessOrbitMeasure hm ht)
+      (masslessOrbitMeasure hm ht) := by
+  have he : MeasurableEmbedding (Subtype.val : {p : P // p ≠ 0} → P) :=
+    .subtypeVal (measurableSet_singleton 0).compl
+  refine ⟨(momentumReversal q).measurable, Measure.ext fun s hs => ?_⟩
+  rw [Measure.map_apply (momentumReversal q).measurable hs,
+    masslessOrbitMeasure_apply hm ht ((momentumReversal q).measurable hs),
+    masslessOrbitMeasure_apply hm ht hs]
+  have h : Subtype.val '' (masslessOrbitEquiv hm ht ⁻¹' (momentumReversal q ⁻¹' s)) =
+      Neg.neg ⁻¹' (Subtype.val '' (masslessOrbitEquiv hm ht ⁻¹' s)) := by
+    ext p
+    simp only [Set.mem_image, Set.mem_preimage]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨⟨-x.1, neg_ne_zero.2 x.2⟩, by rwa [masslessOrbitEquiv_neg], rfl⟩
+    · rintro ⟨x, hx, hxp⟩
+      refine ⟨⟨-x.1, neg_ne_zero.2 x.2⟩, ?_, by simp [hxp]⟩
+      rwa [masslessOrbitEquiv_neg, momentumReversal_momentumReversal]
+  rw [h, ← (Measure.measurePreserving_neg (volume : Measure P)).setLIntegral_comp_preimage
+    (he.measurableSet_image' ((masslessOrbitEquiv hm ht).measurable hs)) (by fun_prop)]
+  simp only [norm_neg]
 
 end Lorentz.Vector

@@ -39,6 +39,7 @@ one-particle spaces.
 - `Lorentz.SL2C.parityConjugation_parityConjugation` : it is its own inverse.
 - `Lorentz.SL2C.parityConjugation_of_mem_specialUnitaryGroup` : it fixes the lifts of rotations.
 - `Lorentz.SL2C.parityConjugation_of_isHermitian` : it inverts the lifts of pure boosts.
+- `Lorentz.SL2C.continuous_parityConjugation` : it is continuous.
 - `Lorentz.SL2C.parityConjugation_mem_comap_stabilizer` : it sends the lifted little group of a
   four-momentum to that of its parity transform.
 - `Lorentz.SL2C.parityConjugation_mul_mem_comap_stabilizer` : for an `SL(2, ℂ)` matrix `J` taking a
@@ -122,6 +123,11 @@ lemma parityConjugation_of_isHermitian {A : SL(2, ℂ)} (hA : A.1.IsHermitian) :
     parityConjugation A = A⁻¹ := by
   refine Subtype.ext ?_
   rw [coe_parityConjugation, SpecialLinearGroup.coe_inv, adjugate_conjTranspose, hA.eq]
+
+/-- The parity conjugate of an `SL(2, ℂ)` matrix depends continuously on the matrix. -/
+lemma continuous_parityConjugation : Continuous (parityConjugation : SL(2, ℂ) → SL(2, ℂ)) := by
+  have h : Continuous fun A : SL(2, ℂ) => A⁻¹ := continuous_inv
+  exact h.subtypeVal.matrix_conjTranspose.subtype_mk _
 
 /-!
 

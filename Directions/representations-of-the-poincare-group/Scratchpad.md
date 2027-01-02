@@ -879,9 +879,9 @@ Lemmas: `_apply` (`rfl`, the `toLp` of the transformed representative),
 `StandardLorentzTransformation.lean` section D `aestronglyMeasurable_wignerElement`
 (its proof turns measurable matrices into an `AEStronglyMeasurable` little-group family via
 `Topology.IsEmbedding.aestronglyMeasurable_comp_iff` and `SpecialLinearGroup.isClosedEmbedding_val`;
-reviewers rejected this as a separate lemma in `SL2C/Basic.lean`, being single-use maths; it is
-now the `private` helper `aestronglyMeasurable_of_measurable_coe` in that section, shared with
-`aestronglyMeasurable_inv_mul`). Tips:
+reviewers once rejected this as a separate lemma in `SL2C/Basic.lean` while it was single-use;
+now that four lemmas use it, it is the public
+`SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe` in `SL2C/Basic.lean`). Tips:
 `eLpNorm_norm`, `eLpNorm_congr_norm_ae` and `eLpNorm_comp_measurePreserving` need
 `AEStronglyMeasurable` hypotheses; for membership use `MemLp.congr_norm`,
 `MemLp.comp_measurePreserving` and `MemLp.aestronglyMeasurable`; `Matrix` gets
@@ -895,8 +895,9 @@ D hD hD' μ L' hL'`, the `Representation.Equiv` between the unitary induced repr
 measurable choices (`toLp` of `inducedRepresentationEquiv`); `_apply` (`rfl`), `coeFn_…` (a.e.),
 `_symm` (`rfl`, swapped choices), `norm_…`, `inner_…`, `_self` (= `refl`), `_trans`. Helpers:
 `StandardLorentzTransformation.lean` section D `measurable_coe_inv_mul`, `aestronglyMeasurable_inv_mul`
-(both share the embedding argument through the `private` helper
-`aestronglyMeasurable_of_measurable_coe`, also used by `aestronglyMeasurable_wignerElement`);
+(both share the embedding argument through the public helper
+`Lorentz.SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe`, also used by
+`aestronglyMeasurable_wignerElement`);
 `InducedRepresentation.lean` section G (no invariant measure needed, so a separate `section`
 to avoid the unused-instance linter): `inducedRepresentationEquiv_ae_eq`,
 `aestronglyMeasurable_…`, `eLpNorm_…`, `memLp_inducedRepresentationEquiv`. Tips: in
@@ -3732,8 +3733,8 @@ cited Peskin–Schroeder §3.6 with Parity (physics) `#Quantum_field_theory` and
 Next (not done): the Dirac equation for the parity and time-reversed fields of `L²` states follows
 from `diracOperator_gamma_inl_zero_parity_smul_eq_smul` / `diracOperator_timeReversal_eq_smul` applied to
 the dense smooth states (not stated); parity and time reversal for the massless Dirac (helicity)
-fields (parity exchanges the chiralities); time reversal for the helicity spaces, and parity on
-their `L²` spaces (parity on helicity wave functions is done, see `InducedParity.lean` below);
+fields (parity exchanges the chiralities); time reversal for the helicity spaces (parity on
+helicity wave functions and on their `L²` spaces is done, see `InducedUnitaryParity.lean` below);
 parity and time reversal of
 the light-front spin space and of the spin-one operators' helicity (no spin-one helicity operator
 yet).
@@ -4351,16 +4352,55 @@ New
 `congrArg₂ (fun A v => D A v) (Subtype.ext ?_) _`, `dsimp only` removes `↑⟨x, h⟩` before rewriting
 orbit points (else motive errors); `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff`
 plus `parity_smul_apply` gives the entries of any reversing `J`; a reversing `J` exists by
-`exists_toLorentzGroup_smul_masslessMomentum_eq` (`0 < E`). Next (left out to stay within 500
-lines, written and checked, about 90 lines): the massive case, `parityWignerElement (standardBoost
-c hm) 1 p = 1` (`rw [parityWignerElement, one_mul, standardBoost_parity_smul_eq_parityConjugation,
-map_inv, inv_mul_cancel]`), `parityLittleGroupEquiv 1 hJ = MulEquiv.refl _` at `restMomentum`
-(`m ≠ 0`, via `parityConjugation_of_mem_specialUnitaryGroup` and
-`mem_comap_stabilizer_restMomentum_iff`; needs the import of `RestMomentum/Basic.lean`), so with the
-standard boosts `inducedParity` is `ψ ↦ ψ ∘ momentumReversal` and keeps `D` (the wave-function
-analogue of `paritySpin`). Then: the `L²` version on
-`inducedUnitaryRepresentationHelicity` (needs measurability of `k ↦ (parityWignerElement (lightFrontBoost c hE) J k).1`,
-from that of `lightFrontBoost`, and the measure kept by `momentumReversal` on the
-massless orbit, the analogue of `measurePreserving_momentumReversal`), possibly an explicit formula
-for `N` with `lightFrontBoost` and `J = rotationAxis 1 π`, and time reversal the same way
+`exists_toLorentzGroup_smul_masslessMomentum_eq` (`0 < E`).
+
+Done: parity on the `L²` one-particle spaces (the massive case and the massless orbit measure
+included). `SL2C/ParityConjugation.lean` `continuous_parityConjugation`;
+`SL2C/ParityLittleGroupEquiv.lean` (now imports `RestMomentum/Basic.lean`)
+`continuous_parityLittleGroupEquiv`, `continuous_comp_parityLittleGroupEquiv_apply` (the `hD` for
+`D ∘ σ`; reviewers placed it there, not in the `L²` file) and section B
+`parityLittleGroupEquiv_one_restMomentum`
+(`m ≠ 0`, `J = 1`: the identity, via `parityConjugation_of_mem_specialUnitaryGroup`).
+`StandardBoost.lean` (now imports `ParityWignerElement.lean`) section E
+`parityWignerElement_standardBoost` (`= 1` with `J = 1`). `ParityWignerElement.lean` section C
+`measurable_coe_parityWignerElement`, `aestronglyMeasurable_parityWignerElement`, via
+`Lorentz.SL2C.aestronglyMeasurable_comap_stabilizer_of_measurable_coe` (now public, moved to
+`SL2C/Basic.lean` section B beside the other lifted-little-group lemmas, which now imports frontier
+`LorentzGroup/Restricted/Basic.lean` for the orbit's measurable space: reviewers rejected it in
+`StandardLorentzTransformation.lean`, since its statement never mentions standard transformations;
+reuse it for any little-group family with measurable matrices). `MasslessOrbitEquiv.lean` (now imports
+`MomentumReversal.lean`) section B `masslessOrbitEquiv_neg`; `MasslessOrbitMeasure.lean` section D
+`measurePreserving_momentumReversal_masslessOrbitMeasure` (the name carries the measure, since the
+massive `measurePreserving_momentumReversal` is in the same namespace). `InducedParity.lean` (now
+imports `StandardBoost.lean`, `ParityLittleGroupEquiv.lean`) section D
+`inducedParity_standardBoost_apply` (`ψ (momentumReversal _ k)`) and
+`inducedParity_standardBoost_inducedRepresentation` (keeps `D`); section E (any measure kept by
+momentum reversal, hypothesis `hμ : MeasurePreserving (momentumReversal q) μ μ`)
+`inducedParity_ae_eq`, `aestronglyMeasurable_inducedParity`, `memLp_inducedParity`,
+`eLpNorm_inducedParity`. New `Poincare/InducedUnitaryParity.lean`:
+`ISL2C.inducedUnitaryParity L hL hJ D hD hD' μ hμ : Lp E 2 μ →ₗᵢ[ℂ] Lp E 2 μ` (a
+`LinearIsometry`, `toLp` of `inducedParity`), `coeFn_…`, `norm_…`, `inner_…`,
+`coeFn_inducedUnitaryParity_inducedUnitaryParity` (twice: `D ⟨parityConjugation J * J, _⟩`),
+`inducedUnitaryParity_inducedUnitaryRepresentation` (`P U_D(g) = U_{D ∘ σ}(g') P`, invariant `μ`)
+and `inducedUnitaryParity_inducedUnitaryRepresentationHelicity` (`lightFrontBoost`, `μ₀`: helicity
+label `n` to `-n`). Tips: after rewriting with the general intertwining lemma, replace `D ∘ σ` by
+`simp only [helicityRepresentation_comp_parityLittleGroupEquiv]` (or, massive,
+`[parityLittleGroupEquiv_one_restMomentum hm.ne']`) (simp rewrites `D` with its dependent
+continuity proofs). Reviewers reject a closing `rfl` for `D.comp (MulEquiv.refl _).toMonoidHom = D`:
+rewrite with `MulEquiv.toMonoidHom_eq_coe, MulEquiv.toMonoidHom_refl, MonoidHom.comp_id`. They also
+reject `rw [inducedUnitaryRepresentationHelicity]` outside its file: use the technical
+`inducedUnitaryRepresentationHelicity_eq` (it as `inducedUnitaryRepresentation` with
+`lightFrontBoost` and `μ₀`), and `rw [parityWignerElement]` outside `ParityWignerElement.lean`: use
+the technical `parityWignerElement_eq`.
+Next: the massive `L²` corollary `inducedUnitaryParity_standardBoost_inducedUnitaryRepresentation`
+(standard boosts, `J = 1`, keeps `D`; left out to stay within 500 lines: `rw
+[inducedUnitaryParity_inducedUnitaryRepresentation]`, `simp only
+[parityLittleGroupEquiv_one_restMomentum hm.ne']`, then the three `MulEquiv`/`comp_id` rewrites
+above, if `simp` leaves the composite); surjectivity (a `LinearIsometryEquiv`; from the twice formula, since `D (parityConjugation J
+* J)` is unitary); `inducedUnitaryParity (standardBoost c hm) … (spinRepresentation c m n)` equals
+`paritySpin c hm n` (both are `f ∘ momentumReversal` a.e.; a lemma in `ParitySpin.lean` importing
+`InducedUnitaryParity.lean`), likewise for spin zero and (up to the intrinsic sign) spin one; a
+named parity operator on `inducedUnitaryRepresentationHelicity` (one definition per file, so a new
+file; reviewers reject local notations for long terms); possibly an explicit formula for the parity
+Wigner element with `lightFrontBoost` and `J = rotationAxis 1 π`; and time reversal the same way
 (antilinear, `D` conjugated).
