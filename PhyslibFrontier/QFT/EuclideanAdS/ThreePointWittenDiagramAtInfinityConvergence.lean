@@ -33,7 +33,8 @@ inequalities fails.
 Two of the divergences are also seen directly in the bulk, for scaling dimensions of any sign.
 When the three scaling dimensions together do not exceed `d`, the integrand falls off too slowly
 towards the boundary. When `Δ 2` is not less than `Δ 0 + Δ 1`, it falls off too slowly at large
-radial coordinate.
+radial coordinate. The range of convergence for scaling dimensions of any sign follows from that
+of the diagram with all three operators at finite points, and is proved with it.
 
 ## ii. Key results
 

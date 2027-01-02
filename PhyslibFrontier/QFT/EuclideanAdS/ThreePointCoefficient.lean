@@ -28,6 +28,8 @@ powers of the separations of three distinct boundary points gives the diagram it
 ## ii. Key results
 
 - `EuclideanAdS.threePointCoefficient` : the coefficient, as a function of the scaling dimensions.
+- `EuclideanAdS.threePointCoefficient_comp_perm` : it is unchanged when the three operators are
+  permuted.
 - `EuclideanAdS.threePointWittenDiagramAtInfinity_eq_threePointCoefficient` : it is the diagram
   with one operator at infinity and the other two at unit separation.
 - `EuclideanAdS.threePointWittenDiagram_eq_threePointCoefficient_div_dist_rpow` : the three-point
@@ -94,6 +96,26 @@ lemma threePointCoefficient_pos (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ : Δ 1 < Δ 2 
   exact div_pos (mul_pos (mul_pos (by positivity) (hΓ _ (by linarith)))
     (mul_pos (mul_pos (hΓ _ (by linarith)) (hΓ _ (by linarith))) (hΓ _ (by linarith))))
     (mul_pos (mul_pos (hΓ _ (by linarith)) (hΓ _ (by linarith))) (hΓ _ (by linarith)))
+
+/-- The coefficient of the holographic three-point function, written with sums and products of
+Gamma functions over the three operators. -/
+lemma threePointCoefficient_eq_prod (Δ : Fin 3 → ℝ) :
+    A.threePointCoefficient Δ =
+      A.radius ^ (d + 1) * π ^ (d / 2 : ℝ) / 2 * Gamma ((∑ i, Δ i - d) / 2) *
+        (∏ i, Gamma ((∑ j, Δ j) / 2 - Δ i)) / ∏ i, Gamma (Δ i) := by
+  rw [threePointCoefficient_eq, Fin.prod_univ_three, Fin.prod_univ_three, Fin.sum_univ_three,
+    show (Δ 0 + Δ 1 + Δ 2) / 2 - Δ 0 = (Δ 1 + Δ 2 - Δ 0) / 2 by ring,
+    show (Δ 0 + Δ 1 + Δ 2) / 2 - Δ 1 = (Δ 2 + Δ 0 - Δ 1) / 2 by ring,
+    show (Δ 0 + Δ 1 + Δ 2) / 2 - Δ 2 = (Δ 0 + Δ 1 - Δ 2) / 2 by ring]
+  ring
+
+/-- The coefficient of the holographic three-point function is unchanged when the scaling
+dimensions of the three operators are permuted. -/
+lemma threePointCoefficient_comp_perm (σ : Equiv.Perm (Fin 3)) :
+    A.threePointCoefficient (Δ ∘ σ) = A.threePointCoefficient Δ := by
+  simp only [threePointCoefficient_eq_prod, Function.comp_apply]
+  rw [Equiv.sum_comp σ Δ, Equiv.prod_comp σ fun i => Gamma ((∑ j, Δ j) / 2 - Δ i),
+    Equiv.prod_comp σ fun i => Gamma (Δ i)]
 
 /-!
 

@@ -21,7 +21,9 @@ bulk-to-boundary propagators, of scaling dimensions `Δ i` and boundary points `
 The normalisation constants of the propagators come out of the integral over anti-de Sitter space.
 So the three-point function is the diagram of unnormalised propagators times these constants and
 minus the coupling. Where that diagram converges, the three-point function is a product of Gamma
-functions divided by powers of the separations of the boundary points.
+functions divided by powers of the separations of the boundary points. As the third boundary
+point goes to infinity, the three-point function, rescaled to stay finite, tends to the same
+constants times the diagram with its third operator at infinity.
 
 ## ii. Key results
 
@@ -30,11 +32,14 @@ functions divided by powers of the separations of the boundary points.
 - `EuclideanAdS.threePointFunction_eq_mul_threePointWittenDiagram` : it is the diagram of
   unnormalised propagators times the normalisation constants and minus the coupling.
 - `EuclideanAdS.threePointFunction_eq_div_dist_rpow` : the three-point function in closed form.
+- `EuclideanAdS.tendsto_norm_rpow_mul_threePointFunction_cobounded` : its limit as the third
+  boundary point goes to infinity.
 
 ## iii. Table of contents
 
 - A. The three-point function
 - B. The three-point function in closed form
+- C. The third operator at infinity
 
 ## iv. References
 
@@ -51,7 +56,8 @@ functions divided by powers of the separations of the boundary points.
 
 noncomputable section
 
-open MeasureTheory Real
+open MeasureTheory Real Filter
+open scoped Topology
 
 namespace EuclideanAdS
 
@@ -125,5 +131,27 @@ lemma threePointFunction_eq_div_dist_rpow (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ : Δ
     A.threePointWittenDiagram_eq_threePointCoefficient_div_dist_rpow h₀ h₁ h₂ hd h₀₁ h₀₂ h₁₂,
     threePointCoefficient_eq, Fin.prod_univ_three, hπ]
   field_simp
+
+/-!
+
+## C. The third operator at infinity
+
+-/
+
+/-- As the third boundary point `y₂` goes to infinity, with the other two fixed and distinct, the
+holographic three-point function times the norm `‖y₂‖` to the power twice the third scaling
+dimension tends to minus the coupling times the normalisation constants of the three propagators
+times the three-point Witten diagram with its third operator at infinity. If the integrals diverge
+Lean returns zero for both. -/
+lemma tendsto_norm_rpow_mul_threePointFunction_cobounded {y₀ y₁ : Space d} (hy : y₀ ≠ y₁) :
+    Tendsto
+      (fun y₂ : Space d => ‖y₂‖ ^ (2 * Δ 2) * A.threePointFunction coupling Δ ![y₀, y₁, y₂])
+      (Bornology.cobounded (Space d))
+      (𝓝 (-coupling * (∏ i, Gamma (Δ i) / (π ^ (d / 2 : ℝ) * Gamma (Δ i - d / 2))) *
+        A.threePointWittenDiagramAtInfinity Δ y₀ y₁)) := by
+  refine ((A.tendsto_norm_rpow_mul_threePointWittenDiagram_cobounded (Δ := Δ) hy).const_mul
+    (-coupling * ∏ i, Gamma (Δ i) / (π ^ (d / 2 : ℝ) * Gamma (Δ i - d / 2)))).congr fun y₂ => ?_
+  rw [A.threePointFunction_eq_mul_threePointWittenDiagram]
+  ring
 
 end EuclideanAdS

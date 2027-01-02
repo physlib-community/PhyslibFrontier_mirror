@@ -28,6 +28,10 @@ of operators the diagram is divided by the separation of their boundary points, 
 the sum of their scaling dimensions minus the third. The coefficient in front is the diagram with
 one operator at infinity and the other two at unit separation.
 
+The diagram with its third operator at infinity is also the limit of the diagram as the third
+boundary point goes to infinity, once the diagram is rescaled by the power of the distance of that
+point from the origin that keeps its propagator finite.
+
 ## ii. Key results
 
 - `EuclideanAdS.threePointWittenDiagram` : the diagram, as a function of the scaling dimensions
@@ -40,6 +44,8 @@ one operator at infinity and the other two at unit separation.
   inversion that sends the operator at the origin to infinity.
 - `EuclideanAdS.threePointWittenDiagram_eq_div_dist_rpow` : its dependence on the separations
   of the boundary points.
+- `EuclideanAdS.tendsto_norm_rpow_mul_threePointWittenDiagram_cobounded` : its limit as the third
+  boundary point goes to infinity.
 
 ## iii. Table of contents
 
@@ -47,6 +53,7 @@ one operator at infinity and the other two at unit separation.
 - B. Exchange symmetry
 - C. Conformal covariance
 - D. The conformal three-point form
+- E. The third operator at infinity
 
 ## iv. References
 
@@ -63,7 +70,8 @@ one operator at infinity and the other two at unit separation.
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory Filter
+open scoped Topology
 
 namespace EuclideanAdS
 
@@ -256,5 +264,63 @@ lemma threePointWittenDiagram_eq_div_dist_rpow {u : Space d} (hu : ‖u‖ = 1) 
   congr 2
   push_cast
   ring
+
+/-!
+
+## E. The third operator at infinity
+
+-/
+
+/-- The three-point Witten diagram of three distinct boundary points is the diagram with its third
+operator at infinity and the other two at the same points, divided by powers of the distances of
+those two points from the third. If the integrals diverge Lean returns zero for both diagrams. -/
+lemma threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_div_dist_rpow
+    (h₀₁ : y 0 ≠ y 1) (h₀₂ : y 0 ≠ y 2) (h₁₂ : y 1 ≠ y 2) :
+    A.threePointWittenDiagram Δ y = A.threePointWittenDiagramAtInfinity Δ (y 0) (y 1) /
+      (dist (y 1) (y 2) ^ (Δ 1 + Δ 2 - Δ 0) * dist (y 2) (y 0) ^ (Δ 2 + Δ 0 - Δ 1)) := by
+  have : Nontrivial (Space d) := ⟨⟨y 0, y 1, h₀₁⟩⟩
+  obtain ⟨u, hu⟩ := exists_norm_eq (Space d) zero_le_one
+  have hr : 0 < dist (y 0) (y 1) := dist_pos.mpr h₀₁
+  rw [A.threePointWittenDiagram_eq_div_dist_rpow hu h₀₁ h₀₂ h₁₂,
+    A.threePointWittenDiagramAtInfinity_eq_dist_rpow_mul hu h₀₁,
+    show Δ 2 - Δ 0 - Δ 1 = -(Δ 0 + Δ 1 - Δ 2) by ring, Real.rpow_neg hr.le]
+  field_simp
+
+/-- As the third boundary point `y₂` goes to infinity, with the other two fixed and distinct, the
+three-point Witten diagram times the norm `‖y₂‖` to the power twice the third scaling dimension
+tends to the diagram with its third operator at infinity. If the integrals diverge Lean returns
+zero for both diagrams. -/
+lemma tendsto_norm_rpow_mul_threePointWittenDiagram_cobounded {y₀ y₁ : Space d} (hy : y₀ ≠ y₁) :
+    Tendsto (fun y₂ : Space d => ‖y₂‖ ^ (2 * Δ 2) * A.threePointWittenDiagram Δ ![y₀, y₁, y₂])
+      (Bornology.cobounded (Space d)) (𝓝 (A.threePointWittenDiagramAtInfinity Δ y₀ y₁)) := by
+  have hn := tendsto_norm_cobounded_atTop (E := Space d)
+  have hratio (a : Space d) (s : ℝ) : Tendsto (fun y₂ : Space d => (‖y₂‖ / dist a y₂) ^ s)
+      (Bornology.cobounded (Space d)) (𝓝 1) := by
+    have h : Tendsto (fun y₂ : Space d => dist a y₂ / ‖y₂‖) (Bornology.cobounded (Space d))
+        (𝓝 1) := by
+      rw [tendsto_iff_dist_tendsto_zero]
+      refine squeeze_zero' (.of_forall fun _ => dist_nonneg) ?_
+        ((tendsto_const_nhds (x := ‖a‖)).div_atTop hn)
+      filter_upwards [hn.eventually_gt_atTop 0] with y₂ h₂
+      rw [Real.dist_eq, div_sub_one h₂.ne', abs_div, abs_of_pos h₂]
+      gcongr
+      simpa using abs_dist_sub_le a 0 y₂
+    simpa using (h.inv₀ one_ne_zero).rpow_const (p := s) (Or.inl (by simp))
+  have hlim := ((hratio y₁ (Δ 1 + Δ 2 - Δ 0)).mul (hratio y₀ (Δ 2 + Δ 0 - Δ 1))).mul_const
+    (A.threePointWittenDiagramAtInfinity Δ y₀ y₁)
+  rw [mul_one, one_mul] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [hn.eventually_gt_atTop (max ‖y₀‖ ‖y₁‖)] with y₂ h₂
+  have h₀₂ : y₀ ≠ y₂ := fun h => ((le_max_left ‖y₀‖ ‖y₁‖).trans_lt h₂).ne' (h ▸ rfl)
+  have h₁₂ : y₁ ≠ y₂ := fun h => ((le_max_right ‖y₀‖ ‖y₁‖).trans_lt h₂).ne' (h ▸ rfl)
+  have hp : 0 < ‖y₂‖ := (norm_nonneg y₀).trans_lt ((le_max_left ‖y₀‖ ‖y₁‖).trans_lt h₂)
+  have h₀ : 0 < dist y₀ y₂ := dist_pos.mpr h₀₂
+  have h₁ : 0 < dist y₁ y₂ := dist_pos.mpr h₁₂
+  rw [A.threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_div_dist_rpow
+    (y := ![y₀, y₁, y₂]) hy h₀₂ h₁₂]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  rw [dist_comm y₂ y₀, Real.div_rpow hp.le h₁.le, Real.div_rpow hp.le h₀.le,
+    show 2 * Δ 2 = Δ 1 + Δ 2 - Δ 0 + (Δ 2 + Δ 0 - Δ 1) by ring, Real.rpow_add hp]
+  field_simp
 
 end EuclideanAdS

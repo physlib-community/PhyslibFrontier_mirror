@@ -28,6 +28,10 @@ diverges where the vertex approaches the rest of the boundary. Both are shown af
 and an inversion, which move the third boundary point to infinity and preserve the volume of
 anti-de Sitter space.
 
+Read backwards, the same inversion gives the range of convergence of the diagram with its third
+operator at infinity and the other two at distinct boundary points. It converges under the same
+four conditions, for scaling dimensions of any sign.
+
 ## ii. Key results
 
 - `EuclideanAdS.threePointWittenDiagram_pos` : the diagram is positive where it converges.
@@ -37,12 +41,15 @@ anti-de Sitter space.
   exactly when the diagram with its third operator at infinity does, at the inverted points.
 - `EuclideanAdS.integrable_prod_scalarBulkToBoundaryPropagator_iff` : the diagram converges
   exactly under the four conditions.
+- `EuclideanAdS.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_ne` : so does the
+  diagram with its third operator at infinity.
 
 ## iii. Table of contents
 
 - A. Positivity and convergence
 - B. Convergence under permutations, translations and the inversion
 - C. The range of convergence
+- D. The range of convergence with one operator at infinity
 
 ## iv. References
 
@@ -195,5 +202,39 @@ lemma integrable_prod_scalarBulkToBoundaryPropagator_iff (h₀₁ : y 0 ≠ y 1)
       ((A.integrable_prod_scalarBulkToBoundaryPropagator_comp_perm_iff _).mpr h)
   · exact A.not_integrable_prod_scalarBulkToBoundaryPropagator_of_add_le hΔ h₀₂ h₁₂ h
   · exact A.not_integrable_prod_scalarBulkToBoundaryPropagator hΔ h₀₁ h₀₂ h₁₂ h
+
+/-!
+
+## D. The range of convergence with one operator at infinity
+
+-/
+
+/-- The three-point Witten diagram with its third operator at infinity and the other two at
+distinct boundary points converges exactly when each scaling dimension is less than the sum of the
+other two and the three together exceed the dimension of the boundary. -/
+lemma integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_ne {y₀ y₁ : Space d}
+    (hy : y₀ ≠ y₁) :
+    Integrable (fun p : ℝ × Space d => scalarBulkToBoundaryPropagator (Δ 0) y₀ p *
+      scalarBulkToBoundaryPropagator (Δ 1) y₁ p * p.1 ^ Δ 2) A.volumeMeasure ↔
+      (Δ 0 < Δ 1 + Δ 2 ∧ Δ 1 < Δ 2 + Δ 0 ∧ Δ 2 < Δ 0 + Δ 1) ∧ d < Δ 0 + Δ 1 + Δ 2 := by
+  have h₁ : y₀ - y₁ ≠ 0 := sub_ne_zero.mpr hy
+  have h₀ : y₀ - y₁ + (y₀ - y₁) ≠ 0 := by
+    rw [← two_smul ℝ]
+    exact smul_ne_zero two_ne_zero h₁
+  have hw (v : Space d) (hv : v ≠ 0) : EuclideanGeometry.inversion 0 1 v ≠ 0 :=
+    (EuclideanGeometry.inversion_eq_center one_ne_zero).not.mpr hv
+  have ha := A.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_add_iff (Δ := Δ)
+    (y₀ := y₀ - y₁ + (y₀ - y₁)) (y₁ := y₀ - y₁) (y₁ - (y₀ - y₁))
+  have hi := A.integrable_prod_scalarBulkToBoundaryPropagator_iff_inversion (Δ := Δ)
+    (y := ![EuclideanGeometry.inversion 0 1 (y₀ - y₁ + (y₀ - y₁)),
+      EuclideanGeometry.inversion 0 1 (y₀ - y₁), 0]) (hw _ h₀) (hw _ h₁)
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, sub_zero,
+    EuclideanGeometry.inversion_inversion (0 : Space d) (one_ne_zero (α := ℝ))] at hi
+  rw [show y₀ - y₁ + (y₀ - y₁) + (y₁ - (y₀ - y₁)) = y₀ by abel,
+    show y₀ - y₁ + (y₁ - (y₀ - y₁)) = y₁ by abel] at ha
+  rw [ha, ← hi]
+  exact A.integrable_prod_scalarBulkToBoundaryPropagator_iff
+    (fun h => h₁ (add_eq_right.mp (EuclideanGeometry.inversion_injective 0 one_ne_zero h)))
+    (hw _ h₀) (hw _ h₁)
 
 end EuclideanAdS

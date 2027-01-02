@@ -22,7 +22,9 @@ boundary operator. We leave out the normalisation constant of the propagator.
 
 The propagator solves the Klein–Gordon equation for the squared mass `massSq` fixed by
 `massSq * radius² = Δ (Δ − d)`, where `radius` is the anti-de Sitter radius. It also transforms
-covariantly under the conformal maps of the boundary, extended into the bulk.
+covariantly under the conformal maps of the boundary, extended into the bulk. As the boundary
+point goes to infinity the propagator, rescaled to stay finite, becomes the power `z ^ Δ` of the
+radial coordinate.
 
 ## ii. Key results
 
@@ -30,13 +32,16 @@ covariantly under the conformal maps of the boundary, extended into the bulk.
 - `EuclideanAdS.laplaceBeltrami_scalarBulkToBoundaryPropagator_sub_mul_eq_zero` :
   its Klein–Gordon equation.
 - `EuclideanAdS.scalarBulkToBoundaryPropagator_inversion` : its covariance under inversion.
+- `EuclideanAdS.tendsto_norm_rpow_mul_scalarBulkToBoundaryPropagator_cobounded` : its limit as
+  the boundary point goes to infinity.
 
 ## iii. Table of contents
 
 - A. The propagator
 - B. Conformal covariance
-- C. Derivatives
-- D. The Klein–Gordon equation
+- C. The boundary point at infinity
+- D. Derivatives
+- E. The Klein–Gordon equation
 
 ## iv. References
 
@@ -232,7 +237,48 @@ lemma scalarBulkToBoundaryPropagator_zero_inversion {p : ℝ × Space d} (hz : 0
 
 /-!
 
-## C. Derivatives
+## C. The boundary point at infinity
+
+-/
+
+/-- The bulk-to-boundary propagator to a bulk point of positive radial coordinate is continuous in
+the boundary point. -/
+lemma continuous_scalarBulkToBoundaryPropagator_left (Δ : ℝ) {p : ℝ × Space d} (hz : 0 < p.1) :
+    Continuous fun y => scalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have hD (y : Space d) : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  simp only [scalarBulkToBoundaryPropagator_eq]
+  exact (continuous_const.div (by fun_prop) fun y => (hD y).ne').rpow_const
+    fun y => Or.inl (div_pos hz (hD y)).ne'
+
+/-- As the boundary point `y` goes to infinity, the bulk-to-boundary propagator from `y` times the
+norm `‖y‖` to the power twice the scaling dimension `Δ` tends to the radial coordinate of the bulk
+point to the power `Δ`. -/
+lemma tendsto_norm_rpow_mul_scalarBulkToBoundaryPropagator_cobounded (Δ : ℝ) {p : ℝ × Space d}
+    (hz : 0 < p.1) :
+    Filter.Tendsto (fun y : Space d => ‖y‖ ^ (2 * Δ) * scalarBulkToBoundaryPropagator Δ y p)
+      (Bornology.cobounded (Space d)) (𝓝 (p.1 ^ Δ)) := by
+  have hq : 0 < (inversion p).1 := inversion_fst_pos_iff.mpr hz
+  have h0 : Filter.Tendsto (fun y : Space d => EuclideanGeometry.inversion 0 1 y)
+      (Bornology.cobounded (Space d)) (𝓝 0) := by
+    rw [tendsto_iff_dist_tendsto_zero]
+    refine (tendsto_inv_atTop_zero.comp (tendsto_norm_cobounded_atTop (E := Space d))).congr
+      fun y => ?_
+    rw [EuclideanGeometry.dist_inversion_center, one_pow, dist_zero_right, one_div,
+      Function.comp_apply]
+  have hc := ((continuous_scalarBulkToBoundaryPropagator_left Δ hq).tendsto 0).comp h0
+  rw [scalarBulkToBoundaryPropagator_zero_inversion hz] at hc
+  refine hc.congr' ?_
+  filter_upwards [(tendsto_norm_cobounded_atTop (E := Space d)).eventually_gt_atTop 0] with y hy
+  have h := scalarBulkToBoundaryPropagator_apply_inversion (Δ := Δ) hq (norm_pos_iff.mp hy)
+  rw [inversion_inversion] at h
+  rw [Function.comp_apply, h, ← rpow_natCast, ← rpow_mul hy.le, ← mul_assoc, ← rpow_add hy]
+  simp
+
+/-!
+
+## D. Derivatives
 
 -/
 
@@ -334,7 +380,7 @@ lemma laplacian_scalarBulkToBoundaryPropagator (hz : 0 < z) :
 
 /-!
 
-## D. The Klein–Gordon equation
+## E. The Klein–Gordon equation
 
 -/
 

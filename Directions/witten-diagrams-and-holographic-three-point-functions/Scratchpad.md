@@ -186,6 +186,32 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     `Δ 0 + Δ 1 ≤ Δ 2` (`…_of_add_le`). The result is
     `integrable_prod_scalarBulkToBoundaryPropagator_iff`: at three distinct points the integrand is
     integrable iff `tri` and `d < Δ 0 + Δ 1 + Δ 2`, with no other hypothesis.
+- The operator at infinity as a limit, the symmetry of the coefficient and the AdS₄ propagator.
+  - `ScalarBulkToBoundaryPropagator.lean`, section C: the propagator at `z > 0` is continuous in
+    the boundary point (`continuous_scalarBulkToBoundaryPropagator_left`), and
+    `‖y‖ ^ (2 * Δ)` times the propagator from `y` tends to `z ^ Δ` as `y` goes to infinity
+    (`tendsto_norm_rpow_mul_scalarBulkToBoundaryPropagator_cobounded`, through the inversion).
+  - `ThreePointWittenDiagram.lean`, section E: at three distinct points the diagram is
+    `threePointWittenDiagramAtInfinity Δ (y 0) (y 1)` divided by
+    `dist (y 1) (y 2) ^ (Δ 1 + Δ 2 − Δ 0) * dist (y 2) (y 0) ^ (Δ 2 + Δ 0 − Δ 1)`
+    (`threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_div_dist_rpow`), and for
+    `y₀ ≠ y₁`, `‖y₂‖ ^ (2 * Δ 2)` times the diagram at `![y₀, y₁, y₂]` tends to the diagram at
+    infinity as `y₂` goes to infinity (`tendsto_norm_rpow_mul_threePointWittenDiagram_cobounded`).
+    Neither has a hypothesis on the scaling dimensions. `ThreePointFunction.lean`, section C, has
+    the same limit for the three-point function with its coupling and normalisation constants
+    (`tendsto_norm_rpow_mul_threePointFunction_cobounded`).
+  - `ThreePointWittenDiagramConvergence.lean`, section D:
+    `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_ne`, at `y₀ ≠ y₁` the integrand
+    of the diagram at infinity is integrable iff `tri` and `d < Δ 0 + Δ 1 + Δ 2`, for scaling
+    dimensions of any sign. It is stronger than the earlier `…_iff` and `…_iff_of_pos`, which stay
+    in the upstream file because the new proof goes through
+    `integrable_prod_scalarBulkToBoundaryPropagator_iff`.
+  - `ThreePointCoefficient.lean`: `threePointCoefficient_eq_prod` (the coefficient with sums and
+    products over `Fin 3`) and `threePointCoefficient_comp_perm` (unchanged under `Δ ∘ σ`).
+  - `BulkToBoundaryPropagator.lean` (the AdS₄ file, which now imports
+    `ScalarBulkToBoundaryPropagator.lean`): `bulkToBoundaryPropagator_slice_symm` and
+    `bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator`, the AdS₄ propagator at `X` is
+    the general-dimension one at `Space.slice 3 X`.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -196,8 +222,14 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 
 - `QFT/EuclideanAdS/BulkToBoundaryPropagator.lean` (another direction) defines
   `EuclideanAdS.bulkToBoundaryPropagator` for AdS₄ on `Space 4`. The general-dimension one is named
-  `scalarBulkToBoundaryPropagator` to avoid the clash. Relating the two at `d = 3`, radius 1
-  (through `Space.slice`) is a possible small step.
+  `scalarBulkToBoundaryPropagator` to avoid the clash. The AdS₄ file now imports the
+  general-dimension one and proves that the two agree at `d = 3` (see Done).
+- A limit as a boundary point goes to infinity is a limit along `Bornology.cobounded (Space d)`;
+  `tendsto_norm_cobounded_atTop` gives `‖y‖ → ∞` and, with `eventually_gt_atTop`, that `y` is
+  eventually away from any given points. No dominated convergence was needed for the diagram: the
+  conformal form relates it exactly to the diagram at infinity at finite `y 2`.
+- `![y₀, y₁, y₂] i` is evaluated by `simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+  Matrix.cons_val]`.
 - `measurePreserving_volumeMeasure_of_smul_map_volume` is the tool for invariance of the volume
   measure under a map that rescales Lebesgue measure by a constant. The inversion, whose Jacobian
   is not constant, goes through `lintegral_image_eq_lintegral_abs_det_fderiv_mul` instead. That
@@ -266,25 +298,18 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 The direction's targets (the propagator and its Klein–Gordon equation, the three-point diagram,
 its conformal dependence on the separations, and the coefficient in Gamma functions where the
 integral converges) are all in the library, and so are the three-point function with the coupling,
-sign and normalised propagators, the delta-function limit of the normalised propagator and the
-field built from a boundary value. Things that would round it off, none started:
+sign and normalised propagators, the delta-function limit of the normalised propagator, the field
+built from a boundary value, and the operator at infinity as a limit. One thing would round it
+off, not started:
 
 1. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`.
    It needs differentiation under the integral over the boundary points (twice in `z` and in
    `x`), with bounds on the derivatives of the propagator that are uniform near the bulk point.
    Also not proved: additivity of `scalarBulkField` in the boundary value, which needs
-   integrability of the propagator times each boundary value.
-2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
-   (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
-   formula (a product over the three operators), or from the diagram where it converges.
-3. The range of convergence of the diagram at infinity with no hypothesis on the signs:
-   `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_pos` still assumes `0 < Δ 0` and
-   `0 < Δ 1`. What is missing is divergence for `Δ 1 + Δ 2 ≤ Δ 0` (and the same with 0 and 1
-   exchanged) when `Δ 0 ≤ 0` or `Δ 1 ≤ 0`. It should follow from
-   `integrable_prod_scalarBulkToBoundaryPropagator_iff`: translate `y₀`, `y₁` so that neither is
-   the origin, write them as inversions of two points, and use `…_iff_inversion` backwards with
-   the third point at the origin.
-4. Relating `scalarBulkToBoundaryPropagator` at `d = 3`, radius 1, to the AdS₄
-   `bulkToBoundaryPropagator` of the other direction (see Notes).
-5. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
-   `y 2` goes to infinity (dominated convergence).
+   integrability of the propagator times each boundary value. A possible order: integrability of
+   the propagator times a bounded or integrable boundary value and additivity first, then the
+   uniform bounds on the derivatives, then the equation.
+
+A smaller thing nobody has asked for yet, only if a later change needs it: covariance of the AdS₄
+`bulkToBoundaryPropagator` under the conformal maps of the boundary, now one rewrite away through
+`bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator`.
