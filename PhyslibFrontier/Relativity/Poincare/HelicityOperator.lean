@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 /-!
 
 # The helicity operator of a massive particle
@@ -39,8 +40,9 @@ The helicity of a particle of spin `n / 2` with nonzero spatial momentum takes o
 operator solves the characteristic equation of the spin component along the z axis on these
 states. States of different helicities are orthogonal. A polynomial in the helicity operator
 applies the same polynomial in the spin component along the direction of motion at every
-four-momentum. The projections onto the helicities are such polynomials, in
-`Lorentz.ISL2C.helicityProjection`.
+four-momentum. On a state of definite helicity it multiplies by the value of the polynomial at
+that helicity. It commutes with every linear map that commutes with the helicity operator. The
+projections onto the helicities are such polynomials, in `Lorentz.ISL2C.helicityProjection`.
 
 ## ii. Key results
 
@@ -378,6 +380,38 @@ lemma coeFn_aeval_helicityOperator (p : Polynomial ℂ)
       map_mul (Polynomial.aeval _) (Polynomial.C a * Polynomial.X ^ m) Polynomial.X,
       Polynomial.aeval_X, map_mul (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)),
       mul_apply_eq_comp]
+
+/-- A polynomial in the helicity operator multiplies a state of definite helicity by the value of
+the polynomial at that helicity. -/
+lemma aeval_helicityOperator_apply_of_helicityOperator_eq_smul (p : Polynomial ℂ)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ} {a : ℂ} (ha : helicityOperator μ n f = a • f) :
+    Polynomial.aeval (helicityOperator μ n) p f = p.eval a • f := by
+  let φ : (Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →L[ℂ] Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+      →ₐ[ℂ] Module.End ℂ (Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ) :=
+    { ContinuousLinearMap.toLinearMapRingHom with commutes' := fun _ => rfl }
+  have h := Polynomial.aeval_algHom_apply φ (helicityOperator μ n) p
+  exact (congrArg (fun T : Module.End ℂ _ => T f) h).symm.trans
+    (Module.End.aeval_apply_of_mem_apply_eq_smul ha)
+
+/-- Every linear map of states that commutes with the helicity operator commutes with every
+polynomial in it. -/
+lemma aeval_helicityOperator_apply_of_forall_helicityOperator_apply (p : Polynomial ℂ)
+    {ν : Measure (MulAction.orbit (restricted 3) q)}
+    (T : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →ₗ[ℂ] Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ν)
+    (hT : ∀ f, T (helicityOperator μ n f) = helicityOperator ν n (T f))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ) :
+    T (Polynomial.aeval (helicityOperator μ n) p f) =
+      Polynomial.aeval (helicityOperator ν n) p (T f) := by
+  induction p using Polynomial.induction_on generalizing f with
+  | C b =>
+    simp only [Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self,
+      map_smul]
+  | add p q hp hq => rw [map_add, add_apply, map_add, hp, hq, map_add, add_apply]
+  | monomial m b h =>
+    rw [pow_succ, ← mul_assoc,
+      map_mul (Polynomial.aeval _) (Polynomial.C b * Polynomial.X ^ m) Polynomial.X,
+      map_mul (Polynomial.aeval _) (Polynomial.C b * Polynomial.X ^ m) Polynomial.X,
+      Polynomial.aeval_X, Polynomial.aeval_X, mul_apply_eq_comp, mul_apply_eq_comp, h, hT]
 
 /-- On states with nonzero spatial momentum, the helicity operator of a particle of spin `n / 2`
 solves the characteristic equation of the spin component along the z axis. -/

@@ -3754,8 +3754,11 @@ section E (any orbit, any measure; hypothesis "nonzero spatial momentum" is
 (a polynomial in `helicityOperator` acts pointwise by the polynomial in the matrix; induction
 with `Polynomial.induction_on`; reuse it for any functional calculus), `aeval_helicityOperator_prod_apply_eq_zero`,
 `exists_eq_of_helicityOperator_eq_smul` (eigenvalues are `n / 2 - l`; via
-`Polynomial.modByMonic_add_div` with `X - C a`, since `ContinuousLinearMap` has no
-`toLinearMapAlgHom` for Mathlib's `aeval_apply_of_hasEigenvector`) and
+`Polynomial.modByMonic_add_div` with `X - C a`; Mathlib has no bundled `AlgHom` from continuous
+to linear maps, but `{ ContinuousLinearMap.toLinearMapRingHom with commutes' := fun _ => rfl }`
+works with `Polynomial.aeval_algHom_apply`, and `aeval_helicityOperator_apply_of_helicityOperator_eq_smul`
+now uses it with Mathlib's `Module.End.aeval_apply_of_mem_apply_eq_smul`, as reviewers asked
+instead of an induction) and
 `inner_eq_zero_of_helicityOperator_eq_smul`. New `Poincare/HelicityProjection.lean` (reviewers
 wanted a named projection instead of the raw `aeval … (Lagrange.basis …)` in statements):
 `ISL2C.helicityProjection μ n l` (`aeval (helicityOperator μ n) (Lagrange.basis univ (fun k =>
@@ -3854,8 +3857,8 @@ every index in `n / 2 - k` / `n / 2 - l` glossed ("for `l = 0, 1, …, n`") in e
    Done), and so are helicity and `W^μ` under parity and time reversal, and the helicity values
    `n / 2 - l` with projections, decomposition and orthogonality (see Done). Next for
    helicity: the spectrum of `helicityOperator` as a bounded operator (`spectrum ℂ` is
-   `{n / 2 - l}` plus `0` when momenta with zero spatial part carry weight), the `helicityProjection`s as
-   orthogonal projections (`P_l P_l' = δ P_l`, self-adjoint), its behaviour under boosts along
+   `{n / 2 - l}` plus `0` when momenta with zero spatial part carry weight; the
+   `helicityProjection`s as orthogonal projections are done, see Done), its behaviour under boosts along
    the momentum, and light-front helicity. Next for `W`: a massless version
    (`W^μ = λ P^μ` on the helicity spaces) and `[W^μ, W^ν]`. The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
@@ -4260,3 +4263,33 @@ representations); a Hilbert space of covariant wave functions itself (the fibres
 square-integrable sections, or the image of the induced `L²` space under
 `polarizationRepresentationEquiv`, where the integral lemmas above give the norm); the Proca and
 photon potentials' Minkowski products under Poincaré transformations in position space.
+
+Done: the massive helicity projections are orthogonal projections. New ForMathlib
+`LinearAlgebra/Lagrange.lean`: `Lagrange.map_basisDivisor`, `Lagrange.map_basis` (mapping the
+coefficients of a Lagrange basis polynomial by a field hom gives the basis polynomial of the mapped
+nodes; with `algebraMap ℝ ℂ` it shows real nodes give real coefficients). `HelicityOperator.lean`
+section E: `aeval_helicityOperator_apply_of_helicityOperator_eq_smul` (a polynomial in `H` on an
+eigenstate multiplies by `p.eval a`) and `aeval_helicityOperator_apply_of_forall_helicityOperator_apply`
+(any linear map `T` commuting with `H` commutes with every polynomial in it; the measure of the
+target may differ; reuse it for any symmetry commuting with helicity). `HelicityProjection.lean`:
+section A `helicityProjection_apply_of_helicityOperator_eq_smul` (keeps eigenstates of its value),
+`_of_ne` (kills the others), `helicityProjection_helicityProjection_apply_self` /
+`_apply_of_ne` (idempotent, mutually annihilating, on states with nonzero spatial momentum),
+`helicityProjection_apply_eq_self_iff`; section B `aeval_helicityOperator_apply_eq_sum`
+(functional calculus) and `helicityOperator_apply_eq_sum_smul_helicityProjection` (spectral
+decomposition); new section C `isSelfAdjoint_helicityProjection` (via `Lagrange.map_basis`,
+`Polynomial.aeval_eq_sum_range`, `Polynomial.coeff_map` and `Complex.conj_ofReal`; there is no
+`StarModule ℝ` on CLMs, so keep the complex polynomial and do not use `aeval_map_algebraMap`;
+`isSelfAdjoint_sum` needs `(R := … →L[ℂ] …)` given), `sum_norm_sq_helicityProjection_apply`
+(Parseval), `norm_helicityProjection_apply_le`; new section E
+`helicityProjection_mem_domain_fourMomentumOperator`, `fourMomentumOperator_helicityProjection`,
+`inducedUnitaryRepresentation_ofTranslation_helicityProjection` (any `L`, `D`) and
+`inducedUnitaryRepresentationSpin_ofSL2C_helicityProjection` (`SU(2)`, `μₘ`). Cites Wikipedia
+Projection (linear algebra) `#Orthogonal_projections` (`wikipedia_projection_linear_algebra`).
+Tips: write `∑ l : Fin (n + 1), … ((n / 2 : ℂ) - l) …` (without the ascription `l` elaborates as
+`ℂ`); `(h : IsSelfAdjoint T).isSymmetric f g` does not `rw` on `inner ℂ (T f) _` (coercion to a
+linear map); state it as a `have` with the CLM form, proved by that term.
+Next for helicity: parity (`P H = -H P`, so `P P_l = P_{n - l} P`, in `ParitySpin.lean`, which
+would import `HelicityProjection.lean` through `TimeReversalSpin.lean`) and time reversal (`Θ P_l =
+P_l Θ`, needs the real coefficients as for self-adjointness, since `Θ` is antilinear) of the
+projections; the spectrum of `helicityOperator` as a bounded operator.

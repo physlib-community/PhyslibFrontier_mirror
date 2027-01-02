@@ -296,6 +296,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.BilinearForm.Symplec
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Complex.Module
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.CrossProduct
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Eigenspace.Commute
+import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Lagrange
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ConjTranspose
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.ExtendByZero
 import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Matrix.Kronecker

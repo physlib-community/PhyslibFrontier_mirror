@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.HelicityOperator
+public import PhyslibFrontier.Mathematics.ForMathlib.LinearAlgebra.Lagrange
 /-!
 
 # The helicity projections of a massive particle
@@ -33,6 +34,21 @@ definite helicity. Projections onto different helicities of such states are orth
 measure does not vanish on the momenta with nonzero spatial part, no projection is zero. So each of
 the `n + 1` helicities occurs.
 
+On states with nonzero spatial momentum the projections behave as orthogonal projections. Each
+projection keeps the states of its own helicity and sends those of the other helicities to zero.
+Projecting twice onto one helicity is projecting once, and projecting onto two different helicities
+gives zero. Each projection is self-adjoint, since the helicities are real. The squared norm of a
+state is the sum of the squared norms of its projections. For a normalized state, the probability
+of measuring the helicity `n / 2 - l` is the squared norm of its projection onto this helicity.
+This is the Born rule. The helicity operator is the sum of the helicities times their
+projections. This is its spectral decomposition. Any polynomial in the helicity operator is the
+same sum with the values of the polynomial.
+
+The projections commute with the four-momentum and with translations. For a massive particle whose
+states transform by `Lorentz.ISL2C.inducedUnitaryRepresentationSpin`, they also commute with the
+rotations of the little group `SU(2)`. So measuring the helicity is compatible with measuring the
+four-momentum, and the helicity parts of a state do not mix under translations and rotations.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.helicityProjection` : the projection onto the helicity `n / 2 - l`, for
@@ -47,14 +63,33 @@ the `n + 1` helicities occurs.
   which are states of definite helicity.
 - `Lorentz.ISL2C.inner_helicityProjection_helicityProjection_eq_zero` : projections onto different
   helicities are orthogonal.
+- `Lorentz.ISL2C.helicityOperator_apply_eq_sum_smul_helicityProjection` : on states with nonzero
+  spatial momentum, the helicity operator is the sum of the helicities times their projections.
+- `Lorentz.ISL2C.helicityProjection_helicityProjection_apply_self` : on states with nonzero spatial
+  momentum, projecting twice onto one helicity is projecting once.
+- `Lorentz.ISL2C.helicityProjection_helicityProjection_apply_of_ne` : on such states, projecting
+  onto two different helicities gives zero.
+- `Lorentz.ISL2C.helicityProjection_apply_eq_self_iff` : such a state is kept by a projection
+  exactly when it has the helicity of that projection.
+- `Lorentz.ISL2C.isSelfAdjoint_helicityProjection` : each projection is self-adjoint.
+- `Lorentz.ISL2C.sum_norm_sq_helicityProjection_apply` : the squared norm of a state with nonzero
+  spatial momentum is the sum of the squared norms of its projections.
 - `Lorentz.ISL2C.exists_helicityProjection_ne_zero` : the projection onto each helicity
   `n / 2 - l`, for `l = 0, 1, …, n`, is nonzero on some state with nonzero spatial momentum.
+- `Lorentz.ISL2C.fourMomentumOperator_helicityProjection` : each projection commutes with the
+  four-momentum.
+- `Lorentz.ISL2C.inducedUnitaryRepresentation_ofTranslation_helicityProjection` : each projection
+  commutes with translations.
+- `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_helicityProjection` : each projection
+  commutes with rotations of a massive particle.
 
 ## iii. Table of contents
 
 - A. The helicity projections
 - B. Splitting a state into definite helicities
-- C. Every helicity occurs
+- C. The helicity projections are orthogonal projections
+- D. Every helicity occurs
+- E. Helicity projections, four-momentum, translations and rotations
 
 ## iv. References
 
@@ -65,6 +100,9 @@ the `n + 1` helicities occurs.
 * Wikipedia, Lagrange polynomial, section Barycentric form, the Lagrange basis polynomials add up
   to one. <https://en.wikipedia.org/wiki/Lagrange_polynomial#Barycentric_form>.
   [ref: wikipedia_lagrange_polynomial]
+* Wikipedia, Projection (linear algebra), section Orthogonal projections, a projection is
+  orthogonal exactly when it is self-adjoint. <https://en.wikipedia.org/wiki/Projection_(linear_algebra)#Orthogonal_projections>.
+  [ref: wikipedia_projection_linear_algebra]
 * Wikipedia, Helicity (particle physics), section Overview, helicity as the projection of the spin
   onto the direction of the momentum.
   <https://en.wikipedia.org/wiki/Helicity_(particle_physics)#Overview>.
@@ -76,7 +114,7 @@ the `n + 1` helicities occurs.
 
 namespace Lorentz.ISL2C
 
-open Lorentz.Vector SL2C LorentzGroup MeasureTheory
+open Lorentz.Vector SL2C LorentzGroup MeasureTheory MatrixGroups
 open scoped Lorentz.Vector
 
 variable {q : Vector 3} (μ : Measure (MulAction.orbit (restricted 3) q)) (n : ℕ)
@@ -141,6 +179,55 @@ lemma helicityOperator_helicityProjection_apply (l : Fin (n + 1))
     one_apply_eq_self] at h
   exact sub_eq_zero.1 h
 
+/-- The projection onto the helicity `n / 2 - l` of a particle of spin `n / 2`, for
+`l = 0, 1, …, n`, keeps every state of this helicity. -/
+lemma helicityProjection_apply_of_helicityOperator_eq_smul (l : Fin (n + 1))
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : helicityOperator μ n f = ((n / 2 : ℂ) - l) • f) :
+    helicityProjection μ n l f = f := by
+  rw [helicityProjection_eq, aeval_helicityOperator_apply_of_helicityOperator_eq_smul μ n _ hf,
+    Lagrange.eval_basis_self (v := fun k : Fin (n + 1) => (n / 2 : ℂ) - k)
+      (lorentzAlgebra.diag_spinMatrix_two n ▸
+        lorentzAlgebra.injective_diag_spinMatrix_two n).injOn (Finset.mem_univ l), one_smul]
+
+/-- The projection onto the helicity `n / 2 - l` of a particle of spin `n / 2`, for
+`l = 0, 1, …, n`, sends every state of another helicity `n / 2 - l'` to zero. -/
+lemma helicityProjection_apply_of_helicityOperator_eq_smul_of_ne {l l' : Fin (n + 1)}
+    (hl : l ≠ l') {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : helicityOperator μ n f = ((n / 2 : ℂ) - l') • f) :
+    helicityProjection μ n l f = 0 := by
+  rw [helicityProjection_eq, aeval_helicityOperator_apply_of_helicityOperator_eq_smul μ n _ hf,
+    Lagrange.eval_basis_of_ne (v := fun k : Fin (n + 1) => (n / 2 : ℂ) - k) hl
+      (Finset.mem_univ l'), zero_smul]
+
+/-- Projecting a state with nonzero spatial momentum twice onto the same helicity gives its
+projection onto this helicity. -/
+lemma helicityProjection_helicityProjection_apply_self (l : Fin (n + 1))
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    helicityProjection μ n l (helicityProjection μ n l f) = helicityProjection μ n l f :=
+  helicityProjection_apply_of_helicityOperator_eq_smul μ n l
+    (helicityOperator_helicityProjection_apply μ n l f hf)
+
+/-- Projecting a state with nonzero spatial momentum onto one helicity and then onto another gives
+zero. -/
+lemma helicityProjection_helicityProjection_apply_of_ne {l l' : Fin (n + 1)} (hl : l ≠ l')
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    helicityProjection μ n l (helicityProjection μ n l' f) = 0 :=
+  helicityProjection_apply_of_helicityOperator_eq_smul_of_ne μ n hl
+    (helicityOperator_helicityProjection_apply μ n l' f hf)
+
+/-- A state of a particle of spin `n / 2` with nonzero spatial momentum is kept by the projection
+onto the helicity `n / 2 - l`, for `l = 0, 1, …, n`, exactly when it has this helicity. -/
+lemma helicityProjection_apply_eq_self_iff (l : Fin (n + 1))
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    helicityProjection μ n l f = f ↔ helicityOperator μ n f = ((n / 2 : ℂ) - l) • f := by
+  refine ⟨fun h => ?_, helicityProjection_apply_of_helicityOperator_eq_smul μ n l⟩
+  rw [← h]
+  exact helicityOperator_helicityProjection_apply μ n l f hf
+
 /-!
 
 ## B. Splitting a state into definite helicities
@@ -177,9 +264,78 @@ lemma inner_helicityProjection_helicityProjection_eq_zero {l l' : Fin (n + 1)} (
     (helicityOperator_helicityProjection_apply μ n l f hf)
     (helicityOperator_helicityProjection_apply μ n l' g hg)
 
+/-- On a state of a particle of spin `n / 2` with nonzero spatial momentum, a polynomial in the
+helicity operator is the sum over the helicities `n / 2 - l`, for `l = 0, 1, …, n`, of the value of
+the polynomial at the helicity times the projection onto it. -/
+lemma aeval_helicityOperator_apply_eq_sum (p : Polynomial ℂ)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    Polynomial.aeval (helicityOperator μ n) p f =
+      ∑ l : Fin (n + 1), p.eval ((n / 2 : ℂ) - l) • helicityProjection μ n l f := by
+  conv_lhs => rw [← (sum_helicityProjection_apply_eq_self_and_helicityOperator_eq_smul μ n f hf).1]
+  rw [map_sum]
+  exact Finset.sum_congr rfl fun l _ => aeval_helicityOperator_apply_of_helicityOperator_eq_smul
+    μ n p (helicityOperator_helicityProjection_apply μ n l f hf)
+
+/-- On a state of a particle of spin `n / 2` with nonzero spatial momentum, the helicity operator is
+the sum of the helicities `n / 2 - l`, for `l = 0, 1, …, n`, times the projections onto them. -/
+lemma helicityOperator_apply_eq_sum_smul_helicityProjection
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    helicityOperator μ n f = ∑ l : Fin (n + 1), ((n / 2 : ℂ) - l) • helicityProjection μ n l f := by
+  simpa using aeval_helicityOperator_apply_eq_sum μ n Polynomial.X f hf
+
 /-!
 
-## C. Every helicity occurs
+## C. The helicity projections are orthogonal projections
+
+-/
+
+/-- The projection onto each helicity of a particle of spin `n / 2` is self-adjoint. -/
+lemma isSelfAdjoint_helicityProjection (l : Fin (n + 1)) :
+    IsSelfAdjoint (helicityProjection μ n l) := by
+  have h : Lagrange.basis Finset.univ (fun k : Fin (n + 1) => (n / 2 : ℂ) - k) l =
+      (Lagrange.basis Finset.univ (fun k : Fin (n + 1) => (n / 2 : ℝ) - k) l).map
+        (algebraMap ℝ ℂ) := by
+    rw [Lagrange.map_basis]
+    exact congrArg (fun v => Lagrange.basis Finset.univ v l) (funext fun k => by simp)
+  rw [helicityProjection_eq, h, Polynomial.aeval_eq_sum_range]
+  refine isSelfAdjoint_sum (R := Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →L[ℂ]
+    Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ) _ fun i _ => ?_
+  rw [Polynomial.coeff_map]
+  exact (isSelfAdjoint_iff.2 (Complex.conj_ofReal _)).smul
+    ((isSelfAdjoint_helicityOperator μ n).pow i)
+
+/-- The squared norm of a state of a particle of spin `n / 2` with nonzero spatial momentum is the
+sum of the squared norms of its projections onto the helicities. -/
+lemma sum_norm_sq_helicityProjection_apply (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    ∑ l, ‖helicityProjection μ n l f‖ ^ 2 = ‖f‖ ^ 2 := by
+  have h (l : Fin (n + 1)) : ‖helicityProjection μ n l f‖ ^ 2 =
+      RCLike.re (inner ℂ f (helicityProjection μ n l f)) := by
+    have hs : inner ℂ (helicityProjection μ n l f) (helicityProjection μ n l f) =
+        inner ℂ f (helicityProjection μ n l (helicityProjection μ n l f)) :=
+      (isSelfAdjoint_helicityProjection μ n l).isSymmetric f _
+    rw [@norm_sq_eq_re_inner ℂ, hs, helicityProjection_helicityProjection_apply_self μ n l hf]
+  simp only [h]
+  rw [← map_sum, ← inner_sum,
+    (sum_helicityProjection_apply_eq_self_and_helicityOperator_eq_smul μ n f hf).1,
+    @norm_sq_eq_re_inner ℂ]
+
+/-- Projecting a state of a particle of spin `n / 2` with nonzero spatial momentum onto a helicity
+does not increase its norm. -/
+lemma norm_helicityProjection_apply_le (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    ‖helicityProjection μ n l f‖ ≤ ‖f‖ := by
+  refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 ?_
+  rw [← sum_norm_sq_helicityProjection_apply μ n f hf]
+  exact Finset.single_le_sum (f := fun l => ‖helicityProjection μ n l f‖ ^ 2)
+    (fun _ _ => sq_nonneg _) (Finset.mem_univ l)
+
+/-!
+
+## D. Every helicity occurs
 
 -/
 
@@ -221,5 +377,75 @@ lemma exists_helicityProjection_ne_zero [SigmaFinite μ]
   obtain ⟨i, hi⟩ := exists_helicityProjection_indicatorConstLp_ne_zero μ n l ht htt.ne hts ht0.ne'
   exact ⟨_, indicatorConstLp_ae_eq_zero_of_spatialPart_eq_zero ht htt.ne hts
     (EuclideanSpace.single i (1 : ℂ)), hi⟩
+
+/-!
+
+## E. Helicity projections, four-momentum, translations and rotations
+
+-/
+
+/-- The projection onto each helicity keeps the domain of the four-momentum operator along the
+four-vector `a`. -/
+lemma helicityProjection_mem_domain_fourMomentumOperator (l : Fin (n + 1)) (a : SpaceTime 3)
+    {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ} (hf : f ∈ (fourMomentumOperator μ a).domain) :
+    helicityProjection μ n l f ∈ (fourMomentumOperator μ a).domain := by
+  refine (Lp.memLp (helicityProjection μ n l
+    (((mem_domain_fourMomentumOperator_iff μ a f).1 hf).toLp _))).ae_eq ?_
+  filter_upwards [coeFn_helicityProjection μ n l f, coeFn_helicityProjection μ n l
+      (((mem_domain_fourMomentumOperator_iff μ a f).1 hf).toLp _),
+    ((mem_domain_fourMomentumOperator_iff μ a f).1 hf).coeFn_toLp] with k h1 h2 h3
+  rw [h1, h2, h3, map_smul]
+
+/-- The projection onto each helicity commutes with the four-momentum. -/
+lemma fourMomentumOperator_helicityProjection (l : Fin (n + 1)) (a : SpaceTime 3)
+    (f : (fourMomentumOperator (E := EuclideanSpace ℂ (Fin (n + 1))) μ a).domain) :
+    fourMomentumOperator μ a ⟨_, helicityProjection_mem_domain_fourMomentumOperator μ n l a f.2⟩ =
+      helicityProjection μ n l (fourMomentumOperator μ a f) := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_fourMomentumOperator μ a
+      ⟨_, helicityProjection_mem_domain_fourMomentumOperator μ n l a f.2⟩,
+    coeFn_helicityProjection μ n l (fourMomentumOperator μ a f),
+    coeFn_helicityProjection μ n l (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ),
+    coeFn_fourMomentumOperator μ a f] with k h1 h2 h3 h4
+  rw [h1, h2, h3, h4, map_smul]
+
+/-- Translations commute with the projection onto each helicity, for any choice of standard Lorentz
+transformations and any unitary spin representation of the little group. -/
+lemma inducedUnitaryRepresentation_ofTranslation_helicityProjection (ℏ : ℝ)
+    (L : StandardLorentzTransformation q) (hL : Measurable fun p => (L p).1)
+    (D : Representation ℂ ((MulAction.stabilizer (restricted 3) q).comap toRestrictedLorentzGroup)
+      (EuclideanSpace ℂ (Fin (n + 1))))
+    (hD : Continuous fun x : (MulAction.stabilizer (restricted 3) q).comap
+      toRestrictedLorentzGroup × EuclideanSpace ℂ (Fin (n + 1)) => D x.1 x.2)
+    (hD' : ∀ W v, ‖D W v‖ = ‖v‖)
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) μ] (l : Fin (n + 1))
+    (a : SpaceTime 3) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ) :
+    inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation a) (helicityProjection μ n l f) =
+      helicityProjection μ n l
+        (inducedUnitaryRepresentation ℏ L hL D hD hD' μ (ofTranslation a) f) :=
+  aeval_helicityOperator_apply_of_forall_helicityOperator_apply μ n _ _
+    (inducedUnitaryRepresentation_ofTranslation_helicityOperator μ n ℏ L hL D hD hD' a) f
+
+section MassiveOrbit
+
+variable (ℏ : ℝ) (c : SpeedOfLight) {m : ℝ} (hm : 0 < m)
+
+local notation "μₘ" => massiveOrbitMeasure (q := restMomentum c m)
+  (lt_of_lt_of_eq (pow_pos (mul_pos hm c.pos) 2)
+    (Eq.symm (minkowskiProduct_self_eq_of_mem_massShell (restMomentum_mem_massShell hm))))
+  (timeComponent_pos_of_mem_massShell (restMomentum_mem_massShell hm))
+
+/-- Lifted rotations in the little group `SU(2)` of the rest momentum commute with the projection
+onto each helicity of a massive particle of spin `n / 2`. -/
+lemma inducedUnitaryRepresentationSpin_ofSL2C_helicityProjection {R : SL(2, ℂ)}
+    (hR : R ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      (restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup)
+    (l : Fin (n + 1)) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) (helicityProjection μₘ n l f) =
+      helicityProjection μₘ n l (inducedUnitaryRepresentationSpin ℏ c hm n (ofSL2C R) f) :=
+  aeval_helicityOperator_apply_of_forall_helicityOperator_apply μₘ n _ _
+    (inducedUnitaryRepresentationSpin_ofSL2C_helicityOperator n ℏ c hm hR) f
+
+end MassiveOrbit
 
 end Lorentz.ISL2C
