@@ -42,12 +42,23 @@ state is the sum of the squared norms of its projections. For a normalized state
 of measuring the helicity `n / 2 - l` is the squared norm of its projection onto this helicity.
 This is the Born rule. The helicity operator is the sum of the helicities times their
 projections. This is its spectral decomposition. Any polynomial in the helicity operator is the
-same sum with the values of the polynomial.
+same sum with the values of the polynomial. Consider a map of states which sends states of each
+helicity to states of a definite helicity, different helicities to different ones. It turns each
+projection into the projection onto the image helicity. The helicity may also stay the same. Parity
+and time reversal are such maps. Parity reverses each helicity, and time reversal keeps it.
 
 The projections commute with the four-momentum and with translations. For a massive particle whose
 states transform by `Lorentz.ISL2C.inducedUnitaryRepresentationSpin`, they also commute with the
 rotations of the little group `SU(2)`. So measuring the helicity is compatible with measuring the
 four-momentum, and the helicity parts of a state do not mix under translations and rotations.
+
+For the Lorentz-invariant measure on a massive momentum orbit, the four-momentum with zero spatial
+momentum is a single point, of measure zero. So every state has nonzero spatial momentum almost
+everywhere, and the results above hold for every state. Each projection is then an orthogonal
+projection, idempotent and self-adjoint, of operator norm one. Its range is the space of states of
+its helicity. The helicity operator is the sum of the helicities times their projections, as an
+identity of operators. These projections determine the spectrum of the helicity operator, in
+`Lorentz.ISL2C.spectrum_helicityOperator_massiveOrbitMeasure`.
 
 ## ii. Key results
 
@@ -76,12 +87,25 @@ four-momentum, and the helicity parts of a state do not mix under translations a
   spatial momentum is the sum of the squared norms of its projections.
 - `Lorentz.ISL2C.exists_helicityProjection_ne_zero` : the projection onto each helicity
   `n / 2 - l`, for `l = 0, 1, …, n`, is nonzero on some state with nonzero spatial momentum.
+- `Lorentz.ISL2C.helicityProjection_apply_eq_of_forall_helicityOperator_eq_smul` : a map of states
+  sending each helicity to a definite helicity, different ones to different ones, turns each
+  projection into the projection onto the image helicity.
 - `Lorentz.ISL2C.fourMomentumOperator_helicityProjection` : each projection commutes with the
   four-momentum.
 - `Lorentz.ISL2C.inducedUnitaryRepresentation_ofTranslation_helicityProjection` : each projection
   commutes with translations.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_helicityProjection` : each projection
   commutes with rotations of a massive particle.
+- `Lorentz.ISL2C.isStarProjection_helicityProjection_massiveOrbitMeasure` : on a massive orbit,
+  each projection is an orthogonal projection.
+- `Lorentz.ISL2C.mem_range_helicityProjection_massiveOrbitMeasure_iff` : on a massive orbit, the
+  range of each projection is the space of states of its helicity.
+- `Lorentz.ISL2C.helicityProjection_mul_helicityProjection_massiveOrbitMeasure_of_ne` : on a massive
+  orbit, projections onto different helicities multiply to zero.
+- `Lorentz.ISL2C.helicityOperator_massiveOrbitMeasure_eq_sum_smul_helicityProjection` : on a
+  massive orbit, the helicity operator is the sum of the helicities times their projections.
+- `Lorentz.ISL2C.norm_helicityProjection_massiveOrbitMeasure` : on a massive orbit, each
+  projection has operator norm one.
 
 ## iii. Table of contents
 
@@ -90,6 +114,7 @@ four-momentum, and the helicity parts of a state do not mix under translations a
 - C. The helicity projections are orthogonal projections
 - D. Every helicity occurs
 - E. Helicity projections, four-momentum, translations and rotations
+- F. The spectral decomposition of the helicity of a massive particle
 
 ## iv. References
 
@@ -263,6 +288,26 @@ lemma inner_helicityProjection_helicityProjection_eq_zero {l l' : Fin (n + 1)} (
   inner_eq_zero_of_helicityOperator_eq_smul μ n hl
     (helicityOperator_helicityProjection_apply μ n l f hf)
     (helicityOperator_helicityProjection_apply μ n l' g hg)
+
+/-- A map of states of a particle of spin `n / 2` that sends states of each helicity to states of
+a definite helicity, different helicities to different ones, turns the projection onto each
+helicity into the projection onto its image, for states with nonzero spatial momentum. -/
+lemma helicityProjection_apply_eq_of_forall_helicityOperator_eq_smul
+    {ν : Measure (MulAction.orbit (restricted 3) q)}
+    (T : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ →+ Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 ν)
+    {σ : Fin (n + 1) → Fin (n + 1)} (hσ : Function.Injective σ)
+    (hT : ∀ (l : Fin (n + 1)) g, helicityOperator μ n g = ((n / 2 : ℂ) - l) • g →
+      helicityOperator ν n (T g) = ((n / 2 : ℂ) - σ l) • T g)
+    (l : Fin (n + 1)) (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    helicityProjection ν n (σ l) (T f) = T (helicityProjection μ n l f) := by
+  conv_lhs => rw [← (sum_helicityProjection_apply_eq_self_and_helicityOperator_eq_smul μ n f hf).1]
+  rw [map_sum, map_sum, Finset.sum_eq_single l]
+  · exact helicityProjection_apply_of_helicityOperator_eq_smul ν n (σ l)
+      (hT l _ (helicityOperator_helicityProjection_apply μ n l f hf))
+  · exact fun l' _ hl' => helicityProjection_apply_of_helicityOperator_eq_smul_of_ne ν n
+      (hσ.ne (Ne.symm hl')) (hT l' _ (helicityOperator_helicityProjection_apply μ n l' f hf))
+  · exact fun h => absurd (Finset.mem_univ l) h
 
 /-- On a state of a particle of spin `n / 2` with nonzero spatial momentum, a polynomial in the
 helicity operator is the sum over the helicities `n / 2 - l`, for `l = 0, 1, …, n`, of the value of
@@ -447,5 +492,93 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_helicityProjection {R : SL(2, ℂ)
     (inducedUnitaryRepresentationSpin_ofSL2C_helicityOperator n ℏ c hm hR) f
 
 end MassiveOrbit
+
+/-!
+
+## F. The spectral decomposition of the helicity of a massive particle
+
+-/
+
+section MassiveOrbitMeasure
+
+variable (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
+
+/-- For the invariant measure on a massive orbit, the helicity operator of a particle of spin
+`n / 2` times the projection onto the helicity `n / 2 - l`, for `l = 0, 1, …, n`, is this helicity
+times the projection. -/
+lemma helicityOperator_mul_helicityProjection_massiveOrbitMeasure (l : Fin (n + 1)) :
+    helicityOperator (massiveOrbitMeasure hm ht) n * helicityProjection _ n l =
+      ((n / 2 : ℂ) - l) • helicityProjection (massiveOrbitMeasure hm ht) n l :=
+  ContinuousLinearMap.ext fun f => by
+    rw [mul_apply_eq_comp, smul_apply]
+    exact helicityOperator_helicityProjection_apply _ n l f
+      (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht f)
+
+/-- For the invariant measure on a massive orbit, the projection onto each helicity of a particle
+of spin `n / 2` is an orthogonal projection. -/
+lemma isStarProjection_helicityProjection_massiveOrbitMeasure (l : Fin (n + 1)) :
+    IsStarProjection (helicityProjection (massiveOrbitMeasure hm ht) n l) :=
+  ⟨ContinuousLinearMap.ext fun f => by
+    rw [mul_apply_eq_comp]
+    exact helicityProjection_helicityProjection_apply_self _ n l
+      (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht f),
+    isSelfAdjoint_helicityProjection _ n l⟩
+
+/-- For the invariant measure on a massive orbit, the states of a particle of spin `n / 2` in the
+range of the projection onto the helicity `n / 2 - l`, for `l = 0, 1, …, n`, are exactly the states
+of this helicity. -/
+lemma mem_range_helicityProjection_massiveOrbitMeasure_iff (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 (massiveOrbitMeasure hm ht)) :
+    f ∈ (helicityProjection (massiveOrbitMeasure hm ht) n l).range ↔
+      helicityOperator _ n f = ((n / 2 : ℂ) - l) • f := by
+  rw [LinearMap.mem_range]
+  refine ⟨fun ⟨g, hg⟩ => ?_, fun h => ⟨f, helicityProjection_apply_of_helicityOperator_eq_smul _ n
+    l h⟩⟩
+  rw [← hg]
+  exact helicityOperator_helicityProjection_apply _ n l g
+    (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht g)
+
+/-- For the invariant measure on a massive orbit, the projections onto two different helicities of
+a particle of spin `n / 2` multiply to zero. -/
+lemma helicityProjection_mul_helicityProjection_massiveOrbitMeasure_of_ne {l l' : Fin (n + 1)}
+    (hl : l ≠ l') :
+    helicityProjection (massiveOrbitMeasure hm ht) n l * helicityProjection _ n l' = 0 :=
+  ContinuousLinearMap.ext fun f => by
+    rw [mul_apply_eq_comp]
+    exact helicityProjection_helicityProjection_apply_of_ne _ n hl
+      (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht f)
+
+/-- For the invariant measure on a massive orbit, the helicity operator of a particle of spin
+`n / 2` is the sum of the helicities `n / 2 - l`, for `l = 0, 1, …, n`, times the projections onto
+them. -/
+lemma helicityOperator_massiveOrbitMeasure_eq_sum_smul_helicityProjection :
+    helicityOperator (massiveOrbitMeasure hm ht) n =
+      ∑ l : Fin (n + 1), ((n / 2 : ℂ) - l) • helicityProjection _ n l :=
+  ContinuousLinearMap.ext fun f => by
+    rw [helicityOperator_apply_eq_sum_smul_helicityProjection _ n f
+      (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht f), sum_apply]
+    rfl
+
+/-- For the invariant measure on a massive orbit, the projection onto each helicity of a particle of
+spin `n / 2` is nonzero. -/
+lemma helicityProjection_massiveOrbitMeasure_ne_zero (l : Fin (n + 1)) :
+    helicityProjection (massiveOrbitMeasure hm ht) n l ≠ 0 := by
+  have hμ : massiveOrbitMeasure hm ht {k | (k : Vector 3).spatialPart ≠ 0} ≠ 0 := by
+    intro h
+    have h1 : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂massiveOrbitMeasure hm ht, False :=
+      ((ae_massiveOrbitMeasure_spatialPart_ne_zero hm ht).and
+        (measure_eq_zero_iff_ae_notMem.1 h)).mono fun _ hk => hk.2 hk.1
+    exact NeZero.ne _ (ae_eq_bot.1 (Filter.eventually_false_iff_eq_bot.1 h1))
+  obtain ⟨f, -, hf⟩ := exists_helicityProjection_ne_zero _ n hμ l
+  exact fun h => hf (by rw [h]; rfl)
+
+/-- For the invariant measure on a massive orbit, the projection onto each helicity of a particle of
+spin `n / 2` has operator norm one. -/
+lemma norm_helicityProjection_massiveOrbitMeasure (l : Fin (n + 1)) :
+    ‖helicityProjection (massiveOrbitMeasure hm ht) n l‖ = 1 :=
+  (isStarProjection_helicityProjection_massiveOrbitMeasure n hm ht l).norm_eq_one_iff.2
+    (helicityProjection_massiveOrbitMeasure_ne_zero n hm ht l)
+
+end MassiveOrbitMeasure
 
 end Lorentz.ISL2C

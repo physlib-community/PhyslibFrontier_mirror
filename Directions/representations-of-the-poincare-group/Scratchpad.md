@@ -3856,10 +3856,10 @@ every index in `n / 2 - k` / `n / 2 - l` glossed ("for `l = 0, 1, …, n`") in e
    are done, and so is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e. (see
    Done), and so are helicity and `W^μ` under parity and time reversal, and the helicity values
    `n / 2 - l` with projections, decomposition and orthogonality (see Done). Next for
-   helicity: the spectrum of `helicityOperator` as a bounded operator (`spectrum ℂ` is
-   `{n / 2 - l}` plus `0` when momenta with zero spatial part carry weight; the
-   `helicityProjection`s as orthogonal projections are done, see Done), its behaviour under boosts along
-   the momentum, and light-front helicity. Next for `W`: a massless version
+   helicity: the spectrum of `helicityOperator` for measures other than the massive orbit measure
+   (there it is `{n / 2 - l}`, done, see Done; otherwise `0` is added when momenta with zero
+   spatial part carry weight), its behaviour under boosts along the momentum, and light-front
+   helicity. Next for `W`: a massless version
    (`W^μ = λ P^μ` on the helicity spaces) and `[W^μ, W^ν]`. The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
@@ -4289,7 +4289,37 @@ Projection (linear algebra) `#Orthogonal_projections` (`wikipedia_projection_lin
 Tips: write `∑ l : Fin (n + 1), … ((n / 2 : ℂ) - l) …` (without the ascription `l` elaborates as
 `ℂ`); `(h : IsSelfAdjoint T).isSymmetric f g` does not `rw` on `inner ℂ (T f) _` (coercion to a
 linear map); state it as a `have` with the CLM form, proved by that term.
-Next for helicity: parity (`P H = -H P`, so `P P_l = P_{n - l} P`, in `ParitySpin.lean`, which
-would import `HelicityProjection.lean` through `TimeReversalSpin.lean`) and time reversal (`Θ P_l =
-P_l Θ`, needs the real coefficients as for self-adjointness, since `Θ` is antilinear) of the
-projections; the spectrum of `helicityOperator` as a bounded operator.
+
+Done: parity and time reversal of the helicity projections, and the spectral decomposition on the
+massive orbit. `MassiveOrbitMeasure.lean` section C: `ae_massiveOrbitMeasure_spatialPart_ne_zero`
+(zero spatial momentum is a null set, via `ae_massiveOrbitMeasure_iff` and Mathlib's
+`Measure.ae_ne`) and `ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero` (every function
+satisfies the "nonzero spatial momentum" hypothesis of the helicity lemmas; pass it as `hf` for any
+massive-orbit state). `HelicityProjection.lean` section B
+`helicityProjection_apply_eq_of_forall_helicityOperator_eq_smul` (any additive `T : Lp μ →+ Lp ν`
+sending helicity `n / 2 - l` to `n / 2 - σ l`, `σ` injective: `P_{σ l} (T f) = T (P_l f)` on states
+with nonzero spatial momentum; no linearity needed, so it covers antilinear `Θ`; feed it
+`AddMonoidHom.ofClass T`, then `simp only [AddMonoidHom.coe_ofClass]`). New section F (any future
+timelike `q`, `massiveOrbitMeasure hm ht`, arguments `n hm ht`): `helicityOperator_mul_helicityProjection_massiveOrbitMeasure`,
+`isStarProjection_helicityProjection_massiveOrbitMeasure` (Mathlib's `IsStarProjection`),
+`mem_range_helicityProjection_massiveOrbitMeasure_iff` (range = helicity eigenspace),
+`helicityProjection_mul_helicityProjection_massiveOrbitMeasure_of_ne` (`= 0` for `l ≠ l'`),
+`helicityOperator_massiveOrbitMeasure_eq_sum_smul_helicityProjection`,
+`helicityProjection_massiveOrbitMeasure_ne_zero`,
+and `norm_helicityProjection_massiveOrbitMeasure` (`= 1`, Mathlib's
+`IsStarProjection.norm_eq_one_iff`). New `Poincare/HelicitySpectrum.lean` (imports `HelicityProjection.lean`; reviewers rejected
+the spectrum lemma in `HelicityProjection.lean`, since its statement never mentions the
+projections: a named property of `helicityOperator` whose proof needs the projections gets its
+own file): `spectrum_helicityOperator_massiveOrbitMeasure` (`= range (n / 2 - l)`; it uses
+`HelicityOperator.lean`'s new `aeval_helicityOperator_massiveOrbitMeasure_prod_eq_zero`, placed
+there by reviewers since it never mentions the projections; `⊆` by Mathlib's
+`spectrum.subset_polynomial_aeval` with the characteristic polynomial and `spectrum.zero_eq`, `⊇`
+from a nonzero projected state). `TimeReversalSpin.lean` (now imports `HelicityProjection.lean`)
+section E `timeReversalSpin_helicityProjection` (`Θ P_l = P_l Θ`) and
+`norm_helicityProjection_timeReversalSpin`; `ParitySpin.lean` section D
+`paritySpin_helicityProjection` (`P P_l = P_{l.rev} P`, `Fin.rev_injective`) and
+`norm_helicityProjection_paritySpin`. Tips: `zero_apply` and `ContinuousLinearMap.zero_apply` do not
+resolve for CLMs here; close `… = 0 f` by `exact` (defeq); to use `IsUnit` of a CLM, `rintro ⟨u, hu⟩`
+and apply `congrArg (fun T => T g) u.inv_mul`; `(l'.rev : ℕ) + l' = n` by `rw [Fin.val_rev]; omega`.
+Next for helicity: the spectrum for other measures (with `0` added when zero spatial momentum
+carries weight), helicity under boosts along the momentum, light-front helicity.

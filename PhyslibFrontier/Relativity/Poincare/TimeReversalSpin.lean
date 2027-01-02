@@ -8,7 +8,7 @@ module
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
-public import PhyslibFrontier.Relativity.Poincare.HelicityOperator
+public import PhyslibFrontier.Relativity.Poincare.HelicityProjection
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
 /-!
 
@@ -56,7 +56,9 @@ transformations. So time reversal turns a boost with velocity `v⃗` into the bo
 
 Helicity is the spin along the direction of motion. Time reversal reverses both, so it keeps the
 helicity. It commutes with the helicity operator `Lorentz.ISL2C.helicityOperator`, and a state of
-definite helicity goes to a state of the same helicity. For the standard boosts, time reversal
+definite helicity goes to a state of the same helicity. Time reversal commutes with the projection
+`Lorentz.ISL2C.helicityProjection` onto each helicity, so it keeps the probability of measuring
+each helicity. For the standard boosts, time reversal
 also keeps the time component of the Pauli–Lubanski operator `Lorentz.ISL2C.pauliLubanskiOperator`,
 the spin along the spatial momentum. It reverses the spatial components.
 
@@ -93,6 +95,10 @@ this antilinear map does to the spinors `u(p)`.
 - `Lorentz.ISL2C.timeReversalSpin_helicityOperator` : time reversal keeps the helicity.
 - `Lorentz.ISL2C.helicityOperator_timeReversalSpin_of_helicityOperator_eq_smul` : time reversal
   sends a state of definite helicity to a state of the same helicity.
+- `Lorentz.ISL2C.timeReversalSpin_helicityProjection` : time reversal commutes with the projection
+  onto each helicity.
+- `Lorentz.ISL2C.norm_helicityProjection_timeReversalSpin` : time reversal keeps the probability of
+  each helicity.
 - `Lorentz.ISL2C.timeReversalSpin_pauliLubanskiOperator` : for the standard boosts, time reversal
   keeps the time component of the Pauli–Lubanski operator and reverses its spatial components.
 - `Lorentz.ISL2C.planeWaveIntegral_timeReversalSpin_one` : time reversal acts on the Dirac spinor
@@ -377,6 +383,27 @@ lemma helicityOperator_timeReversalSpin_of_helicityOperator_eq_smul
     helicityOperator μₘ n (timeReversalSpin c hm n f) = (s : ℂ) • timeReversalSpin c hm n f := by
   rw [← timeReversalSpin_helicityOperator, hf, LinearIsometryEquiv.map_smulₛₗ,
     Complex.conj_ofReal]
+
+/-- Time reversal commutes with the projection onto each helicity of a massive particle of spin
+`n / 2`. -/
+lemma timeReversalSpin_helicityProjection (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    timeReversalSpin c hm n (helicityProjection μₘ n l f) =
+      helicityProjection μₘ n l (timeReversalSpin c hm n f) := by
+  refine (helicityProjection_apply_eq_of_forall_helicityOperator_eq_smul μₘ n
+    (AddMonoidHom.ofClass (timeReversalSpin c hm n)) (σ := id) Function.injective_id
+    (fun l' g hg => ?_) l f
+    (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero _ _ f)).symm
+  have hc : (starRingEnd ℂ) ((n / 2 : ℂ) - l') = (n / 2 : ℂ) - l' := by
+    simp [map_sub, map_div₀, map_ofNat]
+  simp only [AddMonoidHom.coe_ofClass, id]
+  rw [← timeReversalSpin_helicityOperator, hg, LinearIsometryEquiv.map_smulₛₗ, hc]
+
+/-- Time reversal keeps the probability of each helicity of a massive particle of spin `n / 2`. -/
+lemma norm_helicityProjection_timeReversalSpin (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    ‖helicityProjection μₘ n l (timeReversalSpin c hm n f)‖ = ‖helicityProjection μₘ n l f‖ := by
+  rw [← timeReversalSpin_helicityProjection, LinearIsometryEquiv.norm_map]
 
 /-- Time reversal sends the domain of each component of the Pauli–Lubanski operator of a massive
 particle of spin `n / 2` to itself, for the standard boosts. -/

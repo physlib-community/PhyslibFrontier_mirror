@@ -42,7 +42,11 @@ states. States of different helicities are orthogonal. A polynomial in the helic
 applies the same polynomial in the spin component along the direction of motion at every
 four-momentum. On a state of definite helicity it multiplies by the value of the polynomial at
 that helicity. It commutes with every linear map that commutes with the helicity operator. The
-projections onto the helicities are such polynomials, in `Lorentz.ISL2C.helicityProjection`.
+projections onto the helicities are such polynomials, in `Lorentz.ISL2C.helicityProjection`. For
+the invariant measure on a massive orbit, zero spatial momentum is a null set, so the helicity
+operator solves the characteristic equation on every state. Together with the projections, this
+shows that its spectrum is exactly the set of the helicities `n / 2 - l`. This is
+`Lorentz.ISL2C.spectrum_helicityOperator_massiveOrbitMeasure`.
 
 ## ii. Key results
 
@@ -65,6 +69,8 @@ projections onto the helicities are such polynomials, in `Lorentz.ISL2C.helicity
   spatial momentum is one of the values `n / 2 - l`, for `l = 0, 1, …, n`.
 - `Lorentz.ISL2C.inner_eq_zero_of_helicityOperator_eq_smul` : states of different helicities are
   orthogonal.
+- `Lorentz.ISL2C.aeval_helicityOperator_massiveOrbitMeasure_prod_eq_zero` : on a massive orbit,
+  the helicity operator solves the characteristic equation of the spin component along the z axis.
 
 ## iii. Table of contents
 
@@ -466,5 +472,19 @@ lemma inner_eq_zero_of_helicityOperator_eq_smul {l l' : Fin (n + 1)} (hl : l ≠
       lorentzAlgebra.injective_diag_spinMatrix_two n) h')
   exact (mul_eq_zero.1 (by rw [sub_mul, h, sub_self] :
     ((n / 2 : ℂ) - l - ((n / 2 : ℂ) - l')) * inner ℂ f g = 0)).resolve_left hne
+
+section MassiveOrbitMeasure
+
+variable (hm : 0 < ⟪q, q⟫ₘ) (ht : 0 < q.timeComponent)
+
+/-- For the invariant measure on a massive orbit, the helicity operator of a particle of spin
+`n / 2` solves the characteristic equation of the spin component along the z axis. -/
+lemma aeval_helicityOperator_massiveOrbitMeasure_prod_eq_zero :
+    Polynomial.aeval (helicityOperator (massiveOrbitMeasure hm ht) n)
+      (∏ k : Fin (n + 1), (Polynomial.X - Polynomial.C ((n / 2 : ℂ) - k))) = 0 :=
+  ContinuousLinearMap.ext fun f => aeval_helicityOperator_prod_apply_eq_zero _ n f
+    (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero hm ht f)
+
+end MassiveOrbitMeasure
 
 end Lorentz.ISL2C

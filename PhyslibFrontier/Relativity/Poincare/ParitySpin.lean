@@ -43,7 +43,10 @@ same Wigner elements at the reflected four-momenta, for the standard boosts.
 Helicity is the spin along the direction of motion. Parity reverses the direction of motion and
 keeps the spin, so it reverses the helicity. The helicity operator
 `Lorentz.ISL2C.helicityOperator` after parity is minus parity after the helicity operator. A
-state of definite helicity `s` goes to a state of helicity `-s`. For the standard boosts, parity
+state of definite helicity `s` goes to a state of helicity `-s`. For spin `n / 2` the helicities
+are `n / 2 - l`, for `l = 0, 1, …, n`, and the opposite of `n / 2 - l` is `n / 2 - (n - l)`. Parity
+turns the projection `Lorentz.ISL2C.helicityProjection` onto the first into the projection onto the
+second. So it exchanges the probabilities of opposite helicities. For the standard boosts, parity
 also reverses the time component of the Pauli–Lubanski operator
 `Lorentz.ISL2C.pauliLubanskiOperator`, the spin along the spatial momentum. It keeps the spatial
 components, since the Pauli–Lubanski vector is a pseudovector.
@@ -77,6 +80,10 @@ intrinsic parity.
 - `Lorentz.ISL2C.paritySpin_helicityOperator` : parity reverses the helicity.
 - `Lorentz.ISL2C.helicityOperator_paritySpin_of_helicityOperator_eq_smul` : parity sends a state
   of definite helicity to a state of the opposite helicity.
+- `Lorentz.ISL2C.paritySpin_helicityProjection` : parity turns the projection onto each helicity
+  into the projection onto the opposite helicity.
+- `Lorentz.ISL2C.norm_helicityProjection_paritySpin` : parity exchanges the probabilities of
+  opposite helicities.
 - `Lorentz.ISL2C.paritySpin_pauliLubanskiOperator` : for the standard boosts, parity reverses the
   time component of the Pauli–Lubanski operator and keeps its spatial components.
 - `Lorentz.ISL2C.planeWaveIntegral_paritySpin_one` : parity acts on the Dirac spinor field of a
@@ -312,6 +319,30 @@ lemma helicityOperator_paritySpin_of_helicityOperator_eq_smul
     helicityOperator μₘ n (paritySpin c hm n f) = ((-s : ℝ) : ℂ) • paritySpin c hm n f := by
   rw [← neg_neg (helicityOperator μₘ n (paritySpin c hm n f)), ← paritySpin_helicityOperator, hf,
     LinearIsometryEquiv.map_smul, Complex.ofReal_neg, _root_.neg_smul]
+
+/-- Parity turns the projection onto the helicity `n / 2 - l` of a massive particle of spin `n / 2`,
+for `l = 0, 1, …, n`, into the projection onto the opposite helicity `n / 2 - (n - l)`. -/
+lemma paritySpin_helicityProjection (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    paritySpin c hm n (helicityProjection μₘ n l f) =
+      helicityProjection μₘ n l.rev (paritySpin c hm n f) := by
+  refine (helicityProjection_apply_eq_of_forall_helicityOperator_eq_smul μₘ n
+    (AddMonoidHom.ofClass (paritySpin c hm n)) Fin.rev_injective (fun l' g hg => ?_) l f
+    (ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero _ _ f)).symm
+  have hrev : ((l'.rev : ℕ) : ℂ) = n - l' := by
+    rw [eq_sub_iff_add_eq]
+    exact_mod_cast (by rw [Fin.val_rev]; omega : (l'.rev : ℕ) + l' = n)
+  simp only [AddMonoidHom.coe_ofClass]
+  rw [← neg_neg (helicityOperator μₘ n (paritySpin c hm n g)), ← paritySpin_helicityOperator, hg,
+    LinearIsometryEquiv.map_smul, ← _root_.neg_smul, hrev]
+  ring_nf
+
+/-- Parity exchanges the probabilities of opposite helicities `n / 2 - l` and `n / 2 - (n - l)` of
+a massive particle of spin `n / 2`, for `l = 0, 1, …, n`. -/
+lemma norm_helicityProjection_paritySpin (l : Fin (n + 1))
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    ‖helicityProjection μₘ n l.rev (paritySpin c hm n f)‖ = ‖helicityProjection μₘ n l f‖ := by
+  rw [← paritySpin_helicityProjection, LinearIsometryEquiv.norm_map]
 
 /-- Parity sends the domain of each component of the Pauli–Lubanski operator of a massive particle
 of spin `n / 2` to itself, for the standard boosts. -/

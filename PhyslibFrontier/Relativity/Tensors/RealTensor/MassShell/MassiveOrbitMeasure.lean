@@ -25,7 +25,9 @@ turns integrals of plane waves at time zero into spatial Fourier transforms. Sin
 positive, every nonempty open set of four-momenta on the orbit has positive measure. Since it is
 continuous, every four-momentum has a neighbourhood of finite measure. The four-momenta with time
 component at most a real bound lie in a ball of spatial momenta, so they have finite measure too.
-So a square-integrable wave function cut off at a bounded energy is integrable.
+So a square-integrable wave function cut off at a bounded energy is integrable. The four-momentum
+with zero spatial momentum is a single point of Lebesgue measure zero. So almost every four-momentum
+of the orbit has nonzero spatial momentum, and the direction of motion is defined almost everywhere.
 
 Parity and time reversal reverse the momentum of a particle. In spatial coordinates this is the
 reflection `p ↦ -p`, which keeps Lebesgue measure and the weight. So momentum reversal keeps the
@@ -43,6 +45,8 @@ measure too.
 - `integral_massiveOrbitMeasure` : integrals over the orbit in spatial momentum coordinates.
 - `ae_massiveOrbitMeasure_iff` : the null sets are those of Lebesgue measure in spatial
   coordinates.
+- `ae_massiveOrbitMeasure_spatialPart_ne_zero` : almost every four-momentum of the orbit has
+  nonzero spatial momentum.
 - `measurePreserving_momentumReversal` : momentum reversal keeps the measure.
 
 ## iii. Table of contents
@@ -192,6 +196,22 @@ lemma ae_massiveOrbitMeasure_iff {r : MulAction.orbit (restricted 3) q → Prop}
     ae_withDensity_iff (by fun_prop)]
   simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]
   exact ⟨fun h => h.mono fun p hp => hp (by positivity), fun h => h.mono fun p hp _ => hp⟩
+
+/-- For the Lorentz-invariant measure on the orbit of a future timelike four-momentum, almost every
+four-momentum has nonzero spatial momentum. -/
+lemma ae_massiveOrbitMeasure_spatialPart_ne_zero :
+    ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂massiveOrbitMeasure hm ht,
+      (k : Vector 3).spatialPart ≠ 0 := by
+  rw [ae_massiveOrbitMeasure_iff]
+  exact Measure.ae_ne volume 0
+
+/-- For the Lorentz-invariant measure on the orbit of a future timelike four-momentum, every wave
+function vanishes at almost every four-momentum with zero spatial momentum. -/
+lemma ae_massiveOrbitMeasure_apply_eq_zero_of_spatialPart_eq_zero {E : Type*} [Zero E]
+    (f : MulAction.orbit (restricted 3) q → E) :
+    ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂massiveOrbitMeasure hm ht,
+      (k : Vector 3).spatialPart = 0 → f k = 0 :=
+  (ae_massiveOrbitMeasure_spatialPart_ne_zero hm ht).mono fun _ hk h => absurd h hk
 
 /-- A function `f` on the orbit is integrable if and only if, in the spatial momentum coordinates
 `p`, the function `f` divided by twice the time component `√(‖p‖² + ⟪q, q⟫ₘ)` is integrable for
