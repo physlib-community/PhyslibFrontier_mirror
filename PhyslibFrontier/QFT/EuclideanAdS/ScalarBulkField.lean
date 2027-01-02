@@ -28,9 +28,18 @@ extended into the bulk. Under a dilation by `c` the field built from `φ₀ (c �
 `c ^ (Δ − d)` times the field built from `φ₀`, at the rescaled bulk point. So the boundary value
 has scaling dimension `d − Δ`.
 
+The integral over the boundary converges at every bulk point when `Δ > d/2` and the boundary value
+is integrable, or bounded and measurable. Where it converges the field is additive in the boundary
+value and continuous in the bulk point. A boundary value bounded by a constant gives a field
+bounded by that constant times `z ^ (d − Δ)`.
+
 ## ii. Key results
 
 - `EuclideanAdS.scalarBulkField` : the field in the bulk built from a boundary value.
+- `EuclideanAdS.scalarBulkField_add` : the field is additive in the boundary value.
+- `EuclideanAdS.abs_scalarBulkField_le` : the bound on the field built from a bounded boundary
+  value.
+- `EuclideanAdS.continuousAt_scalarBulkField` : the field is continuous in the bulk.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField` : its behaviour near the boundary, for an
   integrable boundary value.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField_of_bounded` : its behaviour near the boundary,
@@ -42,6 +51,8 @@ has scaling dimension `d − Δ`.
 - A. The field in the bulk
 - B. Covariance under translations, rotations and dilations
 - C. The field near the boundary
+- D. Linearity and bounds in the boundary value
+- E. Continuity in the bulk
 
 ## iv. References
 
@@ -174,5 +185,137 @@ lemma tendsto_rpow_mul_scalarBulkField_of_bounded (hΔ : d / 2 < Δ) {C : ℝ} (
     hC x).congr fun z => ?_
   simp only [scalarBulkField_eq, normalizedScalarBulkToBoundaryPropagator_comm Δ _ z x, mul_assoc,
     integral_const_mul]
+
+/-!
+
+## D. Linearity and bounds in the boundary value
+
+-/
+
+/-- The scalar field in the bulk built from the vanishing boundary value vanishes. -/
+@[simp]
+lemma scalarBulkField_zero (Δ : ℝ) (p : ℝ × Space d) :
+    scalarBulkField Δ (fun _ => 0) p = 0 := by
+  simp only [scalarBulkField_eq, mul_zero, integral_zero]
+
+/-- The scalar field in the bulk built from minus a boundary value is minus the field built from
+the boundary value. -/
+lemma scalarBulkField_neg (Δ : ℝ) (φ₀ : Space d → ℝ) (p : ℝ × Space d) :
+    scalarBulkField Δ (fun y => -φ₀ y) p = -scalarBulkField Δ φ₀ p := by
+  simp only [scalarBulkField_eq, mul_neg, integral_neg]
+
+/-- The scalar field in the bulk built from the sum of two boundary values is the sum of the
+fields built from each, at a bulk point where both integrals over the boundary converge. -/
+lemma scalarBulkField_add {φ₁ φ₂ : Space d → ℝ} {p : ℝ × Space d}
+    (h₁ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₁ y)
+    (h₂ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₂ y) :
+    scalarBulkField Δ (fun y => φ₁ y + φ₂ y) p =
+      scalarBulkField Δ φ₁ p + scalarBulkField Δ φ₂ p := by
+  simp only [scalarBulkField_eq, mul_add]
+  exact integral_add h₁ h₂
+
+/-- The scalar field in the bulk built from the difference of two boundary values is the
+difference of the fields built from each, at a bulk point where both integrals over the boundary
+converge. -/
+lemma scalarBulkField_sub {φ₁ φ₂ : Space d → ℝ} {p : ℝ × Space d}
+    (h₁ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₁ y)
+    (h₂ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₂ y) :
+    scalarBulkField Δ (fun y => φ₁ y - φ₂ y) p =
+      scalarBulkField Δ φ₁ p - scalarBulkField Δ φ₂ p := by
+  simp only [scalarBulkField_eq, mul_sub]
+  exact integral_sub h₁ h₂
+
+/-- The scalar field in the bulk is monotone in its boundary value, at a bulk point where the
+integrals over the boundary converge, when the scaling dimension exceeds half the dimension of the
+boundary. -/
+lemma scalarBulkField_mono (hΔ : d / 2 < Δ) {φ₁ φ₂ : Space d → ℝ} {p : ℝ × Space d}
+    (hz : 0 < p.1)
+    (h₁ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₁ y)
+    (h₂ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₂ y)
+    (h : ∀ y, φ₁ y ≤ φ₂ y) : scalarBulkField Δ φ₁ p ≤ scalarBulkField Δ φ₂ p :=
+  integral_mono h₁ h₂ fun y =>
+    mul_le_mul_of_nonneg_left (h y) (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le
+
+/-- The scalar field in the bulk built from a boundary value bounded in absolute value by a
+constant is bounded in absolute value by that constant times the radial coordinate to the power of
+the boundary dimension minus the scaling dimension, when the scaling dimension exceeds half the
+dimension of the boundary. -/
+lemma abs_scalarBulkField_le (hΔ : d / 2 < Δ) {C : ℝ} (hC : ∀ y, |φ₀ y| ≤ C) (x : Space d)
+    (hz : 0 < z) : |scalarBulkField Δ φ₀ (z, x)| ≤ C * z ^ (d - Δ) := by
+  have hK (y : Space d) : 0 ≤ normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
+    (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le
+  rw [← scalarBulkField_const hΔ C x hz, scalarBulkField_eq, scalarBulkField_eq]
+  refine abs_integral_le_integral_abs.trans (integral_mono_of_nonneg
+    (ae_of_all _ fun y => abs_nonneg _)
+    ((integrable_normalizedScalarBulkToBoundaryPropagator_left hΔ x hz).mul_const C)
+    (ae_of_all _ fun y => ?_))
+  dsimp only
+  rw [abs_mul, abs_of_nonneg (hK y)]
+  exact mul_le_mul_of_nonneg_left (hC y) (hK y)
+
+/-!
+
+## E. Continuity in the bulk
+
+-/
+
+/-- The scalar field in the bulk is continuous at a bulk point where the integral over the
+boundary that defines it converges, when the scaling dimension exceeds half the dimension of the
+boundary. -/
+lemma continuousAt_scalarBulkField (hΔ : d / 2 < Δ) {p : ℝ × Space d} (hz : 0 < p.1)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y) :
+    ContinuousAt (scalarBulkField Δ φ₀) p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have hpos : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x), 0 < q.1 :=
+    (continuous_fst.tendsto (z, x)).eventually (eventually_gt_nhds hz)
+  have hconst : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x),
+      2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1) < 5 := by
+    have hc : ContinuousAt (fun q : ℝ × Space d =>
+        2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1)) (z, x) :=
+      ContinuousAt.div (by fun_prop) (by fun_prop) (mul_pos hz hz).ne'
+    refine hc.eventually (eventually_lt_nhds ?_)
+    dsimp only
+    rw [sub_self, norm_zero, div_lt_iff₀ (mul_pos hz hz)]
+    nlinarith [mul_pos hz hz]
+  have h : scalarBulkField Δ φ₀ =
+      fun q => ∫ y, normalizedScalarBulkToBoundaryPropagator Δ y q * φ₀ y :=
+    funext (scalarBulkField_eq Δ φ₀)
+  rw [h]
+  refine continuousAt_of_dominated
+    (bound := fun y => 5 ^ Δ * ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    ?_ ?_ (hφ.norm.const_mul _) (ae_of_all _ fun y =>
+      (continuousAt_normalizedScalarBulkToBoundaryPropagator Δ y hz).mul continuousAt_const)
+  · filter_upwards [hpos] with q hq
+    exact ((integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff hΔ hz hq).mp
+      hφ).aestronglyMeasurable
+  · filter_upwards [hpos, hconst] with q hq hq5
+    refine ae_of_all _ fun y => ?_
+    have hK : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
+      normalizedScalarBulkToBoundaryPropagator_pos hΔ hz
+    have hK' : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (q.1, q.2) :=
+      normalizedScalarBulkToBoundaryPropagator_pos hΔ hq
+    rw [norm_mul, norm_mul, ← mul_assoc, norm_of_nonneg hK'.le, norm_of_nonneg hK.le]
+    refine mul_le_mul_of_nonneg_right ((normalizedScalarBulkToBoundaryPropagator_le_rpow_mul
+      hΔ hz hq).trans (mul_le_mul_of_nonneg_right (rpow_le_rpow ?_ hq5.le ?_) hK.le))
+      (norm_nonneg _)
+    · exact div_nonneg (by positivity) (mul_pos hz hq).le
+    · exact le_trans (by positivity) hΔ.le
+
+/-- The scalar field in the bulk built from an integrable boundary value is continuous in the
+bulk, when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma continuousOn_scalarBulkField (hΔ : d / 2 < Δ) (hφ : Integrable φ₀) :
+    ContinuousOn (scalarBulkField Δ φ₀) {p | 0 < p.1} := fun p hp =>
+  (continuousAt_scalarBulkField hΔ hp
+    (integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ hφ p.2 hp)).continuousWithinAt
+
+/-- The scalar field in the bulk built from a bounded measurable boundary value is continuous in
+the bulk, when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma continuousOn_scalarBulkField_of_bounded (hΔ : d / 2 < Δ) {C : ℝ}
+    (hφ : AEStronglyMeasurable φ₀) (hC : ∀ y, |φ₀ y| ≤ C) :
+    ContinuousOn (scalarBulkField Δ φ₀) {p | 0 < p.1} := fun p hp =>
+  (continuousAt_scalarBulkField hΔ hp
+    (integrable_normalizedScalarBulkToBoundaryPropagator_mul_of_bounded hΔ hφ hC p.2
+      hp)).continuousWithinAt
 
 end EuclideanAdS

@@ -212,6 +212,30 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     `ScalarBulkToBoundaryPropagator.lean`): `bulkToBoundaryPropagator_slice_symm` and
     `bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator`, the AdS₄ propagator at `X` is
     the general-dimension one at `Space.slice 3 X`.
+- Convergence, linearity and continuity of the field built from a boundary value, the first step
+  towards its Klein–Gordon equation. Everything here is for `d/2 < Δ` and `z > 0`.
+  - `ScalarBulkToBoundaryPropagator.lean`, new section D (derivatives are now E, the Klein–Gordon
+    equation F): for `0 ≤ Δ`, `scalarBulkToBoundaryPropagator_le_rpow_neg` (the propagator is at
+    most `z ^ (-Δ)`) and `scalarBulkToBoundaryPropagator_le_rpow_mul`, the propagator at
+    `(z', x')` is at most `(2 (z² + z'² + ‖x − x'‖²) / (z z')) ^ Δ` times the propagator from the
+    same boundary point at `(z, x)`. The constant does not depend on the boundary point. Also
+    `continuousAt_scalarBulkToBoundaryPropagator`, continuity in the bulk point.
+  - `NormalizedScalarBulkToBoundaryPropagator.lean`: the same three for the normalised propagator
+    (`…_le_mul_rpow_neg`, `…_le_rpow_mul`, `continuousAt_…`),
+    `measurable_normalizedScalarBulkToBoundaryPropagator_left` (measurable in the boundary point,
+    a `fun_prop` lemma) and, in section B, `integrable_normalizedScalarBulkToBoundaryPropagator_left`
+    (integrable over the boundary point). Also in section B, the integrand of the field:
+    `fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * f y` is integrable for `f`
+    integrable (`integrable_normalizedScalarBulkToBoundaryPropagator_mul`) or bounded and
+    `AEStronglyMeasurable` (`…_mul_of_bounded`), and integrability at one bulk point is equivalent
+    to integrability at any other (`…_mul_iff`, no hypothesis on `f`). They are in this file, not
+    the field's, because their statements do not mention `scalarBulkField`.
+  - `ScalarBulkField.lean`, sections D and E. With integrability of the integrands as hypotheses:
+    `scalarBulkField_add`, `scalarBulkField_sub`, `scalarBulkField_mono` and
+    `continuousAt_scalarBulkField`. Without: `scalarBulkField_zero`, `scalarBulkField_neg`, and
+    `abs_scalarBulkField_le` (`|φ₀| ≤ C` gives `|field| ≤ C * z ^ (d − Δ)`, no measurability
+    needed). `continuousOn_scalarBulkField` and `…_of_bounded` give continuity on `0 < z` for
+    an integrable and for a bounded measurable boundary value.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -292,6 +316,12 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 - To turn integrability into a finite lower integral of `Γ(Δ 0) Γ(Δ 1)` times the integrand, apply
   `lintegral_ofReal_ne_top_iff_integrable` to `h.const_mul _`; this matches the left side of
   `lintegral_scalarBulkToBoundaryPropagator_mul_eq_lintegral_threePointSchwingerIntegrand`.
+- Domination for an integral over the boundary point with the bulk point as parameter:
+  `continuousAt_scalarBulkField` bounds the integrand at bulk points near `p` by `5 ^ Δ` times its
+  norm at `p`. The constant of `…_le_rpow_mul` is continuous in the second bulk point and equals
+  `4` when the two coincide, so it is eventually below `5` (`ContinuousAt.eventually` with
+  `eventually_lt_nhds`). Measurability of the integrand near `p` comes from `…_mul_iff`, so no
+  measurability of the boundary value is assumed.
 
 ## What is left
 
@@ -299,16 +329,24 @@ The direction's targets (the propagator and its Klein–Gordon equation, the thr
 its conformal dependence on the separations, and the coefficient in Gamma functions where the
 integral converges) are all in the library, and so are the three-point function with the coupling,
 sign and normalised propagators, the delta-function limit of the normalised propagator, the field
-built from a boundary value, and the operator at infinity as a limit. One thing would round it
-off, not started:
+built from a boundary value with the convergence of its integral, its linearity and its continuity
+in the bulk, and the operator at infinity as a limit. One thing would round it off. Its first step
+(convergence, additivity, continuity) is done, see Done; two steps remain:
 
-1. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`.
-   It needs differentiation under the integral over the boundary points (twice in `z` and in
-   `x`), with bounds on the derivatives of the propagator that are uniform near the bulk point.
-   Also not proved: additivity of `scalarBulkField` in the boundary value, which needs
-   integrability of the propagator times each boundary value. A possible order: integrability of
-   the propagator times a bounded or integrable boundary value and additivity first, then the
-   uniform bounds on the derivatives, then the equation.
+1. Bounds on the derivatives of the propagator in the bulk point, and the derivatives of
+   `scalarBulkField`. The first and second derivatives of the propagator (section E of
+   `ScalarBulkToBoundaryPropagator.lean`) are the propagator times factors bounded by constants
+   over `z` or `z²` (use `2 z ‖x − y‖ ≤ z² + ‖x − y‖²`). With
+   `scalarBulkToBoundaryPropagator_le_rpow_mul` this bounds them, for bulk points near `(z, x)`,
+   by a constant times the propagator at `(z, x)`, which is integrable against the boundary value.
+   Then differentiate under the integral (`hasDerivAt_integral_of_dominated_loc_of_deriv_le` in
+   `z`, `hasFDerivAt_integral_of_dominated_of_fderiv_le` in `x`). `Space.deriv i f x` is
+   `fderiv ℝ f x (Space.basis i)`, which is zero unless `f` is differentiable at `x`, so the second
+   derivatives along the boundary need the first derivative of the field as a function
+   differentiable in `x`, not only along one direction.
+2. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`:
+   `laplaceBeltrami_eq` with the derivatives from step 1, then the equation of the normalised
+   propagator under the integral.
 
 A smaller thing nobody has asked for yet, only if a later change needs it: covariance of the AdS₄
 `bulkToBoundaryPropagator` under the conformal maps of the boundary, now one rewrite away through

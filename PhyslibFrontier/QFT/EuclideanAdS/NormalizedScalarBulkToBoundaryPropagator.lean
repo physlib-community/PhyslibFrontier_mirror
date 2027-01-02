@@ -25,6 +25,13 @@ zero, `z ^ (Δ − d)` times the propagator then tends to a delta function on th
 boundary point `y`. We show this on integrable functions that are continuous at `y`, and on
 bounded continuous functions. The normalised propagator still solves the Klein–Gordon equation.
 
+For `Δ > d/2` the normalised propagator is also integrable over the boundary point `y`. It is
+bounded in `y` at fixed `z > 0`, and at one bulk point it is at most a constant, independent of
+`y`, times its value at another bulk point. So the propagator times a function of `y` is
+integrable over `y` when the function is integrable, or bounded and measurable. If that product is
+integrable at one bulk point it is integrable at all of them. These integrals build the field in
+the bulk from its boundary value.
+
 ## ii. Key results
 
 - `EuclideanAdS.normalizedScalarBulkToBoundaryPropagator` : the normalised propagator.
@@ -32,6 +39,12 @@ bounded continuous functions. The normalised propagator still solves the Klein�
   boundary.
 - `EuclideanAdS.tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul` : it tends
   to a delta function on the boundary.
+- `EuclideanAdS.normalizedScalarBulkToBoundaryPropagator_le_rpow_mul` : its comparison at two bulk
+  points, uniform in the boundary point.
+- `EuclideanAdS.integrable_normalizedScalarBulkToBoundaryPropagator_mul` : it is integrable over
+  the boundary point against an integrable function.
+- `EuclideanAdS.integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff` : that integrability
+  does not depend on the bulk point.
 - `EuclideanAdS.laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator_sub_mul_eq_zero` : its
   Klein–Gordon equation.
 
@@ -132,6 +145,52 @@ lemma measurable_normalizedScalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space 
     Measurable (normalizedScalarBulkToBoundaryPropagator Δ y) :=
   (measurable_scalarBulkToBoundaryPropagator Δ y).const_mul _
 
+@[fun_prop]
+lemma measurable_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) (p : ℝ × Space d) :
+    Measurable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  simp only [normalizedScalarBulkToBoundaryPropagator_comm Δ _ z x]
+  fun_prop
+
+/-- The normalised bulk-to-boundary propagator is continuous in the bulk point, at positive
+radial coordinate. -/
+lemma continuousAt_normalizedScalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d)
+    {p : ℝ × Space d} (hz : 0 < p.1) :
+    ContinuousAt (normalizedScalarBulkToBoundaryPropagator Δ y) p := by
+  have h : normalizedScalarBulkToBoundaryPropagator Δ y = fun q =>
+      Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) * scalarBulkToBoundaryPropagator Δ y q :=
+    funext (normalizedScalarBulkToBoundaryPropagator_eq Δ y)
+  rw [h]
+  exact continuousAt_const.mul (continuousAt_scalarBulkToBoundaryPropagator Δ y hz)
+
+/-- The normalised bulk-to-boundary propagator is at most its normalisation constant times the
+radial coordinate of the bulk point to the power minus the scaling dimension, when the scaling
+dimension exceeds half the dimension of the boundary. -/
+lemma normalizedScalarBulkToBoundaryPropagator_le_mul_rpow_neg (hΔ : d / 2 < Δ) (hz : 0 < z) :
+    normalizedScalarBulkToBoundaryPropagator Δ y (z, x) ≤
+      Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) * z ^ (-Δ) := by
+  have hΔ₀ : 0 < Δ := lt_of_le_of_lt (by positivity) hΔ
+  rw [normalizedScalarBulkToBoundaryPropagator_eq]
+  exact mul_le_mul_of_nonneg_left (scalarBulkToBoundaryPropagator_le_rpow_neg hΔ₀.le hz)
+    (div_nonneg (Gamma_pos_of_pos hΔ₀).le
+      (mul_nonneg (by positivity) (Gamma_pos_of_pos (sub_pos.mpr hΔ)).le))
+
+/-- The normalised bulk-to-boundary propagator at one bulk point is at most a constant times the
+normalised propagator from the same boundary point at another bulk point, when the scaling
+dimension exceeds half the dimension of the boundary, and the constant is the same for every
+boundary point. -/
+lemma normalizedScalarBulkToBoundaryPropagator_le_rpow_mul {z' : ℝ} {x' : Space d}
+    (hΔ : d / 2 < Δ) (hz : 0 < z) (hz' : 0 < z') :
+    normalizedScalarBulkToBoundaryPropagator Δ y (z', x') ≤
+      (2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z * z')) ^ Δ *
+        normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hΔ₀ : 0 < Δ := lt_of_le_of_lt (by positivity) hΔ
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, normalizedScalarBulkToBoundaryPropagator_eq,
+    mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (scalarBulkToBoundaryPropagator_le_rpow_mul hΔ₀.le hz hz')
+    (div_nonneg (Gamma_pos_of_pos hΔ₀).le
+      (mul_nonneg (by positivity) (Gamma_pos_of_pos (sub_pos.mpr hΔ)).le))
+
 /-!
 
 ## B. The integral over the boundary
@@ -157,6 +216,62 @@ dimension of the boundary. -/
 lemma integrable_normalizedScalarBulkToBoundaryPropagator (hΔ : d / 2 < Δ) (y : Space d)
     (hz : 0 < z) : Integrable fun x => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
   (integrable_scalarBulkToBoundaryPropagator hΔ y hz).const_mul _
+
+/-- The normalised bulk-to-boundary propagator to a bulk point of positive radial coordinate is
+integrable over the boundary point, when the scaling dimension exceeds half the dimension of the
+boundary. -/
+lemma integrable_normalizedScalarBulkToBoundaryPropagator_left (hΔ : d / 2 < Δ) (x : Space d)
+    (hz : 0 < z) : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  simpa only [normalizedScalarBulkToBoundaryPropagator_comm Δ _ z x] using
+    integrable_normalizedScalarBulkToBoundaryPropagator hΔ x hz
+
+/-- The normalised bulk-to-boundary propagator to a bulk point of positive radial coordinate,
+times an integrable function of the boundary point, is integrable over the boundary point, when
+the scaling dimension exceeds half the dimension of the boundary. -/
+lemma integrable_normalizedScalarBulkToBoundaryPropagator_mul (hΔ : d / 2 < Δ)
+    {f : Space d → ℝ} (hf : Integrable f) (x : Space d) (hz : 0 < z) :
+    Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f y :=
+  hf.bdd_mul (c := Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) * z ^ (-Δ))
+    (measurable_normalizedScalarBulkToBoundaryPropagator_left Δ (z, x)).aestronglyMeasurable
+    (ae_of_all _ fun y => by
+      rw [norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le]
+      exact normalizedScalarBulkToBoundaryPropagator_le_mul_rpow_neg hΔ hz)
+
+/-- The normalised bulk-to-boundary propagator to a bulk point of positive radial coordinate,
+times a bounded measurable function of the boundary point, is integrable over the boundary point,
+when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma integrable_normalizedScalarBulkToBoundaryPropagator_mul_of_bounded (hΔ : d / 2 < Δ)
+    {f : Space d → ℝ} {C : ℝ} (hf : AEStronglyMeasurable f) (hC : ∀ y, |f y| ≤ C) (x : Space d)
+    (hz : 0 < z) :
+    Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f y :=
+  (integrable_normalizedScalarBulkToBoundaryPropagator_left hΔ x hz).mul_bdd hf (ae_of_all _ hC)
+
+/-- The normalised bulk-to-boundary propagator times a function of the boundary point is
+integrable over the boundary point at one bulk point exactly when it is at any other, when the
+scaling dimension exceeds half the dimension of the boundary. -/
+lemma integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff (hΔ : d / 2 < Δ)
+    {f : Space d → ℝ} {p q : ℝ × Space d} (hp : 0 < p.1) (hq : 0 < q.1) :
+    Integrable (fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * f y) ↔
+      Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y q * f y := by
+  have key {p q : ℝ × Space d} (hp : 0 < p.1) (hq : 0 < q.1)
+      (h : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * f y) :
+      Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y q * f y := by
+    obtain ⟨z, x⟩ := p
+    obtain ⟨z', x'⟩ := q
+    have hK (y : Space d) : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
+      normalizedScalarBulkToBoundaryPropagator_pos hΔ hp
+    have hK' (y : Space d) : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (z', x') :=
+      normalizedScalarBulkToBoundaryPropagator_pos hΔ hq
+    refine (h.bdd_mul (c := (2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z * z')) ^ Δ)
+      (f := fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z', x') /
+        normalizedScalarBulkToBoundaryPropagator Δ y (z, x))
+      (Measurable.aestronglyMeasurable (by fun_prop)) (ae_of_all _ fun y => ?_)).congr
+      (ae_of_all _ fun y => ?_)
+    · rw [norm_of_nonneg (div_pos (hK' y) (hK y)).le, div_le_iff₀ (hK y)]
+      exact normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ hp hq
+    · dsimp only
+      rw [← mul_assoc, div_mul_cancel₀ _ (hK y).ne']
+  exact ⟨key hp hq, key hq hp⟩
 
 /-!
 

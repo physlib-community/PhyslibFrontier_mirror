@@ -26,6 +26,10 @@ covariantly under the conformal maps of the boundary, extended into the bulk. As
 point goes to infinity the propagator, rescaled to stay finite, becomes the power `z ^ Δ` of the
 radial coordinate.
 
+For `Δ ≥ 0` the propagator at one bulk point is at most a constant times the propagator from the
+same boundary point at another bulk point. The constant depends on the two bulk points only, so
+integrals over the boundary point can be compared at different bulk points.
+
 ## ii. Key results
 
 - `EuclideanAdS.scalarBulkToBoundaryPropagator` : the unnormalised propagator.
@@ -34,14 +38,17 @@ radial coordinate.
 - `EuclideanAdS.scalarBulkToBoundaryPropagator_inversion` : its covariance under inversion.
 - `EuclideanAdS.tendsto_norm_rpow_mul_scalarBulkToBoundaryPropagator_cobounded` : its limit as
   the boundary point goes to infinity.
+- `EuclideanAdS.scalarBulkToBoundaryPropagator_le_rpow_mul` : its comparison at two bulk points,
+  uniform in the boundary point.
 
 ## iii. Table of contents
 
 - A. The propagator
 - B. Conformal covariance
 - C. The boundary point at infinity
-- D. Derivatives
-- E. The Klein–Gordon equation
+- D. Bounds and continuity in the bulk point
+- E. Derivatives
+- F. The Klein–Gordon equation
 
 ## iv. References
 
@@ -278,7 +285,63 @@ lemma tendsto_norm_rpow_mul_scalarBulkToBoundaryPropagator_cobounded (Δ : ℝ) 
 
 /-!
 
-## D. Derivatives
+## D. Bounds and continuity in the bulk point
+
+-/
+
+/-- The bulk-to-boundary propagator of nonnegative scaling dimension `Δ` is at most the radial
+coordinate of the bulk point to the power `-Δ`. -/
+lemma scalarBulkToBoundaryPropagator_le_rpow_neg (hΔ : 0 ≤ Δ) (hz : 0 < z) :
+    scalarBulkToBoundaryPropagator Δ y (z, x) ≤ z ^ (-Δ) := by
+  have h : z / (z ^ 2 + ‖x - y‖ ^ 2) ≤ z⁻¹ := by
+    refine (div_le_div_of_nonneg_left hz.le (pow_pos hz 2)
+      (le_add_of_nonneg_right (sq_nonneg _))).trans_eq ?_
+    field_simp
+  rw [scalarBulkToBoundaryPropagator_eq, rpow_neg hz.le, ← inv_rpow hz.le]
+  exact rpow_le_rpow (by positivity) h hΔ
+
+/-- The bulk-to-boundary propagator of nonnegative scaling dimension at one bulk point is at most
+a constant times the propagator from the same boundary point at another bulk point, and the
+constant is the same for every boundary point. -/
+lemma scalarBulkToBoundaryPropagator_le_rpow_mul {z' : ℝ} {x' : Space d} (hΔ : 0 ≤ Δ)
+    (hz : 0 < z) (hz' : 0 < z') :
+    scalarBulkToBoundaryPropagator Δ y (z', x') ≤
+      (2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z * z')) ^ Δ *
+        scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hq : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have hq' : 0 < z' ^ 2 + ‖x' - y‖ ^ 2 := by positivity
+  have htri : ‖x - y‖ ^ 2 ≤ 2 * ‖x - x'‖ ^ 2 + 2 * ‖x' - y‖ ^ 2 := by
+    nlinarith [norm_sub_le_norm_sub_add_norm_sub x x' y, sq_nonneg (‖x - x'‖ - ‖x' - y‖),
+      norm_nonneg (x - y)]
+  have h : z' / (z' ^ 2 + ‖x' - y‖ ^ 2) ≤
+      2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z * z') * (z / (z ^ 2 + ‖x - y‖ ^ 2)) := by
+    have e : 2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z * z') * (z / (z ^ 2 + ‖x - y‖ ^ 2)) =
+        2 * (z ^ 2 + z' ^ 2 + ‖x - x'‖ ^ 2) / (z' * (z ^ 2 + ‖x - y‖ ^ 2)) := by
+      field_simp
+    rw [e, div_le_div_iff₀ hq' (mul_pos hz' hq)]
+    nlinarith [mul_nonneg (sq_nonneg z') (sub_nonneg.mpr htri),
+      mul_nonneg (sq_nonneg z) (sq_nonneg z'), mul_nonneg (sq_nonneg z) (sq_nonneg ‖x' - y‖),
+      mul_nonneg (sq_nonneg ‖x - x'‖) (sq_nonneg ‖x' - y‖), sq_nonneg (z' ^ 2)]
+  rw [scalarBulkToBoundaryPropagator_eq, scalarBulkToBoundaryPropagator_eq,
+    ← mul_rpow (by positivity) (by positivity)]
+  exact rpow_le_rpow (by positivity) h hΔ
+
+/-- The bulk-to-boundary propagator is continuous in the bulk point, at positive radial
+coordinate. -/
+lemma continuousAt_scalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d) {p : ℝ × Space d}
+    (hz : 0 < p.1) : ContinuousAt (scalarBulkToBoundaryPropagator Δ y) p := by
+  have h : scalarBulkToBoundaryPropagator Δ y =
+      fun p => (p.1 / (p.1 ^ 2 + ‖p.2 - y‖ ^ 2)) ^ Δ :=
+    funext fun p => scalarBulkToBoundaryPropagator_eq Δ y p.1 p.2
+  have hD : 0 < p.1 ^ 2 + ‖p.2 - y‖ ^ 2 := by positivity
+  rw [h]
+  exact (ContinuousAt.div (f := fun q : ℝ × Space d => q.1)
+    (g := fun q : ℝ × Space d => q.1 ^ 2 + ‖q.2 - y‖ ^ 2) (by fun_prop) (by fun_prop)
+    hD.ne').rpow_const (Or.inl (div_pos hz hD).ne')
+
+/-!
+
+## E. Derivatives
 
 -/
 
@@ -380,7 +443,7 @@ lemma laplacian_scalarBulkToBoundaryPropagator (hz : 0 < z) :
 
 /-!
 
-## E. The Klein–Gordon equation
+## F. The Klein–Gordon equation
 
 -/
 
