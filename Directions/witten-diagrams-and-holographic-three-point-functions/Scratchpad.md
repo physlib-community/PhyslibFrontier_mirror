@@ -14,6 +14,14 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   `EuclideanAdS.scalarBulkToBoundaryPropagator`, its Klein–Gordon equation for
   `massSq * radius² = Δ(Δ − d)`, and covariance under boundary translations, rotations, dilations
   and inversion.
+- `VolumeMeasure.lean`: `EuclideanAdS.volumeMeasure`, the measure `(radius/z)^(d+1) dz dx` on
+  `z > 0` as a `withDensity` of the restricted Lebesgue measure. Integrals against it as weighted
+  integrals over the half space, `0 < z` almost everywhere, and `MeasurePreserving` for boundary
+  translations, rotations and dilations.
+- `ThreePointWittenDiagram.lean`: `EuclideanAdS.threePointWittenDiagram A Δ y`, the integral of
+  three propagators against `A.volumeMeasure` with `Δ y : Fin 3 → _`, without the coupling. It is
+  nonnegative, symmetric under permuting the three operators, depends only on the separations,
+  is invariant under boundary rotations and has weight `-∑ i, Δ i` under dilations.
 
 ## Notes
 
@@ -21,18 +29,22 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   `EuclideanAdS.bulkToBoundaryPropagator` for AdS₄ on `Space 4`. The general-dimension one is named
   `scalarBulkToBoundaryPropagator` to avoid the clash. Relating the two at `d = 3`, radius 1
   (through `Space.slice`) is a possible small step.
+- `measurePreserving_volumeMeasure_of_smul_map_volume` is the tool for invariance of the volume measure under
+  a map that rescales Lebesgue measure by a constant. The inversion has a Jacobian that is not
+  constant, so it needs `MeasureTheory.Measure.map_withDensity_abs_det_fderiv_eq_addHaar` (or
+  `lintegral_image_eq_lintegral_abs_det_fderiv_mul`) instead.
+- The dilation covariance of the propagator needs `0 ≤ z`, so proofs about the diagram use
+  `ae_volumeMeasure_pos` with `integral_congr_ae`.
+- All diagram lemmas so far hold whether or not the integral converges (Lean's integral is zero
+  when it diverges).
 
 ## Next
 
-1. `QFT/EuclideanAdS/ThreePointWittenDiagram.lean`: the volume element
-   `(radius/z)^(d+1)`, the integral of three propagators over `Ioi 0 ×ˢ univ` in
-   `ℝ × Space d`, and its translation, rotation and dilation covariance.
-   Translations and rotations: `MeasurePreserving.integral_comp` with `Prod.map id _`.
-   Dilations: `Measure.setIntegral_comp_smul_of_pos` (`IsAddHaarMeasure` needs
-   `Measure.volume_eq_prod` first).
-2. `EuclideanAdS.inversion` is an involution (case split on `z² + ‖x‖² = 0`), and the volume measure
-   is invariant under it, then
-   covariance of the diagram and the conformal three-point form in the boundary separations.
-3. Convergence of the three-point integral (the condition on `Δ₁, Δ₂, Δ₃`).
-4. The coefficient in Gamma functions (Feynman or Schwinger parameters; see
-   `QFT/PerturbationTheory/SchwingerKernel.lean`).
+1. `EuclideanAdS.inversion` is an involution (case split on `z² + ‖x‖² = 0`) and maps `z > 0` to
+   itself; the volume measure is invariant under it. Then covariance of the diagram under
+   inversion, and the conformal three-point form in the boundary separations
+   (equation (20) of Freedman et al.).
+2. Convergence of the three-point integral (the condition on `Δ₁, Δ₂, Δ₃`), using
+   `integral_volumeMeasure` to reduce to an integral over `z > 0`.
+3. The coefficient in Gamma functions, equation (25) of Freedman et al. (Feynman or Schwinger
+   parameters; see `QFT/PerturbationTheory/SchwingerKernel.lean`).
