@@ -560,7 +560,9 @@ import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.EffectiveMassSquared
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Integrand
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarBubble.Kernel
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.Basic
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.FeynmanParameterOctant
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxIntegral
+import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxSecondSymanzikPolynomial
 import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.PowerIntegral
 import PhyslibFrontier.QFT.PerturbationTheory.SchwingerKernel
 import PhyslibFrontier.QFT.PerturbationTheory.WickContraction.ExtractEquiv

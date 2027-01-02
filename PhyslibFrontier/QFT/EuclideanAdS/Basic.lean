@@ -99,6 +99,11 @@ lemma measurableSet_upperHalfSpace : MeasurableSet upperHalfSpace :=
 lemma boundaryPoint_apply_three (y : Space 3) : boundaryPoint y 3 = 0 :=
   Space.slice_symm_apply_self 3 0 y
 
+/-- Distinct boundary positions give distinct points of the boundary hyperplane of Euclidean
+AdS₄. -/
+lemma boundaryPoint_injective : Function.Injective boundaryPoint :=
+  (Space.slice 3).symm.injective.comp (Prod.mk_right_injective 0)
+
 /-- The boundary of Euclidean AdS₄ in Poincaré coordinates is the hyperplane where the last
 coordinate vanishes. -/
 lemma mem_range_boundaryPoint_iff {X : Space 4} : X ∈ range boundaryPoint ↔ X 3 = 0 := by

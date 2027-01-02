@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Physlib.SpaceAndTime.Space.Integrals.Basic
 public import PhyslibFrontier.QFT.PerturbationTheory.SchwingerKernel
 /-!
 
@@ -19,10 +20,13 @@ The momentum integral before normalising the loop measure contains a factor of
 
 - `integral_scalarPropagator_pow_mul_Gamma` evaluates the integral with its gamma factor.
 - `integrable_scalarPropagator_pow` gives absolute convergence.
+- `lintegral_scalarPropagator_norm_sub_sq_add_pow_four` evaluates the integral of the fourth
+  power in four dimensions.
 
 ## iii. Table of contents
 
 - A. Momentum integral and convergence
+- B. The fourth power in four dimensions
 
 ## iv. References
 
@@ -69,5 +73,39 @@ lemma integrable_scalarPropagator_pow (hd : d < 2 * n) (hΔ : 0 < Δ) :
   have hg := Gamma_pos_of_pos hp
   rw [schwingerGammaArgument_eq] at hg
   exact (ne_of_gt (by positivity)) he.symm
+
+/-!
+
+## B. The fourth power in four dimensions
+
+-/
+
+/-- The integral over four-dimensional Euclidean space of the fourth power of the massive
+scalar propagator centred at the point `c` is `π ^ 2 / 6` divided by the square of the
+squared mass `Δ`. -/
+lemma lintegral_scalarPropagator_norm_sub_sq_add_pow_four (c : Space 4) (hΔ : 0 < Δ) :
+    ∫⁻ X : Space 4, ENNReal.ofReal (scalarPropagator (‖X - c‖ ^ 2 + Δ) ^ 4) =
+      ENNReal.ofReal (π ^ 2 / 6 * scalarPropagator Δ ^ 2) := by
+  have h := integral_scalarPropagator_pow_mul_Gamma (d := 4) (n := 4) (by norm_num) hΔ
+  rw [show ((4 : ℕ) : ℝ) / 2 = 2 by norm_num, show ((4 : ℕ) : ℝ) - 2 = 2 by norm_num,
+    Real.rpow_two, Real.rpow_two, Nat.cast_ofNat, Real.Gamma_ofNat_eq_factorial 1,
+    Real.Gamma_ofNat_eq_factorial 3] at h
+  calc ∫⁻ X : Space 4, ENNReal.ofReal (scalarPropagator (‖X - c‖ ^ 2 + Δ) ^ 4)
+    _ = ∫⁻ X : Space 4, ENNReal.ofReal (scalarPropagator (‖Space.basis.repr X‖ ^ 2 + Δ) ^ 4) := by
+      simp only [LinearIsometryEquiv.norm_map]
+      exact lintegral_sub_right_eq_self
+        (fun X : Space 4 => ENNReal.ofReal (scalarPropagator (‖X‖ ^ 2 + Δ) ^ 4)) c
+    _ = ∫⁻ ℓ : EuclideanSpace ℝ (Fin 4), ENNReal.ofReal (scalarPropagator (‖ℓ‖ ^ 2 + Δ) ^ 4) :=
+      Space.basis.repr.measurePreserving.lintegral_comp_emb
+        Space.basis.repr.toHomeomorph.measurableEmbedding
+        fun ℓ => ENNReal.ofReal (scalarPropagator (‖ℓ‖ ^ 2 + Δ) ^ 4)
+    _ = ENNReal.ofReal (π ^ 2 / 6 * scalarPropagator Δ ^ 2) := by
+      rw [← ofReal_integral_eq_lintegral_ofReal
+        (integrable_scalarPropagator_pow (by norm_num) hΔ)
+        (ae_of_all _ fun ℓ => pow_nonneg (scalarPropagator_nonneg (by positivity)) 4)]
+      congr 1
+      rw [scalarPropagator_eq_inv]
+      norm_num [Nat.factorial] at h
+      linear_combination h / 6
 
 end FeynmanParametrisation

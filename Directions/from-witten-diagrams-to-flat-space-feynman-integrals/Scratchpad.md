@@ -5,20 +5,46 @@ Reference: Heckelbacher, Sachs, Skvortsov, Vanhove, arXiv:2201.09626
 
 ## Done
 
-The `Δ = 1` four-point contact diagram is half the massless box integral. The files live in
-`QFT/EuclideanAdS/` (namespace `EuclideanAdS`), named after the key definition of its `Basic.lean`,
-the bulk and boundary of Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
+The `Δ = 1` four-point contact diagram is half the massless box integral, and both have a
+Feynman parameter representation. The AdS files live in `QFT/EuclideanAdS/` (namespace
+`EuclideanAdS`), named after the key definition of its `Basic.lean`, the bulk and boundary of
+Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
 
 - `QFT/EuclideanAdS/Basic.lean`: the bulk is `X 3 > 0` in `Space 4`, the boundary is `Space 3`
-  (`boundaryPoint`, with `mem_range_boundaryPoint_iff` and `volume_range_boundaryPoint`).
+  (`boundaryPoint`, with `boundaryPoint_injective`, `mem_range_boundaryPoint_iff` and
+  `volume_range_boundaryPoint`).
 - `QFT/EuclideanAdS/BoundaryReflection.lean`: `boundaryReflection` and the method of images
   for integrals.
 - `QFT/EuclideanAdS/BulkToBoundaryPropagator.lean`: `bulkToBoundaryPropagator Δ`.
 - `QFT/EuclideanAdS/ContactDiagram.lean`: `contactDiagramIntegrand Δ` and `contactDiagram Δ`
-  (no coupling factor `-λ`), equal to half the box for `Δ = 1`.
+  (no coupling factor `-λ`), equal to half the box for `Δ = 1`, and
+  `contactDiagram_one_eq_integral_feynmanParameterOctant`, its Feynman parameter representation
+  for distinct boundary positions.
 - `QFT/PerturbationTheory/ScalarPropagator/MasslessBoxIntegral.lean`: `masslessBoxIntegral`, with
   `masslessBoxIntegrand_eq_prod_inv` and invariance under isometries fixing the external points
   (use these rather than unfolding the integrand).
+- `QFT/PerturbationTheory/ScalarPropagator/FeynmanParameterOctant.lean`:
+  `feynmanParameterOctant`, the set `(0, ∞)³` in `ℝ × ℝ × ℝ` of the weights of the last three
+  of four propagators, the first weight being one. `∏ 1/Dᵢ = 6 ∫ (D₀ + a₁D₁ + a₂D₂ + a₃D₃)⁻⁴`
+  as a Bochner integral and as a lower Lebesgue integral (the second is the one to use under
+  Tonelli), from the one-parameter `lintegral_Ioi_scalarPropagator_add_mul_pow`, which sits
+  with `scalarPropagator` in `ScalarPropagator/Basic.lean` because its statement has no octant.
+  Use `scalarPropagator_nonneg` (same file) for signs, not `rw [scalarPropagator_eq_inv]`.
+- `QFT/PerturbationTheory/ScalarPropagator/PowerIntegral.lean`:
+  `lintegral_scalarPropagator_norm_sub_sq_add_pow_four`, the `d = 4`, `n = 4` master integral on
+  `Space 4` centred at any point.
+- `QFT/PerturbationTheory/ScalarPropagator/MasslessBoxSecondSymanzikPolynomial.lean`:
+  `masslessBoxSecondSymanzikPolynomial p a` (`Q` below, the weight of `p 0` is one and `a` holds
+  the weights of `p 1`, `p 2`, `p 3`), its measurability (`fun_prop`) and positivity, completing
+  the square, and `masslessBoxIntegral_eq_integral_feynmanParameterOctant`:
+  `masslessBoxIntegral p = π² ∫ (Q²)⁻¹` for injective `p`.
+
+What worked: keep everything in `∫⁻` with `ENNReal.ofReal` until the last line, so no
+integrability is needed; `lintegral_lintegral_swap` wants `Measurable (Function.uncurry F)`,
+which `fun_prop` proves once `measurable_scalarPropagator` is tagged. In docstrings call `X` the
+integration point, as `masslessBoxIntegrand` does. Writing the combined
+denominator as `D 0 + a.1 * D 1 + a.2.1 * D 2 + a.2.2 * D 3` makes the three one-parameter
+integrals match syntactically.
 
 ## Still to do
 
@@ -35,26 +61,27 @@ the convergence for distinct external points:
   from `Finset.exists_min_image` on `offDiag`.
 - Then `integrable_masslessBoxIntegrand`, and the corollary
   `IntegrableOn (contactDiagramIntegrand 1 y) upperHalfSpace` from
-  `contactDiagramIntegrand_one_eq_masslessBoxIntegrand`, using `boundaryPoint_injective` (from
-  `Space.slice`) and `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
+  `contactDiagramIntegrand_one_eq_masslessBoxIntegrand`, using `boundaryPoint_injective` and
+  `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
   ‖(Space.slice 3 X).2 - y‖ ^ 2`, also needed for the Klein–Gordon step).
 
-Next step B (about 450 lines; it was proved once on this plan, but left out for size):
+Next step B (the cross-ratios; not started in the library):
 
-1. Feynman parameters with the last weight fixed to one, on `(0, ∞)³`:
-   `∏ 1/Dᵢ = 6 ∫ (∑ aᵢDᵢ)⁻⁴`, by three one-variable integrals
-   `∫₀^∞ (a x + b)^{-(n+2)} = 1/((n+1) a b^{n+1})` with `lintegral` (inline this calculus fact).
-   Name the file after the region of integration.
-2. Complete the square: `∑ aᵢ‖X - pᵢ‖² = A‖X - c‖² + Q/A`, then the `d = 4`, `n = 4` master
-   integral (`integral_scalarPropagator_pow_eq_dimensionalMasterIntegral`) gives
-   `masslessBoxIntegral p = π² ∫ Q⁻²`, with `Q` the second Symanzik polynomial (name it
-   `masslessBoxSecondSymanzikPolynomial`, give it its own file and a `fun_prop` measurability
-   lemma). State propagator lemmas with `scalarPropagator`.
-3. Cross-ratios `u = x₁₂²x₃₄²/(x₁₃²x₂₄²)`, `v = x₁₄²x₂₃²/(x₁₃²x₂₄²)` (own file, document them
-   in the code's numbering from `p 0`). Rescale the three parameters by `x₂₄²/x₁₂²`,
-   `x₁₄²/x₁₂²`, `x₁₄²/x₁₃²` to get `box = Φ(u, v)/(x₁₃²x₂₄²)`, where
-   `Φ = π² ∫ (t₁t₂ + t₁t₃ + t₁ + t₂ + v t₂t₃ + u t₃)⁻²` (own file).
-4. State both results for `contactDiagram 1`.
+1. Cross-ratios of four points (own file, document them in the code's numbering from `p 0`).
+   Writing `xᵢⱼ² = ‖p i - p j‖ ^ 2`, the two that appear are
+   `u = x₀₁²x₂₃²/(x₀₂²x₁₃²)` and `v = x₀₃²x₁₂²/(x₀₂²x₁₃²)`.
+2. Rescale the three parameters in `masslessBoxIntegral_eq_integral_feynmanParameterOctant`:
+   `a.1 = (x₀₂²/x₁₂²) t₁`, `a.2.1 = (x₀₁²/x₁₂²) t₂`, `a.2.2 = (x₀₁²/x₁₃²) t₃`. Then
+   `Q = (x₀₁²x₀₂²/x₁₂²)(t₁ + t₂ + t₁t₂ + t₁t₃ + v t₃ + u t₂t₃)` and
+   `masslessBoxIntegral p = Φ(u, v)/(x₀₂²x₁₃²)` with
+   `Φ = π² ∫ (t₁ + t₂ + t₁t₂ + t₁t₃ + v t₃ + u t₂t₃)⁻²` over `feynmanParameterOctant` (own file
+   for `Φ`). Split the octant integral into three `Ioi 0` integrals as in
+   `six_mul_lintegral_feynmanParameterOctant_scalarPropagator_pow` and rescale each one,
+   staying in `∫⁻`. Mathlib has `Real.map_volume_mul_left` for the rescaled measure, and
+   `integral_comp_mul_left_Ioi` only for Bochner integrals.
+3. State the result for `contactDiagram 1` with boundary separations: this needs
+   `‖boundaryPoint y - boundaryPoint y'‖ = ‖y - y'‖` (from `Space.norm_slice_symm_eq`, as in
+   `bulkToBoundaryPropagator_slice_symm`).
 
 Later steps:
 
@@ -62,3 +89,6 @@ Later steps:
 - The `Δ = 1` bulk-to-bulk propagator as a massless propagator and its image (paper section 2).
 - Exchange and one-loop diagrams as integrals over `ℝ⁴` (paper sections 3 and 4).
 - The closed form of `Φ` through the Bloch–Wigner dilogarithm (paper eq. 4.7).
+- Relate `masslessBoxSecondSymanzikPolynomial` to the graph polynomial
+  `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial` of the one-loop cycle with four
+  edges, in dual coordinates.

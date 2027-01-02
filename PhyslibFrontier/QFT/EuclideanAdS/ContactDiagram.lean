@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxIntegral
+public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxSecondSymanzikPolynomial
 public import PhyslibFrontier.QFT.EuclideanAdS.BoundaryReflection
 public import PhyslibFrontier.QFT.EuclideanAdS.BulkToBoundaryPropagator
 /-!
@@ -19,23 +19,28 @@ four bulk-to-boundary propagators against the volume element factor `1 / X 3 ^ 4
 AdS₄ with unit radius, where `X` is the bulk point and `X 3` its last coordinate. We leave out
 the coupling factor `-λ`. For boundary scaling dimension `Δ = 1` the powers of `X 3` cancel,
 and the method of images turns the diagram into half the flat-space massless box integral with
-its external points on the boundary.
+its external points on the boundary. Feynman parametrisation of the box integral then writes
+the diagram as an integral over three Feynman parameters.
 
 ## ii. Key results
 
 - `EuclideanAdS.contactDiagram_one_eq_masslessBoxIntegral_div_two` relates the diagram to
   the box integral.
+- `EuclideanAdS.contactDiagram_one_eq_integral_feynmanParameterOctant` is the Feynman
+  parameter representation of the diagram.
 
 ## iii. Table of contents
 
 - A. The contact diagram
 - B. The flat-space box integral
+- C. The Feynman parameter representation
 
 ## iv. References
 
 * Till Heckelbacher, Ivo Sachs, Evgeny Skvortsov, Pierre Vanhove, Analytical evaluation of
   AdS₄ Witten diagrams as flat space multi-loop Feynman integrals, section 4.1.1, equation
-  (4.1). <https://ar5iv.labs.arxiv.org/html/2201.09626#S4.SS1>.
+  (4.1), and equations (4.2) to (4.5) for the parametric representation.
+  <https://ar5iv.labs.arxiv.org/html/2201.09626#S4.SS1>.
   [ref: heckelbacher_sachs_skvortsov_vanhove_2022]
 
 -/
@@ -44,7 +49,7 @@ its external points on the boundary.
 
 noncomputable section
 
-open MeasureTheory FeynmanParametrisation
+open MeasureTheory Real FeynmanParametrisation
 
 namespace EuclideanAdS
 
@@ -102,5 +107,24 @@ lemma contactDiagram_one_eq_masslessBoxIntegral_div_two (y : Fin 4 → Space 3) 
     integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (masslessBoxIntegrand_nonneg p))
       (measurable_masslessBoxIntegrand p).aestronglyMeasurable,
     ENNReal.toReal_mul, ENNReal.toReal_ofNat, mul_div_cancel_left₀ _ two_ne_zero]
+
+/-!
+
+## C. The Feynman parameter representation
+
+-/
+
+/-- Without its coupling factor, the four-point contact Witten diagram of Euclidean AdS₄ with
+boundary scaling dimension one and distinct boundary positions is `π ^ 2 / 2` times the
+integral over positive Feynman parameters of the inverse square of the second Symanzik
+polynomial of the massless box integral with its external points on the boundary. -/
+lemma contactDiagram_one_eq_integral_feynmanParameterOctant {y : Fin 4 → Space 3}
+    (hy : Function.Injective y) :
+    contactDiagram 1 y = π ^ 2 / 2 * ∫ a in feynmanParameterOctant,
+      (masslessBoxSecondSymanzikPolynomial (fun i => boundaryPoint (y i)) a ^ 2)⁻¹ := by
+  rw [contactDiagram_one_eq_masslessBoxIntegral_div_two,
+    masslessBoxIntegral_eq_integral_feynmanParameterOctant
+      (p := fun i => boundaryPoint (y i)) (boundaryPoint_injective.comp hy)]
+  ring
 
 end EuclideanAdS
