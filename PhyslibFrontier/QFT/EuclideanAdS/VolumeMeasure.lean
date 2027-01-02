@@ -71,6 +71,10 @@ def volumeMeasure : Measure (ℝ × Space d) :=
   (volume.restrict {p | 0 < p.1}).withDensity fun p =>
     ENNReal.ofReal ((A.radius / p.1) ^ (d + 1))
 
+instance : SFinite A.volumeMeasure :=
+  inferInstanceAs <| SFinite <| (volume.restrict {p : ℝ × Space d | 0 < p.1}).withDensity fun p =>
+    ENNReal.ofReal ((A.radius / p.1) ^ (d + 1))
+
 /-- Almost every point has positive radial coordinate with respect to the volume measure of
 anti-de Sitter space. -/
 lemma ae_volumeMeasure_pos : ∀ᵐ p ∂A.volumeMeasure, 0 < p.1 :=

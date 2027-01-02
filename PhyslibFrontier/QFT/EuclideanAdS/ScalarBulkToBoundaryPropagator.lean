@@ -82,6 +82,15 @@ lemma scalarBulkToBoundaryPropagator_pos (hz : 0 < z) :
   rw [scalarBulkToBoundaryPropagator_eq]
   positivity
 
+@[fun_prop]
+lemma measurable_scalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d) :
+    Measurable (scalarBulkToBoundaryPropagator Δ y) := by
+  have h : scalarBulkToBoundaryPropagator Δ y =
+      fun p => (p.1 / (p.1 ^ 2 + ‖p.2 - y‖ ^ 2)) ^ Δ :=
+    funext fun p => scalarBulkToBoundaryPropagator_eq Δ y p.1 p.2
+  rw [h]
+  fun_prop
+
 /-!
 
 ## B. Conformal covariance

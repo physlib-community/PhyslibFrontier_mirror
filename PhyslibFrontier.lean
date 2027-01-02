@@ -272,6 +272,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Matrix.Spectrum
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.Exponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExponential
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Sqrt
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.VonNeumannAlgebra.Commutant
@@ -460,6 +461,8 @@ import PhyslibFrontier.QFT.EuclideanAdS.ContactDiagram
 import PhyslibFrontier.QFT.EuclideanAdS.Inversion
 import PhyslibFrontier.QFT.EuclideanAdS.LaplaceBeltrami
 import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagator
+import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundarySchwingerKernel
+import PhyslibFrontier.QFT.EuclideanAdS.ThreePointSchwingerIntegrand
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagram
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramAtInfinity
 import PhyslibFrontier.QFT.EuclideanAdS.VolumeMeasure
