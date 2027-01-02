@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.QFT.EuclideanAdS.Basic
 public import PhyslibFrontier.QFT.EuclideanAdS.Inversion
 public import Mathlib.MeasureTheory.Function.Jacobian
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 
 # The volume measure of Euclidean anti-de Sitter space
@@ -24,17 +25,26 @@ The translations, rotations and reflections of the boundary, the dilations that 
 and `x` together, and the inversion are isometries of anti-de Sitter space. They preserve the
 volume measure.
 
+The volume of anti-de Sitter space is infinite, both towards the boundary `z = 0` and towards
+large `z`. A bulk integral therefore diverges unless its integrand falls off fast enough in both
+regions.
+
 ## ii. Key results
 
 - `EuclideanAdS.volumeMeasure` : the volume measure on points `(z, x)`.
 - `EuclideanAdS.integral_volumeMeasure` : integrals against it as weighted flat integrals.
 - `EuclideanAdS.measurePreserving_volumeMeasure_smul` : its invariance under dilations.
 - `EuclideanAdS.measurePreserving_volumeMeasure_inversion` : its invariance under the inversion.
+- `EuclideanAdS.lintegral_volumeMeasure_eq_top_of_forall_mem_Ioo_prod` : divergence of a bulk
+  integral at the boundary.
+- `EuclideanAdS.lintegral_volumeMeasure_eq_top_of_forall_norm_lt` : divergence of a bulk integral
+  at large `z`.
 
 ## iii. Table of contents
 
 - A. The volume measure
 - B. Invariance under isometries
+- C. Divergence of the volume
 
 ## iv. References
 
@@ -91,6 +101,14 @@ lemma integral_volumeMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
     (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   refine setIntegral_congr_fun (measurableSet_lt measurable_const measurable_fst) fun p hp => ?_
   rw [ENNReal.toReal_ofReal (pow_nonneg (div_nonneg A.radius_pos.le (le_of_lt hp)) _)]
+
+/-- The lower integral of a nonnegative field over anti-de Sitter space is its flat lower integral
+over the region of positive radial coordinate, weighted by the volume element of the Poincaré
+metric. -/
+lemma lintegral_volumeMeasure {f : ℝ × Space d → ℝ≥0∞} (hf : Measurable f) :
+    ∫⁻ p, f p ∂A.volumeMeasure = ∫⁻ p in {p : ℝ × Space d | 0 < p.1},
+      ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * f p :=
+  lintegral_withDensity_eq_lintegral_mul _ (by fun_prop) hf
 
 /-!
 
@@ -185,5 +203,95 @@ lemma integral_comp_inversion_volumeMeasure {E : Type*} [NormedAddCommGroup E] [
     (f : ℝ × Space d → E) :
     ∫ p, f (inversion p) ∂A.volumeMeasure = ∫ p, f p ∂A.volumeMeasure :=
   A.measurePreserving_volumeMeasure_inversion.integral_comp measurableEmbedding_inversion f
+
+/-!
+
+## C. Divergence of the volume
+
+-/
+
+/-- The integral over anti-de Sitter space of a nonnegative field diverges at the boundary, when
+the field near the boundary, over a set of boundary positions of positive volume, is at least a
+positive constant times the radial coordinate to a power not more than the dimension `d` of the
+boundary. -/
+lemma lintegral_volumeMeasure_eq_top_of_forall_mem_Ioo_prod {f : ℝ × Space d → ℝ≥0∞}
+    (hf : Measurable f) {s : Set (Space d)} (hs : MeasurableSet s) (hs0 : volume s ≠ 0)
+    {C a : ℝ} (hC : 0 < C) (ha : a ≤ d)
+    (h : ∀ p ∈ Set.Ioo (0 : ℝ) 1 ×ˢ s, ENNReal.ofReal (C * p.1 ^ a) ≤ f p) :
+    ∫⁻ p, f p ∂A.volumeMeasure = ⊤ := by
+  have hR := A.radius_pos
+  refine top_unique ?_
+  calc (⊤ : ℝ≥0∞)
+      = (∫⁻ z in Set.Ioo (0 : ℝ) 1, ENNReal.ofReal (z ^ (a - (d + 1 : ℕ)))) *
+          ∫⁻ _ in s, ENNReal.ofReal (A.radius ^ (d + 1) * C) := by
+        rw [Real.lintegral_ofReal_rpow_Ioo_eq_top one_pos (by push_cast; linarith),
+          setLIntegral_const, ENNReal.top_mul]
+        exact mul_ne_zero (ENNReal.ofReal_pos.mpr (by positivity)).ne' hs0
+    _ = ∫⁻ p in Set.Ioo (0 : ℝ) 1 ×ˢ s, ENNReal.ofReal (p.1 ^ (a - (d + 1 : ℕ))) *
+          ENNReal.ofReal (A.radius ^ (d + 1) * C) := by
+        rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
+        exact (lintegral_prod_mul (f := fun z : ℝ => ENNReal.ofReal (z ^ (a - (d + 1 : ℕ))))
+          (g := fun _ => ENNReal.ofReal _) (by fun_prop) (by fun_prop)).symm
+    _ ≤ ∫⁻ p in Set.Ioo (0 : ℝ) 1 ×ˢ s, ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * f p := by
+        refine setLIntegral_mono' (measurableSet_Ioo.prod hs) fun p hp => ?_
+        have hz : 0 < p.1 := hp.1.1
+        refine le_of_eq_of_le ?_ (mul_le_mul' le_rfl (h p hp))
+        rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hz.le _), ← ENNReal.ofReal_mul (by positivity),
+          Real.rpow_sub hz, Real.rpow_natCast]
+        congr 1
+        ring
+    _ ≤ ∫⁻ p in {p : ℝ × Space d | 0 < p.1}, ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * f p :=
+        lintegral_mono_set fun p hp => hp.1.1
+    _ = ∫⁻ p, f p ∂A.volumeMeasure := (A.lintegral_volumeMeasure hf).symm
+
+/-- The integral over anti-de Sitter space of a nonnegative field diverges at large radial
+coordinate, when the field there is at least a positive constant times the radial coordinate to a
+power that is not negative. -/
+lemma lintegral_volumeMeasure_eq_top_of_forall_norm_lt {f : ℝ × Space d → ℝ≥0∞}
+    (hf : Measurable f) {C a M : ℝ} (hC : 0 < C) (ha : 0 ≤ a) (hM : 0 < M)
+    (h : ∀ p : ℝ × Space d, M < p.1 → ‖p.2‖ < p.1 → ENNReal.ofReal (C * p.1 ^ a) ≤ f p) :
+    ∫⁻ p, f p ∂A.volumeMeasure = ⊤ := by
+  have hR := A.radius_pos
+  have hS : MeasurableSet {p : ℝ × Space d | M < p.1 ∧ ‖p.2‖ < p.1} :=
+    (measurableSet_lt measurable_const measurable_fst).inter
+      (measurableSet_lt measurable_snd.norm measurable_fst)
+  refine top_unique ?_
+  calc (⊤ : ℝ≥0∞)
+      = ∫⁻ z in Set.Ioi M, ENNReal.ofReal (z ^ (a - 1)) *
+          (ENNReal.ofReal (A.radius ^ (d + 1) * C) * volume (Metric.ball (0 : Space d) 1)) := by
+        rw [lintegral_mul_const _ (by fun_prop),
+          Real.lintegral_ofReal_rpow_Ioi_eq_top hM (by linarith), ENNReal.top_mul]
+        exact mul_ne_zero (ENNReal.ofReal_pos.mpr (by positivity)).ne'
+          (Metric.measure_ball_pos volume _ one_pos).ne'
+    _ = ∫⁻ z in Set.Ioi M, ∫⁻ _ in Metric.ball (0 : Space d) z,
+          ENNReal.ofReal ((A.radius / z) ^ (d + 1)) * ENNReal.ofReal (C * z ^ a) := by
+        refine setLIntegral_congr_fun measurableSet_Ioi fun z hz => ?_
+        have hz0 : 0 < z := hM.trans hz
+        rw [setLIntegral_const, Measure.addHaar_ball_of_pos volume 0 hz0, Space.finrank_eq_dim,
+          ← mul_assoc, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
+          Real.rpow_sub_one hz0.ne', div_pow]
+        congr 2
+        field_simp
+        ring
+    _ = ∫⁻ p in {p : ℝ × Space d | M < p.1 ∧ ‖p.2‖ < p.1},
+          ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * ENNReal.ofReal (C * p.1 ^ a) := by
+        rw [← lintegral_indicator hS, Measure.volume_eq_prod,
+          lintegral_prod _ (Measurable.aemeasurable ((by fun_prop : Measurable _).indicator hS)),
+          ← lintegral_indicator measurableSet_Ioi]
+        refine lintegral_congr fun z => ?_
+        by_cases hz : M < z
+        · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hz),
+            ← lintegral_indicator Metric.isOpen_ball.measurableSet]
+          refine lintegral_congr fun x => ?_
+          classical
+          simp only [Set.indicator_apply, Set.mem_ofPred_eq, hz, true_and, mem_ball_zero_iff]
+        · simp [hz]
+    _ ≤ ∫⁻ p in {p : ℝ × Space d | M < p.1 ∧ ‖p.2‖ < p.1},
+          ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * f p :=
+        setLIntegral_mono' hS fun p hp => mul_le_mul' le_rfl (h p hp.1 hp.2)
+    _ ≤ ∫⁻ p in {p : ℝ × Space d | 0 < p.1}, ENNReal.ofReal ((A.radius / p.1) ^ (d + 1)) * f p :=
+        lintegral_mono_set fun p hp => hM.trans hp.1
+    _ = ∫⁻ p, f p ∂A.volumeMeasure := (A.lintegral_volumeMeasure hf).symm
 
 end EuclideanAdS

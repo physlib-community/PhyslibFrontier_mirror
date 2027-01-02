@@ -97,6 +97,19 @@ lemma scalarBulkToBoundaryPropagator_comm (Δ : ℝ) (y : Space d) (z : ℝ) (x 
     scalarBulkToBoundaryPropagator Δ y (z, x) = scalarBulkToBoundaryPropagator Δ x (z, y) := by
   rw [scalarBulkToBoundaryPropagator_eq, norm_sub_rev, scalarBulkToBoundaryPropagator_eq]
 
+/-- When the coordinate distance of the bulk point from the boundary point lies between two
+positive bounds, the bulk-to-boundary propagator is at least a constant, fixed by the bounds,
+times the radial coordinate to the power of the scaling dimension `Δ`. -/
+lemma rpow_mul_min_le_scalarBulkToBoundaryPropagator {a b : ℝ} (ha : 0 < a) (hz : 0 < z)
+    (hax : a ≤ z ^ 2 + ‖x - y‖ ^ 2) (hxb : z ^ 2 + ‖x - y‖ ^ 2 ≤ b) :
+    z ^ Δ * min (a ^ (-Δ)) (b ^ (-Δ)) ≤ scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hq : 0 < z ^ 2 + ‖x - y‖ ^ 2 := ha.trans_le hax
+  rw [scalarBulkToBoundaryPropagator_eq, div_rpow hz.le hq.le, div_eq_mul_inv, ← rpow_neg hq.le]
+  refine mul_le_mul_of_nonneg_left ?_ (rpow_nonneg hz.le _)
+  rcases le_total Δ 0 with hΔ | hΔ
+  · exact (min_le_left _ _).trans (rpow_le_rpow ha.le hax (neg_nonneg.mpr hΔ))
+  · exact (min_le_right _ _).trans (rpow_le_rpow_of_nonpos hq hxb (neg_nonpos.mpr hΔ))
+
 /-!
 
 ## B. Conformal covariance
@@ -146,6 +159,23 @@ lemma scalarBulkToBoundaryPropagator_eq_rpow_neg_mul (hz : 0 < z) :
     (p := (1, z⁻¹ • (x - y))) hz zero_le_one
   rw [smul_zero, Prod.smul_mk, smul_eq_mul, mul_one, smul_inv_smul₀ hz.ne'] at h
   rw [← h, ← scalarBulkToBoundaryPropagator_add (y := 0) (x := x - y) y, sub_add_cancel, zero_add]
+
+/-- At a bulk point whose boundary position is within twice its radial coordinate `z` of the
+boundary point, the bulk-to-boundary propagator is at least a constant times `z` to the power
+minus the scaling dimension `Δ`. -/
+lemma rpow_neg_mul_min_le_scalarBulkToBoundaryPropagator (hz : 0 < z) (hx : ‖x - y‖ ≤ 2 * z) :
+    z ^ (-Δ) * min 1 (5 ^ (-Δ)) ≤ scalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hn : ‖z⁻¹ • (x - y) - 0‖ ≤ 2 := by
+    rw [sub_zero, norm_smul, norm_inv, Real.norm_of_nonneg hz.le, inv_mul_le_iff₀ hz]
+    linarith
+  have hb := rpow_mul_min_le_scalarBulkToBoundaryPropagator (Δ := Δ) (y := (0 : Space d))
+    (x := z⁻¹ • (x - y)) one_pos one_pos
+    (by rw [one_pow]; exact le_add_of_nonneg_right (sq_nonneg _))
+    (show (1 : ℝ) ^ 2 + ‖z⁻¹ • (x - y) - 0‖ ^ 2 ≤ 5 by
+      nlinarith [norm_nonneg (z⁻¹ • (x - y) - 0)])
+  rw [one_rpow, one_rpow, one_mul] at hb
+  rw [scalarBulkToBoundaryPropagator_eq_rpow_neg_mul hz]
+  exact mul_le_mul_of_nonneg_left hb (rpow_nonneg hz.le _)
 
 /-- Inverting the bulk point in anti-de Sitter space and the boundary point `y` in the unit sphere
 multiplies the bulk-to-boundary propagator by the norm `‖y‖` to the power twice the scaling

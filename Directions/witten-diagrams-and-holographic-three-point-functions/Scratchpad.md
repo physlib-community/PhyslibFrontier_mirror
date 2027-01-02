@@ -158,6 +158,34 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     integrability at `(u, 0)` with `‖u‖ = 1` (`_iff_of_norm_eq_one`). The result is
     `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff`: for `0 < Δ 0`, `0 < Δ 1`, `hd`
     and `y₀ ≠ y₁`, the integrand of the diagram at infinity is integrable iff `tri`.
+- The range of convergence of the three-point diagram, with no hypothesis on the signs of the
+  scaling dimensions.
+  - `VolumeMeasure.lean`: `lintegral_volumeMeasure` (a lower integral against the volume measure
+    as a weighted lower integral over `0 < z`), and section C, two criteria for a lower integral
+    over anti-de Sitter space to be infinite. `lintegral_volumeMeasure_eq_top_of_forall_mem_Ioo_prod`:
+    the field is at least `C * z ^ a` with `a ≤ d` on `Ioo 0 1 ×ˢ s`, `s` of positive volume
+    (divergence at the boundary). `lintegral_volumeMeasure_eq_top_of_forall_norm_lt`: the field is
+    at least `C * z ^ a` with `0 ≤ a` on the cone `M < z`, `‖x‖ < z` (divergence at large `z`).
+  - `ScalarBulkToBoundaryPropagator.lean`: two lower bounds on the propagator, for any sign of
+    `Δ`. `rpow_mul_min_le_scalarBulkToBoundaryPropagator` (`z ^ Δ` times a constant, when
+    `z² + ‖x − y‖²` lies between two positive bounds) and
+    `rpow_neg_mul_min_le_scalarBulkToBoundaryPropagator` (`z ^ (-Δ)` times a constant, when
+    `‖x − y‖ ≤ 2 z`).
+  - `ThreePointWittenDiagramAtInfinityConvergence.lean`, section C: the integrand of the diagram
+    at infinity is not integrable when `Δ 0 + Δ 1 + Δ 2 ≤ d` and `y₀ ≠ y₁`
+    (`not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow`) or when `Δ 0 + Δ 1 ≤ Δ 2`, at
+    any two points (the same name with `_of_add_le`). Neither needs positive scaling dimensions.
+    With `_iff_of_pos`: for `0 < Δ 0`, `0 < Δ 1` and `y₀ ≠ y₁` it is integrable iff `tri` and
+    `d < Δ 0 + Δ 1 + Δ 2`.
+  - `ThreePointWittenDiagramConvergence.lean` (now imports the file above): integrability of
+    `∏ i, scalarBulkToBoundaryPropagator (Δ i) (y i) p` is unchanged under translations and
+    permutations of the three operators (`integrable_prod_scalarBulkToBoundaryPropagator_add_iff`,
+    `…_comp_perm_iff`), and for `y 0 ≠ y 2`, `y 1 ≠ y 2` it is equivalent to integrability of the
+    integrand at infinity at the points `inversion 0 1 (y i - y 2)` (`…_iff_inversion`). It fails
+    for `Δ 0 + Δ 1 + Δ 2 ≤ d` (`not_integrable_prod_scalarBulkToBoundaryPropagator`) and for
+    `Δ 0 + Δ 1 ≤ Δ 2` (`…_of_add_le`). The result is
+    `integrable_prod_scalarBulkToBoundaryPropagator_iff`: at three distinct points the integrand is
+    integrable iff `tri` and `d < Δ 0 + Δ 1 + Δ 2`, with no other hypothesis.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -222,6 +250,13 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   `(MeasurePreserving.integrable_comp_emb _ _).symm.trans (integrable_congr _)`, with
   `integrable_const_mul_iff (IsUnit.mk0 _ _)` when the integrand picks up a constant factor.
   The embeddings are the ones used for the real integrals in `ThreePointWittenDiagramAtInfinity`.
+- Divergence of a bulk integral without Schwinger parameters: bound the integrand below by a
+  constant times a power of `z` on a region, with the two lower bounds on the propagator, and
+  apply one of the two `lintegral_volumeMeasure_eq_top_of_…` criteria to `h.lintegral_lt_top.ne`.
+  The cone criterion is proved with `lintegral_prod` on an indicator function;
+  `Set.indicator_apply` on a ball needs `classical`.
+- `Equiv.swap (0 : Fin 3) 2 1 = 1` is proved by `decide`; give it to `simpa` to evaluate
+  `Δ ∘ Equiv.swap 0 2` at the index the swap leaves alone.
 - To turn integrability into a finite lower integral of `Γ(Δ 0) Γ(Δ 1)` times the integrand, apply
   `lintegral_ofReal_ne_top_iff_integrable` to `h.const_mul _`; this matches the left side of
   `lintegral_scalarBulkToBoundaryPropagator_mul_eq_lintegral_threePointSchwingerIntegrand`.
@@ -242,20 +277,14 @@ field built from a boundary value. Things that would round it off, none started:
 2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
    (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
    formula (a product over the three operators), or from the diagram where it converges.
-3. The range of convergence of the three-point diagram itself at three distinct points: for
-   positive `Δ i` and `hd`, `∏ i, scalarBulkToBoundaryPropagator (Δ i) (y i) p` should be
-   integrable iff the three triangle inequalities hold. The "if" is
-   `integrable_prod_scalarBulkToBoundaryPropagator`. For "only if", carry integrability through
-   the translation `y 2 ↦ 0` and the inversion (`measurePreserving_volumeMeasure_inversion`,
-   `measurableEmbedding_inversion`, `scalarBulkToBoundaryPropagator_apply_inversion` and
-   `scalarBulkToBoundaryPropagator_zero_inversion`, as in
-   `threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion`), then use
-   `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff`. It goes in
-   `ThreePointWittenDiagramConvergence.lean`.
-4. Divergence in the cases the Schwinger form does not reach: `Δ 0 + Δ 1 + Δ 2 ≤ d` (expected to
-   diverge at `z → 0`) and `Δ 0 ≤ 0` or `Δ 1 ≤ 0`. Not proved, and not checked on paper in every
-   case. They need a direct lower bound on the integrand, not the Schwinger parameters.
-5. Relating `scalarBulkToBoundaryPropagator` at `d = 3`, radius 1, to the AdS₄
+3. The range of convergence of the diagram at infinity with no hypothesis on the signs:
+   `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_pos` still assumes `0 < Δ 0` and
+   `0 < Δ 1`. What is missing is divergence for `Δ 1 + Δ 2 ≤ Δ 0` (and the same with 0 and 1
+   exchanged) when `Δ 0 ≤ 0` or `Δ 1 ≤ 0`. It should follow from
+   `integrable_prod_scalarBulkToBoundaryPropagator_iff`: translate `y₀`, `y₁` so that neither is
+   the origin, write them as inversions of two points, and use `…_iff_inversion` backwards with
+   the third point at the origin.
+4. Relating `scalarBulkToBoundaryPropagator` at `d = 3`, radius 1, to the AdS₄
    `bulkToBoundaryPropagator` of the other direction (see Notes).
-6. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
+5. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
    `y 2` goes to infinity (dominated convergence).

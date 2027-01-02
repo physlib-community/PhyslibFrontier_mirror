@@ -20,14 +20,20 @@ three-point function of the boundary theory. Lean gives a divergent integral the
 has no physical meaning.
 
 This file finds the scaling dimensions for which the integral converges. Take `Δ 0` and `Δ 1`
-positive, the three scaling dimensions together more than `d`, and the two boundary points
-distinct. Then the integral converges exactly when each scaling dimension is less than the sum of
-the other two. When one of these three inequalities fails, the argument of a Gamma function in the
-coefficient of the three-point function is zero or negative, and the integral diverges.
+positive and the two boundary points distinct. Then the integral converges exactly when each
+scaling dimension is less than the sum of the other two and the three together exceed `d`. When
+one of these four inequalities fails, the argument of a Gamma function in the coefficient of the
+three-point function is zero or negative, and the integral diverges.
 
 Whether the integral converges does not change under translations, rotations and dilations of the
 boundary, so the question reduces to two boundary points at unit separation. The diagram is then
-an integral over two Schwinger parameters, which is infinite when one of the inequalities fails.
+an integral over two Schwinger parameters, which is infinite when one of the first three
+inequalities fails.
+
+Two of the divergences are also seen directly in the bulk, for scaling dimensions of any sign.
+When the three scaling dimensions together do not exceed `d`, the integrand falls off too slowly
+towards the boundary. When `Δ 2` is not less than `Δ 0 + Δ 1`, it falls off too slowly at large
+radial coordinate.
 
 ## ii. Key results
 
@@ -36,7 +42,13 @@ an integral over two Schwinger parameters, which is infinite when one of the ine
 - `EuclideanAdS.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow` : the diagram converges
   when each scaling dimension is less than the sum of the other two.
 - `EuclideanAdS.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff` : the diagram
-  converges exactly then.
+  converges exactly then, when the three scaling dimensions together exceed `d`.
+- `EuclideanAdS.not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow` : the diagram
+  diverges when the three scaling dimensions together do not exceed `d`.
+- `EuclideanAdS.not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_of_add_le` : the
+  diagram diverges when `Δ 2` is not less than `Δ 0 + Δ 1`.
+- `EuclideanAdS.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_pos` : the range of
+  convergence for positive `Δ 0` and `Δ 1`.
 
 ## iii. Table of contents
 
@@ -206,5 +218,91 @@ lemma integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff (h₀ : 0 < Δ 
     lintegral_threePointSchwingerIntegrand_eq_top hΔ,
     ENNReal.mul_top (ENNReal.ofReal_pos.mpr hC).ne'] at hfin
   exact hfin rfl
+
+/-- The integral over anti-de Sitter space in the three-point Witten diagram with its third
+operator at infinity and the other two at distinct boundary points diverges, when the three
+scaling dimensions together do not exceed the dimension of the boundary. -/
+lemma not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow (hd : Δ 0 + Δ 1 + Δ 2 ≤ d)
+    (hy : y₀ ≠ y₁) :
+    ¬ Integrable (fun p : ℝ × Space d => scalarBulkToBoundaryPropagator (Δ 0) y₀ p *
+      scalarBulkToBoundaryPropagator (Δ 1) y₁ p * p.1 ^ Δ 2) A.volumeMeasure := by
+  intro h
+  have hr : 0 < dist y₀ y₁ := dist_pos.mpr hy
+  have hc₀ : dist (y₀ + (y₀ - y₁)) y₀ = dist y₀ y₁ := by
+    rw [dist_eq_norm, dist_eq_norm, add_sub_cancel_left]
+  have hc₁ : dist (y₀ + (y₀ - y₁)) y₁ = 2 * dist y₀ y₁ := by
+    rw [dist_eq_norm, dist_eq_norm, ← add_sub_assoc, ← two_smul ℝ y₀, sub_sub, ← two_smul ℝ y₁,
+      ← smul_sub, norm_smul, Real.norm_ofNat]
+  have hK {p : ℝ × Space d}
+      (hp : p ∈ Set.Ioo (0 : ℝ) 1 ×ˢ Metric.ball (y₀ + (y₀ - y₁)) (dist y₀ y₁ / 2)) (Δ' : ℝ)
+      {y : Space d} (hy₁ : dist y₀ y₁ ≤ dist (y₀ + (y₀ - y₁)) y)
+      (hy₂ : dist (y₀ + (y₀ - y₁)) y ≤ 2 * dist y₀ y₁) :
+      p.1 ^ Δ' * min (((dist y₀ y₁ / 2) ^ 2) ^ (-Δ')) ((1 + (3 * dist y₀ y₁) ^ 2) ^ (-Δ')) ≤
+        scalarBulkToBoundaryPropagator Δ' y p := by
+    have hx := Metric.mem_ball.mp hp.2
+    have h₁ := dist_triangle (y₀ + (y₀ - y₁)) p.2 y
+    have h₂ := dist_triangle p.2 (y₀ + (y₀ - y₁)) y
+    rw [dist_comm (y₀ + (y₀ - y₁)) p.2, dist_eq_norm p.2 y] at h₁
+    rw [dist_eq_norm p.2 y] at h₂
+    refine rpow_mul_min_le_scalarBulkToBoundaryPropagator (by positivity) hp.1.1 ?_ ?_
+    · linarith [sq_nonneg p.1, pow_le_pow_left₀ (by positivity)
+        (show dist y₀ y₁ / 2 ≤ ‖p.2 - y‖ by linarith) 2]
+    · linarith [pow_le_one₀ hp.1.1.le hp.1.2.le (n := 2), pow_le_pow_left₀ (norm_nonneg _)
+        (show ‖p.2 - y‖ ≤ 3 * dist y₀ y₁ by linarith) 2]
+  have hM (Δ' : ℝ) : 0 <
+      min (((dist y₀ y₁ / 2) ^ 2) ^ (-Δ')) ((1 + (3 * dist y₀ y₁) ^ 2) ^ (-Δ')) :=
+    lt_min (rpow_pos_of_pos (by positivity) _) (rpow_pos_of_pos (by positivity) _)
+  refine h.lintegral_lt_top.ne (A.lintegral_volumeMeasure_eq_top_of_forall_mem_Ioo_prod
+    (by fun_prop) Metric.isOpen_ball.measurableSet
+    (Metric.measure_ball_pos volume (y₀ + (y₀ - y₁)) (half_pos hr)).ne'
+    (mul_pos (hM (Δ 0)) (hM (Δ 1))) hd fun p hp => ENNReal.ofReal_le_ofReal ?_)
+  have hz : 0 < p.1 := hp.1.1
+  rw [rpow_add hz, rpow_add hz]
+  refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_right (mul_le_mul
+    (hK hp (Δ 0) hc₀.ge (by linarith)) (hK hp (Δ 1) (by linarith) hc₁.le)
+    (mul_nonneg (rpow_nonneg hz.le _) (hM _).le)
+    (scalarBulkToBoundaryPropagator_pos (x := p.2) hz).le) (rpow_nonneg hz.le _))
+  ring
+
+/-- The integral over anti-de Sitter space in the three-point Witten diagram with its third
+operator at infinity diverges, when the scaling dimension of that operator is not less than the
+sum of the other two. -/
+lemma not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_of_add_le
+    (hΔ : Δ 0 + Δ 1 ≤ Δ 2) :
+    ¬ Integrable (fun p : ℝ × Space d => scalarBulkToBoundaryPropagator (Δ 0) y₀ p *
+      scalarBulkToBoundaryPropagator (Δ 1) y₁ p * p.1 ^ Δ 2) A.volumeMeasure := by
+  intro h
+  have hm (Δ' : ℝ) : 0 < min 1 ((5 : ℝ) ^ (-Δ')) :=
+    lt_min one_pos (rpow_pos_of_pos (by norm_num) _)
+  refine h.lintegral_lt_top.ne (A.lintegral_volumeMeasure_eq_top_of_forall_norm_lt (by fun_prop)
+    (mul_pos (hm (Δ 0)) (hm (Δ 1))) (sub_nonneg.mpr hΔ) (M := max ‖y₀‖ ‖y₁‖ + 1)
+    (by positivity) fun p hM hp => ENNReal.ofReal_le_ofReal ?_)
+  have hz : 0 < p.1 := lt_of_le_of_lt (by positivity) hM
+  have h₀ : ‖p.2 - y₀‖ ≤ 2 * p.1 :=
+    (norm_sub_le _ _).trans (by linarith [le_max_left ‖y₀‖ ‖y₁‖])
+  have h₁ : ‖p.2 - y₁‖ ≤ 2 * p.1 :=
+    (norm_sub_le _ _).trans (by linarith [le_max_right ‖y₀‖ ‖y₁‖])
+  rw [sub_eq_add_neg, rpow_add hz, neg_add, rpow_add hz]
+  refine le_of_eq_of_le ?_ (mul_le_mul_of_nonneg_right (mul_le_mul
+    (rpow_neg_mul_min_le_scalarBulkToBoundaryPropagator hz h₀)
+    (rpow_neg_mul_min_le_scalarBulkToBoundaryPropagator hz h₁)
+    (mul_nonneg (rpow_nonneg hz.le _) (hm _).le)
+    (scalarBulkToBoundaryPropagator_pos (x := p.2) hz).le) (rpow_nonneg hz.le _))
+  ring
+
+/-- The three-point Witten diagram with its third operator at infinity and the other two at
+distinct boundary points, of positive scaling dimensions, converges exactly when each scaling
+dimension is less than the sum of the other two and the three together exceed the dimension of
+the boundary. -/
+lemma integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff_of_pos (h₀ : 0 < Δ 0)
+    (h₁ : 0 < Δ 1) (hy : y₀ ≠ y₁) :
+    Integrable (fun p : ℝ × Space d => scalarBulkToBoundaryPropagator (Δ 0) y₀ p *
+      scalarBulkToBoundaryPropagator (Δ 1) y₁ p * p.1 ^ Δ 2) A.volumeMeasure ↔
+      (Δ 0 < Δ 1 + Δ 2 ∧ Δ 1 < Δ 2 + Δ 0 ∧ Δ 2 < Δ 0 + Δ 1) ∧ d < Δ 0 + Δ 1 + Δ 2 := by
+  rcases lt_or_ge (d : ℝ) (Δ 0 + Δ 1 + Δ 2) with hd | hd
+  · rw [A.integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff h₀ h₁ hd hy,
+      and_iff_left hd]
+  · exact iff_of_false (A.not_integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow hd hy)
+      fun h => hd.not_gt h.2
 
 end EuclideanAdS
