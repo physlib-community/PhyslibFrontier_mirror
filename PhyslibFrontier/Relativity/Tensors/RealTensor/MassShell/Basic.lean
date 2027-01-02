@@ -62,6 +62,12 @@ In two or more space dimensions, two particles of the same mass with any allowed
 scatter elastically so that one of them comes out at rest. An additive function of the
 four-momentum that is continuous on a massive shell is continuous everywhere.
 
+Many one-particle quantities are affine functions of the four-momentum on the shell, the
+Minkowski product of a four-vector `a` with the four-momentum plus a constant. For a nonzero mass
+in at least one space dimension, such a function is nonnegative on the whole shell exactly when
+`a` lies in the causal future of the origin and the constant is at least minus `|m c|` times the
+Minkowski length of `a`. Its values on the shell fix both `a` and the constant.
+
 ## ii. Key results
 
 - `Lorentz.Vector.massShell` : the four-momenta of a free particle of mass `m` with positive energy.
@@ -78,6 +84,14 @@ four-momentum that is continuous on a massive shell is continuous everywhere.
   particles of the same mass can scatter elastically so that one comes out at rest.
 - `Lorentz.Vector.continuous_addMonoidHom_of_continuousOn_massShell` : an additive function of the
   four-momentum that is continuous on a massive shell is continuous.
+- `Lorentz.Vector.causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg` : a
+  four-vector whose affine function of the four-momentum is nonnegative on a massive shell lies in
+  the causal future of the origin.
+- `Lorentz.Vector.forall_mem_massShell_minkowskiProduct_add_nonneg_iff` : an affine function of
+  the four-momentum is nonnegative on a massive shell exactly when its four-vector is causal and
+  future-directed and its constant is large enough.
+- `Lorentz.Vector.eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq` : an affine function
+  of the four-momentum is fixed by its values on a massive shell.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
 - `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
@@ -111,6 +125,7 @@ four-momentum that is continuous on a massive shell is continuous everywhere.
 - H. Timelike momenta
 - I. Two particles
 - J. Additive functions of the four-momentum
+- K. Affine functions of the four-momentum on the shell
 
 ## iv. References
 
@@ -241,6 +256,20 @@ lemma timeComponent_eq_of_mem_massShell_of_norm_eq (hp : p ∈ massShell c m)
     (hq : q ∈ massShell c m) (h : ‖p.spatialPart‖ = ‖q.spatialPart‖) :
     p.timeComponent = q.timeComponent := by
   rw [timeComponent_eq_sqrt_of_mem_massShell hp, timeComponent_eq_sqrt_of_mem_massShell hq, h]
+
+/-- The energy divided by the speed of light of a particle on the mass shell is at least the size
+of its momentum. -/
+lemma norm_spatialPart_le_timeComponent_of_mem_massShell (hp : p ∈ massShell c m) :
+    ‖p.spatialPart‖ ≤ p.timeComponent :=
+  norm_spatialPart_le_timeComponent_of_causallyFollows (causallyFollows_zero_of_mem_massShell hp)
+
+/-- The energy divided by the speed of light `c` of a particle of mass `m` on the mass shell is at
+most the size of its momentum plus `|m c|`. -/
+lemma timeComponent_le_abs_add_norm_spatialPart_of_mem_massShell (hp : p ∈ massShell c m) :
+    p.timeComponent ≤ |m * c.val| + ‖p.spatialPart‖ := by
+  rw [timeComponent_eq_sqrt_of_mem_massShell hp, Real.sqrt_le_left (by positivity),
+    ← sq_abs (m * c.val)]
+  nlinarith [abs_nonneg (m * c.val), norm_nonneg p.spatialPart]
 
 /-- The energy-momentum relation in components. The square of the time component
 `p (Sum.inl 0)` of a four-momentum `p` on the mass shell is `(m c)²` plus the sum of the squares
@@ -409,6 +438,11 @@ lemma lorentzGroup_smul_mem_massShell_iff {Λ : LorentzGroup d}
     (hΛ : LorentzGroup.IsOrthochronous Λ) : Λ • p ∈ massShell c m ↔ p ∈ massShell c m := by
   refine ⟨fun h => ?_, lorentzGroup_smul_mem_massShell hΛ⟩
   simpa using lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_inv_iff.mpr hΛ) h
+
+/-- The inverse of an orthochronous Lorentz transformation maps the mass shell to itself. -/
+lemma inv_smul_mem_massShell {Λ : LorentzGroup d} (hΛ : LorentzGroup.IsOrthochronous Λ)
+    (hp : p ∈ massShell c m) : Λ⁻¹ • p ∈ massShell c m :=
+  lorentzGroup_smul_mem_massShell (LorentzGroup.isOrthochronous_inv_iff.mpr hΛ) hp
 
 /-!
 
@@ -718,6 +752,170 @@ lemma continuous_addMonoidHom_of_continuousOn_massShell [IsTopologicalAddGroup A
     rfl
   rw [hfp]
   exact (hg0.comp (temporalCLM d).continuous).add (hspatial.comp (spatialCLM d).continuous)
+
+/-!
+
+## K. Affine functions of the four-momentum on the shell
+
+-/
+
+variable {a a' : Vector d} {b b' : ℝ}
+
+open InnerProductSpace in
+/-- For a nonzero mass in at least one space dimension and any momentum size, the mass shell has a
+four-momentum with momentum of this size along the spatial part of a given four-vector. -/
+lemma exists_mem_massShell_minkowskiProduct_eq (hm : m ≠ 0) (hd : 1 ≤ d) (a : Vector d) {t : ℝ}
+    (ht : 0 ≤ t) : ∃ p ∈ (massShell c m : Set (Vector d)), ‖p.spatialPart‖ = t ∧
+      ⟪a, p⟫ₘ = a.timeComponent * p.timeComponent - t * ‖a.spatialPart‖ := by
+  obtain ⟨u, hu, hau⟩ : ∃ u : EuclideanSpace ℝ (Fin d),
+      ‖u‖ = 1 ∧ ⟪a.spatialPart, u⟫_ℝ = ‖a.spatialPart‖ := by
+    by_cases ha : a.spatialPart = 0
+    · exact ⟨EuclideanSpace.basisFun (Fin d) ℝ ⟨0, hd⟩,
+        (EuclideanSpace.basisFun (Fin d) ℝ).orthonormal.1 _, by simp [ha]⟩
+    · have hn : ‖a.spatialPart‖ ≠ 0 := norm_ne_zero_iff.mpr ha
+      refine ⟨‖a.spatialPart‖⁻¹ • a.spatialPart, ?_, ?_⟩
+      · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hn]
+      · rw [real_inner_smul_right, real_inner_self_eq_norm_sq]
+        field_simp
+  refine ⟨_, ofTemporalComponent_sqrt_add_ofSpatialComponent_mem_massShell (c := c) hm (t • u),
+    ?_, ?_⟩
+  · rw [spatialPart_ofTemporalComponent_add_ofSpatialComponent, norm_smul, hu, mul_one,
+      Real.norm_of_nonneg ht]
+  · rw [minkowskiProduct_eq_timeComponent_spatialPart,
+      spatialPart_ofTemporalComponent_add_ofSpatialComponent, real_inner_smul_right, hau]
+
+/-- For a nonzero mass in at least one space dimension, a four-vector whose Minkowski product with
+every four-momentum on the mass shell, plus a fixed constant, is nonnegative lies in the causal
+future of the origin. -/
+lemma causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg (hm : m ≠ 0)
+    (hd : 1 ≤ d) (h : ∀ p ∈ massShell c m, 0 ≤ ⟪a, p⟫ₘ + b) : causallyFollows 0 a := by
+  have hle : ‖a.spatialPart‖ ≤ a.timeComponent := by
+    by_contra hlt
+    set δ := ‖a.spatialPart‖ - a.timeComponent
+    have hδ : 0 < δ := sub_pos.mpr (not_le.mp hlt)
+    set t := (|a.timeComponent| * |m * c.val| + |b| + 1) / δ
+    have ht : 0 ≤ t := div_nonneg (by positivity) hδ.le
+    obtain ⟨p, hp, hpt, hap⟩ := exists_mem_massShell_minkowskiProduct_eq (c := c) hm hd a ht
+    have hE₁ := norm_spatialPart_le_timeComponent_of_mem_massShell hp
+    have hE₂ := timeComponent_le_abs_add_norm_spatialPart_of_mem_massShell hp
+    rw [hpt] at hE₁ hE₂
+    have hE : a.timeComponent * p.timeComponent ≤
+        |a.timeComponent| * |m * c.val| + a.timeComponent * t := by
+      rcases le_or_gt 0 a.timeComponent with h0 | h0
+      · rw [abs_of_nonneg h0]
+        nlinarith
+      · nlinarith [abs_nonneg a.timeComponent, abs_nonneg (m * c.val)]
+    have hδt : δ * t = |a.timeComponent| * |m * c.val| + |b| + 1 := mul_div_cancel₀ _ hδ.ne'
+    have := h p hp
+    linarith [le_abs_self b]
+  refine causallyFollows_zero_iff.mpr ⟨?_, (norm_nonneg _).trans hle⟩
+  rw [minkowskiProduct_self_eq_sq_sub]
+  nlinarith [norm_nonneg a.spatialPart]
+
+/-- The Minkowski product of a four-vector in the causal future of the origin with a four-momentum
+on the mass shell of mass `m` is at least `|m c|` times the Minkowski length of the four-vector,
+where `c` is the speed of light. -/
+lemma sqrt_mul_le_minkowskiProduct_of_mem_massShell (ha : causallyFollows 0 a)
+    (hp : p ∈ massShell c m) : √⟪a, a⟫ₘ * |m * c.val| ≤ ⟪a, p⟫ₘ := by
+  have h := sqrt_mul_sqrt_le_minkowskiProduct_of_causallyFollows ha
+    (causallyFollows_zero_of_mem_massShell hp)
+  rwa [minkowskiProduct_self_eq_of_mem_massShell hp, Real.sqrt_sq_eq_abs] at h
+
+/-- For a nonzero mass, the mass shell contains the four-momentum pointing along any
+future-directed timelike four-vector. -/
+lemma div_sqrt_smul_mem_massShell (hm : m ≠ 0) (ha : causallyFollows 0 a) (hpos : 0 < ⟪a, a⟫ₘ) :
+    (|m * c.val| / √⟪a, a⟫ₘ) • a ∈ massShell c m := by
+  have hs : 0 < √⟪a, a⟫ₘ := Real.sqrt_pos.mpr hpos
+  have hM : 0 < |m * c.val| := abs_pos.mpr (mul_ne_zero hm c.pos.ne')
+  have ht : 0 < a.timeComponent := by
+    refine (causallyFollows_zero_iff.mp ha).2.lt_of_ne' fun h0 => ?_
+    rw [minkowskiProduct_self_eq_sq_sub, h0] at hpos
+    nlinarith [norm_nonneg a.spatialPart]
+  refine mem_massShell_iff.mpr ⟨?_, ?_⟩
+  · rw [minkowskiProduct_smul_self, div_pow, Real.sq_sqrt hpos.le, sq_abs]
+    field_simp
+  · rw [timeComponent_smul]
+    positivity
+
+/-- For a nonzero mass in at least one space dimension, the Minkowski product of a future-directed
+lightlike four-vector with four-momenta on the mass shell comes arbitrarily close to zero. -/
+lemma exists_mem_massShell_minkowskiProduct_lt_of_minkowskiProduct_self_eq_zero (hm : m ≠ 0)
+    (hd : 1 ≤ d) (ha : causallyFollows 0 a) (hzero : ⟪a, a⟫ₘ = 0) {ε : ℝ} (hε : 0 < ε) :
+    ∃ p ∈ (massShell c m : Set (Vector d)), ⟪a, p⟫ₘ < ε := by
+  have hα0 := (causallyFollows_zero_iff.mp ha).2
+  have hα : ‖a.spatialPart‖ = a.timeComponent := by
+    have h' := hzero
+    rw [minkowskiProduct_self_eq_sq_sub] at h'
+    nlinarith [norm_nonneg a.spatialPart, norm_spatialPart_le_timeComponent_of_causallyFollows ha]
+  set t := (a.timeComponent * (m * c.val) ^ 2 + 1) / ε
+  have ht : 0 ≤ t := div_nonneg (add_nonneg (mul_nonneg hα0 (sq_nonneg _)) zero_le_one) hε.le
+  obtain ⟨p, hp, hpt, hap⟩ := exists_mem_massShell_minkowskiProduct_eq (c := c) hm hd a ht
+  refine ⟨p, hp, ?_⟩
+  by_contra hlt
+  have hle : 0 ≤ ⟪a, p⟫ₘ + -ε := by linarith [not_lt.mp hlt]
+  have hE := minkowskiProduct_self_eq_of_mem_massShell hp
+  rw [minkowskiProduct_self_eq_sq_sub, hpt] at hE
+  have hE₁ := norm_spatialPart_le_timeComponent_of_mem_massShell hp
+  rw [hpt] at hE₁
+  have hεt : ε * t = a.timeComponent * (m * c.val) ^ 2 + 1 := mul_div_cancel₀ _ hε.ne'
+  rw [hap, hα] at hle
+  nlinarith [mul_nonneg (mul_nonneg hα0 (sub_nonneg.mpr hE₁)) (ht.trans hE₁),
+    mul_le_mul_of_nonneg_left hle ht]
+
+/-- For a nonzero mass in at least one space dimension, the Minkowski product of a four-vector
+with the four-momentum, plus a constant, is nonnegative on the whole mass shell exactly when the
+four-vector lies in the causal future of the origin and the constant is at least minus `|m c|`
+times its Minkowski length, where `m` is the mass and `c` the speed of light. -/
+lemma forall_mem_massShell_minkowskiProduct_add_nonneg_iff (hm : m ≠ 0) (hd : 1 ≤ d) :
+    (∀ p ∈ massShell c m, 0 ≤ ⟪a, p⟫ₘ + b) ↔
+      causallyFollows 0 a ∧ 0 ≤ √⟪a, a⟫ₘ * |m * c.val| + b := by
+  refine ⟨fun h => ?_, fun ⟨ha, hb⟩ p hp => by
+    linarith [sqrt_mul_le_minkowskiProduct_of_mem_massShell ha hp]⟩
+  have ha := causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg hm hd h
+  refine ⟨ha, ?_⟩
+  have haa := (causallyFollows_zero_iff.mp ha).1
+  rcases haa.lt_or_eq with hpos | hzero
+  · have hs : 0 < √⟪a, a⟫ₘ := Real.sqrt_pos.mpr hpos
+    have hval : ⟪a, (|m * c.val| / √⟪a, a⟫ₘ) • a⟫ₘ = √⟪a, a⟫ₘ * |m * c.val| := by
+      rw [map_smul, smul_eq_mul, div_mul_eq_mul_div, div_eq_iff hs.ne']
+      linear_combination (-|m * c.val|) * Real.mul_self_sqrt haa
+    simpa only [hval] using h _ (div_sqrt_smul_mem_massShell (c := c) hm ha hpos)
+  · rw [← hzero, Real.sqrt_zero, zero_mul, zero_add]
+    by_contra hb
+    obtain ⟨p, hp, hlt⟩ := exists_mem_massShell_minkowskiProduct_lt_of_minkowskiProduct_self_eq_zero
+      (c := c) hm hd ha hzero.symm (ε := -b) (by linarith)
+    linarith [h p hp]
+
+/-- For a nonzero mass in at least one space dimension, the four-vector and the constant of an
+affine function of the four-momentum are fixed by its values on the mass shell. -/
+lemma eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq (hm : m ≠ 0) (hd : 1 ≤ d)
+    (h : ∀ p ∈ massShell c m, ⟪a, p⟫ₘ + b = ⟪a', p⟫ₘ + b') : a = a' ∧ b = b' := by
+  have hsub (p : Vector d) : ⟪a - a', p⟫ₘ = ⟪a, p⟫ₘ - ⟪a', p⟫ₘ := by
+    rw [ContinuousLinearMap.map_sub₂]
+  have h₁ := causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg
+    (a := a - a') (b := b - b') hm hd fun p hp => by linarith [h p hp, hsub p]
+  have h₂ := causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg
+    (a := a' - a) (b := b' - b) hm hd fun p hp => by
+      rw [← neg_sub, ContinuousLinearMap.map_neg₂]
+      linarith [h p hp, hsub p]
+  have ht₁ := norm_spatialPart_le_timeComponent_of_causallyFollows h₁
+  have ht₂ := norm_spatialPart_le_timeComponent_of_causallyFollows h₂
+  rw [timeComponent_sub, spatialPart_sub, norm_sub_rev] at ht₂
+  rw [timeComponent_sub, spatialPart_sub] at ht₁
+  have he : a - a' = 0 := eq_zero_of_timeComponent_of_spatialPart
+    (by
+      rw [timeComponent_sub]
+      linarith [norm_nonneg (a.spatialPart - a'.spatialPart)])
+    (by
+      rw [spatialPart_sub, ← norm_eq_zero]
+      linarith [norm_nonneg (a.spatialPart - a'.spatialPart)])
+  have ha : a = a' := sub_eq_zero.mp he
+  refine ⟨ha, ?_⟩
+  obtain ⟨p, hp, -⟩ :=
+    exists_mem_massShell_spatialPart_eq (c := c) hm (0 : EuclideanSpace ℝ (Fin d))
+  have := h p hp
+  rw [ha] at this
+  linarith
 
 end Vector
 

@@ -27,6 +27,12 @@ identity plus an internal symmetry with zero trace on every sector of the shell.
 abelian half of the Coleman–Mandula theorem for internal symmetries. It needs neither scattering
 nor continuity. What is left is the part with zero trace, the semisimple part.
 
+Now consider a general symmetry commuting with translations. Elastic scattering makes its mean
+charge an affine function of the four-momentum on the mass shell. This is the Minkowski product of
+a four-vector with the four-momentum plus a constant. An orthochronous Lorentz transformation
+preserving scattering transforms this four-vector as a Lorentz vector and keeps the constant. A
+transformation leaving the symmetry unchanged therefore fixes its four-vector.
+
 ## ii. Key results
 
 - `PairChannel.IsLorentzCovariant.sectorMeanCharge_conj` : Lorentz covariance of the mean charge.
@@ -36,11 +42,16 @@ nor continuity. What is left is the part with zero trace, the semisimple part.
   has the same mean charge on every sector of a massive shell.
 - `PairChannel.IsLorentzCovariant.exists_eq_smul_one_add_of_conj_eq` : an internal symmetry is a
   multiple of the identity plus an internal symmetry with zero trace on every sector of the shell.
+- `PairChannel.IsLorentzCovariant.sectorMeanCharge_conj_eq_minkowskiProduct_add` : the
+  four-vector of an affine mean charge transforms as a Lorentz vector.
+- `PairChannel.IsLorentzCovariant.smul_eq_of_conj_eq_of_sectorMeanCharge_eq_minkowskiProduct_add` :
+  a Lorentz transformation leaving a symmetry unchanged fixes the four-vector of its mean charge.
 
 ## iii. Table of contents
 
 - A. Lorentz covariance of the mean charge
 - B. Internal symmetries
+- C. Affine mean charges on a mass shell
 
 ## iv. References
 
@@ -156,5 +167,56 @@ lemma IsLorentzCovariant.exists_eq_smul_one_add_of_conj_eq
       (h.finrank_momentumSector_eq_of_mem_massShell hΛ hm hp).symm ▸ hr
     rw [trace_sectorAction_eq_zero_iff hp0, map_sub, map_smul, sectorMeanCharge_one hp0,
       h.sectorMeanCharge_eq_of_mem_massShell hΛ hm hQ hp, smul_eq_mul, mul_one, sub_self]
+
+/-!
+
+## C. Affine mean charges on a mass shell
+
+-/
+
+variable {a a' : Lorentz.Vector d} {b b' : ℝ}
+
+/-- When the mean charge of a symmetry commuting with translations is an affine function of the
+four-momentum on the mass shell, an orthochronous Lorentz transformation preserving scattering
+gives the transformed symmetry the affine mean charge with the transformed four-vector and the
+same constant. -/
+lemma IsLorentzCovariant.sectorMeanCharge_conj_eq_minkowskiProduct_add {g : G}
+    (hs : U g ∈ symmetryGroup S) (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQ : ∀ p ∈ massShell c m, sectorMeanCharge p Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ))
+    (hp : p ∈ massShell c m) :
+    sectorMeanCharge p ⟨(U g).conj Q, (h.conj_mem_translationCentralizer_iff hs).mpr Q.2⟩ =
+      ((⟪Λ g • a, p⟫ₘ + b : ℝ) : ℂ) := by
+  rw [h.sectorMeanCharge_conj_apply hs, map_inv, hQ _ (inv_smul_mem_massShell hg hp),
+    minkowskiProduct_inv_smul]
+
+/-- For a nonzero mass in at least one space dimension, when a symmetry commuting with
+translations and its transform under an orthochronous Lorentz transformation preserving
+scattering have affine mean charges on the mass shell, the four-vector of the transformed mean
+charge is the transformed four-vector and the two constants are equal. -/
+lemma IsLorentzCovariant.eq_smul_and_eq_of_sectorMeanCharge_conj_eq_minkowskiProduct_add
+    (hm : m ≠ 0) (hd : 1 ≤ d) {g : G} (hs : U g ∈ symmetryGroup S)
+    (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQ : ∀ p ∈ massShell c m, sectorMeanCharge p Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ))
+    (hQ' : ∀ p ∈ massShell c m,
+      sectorMeanCharge p ⟨(U g).conj Q, (h.conj_mem_translationCentralizer_iff hs).mpr Q.2⟩ =
+        ((⟪a', p⟫ₘ + b' : ℝ) : ℂ)) :
+    a' = Λ g • a ∧ b' = b :=
+  eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq hm hd fun _ hp =>
+    Complex.ofReal_injective <|
+      (hQ' _ hp).symm.trans (h.sectorMeanCharge_conj_eq_minkowskiProduct_add hs hg hQ hp)
+
+/-- For a nonzero mass in at least one space dimension, an orthochronous Lorentz transformation
+leaving a symmetry commuting with translations unchanged also leaves unchanged the four-vector of
+its mean charge, when this is an affine function of the four-momentum on the mass shell. -/
+lemma IsLorentzCovariant.smul_eq_of_conj_eq_of_sectorMeanCharge_eq_minkowskiProduct_add
+    (hm : m ≠ 0) (hd : 1 ≤ d) {g : G} (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQg : (U g).conj (Q : Module.End ℂ H) = Q)
+    (hQ : ∀ p ∈ massShell c m, sectorMeanCharge p Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ)) :
+    Λ g • a = a := by
+  refine (eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq (c := c) (b := b) (b' := b)
+    hm hd fun p hp => Complex.ofReal_injective ?_).1
+  have he := h.sectorMeanCharge_smul_of_conj_eq g hQg ((Λ g)⁻¹ • p)
+  rw [smul_inv_smul] at he
+  rw [← hQ p hp, he, hQ _ (inv_smul_mem_massShell hg hp), minkowskiProduct_inv_smul]
 
 end PairChannel

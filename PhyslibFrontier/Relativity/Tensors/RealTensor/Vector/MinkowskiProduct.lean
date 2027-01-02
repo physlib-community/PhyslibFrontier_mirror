@@ -26,7 +26,8 @@ The Minkowski product is linear in each of its two vectors. For the second vecto
 `ContinuousLinearMap.map_sub₂` and `ContinuousLinearMap.map_smul₂`.
 
 We then look at linear maps which change all Minkowski products by the same positive factor. A
-Lorentz transformation preserves the Minkowski product of any two vectors. A dilation changes the
+Lorentz transformation preserves the Minkowski product of any two vectors, so its inverse acting on
+one vector gives the same product as the transformation acting on the other. A dilation changes the
 units of length and time, so it multiplies all Minkowski products by the same positive constant. We
 show that every linear map of this kind is a Lorentz transformation combined with a dilation.
 
@@ -57,6 +58,8 @@ four-momentum.
 - `Lorentz.Vector.exists_pos_minkowskiProduct_smul_self_eq` : if two vectors are both timelike or
   both spacelike, then rescaling the first by a positive factor gives it the Minkowski square of the
   second.
+- `Lorentz.Vector.minkowskiProduct_inv_smul` : a Lorentz transformation moves from one vector of the
+  Minkowski product to the other as its inverse.
 - `Lorentz.Vector.exists_forall_eq_smul_of_minkowskiProduct_eq_mul` : a linear map which multiplies
   all Minkowski products by the same positive constant is a Lorentz transformation combined with a
   dilation.
@@ -183,6 +186,12 @@ lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero {u : Vect
 ## C. Linear maps which rescale the Minkowski product
 
 -/
+
+/-- Applying the inverse of a Lorentz transformation to the second vector of a Minkowski product
+gives the same product as applying the transformation to the first vector. -/
+lemma minkowskiProduct_inv_smul (u v : Vector d) (Λ : LorentzGroup d) :
+    ⟪u, Λ⁻¹ • v⟫ₘ = ⟪Λ • u, v⟫ₘ := by
+  rw [← minkowskiProduct_invariant u (Λ⁻¹ • v) Λ, smul_inv_smul]
 
 /-- A linear map which multiplies all Minkowski products by the same positive constant is a Lorentz
 transformation combined with a dilation. -/
