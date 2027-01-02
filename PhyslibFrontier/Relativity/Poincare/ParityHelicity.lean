@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryParity
+public import PhyslibFrontier.Relativity.Poincare.ParityWignerElementLightFrontBoost
 /-!
 
 # Parity of massless one-particle states of definite helicity
@@ -26,7 +27,10 @@ positive energy of the reference momentum along the z axis. It is Wigner's parit
 reference momentum to the momentum along the negative z axis. The lifted rotation by `π` about the
 y axis, `Lorentz.SL2C.rotationAxis 1 Real.pi`, brings it back. The new wave function at a
 four-momentum is the old one at the reversed momentum, multiplied by a phase. This phase is the
-`n`-th power of the helicity phase of the Wigner element of parity at that four-momentum.
+`n`-th power of the helicity phase of the Wigner element of parity at that four-momentum. For the
+light-front boosts this helicity phase is `(k_x - k_y I) / √(k_x² + k_y²)` at almost every
+four-momentum `k`, the phase `exp(-I φ)` of the azimuthal angle `φ` of the momentum. So parity
+multiplies the reversed wave function by `exp(-I n φ)`.
 
 Parity keeps transition amplitudes. It turns every Poincaré transformation into its reflection
 by parity. Applying parity twice multiplies every state by the sign `(-1) ^ n`. So for integer
@@ -38,6 +42,8 @@ Every state of helicity `n / 2` is the parity transform of a state of helicity `
 - `Lorentz.ISL2C.parityHelicity` : parity of massless states of helicity `-n / 2`.
 - `Lorentz.ISL2C.coeFn_parityHelicity` : the new wave function is the old one at the reversed
   momentum, multiplied by a power of a helicity phase.
+- `Lorentz.ISL2C.coeFn_parityHelicity_eq_zpow_mul` : this phase is the `n`-th power of the phase
+  `exp(-I φ)` of the azimuthal angle `φ` of the momentum.
 - `Lorentz.ISL2C.inner_parityHelicity` : parity keeps transition amplitudes.
 - `Lorentz.ISL2C.parityHelicity_inducedUnitaryRepresentationHelicity` : parity turns every
   Poincaré transformation of the states of helicity `-n / 2` into its reflection by parity, acting
@@ -114,6 +120,18 @@ lemma coeFn_parityHelicity (f : Lp ℂ 2 μ₀) :
   rw [parityHelicity_eq]
   filter_upwards [coeFn_inducedUnitaryParity _ _ _ _ _ _ _ _ f] with k hk
   rw [hk, inducedParity_apply, helicityRepresentation_apply]
+
+/-- At almost every four-momentum, parity of a massless state of helicity `-n / 2` multiplies the
+old wave function at the reversed momentum by `exp(-I n φ)`, for the azimuthal angle `φ` of the
+momentum. -/
+lemma coeFn_parityHelicity_eq_zpow_mul (f : Lp ℂ 2 μ₀) :
+    parityHelicity c hE n f =ᵐ[μ₀] fun k =>
+      ((((k : Vector 3) (Sum.inr 0) : ℂ) - (k : Vector 3) (Sum.inr 1) * Complex.I) /
+        ((√((k : Vector 3) (Sum.inr 0) ^ 2 + (k : Vector 3) (Sum.inr 1) ^ 2) : ℝ) : ℂ)) ^ n *
+        f (momentumReversal _ k) := by
+  filter_upwards [coeFn_parityHelicity c hE n f,
+    ae_helicityPhase_parityWignerElement_lightFrontBoost hE] with k hk h
+  rw [hk, h]
 
 /-- Parity keeps the norm of every massless state of definite helicity. -/
 lemma norm_parityHelicity (f : Lp ℂ 2 μ₀) : ‖parityHelicity c hE n f‖ = ‖f‖ :=

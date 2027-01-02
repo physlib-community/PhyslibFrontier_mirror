@@ -9,6 +9,8 @@ public import PhyslibFrontier.Electromagnetism.Vacuum.HarmonicWave
 public import PhyslibFrontier.Electromagnetism.Kinematics.FieldStrength
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationHelicity
 public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMoments
+public import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.Parity
+public import PhyslibFrontier.Relativity.Poincare.ParityHelicity
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
 /-!
 
@@ -77,6 +79,13 @@ transformed state is the transformed field strength. In general this needs finit
 states. Rotations about the z axis and boosts along it keep finite moments, so for them only the
 old state needs finite moments. A state with finite moments is determined by its field strength.
 
+Parity reflects space and reverses the helicity. It takes a wave function of helicity sign `s` to
+one of helicity sign `-s`, through Wigner's parity `Lorentz.ISL2C.inducedParity`. On the
+one-particle states it is `Lorentz.ISL2C.parityHelicity`. The field strength of the new potential
+at the event `x` is the old field strength at the reflected event, reflected as a tensor. The
+electric field is reversed and the magnetic field is kept. This needs finite moments of both wave
+functions, and a measure on the orbit kept by momentum reversal.
+
 ## ii. Key results
 
 - `ElectromagneticPotential.planeWaveIntegral` : the plane-wave integral of a photon wave function
@@ -113,6 +122,10 @@ old state needs finite moments. A state with finite moments is determined by its
   boosting a one-particle state along the z axis boosts its field strength.
 - `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_coeFn_inj` : the field strength
   determines the one-particle state.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_inducedParity` : parity of the wave
+  function reflects the field strength as a tensor field.
+- `ElectromagneticPotential.toFieldStrength_planeWaveIntegral_parityHelicity` : parity of a
+  one-particle state reflects its field strength as a tensor field.
 
 ## iii. Table of contents
 
@@ -124,6 +137,7 @@ old state needs finite moments. A state with finite moments is determined by its
 - F. The potential determines the wave function
 - G. The field strength determines the wave function
 - H. One-particle states of definite helicity
+- I. Parity
 
 ## iv. References
 
@@ -134,6 +148,11 @@ old state needs finite moments. A state with finite moments is determined by its
 * Bekaert and Boulanger, The unitary representations of the Poincaré group in any spacetime
   dimension, section 3.3, the helicity representations of massless particles.
   <https://ar5iv.labs.arxiv.org/html/hep-th/0611263#S3.SS3>. [ref: bekaert2006_poincare]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, parity on massless one-particle
+  states, which reverses the helicity. [ref: weinberg1995_qft1]
+* Wikipedia contributors, Parity (physics), sections Odd and Even, the electric field is odd and
+  the magnetic field even under parity. <https://en.wikipedia.org/wiki/Parity_(physics)#Odd>.
+  [ref: wikipedia_parity_physics]
 * Wikipedia, Electromagnetic wave equation, section Covariant form of the homogeneous wave
   equation, the wave equation for the four-potential in the Lorenz gauge.
   <https://en.wikipedia.org/wiki/Electromagnetic_wave_equation#Covariant_form_of_the_homogeneous_wave_equation>.
@@ -844,6 +863,83 @@ lemma toFieldStrength_planeWaveIntegral_coeFn_inj (hℏ : ℏ ≠ 0) {f f' : Lp 
     (planeWaveIntegral ℏ L μ₀ s ⇑f).toFieldStrength =
       (planeWaveIntegral ℏ L μ₀ s ⇑f').toFieldStrength ↔ f = f' := by
   rw [toFieldStrength_planeWaveIntegral_inj L s hE hℏ hf hf', Lp.ext_iff]
+
+/-!
+
+## I. Parity
+
+Parity reflects space and reverses the helicity. A photon wave function of helicity sign `s` goes
+to one of helicity sign `-s` under Wigner's parity `Lorentz.ISL2C.inducedParity`, with the lifted
+rotation by `π` about the y axis bringing the reversed reference momentum back. The momentum-space
+field strength is then reflected as a tensor at the reversed momentum
+(`Lorentz.ISL2C.mul_momentumSpacePotential_inducedParity_sub_mul`). So the field strength of the
+plane-wave integral is reflected as a tensor field.
+
+-/
+
+/-- Parity of a photon wave function `ψ` of helicity sign `s` reflects the field strength of its
+plane-wave integral as a tensor field. -/
+lemma toFieldStrength_planeWaveIntegral_inducedParity (ℏ : ℝ)
+    (hρ : MeasurePreserving (momentumReversal _) ρ ρ)
+    {ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ}
+    (hψ : momentumSpacePotential.HasFiniteMoments L s ρ ψ)
+    (hψ' : momentumSpacePotential.HasFiniteMoments L (-s) ρ (ISL2C.inducedParity L
+      (SL2C.rotationAxis 1 Real.pi) toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum
+      (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) ψ))
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ L ρ (-s) (ISL2C.inducedParity L (SL2C.rotationAxis 1 Real.pi)
+        toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum
+        (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) ψ)).toFieldStrength x =
+      (parity : LorentzGroup 3) •
+        (planeWaveIntegral ℏ L ρ s ψ).toFieldStrength ((parity : LorentzGroup 3) • x) := by
+  have hdiff := (contDiff_planeWaveIntegral ℏ L ρ s hψ).differentiable (by simp)
+  rw [← toFieldStrength_parity_smul _ hdiff]
+  refine toFieldStrength_apply_eq_iff.mpr fun μ ν => ?_
+  rw [toFieldStrength_parity_smul _ hdiff, parity_smul_toFieldStrength_eval,
+    toFieldStrength_eval_planeWaveIntegral ℏ L ρ (-s) hψ',
+    toFieldStrength_eval_planeWaveIntegral ℏ L ρ s hψ]
+  set G : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ := fun k =>
+    -(Complex.I / ℏ) * ((k : Lorentz.Vector 3) μ * momentumSpacePotential L s ψ k ν -
+      (k : Lorentz.Vector 3) ν * momentumSpacePotential L s ψ k μ) with hGdef
+  have hG : (fun k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) =>
+      -(Complex.I / ℏ) * ((k : Lorentz.Vector 3) μ * momentumSpacePotential L (-s)
+        (ISL2C.inducedParity L (SL2C.rotationAxis 1 Real.pi)
+          toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum
+          (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) ψ) k ν -
+        (k : Lorentz.Vector 3) ν * momentumSpacePotential L (-s)
+        (ISL2C.inducedParity L (SL2C.rotationAxis 1 Real.pi)
+          toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum
+          (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) ψ) k μ)) =
+      ((minkowskiMatrix μ μ * minkowskiMatrix ν ν : ℝ) : ℂ) •
+        fun k => G (momentumReversal _ k) := by
+    funext k
+    rw [ISL2C.mul_momentumSpacePotential_inducedParity_sub_mul L s hE.ne' ψ k μ ν, Pi.smul_apply,
+      smul_eq_mul, hGdef]
+    push_cast
+    ring
+  rw [hG, ISL2C.planeWaveIntegral_smul, Pi.smul_apply, smul_eq_mul,
+    ISL2C.planeWaveIntegral_momentumReversal ℏ ρ hρ G, Complex.re_ofReal_mul]
+
+/-- Parity of a photon state `f` of helicity sign `s` reflects the field strength of its
+plane-wave integral as a tensor field. -/
+lemma toFieldStrength_planeWaveIntegral_parityHelicity {f : Lp ℂ 2 μ₀}
+    (hf : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) s μ₀ ⇑f)
+    (hf' : momentumSpacePotential.HasFiniteMoments (ISL2C.lightFrontBoost c hE) (-s) μ₀
+      ⇑(ISL2C.parityHelicity c hE (-2 * (s : ℤ)) f))
+    (x : SpaceTime 3) :
+    (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ (-s)
+        ⇑(ISL2C.parityHelicity c hE (-2 * (s : ℤ)) f)).toFieldStrength x =
+      (parity : LorentzGroup 3) • (planeWaveIntegral ℏ (ISL2C.lightFrontBoost c hE) μ₀ s
+        ⇑f).toFieldStrength ((parity : LorentzGroup 3) • x) := by
+  have h : ⇑(ISL2C.parityHelicity c hE (-2 * (s : ℤ)) f) =ᵐ[μ₀] ISL2C.inducedParity
+      (ISL2C.lightFrontBoost c hE) (SL2C.rotationAxis 1 Real.pi)
+      toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum
+      (helicityRepresentation c hE.ne' (-2 * (s : ℤ))) ⇑f := by
+    rw [ISL2C.parityHelicity_eq]
+    exact ISL2C.coeFn_inducedUnitaryParity _ _ _ _ _ _ _ _ f
+  rw [planeWaveIntegral_congr_ae ℏ _ _ (-s) h]
+  exact toFieldStrength_planeWaveIntegral_inducedParity _ μ₀ s hE ℏ
+    (measurePreserving_momentumReversal_masslessOrbitMeasure _ _) hf (hf'.congr h) x
 
 end MasslessOrbit
 

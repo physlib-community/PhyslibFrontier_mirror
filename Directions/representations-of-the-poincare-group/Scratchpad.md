@@ -4423,9 +4423,48 @@ New `Poincare/ParityHelicity.lean`: `ISL2C.parityHelicity c hE n` (`lightFrontBo
 [helicityRepresentation_comp_parityLittleGroupEquiv] at h` rewrites the composite with its
 dependent continuity proofs; for surjectivity apply the twice lemma at `-n` and `simp only
 [neg_neg] at h`.
+Done: the explicit parity phase of massless states and parity of the photon field.
+New `Poincare/ParityWignerElementLightFrontBoost.lean` (imports `LightFrontBoost.lean` and
+`ParityWignerElement.lean`; reviewers rejected it as a section of `LightFrontBoost.lean`, which would
+then import the parity file; imported by `ParityHelicity.lean`)
+`coe_parityWignerElement_lightFrontBoost` (`p` on the shell, `0 < p⁰ ± p_z`: the Wigner element of
+parity with `J = rotationAxis 1 π` is `!![(p_x + p_y I) / ρ, 0; 2 E / (c ρ), (p_x - p_y I) / ρ]`,
+`ρ = √(p_x² + p_y²)`; proof: `adjugate_fin_two_of`, `coe_rotationAxis_one`, then `generalize` the
+three square roots with `s s' = c ρ / (2 E)` (a local `have` from the new
+`MassShell/Basic.lean` section C `Lorentz.Vector.sqrt_mul_sqrt_of_mem_massShell_zero`:
+`√(p⁰ + p_z) √(p⁰ - p_z) = √(p_x² + p_y²)`, i.e. `p⁺ p⁻ = p_⊥²`; reviewers placed it there, in
+`Lorentz.Vector`, since it never mentions the light-front boost, and rejected the invented term
+"light-front boost scale"), `field_simp`, one
+`linear_combination` with `I_sq`), `helicityPhase_parityWignerElement_lightFrontBoost`
+(`(k_x - k_y I) / ρ = exp(-I φ)`) and its a.e. form; `MasslessOrbitMeasure.lean` section D
+`ae_masslessOrbitMeasure_sub_pos` (`0 < k⁰ - k^i` a.e., via momentum reversal);
+`ParityHelicity.lean` `coeFn_parityHelicity_eq_zpow_mul` (explicit phase `exp(-I n φ)`).
+`SL2C/RotationAxis.lean` `toLorentzGroup_rotationAxis_one_pi_smul_basis_inr_zero` / `_one`
+(`-e_x`, `e_y`). `ParityWignerElement.lean` `toLorentzGroup_parity_smul_smul` (`Λ_{L(P p)} v =
+P Λ_{L p} Λ_J⁻¹ P Λ_N v`, any `L`, `J`; reuse it to carry polarizations to the reversed momentum).
+New `MomentumSpacePotential/Parity.lean` (reviewers rejected it as section F of `Basic.lean`, which
+would then import `InducedParity.lean`: a named property gets its own file)
+`exists_momentumSpacePotential_inducedParity_add_mul` (any `L`, `J = rotationAxis 1 π`, label
+`-2 s`: the potential of helicity sign `-s` of the parity wave function plus `b k` is
+`η μμ` times the old one at `momentumReversal _ k`; proof uses `exists_lorentzGroup_smul_…` with
+`Λ = Λ_{L k} Λ_J⁻¹ P` and a single `linear_combination`) and
+`mul_momentumSpacePotential_inducedParity_sub_mul` (field strength: `η μμ η νν` times the old at
+the reversed momentum). Named cast lemmas (reviewers rejected them as repeated local `have`s,
+reuse them): `LorentzGroup/Basic.lean` `ofReal_parity_smul_apply` (`(((P • v) μ : ℝ) : ℂ) =
+η μμ * v μ`) and `MomentumReversal.lean` `ofReal_momentumReversal_apply`; `η μμ² = 1` in `ℂ` goes
+into `linear_combination (norm := (push_cast; ring))` as `congrArg Complex.ofReal
+(minkowskiMatrix.η_apply_mul_η_apply_diag μ)`. Docs: reviewers reject docstrings that read a
+composite formula aloud operator by operator (as first written for
+`toLorentzGroup_parity_smul_smul`), and a bare `J`: say "an `SL(2, ℂ)` matrix `J` used to bring the
+reversed reference momentum back". Photon `Vacuum/PlaneWaveIntegral.lean` (now imports `ParityHelicity.lean` and `MomentumSpacePotential/Parity.lean`)
+section I (inside `section MasslessOrbit`): `toFieldStrength_planeWaveIntegral_inducedParity` (any
+measure kept by momentum reversal, finite moments of both wave functions: `F'(x) = P • F(P • x)`)
+and `toFieldStrength_planeWaveIntegral_parityHelicity` (one-particle states, `μ₀`). Tip: give
+`planeWaveIntegral_momentumReversal` its function through a `set G := …` (higher-order pattern).
 Next: surjectivity of `inducedUnitaryParity` for a general `D` and `J` (the twice formula gives
 `D ⟨parityConjugation J * J, _⟩` pointwise, whose inverse is not yet an `Lp` map; e.g. build it as
-the inducedUnitaryParity of `D ∘ σ⁻¹`); an explicit formula for the parity Wigner element with
-`lightFrontBoost` and `J = rotationAxis 1 π` (so `coeFn_parityHelicity` gets an explicit phase);
-parity of the photon field (the helicity `±1` potentials swap under `parityHelicity` with
-`n = ∓2`); time reversal the same way (antilinear, `D` conjugated).
+the inducedUnitaryParity of `D ∘ σ⁻¹`); parity of the photon potential itself (the gauge term
+`b k` of `exists_momentumSpacePotential_inducedParity_add_mul` involves the null-rotation entry
+`2 E / (c ρ)` of the parity Wigner element, unbounded near the z axis, so a potential-level
+statement needs a moment bound on it); whether parity keeps finite moments (same issue); time
+reversal the same way (antilinear, `D` conjugated).

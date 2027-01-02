@@ -94,6 +94,8 @@ Minkowski length of `a`. Its values on the shell fix both `a` and the constant.
   of the four-momentum is fixed by its values on a massive shell.
 - `Lorentz.Vector.massShell_zero_eq_futureLightConeBoundary_diff` : the massless mass shell is the
   future light cone without its tip.
+- `Lorentz.Vector.sqrt_mul_sqrt_of_mem_massShell_zero` : for a massless particle, the square
+  roots of the two light-front momenta along the z axis multiply to the transverse momentum.
 - `Lorentz.Vector.apply_inr_eq_of_mem_massShell_zero_of_add_nonpos` : a massless particle with
   `p⁰ + p^i ≤ 0` moves along the negative direction of the axis `i`.
 - `Lorentz.Vector.lorentzGroup_smul_mem_massShell_iff` : orthochronous Lorentz transformations map
@@ -389,6 +391,20 @@ lemma apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero (hp : p ∈ massShell c 
   have h := minkowskiProduct_self_eq_of_mem_massShell hp
   rw [minkowskiProduct_toCoord, zero_mul, zero_pow two_ne_zero, sub_eq_zero] at h
   simpa only [sq] using h
+
+/-- For a massless particle, the square roots of its two light-front momenta along the z axis
+multiply to the size of its momentum transverse to the z axis. -/
+lemma sqrt_mul_sqrt_of_mem_massShell_zero {p : Vector 3} (hp : p ∈ massShell c 0) :
+    √(p (Sum.inl 0) + p (Sum.inr 2)) * √(p (Sum.inl 0) - p (Sum.inr 2)) =
+      √(p (Sum.inr 0) ^ 2 + p (Sum.inr 1) ^ 2) := by
+  have hsh := apply_inl_zero_sq_eq_sum_sq_of_mem_massShell_zero hp
+  rw [Fin.sum_univ_three] at hsh
+  have hle : p (Sum.inr 2) ^ 2 ≤ p (Sum.inl 0) ^ 2 := by
+    nlinarith [sq_nonneg (p (Sum.inr 0)), sq_nonneg (p (Sum.inr 1))]
+  have hz := abs_le_of_sq_le_sq' hle (timeComponent_pos_of_mem_massShell hp).le
+  rw [← Real.sqrt_mul (by linarith [hz.1])]
+  congr 1
+  linear_combination hsh
 
 /-- A massless particle with `p (Sum.inl 0) + p (Sum.inr i) ≤ 0` moves along the negative
 direction of the axis `i`. Here `p (Sum.inl 0)` is the time component of its four-momentum and

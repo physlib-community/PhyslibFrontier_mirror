@@ -27,7 +27,9 @@ transformation induces at a momentum. In the induced representations, parity tur
 
 The Wigner element of a Poincaré transformation at a reversed momentum is determined by the
 Wigner element of the parity-reflected transformation at the original momentum. The parity Wigner
-elements relate the two.
+elements relate the two. The standard transformation at the reversed momentum is the parity
+conjugate of the one at `p`, corrected by the Wigner element of parity. This carries polarization
+vectors from `p` to the reversed momentum.
 
 When the standard transformations depend measurably on the four-momentum, so does the Wigner
 element of parity. This lets parity act on square-integrable wave functions.
@@ -40,6 +42,8 @@ element of parity. This lets parity act on square-integrable wave functions.
   of the reference momentum.
 - `Lorentz.ISL2C.wignerElement_parity_smul` : the Wigner element at a reversed momentum, in terms
   of that of the parity-reflected Poincaré transformation.
+- `Lorentz.ISL2C.toLorentzGroup_parity_smul_smul` : the standard transformation at the reversed
+  momentum, in terms of the one at the original momentum and the Wigner element of parity.
 - `Lorentz.ISL2C.parityConjugation_mul_mul_inv_mul_parityWignerElement_parity_smul` : applying the
   parity Wigner element twice gives a constant element of the little group.
 - `Lorentz.ISL2C.aestronglyMeasurable_parityWignerElement` : measurable standard transformations
@@ -125,6 +129,20 @@ lemma wignerElement_parity_smul (L : Vector 3 → SL(2, ℂ)) (J : SL(2, ℂ)) (
   simp only [wignerElement, parityWignerElement, h, map_mul, map_inv,
     parityConjugation_parityConjugation]
   group
+
+/-- For any `SL(2, ℂ)` matrix `J` used to bring the reversed reference momentum back, the standard
+Lorentz transformation at the reversed momentum is the parity conjugate of the one at the original
+momentum, corrected by the Wigner element of parity. -/
+lemma toLorentzGroup_parity_smul_smul (L : Vector 3 → SL(2, ℂ)) (J : SL(2, ℂ)) (p v : Vector 3) :
+    toLorentzGroup (L ((parity : LorentzGroup 3) • p)) • v =
+      (parity : LorentzGroup 3) • toLorentzGroup (L p) • (toLorentzGroup J)⁻¹ •
+        (parity : LorentzGroup 3) • toLorentzGroup (parityWignerElement L J p) • v := by
+  have hP : (parity : LorentzGroup 3)⁻¹ = parity := inv_eq_of_mul_eq_one_right parity_mul_parity
+  have h : L ((parity : LorentzGroup 3) • p) =
+      (parityConjugation (J * (L p)⁻¹))⁻¹ * parityWignerElement L J p := by
+    rw [parityWignerElement_eq, inv_mul_cancel_left]
+  rw [h, map_mul, map_inv, toLorentzGroup_parityConjugation, map_mul, map_inv]
+  simp only [_root_.mul_inv_rev, inv_inv, hP, mul_smul]
 
 /-- Parity applied twice through its Wigner elements, at a four-momentum and at the reversed one,
 gives a fixed `SL(2, ℂ)` matrix that does not depend on the four-momentum. -/

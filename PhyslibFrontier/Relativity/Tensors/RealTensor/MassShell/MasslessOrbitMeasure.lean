@@ -48,7 +48,9 @@ solutions of the wave equation are dense
 
 Parity reverses the momentum of a particle. In spatial coordinates this is the reflection
 `p ↦ -p`, which keeps Lebesgue measure and the weight `1 / (2 ‖p‖)`. So momentum reversal keeps
-the measure, as on the massive orbits.
+the measure, as on the massive orbits. It exchanges the rays along the negative and the positive
+direction of an axis, so the particles moving along the positive direction carry no measure
+either.
 
 ## ii. Key results
 
@@ -68,6 +70,8 @@ the measure, as on the massive orbits.
   coordinates.
 - `measurePreserving_momentumReversal_masslessOrbitMeasure` : momentum reversal keeps the
   measure.
+- `ae_masslessOrbitMeasure_sub_pos` : the particles moving along the positive direction of an
+  axis carry no measure either.
 
 ## iii. Table of contents
 
@@ -402,5 +406,15 @@ lemma measurePreserving_momentumReversal_masslessOrbitMeasure :
   rw [h, ← (Measure.measurePreserving_neg (volume : Measure P)).setLIntegral_comp_preimage
     (he.measurableSet_image' ((masslessOrbitEquiv hm ht).measurable hs)) (by fun_prop)]
   simp only [norm_neg]
+
+/-- Almost no particle of the massless orbit moves along the positive direction of a coordinate
+axis. -/
+lemma ae_masslessOrbitMeasure_sub_pos (i : Fin 3) :
+    ∀ᵐ k : MulAction.orbit (restricted 3) q ∂masslessOrbitMeasure hm ht,
+      0 < (k : Vector 3) (Sum.inl 0) - (k : Vector 3) (Sum.inr i) := by
+  filter_upwards [(measurePreserving_momentumReversal_masslessOrbitMeasure hm
+    ht).quasiMeasurePreserving.ae (ae_masslessOrbitMeasure_add_pos hm ht i)] with k hk
+  rwa [momentumReversal_apply_inr, ← timeComponent_eq_apply_inl_zero,
+    timeComponent_momentumReversal, timeComponent_eq_apply_inl_zero, ← sub_eq_add_neg] at hk
 
 end Lorentz.Vector

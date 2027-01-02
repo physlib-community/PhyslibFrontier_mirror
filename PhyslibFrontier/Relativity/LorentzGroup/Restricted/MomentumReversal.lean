@@ -38,6 +38,8 @@ the same four-momentum as rotating first.
 - `Lorentz.Vector.timeComponent_momentumReversal` : momentum reversal keeps the energy.
 - `Lorentz.Vector.momentumReversal_apply_inr` : momentum reversal reverses each spatial
   component.
+- `Lorentz.Vector.ofReal_momentumReversal_apply` : momentum reversal multiplies each component,
+  read as a complex number, by the diagonal entry of the Minkowski matrix.
 - `Lorentz.Vector.norm_spatialPart_momentumReversal` : momentum reversal keeps the length of the
   spatial momentum.
 - `Lorentz.Vector.minkowskiProduct_momentumReversal` : the component along a four-vector after
@@ -117,6 +119,13 @@ lemma spatialPart_momentumReversal (k : MulAction.orbit (restricted 3) q) :
 lemma momentumReversal_apply_inr (k : MulAction.orbit (restricted 3) q) (i : Fin 3) :
     (momentumReversal q k : Vector 3) (Sum.inr i) = -(k : Vector 3) (Sum.inr i) := by
   rw [coe_momentumReversal_apply, parity_smul_apply, minkowskiMatrix.inr_i_inr_i, neg_one_mul]
+
+/-- Reversing the momentum multiplies each component of a four-momentum, read as a complex number,
+by the diagonal entry of the Minkowski matrix. -/
+lemma ofReal_momentumReversal_apply (k : MulAction.orbit (restricted 3) q) (μ : Fin 1 ⊕ Fin 3) :
+    (((momentumReversal q k : Vector 3) μ : ℝ) : ℂ) =
+      (minkowskiMatrix μ μ : ℂ) * (((k : Vector 3) μ : ℝ) : ℂ) := by
+  rw [coe_momentumReversal_apply, ofReal_parity_smul_apply]
 
 /-- Reversing the momentum keeps the length of the spatial momentum. -/
 lemma norm_spatialPart_momentumReversal (k : MulAction.orbit (restricted 3) q) :
