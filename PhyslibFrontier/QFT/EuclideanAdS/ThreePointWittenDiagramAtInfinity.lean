@@ -77,6 +77,11 @@ def threePointWittenDiagramAtInfinity (Δ : Fin 3 → ℝ) (y₀ y₁ : Space d)
   ∫ p, scalarBulkToBoundaryPropagator (Δ 0) y₀ p * scalarBulkToBoundaryPropagator (Δ 1) y₁ p *
     p.1 ^ Δ 2 ∂A.volumeMeasure
 
+lemma threePointWittenDiagramAtInfinity_eq (Δ : Fin 3 → ℝ) (y₀ y₁ : Space d) :
+    A.threePointWittenDiagramAtInfinity Δ y₀ y₁ =
+      ∫ p, scalarBulkToBoundaryPropagator (Δ 0) y₀ p * scalarBulkToBoundaryPropagator (Δ 1) y₁ p *
+        p.1 ^ Δ 2 ∂A.volumeMeasure := rfl
+
 /-- The three-point Witten diagram with its third operator at infinity is the flat integral, over
 the region of positive radial coordinate, of its two bulk-to-boundary propagators and the power of
 the radial coordinate, weighted by the volume element of the Poincaré metric. -/
