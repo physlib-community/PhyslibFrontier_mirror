@@ -37,6 +37,11 @@ These are the Poincaré transformations.
 The Minkowski product of two vectors is bounded by the product of their Euclidean norms. So a
 four-momentum of bounded Euclidean norm has bounded components along every four-vector.
 
+A complex polarization vector is a complex combination of real four-vectors. Its contraction with a
+four-momentum is the same combination of their Minkowski products with it. When this contraction
+vanishes, the real and imaginary parts of the polarization vector are each orthogonal to the
+four-momentum.
+
 ## ii. Key results
 
 - `Lorentz.Vector.minkowskiProduct_basis_inl_self` : the unit vector in the time direction has
@@ -68,6 +73,7 @@ four-momentum of bounded Euclidean norm has bounded components along every four-
 - C. Linear maps which rescale the Minkowski product
 - D. Maps which preserve the Minkowski interval
 - E. A bound by the Euclidean norms
+- F. Complex combinations of vectors
 
 ## iv. References
 
@@ -251,6 +257,39 @@ lemma abs_minkowskiProduct_le_norm_mul_norm (u v : Vector d) : |⟪u, v⟫ₘ| �
   · nlinarith [mul_nonneg h (by linarith : 0 ≤ U * V + x), sq_nonneg (a * V - b * U)]
   · nlinarith [mul_nonneg (neg_nonneg.2 h) (by linarith : 0 ≤ U * V - x),
       sq_nonneg (a * V + b * U)]
+
+/-!
+
+## F. Complex combinations of vectors
+
+-/
+
+lemma sum_minkowskiMatrix_mul_mul_ofReal {k : Vector d} (a : ℂ) (ε : Vector d) :
+    ∑ μ, ((minkowskiMatrix μ μ * k μ : ℝ) : ℂ) * (a * (ε μ : ℂ)) = a * (⟪k, ε⟫ₘ : ℂ) := by
+  rw [minkowskiProduct_toCoord_minkowskiMatrix]
+  push_cast
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun μ _ => by ring
+
+lemma sum_minkowskiMatrix_mul_sum_mul_ofReal {k : Vector d} {ι : Type} [Fintype ι] (a : ι → ℂ)
+    (ε : ι → Vector d) :
+    ∑ μ, ((minkowskiMatrix μ μ * k μ : ℝ) : ℂ) * ∑ i, a i * (ε i μ : ℂ) =
+      ∑ i, a i * (⟪k, ε i⟫ₘ : ℂ) := by
+  simp only [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun i _ => sum_minkowskiMatrix_mul_mul_ofReal (a i) (ε i)
+
+lemma minkowskiProduct_re_eq_zero {k : Vector d} {v : Fin 1 ⊕ Fin d → ℂ}
+    (hv : ∑ μ, ((minkowskiMatrix μ μ * k μ : ℝ) : ℂ) * v μ = 0) :
+    ⟪k, (⟨fun μ => (v μ).re⟩ : Vector d)⟫ₘ = 0 := by
+  rw [minkowskiProduct_toCoord_minkowskiMatrix]
+  simpa [Complex.re_sum, Complex.re_ofReal_mul] using congrArg Complex.re hv
+
+lemma minkowskiProduct_im_eq_zero {k : Vector d} {v : Fin 1 ⊕ Fin d → ℂ}
+    (hv : ∑ μ, ((minkowskiMatrix μ μ * k μ : ℝ) : ℂ) * v μ = 0) :
+    ⟪k, (⟨fun μ => (v μ).im⟩ : Vector d)⟫ₘ = 0 := by
+  rw [minkowskiProduct_toCoord_minkowskiMatrix]
+  simpa [Complex.im_sum, Complex.im_ofReal_mul] using congrArg Complex.im hv
 
 end Vector
 

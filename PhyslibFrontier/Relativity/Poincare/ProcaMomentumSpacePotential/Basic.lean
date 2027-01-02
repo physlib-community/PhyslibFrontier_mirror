@@ -6,8 +6,10 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.PlaneWaveIntegral
+public import PhyslibFrontier.Relativity.Poincare.SpinOnePolarizationRepresentationEquiv
 public import PhyslibFrontier.Relativity.Poincare.StandardBoost
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneFlip
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexMk
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 /-!
 
@@ -59,6 +61,15 @@ complex conjugate of the old field reflected by parity, taken at the event
 `-(LorentzGroup.parity • x)`, reflected in time. Its time component is kept and its spatial
 components change sign, as for a vector potential.
 
+In quantum field theory the same particle is described by a covariant wave function. At each
+momentum `k` it gives a complex polarization, an element of
+`ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace k`, and Poincaré transformations carry it along directly.
+The class of the momentum-space potential at `k` (`Lorentz.Vector.PolarizationSpace.complexMk`) is
+this covariant wave function, as given by `Lorentz.ISL2C.spinOnePolarizationRepresentationEquiv`.
+So the classes of the momentum-space potentials transform by
+`Lorentz.ISL2C.polarizationRepresentation`. For a massive particle the class determines the
+potential, since no nonzero polarization vector is a pure gauge mode.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.procaMomentumSpacePotential` : the momentum-space potential of a massive
@@ -95,6 +106,10 @@ components change sign, as for a vector potential.
 - `planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_momentumReversal` :
   reversing the momentum and flipping the polarization vector conjugates the Proca field,
   reflects it by parity and reverses it in time.
+- `Lorentz.ISL2C.complexMk_procaMomentumSpacePotential` : the class of the momentum-space potential
+  is the covariant polarization wave function.
+- `Lorentz.ISL2C.complexMk_procaMomentumSpacePotential_inducedRepresentation` : the classes of the
+  momentum-space potentials transform as covariant polarization wave functions.
 
 ## iii. Table of contents
 
@@ -104,6 +119,7 @@ components change sign, as for a vector potential.
 - D. The Proca field in spacetime
 - E. Parity
 - F. Time reversal
+- G. The covariant polarization wave function
 
 ## iv. References
 
@@ -695,5 +711,46 @@ lemma planeWaveIntegral_procaMomentumSpacePotential_standardBoost_spinOneFlip_mo
   exact h
 
 end TimeReversal
+
+/-!
+
+## G. The covariant polarization wave function
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (complexMk complexMk_congr complexMk_sum_mul_ofReal)
+
+/-- Up to gauge transformations, the momentum-space potential of a massive spin-one wave function,
+at each momentum, is its covariant polarization wave function there. -/
+lemma complexMk_procaMomentumSpacePotential (ℏ : ℝ) (hm : m ≠ 0)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) :
+    complexMk (k : Vector 3) (procaMomentumSpacePotential L ψ k)
+        (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L ψ k) =
+      spinOnePolarizationRepresentationEquiv ℏ L hm ψ k := by
+  have hε (i : Fin 3) := L.minkowskiProduct_toLorentzGroup_smul_basis_inr_eq_zero k.2 i
+  have h : ∑ μ, ((minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) : ℂ) *
+      ∑ i, ψ k i * ((toLorentzGroup (L k) • basis (Sum.inr i)) μ : ℂ) = 0 := by
+    rw [sum_minkowskiMatrix_mul_sum_mul_ofReal]
+    simp [hε]
+  rw [complexMk_congr _ h (funext (procaMomentumSpacePotential_def L ψ k)),
+    complexMk_sum_mul_ofReal _ _ hε, spinOnePolarizationRepresentationEquiv_apply]
+
+/-- Under a Poincaré transformation, the momentum-space potentials of a massive spin-one wave
+function, taken up to gauge transformations, transform as a covariant polarization wave
+function. -/
+lemma complexMk_procaMomentumSpacePotential_inducedRepresentation (ℏ : ℝ) (hm : m ≠ 0)
+    (g : ISL2C)
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) :
+    complexMk (k : Vector 3)
+        (procaMomentumSpacePotential L
+          (inducedRepresentation ℏ L (spinOneRepresentation c hm) g ψ) k)
+        (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L _ k) =
+      polarizationRepresentation ℏ _ g (fun p => complexMk (p : Vector 3)
+        (procaMomentumSpacePotential L ψ p)
+        (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L ψ p)) k := by
+  simp only [complexMk_procaMomentumSpacePotential L ℏ hm]
+  exact congrFun (spinOnePolarizationRepresentationEquiv_inducedRepresentation ℏ L hm g ψ) k
 
 end Lorentz.ISL2C

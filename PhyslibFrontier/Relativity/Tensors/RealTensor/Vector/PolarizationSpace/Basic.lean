@@ -146,6 +146,16 @@ lemma mk_add {ε ε' : Vector d} (hε : ⟪k, ε⟫ₘ = 0) (hε' : ⟪k, ε'⟫
 lemma mk_smul (a : ℝ) {ε : Vector d} (hε : ⟪k, ε⟫ₘ = 0) (h : ⟪k, a • ε⟫ₘ = 0) :
     mk k (a • ε) h = a • mk k ε hε := rfl
 
+/-- The class of a real linear combination of polarizations is the same combination of their
+classes. -/
+lemma mk_sum_smul {ι : Type} [Fintype ι] (r : ι → ℝ) (ε : ι → Vector d)
+    (hε : ∀ i, ⟪k, ε i⟫ₘ = 0) (h : ⟪k, ∑ i, r i • ε i⟫ₘ = 0) :
+    mk k (∑ i, r i • ε i) h = ∑ i, r i • mk k (ε i) (hε i) := by
+  have e : (⟨∑ i, r i • ε i, LinearMap.mem_ker.mpr h⟩ :
+      LinearMap.ker (minkowskiProduct k : Vector d →ₗ[ℝ] ℝ)) =
+      ∑ i, r i • ⟨ε i, LinearMap.mem_ker.mpr (hε i)⟩ := Subtype.ext (by simp)
+  exact (congrArg (Submodule.mkQ _) e).trans (by simp only [map_sum, map_smul]; rfl)
+
 /-- A linear map on four-vectors which vanishes on the four-momentum `k` does not see gauge
 transformations. So it gives a linear map on the polarizations. -/
 noncomputable def lift {M : Type*} [AddCommGroup M] [Module ℝ M] (f : Vector d →ₗ[ℝ] M)
