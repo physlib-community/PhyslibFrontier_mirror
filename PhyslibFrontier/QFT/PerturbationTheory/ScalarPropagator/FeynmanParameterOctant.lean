@@ -24,11 +24,14 @@ positive octant, which is the region of integration of this file.
 - `FeynmanParametrisation.feynmanParameterOctant` is the region of the three free weights.
 - `FeynmanParametrisation.prod_scalarPropagator_eq_integral_feynmanParameterOctant` combines
   four propagators.
+- `FeynmanParametrisation.integral_feynmanParameterOctant_comp_mul` rescales the three free
+  weights in an integral over the region.
 
 ## iii. Table of contents
 
 - A. The region of integration
 - B. Combining four propagators
+- C. Rescaling the Feynman parameters
 
 ## iv. References
 
@@ -129,5 +132,43 @@ lemma prod_scalarPropagator_eq_integral_feynmanParameterOctant (hD : ∀ i, 0 < 
         scalarPropagator (D 0 + a.1 * D 1 + a.2.1 * D 2 + a.2.2 * D 3) ^ 4).aestronglyMeasurable,
     ← ENNReal.toReal_ofNat 6, ← ENNReal.toReal_mul,
     six_mul_lintegral_feynmanParameterOctant_scalarPropagator_pow hD, ENNReal.toReal_ofReal hn]
+
+/-!
+
+## C. Rescaling the Feynman parameters
+
+-/
+
+/-- Rescaling each of the three free Feynman parameters by a positive constant divides an
+integral over positive Feynman parameters by the product of the three constants, which are the
+components of `c`. -/
+lemma integral_feynmanParameterOctant_comp_mul (f : ℝ × ℝ × ℝ → ℝ) {c : ℝ × ℝ × ℝ}
+    (hc : c ∈ feynmanParameterOctant) :
+    ∫ t in feynmanParameterOctant, f (c.1 * t.1, c.2.1 * t.2.1, c.2.2 * t.2.2) =
+      (c.1 * c.2.1 * c.2.2)⁻¹ * ∫ a in feynmanParameterOctant, f a := by
+  obtain ⟨h1, h2, h3⟩ := mem_feynmanParameterOctant.mp hc
+  have hI : ∀ {k : ℝ}, 0 < k → Measure.map (k * ·) (volume.restrict (Ioi (0 : ℝ))) =
+      ENNReal.ofReal k⁻¹ • volume.restrict (Ioi (0 : ℝ)) := by
+    intro k hk
+    have hpre : (k * ·) ⁻¹' Ioi (0 : ℝ) = Ioi 0 := by
+      ext x
+      simp only [mem_preimage, mem_Ioi, mul_pos_iff_of_pos_left hk]
+    rw [← abs_of_pos (inv_pos.mpr hk), ← Measure.restrict_smul, ← Real.map_volume_mul_left hk.ne',
+      Measure.restrict_map (measurable_const_mul k) measurableSet_Ioi, hpre]
+  have he : MeasurableEmbedding (Prod.map (c.1 * ·) (Prod.map (c.2.1 * ·) (c.2.2 * ·))) :=
+    (measurableEmbedding_mulLeft₀ h1.ne').prodMap
+      ((measurableEmbedding_mulLeft₀ h2.ne').prodMap (measurableEmbedding_mulLeft₀ h3.ne'))
+  refine (he.integral_map f).symm.trans ?_
+  rw [feynmanParameterOctant, Measure.volume_eq_prod, Measure.volume_eq_prod,
+    ← Measure.prod_restrict, ← Measure.prod_restrict,
+    ← Measure.map_prod_map _ _ (measurable_const_mul _)
+      ((measurable_const_mul _).prodMap (measurable_const_mul _)),
+    ← Measure.map_prod_map _ _ (measurable_const_mul _) (measurable_const_mul _), hI h1, hI h2,
+    hI h3, Measure.prod_smul_left, Measure.prod_smul_right, Measure.prod_smul_left,
+    Measure.prod_smul_right, Measure.prod_smul_right, smul_smul, smul_smul,
+    integral_smul_measure, ENNReal.toReal_mul,
+    ENNReal.toReal_mul, ENNReal.toReal_ofReal (inv_pos.mpr h1).le,
+    ENNReal.toReal_ofReal (inv_pos.mpr h2).le, ENNReal.toReal_ofReal (inv_pos.mpr h3).le,
+    smul_eq_mul, mul_inv, mul_inv, mul_right_comm c.1⁻¹]
 
 end FeynmanParametrisation

@@ -5,7 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxSecondSymanzikPolynomial
+public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxFunction
 public import PhyslibFrontier.QFT.EuclideanAdS.BoundaryReflection
 public import PhyslibFrontier.QFT.EuclideanAdS.BulkToBoundaryPropagator
 /-!
@@ -20,7 +20,9 @@ AdS₄ with unit radius, where `X` is the bulk point and `X 3` its last coordina
 the coupling factor `-λ`. For boundary scaling dimension `Δ = 1` the powers of `X 3` cancel,
 and the method of images turns the diagram into half the flat-space massless box integral with
 its external points on the boundary. Feynman parametrisation of the box integral then writes
-the diagram as an integral over three Feynman parameters.
+the diagram as an integral over three Feynman parameters. Rescaling these parameters shows
+that the diagram is a function of the two conformal cross-ratios of the boundary positions,
+the massless box function, divided by a product of two squared distances.
 
 ## ii. Key results
 
@@ -28,18 +30,22 @@ the diagram as an integral over three Feynman parameters.
   the box integral.
 - `EuclideanAdS.contactDiagram_one_eq_integral_feynmanParameterOctant` is the Feynman
   parameter representation of the diagram.
+- `EuclideanAdS.contactDiagram_one_eq_masslessBoxFunction_div` is its dependence on the two
+  conformal cross-ratios.
 
 ## iii. Table of contents
 
 - A. The contact diagram
 - B. The flat-space box integral
 - C. The Feynman parameter representation
+- D. The dependence on the two conformal cross-ratios
 
 ## iv. References
 
 * Till Heckelbacher, Ivo Sachs, Evgeny Skvortsov, Pierre Vanhove, Analytical evaluation of
   AdS₄ Witten diagrams as flat space multi-loop Feynman integrals, section 4.1.1, equation
-  (4.1), and equations (4.2) to (4.5) for the parametric representation.
+  (4.1), and equations (4.2) to (4.5) for the parametric representation and the dependence
+  on the cross-ratios.
   <https://ar5iv.labs.arxiv.org/html/2201.09626#S4.SS1>.
   [ref: heckelbacher_sachs_skvortsov_vanhove_2022]
 
@@ -125,6 +131,30 @@ lemma contactDiagram_one_eq_integral_feynmanParameterOctant {y : Fin 4 → Space
   rw [contactDiagram_one_eq_masslessBoxIntegral_div_two,
     masslessBoxIntegral_eq_integral_feynmanParameterOctant
       (p := fun i => boundaryPoint (y i)) (boundaryPoint_injective.comp hy)]
+  ring
+
+/-!
+
+## D. The dependence on the two conformal cross-ratios
+
+-/
+
+/-- Without its coupling factor, the four-point contact Witten diagram of Euclidean AdS₄ with
+boundary scaling dimension one and distinct boundary positions is `π ^ 2 / 2` times the
+massless box function of the two conformal cross-ratios of the boundary positions, divided by
+the product of the squared distances between the first and third and between the second and
+fourth boundary positions. -/
+lemma contactDiagram_one_eq_masslessBoxFunction_div {y : Fin 4 → Space 3}
+    (hy : Function.Injective y) :
+    contactDiagram 1 y =
+      π ^ 2 / 2 * masslessBoxFunction (Space.conformalCrossRatio (y 0) (y 1) (y 2) (y 3))
+        (Space.conformalCrossRatio (y 0) (y 3) (y 2) (y 1)) /
+          (‖y 0 - y 2‖ ^ 2 * ‖y 1 - y 3‖ ^ 2) := by
+  rw [contactDiagram_one_eq_masslessBoxIntegral_div_two,
+    masslessBoxIntegral_eq_masslessBoxFunction_div
+      (p := fun i => boundaryPoint (y i)) (boundaryPoint_injective.comp hy)]
+  simp only [Space.conformalCrossRatio_map_of_isometry isometry_boundaryPoint,
+    norm_boundaryPoint_sub_boundaryPoint]
   ring
 
 end EuclideanAdS

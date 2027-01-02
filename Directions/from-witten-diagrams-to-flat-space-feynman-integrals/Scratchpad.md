@@ -5,8 +5,9 @@ Reference: Heckelbacher, Sachs, Skvortsov, Vanhove, arXiv:2201.09626
 
 ## Done
 
-The `Δ = 1` four-point contact diagram is half the massless box integral, and both have a
-Feynman parameter representation. The AdS files live in `QFT/EuclideanAdS/` (namespace
+The `Δ = 1` four-point contact diagram is half the massless box integral, both have a
+Feynman parameter representation, and both are a function of the two conformal cross-ratios
+divided by two squared distances. The AdS files live in `QFT/EuclideanAdS/` (namespace
 `EuclideanAdS`), named after the key definition of its `Basic.lean`, the bulk and boundary of
 Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
 
@@ -38,6 +39,19 @@ Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
   the weights of `p 1`, `p 2`, `p 3`), its measurability (`fun_prop`) and positivity, completing
   the square, and `masslessBoxIntegral_eq_integral_feynmanParameterOctant`:
   `masslessBoxIntegral p = π² ∫ (Q²)⁻¹` for injective `p`.
+- `SpaceAndTime/Space/ConformalCrossRatio.lean`: `Space.conformalCrossRatio x₁ x₂ x₃ x₄ =
+  ‖x₁ - x₂‖² ‖x₃ - x₄‖² / (‖x₁ - x₃‖² ‖x₂ - x₄‖²)` for four points of any `Space d`, with its
+  permutation lemmas and invariance under isometries, dilations and inversions. In the code's
+  numbering `u` is the cross-ratio of `p 0, p 1, p 2, p 3` and `v` that of `p 0, p 3, p 2, p 1`.
+- `ScalarPropagator/MasslessBoxFunction.lean`: `masslessBoxFunction u v`, the integral of
+  `(t₁ + t₂ + t₁t₂ + t₁t₃ + v t₃ + u t₂t₃)⁻²` over `feynmanParameterOctant` (no `π²`), and
+  `masslessBoxIntegral_eq_masslessBoxFunction_div`: for injective `p`, `masslessBoxIntegral p =
+  π² masslessBoxFunction u v / (‖p 0 - p 2‖² ‖p 1 - p 3‖²)`. It uses
+  `integral_feynmanParameterOctant_comp_mul` (`FeynmanParameterOctant.lean`, a Bochner integral
+  with no integrability hypothesis) and `masslessBoxSecondSymanzikPolynomial_div_mul`.
+- `contactDiagram_one_eq_masslessBoxFunction_div` in `ContactDiagram.lean`, the same for the
+  contact diagram with a factor `π² / 2`, through `isometry_boundaryPoint` and
+  `norm_boundaryPoint_sub_boundaryPoint` (`EuclideanAdS/Basic.lean`).
 
 What worked: keep everything in `∫⁻` with `ENNReal.ofReal` until the last line, so no
 integrability is needed; `lintegral_lintegral_swap` wants `Measurable (Function.uncurry F)`,
@@ -64,31 +78,26 @@ the convergence for distinct external points:
   `contactDiagramIntegrand_one_eq_masslessBoxIntegrand`, using `boundaryPoint_injective` and
   `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
   ‖(Space.slice 3 X).2 - y‖ ^ 2`, also needed for the Klein–Gordon step).
+- With it, `0 < masslessBoxIntegral p`, hence `0 < masslessBoxFunction u v` at the cross-ratios
+  of four distinct points (only `masslessBoxFunction_nonneg` is proved so far).
 
-Next step B (the cross-ratios; not started in the library):
+Next step B (symmetries of the box function; not started):
 
-1. Cross-ratios of four points (own file, document them in the code's numbering from `p 0`).
-   Writing `xᵢⱼ² = ‖p i - p j‖ ^ 2`, the two that appear are
-   `u = x₀₁²x₂₃²/(x₀₂²x₁₃²)` and `v = x₀₃²x₁₂²/(x₀₂²x₁₃²)`.
-2. Rescale the three parameters in `masslessBoxIntegral_eq_integral_feynmanParameterOctant`:
-   `a.1 = (x₀₂²/x₁₂²) t₁`, `a.2.1 = (x₀₁²/x₁₂²) t₂`, `a.2.2 = (x₀₁²/x₁₃²) t₃`. Then
-   `Q = (x₀₁²x₀₂²/x₁₂²)(t₁ + t₂ + t₁t₂ + t₁t₃ + v t₃ + u t₂t₃)` and
-   `masslessBoxIntegral p = Φ(u, v)/(x₀₂²x₁₃²)` with
-   `Φ = π² ∫ (t₁ + t₂ + t₁t₂ + t₁t₃ + v t₃ + u t₂t₃)⁻²` over `feynmanParameterOctant` (own file
-   for `Φ`). Split the octant integral into three `Ioi 0` integrals as in
-   `six_mul_lintegral_feynmanParameterOctant_scalarPropagator_pow` and rescale each one,
-   staying in `∫⁻`. Mathlib has `Real.map_volume_mul_left` for the rescaled measure, and
-   `integral_comp_mul_left_Ioi` only for Bochner integrals.
-3. State the result for `contactDiagram 1` with boundary separations: this needs
-   `‖boundaryPoint y - boundaryPoint y'‖ = ‖y - y'‖` (from `Space.norm_slice_symm_eq`, as in
-   `bulkToBoundaryPropagator_slice_symm`).
+- `masslessBoxIntegral (p ∘ σ) = masslessBoxIntegral p` for a permutation `σ` of the external
+  points (`Equiv.prod_comp` on the integrand). With
+  `masslessBoxIntegral_eq_masslessBoxFunction_div` this gives, at the cross-ratios of four
+  distinct points, `masslessBoxFunction u v = masslessBoxFunction v u` (exchange `p 1` and
+  `p 3`) and `masslessBoxFunction u v = masslessBoxFunction (1/u) (v/u) / u` (exchange `p 1`
+  and `p 2`).
+- Which pairs `(u, v)` are cross-ratios of four points. The paper writes its cross-ratios
+  through a complex variable `ζ` (section 3.1.3), with the points in another order than ours.
 
 Later steps:
 
 - The AdS₄ Klein–Gordon equation for `bulkToBoundaryPropagator 1` with `m² L² = -2`.
 - The `Δ = 1` bulk-to-bulk propagator as a massless propagator and its image (paper section 2).
 - Exchange and one-loop diagrams as integrals over `ℝ⁴` (paper sections 3 and 4).
-- The closed form of `Φ` through the Bloch–Wigner dilogarithm (paper eq. 4.7).
+- The closed form of `masslessBoxFunction` through the Bloch–Wigner dilogarithm (paper eq. 4.7).
 - Relate `masslessBoxSecondSymanzikPolynomial` to the graph polynomial
   `FeynmanGraph.Kinematics.masslessSecondSymanzikPolynomial` of the one-loop cycle with four
   edges, in dual coordinates.
