@@ -27,6 +27,13 @@ orthochronous Lorentz transformation, the mass shell is a single orbit. So inter
 have the same trace form on every sector of the shell as on the particle at rest. This needs
 neither scattering nor continuity.
 
+Consider symmetries commuting with translations and with zero trace on every sector of the shell.
+Elastic scattering makes their trace form an affine function of the four-momentum on the shell.
+This is the Minkowski product of a four-vector with the four-momentum plus a constant. An
+orthochronous Lorentz transformation preserving scattering transforms this four-vector as a
+Lorentz vector and keeps the constant. A transformation leaving both symmetries unchanged
+therefore fixes the four-vector.
+
 When the one-particle states carry an inner product, the trace form of a Hermitian symmetry with
 itself is never negative. For a massive particle whose sharp states lie on its mass shell, an
 internal symmetry is fixed by its action on the particle at rest. So a nonzero Hermitian internal
@@ -40,6 +47,11 @@ positive invariant form which makes the internal symmetry algebra compact in Wei
   the same trace form along a Lorentz orbit.
 - `PairChannel.IsLorentzCovariant.sectorTraceForm_eq_of_mem_massShell` : internal symmetries
   have the same trace form on every sector of a massive shell.
+- `PairChannel.IsLorentzCovariant.sectorTraceForm_conj_eq_minkowskiProduct_add` : the
+  four-vector of an affine trace form transforms as a Lorentz vector.
+- `PairChannel.IsLorentzCovariant.smul_eq_of_conj_eq_of_sectorTraceForm_eq_minkowskiProduct_add` :
+  a Lorentz transformation leaving two symmetries unchanged fixes the four-vector of their trace
+  form.
 - `PairChannel.IsLorentzCovariant.sectorTraceForm_self_pos_iff_of_mem_massShell` : a Hermitian
   internal symmetry has a positive trace form with itself on the shell exactly when it is
   nonzero.
@@ -48,7 +60,8 @@ positive invariant form which makes the internal symmetry algebra compact in Wei
 
 - A. Lorentz covariance of the trace form
 - B. Internal symmetries
-- C. Hermitian internal symmetries
+- C. Affine trace forms on a mass shell
+- D. Hermitian internal symmetries
 
 ## iv. References
 
@@ -169,11 +182,65 @@ lemma IsLorentzCovariant.sectorTraceForm_sub_eq_of_mem_massShell
     h.sectorMeanCharge_eq_of_mem_massShell hΛ hm hQ hp,
     h.sectorMeanCharge_eq_of_mem_massShell hΛ hm hR hp]
 
+/-!
+
+## C. Affine trace forms on a mass shell
+
+-/
+
+variable {a a' : Lorentz.Vector d} {b b' : ℝ}
+
+/-- When the trace form of two symmetries commuting with translations is an affine function of
+the four-momentum on the mass shell, an orthochronous Lorentz transformation preserving
+scattering gives the transformed symmetries the affine trace form with the transformed
+four-vector and the same constant. -/
+lemma IsLorentzCovariant.sectorTraceForm_conj_eq_minkowskiProduct_add {g : G}
+    (hs : U g ∈ symmetryGroup S) (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQR : ∀ p ∈ massShell c m, sectorTraceForm p Q R = ((⟪a, p⟫ₘ + b : ℝ) : ℂ))
+    (hp : p ∈ massShell c m) :
+    sectorTraceForm p ⟨(U g).conj Q, (h.conj_mem_translationCentralizer_iff hs).mpr Q.2⟩
+        ⟨(U g).conj R, (h.conj_mem_translationCentralizer_iff hs).mpr R.2⟩ =
+      ((⟪Λ g • a, p⟫ₘ + b : ℝ) : ℂ) := by
+  rw [h.sectorTraceForm_conj_apply hs, map_inv, hQR _ (inv_smul_mem_massShell hg hp),
+    minkowskiProduct_inv_smul]
+
+/-- For a nonzero mass in at least one space dimension, when two symmetries commuting with
+translations and their transforms under an orthochronous Lorentz transformation preserving
+scattering have affine trace forms on the mass shell, the four-vector of the transformed trace
+form is the transformed four-vector and the two constants are equal. -/
+lemma IsLorentzCovariant.eq_smul_and_eq_of_sectorTraceForm_conj_eq_minkowskiProduct_add
+    (hm : m ≠ 0) (hd : 1 ≤ d) {g : G} (hs : U g ∈ symmetryGroup S)
+    (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQR : ∀ p ∈ massShell c m, sectorTraceForm p Q R = ((⟪a, p⟫ₘ + b : ℝ) : ℂ))
+    (hQR' : ∀ p ∈ massShell c m,
+      sectorTraceForm p ⟨(U g).conj Q, (h.conj_mem_translationCentralizer_iff hs).mpr Q.2⟩
+        ⟨(U g).conj R, (h.conj_mem_translationCentralizer_iff hs).mpr R.2⟩ =
+      ((⟪a', p⟫ₘ + b' : ℝ) : ℂ)) :
+    a' = Λ g • a ∧ b' = b :=
+  eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq hm hd fun _ hp =>
+    Complex.ofReal_injective <|
+      (hQR' _ hp).symm.trans (h.sectorTraceForm_conj_eq_minkowskiProduct_add hs hg hQR hp)
+
+/-- For a nonzero mass in at least one space dimension, an orthochronous Lorentz transformation
+leaving two symmetries commuting with translations unchanged also leaves unchanged the
+four-vector of their trace form, when this is an affine function of the four-momentum on the
+mass shell. -/
+lemma IsLorentzCovariant.smul_eq_of_conj_eq_of_sectorTraceForm_eq_minkowskiProduct_add
+    (hm : m ≠ 0) (hd : 1 ≤ d) {g : G} (hg : LorentzGroup.IsOrthochronous (Λ g))
+    (hQ : (U g).conj (Q : Module.End ℂ H) = Q) (hR : (U g).conj (R : Module.End ℂ H) = R)
+    (hQR : ∀ p ∈ massShell c m, sectorTraceForm p Q R = ((⟪a, p⟫ₘ + b : ℝ) : ℂ)) :
+    Λ g • a = a := by
+  refine (eq_and_eq_of_forall_mem_massShell_minkowskiProduct_add_eq (c := c) (b := b) (b' := b)
+    hm hd fun p hp => Complex.ofReal_injective ?_).1
+  have he := h.sectorTraceForm_smul_of_conj_eq g hQ hR ((Λ g)⁻¹ • p)
+  rw [smul_inv_smul] at he
+  rw [← hQR p hp, he, hQR _ (inv_smul_mem_massShell hg hp), minkowskiProduct_inv_smul]
+
 end Algebraic
 
 /-!
 
-## C. Hermitian internal symmetries
+## D. Hermitian internal symmetries
 
 -/
 

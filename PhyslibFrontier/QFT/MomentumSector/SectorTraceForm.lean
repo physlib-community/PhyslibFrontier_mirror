@@ -35,7 +35,8 @@ trace form is real, and the trace form of a symmetry with itself is the mean squ
 action on an orthonormal basis of the sector. It is never negative, and it vanishes only when the
 symmetry acts trivially on the sector. On a mass shell, the trace form of a Hermitian symmetry
 with zero trace on every sector with itself is then a nonnegative affine function of the
-four-momentum.
+four-momentum. Being nonnegative on the whole shell, its four-vector lies in the causal future of
+the origin.
 
 ## ii. Key results
 
@@ -55,6 +56,8 @@ four-momentum.
   symmetry acts trivially on the sector.
 - `PairChannel.exists_sectorTraceForm_self_eq_minkowskiProduct_add_and_nonneg` : on a mass
   shell this trace form is a nonnegative affine function of the four-momentum.
+- `PairChannel.causallyFollows_zero_of_sectorTraceForm_self_eq_minkowskiProduct_add` : the
+  four-vector of this affine function lies in the causal future of the origin.
 
 ## iii. Table of contents
 
@@ -390,6 +393,34 @@ lemma exists_sectorTraceForm_self_eq_minkowskiProduct_add_and_nonneg (hm : m ≠
   have he : sectorTraceForm p Q Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ) :=
     Complex.ext (by simpa using h p hp) (by simpa using sectorTraceForm_im_eq_zero hH hH)
   exact ⟨he, Complex.zero_le_real.mp (he ▸ sectorTraceForm_self_nonneg hH)⟩
+
+/-- For a nonzero mass in at least one space dimension, when the trace form with itself of a
+Hermitian symmetry commuting with translations is an affine function of the four-momentum on the
+mass shell, its four-vector lies in the causal future of the origin. -/
+lemma causallyFollows_zero_of_sectorTraceForm_self_eq_minkowskiProduct_add (hm : m ≠ 0)
+    (hd : 1 ≤ d) (hH : (Q : Module.End ℂ H).IsSymmetric) {a : Lorentz.Vector d} {b : ℝ}
+    (h : ∀ p ∈ massShell c m, sectorTraceForm p Q Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ)) :
+    causallyFollows 0 a :=
+  causallyFollows_zero_of_forall_mem_massShell_minkowskiProduct_add_nonneg hm hd fun p hp =>
+    Complex.zero_le_real.mp (h p hp ▸ sectorTraceForm_self_nonneg hH)
+
+/-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
+the continuous trace form with itself of a Hermitian symmetry with zero trace on every sector of
+the mass shell is an affine function of the four-momentum on the shell, with a four-vector in the
+causal future of the origin. -/
+lemma exists_causallyFollows_zero_sectorTraceForm_self_eq_minkowskiProduct_add (hm : m ≠ 0)
+    (hd : 2 ≤ d) (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → Function.Bijective (sectorBlock ht S p k p' k'))
+    (hH : (Q : Module.End ℂ H).IsSymmetric)
+    (hQ : ∀ p ∈ massShell c m, LinearMap.trace ℂ _ (sectorAction p Q) = 0)
+    (hc : ContinuousOn (fun p => sectorTraceForm p Q Q) (massShell c m)) :
+    ∃ a : Lorentz.Vector d, ∃ b : ℝ, causallyFollows 0 a ∧
+      ∀ p ∈ massShell c m, sectorTraceForm p Q Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ) := by
+  obtain ⟨a, b, h⟩ :=
+    exists_sectorTraceForm_self_eq_minkowskiProduct_add_and_nonneg ht hm hd hr hS hH hQ hc
+  exact ⟨a, b, causallyFollows_zero_of_sectorTraceForm_self_eq_minkowskiProduct_add hm
+    (by omega) hH fun p hp => (h p hp).1, fun p hp => (h p hp).1⟩
 
 end MassShell
 

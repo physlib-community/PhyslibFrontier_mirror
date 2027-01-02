@@ -34,8 +34,9 @@ momenta of any finite multiplicity. It leaves the symmetries with zero trace on 
 semisimple part.
 
 When the one-particle states carry an inner product, the mean charge of a Hermitian symmetry is
-real. A Hermitian symmetry is then a real combination of Hermitian momentum operators and the
-identity, plus a Hermitian symmetry with zero trace on every sector of the shell.
+real. On the shell it is then the Minkowski product of a real four-vector with the four-momentum,
+plus a real constant. A Hermitian symmetry is a real combination of Hermitian momentum operators
+and the identity, plus a Hermitian symmetry with zero trace on every sector of the shell.
 
 ## ii. Key results
 
@@ -49,6 +50,8 @@ identity, plus a Hermitian symmetry with zero trace on every sector of the shell
   translations is a combination of the momentum operators and the identity, plus a symmetry with
   zero trace on every sector of the shell.
 - `PairChannel.sectorMeanCharge_im_eq_zero` : a Hermitian symmetry has a real mean charge.
+- `PairChannel.exists_sectorMeanCharge_eq_minkowskiProduct_add_of_isSymmetric` : on a mass shell
+  this mean charge is a real affine function of the four-momentum.
 - `PairChannel.exists_eq_sum_smul_momentum_add_smul_one_add_of_isSymmetric` : a Hermitian
   symmetry is a real combination of the momentum operators and the identity, plus a Hermitian
   symmetry with zero trace on every sector of the shell.
@@ -318,6 +321,23 @@ lemma exists_sectorMeanCharge_eq_sum_mul_add_of_isSymmetric (hm : m ≠ 0) (hd :
   refine ⟨fun μ => (a μ).re, z.re, fun p hp => Complex.ext ?_ ?_⟩
   · simp [h p hp, Complex.re_sum]
   · simp [sectorMeanCharge_im_eq_zero hH p, Complex.im_sum]
+
+/-- In two or more space dimensions, when elastic scattering of massive particles is invertible,
+the continuous mean charge of a Hermitian symmetry commuting with translations is the Minkowski
+product of a real four-vector with the four-momentum plus a real constant on the mass shell. -/
+lemma exists_sectorMeanCharge_eq_minkowskiProduct_add_of_isSymmetric (hm : m ≠ 0) (hd : 2 ≤ d)
+    (hr : ∀ p ∈ massShell c m, 0 < Module.finrank ℂ (momentumSector P p))
+    (hS : ∀ ⦃p k p' k'⦄, p ∈ massShell c m → k ∈ massShell c m → p' ∈ massShell c m →
+      k' ∈ massShell c m → p + k = p' + k' → Function.Bijective (sectorBlock ht S p k p' k'))
+    (hH : (Q : Module.End ℂ H).IsSymmetric)
+    (hc : ContinuousOn (fun p => sectorMeanCharge p Q) (massShell c m)) :
+    ∃ a : Lorentz.Vector d, ∃ b : ℝ, ∀ p ∈ massShell c m,
+      sectorMeanCharge p Q = ((⟪a, p⟫ₘ + b : ℝ) : ℂ) := by
+  obtain ⟨a, b, h⟩ := (isCollisionInvariant_iff_exists_eq_minkowskiProduct_add_const hm hd
+    (Complex.continuous_re.comp_continuousOn hc)).mp
+    ((isCollisionInvariant_sectorMeanCharge ht hr hS Q).comp_addMonoidHom Complex.reAddGroupHom)
+  exact ⟨a, b, fun p hp =>
+    Complex.ext (by simpa using h p hp) (by simpa using sectorMeanCharge_im_eq_zero hH p)⟩
 
 /-- In two or more space dimensions, when elastic scattering of massive particles is invertible
 and the momentum operators are Hermitian, every Hermitian symmetry commuting with translations
