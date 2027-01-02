@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.TensorProduct.Free
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.LinearPolarization
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexLittleGroupRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.HermitianMinkowskiForm
 /-!
 
 # The circular polarizations of a photon
@@ -42,6 +43,11 @@ by a little-group element. The transported circular polarizations then differ by
 which this element acts. So the line of polarizations of one helicity at a momentum is well
 defined, although its generator is not.
 
+The two circular polarizations are orthogonal in the Hermitian Minkowski product of complex
+polarizations, `Lorentz.Vector.PolarizationSpace.hermitianMinkowskiForm`. Each has Hermitian
+Minkowski square `-2`. So, divided by `√2`, they are orthonormal for minus this product, the inner
+product of the photon's polarization states.
+
 ## ii. Key results
 
 - `Lorentz.Vector.circularPolarization` : the circular polarizations `e_x ± i e_y` of a photon
@@ -61,6 +67,10 @@ defined, although its generator is not.
   polarization to polarizations differing by a helicity phase.
 - `Lorentz.Vector.span_baseChange_transport_circularPolarization_eq` : the line of polarizations
   of one helicity at the new momentum does not depend on the matrix.
+- `Lorentz.Vector.hermitianMinkowskiForm_circularPolarization_self` : each circular polarization
+  has Hermitian Minkowski square `-2`.
+- `Lorentz.Vector.hermitianMinkowskiForm_circularPolarization_neg` : the circular polarizations of
+  opposite helicities are orthogonal.
 
 ## iii. Table of contents
 
@@ -68,6 +78,7 @@ defined, although its generator is not.
 - B. The circular polarizations have definite helicity
 - C. The circular polarizations form a basis
 - D. Transport by two matrices with the same final momentum
+- E. The circular polarizations are orthogonal
 
 ## iv. References
 
@@ -247,6 +258,42 @@ lemma span_baseChange_transport_circularPolarization_eq (hE : E ≠ 0) {A₁ A�
   obtain ⟨B, hB⟩ := exists_eq_mul_of_toLorentzGroup_smul_eq h h'
   rw [baseChange_transport_circularPolarization hE B hB h h' s]
   exact Submodule.span_singleton_smul_eq (IsUnit.mk0 _ (zpow_ne_zero _ (Circle.coe_ne_zero _))) _
+
+/-!
+
+## E. The circular polarizations are orthogonal
+
+-/
+
+/-- The Hermitian Minkowski product of two circular polarizations of a photon moving along the
+z axis is `-2` when their helicities agree and zero when they are opposite. -/
+lemma hermitianMinkowskiForm_circularPolarization (s s' : ℤˣ) :
+    hermitianMinkowskiForm _ (circularPolarization c E s) (circularPolarization c E s') =
+      -1 - ((s : ℤ) * (s' : ℤ) : ℂ) := by
+  simp only [circularPolarization_eq, map_add, LinearMap.add_apply, hermitianMinkowskiForm_tmul,
+    minkowskiForm_linearPolarization]
+  simp only [Fin.isValue, ↓reduceIte, zero_ne_one, one_ne_zero, star_one, star_mul', star_intCast,
+    Complex.star_def, conj_I]
+  push_cast
+  linear_combination (((s : ℤ) : ℂ) * ((s' : ℤ) : ℂ)) * I_sq
+
+/-- The circular polarization of a photon moving along the z axis has Hermitian Minkowski square
+`-2`. -/
+@[simp]
+lemma hermitianMinkowskiForm_circularPolarization_self (s : ℤˣ) :
+    hermitianMinkowskiForm _ (circularPolarization c E s) (circularPolarization c E s) = -2 := by
+  rw [hermitianMinkowskiForm_circularPolarization, ← Int.cast_mul, ← Units.val_mul,
+    Int.units_mul_self, Units.val_one, Int.cast_one]
+  norm_num
+
+/-- The two circular polarizations of a photon moving along the z axis, of opposite helicities,
+are orthogonal in the Hermitian Minkowski product. -/
+@[simp]
+lemma hermitianMinkowskiForm_circularPolarization_neg (s : ℤˣ) :
+    hermitianMinkowskiForm _ (circularPolarization c E s) (circularPolarization c E (-s)) = 0 := by
+  rw [hermitianMinkowskiForm_circularPolarization, Units.val_neg, Int.cast_neg, mul_neg,
+    ← Int.cast_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, Int.cast_one]
+  norm_num
 
 end Vector
 

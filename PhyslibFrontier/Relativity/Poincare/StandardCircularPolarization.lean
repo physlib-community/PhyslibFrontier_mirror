@@ -19,7 +19,10 @@ A photon with four-momentum `p` on the positive-energy light cone has two circul
 They are defined for a photon moving along the z axis, where they have helicity `+1` and `-1`.
 We call its four-momentum the reference momentum. To define the polarizations at `p`, we carry them
 there along the standard Lorentz transformation taking the reference momentum to `p`. This is
-`Lorentz.ISL2C.standardCircularPolarization`.
+`Lorentz.ISL2C.standardCircularPolarization`. A Lorentz transformation preserves the Hermitian
+Minkowski product of complex polarizations. So at every momentum the two circular polarizations
+are orthogonal, each with Hermitian Minkowski square `-2`, as for the photon moving along the z
+axis.
 
 Two results say how this depends on the choices made:
 
@@ -49,6 +52,9 @@ Poincaré transformation. So the helicity of a photon does not depend on the fra
 - `Lorentz.ISL2C.standardCircularPolarization_ne_zero` : it is not zero.
 - `Lorentz.ISL2C.linearIndependent_standardCircularPolarization` : the two circular polarizations
   at a momentum are linearly independent.
+- `Lorentz.ISL2C.hermitianMinkowskiForm_standardCircularPolarization_self` and
+  `Lorentz.ISL2C.hermitianMinkowskiForm_standardCircularPolarization_neg` : at every momentum the
+  two circular polarizations are orthogonal, each with Hermitian Minkowski square `-2`.
 - `Lorentz.ISL2C.standardCircularPolarization_eq_smul` : another choice of standard
   transformations changes it by a helicity phase.
 - `Lorentz.ISL2C.span_standardCircularPolarization_eq` : the line it spans does not depend on the
@@ -85,7 +91,7 @@ open scoped Lorentz.Vector
 open Lorentz.Vector (masslessMomentum circularPolarization circularPolarization_eq helicityPhase
   helicityRepresentation sum_minkowskiMatrix_mul_sum_mul_ofReal)
 open Lorentz.Vector.PolarizationSpace (transport transport_mk complexMk complexMk_congr
-  complexMk_sum_mul_ofReal)
+  complexMk_sum_mul_ofReal hermitianMinkowskiForm hermitianMinkowskiForm_baseChange_transport)
 
 variable {c : SpeedOfLight} {E : ℝ}
 
@@ -175,6 +181,39 @@ lemma linearIndependent_standardCircularPolarization (hE : E ≠ 0) {p : Vector 
   convert h using 1
   ext i
   fin_cases i <;> rfl
+
+/-- The Hermitian Minkowski product of two circular polarizations at a four-momentum on the orbit
+of the momentum of a photon moving along the z axis is `-2` when their helicities agree and zero
+when they are opposite. -/
+lemma hermitianMinkowskiForm_standardCircularPolarization (s' : ℤˣ) {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    hermitianMinkowskiForm p (standardCircularPolarization L s hp)
+      (standardCircularPolarization L s' hp) = -1 - ((s : ℤ) * (s' : ℤ) : ℂ) := by
+  rw [standardCircularPolarization, standardCircularPolarization,
+    hermitianMinkowskiForm_baseChange_transport,
+    Lorentz.Vector.hermitianMinkowskiForm_circularPolarization]
+
+/-- The circular polarization at a four-momentum on the orbit of the momentum of a photon moving
+along the z axis has Hermitian Minkowski square `-2`. -/
+@[simp]
+lemma hermitianMinkowskiForm_standardCircularPolarization_self {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    hermitianMinkowskiForm p (standardCircularPolarization L s hp)
+      (standardCircularPolarization L s hp) = -2 := by
+  rw [standardCircularPolarization, hermitianMinkowskiForm_baseChange_transport,
+    Lorentz.Vector.hermitianMinkowskiForm_circularPolarization_self]
+
+/-- The two circular polarizations at a four-momentum on the orbit of the momentum of a photon
+moving along the z axis, of opposite helicities, are orthogonal in the Hermitian Minkowski
+product. -/
+@[simp]
+lemma hermitianMinkowskiForm_standardCircularPolarization_neg {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    hermitianMinkowskiForm p (standardCircularPolarization L s hp)
+      (standardCircularPolarization L (-s) hp) = 0 := by
+  rw [standardCircularPolarization, standardCircularPolarization,
+    hermitianMinkowskiForm_baseChange_transport,
+    Lorentz.Vector.hermitianMinkowskiForm_circularPolarization_neg]
 
 /-!
 

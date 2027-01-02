@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.TensorProduct.Pi
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinOneRep.Basic
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexLittleGroupRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.HermitianMinkowskiForm
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.MinkowskiForm
 /-!
 
@@ -43,8 +44,10 @@ imaginary unit `I`, becomes `![1, s I, 0]`. This vector has spin component `J_z 
 z axis has `J_z = 0` (`Lorentz.Vector.spinOneRepresentation_rotationAxis_two_single_two`).
 
 The spin-one states carry the inner product of `EuclideanSpace ℂ (Fin 3)`. For real polarizations
-at rest it is minus their Minkowski product, `Lorentz.Vector.PolarizationSpace.minkowskiForm`. So
-minus the Minkowski product of polarizations is the inner product of the spin-one states.
+at rest it is minus their Minkowski product, `Lorentz.Vector.PolarizationSpace.minkowskiForm`. For
+complex polarizations at rest it is minus their Hermitian Minkowski product,
+`Lorentz.Vector.PolarizationSpace.hermitianMinkowskiForm`. So minus the Hermitian Minkowski product
+of polarizations is the inner product of the spin-one states.
 
 ## ii. Key results
 
@@ -59,6 +62,8 @@ minus the Minkowski product of polarizations is the inner product of the spin-on
   to the circular vectors of spin component `± 1` along the z axis.
 - `Lorentz.Vector.inner_polarizationEquiv_one_tmul` : the inner product of the spin-one states of
   two real polarizations at rest is minus their Minkowski product.
+- `Lorentz.Vector.inner_polarizationEquiv` : the inner product of the spin-one states of two
+  complex polarizations at rest is minus their Hermitian Minkowski product.
 
 ## iii. Table of contents
 
@@ -195,6 +200,24 @@ lemma inner_polarizationEquiv_one_tmul (hm : m ≠ 0) (x y : PolarizationSpace (
     minkowskiProduct_eq_timeComponent_spatialPart,
     (minkowskiProduct_restMomentum_eq_zero_iff hm _).1 hε, zero_mul, zero_sub]
   simp [PiLp.inner_apply, mul_comm]
+
+/-- For a nonzero mass, the inner product of the spin-one states of two complex polarizations at
+rest is minus their Hermitian Minkowski product. -/
+lemma inner_polarizationEquiv (hm : m ≠ 0) (x y : ℂ ⊗[ℝ] PolarizationSpace (restMomentum c m)) :
+    inner ℂ (polarizationEquiv c hm x) (polarizationEquiv c hm y) =
+      -PolarizationSpace.hermitianMinkowskiForm _ x y := by
+  induction x using TensorProduct.inductionOn with
+  | tmul a u =>
+    induction y using TensorProduct.inductionOn with
+    | tmul b w =>
+      have ha : a ⊗ₜ[ℝ] u = a • ((1 : ℂ) ⊗ₜ[ℝ] u) := by rw [smul_tmul', smul_eq_mul, mul_one]
+      have hb : b ⊗ₜ[ℝ] w = b • ((1 : ℂ) ⊗ₜ[ℝ] w) := by rw [smul_tmul', smul_eq_mul, mul_one]
+      rw [PolarizationSpace.hermitianMinkowskiForm_tmul, ha, hb, map_smul, map_smul,
+        inner_smul_left, inner_smul_right, inner_polarizationEquiv_one_tmul, Complex.star_def]
+      ring
+    | add y y' hy hy' => rw [map_add, inner_add_right, hy, hy', map_add, neg_add]
+  | add x x' hx hx' =>
+    rw [map_add, inner_add_left, hx, hx', map_add, LinearMap.add_apply, neg_add]
 
 end Vector
 

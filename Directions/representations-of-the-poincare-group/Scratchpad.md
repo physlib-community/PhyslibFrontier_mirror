@@ -4107,16 +4107,42 @@ rejected repeating the `mul_eq_zero`/`sub_eq_zero` chain, reuse it)). Massive:
 `inner_polarizationEquiv_one_tmul` (spin-one inner product of real polarizations at rest is
 `-minkowskiForm`). Cites Wikipedia Gupta–Bleuler formalism `#Overview`
 (`wikipedia_gupta_bleuler`).
+Done: the Hermitian Minkowski product of complex polarizations. New
+`Vector/PolarizationSpace/HermitianMinkowskiForm.lean`: `PolarizationSpace.hermitianMinkowskiForm k :
+ℂ ⊗[ℝ] PolarizationSpace k →ₗ⋆[ℂ] ℂ ⊗[ℝ] PolarizationSpace k →ₗ[ℂ] ℂ` (any `d`, any `k`;
+conjugate-linear in the first argument, Mathlib's inner-product convention; built with
+`LinearMap.mk₂'ₛₗ` from `LinearMap.BilinForm.baseChange ℂ (minkowskiForm k)` (needs the import
+`Mathlib.LinearAlgebra.BilinearForm.TensorProduct`; write the full name, dot notation picks
+`LinearMap.baseChange`) applied to `Complex.conjAe.toLinearMap.rTensor _ x`; technical
+`hermitianMinkowskiForm_apply` is `rfl`, use `hermitianMinkowskiForm_tmul` (`star a * b * B x y`)
+instead), `star_hermitianMinkowskiForm` (Hermitian), `isSymm_hermitianMinkowskiForm` (Mathlib's
+sesquilinear `IsSymm`), `hermitianMinkowskiForm_complexMk` (`∑ μ, η μμ * star (v μ) * w μ`),
+invariance `hermitianMinkowskiForm_baseChange_transport`, `_complexLittleGroupRep`,
+`_complexTransport`, and for `k ≠ 0`, `0 ≤ ⟪k, k⟫ₘ`: `hermitianMinkowskiForm_complexMk_self`
+(`= ⟪re v, re v⟫ₘ + ⟪im v, im v⟫ₘ`, the workhorse for positivity: every `x` is a `complexMk` by
+`exists_complexMk_eq`), `im_hermitianMinkowskiForm_self`, `re_…_self_nonpos`, `_self_eq_zero_iff`,
+`re_…_self_neg`, `eq_zero_of_forall_hermitianMinkowskiForm_eq_zero`. Photon:
+`CircularPolarization.lean` section E `hermitianMinkowskiForm_circularPolarization` (`-1 - s * s'`),
+`_self` (`-2`), `_neg` (`0`); `StandardCircularPolarization.lean` end of section A, the same three
+for `standardCircularPolarization` at every momentum. Massive: `RestMomentum/PolarizationEquiv.lean`
+`inner_polarizationEquiv` (spin-one inner product of complex polarizations at rest is
+`-hermitianMinkowskiForm`). `ComplexMk.lean` section C `complexLittleGroupRep_complexMk` (the
+lifted little group acts on classes through the components). Tips: in the polarization files
+`smul_add` is ambiguous with `Vector.smul_add`, write `_root_.smul_add`; prove statements on
+`ℂ ⊗[ℝ] PolarizationSpace k` by `TensorProduct.inductionOn` on both arguments with
+`hermitianMinkowskiForm_tmul`; `Int.units_mul_self` needs `← Int.cast_mul, ← Units.val_mul` first.
+Docs: reviewers rejected lemma docstrings restating the formula (`∑ μ, minkowskiMatrix μ μ * star
+(v μ) * w μ`, `-1 - s * s'`): say it in words ("the Minkowski product of their components, with the
+first conjugated"; "`-2` when their helicities agree and zero when they are opposite").
 Next: irreducibility of the covariant representations (needs irreducibility of induced
-representations); the `L²` version of `polarizationRepresentation`: next the Hermitian extension
-of `minkowskiForm` to `ℂ ⊗[ℝ] PolarizationSpace k` (e.g. `BilinForm.baseChange ℂ` applied to the
-conjugate `(Complex.conjAe.toLinearMap).rTensor _` of the first argument, bundled as a
-sesquilinear form; or on `complexMk` representatives `∑ η μμ conj (v μ) w μ`), its positivity,
-its invariance under `baseChange ℂ` of `transport` and under `complexLittleGroupRep`, that the
-two `standardCircularPolarization`s are orthogonal of norm `√2`, and then an inner product space
-on the classes at each momentum; the photon potential-level
-covariance in classes (`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` plus
-`complexMk_eq_complexMk_iff` shows the gauge term drops out of the class); the little-group
-action on classes, `complexLittleGroupRep k A (complexMk k v hv)` as the class of the transformed
-vector (same proof as `baseChange_transport_complexMk` with `littleGroupRep_mk`; left out to keep
-the change within 500 lines).
+representations); the `L²` version of `polarizationRepresentation`: an inner product space on the
+complex polarizations at each momentum from `-hermitianMinkowskiForm` (e.g. Mathlib's
+`InnerProductSpace.Core` on a type synonym, or the norm of a covariant wave function as
+`√(-(hermitianMinkowskiForm k (ψ k) (ψ k)).re)` pointwise), then the measure-level norm and
+unitarity of `polarizationRepresentation` (the pointwise invariance is
+`hermitianMinkowskiForm_baseChange_transport` with the translation phase of modulus one); that
+`polarizationRepresentationEquiv` and `photonPolarizationRepresentationEquiv` are isometric
+(the photon amplitudes carry `standardCircularPolarization`s of square `-2`, so a factor `2`); the
+photon potential-level covariance in classes
+(`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` plus
+`complexMk_eq_complexMk_iff` shows the gauge term drops out of the class).

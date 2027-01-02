@@ -28,7 +28,8 @@ The class is complex-linear in the polarization vector. It vanishes exactly when
 vector is a complex multiple of `k`, a pure gauge mode. For a four-momentum with nonzero Minkowski
 square, as for a massive particle, only the zero vector has class zero. Every complex polarization
 is the class of some polarization vector. A Lorentz transformation acts on the class by acting on
-the components of the polarization vector.
+the components of the polarization vector. In particular the lifted little group of `k` acts on
+the classes at `k` in this way.
 
 ## ii. Key results
 
@@ -47,6 +48,8 @@ the components of the polarization vector.
   of a polarization vector.
 - `Lorentz.Vector.PolarizationSpace.baseChange_transport_complexMk` : a Lorentz transformation acts
   on the class through the components of the polarization vector.
+- `Lorentz.Vector.PolarizationSpace.complexLittleGroupRep_complexMk` : the lifted little group
+  acts on the class through the components of the polarization vector.
 
 ## iii. Table of contents
 
@@ -313,5 +316,17 @@ lemma baseChange_transport_complexMk {Λ : LorentzGroup d} (h : Λ • k = p)
       (ext_of_apply fun μ => by simp [smul_eq_sum, Complex.re_sum]),
     mk_congr (ε := Λ • ⟨fun μ => (v μ).im⟩) _ (minkowskiProduct_im_eq_zero h')
       (ext_of_apply fun μ => by simp [smul_eq_sum, Complex.im_sum])]
+
+/-- An element `B` of the lifted little group of the four-momentum `q` sends the gauge equivalence
+class of a complex polarization vector at `q` to the class of its transform under the Lorentz
+transformation `toLorentzGroup B`. -/
+lemma complexLittleGroupRep_complexMk {q : Vector 3}
+    (B : (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap SL2C.toRestrictedLorentzGroup)
+    {v : Fin 1 ⊕ Fin 3 → ℂ} (hv : ∑ μ, ((minkowskiMatrix μ μ * q μ : ℝ) : ℂ) * v μ = 0)
+    (h' : ∑ μ, ((minkowskiMatrix μ μ * q μ : ℝ) : ℂ) *
+      ∑ ν, ((SL2C.toLorentzGroup B.1).1 μ ν : ℂ) * v ν = 0) :
+    complexLittleGroupRep q B (complexMk q v hv) =
+      complexMk q (fun μ => ∑ ν, ((SL2C.toLorentzGroup B.1).1 μ ν : ℂ) * v ν) h' := by
+  rw [complexLittleGroupRep_apply, ← transport_eq_littleGroupRep, baseChange_transport_complexMk]
 
 end Lorentz.Vector.PolarizationSpace
