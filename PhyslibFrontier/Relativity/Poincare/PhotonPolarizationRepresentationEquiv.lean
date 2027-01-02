@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Function.L2Space
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentationEquiv
 public import PhyslibFrontier.Relativity.Poincare.StandardCircularPolarization
@@ -35,6 +36,13 @@ It commutes with Poincaré transformations, and the covariant wave function does
 choice of standard Lorentz transformations. A covariant wave function has a definite helicity at a
 momentum exactly when the amplitude of the other helicity vanishes there.
 
+The two circular polarizations at each momentum are orthogonal in the Hermitian Minkowski
+product, each with square `-2`. So minus the Hermitian Minkowski square of the covariant wave
+function at a momentum is twice the sum of the squared moduli of the two helicity amplitudes.
+Up to the factor two, the Lorentz-invariant product of the polarizations is the inner product of
+Wigner's helicity amplitudes. Integrated over the light cone, it gives minus twice the inner
+product of the square-integrable helicity wave functions.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.photonPolarizationRepresentationEquiv` : the induced photon representation is
@@ -51,12 +59,21 @@ momentum exactly when the amplitude of the other helicity vanishes there.
 - `Lorentz.ISL2C.photonPolarizationRepresentationEquiv_apply_mem_span_iff_fst_eq_zero` : the
   covariant wave function has helicity `-1` at a momentum exactly when the amplitude of helicity
   `+1` vanishes there.
+- `Lorentz.ISL2C.hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply` : the
+  Hermitian Minkowski product of two covariant wave functions is minus twice the inner product of
+  their helicity amplitudes.
+- `Lorentz.ISL2C.neg_re_hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply_self` :
+  minus the Hermitian Minkowski square is twice the sum of the squared moduli of the amplitudes.
+- `Lorentz.ISL2C.integral_hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply` :
+  for square-integrable helicity wave functions, its integral over the light cone is minus twice
+  the sum of their inner products.
 
 ## iii. Table of contents
 
 - A. The equivalence
 - B. Independence of the choice of standard transformations
 - C. Covariant wave functions of definite helicity
+- D. The Hermitian Minkowski product
 
 ## iv. References
 
@@ -210,5 +227,58 @@ lemma photonPolarizationRepresentationEquiv_apply_mem_span_iff_fst_eq_zero
       (ψ k).1 ((ψ k).2 - a) (by rw [sub_smul, ha]; abel)).1
   · intro h
     exact ⟨(ψ k).2, by rw [h, zero_smul, zero_add]⟩
+
+/-!
+
+## D. The Hermitian Minkowski product
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (hermitianMinkowskiForm)
+
+/-- The Hermitian Minkowski product of two covariant photon wave functions at a momentum is minus
+twice the sum, over the two helicities, of the products of their amplitudes with the first
+conjugated. -/
+lemma hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply
+    (ψ ψ' : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ × ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    hermitianMinkowskiForm (k : Vector 3) (photonPolarizationRepresentationEquiv ℏ L hE ψ k)
+        (photonPolarizationRepresentationEquiv ℏ L hE ψ' k) =
+      -2 * (star (ψ k).1 * (ψ' k).1 + star (ψ k).2 * (ψ' k).2) := by
+  simp only [photonPolarizationRepresentationEquiv_apply, map_add, map_smulₛₗ, LinearMap.add_apply,
+    LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply,
+    hermitianMinkowskiForm_standardCircularPolarization]
+  simp only [Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, Complex.star_def]
+  ring
+
+/-- Minus the Hermitian Minkowski square of a covariant photon wave function at a momentum is twice
+the sum of the squared moduli of its two helicity amplitudes there. -/
+lemma neg_re_hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply_self
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ × ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    -(hermitianMinkowskiForm (k : Vector 3) (photonPolarizationRepresentationEquiv ℏ L hE ψ k)
+        (photonPolarizationRepresentationEquiv ℏ L hE ψ k)).re =
+      2 * (‖(ψ k).1‖ ^ 2 + ‖(ψ k).2‖ ^ 2) := by
+  simp only [hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply, Complex.star_def,
+    Complex.conj_mul']
+  rw [← Complex.ofReal_pow, ← Complex.ofReal_pow, ← Complex.ofReal_add, ← Complex.ofReal_ofNat,
+    ← Complex.ofReal_neg, ← Complex.ofReal_mul, Complex.ofReal_re]
+  ring
+
+open MeasureTheory in
+/-- For two photon states, each given by a pair of square-integrable helicity wave functions, the
+integral over the light cone of the Hermitian Minkowski product of their covariant wave functions
+is minus twice the sum of the inner products of their helicity wave functions. -/
+lemma integral_hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply
+    (μ : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))))
+    (f₁ f₂ f₁' f₂' : Lp ℂ 2 μ) :
+    ∫ k, hermitianMinkowskiForm (k : Vector 3)
+        (photonPolarizationRepresentationEquiv ℏ L hE (fun p => (f₁ p, f₂ p)) k)
+        (photonPolarizationRepresentationEquiv ℏ L hE (fun p => (f₁' p, f₂' p)) k) ∂μ =
+      -2 * (inner ℂ f₁ f₁' + inner ℂ f₂ f₂') := by
+  simp only [hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply, Complex.star_def,
+    ← RCLike.inner_apply']
+  rw [integral_const_mul, integral_add (L2.integrable_inner f₁ f₁') (L2.integrable_inner f₂ f₂'),
+    L2.inner_def, L2.inner_def]
 
 end Lorentz.ISL2C

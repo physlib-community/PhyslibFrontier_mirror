@@ -5,8 +5,10 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Group.Integral
 public import PhyslibFrontier.Relativity.Poincare.TranslationPhase
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Transport
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.HermitianMinkowskiForm
 /-!
 
 # The Poincaré action on polarization wave functions
@@ -32,6 +34,13 @@ Wigner's induced representation describes the same states through standard Loren
 transformations, with the polarization at the reference momentum. The two descriptions are
 equivalent. This is proved in `Lorentz.ISL2C.polarizationRepresentationEquiv`.
 
+A Poincaré transformation preserves the Hermitian Minkowski product of the polarizations of two
+wave functions, taken at corresponding momenta. The translation phase has modulus one, and the
+Lorentz transformation preserves the Minkowski product. For a massive or massless particle minus
+this product is positive definite, so it is the pointwise inner product of the one-particle states.
+For a Lorentz-invariant measure on the orbit, its integral over the orbit is therefore unchanged
+by Poincaré transformations.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.polarizationRepresentation` : the Poincaré action on polarization wave
@@ -44,11 +53,17 @@ equivalent. This is proved in `Lorentz.ISL2C.polarizationRepresentationEquiv`.
   the polarizations to the new momenta.
 - `Lorentz.ISL2C.polarizationRepresentation_apply_eq_zero_iff` : the transformed wave function
   vanishes exactly at the moved momenta where the old one vanishes.
+- `Lorentz.ISL2C.hermitianMinkowskiForm_polarizationRepresentation_apply` : a Poincaré
+  transformation preserves the Hermitian Minkowski product of two wave functions at corresponding
+  momenta.
+- `Lorentz.ISL2C.integral_hermitianMinkowskiForm_polarizationRepresentation_apply` : for a
+  Lorentz-invariant measure, it preserves the integral of this product over the orbit.
 
 ## iii. Table of contents
 
 - A. The Poincaré action on polarization wave functions
 - B. Translations and Lorentz transformations
+- C. The Hermitian Minkowski product
 
 ## iv. References
 
@@ -219,5 +234,45 @@ lemma polarizationRepresentation_ofSL2C_apply (A : SL(2, ℂ))
         (ψ (toRestrictedLorentzGroup A⁻¹ • k)) := by
   rw [polarizationRepresentation_apply, translationPhase_ofSL2C, Circle.coe_one, one_smul]
   rfl
+
+/-!
+
+## C. The Hermitian Minkowski product
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (hermitianMinkowskiForm
+  hermitianMinkowskiForm_baseChange_transport)
+
+/-- A Poincaré transformation preserves the Hermitian Minkowski product of the polarizations of two
+covariant wave functions, taken at corresponding momenta. -/
+lemma hermitianMinkowskiForm_polarizationRepresentation_apply (g : ISL2C)
+    (ψ φ : (k : MulAction.orbit (restricted 3) q) →
+      ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace (k : Vector 3))
+    (k : MulAction.orbit (restricted 3) q) :
+    hermitianMinkowskiForm (k : Vector 3) (polarizationRepresentation ℏ q g ψ k)
+        (polarizationRepresentation ℏ q g φ k) =
+      hermitianMinkowskiForm _ (ψ (toRestrictedLorentzGroup g⁻¹.lorentz • k))
+        (φ (toRestrictedLorentzGroup g⁻¹.lorentz • k)) := by
+  simp only [polarizationRepresentation_apply, map_smulₛₗ, LinearMap.smul_apply,
+    hermitianMinkowskiForm_baseChange_transport, smul_eq_mul, RingHom.id_apply]
+  rw [← mul_assoc, mul_comm _ (starRingEnd ℂ _), Complex.conj_mul', Circle.norm_coe,
+    Complex.ofReal_one, one_pow, one_mul]
+  rfl
+
+open MeasureTheory in
+/-- For a Lorentz-invariant measure on the momentum orbit, a Poincaré transformation preserves the
+integral over the orbit of the Hermitian Minkowski product of two covariant wave functions. -/
+lemma integral_hermitianMinkowskiForm_polarizationRepresentation_apply
+    (μ : Measure (MulAction.orbit (restricted 3) q))
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3) q) μ] (g : ISL2C)
+    (ψ φ : (k : MulAction.orbit (restricted 3) q) →
+      ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace (k : Vector 3)) :
+    ∫ k, hermitianMinkowskiForm (k : Vector 3) (polarizationRepresentation ℏ q g ψ k)
+        (polarizationRepresentation ℏ q g φ k) ∂μ =
+      ∫ k, hermitianMinkowskiForm (k : Vector 3) (ψ k) (φ k) ∂μ := by
+  simp only [hermitianMinkowskiForm_polarizationRepresentation_apply]
+  exact integral_smul_eq_self (μ := μ)
+    (fun k : MulAction.orbit (restricted 3) q => hermitianMinkowskiForm (k : Vector 3) (ψ k) (φ k))
 
 end Lorentz.ISL2C

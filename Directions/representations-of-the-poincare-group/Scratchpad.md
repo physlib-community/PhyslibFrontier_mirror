@@ -4178,15 +4178,37 @@ lifted little group acts on classes through the components). Tips: in the polari
 Docs: reviewers rejected lemma docstrings restating the formula (`∑ μ, minkowskiMatrix μ μ * star
 (v μ) * w μ`, `-1 - s * s'`): say it in words ("the Minkowski product of their components, with the
 first conjugated"; "`-2` when their helicities agree and zero when they are opposite").
+Done: the Lorentz-invariant inner product of covariant polarization wave functions.
+`PolarizationRepresentation.lean` (now imports `HermitianMinkowskiForm.lean` and
+`Mathlib.MeasureTheory.Group.Integral`) section C: `hermitianMinkowskiForm_polarizationRepresentation_apply`
+(pointwise: `g` preserves the product at corresponding momenta, the phase has modulus one) and
+`integral_hermitianMinkowskiForm_polarizationRepresentation_apply` (any
+`SMulInvariantMeasure`, no integrability needed, via Mathlib's `integral_smul_eq_self`).
+`PolarizationRepresentationEquiv.lean` section C `hermitianMinkowskiForm_polarizationRepresentationEquiv_apply`
+(the equivalence is pointwise isometric). `PhotonPolarizationRepresentationEquiv.lean` section D:
+`hermitianMinkowskiForm_photonPolarizationRepresentationEquiv_apply`
+(`-2 * (star a₁ * b₁ + star a₂ * b₂)`), `neg_re_…_apply_self` (`2 (‖a₁‖² + ‖a₂‖²)`) and, for
+`Lp ℂ 2 μ` helicity wave functions (any measure), `integral_hermitianMinkowskiForm_…` (`-2` times
+the sum of the `L²` inner products). `SpinOnePolarizationRepresentationEquiv.lean` section D: the
+same three (`-inner ℂ (ψ k) (ψ' k)`, `‖ψ k‖²`, `-inner ℂ f f'`; via `inner_polarizationEquiv`).
+`MomentumSpacePotential/Basic.lean` section D `complexMk_momentumSpacePotential_inducedRepresentation`
+(classes of photon potentials transform by `polarizationRepresentation`: the gauge term drops out;
+one `rw` with `polarizationRepresentation_apply_of_eq_smul_standardCircularPolarization`) and new
+section E: `sum_minkowskiMatrix_mul_star_momentumSpacePotential_mul_momentumSpacePotential`
+(`∑ μ, η μμ * star (Ã_ψ k μ) * Ã_φ k μ = -2 * (star (ψ k) * φ k)`, same helicity) and `_neg`
+(opposite helicities: `0`). `ProcaMomentumSpacePotential/Basic.lean` section G
+`sum_minkowskiMatrix_mul_star_procaMomentumSpacePotential_mul_procaMomentumSpacePotential`
+(`m ≠ 0`: `-inner ℂ (ψ k) (φ k)`). Tips: `rw [map_smulₛₗ]` on `hermitianMinkowskiForm k (a • x)
+(b • y)` rewrites the linear slot first and then fails; use `simp only [map_smulₛₗ,
+LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply]`; the pretty printer shows `star z` as
+`(starRingEnd ℂ) z` but `rw [Complex.conj_mul']` does not match it, use `simp only
+[Complex.star_def, Complex.conj_mul']`; for `star a * b` as a complex inner product,
+`simp only [Complex.star_def, ← RCLike.inner_apply']`; `inner_polarizationEquiv` takes `hm` first
+(`c` implicit).
 Next: irreducibility of the covariant representations (needs irreducibility of induced
-representations); the `L²` version of `polarizationRepresentation`: an inner product space on the
-complex polarizations at each momentum from `-hermitianMinkowskiForm` (e.g. Mathlib's
-`InnerProductSpace.Core` on a type synonym, or the norm of a covariant wave function as
-`√(-(hermitianMinkowskiForm k (ψ k) (ψ k)).re)` pointwise), then the measure-level norm and
-unitarity of `polarizationRepresentation` (the pointwise invariance is
-`hermitianMinkowskiForm_baseChange_transport` with the translation phase of modulus one); that
-`polarizationRepresentationEquiv` and `photonPolarizationRepresentationEquiv` are isometric
-(the photon amplitudes carry `standardCircularPolarization`s of square `-2`, so a factor `2`); the
-photon potential-level covariance in classes
-(`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` plus
-`complexMk_eq_complexMk_iff` shows the gauge term drops out of the class).
+representations); a Hilbert space of covariant wave functions itself (the fibres
+`ℂ ⊗[ℝ] PolarizationSpace k` vary with `k`, so `Lp` does not apply directly; e.g. an
+`InnerProductSpace.Core` from `-hermitianMinkowskiForm` on a type synonym of each fibre, then
+square-integrable sections, or the image of the induced `L²` space under
+`polarizationRepresentationEquiv`, where the integral lemmas above give the norm); the Proca and
+photon potentials' Minkowski products under Poincaré transformations in position space.

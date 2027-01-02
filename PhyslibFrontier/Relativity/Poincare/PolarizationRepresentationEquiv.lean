@@ -30,6 +30,9 @@ function unchanged. The same holds when the induced wave function takes values i
 representation equivalent to the complex polarizations, such as the two photon helicities or the
 spin states of a massive vector boson.
 
+The equivalence also preserves the Hermitian Minkowski product of the polarizations at each
+momentum, since it only carries them along Lorentz transformations.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.polarizationRepresentationEquiv` : the induced and the covariant polarization wave
@@ -38,11 +41,14 @@ spin states of a massive vector boson.
   with Poincaré transformations.
 - `Lorentz.ISL2C.inducedRepresentationEquiv_trans_polarizationRepresentationEquiv` : the covariant
   wave function does not depend on the choice of standard transformations.
+- `Lorentz.ISL2C.hermitianMinkowskiForm_polarizationRepresentationEquiv_apply` : the equivalence
+  preserves the Hermitian Minkowski product of the polarizations at each momentum.
 
 ## iii. Table of contents
 
 - A. The equivalence
 - B. Independence of the choice of standard transformations
+- C. The Hermitian Minkowski product
 
 ## iv. References
 
@@ -194,5 +200,24 @@ lemma
       (polarizationRepresentationEquiv ℏ L'),
     inducedRepresentationEquiv_trans_polarizationRepresentationEquiv,
     Representation.Equiv.trans_apply]
+
+/-!
+
+## C. The Hermitian Minkowski product
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (hermitianMinkowskiForm
+  hermitianMinkowskiForm_baseChange_transport)
+
+/-- Turning induced polarization wave functions into covariant ones preserves the Hermitian
+Minkowski product of their polarizations at each momentum. -/
+lemma hermitianMinkowskiForm_polarizationRepresentationEquiv_apply
+    (φ φ' : MulAction.orbit (restricted 3) q → ℂ ⊗[ℝ] Lorentz.Vector.PolarizationSpace q)
+    (k : MulAction.orbit (restricted 3) q) :
+    hermitianMinkowskiForm (k : Vector 3) (polarizationRepresentationEquiv ℏ L φ k)
+        (polarizationRepresentationEquiv ℏ L φ' k) = hermitianMinkowskiForm q (φ k) (φ' k) := by
+  rw [polarizationRepresentationEquiv_apply, polarizationRepresentationEquiv_apply,
+    hermitianMinkowskiForm_baseChange_transport]
 
 end Lorentz.ISL2C

@@ -45,6 +45,13 @@ circular polarization with sign `s` carried to `k` by `L k`. A photon with a wav
 of the two helicities has the sum of the two momentum-space potentials. Its class at each momentum
 is the covariant polarization wave function `Lorentz.ISL2C.photonPolarizationRepresentationEquiv`.
 So, up to gauge modes, the momentum-space potential is the covariant wave function of the photon.
+Under a Poincaré transformation the gauge mode drops out of the class, which transforms exactly
+as a covariant polarization wave function.
+
+The circular polarizations of the two helicities at each momentum are orthogonal in the Hermitian
+Minkowski product, each with square `-2`. So the Minkowski product of the momentum-space
+potentials of two wave functions of the same helicity, with the first conjugated, is minus twice
+the product of the wave functions, with the first conjugated. For opposite helicities it is zero.
 
 ## ii. Key results
 
@@ -70,6 +77,13 @@ So, up to gauge modes, the momentum-space potential is the covariant wave functi
   circular polarization carried by the standard Lorentz transformation.
 - `Lorentz.ISL2C.complexMk_momentumSpacePotential_add_momentumSpacePotential` : the classes of the
   potentials of the two helicity amplitudes add up to the covariant polarization wave function.
+- `Lorentz.ISL2C.complexMk_momentumSpacePotential_inducedRepresentation` : under Poincaré
+  transformations its class transforms as a covariant polarization wave function.
+- `Lorentz.ISL2C.sum_minkowskiMatrix_mul_star_momentumSpacePotential_mul_momentumSpacePotential` :
+  the Minkowski product of the potentials of two wave functions of the same helicity, with the
+  first conjugated, is minus twice the product of the wave functions, with the first conjugated.
+- `sum_minkowskiMatrix_mul_star_momentumSpacePotential_mul_momentumSpacePotential_neg` (in
+  `Lorentz.ISL2C`) : the potentials of opposite helicities are orthogonal.
 
 ## iii. Table of contents
 
@@ -77,6 +91,7 @@ So, up to gauge modes, the momentum-space potential is the covariant wave functi
 - B. The Lorenz condition
 - C. Lorentz transformations
 - D. The covariant polarization wave function
+- E. The Minkowski square of the momentum-space potential
 
 ## iv. References
 
@@ -422,5 +437,61 @@ lemma complexMk_momentumSpacePotential_add_momentumSpacePotential (ℏ : ℝ) (h
       (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L (-1) _ k),
     complexMk_momentumSpacePotential, complexMk_momentumSpacePotential,
     photonPolarizationRepresentationEquiv_apply]
+
+/-- Under a Poincaré transformation, the momentum-space potentials of a photon wave function of
+definite helicity, taken up to gauge transformations, transform as a covariant polarization wave
+function. -/
+lemma complexMk_momentumSpacePotential_inducedRepresentation (ℏ : ℝ) (hE : E ≠ 0) (g : ISL2C)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    complexMk (k : Vector 3)
+        (momentumSpacePotential L s
+          (inducedRepresentation ℏ L (helicityRepresentation c hE (-2 * (s : ℤ))) g ψ) k)
+        (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s _ k) =
+      polarizationRepresentation ℏ _ g (fun p => complexMk (p : Vector 3)
+        (momentumSpacePotential L s ψ p)
+        (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s ψ p)) k := by
+  rw [complexMk_momentumSpacePotential,
+    polarizationRepresentation_apply_of_eq_smul_standardCircularPolarization L s ℏ hE g _ k _
+      (complexMk_momentumSpacePotential L s ψ _),
+    inducedRepresentation_apply, helicityRepresentation_apply, smul_eq_mul, mul_assoc]
+
+/-!
+
+## E. The Minkowski square of the momentum-space potential
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (hermitianMinkowskiForm hermitianMinkowskiForm_complexMk)
+
+/-- The Minkowski product of the momentum-space potentials of two photon wave functions of the
+same helicity, with the first conjugated, is minus twice the product of the wave functions, with
+the first conjugated. -/
+lemma sum_minkowskiMatrix_mul_star_momentumSpacePotential_mul_momentumSpacePotential
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    ∑ μ, (minkowskiMatrix μ μ : ℂ) * star (momentumSpacePotential L s ψ k μ) *
+        momentumSpacePotential L s φ k μ = -2 * (star (ψ k) * φ k) := by
+  rw [← hermitianMinkowskiForm_complexMk
+      (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s ψ k)
+      (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s φ k),
+    complexMk_momentumSpacePotential, complexMk_momentumSpacePotential]
+  simp only [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply,
+    hermitianMinkowskiForm_standardCircularPolarization_self, Complex.star_def]
+  ring
+
+/-- The momentum-space potentials of two photon wave functions of opposite helicities are
+orthogonal in the Minkowski product, with the first conjugated. -/
+lemma sum_minkowskiMatrix_mul_star_momentumSpacePotential_mul_momentumSpacePotential_neg
+    (ψ φ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    ∑ μ, (minkowskiMatrix μ μ : ℂ) * star (momentumSpacePotential L s ψ k μ) *
+        momentumSpacePotential L (-s) φ k μ = 0 := by
+  rw [← hermitianMinkowskiForm_complexMk
+      (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s ψ k)
+      (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L (-s) φ k),
+    complexMk_momentumSpacePotential, complexMk_momentumSpacePotential]
+  simp only [map_smulₛₗ, LinearMap.smul_apply, smul_eq_mul, RingHom.id_apply,
+    hermitianMinkowskiForm_standardCircularPolarization_neg, mul_zero]
 
 end Lorentz.ISL2C

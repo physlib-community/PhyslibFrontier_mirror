@@ -70,6 +70,10 @@ So the classes of the momentum-space potentials transform by
 `Lorentz.ISL2C.polarizationRepresentation`. For a massive particle the class determines the
 potential, since no nonzero polarization vector is a pure gauge mode.
 
+The Minkowski product of the momentum-space potentials of two wave functions, with the first
+conjugated, is minus the inner product of the wave functions at the same momentum. So minus the
+Minkowski square of the potential is the squared norm of the spin state.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.procaMomentumSpacePotential` : the momentum-space potential of a massive
@@ -110,6 +114,9 @@ potential, since no nonzero polarization vector is a pure gauge mode.
   is the covariant polarization wave function.
 - `Lorentz.ISL2C.complexMk_procaMomentumSpacePotential_inducedRepresentation` : the classes of the
   momentum-space potentials transform as covariant polarization wave functions.
+- `sum_minkowskiMatrix_mul_star_procaMomentumSpacePotential_mul_procaMomentumSpacePotential` (in
+  `Lorentz.ISL2C`) : the Minkowski product of two potentials is minus the inner product of the
+  wave functions.
 
 ## iii. Table of contents
 
@@ -752,5 +759,21 @@ lemma complexMk_procaMomentumSpacePotential_inducedRepresentation (ℏ : ℝ) (h
         (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L ψ p)) k := by
   simp only [complexMk_procaMomentumSpacePotential L ℏ hm]
   exact congrFun (spinOnePolarizationRepresentationEquiv_inducedRepresentation ℏ L hm g ψ) k
+
+/-- The Minkowski product of the momentum-space potentials of two massive spin-one wave functions,
+with the first conjugated, is minus the inner product of the wave functions at the same
+momentum. -/
+lemma sum_minkowskiMatrix_mul_star_procaMomentumSpacePotential_mul_procaMomentumSpacePotential
+    (hm : m ≠ 0)
+    (ψ φ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) →
+      EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) :
+    ∑ μ, (minkowskiMatrix μ μ : ℂ) * star (procaMomentumSpacePotential L ψ k μ) *
+        procaMomentumSpacePotential L φ k μ = -inner ℂ (ψ k) (φ k) := by
+  rw [← Lorentz.Vector.PolarizationSpace.hermitianMinkowskiForm_complexMk
+      (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L ψ k)
+      (sum_minkowskiMatrix_mul_procaMomentumSpacePotential_eq_zero L φ k),
+    complexMk_procaMomentumSpacePotential L 0 hm, complexMk_procaMomentumSpacePotential L 0 hm,
+    hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply]
 
 end Lorentz.ISL2C

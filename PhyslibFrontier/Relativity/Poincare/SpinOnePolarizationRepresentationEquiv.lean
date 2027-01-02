@@ -5,6 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Function.L2Space
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 public import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentationEquiv
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.PolarizationEquiv
@@ -34,6 +35,11 @@ The spin component along the spatial axis `i` becomes the coefficient of the boo
 `toLorentzGroup (L k) • basis (Sum.inr i)`. The covariant wave function does not depend on the
 choice of the standard transformations.
 
+The Hermitian Minkowski product of the covariant wave functions of two states at a momentum is
+minus the inner product of their spin states there. So the Lorentz-invariant product of the
+polarizations is, up to sign, the inner product of Wigner's spin states. Integrated over the mass
+shell, it gives minus the inner product of the square-integrable states.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.spinOnePolarizationRepresentationEquiv` : the induced representation of massive
@@ -48,12 +54,20 @@ choice of the standard transformations.
   along a spatial axis becomes the boosted polarization along that axis.
 - `Lorentz.ISL2C.spinOnePolarizationRepresentationEquiv_apply_of_apply_eq_toLp` : a spin state of
   spin component `± 1` along the z axis becomes a boosted circular polarization.
+- `Lorentz.ISL2C.hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply` : the
+  Hermitian Minkowski product of two covariant wave functions is minus the inner product of their
+  spin states.
+- `Lorentz.ISL2C.neg_re_hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply_self` :
+  minus the Hermitian Minkowski square is the squared norm of the spin state.
+- `Lorentz.ISL2C.integral_hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply` :
+  for square-integrable states, its integral over the mass shell is minus their inner product.
 
 ## iii. Table of contents
 
 - A. The equivalence
 - B. Independence of the choice of standard transformations
 - C. Spin states along the axes and circular polarizations
+- D. The Hermitian Minkowski product
 
 ## iv. References
 
@@ -214,5 +228,49 @@ lemma spinOnePolarizationRepresentationEquiv_apply_of_apply_eq_toLp
         (L.minkowskiProduct_toLorentzGroup_smul_basis_inr_eq_zero k.2 1) := by
   rw [spinOnePolarizationRepresentationEquiv_apply, hψ, Fin.sum_univ_three]
   simp
+
+/-!
+
+## D. The Hermitian Minkowski product
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (hermitianMinkowskiForm)
+
+/-- The Hermitian Minkowski product of the covariant wave functions of two massive spin-one states
+at a momentum is minus the inner product of their spin states there. -/
+lemma hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply
+    (ψ ψ' : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) →
+      EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) :
+    hermitianMinkowskiForm (k : Vector 3) (spinOnePolarizationRepresentationEquiv ℏ L hm ψ k)
+        (spinOnePolarizationRepresentationEquiv ℏ L hm ψ' k) = -inner ℂ (ψ k) (ψ' k) := by
+  rw [spinOnePolarizationRepresentationEquiv_eq_trans, Representation.Equiv.trans_apply,
+    Representation.Equiv.trans_apply, hermitianMinkowskiForm_polarizationRepresentationEquiv_apply,
+    inducedRepresentationCongr_apply, inducedRepresentationCongr_apply, eq_neg_iff_add_eq_zero,
+    ← neg_eq_iff_add_eq_zero, ← Lorentz.Vector.inner_polarizationEquiv hm]
+  simp
+
+/-- Minus the Hermitian Minkowski square of the covariant wave function of a massive spin-one
+state at a momentum is the squared norm of its spin state there. -/
+lemma neg_re_hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply_self
+    (ψ : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3) → EuclideanSpace ℂ (Fin 3))
+    (k : MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)) :
+    -(hermitianMinkowskiForm (k : Vector 3) (spinOnePolarizationRepresentationEquiv ℏ L hm ψ k)
+        (spinOnePolarizationRepresentationEquiv ℏ L hm ψ k)).re = ‖ψ k‖ ^ 2 := by
+  rw [hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply, Complex.neg_re, neg_neg,
+    inner_self_eq_norm_sq_to_K]
+  norm_cast
+
+open MeasureTheory in
+/-- The inner product of two square-integrable massive spin-one states is minus the integral over
+the mass shell of the Hermitian Minkowski product of their covariant wave functions. -/
+lemma integral_hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply
+    (μ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)))
+    (f f' : Lp (EuclideanSpace ℂ (Fin 3)) 2 μ) :
+    ∫ k, hermitianMinkowskiForm (k : Vector 3) (spinOnePolarizationRepresentationEquiv ℏ L hm f k)
+        (spinOnePolarizationRepresentationEquiv ℏ L hm f' k) ∂μ = -inner ℂ f f' := by
+  simp only [hermitianMinkowskiForm_spinOnePolarizationRepresentationEquiv_apply, integral_neg,
+    L2.inner_def]
 
 end Lorentz.ISL2C
