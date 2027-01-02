@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Mathematics.ForMathlib.MeasureTheory.Function.LpSpace.Basic
+public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.PlaneWaveIntegral
 public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentationSpin
 public import PhyslibFrontier.Relativity.Poincare.HelicityOperator
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.RestMomentum.SpinFlip
@@ -59,6 +60,13 @@ definite helicity goes to a state of the same helicity. For the standard boosts,
 also keeps the time component of the Pauli–Lubanski operator `Lorentz.ISL2C.pauliLubanskiOperator`,
 the spin along the spatial momentum. It reverses the spatial components.
 
+For spin one-half, with spin states in `ℂ²`, a state gives a Dirac spinor field through the
+spinors `u(p)` of `Fermion.Dirac.uSpinor`, as in `Fermion.Dirac.planeWaveIntegral`. Time reversal
+of the state acts on this field as time reversal of Dirac fields. The new field at the event `x`
+is the antilinear time reversal `Fermion.Dirac.timeReversal` of the old field at the event
+`-(LorentzGroup.parity • x)` reflected in time. The spin flip of the spin state at rest is what
+this antilinear map does to the spinors `u(p)`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.timeReversalSpin` : time reversal of massive states of spin `n / 2`, an
@@ -87,6 +95,8 @@ the spin along the spatial momentum. It reverses the spatial components.
   sends a state of definite helicity to a state of the same helicity.
 - `Lorentz.ISL2C.timeReversalSpin_pauliLubanskiOperator` : for the standard boosts, time reversal
   keeps the time component of the Pauli–Lubanski operator and reverses its spatial components.
+- `Lorentz.ISL2C.planeWaveIntegral_timeReversalSpin_one` : time reversal acts on the Dirac spinor
+  field of a spin one-half state as time reversal of Dirac fields.
 
 ## iii. Table of contents
 
@@ -95,6 +105,7 @@ the spin along the spatial momentum. It reverses the spatial components.
 - C. Poincaré transformations
 - D. Spin and four-momentum
 - E. Helicity and the Pauli–Lubanski vector
+- F. The Dirac field of a spin one-half state
 
 ## iv. References
 
@@ -115,6 +126,9 @@ the spin along the spatial momentum. It reverses the spatial components.
   onto the direction of the momentum.
   <https://en.wikipedia.org/wiki/Helicity_(particle_physics)#Overview>.
   [ref: wikipedia_helicity_particle_physics]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, time reversal of the
+  Dirac field, an antilinear map built from gamma matrices and complex conjugation.
+  [ref: peskin_schroeder_qft]
 
 -/
 
@@ -398,5 +412,35 @@ lemma timeReversalSpin_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
     coeFn_timeReversalSpin c hm n f] with k h1 h2 h3 h4 h5
   rw [h1, h2, h3, Pi.smul_apply, h4, h5, coe_momentumReversal_apply,
     spinFlip_toEuclideanCLM_pauliLubanskiMatrix_standardBoost_parity_smul_apply]
+
+/-!
+
+## F. The Dirac field of a spin one-half state
+
+-/
+
+/-- Time reversal of a massive state of spin one-half acts on its Dirac spinor field as time
+reversal of Dirac fields. -/
+lemma planeWaveIntegral_timeReversalSpin_one (ℏ : ℝ) (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ)
+    (x : SpaceTime 3) :
+    Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+        (inducedRepresentationCongr ℏ (standardBoost c hm)
+          (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑(timeReversalSpin c hm 1 f)) x =
+      Fermion.Dirac.timeReversal (Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+        (inducedRepresentationCongr ℏ (standardBoost c hm)
+          (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑f)
+        (-((LorentzGroup.parity : LorentzGroup 3) • x))) := by
+  rw [Fermion.Dirac.planeWaveIntegral_congr_ae ℏ _ _ (φ := inducedRepresentationCongr ℏ
+    (standardBoost c hm) (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm
+      fun k => spinFlip 1 (f (momentumReversal _ k))) ?_]
+  · refine Fermion.Dirac.planeWaveIntegral_eq_timeReversal_planeWaveIntegral _ _ hRev
+      (fun k => ?_) x
+    simp only [
+      Fermion.Dirac.rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply]
+    rw [Fermion.Dirac.timeReversal_uSpinor_apply,
+      coe_momentumReversal_apply, LorentzGroup.parity_smul_parity_smul,
+      ← ofLp_spinFlip_one_eq_metricRaw_mulVec_star, WithLp.toLp_ofLp]
+  · filter_upwards [coeFn_timeReversalSpin c hm 1 f] with k hk
+    rw [inducedRepresentationCongr_apply, inducedRepresentationCongr_apply, hk]
 
 end Lorentz.ISL2C

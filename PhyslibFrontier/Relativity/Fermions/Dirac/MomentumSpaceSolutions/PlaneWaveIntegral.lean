@@ -77,6 +77,14 @@ massive particle with spin states in `ℂ²`, the amplitudes are the antiparticl
 with the flipped spin states.
 For positive reduced Planck constant `ℏ`, these reversed waves have negative frequency.
 
+Parity and time reversal of Dirac fields reverse the spatial momentum of each plane wave. Let the
+measure on the orbit be kept by momentum reversal, `Lorentz.Vector.momentumReversal`. Take a
+wave function whose spinor amplitudes are the time gamma matrix `γ⁰` applied to those of `ψ` at
+the reversed momenta. Its field is parity of the field of `ψ`, that is `γ⁰` applied to the field
+of `ψ` at the event reflected in space. Take instead the amplitudes given by the antilinear time
+reversal `Fermion.Dirac.timeReversal` of those of `ψ` at the reversed momenta. The field is then
+`Fermion.Dirac.timeReversal` applied to the field of `ψ` at the event reflected in time.
+
 ## ii. Key results
 
 - `Fermion.Dirac.planeWaveIntegral` : the plane-wave integral of a spin-1/2 wave function.
@@ -133,6 +141,12 @@ For positive reduced Planck constant `ℏ`, these reversed waves have negative f
 - `chargeConjugation_planeWaveIntegral_inducedRepresentationCongr_spinOneHalfEquiv_symm` : for a
   massive wave function in `ℂ²`, the conjugate integral uses reversed four-momenta and
   antiparticle spinors with flipped spin states. The name is in `Fermion.Dirac`.
+- `Fermion.Dirac.planeWaveIntegral_eq_gamma_inl_zero_planeWaveIntegral_parity_smul` : reversing
+  the momenta of the wave function and applying the time gamma matrix to the spinor amplitudes
+  gives parity of the field.
+- `Fermion.Dirac.planeWaveIntegral_eq_timeReversal_planeWaveIntegral` : reversing the momenta of
+  the wave function and applying time reversal to the spinor amplitudes gives time reversal of the
+  field.
 
 ## iii. Table of contents
 
@@ -143,6 +157,7 @@ For positive reduced Planck constant `ℏ`, these reversed waves have negative f
 - E. Massless fields: chirality and helicity
 - F. The field determines the wave function
 - G. Charge conjugation and the antiparticle field
+- H. Parity and time reversal
 
 ## iv. References
 
@@ -162,6 +177,9 @@ For positive reduced Planck constant `ℏ`, these reversed waves have negative f
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for charge
   conjugation of the Dirac field, which exchanges the particle and antiparticle parts of its
   plane-wave expansion. [ref: peskin_schroeder_qft]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for parity and time
+  reversal of the Dirac field through its plane-wave expansion, which reverse the momenta of the
+  modes. [ref: peskin_schroeder_qft]
 * Wikipedia contributors, C-symmetry, section Charge conjugation for Dirac fields, for the
   charge conjugate of a solution of the Dirac equation solving it again in the absence of a
   field. <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_for_Dirac_fields>.
@@ -989,6 +1007,57 @@ lemma chargeConjugation_planeWaveIntegral_inducedRepresentationCongr_spinOneHalf
   rw [chargeConjugation_planeWaveIntegral]
   simp only [rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply,
     chargeConjugation_uSpinor_apply]
+
+/-!
+
+## H. Parity and time reversal
+
+-/
+
+open Lorentz.Vector (momentumReversal coe_momentumReversal_apply) in
+/-- Applying parity to the spinor amplitudes of a wave function at the reversed momenta applies
+parity to its Dirac spinor field. -/
+lemma planeWaveIntegral_eq_gamma_inl_zero_planeWaveIntegral_parity_smul
+    (hν : MeasurePreserving (momentumReversal q) ν ν)
+    {ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (h : ∀ k : MulAction.orbit (restricted 3) q, rep (L k) (φ k : Dirac) = gamma (Sum.inl 0)
+      (rep (L (momentumReversal q k)) (ψ (momentumReversal q k))))
+    (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν φ x = gamma (Sum.inl 0)
+      (planeWaveIntegral ℏ L ν ψ ((LorentzGroup.parity : LorentzGroup 3) • x)) := by
+  rw [planeWaveIntegral_def, planeWaveIntegral_def, gamma_inl_zero_chiralBasis_equivFun_symm,
+    ← gammaInlZeroCoordCLE.integral_comp_comm]
+  congr 1
+  refine (integral_congr_ae (ae_of_all _ fun k => ?_)).trans (hν.integral_comp'
+    fun k : MulAction.orbit (restricted 3) q => gammaInlZeroCoordCLE (SpaceTime.planeWave ℏ k
+      ((LorentzGroup.parity : LorentzGroup 3) • x) • chiralBasis.equivFun (rep (L k) (ψ k))))
+  rw [map_smul, gammaInlZeroCoordCLE_apply, LinearEquiv.symm_apply_apply, ← h,
+    coe_momentumReversal_apply, SpaceTime.planeWave_lorentzGroup_smul]
+
+open Lorentz.Vector (momentumReversal coe_momentumReversal_apply) in
+/-- Applying time reversal to the spinor amplitudes of a wave function at the reversed momenta
+applies time reversal to its Dirac spinor field. -/
+lemma planeWaveIntegral_eq_timeReversal_planeWaveIntegral
+    (hν : MeasurePreserving (momentumReversal q) ν ν)
+    {ψ φ : MulAction.orbit (restricted 3) q → momentumSpaceSolutions c m q}
+    (h : ∀ k : MulAction.orbit (restricted 3) q, rep (L k) (φ k : Dirac) =
+      timeReversal (rep (L (momentumReversal q k)) (ψ (momentumReversal q k))))
+    (x : SpaceTime 3) :
+    planeWaveIntegral ℏ L ν φ x =
+      timeReversal (planeWaveIntegral ℏ L ν ψ (-((LorentzGroup.parity : LorentzGroup 3) • x))) := by
+  rw [timeReversal_apply, chargeConjugation_planeWaveIntegral, gamma5_chiralBasis_equivFun_symm,
+    ← gamma5CoordCLE.integral_comp_comm, gamma_inl_zero_chiralBasis_equivFun_symm,
+    ← gammaInlZeroCoordCLE.integral_comp_comm, planeWaveIntegral_def]
+  congr 1
+  refine (integral_congr_ae (ae_of_all _ fun k => ?_)).trans (hν.integral_comp'
+    fun k : MulAction.orbit (restricted 3) q => gammaInlZeroCoordCLE (gamma5CoordCLE
+      (SpaceTime.planeWave ℏ (-(k : Lorentz.Vector))
+        (-((LorentzGroup.parity : LorentzGroup 3) • x)) •
+          chiralBasis.equivFun (chargeConjugation (rep (L k) (ψ k))))))
+  rw [map_smul, map_smul, gamma5CoordCLE_apply, LinearEquiv.symm_apply_apply,
+    gammaInlZeroCoordCLE_apply, LinearEquiv.symm_apply_apply, ← timeReversal_apply, ← h,
+    coe_momentumReversal_apply, SpaceTime.planeWave_neg, SpaceTime.planeWave_apply_neg,
+    Complex.conj_conj, SpaceTime.planeWave_lorentzGroup_smul]
 
 end Dirac
 

@@ -3686,9 +3686,53 @@ T-symmetry `#Odd` and the new `wikipedia_pseudovector` (`#Details`). Tips: in th
 `pauliLubanskiMatrix_def` and of the helicity matrix matches the `(u i : ℂ)` of the spin-flip
 lemma by `rw` directly.
 
-Next (not done): a nontrivial intrinsic parity and its
-relation to `γ⁰` on Dirac spinors (`gamma_inl_zero_uSpinor_apply`, `gamma_inl_zero_vSpinor_apply`);
-parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
+Done: parity and time reversal of Dirac fields, and their link to the spin one-half states.
+`GammaMatrices.lean` section D `gamma_gamma_inl_zero_apply` (`γ^μ γ⁰ u = η μμ • γ⁰ γ^μ u`; Physlib
+already has `gamma5_mul_gamma`, so no γ⁵ version was added), section F `gammaInlZeroCoordCLE`
+(`γ⁰` on chiral coordinates as a `≃L[ℂ]`, built like `gamma5CoordCLE`; `_apply`,
+`gamma_inl_zero_chiralBasis_equivFun_symm`; an `≃L` so `integral_comp_comm` needs no
+integrability). `DiracOperator.lean` section H: `diracOperator_gamma_inl_zero_parity_smul`
+(`D (γ⁰ ψ(P y)) = γ⁰ (D ψ)(P x)`), `_eq_smul`, `diracOperator_gamma5` (anticommutes),
+`diracOperator_comp_neg` (`D (ψ ∘ neg) = -(D ψ) ∘ neg`), and time reversal
+`diracOperator_timeReversal` (field `timeReversal (ψ (-(P y)))`) and `_eq_smul`. New
+`Fermions/Dirac/TimeReversal.lean`: `Fermion.Dirac.timeReversal : Dirac →ₗ⋆[ℂ] Dirac`
+(`γ⁰ γ⁵ C`, i.e. `(gamma (Sum.inl 0) ∘ₗ gamma5).comp chargeConjugation`; technical
+`timeReversal_apply` is `rfl`; reviewers rejected writing the composite out in every statement;
+`timeReversal_mk_eq_gamma_gamma`: exactly `γ¹ γ³` of the componentwise conjugate, proved by
+`toMatrix` injectivity with `gamma5_toMatrix`, `gamma_toMatrix` and `simp [Matrix.vecMul,
+dotProduct]`), `timeReversal_timeReversal` (`= -u`) and `timeReversal_gammaMatrix_apply`
+(`T v̸ = (P v)̸ T`). Differentiability of chiral components is kept by
+`differentiable_chiralBasis_equivFun_chargeConjugation` (`ChargeConjugation.lean` section D) and
+`differentiable_chiralBasis_equivFun_gamma5` (`GammaMatrices.lean`, beside `gamma5CoordCLE`);
+reviewers rejected rebuilding these as local `have`s, reuse them. Reviewers also want no docstrings on the technical chiral-coordinate lemmas
+(`gammaInlZeroCoordCLE_apply`, `gamma_inl_zero_chiralBasis_equivFun_symm`).
+`USpinor.lean` section E `timeReversal_uSpinor_apply`
+(`T u(p) ξ = u(P p) (ε ξ*)`; reviewers placed it beside `gamma_inl_zero_uSpinor_apply`, not in
+`VSpinor.lean`, since its statement never mentions `vSpinor`; `USpinor.lean` sees
+`chargeConjugation` through `DiracOperator.lean`). Dirac `PlaneWaveIntegral.lean` section H (measure kept by
+`momentumReversal`, pointwise hypothesis on the spinor amplitudes, no integrability):
+`planeWaveIntegral_eq_gamma_inl_zero_planeWaveIntegral_parity_smul` and
+`planeWaveIntegral_eq_timeReversal_planeWaveIntegral`; reuse them for
+any other parity/time-reversal field statement. `TimeReversalSpin.lean` (now imports the Dirac
+`PlaneWaveIntegral.lean`, so `ParitySpin.lean` gets it too) section F
+`planeWaveIntegral_timeReversalSpin_one` and `ParitySpin.lean` section E
+`planeWaveIntegral_paritySpin_one` (field of `P f` at `x` is `γ⁰` of the old at `P • x`) and
+`chargeConjugation_planeWaveIntegral_paritySpin_one` (the antiparticle field gets `-γ⁰`: opposite
+intrinsic parity). Proof pattern: `planeWaveIntegral_congr_ae` with `(φ := …)` given explicitly,
+then the section H helper with `hRev`, then
+`rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply` by `simp only`. Tips:
+`differentiable_neg` is for the scalar field, use `differentiable_id.neg`; `rw [map_neg, …]` on a
+goal with several negations rewrites the outer one first, use `simp only [map_neg, neg_neg]`;
+`Finset.sum_eq_single` inside `rw` got a stuck `AddCommMonoid ?m`, use
+`refine (Fintype.sum_eq_single μ fun ν h => ?_).trans ?_`. Open sources: Wikipedia has no explicit
+Dirac-field parity/time-reversal formula (checked Parity (physics), T-symmetry, Dirac equation);
+cited Peskin–Schroeder §3.6 with Parity (physics) `#Quantum_field_theory` and T-symmetry
+`#Formal_notation`.
+
+Next (not done): the Dirac equation for the parity and time-reversed fields of `L²` states follows
+from `diracOperator_gamma_inl_zero_parity_smul_eq_smul` / `diracOperator_timeReversal_eq_smul` applied to
+the dense smooth states (not stated); parity and time reversal for the massless Dirac (helicity)
+fields (parity exchanges the chiralities); parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
 helicity, time reversal keeps it; `parityConjugation` of the light-front boost is not upper
 triangular, so the helicity case needs its own Wigner computation); parity and time reversal of
 the light-front spin space and of the spin-one operators' helicity (no spin-one helicity operator

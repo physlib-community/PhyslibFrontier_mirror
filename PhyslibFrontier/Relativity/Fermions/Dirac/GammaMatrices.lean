@@ -46,7 +46,8 @@ components. For a fermion at rest, the Dirac equation therefore relates these tw
 Applying the time gamma matrix twice gives back the fermion. The time gamma matrix is the action of
 parity on Dirac fermions. Parity,
 `LorentzGroup.parity`, reverses the spatial part of a four-vector `v`. The slash of the
-parity-reflected four-vector, applied to `γ⁰ u`, is `γ⁰ (v̸ u)`.
+parity-reflected four-vector, applied to `γ⁰ u`, is `γ⁰ (v̸ u)`. Each upper-index gamma matrix
+`γ^μ` commutes with `γ⁰` up to the sign `minkowskiMatrix μ μ` of the metric.
 
 The slash of any four-vector exchanges the two Weyl components of a Dirac fermion, while the
 chirality `γ⁵`, which is Physlib's `Fermion.Dirac.gamma5`, keeps each of them. It is minus one on
@@ -58,7 +59,8 @@ they commute with `γ⁵` and keep the chirality of a fermion.
 
 Physlib's Dirac fermions carry no topology, so derivatives and integrals of spinor fields are
 taken in the chiral coordinates. The gamma matrices act on these coordinates through
-`Fermion.Dirac.gammaCoordCLM`, and the chirality through `Fermion.Dirac.gamma5CoordCLE`. On a
+`Fermion.Dirac.gammaCoordCLM`, and the chirality through `Fermion.Dirac.gamma5CoordCLE`. The time
+gamma matrix, which is its own inverse, also acts through `Fermion.Dirac.gammaInlZeroCoordCLE`. On a
 plane wave of four-momentum `k`, each derivative is a factor
 proportional to a component of `k`. Here `ℏ` is the reduced Planck constant and `I` the imaginary
 unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the slash `k̸`.
@@ -82,6 +84,8 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 - `Fermion.Dirac.gammaMatrix_apply_mk` : the slash exchanges the two Weyl components.
 - `Fermion.Dirac.gammaMatrix_parity_smul_gamma_inl_zero_apply` : the time gamma matrix turns the
   slash of a four-vector into the slash of the parity-reflected four-vector.
+- `Fermion.Dirac.gamma_gamma_inl_zero_apply` : each upper-index gamma matrix commutes with the
+  time gamma matrix up to the sign of the metric.
 - `Fermion.Dirac.gamma5_apply_mk` : the chirality is minus one on the left-handed and plus one on
   the dual right-handed component.
 - `Fermion.Dirac.eq_one_or_eq_neg_one_of_gamma5_apply_eq_smul` : a Dirac fermion of definite
@@ -91,6 +95,8 @@ unit. With these factors, the Dirac operator `I ℏ γ^μ ∂_μ` becomes the sl
 - `Fermion.Dirac.rep_mul_gamma5_eq_gamma5_mul_rep` : Lorentz transformations keep the chirality.
 - `Fermion.Dirac.gammaCoordCLM` : the gamma matrices acting on the chiral coordinates.
 - `Fermion.Dirac.gamma5CoordCLE` : the chirality acting on the chiral coordinates.
+- `Fermion.Dirac.gammaInlZeroCoordCLE` : the time gamma matrix acting on the chiral coordinates,
+  as a continuous linear equivalence.
 - `Fermion.Dirac.I_mul_smul_sum_smul_gamma_apply` : on a plane wave, the Dirac operator gives the
   slash of the four-momentum.
 
@@ -307,6 +313,17 @@ lemma gammaMatrix_parity_smul_gamma_inl_zero_apply (v : Lorentz.Vector) (u : Dir
     rw [← mul_assoc, minkowskiMatrix.η_apply_mul_η_apply_diag, one_mul]
   simp only [gamma_inl_zero_apply, gammaMatrix_apply_mk, LorentzGroup.parity_smul_apply, hv]
 
+/-- The upper-index gamma matrix `gamma μ` commutes with the time gamma matrix
+`gamma (Sum.inl 0)` up to the sign `minkowskiMatrix μ μ` of the metric. -/
+lemma gamma_gamma_inl_zero_apply (μ : Fin 1 ⊕ Fin 3) (u : Dirac) :
+    gamma μ (gamma (Sum.inl 0) u) =
+      (minkowskiMatrix μ μ : ℂ) • gamma (Sum.inl 0) (gamma μ u) := by
+  rcases μ with μ | i
+  · obtain rfl : μ = 0 := Subsingleton.elim _ _
+    rw [minkowskiMatrix.inl_0_inl_0, Complex.ofReal_one, one_smul]
+  · rw [← mul_apply_eq_comp, gamma_mul_gamma_of_ne Sum.inr_ne_inl, minkowskiMatrix.inr_i_inr_i,
+      LinearMap.neg_apply, mul_apply_eq_comp, Complex.ofReal_neg, Complex.ofReal_one, neg_one_smul]
+
 /-- The chirality `γ⁵`, which is `gamma5`, is minus one on the left-handed component of a Dirac
 fermion and plus one on its dual right-handed component. -/
 lemma gamma5_apply_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
@@ -394,6 +411,26 @@ lemma gamma_chiralBasis_equivFun_symm (μ : Fin 1 ⊕ Fin 3) (w : Fin 4 → ℂ)
     gamma μ (chiralBasis.equivFun.symm w) = chiralBasis.equivFun.symm (gammaCoordCLM μ w) := by
   rw [gammaCoordCLM_apply, LinearEquiv.symm_apply_apply]
 
+/-- The time gamma matrix `γ⁰`, which is `gamma (Sum.inl 0)`, acting on the chiral coordinates of
+Dirac fermions, as a continuous linear equivalence of `Fin 4 → ℂ`. It is its own inverse. It is
+the action of parity on Dirac fermions, and in this form it is moved through integrals of spinor
+fields. -/
+noncomputable def gammaInlZeroCoordCLE : (Fin 4 → ℂ) ≃L[ℂ] (Fin 4 → ℂ) :=
+  (chiralBasis.equivFun.symm ≪≫ₗ LinearEquiv.ofLinearMap (gamma (Sum.inl 0)) (gamma (Sum.inl 0))
+    gamma_inl_zero_mul_self gamma_inl_zero_mul_self ≪≫ₗ
+      chiralBasis.equivFun).toContinuousLinearEquiv
+
+lemma gammaInlZeroCoordCLE_apply (w : Fin 4 → ℂ) :
+    gammaInlZeroCoordCLE w =
+      chiralBasis.equivFun (gamma (Sum.inl 0) (chiralBasis.equivFun.symm w)) := by
+  rw [gammaInlZeroCoordCLE, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, LinearEquiv.coe_ofLinearMap]
+
+lemma gamma_inl_zero_chiralBasis_equivFun_symm (w : Fin 4 → ℂ) :
+    gamma (Sum.inl 0) (chiralBasis.equivFun.symm w) =
+      chiralBasis.equivFun.symm (gammaInlZeroCoordCLE w) := by
+  rw [gammaInlZeroCoordCLE_apply, LinearEquiv.symm_apply_apply]
+
 /-- The chirality `γ⁵`, which is `gamma5`, acting on the chiral coordinates of Dirac fermions, as a
 continuous linear equivalence of `Fin 4 → ℂ`. It is its own inverse, by `gamma5_mul_self`. Like
 the gamma matrices in `gammaCoordCLM`, it is moved through integrals of spinor fields in this
@@ -414,6 +451,18 @@ Dirac fermion with chiral coordinates `gamma5CoordCLE w`. -/
 lemma gamma5_chiralBasis_equivFun_symm (w : Fin 4 → ℂ) :
     gamma5 (chiralBasis.equivFun.symm w) = chiralBasis.equivFun.symm (gamma5CoordCLE w) := by
   rw [gamma5CoordCLE_apply, LinearEquiv.symm_apply_apply]
+
+lemma differentiable_chiralBasis_equivFun_gamma5 {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {ψ : E → Dirac} (hψ : Differentiable ℝ fun y => chiralBasis.equivFun (ψ y)) :
+    Differentiable ℝ fun y => chiralBasis.equivFun (gamma5 (ψ y)) := by
+  let G : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) :=
+    (gamma5CoordCLE : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ)).restrictScalars ℝ
+  have h : (fun y => chiralBasis.equivFun (gamma5 (ψ y))) =
+      G ∘ fun y => chiralBasis.equivFun (ψ y) := by
+    funext y
+    simp only [G, Function.comp_apply, ContinuousLinearMap.coe_restrictScalars',
+      ContinuousLinearEquiv.coe_coe, gamma5CoordCLE_apply, LinearEquiv.symm_apply_apply]
+  exact h ▸ G.differentiable.comp hψ
 
 /-- The Dirac operator on a plane wave gives the slash of its four-momentum `k`. Let `ℏ` be the
 reduced Planck constant, nonzero, and let `I` be the imaginary unit. On the plane wave of `k`, the

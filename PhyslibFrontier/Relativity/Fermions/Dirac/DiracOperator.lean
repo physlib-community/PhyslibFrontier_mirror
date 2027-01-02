@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Fermions.Dirac.MomentumSpaceSolutions.Basic
+public import PhyslibFrontier.Relativity.Fermions.Dirac.TimeReversal
 public import PhyslibFrontier.SpaceAndTime.SpaceTime.PlaneWave
 /-!
 
@@ -55,6 +56,16 @@ spinor `u` solves the Dirac equation for the mass `m` exactly when `u` is in
 When `k` lies on the positive-energy mass shell and `ℏ` is positive, the reversed wave has
 negative frequency and describes an antiparticle.
 
+The free Dirac equation is also invariant under parity and time reversal, which are not in the
+restricted Lorentz group. Parity applies the time gamma matrix `γ⁰`, which is `gamma (Sum.inl 0)`,
+to the field at the event reflected in space, `LorentzGroup.parity • x`. The matrix `γ⁰` commutes
+with itself and anticommutes with each spatial gamma matrix `γ^i`, and the reflection reverses the
+sign of each spatial derivative. So the Dirac operator commutes with parity. Time reversal takes
+the field at the event reflected in time, `-(LorentzGroup.parity • x)`, and applies the antilinear
+map `Fermion.Dirac.timeReversal`. That map is charge conjugation, then the chirality `γ⁵`, which is
+`gamma5`, and then `γ⁰`. The Dirac operator commutes with time reversal too. So the parity and the
+time reversal of a solution of the Dirac equation are again solutions, for the same mass.
+
 ## ii. Key results
 
 - `Fermion.Dirac.diracOperator` : the Dirac operator `i ℏ γ^μ ∂_μ` on spinor fields.
@@ -85,6 +96,17 @@ negative frequency and describes an antiparticle.
   conjugation of fields.
 - `Fermion.Dirac.diracOperator_chargeConjugation_eq_smul` : the charge conjugate of a solution of
   the Dirac equation is a solution for the same mass.
+- `Fermion.Dirac.diracOperator_gamma_inl_zero_parity_smul` : the Dirac operator commutes with
+  parity of fields.
+- `Fermion.Dirac.diracOperator_gamma_inl_zero_parity_smul_eq_smul` : parity of a solution of the
+  Dirac equation is a solution for the same mass.
+- `Fermion.Dirac.diracOperator_gamma5` : the Dirac operator anticommutes with the chirality.
+- `Fermion.Dirac.diracOperator_comp_neg` : reversing every spacetime coordinate reverses the sign
+  of the Dirac operator.
+- `Fermion.Dirac.diracOperator_timeReversal` : the Dirac operator commutes with time reversal of
+  fields.
+- `Fermion.Dirac.diracOperator_timeReversal_eq_smul` : time reversal of a solution of the Dirac
+  equation is a solution for the same mass.
 
 ## iii. Table of contents
 
@@ -95,6 +117,7 @@ negative frequency and describes an antiparticle.
 - E. Lorentz covariance
 - F. The Klein–Gordon equation for Dirac fields
 - G. Charge conjugation of Dirac fields
+- H. Parity and time reversal of Dirac fields
 
 ## iv. References
 
@@ -125,6 +148,12 @@ negative frequency and describes an antiparticle.
   opposite charge, so the same equation for a free field.
   <https://en.wikipedia.org/wiki/C-symmetry#Charge_conjugation_for_Dirac_fields>.
   [ref: wikipedia_c_symmetry]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for parity and time
+  reversal of the Dirac field, built from the time gamma matrix and, for time reversal, complex
+  conjugation, and the invariance of the free Dirac equation under both. [ref: peskin_schroeder_qft]
+* Wikipedia contributors, T-symmetry, section Formal notation, for time reversal of a spinor field
+  as an antilinear map, which includes complex conjugation.
+  <https://en.wikipedia.org/wiki/T-symmetry#Formal_notation>. [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -474,6 +503,107 @@ lemma diracOperator_chargeConjugation_eq_smul (ℏ : ℝ) {ψ : SpaceTime 3 → 
       ((m * c.val : ℝ) : ℂ) • fun y => chargeConjugation (ψ y) := by
   funext x
   rw [diracOperator_chargeConjugation ℏ hψ, h, Pi.smul_apply, Pi.smul_apply, map_smulₛₗ,
+    Complex.conj_ofReal]
+
+/-!
+
+## H. Parity and time reversal of Dirac fields
+
+-/
+
+/-- The Dirac operator commutes with parity of spinor fields. -/
+lemma diracOperator_gamma_inl_zero_parity_smul (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ
+        (fun y => gamma (Sum.inl 0) (ψ ((LorentzGroup.parity : LorentzGroup 3) • y))) x =
+      gamma (Sum.inl 0) (diracOperator ℏ ψ ((LorentzGroup.parity : LorentzGroup 3) • x)) := by
+  set P := (LorentzGroup.parity : LorentzGroup 3)
+  let R : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) := (gammaCoordCLM (Sum.inl 0)).restrictScalars ℝ
+  have hcoord : (fun y => chiralBasis.equivFun (gamma (Sum.inl 0) (ψ (P • y)))) =
+      R ∘ fun y => chiralBasis.equivFun (ψ (P • y)) := by
+    funext y
+    simp [R, gammaCoordCLM_apply]
+  have hdiff : Differentiable ℝ fun y => chiralBasis.equivFun (ψ (P • y)) :=
+    hψ.comp (Lorentz.Vector.actionCLM P).differentiable
+  have hP (μ : Fin 1 ⊕ Fin 3) (w : Fin 1 ⊕ Fin 3 → Fin 4 → ℂ) :
+      ∑ ν, P.1 ν μ • w ν = ((minkowskiMatrix μ μ : ℝ) : ℂ) • w μ := by
+    refine (Fintype.sum_eq_single μ fun ν h => ?_).trans ?_
+    · rw [LorentzGroup.val_parity, minkowskiMatrix.off_diag_zero h, zero_smul]
+    · rw [LorentzGroup.val_parity, Complex.coe_smul]
+  rw [diracOperator_apply, diracOperator_apply, hcoord]
+  simp only [deriv_clm_comp _ R hdiff, Function.comp_apply,
+    deriv_comp_lorentz_action _ (fun y => chiralBasis.equivFun (ψ y)) hψ P x, hP]
+  simp only [R, ContinuousLinearMap.coe_restrictScalars', map_smul,
+    ← gamma_chiralBasis_equivFun_symm, gamma_gamma_inl_zero_apply, smul_smul, Finset.smul_sum]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [← Complex.ofReal_mul, minkowskiMatrix.η_apply_mul_η_apply_diag, Complex.ofReal_one,
+    mul_one, map_smul]
+
+/-- Parity of a solution of the Dirac equation for the mass `m` is again a solution for the same
+mass. -/
+lemma diracOperator_gamma_inl_zero_parity_smul_eq_smul (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y)))
+    (h : diracOperator ℏ ψ = ((m * c.val : ℝ) : ℂ) • ψ) :
+    diracOperator ℏ
+        (fun y => gamma (Sum.inl 0) (ψ ((LorentzGroup.parity : LorentzGroup 3) • y))) =
+      ((m * c.val : ℝ) : ℂ) •
+        fun y => gamma (Sum.inl 0) (ψ ((LorentzGroup.parity : LorentzGroup 3) • y)) := by
+  funext x
+  rw [diracOperator_gamma_inl_zero_parity_smul ℏ hψ, h, Pi.smul_apply, Pi.smul_apply, map_smul]
+
+/-- The Dirac operator anticommutes with the chirality `gamma5` of spinor fields. -/
+lemma diracOperator_gamma5 (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (fun y => gamma5 (ψ y)) x = -gamma5 (diracOperator ℏ ψ x) := by
+  let R : (Fin 4 → ℂ) →L[ℝ] (Fin 4 → ℂ) :=
+    (gamma5CoordCLE : (Fin 4 → ℂ) →L[ℂ] (Fin 4 → ℂ)).restrictScalars ℝ
+  have hcoord : (fun y => chiralBasis.equivFun (gamma5 (ψ y))) =
+      R ∘ fun y => chiralBasis.equivFun (ψ y) := by
+    funext y
+    simp [R, gamma5CoordCLE_apply]
+  rw [diracOperator_apply, diracOperator_apply, hcoord]
+  simp only [deriv_clm_comp _ R hψ, Function.comp_apply]
+  simp only [R, ContinuousLinearMap.coe_restrictScalars', ContinuousLinearEquiv.coe_coe,
+    ← gamma5_chiralBasis_equivFun_symm]
+  rw [map_smul, map_sum, ← smul_neg, ← Finset.sum_neg_distrib]
+  congr 1
+  refine Finset.sum_congr rfl fun μ _ => ?_
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, gamma5_mul_gamma, LinearMap.neg_apply, neg_neg]
+
+/-- Reversing every spacetime coordinate of a spinor field reverses the sign of its Dirac
+operator. -/
+lemma diracOperator_comp_neg (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (fun y => ψ (-y)) x = -diracOperator ℏ ψ (-x) := by
+  rw [diracOperator_apply, diracOperator_apply]
+  simp only [SpaceTime.deriv_comp_neg _ hψ, map_neg, Finset.sum_neg_distrib, smul_neg]
+
+/-- The Dirac operator commutes with time reversal of spinor fields. -/
+lemma diracOperator_timeReversal (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y))) (x : SpaceTime 3) :
+    diracOperator ℏ (fun y => timeReversal (ψ (-((LorentzGroup.parity : LorentzGroup 3) • y)))) x =
+      timeReversal (diracOperator ℏ ψ (-((LorentzGroup.parity : LorentzGroup 3) • x))) := by
+  have hneg : Differentiable ℝ fun z => chiralBasis.equivFun (ψ (-z)) :=
+    hψ.comp differentiable_id.neg
+  simp only [timeReversal_apply]
+  refine (diracOperator_gamma_inl_zero_parity_smul ℏ
+    (differentiable_chiralBasis_equivFun_gamma5
+      (differentiable_chiralBasis_equivFun_chargeConjugation hneg)) x).trans ?_
+  rw [diracOperator_gamma5 ℏ (differentiable_chiralBasis_equivFun_chargeConjugation hneg),
+    diracOperator_chargeConjugation ℏ hneg, diracOperator_comp_neg ℏ hψ]
+  simp only [map_neg, neg_neg]
+
+/-- Time reversal of a solution of the Dirac equation for the mass `m` is again a solution for the
+same mass. -/
+lemma diracOperator_timeReversal_eq_smul (ℏ : ℝ) {ψ : SpaceTime 3 → Dirac}
+    (hψ : Differentiable ℝ (fun y => chiralBasis.equivFun (ψ y)))
+    (h : diracOperator ℏ ψ = ((m * c.val : ℝ) : ℂ) • ψ) :
+    diracOperator ℏ (fun y => timeReversal (ψ (-((LorentzGroup.parity : LorentzGroup 3) • y)))) =
+      ((m * c.val : ℝ) : ℂ) •
+        fun y => timeReversal (ψ (-((LorentzGroup.parity : LorentzGroup 3) • y))) := by
+  funext x
+  rw [diracOperator_timeReversal ℏ hψ, h, Pi.smul_apply, Pi.smul_apply, map_smulₛₗ,
     Complex.conj_ofReal]
 
 end Dirac

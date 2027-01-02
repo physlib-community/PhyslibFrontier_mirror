@@ -48,6 +48,14 @@ also reverses the time component of the Pauli–Lubanski operator
 `Lorentz.ISL2C.pauliLubanskiOperator`, the spin along the spatial momentum. It keeps the spatial
 components, since the Pauli–Lubanski vector is a pseudovector.
 
+For spin one-half, with spin states in `ℂ²`, a state gives a Dirac spinor field through the
+spinors `u(p)` of `Fermion.Dirac.uSpinor`, as in `Fermion.Dirac.planeWaveIntegral`. Parity of the
+state acts on this field as parity of Dirac fields. The new field at the event `x` is the time
+gamma matrix `γ⁰`, which is `Fermion.Dirac.gamma (Sum.inl 0)`, applied to the old field at the
+event `LorentzGroup.parity • x` reflected in space. The charge conjugate of the field, the
+antiparticle field, picks up `-γ⁰` instead. So a fermion and its antiparticle have opposite
+intrinsic parity.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.paritySpin` : parity of massive states of spin `n / 2`, a unitary operator.
@@ -71,6 +79,10 @@ components, since the Pauli–Lubanski vector is a pseudovector.
   of definite helicity to a state of the opposite helicity.
 - `Lorentz.ISL2C.paritySpin_pauliLubanskiOperator` : for the standard boosts, parity reverses the
   time component of the Pauli–Lubanski operator and keeps its spatial components.
+- `Lorentz.ISL2C.planeWaveIntegral_paritySpin_one` : parity acts on the Dirac spinor field of a
+  spin one-half state as `γ⁰` with the reflection of space.
+- `Lorentz.ISL2C.chargeConjugation_planeWaveIntegral_paritySpin_one` : the charge conjugate field
+  picks up the opposite sign, so antiparticles have the opposite intrinsic parity.
 
 ## iii. Table of contents
 
@@ -78,6 +90,7 @@ components, since the Pauli–Lubanski vector is a pseudovector.
 - B. Poincaré transformations
 - C. Spin, four-momentum and time reversal
 - D. Helicity and the Pauli–Lubanski vector
+- E. The Dirac field of a spin one-half state
 
 ## iv. References
 
@@ -93,6 +106,13 @@ components, since the Pauli–Lubanski vector is a pseudovector.
 * Wikipedia, Pseudovector, section Details, a pseudovector as a quantity which picks up an extra
   sign under improper transformations such as parity.
   <https://en.wikipedia.org/wiki/Pseudovector#Details>. [ref: wikipedia_pseudovector]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, parity of the Dirac
+  field through the time gamma matrix, and the opposite intrinsic parity of fermions and
+  antifermions. [ref: peskin_schroeder_qft]
+* Wikipedia contributors, Parity (physics), section Quantum field theory, for the opposite
+  intrinsic parity of fermions and antifermions.
+  <https://en.wikipedia.org/wiki/Parity_(physics)#Quantum_field_theory>.
+  [ref: wikipedia_parity_physics]
 
 -/
 
@@ -325,5 +345,48 @@ lemma paritySpin_pauliLubanskiOperator (μ : Fin 1 ⊕ Fin 3)
     coeFn_paritySpin c hm n f] with k h1 h2 h3 h4 h5
   rw [h1, h2, h3, Pi.smul_apply, h4, h5, coe_momentumReversal_apply,
     pauliLubanskiMatrix_standardBoost_parity_smul, map_smul, _root_.smul_apply]
+
+/-!
+
+## E. The Dirac field of a spin one-half state
+
+-/
+
+/-- Parity of a massive state of spin one-half acts on its Dirac spinor field as parity of Dirac
+fields. -/
+lemma planeWaveIntegral_paritySpin_one (ℏ : ℝ) (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ)
+    (x : SpaceTime 3) :
+    Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+        (inducedRepresentationCongr ℏ (standardBoost c hm)
+          (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑(paritySpin c hm 1 f)) x =
+      Fermion.Dirac.gamma (Sum.inl 0) (Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+        (inducedRepresentationCongr ℏ (standardBoost c hm)
+          (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑f)
+        ((LorentzGroup.parity : LorentzGroup 3) • x)) := by
+  rw [Fermion.Dirac.planeWaveIntegral_congr_ae ℏ _ _ (φ := inducedRepresentationCongr ℏ
+    (standardBoost c hm) (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm
+      fun k => f (momentumReversal _ k)) ?_]
+  · refine Fermion.Dirac.planeWaveIntegral_eq_gamma_inl_zero_planeWaveIntegral_parity_smul
+      _ _ hRev (fun k => ?_) x
+    simp only [
+      Fermion.Dirac.rep_standardBoost_inducedRepresentationCongr_spinOneHalfEquiv_symm_apply]
+    rw [Fermion.Dirac.gamma_inl_zero_uSpinor_apply, coe_momentumReversal_apply,
+      LorentzGroup.parity_smul_parity_smul]
+  · filter_upwards [coeFn_paritySpin c hm 1 f] with k hk
+    rw [inducedRepresentationCongr_apply, inducedRepresentationCongr_apply, hk]
+
+/-- The antiparticle field of a massive state of spin one-half has the opposite intrinsic parity
+to its Dirac spinor field. -/
+lemma chargeConjugation_planeWaveIntegral_paritySpin_one (ℏ : ℝ)
+    (f : Lp (EuclideanSpace ℂ (Fin 2)) 2 μₘ) (x : SpaceTime 3) :
+    Fermion.Dirac.chargeConjugation (Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+        (inducedRepresentationCongr ℏ (standardBoost c hm)
+          (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑(paritySpin c hm 1 f)) x) =
+      -Fermion.Dirac.gamma (Sum.inl 0) (Fermion.Dirac.chargeConjugation
+        (Fermion.Dirac.planeWaveIntegral ℏ (standardBoost c hm) μₘ
+          (inducedRepresentationCongr ℏ (standardBoost c hm)
+            (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑f)
+          ((LorentzGroup.parity : LorentzGroup 3) • x))) := by
+  rw [planeWaveIntegral_paritySpin_one, Fermion.Dirac.chargeConjugation_gamma_apply]
 
 end Lorentz.ISL2C

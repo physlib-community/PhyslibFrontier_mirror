@@ -104,8 +104,8 @@ noncomputable def chargeConjugation : Dirac →ₗ⋆[ℂ] Dirac where
 lemma chargeConjugation_mk (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     chargeConjugation ⟨ψ, χ⟩ = ⟨⟨-(metricRaw *ᵥ star χ.val)⟩, ⟨metricRaw *ᵥ star ψ.val⟩⟩ := rfl
 
-/-- Charge conjugation acts on the complex conjugate Dirac spinor by the y-axis gamma matrix
-multiplied by minus the imaginary unit. -/
+/-- Charge conjugation of a Dirac spinor is minus the imaginary unit times the y-axis gamma matrix
+applied to its componentwise complex conjugate. -/
 lemma chargeConjugation_mk_eq_neg_I_smul_gamma (ψ : LeftHandedWeyl) (χ : DualRightHandedWeyl) :
     chargeConjugation ⟨ψ, χ⟩ = -I • gamma (Sum.inr 1) ⟨⟨star ψ.val⟩, ⟨star χ.val⟩⟩ := by
   rw [chargeConjugation_mk, apply_mk_of_toMatrix_eq_fromBlocks (gamma_toMatrix_eq_fromBlocks _),
@@ -202,6 +202,16 @@ lemma chargeConjugation_chiralBasis_equivFun_symm (w : Fin 4 → ℂ) :
     chargeConjugation (chiralBasis.equivFun.symm w) =
       chiralBasis.equivFun.symm (chargeConjugationInChiralCoordinates w) := by
   rw [chargeConjugationInChiralCoordinates_apply, LinearEquiv.symm_apply_apply]
+
+lemma differentiable_chiralBasis_equivFun_chargeConjugation {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {ψ : E → Dirac} (hψ : Differentiable ℝ fun y => chiralBasis.equivFun (ψ y)) :
+    Differentiable ℝ fun y => chiralBasis.equivFun (chargeConjugation (ψ y)) := by
+  have h : (fun y => chiralBasis.equivFun (chargeConjugation (ψ y))) =
+      chargeConjugationInChiralCoordinates ∘ fun y => chiralBasis.equivFun (ψ y) := by
+    funext y
+    simp only [Function.comp_apply, chargeConjugationInChiralCoordinates_apply,
+      LinearEquiv.symm_apply_apply]
+  exact h ▸ chargeConjugationInChiralCoordinates.differentiable.comp hψ
 
 /-!
 

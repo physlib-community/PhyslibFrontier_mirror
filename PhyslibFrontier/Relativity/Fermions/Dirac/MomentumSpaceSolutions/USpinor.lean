@@ -49,6 +49,12 @@ of a Dirac spinor. On Dirac spinors it acts by the gamma matrix `γ⁰`, which i
 spinor `u(p̃)` with the same spin state. A massive particle of spin one-half seen in a mirror is the
 same particle with reversed momentum and unchanged spin state.
 
+Time reversal reverses the momentum and flips the spin. On Dirac spinors it is the antilinear map
+`Fermion.Dirac.timeReversal`. It applies charge conjugation `Fermion.Dirac.chargeConjugation`, then
+the chirality `γ⁵`, which is `Fermion.Dirac.gamma5`, and then `γ⁰`. It maps `u(p)` with spin state
+`ξ` to `u(p̃)` with the flipped spin state `ε ξ*`. Here `ξ*` is the complex conjugate `star ξ`
+and `ε` the spinor metric `Fermion.metricRaw`.
+
 For a spin state `ξ`, the density bounds every chiral component of `u(p)` by
 `√(2 p⁰ / (m c)) ‖ξ‖`. So the spinors grow at most linearly with the momentum.
 
@@ -82,6 +88,8 @@ particle mode has positive frequency.
   `u†u = 2 p⁰ / (m c) ‖ξ‖²`.
 - `Fermion.Dirac.gamma_inl_zero_uSpinor_apply` : parity, `γ⁰`, turns `u(p)` into `u(p̃)` at the
   parity-reflected four-momentum, with the same spin state.
+- `Fermion.Dirac.timeReversal_uSpinor_apply` : time reversal turns `u(p)` with spin state `ξ` into
+  `u(p̃)` with the flipped spin state `metricRaw *ᵥ star ξ`.
 - `Fermion.Dirac.norm_chiralBasis_equivFun_uSpinor_le` : each chiral component of `u(p)` with
   spin state `ξ` is at most `√(2 p⁰ / (m c)) ‖ξ‖`.
 - `Fermion.Dirac.integrable_pow_mul_norm_chiralBasis_equivFun_uSpinor` : let `ξ` be a wave
@@ -97,7 +105,7 @@ particle mode has positive frequency.
 - B. The explicit form
 - C. Rotations
 - D. Normalization
-- E. Parity
+- E. Parity and time reversal
 - F. Growth with the momentum
 - G. Plane waves
 
@@ -121,6 +129,11 @@ particle mode has positive frequency.
   [ref: steane2013_spinors]
 * Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for parity on Dirac
   fields and the relation `u(p̃) = γ⁰ u(p)`. [ref: peskin_schroeder_qft]
+* Peskin and Schroeder, An Introduction to Quantum Field Theory, section 3.6, for time reversal of
+  Dirac spinors, which reverses the momentum and flips the spin state. [ref: peskin_schroeder_qft]
+* Wikipedia contributors, T-symmetry, section Formal notation, for time reversal of spinors as an
+  antilinear map. <https://en.wikipedia.org/wiki/T-symmetry#Formal_notation>.
+  [ref: wikipedia_t_symmetry]
 
 -/
 
@@ -309,7 +322,7 @@ lemma star_left_dotProduct_left_add_star_dualRight_dotProduct_dualRight_uSpinor
 
 /-!
 
-## E. Parity
+## E. Parity and time reversal
 
 -/
 
@@ -321,6 +334,17 @@ lemma gamma_inl_zero_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ
       uSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p) ξ := by
   rw [uSpinor_apply_eq_mk, uSpinor_apply_eq_mk, gamma_inl_zero_apply, standardBoost_parity_smul,
     inv_inv]
+
+/-- Time reversal maps the Dirac spinor `u(p)` with spin state `ξ` to the Dirac spinor at the
+parity-reflected four-momentum with the flipped spin state. -/
+lemma timeReversal_uSpinor_apply (p : Lorentz.Vector) (ξ : EuclideanSpace ℂ (Fin 2)) :
+    timeReversal (uSpinor c hm p ξ) =
+      uSpinor c hm ((LorentzGroup.parity : LorentzGroup 3) • p)
+        (WithLp.toLp 2 (metricRaw *ᵥ star ξ.ofLp)) := by
+  rw [timeReversal_apply, ← gamma_inl_zero_uSpinor_apply, uSpinor_apply,
+    chargeConjugation_rep_apply, chargeConjugation_mk, ← mul_apply_eq_comp gamma5,
+    ← rep_mul_gamma5_eq_gamma5_mul_rep, mul_apply_eq_comp, gamma5_apply_mk, LeftHandedWeyl.neg_mk,
+    neg_neg, uSpinor_apply]
 
 /-!
 
