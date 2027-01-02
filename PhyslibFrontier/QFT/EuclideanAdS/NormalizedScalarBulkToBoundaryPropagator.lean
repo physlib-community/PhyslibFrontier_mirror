@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagatorBoundaryIntegral
+public import Mathlib.MeasureTheory.Integral.PeakFunction
 /-!
 
 # The normalised scalar bulk-to-boundary propagator
@@ -19,15 +20,18 @@ coordinate. The bulk-to-boundary propagator that builds the field from its bound
 the propagator with that constant.
 
 The constant is fixed by the integral of the propagator over the boundary position `x` of the bulk
-point. With the constant, that integral is exactly `z ^ (d − Δ)` when `Δ > d/2`. This is the
-total weight of the delta function on the boundary to which `z ^ (Δ − d)` times the propagator
-tends as `z` goes to zero. The normalised propagator still solves the Klein–Gordon equation.
+point. With the constant, that integral is exactly `z ^ (d − Δ)` when `Δ > d/2`. As `z` goes to
+zero, `z ^ (Δ − d)` times the propagator then tends to a delta function on the boundary, at the
+boundary point `y`. We show this on integrable functions that are continuous at `y`, and on
+bounded continuous functions. The normalised propagator still solves the Klein–Gordon equation.
 
 ## ii. Key results
 
 - `EuclideanAdS.normalizedScalarBulkToBoundaryPropagator` : the normalised propagator.
 - `EuclideanAdS.integral_normalizedScalarBulkToBoundaryPropagator` : its integral over the
   boundary.
+- `EuclideanAdS.tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul` : it tends
+  to a delta function on the boundary.
 - `EuclideanAdS.laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator_sub_mul_eq_zero` : its
   Klein–Gordon equation.
 
@@ -35,7 +39,8 @@ tends as `z` goes to zero. The normalised propagator still solves the Klein–Go
 
 - A. The normalised propagator
 - B. The integral over the boundary
-- C. The Klein–Gordon equation
+- C. The delta function on the boundary
+- D. The Klein–Gordon equation
 
 ## iv. References
 
@@ -51,7 +56,8 @@ tends as `z` goes to zero. The normalised propagator still solves the Klein–Go
 
 noncomputable section
 
-open MeasureTheory Real
+open MeasureTheory Real Filter
+open scoped Topology
 
 namespace EuclideanAdS
 
@@ -88,6 +94,39 @@ lemma normalizedScalarBulkToBoundaryPropagator_pos (hΔ : d / 2 < Δ) (hz : 0 < 
     (mul_pos (by positivity) (Gamma_pos_of_pos (sub_pos.mpr hΔ))))
     (scalarBulkToBoundaryPropagator_pos hz)
 
+/-- The normalised bulk-to-boundary propagator is unchanged when the boundary point and the
+boundary position of the bulk point are exchanged. -/
+lemma normalizedScalarBulkToBoundaryPropagator_comm (Δ : ℝ) (y : Space d) (z : ℝ) (x : Space d) :
+    normalizedScalarBulkToBoundaryPropagator Δ y (z, x) =
+      normalizedScalarBulkToBoundaryPropagator Δ x (z, y) := by
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, scalarBulkToBoundaryPropagator_comm,
+    normalizedScalarBulkToBoundaryPropagator_eq]
+
+/-- The normalised bulk-to-boundary propagator is unchanged when the bulk and boundary points are
+translated together. -/
+lemma normalizedScalarBulkToBoundaryPropagator_add (a : Space d) :
+    normalizedScalarBulkToBoundaryPropagator Δ (y + a) (z, x + a) =
+      normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, scalarBulkToBoundaryPropagator_add,
+    normalizedScalarBulkToBoundaryPropagator_eq]
+
+/-- The normalised bulk-to-boundary propagator is unchanged when the bulk and boundary points are
+rotated or reflected together. -/
+lemma normalizedScalarBulkToBoundaryPropagator_linearIsometryEquiv (R : Space d ≃ₗᵢ[ℝ] Space d) :
+    normalizedScalarBulkToBoundaryPropagator Δ (R y) (z, R x) =
+      normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  rw [normalizedScalarBulkToBoundaryPropagator_eq,
+    scalarBulkToBoundaryPropagator_linearIsometryEquiv, normalizedScalarBulkToBoundaryPropagator_eq]
+
+/-- Under a common rescaling of the bulk and boundary points the normalised bulk-to-boundary
+propagator has weight minus the scaling dimension `Δ`. -/
+lemma normalizedScalarBulkToBoundaryPropagator_smul {c : ℝ} {p : ℝ × Space d} (hc : 0 < c)
+    (hz : 0 ≤ p.1) :
+    normalizedScalarBulkToBoundaryPropagator Δ (c • y) (c • p) =
+      c ^ (-Δ) * normalizedScalarBulkToBoundaryPropagator Δ y p := by
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, scalarBulkToBoundaryPropagator_smul hc hz,
+    mul_left_comm, normalizedScalarBulkToBoundaryPropagator_eq]
+
 @[fun_prop]
 lemma measurable_normalizedScalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d) :
     Measurable (normalizedScalarBulkToBoundaryPropagator Δ y) :=
@@ -121,7 +160,118 @@ lemma integrable_normalizedScalarBulkToBoundaryPropagator (hΔ : d / 2 < Δ) (y 
 
 /-!
 
-## C. The Klein–Gordon equation
+## C. The delta function on the boundary
+
+-/
+
+/-- The normalised bulk-to-boundary propagator at radial coordinate `z`, times `z` to the power of
+the scaling dimension minus the boundary dimension, is the inverse of `z` to the power of the
+boundary dimension times the propagator from the origin at unit radial coordinate, with the
+separation on the boundary measured in units of `z`. -/
+lemma rpow_mul_normalizedScalarBulkToBoundaryPropagator (hz : 0 < z) :
+    z ^ (Δ - d) * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) =
+      z⁻¹ ^ d * normalizedScalarBulkToBoundaryPropagator Δ 0 (1, z⁻¹ • (x - y)) := by
+  have h : z ^ Δ ≠ 0 := (rpow_pos_of_pos hz Δ).ne'
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, normalizedScalarBulkToBoundaryPropagator_eq,
+    scalarBulkToBoundaryPropagator_eq_rpow_neg_mul hz, rpow_sub hz, rpow_neg hz.le, rpow_natCast,
+    inv_pow]
+  field_simp
+
+/-- The normalised bulk-to-boundary propagator at unit radial coordinate falls off along the
+boundary faster than the inverse of the distance from its boundary point to the power of the
+boundary dimension, when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma tendsto_norm_pow_mul_normalizedScalarBulkToBoundaryPropagator (hΔ : d / 2 < Δ) :
+    Tendsto (fun u : Space d => ‖u‖ ^ d * normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u))
+      (Bornology.cobounded (Space d)) (𝓝 0) := by
+  have hΔ₀ : 0 < Δ := lt_of_le_of_lt (by positivity) hΔ
+  have hc : 0 ≤ Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) :=
+    div_nonneg (Gamma_pos_of_pos hΔ₀).le
+      (mul_nonneg (by positivity) (Gamma_pos_of_pos (sub_pos.mpr hΔ)).le)
+  have hr : Tendsto (fun r : ℝ => Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) *
+      r ^ (-(2 * Δ - d))) atTop (𝓝 0) := by
+    simpa using (tendsto_rpow_neg_atTop (show 0 < 2 * Δ - d by linarith)).const_mul
+      (Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)))
+  refine squeeze_zero' (Eventually.of_forall fun u => mul_nonneg (by positivity)
+    (normalizedScalarBulkToBoundaryPropagator_pos hΔ one_pos).le) ?_
+    (hr.comp tendsto_norm_cobounded_atTop)
+  filter_upwards [(tendsto_norm_cobounded_atTop (E := Space d)).eventually_gt_atTop 0] with u hu
+  have hle : (1 / (1 ^ 2 + ‖u - 0‖ ^ 2)) ^ Δ ≤ (‖u‖ ^ 2)⁻¹ ^ Δ := by
+    rw [sub_zero, one_div]
+    exact rpow_le_rpow (by positivity) (inv_anti₀ (by positivity) (by linarith [sq_nonneg ‖u‖]))
+      hΔ₀.le
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, scalarBulkToBoundaryPropagator_eq,
+    Function.comp_apply, mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ((mul_le_mul_of_nonneg_left hle (by positivity)).trans_eq ?_) hc
+  rw [inv_rpow (by positivity), ← rpow_natCast ‖u‖ 2, ← rpow_mul hu.le, ← rpow_neg hu.le,
+    ← rpow_natCast ‖u‖ d, ← rpow_add hu]
+  congr 1
+  push_cast
+  ring
+
+/-- Near the boundary the normalised bulk-to-boundary propagator, times the radial coordinate to
+the power of the scaling dimension minus the boundary dimension, acts as a delta function at its
+boundary point on integrable functions that are continuous there, when the scaling dimension
+exceeds half the dimension of the boundary. -/
+lemma tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul (hΔ : d / 2 < Δ)
+    {f : Space d → ℝ} (hf : Integrable f) (hy : ContinuousAt f y) :
+    Tendsto (fun z => ∫ x, z ^ (Δ - d) * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f x)
+      (𝓝[>] 0) (𝓝 (f y)) := by
+  have h := tendsto_integral_comp_smul_smul_of_integrable' (μ := (volume : Measure (Space d)))
+    (φ := fun u => normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u))
+    (fun u => (normalizedScalarBulkToBoundaryPropagator_pos hΔ one_pos).le)
+    (by rw [integral_normalizedScalarBulkToBoundaryPropagator hΔ 0 one_pos, one_rpow])
+    (by simpa only [Space.finrank_eq_dim] using
+      tendsto_norm_pow_mul_normalizedScalarBulkToBoundaryPropagator hΔ) hf hy
+  refine (h.comp tendsto_inv_nhdsGT_zero).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  refine integral_congr_ae (ae_of_all _ fun x => ?_)
+  simp only [Space.finrank_eq_dim, smul_eq_mul]
+  rw [normalizedScalarBulkToBoundaryPropagator_comm Δ y z x,
+    rpow_mul_normalizedScalarBulkToBoundaryPropagator hz]
+
+/-- Near the boundary the normalised bulk-to-boundary propagator, times the radial coordinate to
+the power of the scaling dimension minus the boundary dimension, acts as a delta function at its
+boundary point on bounded continuous functions, when the scaling dimension exceeds half the
+dimension of the boundary. -/
+lemma tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul_of_bounded
+    (hΔ : d / 2 < Δ) {f : Space d → ℝ} {C : ℝ} (hf : Continuous f) (hC : ∀ x, |f x| ≤ C)
+    (y : Space d) :
+    Tendsto (fun z => ∫ x, z ^ (Δ - d) * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f x)
+      (𝓝[>] 0) (𝓝 (f y)) := by
+  have hK (u : Space d) : 0 < normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u) :=
+    normalizedScalarBulkToBoundaryPropagator_pos hΔ one_pos
+  have hlim : Tendsto (fun z : ℝ => ∫ u : Space d,
+      normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u) * f (y + z • u)) (𝓝[>] 0)
+      (𝓝 (∫ u : Space d, normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u) * f y)) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun u => normalizedScalarBulkToBoundaryPropagator Δ 0 (1, u) * C)
+      (Eventually.of_forall fun z => Measurable.aestronglyMeasurable (by fun_prop))
+      (Eventually.of_forall fun z => ae_of_all _ fun u => ?_)
+      ((integrable_normalizedScalarBulkToBoundaryPropagator hΔ 0 one_pos).mul_const C)
+      (ae_of_all _ fun u => ?_)
+    · rw [norm_mul, norm_of_nonneg (hK u).le]
+      exact mul_le_mul_of_nonneg_left (hC _) (hK u).le
+    · refine (((hf.tendsto' (y + (0 : ℝ) • u) (f y) (by rw [zero_smul, add_zero])).comp
+        (Continuous.tendsto (by fun_prop) 0)).mono_left nhdsWithin_le_nhds).const_mul _
+  rw [integral_mul_const, integral_normalizedScalarBulkToBoundaryPropagator hΔ 0 one_pos,
+    one_rpow, one_mul] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with z hz
+  have hz0 : (0 : ℝ) < z := hz
+  have hs := Measure.integral_comp_smul (volume : Measure (Space d)) (fun x =>
+    z ^ (Δ - d) * normalizedScalarBulkToBoundaryPropagator Δ y (z, y + x) * f (y + x)) z
+  rw [Space.finrank_eq_dim, abs_of_pos (inv_pos.mpr (pow_pos hz0 d)), smul_eq_mul] at hs
+  rw [← integral_add_left_eq_self y (μ := (volume : Measure (Space d)))
+    (f := fun x => z ^ (Δ - d) * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f x),
+    ← mul_right_inj' (inv_ne_zero (pow_pos hz0 d).ne'), ← hs, ← integral_const_mul]
+  refine integral_congr_ae (ae_of_all _ fun u => ?_)
+  dsimp only
+  rw [rpow_mul_normalizedScalarBulkToBoundaryPropagator hz0, add_sub_cancel_left,
+    inv_smul_smul₀ hz0.ne', inv_pow, mul_assoc]
+
+/-!
+
+## D. The Klein–Gordon equation
 
 -/
 
