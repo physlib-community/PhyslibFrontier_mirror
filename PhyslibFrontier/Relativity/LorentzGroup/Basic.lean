@@ -56,6 +56,7 @@ gives the identity. In a Minkowski product it can be moved from one four-vector 
   the Lorentz transformation and the four-vector.
 - `LorentzGroup.parity_smul_apply` : parity multiplies each component of a four-vector by the
   diagonal entry of the Minkowski matrix.
+- `LorentzGroup.ofReal_parity_smul_apply` : the same for the components read as complex numbers.
 - `LorentzGroup.parity_smul_basis_inl` : parity fixes the time axis.
 - `LorentzGroup.parity_mul_parity` : parity applied twice is the identity.
 - `LorentzGroup.spatialPart_parity_smul` : parity reverses the spatial part of a four-vector.
@@ -217,6 +218,12 @@ lemma parity_smul_apply (v : Lorentz.Vector d) (μ : Fin 1 ⊕ Fin d) :
     ((parity : LorentzGroup d) • v) μ = minkowskiMatrix μ μ * v μ := by
   rw [smul_eq_sum, val_parity, Finset.sum_eq_single μ (fun ν _ h => by
     rw [minkowskiMatrix.off_diag_zero (Ne.symm h), zero_mul]) (by simp)]
+
+/-- Parity multiplies each component of a four-vector by the diagonal entry of the Minkowski
+matrix, also when the components are read as complex numbers. -/
+lemma ofReal_parity_smul_apply (v : Lorentz.Vector d) (μ : Fin 1 ⊕ Fin d) :
+    ((((parity : LorentzGroup d) • v) μ : ℝ) : ℂ) = (minkowskiMatrix μ μ : ℂ) * (v μ : ℂ) := by
+  rw [parity_smul_apply, Complex.ofReal_mul]
 
 /-- Parity fixes the basis four-vector along the time axis. -/
 lemma parity_smul_basis_inl :
