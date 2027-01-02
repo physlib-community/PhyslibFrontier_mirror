@@ -91,6 +91,12 @@ lemma measurable_scalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d) :
   rw [h]
   fun_prop
 
+/-- The bulk-to-boundary propagator is unchanged when the boundary point and the boundary
+position of the bulk point are exchanged. -/
+lemma scalarBulkToBoundaryPropagator_comm (Δ : ℝ) (y : Space d) (z : ℝ) (x : Space d) :
+    scalarBulkToBoundaryPropagator Δ y (z, x) = scalarBulkToBoundaryPropagator Δ x (z, y) := by
+  rw [scalarBulkToBoundaryPropagator_eq, norm_sub_rev, scalarBulkToBoundaryPropagator_eq]
+
 /-!
 
 ## B. Conformal covariance
@@ -129,6 +135,17 @@ lemma scalarBulkToBoundaryPropagator_smul {c : ℝ} {p : ℝ × Space d} (hc : 0
   rw [Prod.smul_mk, smul_eq_mul, scalarBulkToBoundaryPropagator_eq, h,
     mul_rpow (inv_nonneg.mpr hc.le) (by positivity),
     inv_rpow hc.le, ← rpow_neg hc.le, scalarBulkToBoundaryPropagator_eq]
+
+/-- The bulk-to-boundary propagator at radial coordinate `z` is `z` to the power minus the scaling
+dimension `Δ` times the propagator from the origin at unit radial coordinate, with the separation
+on the boundary measured in units of `z`. -/
+lemma scalarBulkToBoundaryPropagator_eq_rpow_neg_mul (hz : 0 < z) :
+    scalarBulkToBoundaryPropagator Δ y (z, x) =
+      z ^ (-Δ) * scalarBulkToBoundaryPropagator Δ 0 (1, z⁻¹ • (x - y)) := by
+  have h := scalarBulkToBoundaryPropagator_smul (Δ := Δ) (y := (0 : Space d))
+    (p := (1, z⁻¹ • (x - y))) hz zero_le_one
+  rw [smul_zero, Prod.smul_mk, smul_eq_mul, mul_one, smul_inv_smul₀ hz.ne'] at h
+  rw [← h, ← scalarBulkToBoundaryPropagator_add (y := 0) (x := x - y) y, sub_add_cancel, zero_add]
 
 /-- Inverting the bulk point in anti-de Sitter space and the boundary point `y` in the unit sphere
 multiplies the bulk-to-boundary propagator by the norm `‖y‖` to the power twice the scaling

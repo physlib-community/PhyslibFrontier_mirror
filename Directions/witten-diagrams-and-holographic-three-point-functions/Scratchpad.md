@@ -114,6 +114,27 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     points `threePointFunction_eq_div_dist_rpow` is equation (25), with `radius ^ (d + 1)` for
     a general radius. That lemma does not need `d/2 < Δ i`: if some `Γ(Δ i − d/2)` is zero in
     Lean both sides are zero.
+- The delta function on the boundary and the field built from a boundary value, equations (10),
+  (12), (13) and (15) of Freedman et al.
+  - `ScalarBulkToBoundaryPropagator.lean`: `scalarBulkToBoundaryPropagator_comm` (exchange of the
+    boundary point and the boundary position of the bulk point) and
+    `scalarBulkToBoundaryPropagator_eq_rpow_neg_mul`, the propagator at `z > 0` as `z ^ (-Δ)`
+    times the propagator from the origin at `(1, z⁻¹ • (x − y))`.
+  - `NormalizedScalarBulkToBoundaryPropagator.lean`: the same exchange symmetry, covariance under
+    translations, rotations and dilations (`…_add`, `…_linearIsometryEquiv`, `…_smul`), and
+    section C, the delta function. For `d/2 < Δ`, as `z` goes to zero from above, the integral
+    over `x` of `z ^ (Δ − d)` times the normalised propagator from `y` times `f x` tends to `f y`:
+    `tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul` for `f` integrable
+    and continuous at `y` (Mathlib's `tendsto_integral_comp_smul_smul_of_integrable'`), and the
+    same name with `_of_bounded` for `f` bounded and continuous (dominated convergence after
+    `x = y + z • u`).
+  - `ScalarBulkField.lean`: `EuclideanAdS.scalarBulkField Δ φ₀ p`, the integral over the boundary
+    points `y` of the normalised propagator from `y` to `p` times `φ₀ y`. A constant boundary
+    value gives `c * z ^ (d − Δ)`, the field is nonnegative for a nonnegative boundary value,
+    covariant under translations and rotations of the boundary value, and
+    `scalarBulkField_comp_smul` gives weight `Δ − d` under dilations. Near the boundary
+    `z ^ (Δ − d)` times the field at `(z, x)` tends to `φ₀ x` (`tendsto_rpow_mul_scalarBulkField`
+    and `…_of_bounded`, with the two classes of boundary value above).
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -165,6 +186,9 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   conventions ask; docstrings here keep British spelling.
 - A lemma whose statement is only about the propagator goes in a file about the propagator, even
   when its proof uses the Schwinger kernel (hence the separate boundary-integral file).
+- `Space.finrank_eq_dim` turns Mathlib's `finrank ℝ (Space d)` into `d`, and the volume on
+  `Space d` is an additive Haar measure, so `Measure.integral_comp_smul` and
+  `integral_add_left_eq_self` do the substitution `x = y + z • u` on the boundary.
 - `exists_norm_eq (Space d) zero_le_one` gives a unit vector once `Nontrivial (Space d)` is known,
   which two distinct boundary points provide.
 
@@ -172,13 +196,15 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 
 The direction's targets (the propagator and its Klein–Gordon equation, the three-point diagram,
 its conformal dependence on the separations, and the coefficient in Gamma functions where the
-integral converges) are all in the library, and so is the three-point function with the coupling,
-sign and normalised propagators. Smaller things that would round it off, none started:
+integral converges) are all in the library, and so are the three-point function with the coupling,
+sign and normalised propagators, the delta-function limit of the normalised propagator and the
+field built from a boundary value. Smaller things that would round it off, none started:
 
-1. The delta-function limit of the normalised propagator, equation (12) of Freedman et al.:
-   for `d/2 < Δ` and a bounded continuous `f`, the integral over `x` of `z ^ (Δ − d)` times the
-   normalised propagator from `y` times `f x` tends to `f y` as `z` goes to zero. Only the total
-   weight (`integral_normalizedScalarBulkToBoundaryPropagator`) is proved.
+1. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`.
+   It needs differentiation under the integral over the boundary points (twice in `z` and in
+   `x`), with bounds on the derivatives of the propagator that are uniform near the bulk point.
+   Also not proved: additivity of `scalarBulkField` in the boundary value, which needs
+   integrability of the propagator times each boundary value.
 2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
    (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
    formula (a product over the three operators), or from the diagram where it converges.

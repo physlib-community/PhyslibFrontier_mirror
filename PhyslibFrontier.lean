@@ -462,6 +462,7 @@ import PhyslibFrontier.QFT.EuclideanAdS.ContactDiagram
 import PhyslibFrontier.QFT.EuclideanAdS.Inversion
 import PhyslibFrontier.QFT.EuclideanAdS.LaplaceBeltrami
 import PhyslibFrontier.QFT.EuclideanAdS.NormalizedScalarBulkToBoundaryPropagator
+import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkField
 import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagator
 import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagatorBoundaryIntegral
 import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundarySchwingerKernel
