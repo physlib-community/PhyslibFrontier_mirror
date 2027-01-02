@@ -82,6 +82,10 @@ and boundary points `y i`. If the integral diverges Lean returns zero. -/
 def threePointWittenDiagram (Δ : Fin 3 → ℝ) (y : Fin 3 → Space d) : ℝ :=
   ∫ p, ∏ i, scalarBulkToBoundaryPropagator (Δ i) (y i) p ∂A.volumeMeasure
 
+lemma threePointWittenDiagram_eq (Δ : Fin 3 → ℝ) (y : Fin 3 → Space d) :
+    A.threePointWittenDiagram Δ y =
+      ∫ p, ∏ i, scalarBulkToBoundaryPropagator (Δ i) (y i) p ∂A.volumeMeasure := rfl
+
 /-- The three-point Witten diagram is the flat integral, over the region of positive radial
 coordinate, of the three bulk-to-boundary propagators weighted by the volume element of the
 Poincaré metric. -/

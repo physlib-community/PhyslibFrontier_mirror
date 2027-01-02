@@ -66,8 +66,35 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   - `threePointWittenDiagramAtInfinity_eq_integral_threePointSchwingerIntegrand`: the same for
     the real integrals, `Γ(Δ 0) Γ(Δ 1) * threePointWittenDiagramAtInfinity Δ u 0 = C * ∫ ...`,
     true also when both diverge.
+- The coefficient, equation (23) of Freedman et al. (their `a = Δ 0 + Δ 1 + Δ 2 − d − 1`,
+  `b = Δ 0`, `c = Δ 1`). Write `h₀ : Δ 0 < Δ 1 + Δ 2`, `h₁ : Δ 1 < Δ 2 + Δ 0`,
+  `h₂ : Δ 2 < Δ 0 + Δ 1` (they give `0 < Δ i`) and `hd : d < Δ 0 + Δ 1 + Δ 2`.
+  - `Mathematics/ForMathlib/Analysis/SpecialFunctions/Gamma/Beta.lean`: the Beta integral over
+    the half line, `∫ x ^ (u − 1) (1 + x) ^ (−(u + v)) = Γ(u) Γ(v) / Γ(u + v)` for `u, v > 0`
+    (`Real.lintegral_rpow_mul_one_add_rpow_Ioi`, and `integrableOn_…`, `integral_…`).
+  - `ThreePointSchwingerIntegrand.lean`, section B: under `h₀ h₁ h₂` the integral of
+    `threePointSchwingerIntegrand` over `s, t > 0` is
+    `Γ((Δ 0 + Δ 1 − Δ 2)/2) Γ((Δ 1 + Δ 2 − Δ 0)/2) Γ((Δ 2 + Δ 0 − Δ 1)/2) / Γ(Δ 2)`
+    (`lintegral_threePointSchwingerIntegrand`, `integrableOn_…`, `integral_…`), by `t = s r`
+    (`mul_threePointSchwingerIntegrand_mul`), a Gamma integral in `s` and the Beta integral in `r`.
+  - `ThreePointCoefficient.lean`: `EuclideanAdS.threePointCoefficient A Δ`, which is
+    `radius ^ (d + 1) π ^ (d/2) / 2 * Γ((Δ 0 + Δ 1 + Δ 2 − d)/2)` times the three Gamma functions
+    above, divided by `Γ(Δ 0) Γ(Δ 1) Γ(Δ 2)`. Under `h₀ h₁ h₂ hd` it is positive, it is the
+    diagram at infinity at unit separation
+    (`threePointWittenDiagramAtInfinity_eq_threePointCoefficient`), the diagram at infinity at
+    any `y₀ ≠ y₁` is `dist y₀ y₁ ^ (Δ 2 − Δ 0 − Δ 1)` times it, and for three distinct points
+    `threePointWittenDiagram_eq_threePointCoefficient_div_dist_rpow` gives the diagram as the
+    coefficient divided by the three powers of the separations. This is equation (25) up to the
+    sign and the normalisation of the propagators.
+  - `ThreePointWittenDiagramConvergence.lean`: convergence of the three-point diagram at three
+    distinct points under `h₀ h₁ h₂ hd`, `threePointWittenDiagram_pos` and
+    `integrable_prod_scalarBulkToBoundaryPropagator` (integrability follows from the nonzero
+    value, `Integrable.of_integral_ne_zero`). Results about the diagram that need the coefficient
+    go in this file or a new one, since `ThreePointWittenDiagram.lean` is imported by
+    `ThreePointCoefficient.lean`.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
-  `threePointWittenDiagramAtInfinity_eq` (use it to rewrite the diagram as its integral), and in
+  `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
+  the diagrams as their integrals, not `rw` with the definitions), and in
   `Mathematics/ForMathlib/Analysis/SpecialFunctions/Gaussian/FourierTransform.lean` the integral
   of a product of two Gaussians with different centres.
 
@@ -103,34 +130,33 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   with no integrability hypothesis; give `setIntegral_prod_mul` its two functions explicitly.
 - Real powers of a negative base can be negative, so nonnegativity of the Schwinger kernel and
   integrand needs `0 ≤ s`; restrict to `Ioi 0` before splitting `ENNReal.ofReal` of a product.
+- A one-variable substitution in a lower integral: `lintegral_image_eq_lintegral_abs_deriv_mul`
+  with `image_const_mul_Ioi_zero` does `t = s r` on `Ioi 0` in three lines; no separate lemma is
+  needed.
+- A real integral over a set with a known nonzero value gives integrability for free; the closed
+  forms here are proved first as lower integrals, then `lintegral_ofReal_ne_top_iff_integrable`
+  and `integral_eq_lintegral_of_nonneg_ae` give the `IntegrableOn` and `integral` versions.
+- `exists_norm_eq (Space d) zero_le_one` gives a unit vector once `Nontrivial (Space d)` is known,
+  which two distinct boundary points provide.
 
-## Plan for the coefficient (Schwinger parameters)
+## What is left
 
-Write `a = Δ 0`, `b = Δ 1`, `e = Δ 2`. The first step, the reduction of the diagram at infinity
-to the integral of `threePointSchwingerIntegrand` over `s, t > 0`, is done (see Done). Left:
+The direction's targets (the propagator and its Klein–Gordon equation, the three-point diagram,
+its conformal dependence on the separations, and the coefficient in Gamma functions where the
+integral converges) are all in the library. Smaller things that would round it off, none started:
 
-1. Evaluate `∫⁻ q in Ioi 0 ×ˢ Ioi 0, ofReal (threePointSchwingerIntegrand Δ q.1 q.2)` as
-   `ofReal (Γ((a+b−e)/2) Γ((a+e−b)/2) Γ((b+e−a)/2) / Γ(e))`, for `e < a + b`, `b < a + e`,
-   `a < b + e`. A route with only linear substitutions and Gamma integrals: iterate the integral
-   (`Measure.volume_eq_prod`, `← Measure.prod_restrict`, `lintegral_prod`); for fixed `s`
-   substitute `t = s r` (a lower-integral version of `integral_comp_mul_left_Ioi` is needed, from
-   `Real.map_volume_mul_left`); exchange `s` and `r`; the `s` integral is
-   `Γ(g) ((1 + r)/r) ^ g` with `g = (a+b−e)/2`; what is left is the Beta integral
-   `∫ r ^ (q − 1) (1 + r) ^ (−e)` over `r > 0` with `q = (b+e−a)/2`. Prove it by writing
-   `Γ(e) (1 + r) ^ (−e)` as `∫ v ^ (e − 1) exp (−v (1 + r))` and exchanging `r` and `v`. The
-   Beta integral is general mathematics and could go in `Mathematics/ForMathlib`.
-2. Conclude from `lintegral_scalarBulkToBoundaryPropagator_mul_eq_lintegral_threePointSchwingerIntegrand`
-   (pull the constants out with `ENNReal.ofReal_mul` and `lintegral_const_mul'`):
-   integrability of the integrand of the diagram at infinity
-   (`lintegral_ofReal_ne_top_iff_integrable`), and its value
-   `radius ^ (d+1) π ^ (d/2) / 2 * Γ((a+b−e)/2) Γ((a+e−b)/2) Γ((b+e−a)/2) Γ((a+b+e−d)/2) /
-   (Γ(a) Γ(b) Γ(e))`, which is equation (23) of Freedman et al. with their
-   `a = Δ 0 + Δ 1 + Δ 2 − d − 1`, `b = Δ 0`, `c = Δ 1`. A definition for this coefficient could
-   come with this step. Then `threePointWittenDiagram_eq_div_dist_rpow` gives the full
-   three-point function, equation (25) up to the normalisation of the propagators.
-3. Convergence of the three-point diagram itself at three distinct points. Integrability is not
-   yet carried between the diagram and the diagram at infinity: the lemmas relating them are
-   about the values only, and `MeasurePreserving.integrable_comp` with the same maps would
-   carry it.
-4. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
-   `y 2` goes to infinity (needs convergence, dominated convergence).
+1. The normalised three-point function of Freedman et al., equation (25): the diagram times minus
+   the coupling and the three normalisation constants `Γ(Δ) / (π ^ (d/2) Γ(Δ − d/2))` of the
+   propagators (their equation (11)). The normalised propagator is not defined yet.
+2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
+   (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
+   formula (a product over the three operators), or from the diagram where it converges.
+3. Integrability of the integrand of the diagram at infinity (at `y₀ ≠ y₁`, under
+   `h₀ h₁ h₂ hd`): not stated, but it follows as for the three-point diagram, from the nonzero
+   value in `threePointWittenDiagramAtInfinity_eq_dist_rpow_mul_threePointCoefficient`.
+4. Divergence outside the range: if one of `h₀ h₁ h₂ hd` fails the integral is expected to
+   diverge, so that Lean's diagram is zero. Not proved, and not checked on paper in every case.
+5. Relating `scalarBulkToBoundaryPropagator` at `d = 3`, radius 1, to the AdS₄
+   `bulkToBoundaryPropagator` of the other direction (see Notes).
+6. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
+   `y 2` goes to infinity (dominated convergence).
