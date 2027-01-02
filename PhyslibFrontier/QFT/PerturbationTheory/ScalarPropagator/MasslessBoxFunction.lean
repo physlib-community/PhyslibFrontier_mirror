@@ -23,16 +23,30 @@ rescaling each Feynman parameter by a ratio of squared distances.
 In the numbering of the external points `p 0`, `p 1`, `p 2`, `p 3` of the box integral, `u`
 is the conformal cross-ratio of `p 0, p 1, p 2, p 3` and `v` is that of `p 0, p 3, p 2, p 1`.
 
+The box integral does not depend on the order of its external points, but the cross-ratios
+and the distances divided out do. Exchanging `p 1` and `p 2` replaces `u` and `v` by `u⁻¹`
+and `v / u`. Exchanging `p 2` and `p 3` replaces them by `u / v` and `v⁻¹`. Exchanging `p 1`
+and `p 3` exchanges `u` and `v`. The box function at the new cross-ratios is the box function
+at `u` and `v` times `u`, `v` and one respectively. These relations hold for all positive `u`
+and `v`, by a change of Feynman parameters.
+
 ## ii. Key results
 
 - `FeynmanParametrisation.masslessBoxFunction` is the function of the two cross-ratios.
 - `FeynmanParametrisation.masslessBoxIntegral_eq_masslessBoxFunction_div` writes the box
   integral through it.
+- `FeynmanParametrisation.masslessBoxFunction_pos` says that it is positive at the
+  cross-ratios of four distinct points.
+- `FeynmanParametrisation.masslessBoxFunction_inv_div`,
+  `FeynmanParametrisation.masslessBoxFunction_div_inv` and
+  `FeynmanParametrisation.masslessBoxFunction_comm` relate its values at the cross-ratios of
+  the external points taken in different orders.
 
 ## iii. Table of contents
 
 - A. The box function
 - B. The box integral as a function of the cross-ratios
+- C. Exchanging the external points
 
 ## iv. References
 
@@ -119,5 +133,88 @@ lemma masslessBoxIntegral_eq_masslessBoxFunction_div (hp : Function.Injective p)
     (masslessBoxSecondSymanzikPolynomial p a ^ 2)⁻¹) = I at key ⊢
   field_simp at key ⊢
   exact key.symm
+
+/-- The massless box function is positive at the two conformal cross-ratios of four distinct
+points of four-dimensional Euclidean space. -/
+lemma masslessBoxFunction_pos (hp : Function.Injective p) :
+    0 < masslessBoxFunction (Space.conformalCrossRatio (p 0) (p 1) (p 2) (p 3))
+      (Space.conformalCrossRatio (p 0) (p 3) (p 2) (p 1)) := by
+  have h := masslessBoxIntegral_pos hp
+  have hd : 0 < ‖p 0 - p 2‖ ^ 2 * ‖p 1 - p 3‖ ^ 2 := mul_pos
+    (pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr (hp.ne (by decide)))) 2)
+    (pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr (hp.ne (by decide)))) 2)
+  rw [masslessBoxIntegral_eq_masslessBoxFunction_div hp, div_pos_iff_of_pos_right hd] at h
+  exact (mul_pos_iff_of_pos_left (by positivity)).mp h
+
+/-!
+
+## C. Exchanging the external points
+
+-/
+
+variable {u v : ℝ}
+
+/-- The massless box function at the conformal cross-ratios of the external points of the
+massless box integral with the second and third exchanged is the first cross-ratio `u` times
+its value at the original cross-ratios. -/
+lemma masslessBoxFunction_inv_div (hu : 0 < u) (v : ℝ) :
+    masslessBoxFunction u⁻¹ (v / u) = u * masslessBoxFunction u v := by
+  let f : ℝ × ℝ × ℝ → ℝ := fun a =>
+    ((a.1 + a.2.1 + a.1 * a.2.1 + a.1 * a.2.2 + v * a.2.2 + u * a.2.1 * a.2.2) ^ 2)⁻¹
+  calc masslessBoxFunction u⁻¹ (v / u)
+    _ = ∫ t in feynmanParameterOctant, f (1 * t.2.1, 1 * t.1, u⁻¹ * t.2.2) := by
+      rw [masslessBoxFunction_eq]
+      refine setIntegral_congr_fun measurableSet_feynmanParameterOctant fun t _ => ?_
+      simp only [f]
+      congr 2
+      field_simp
+      ring
+    _ = ∫ t in feynmanParameterOctant, f (1 * t.1, 1 * t.2.1, u⁻¹ * t.2.2) :=
+      integral_feynmanParameterOctant_comp_swap_left
+        fun a => f (1 * a.1, 1 * a.2.1, u⁻¹ * a.2.2)
+    _ = (1 * 1 * u⁻¹)⁻¹ * ∫ a in feynmanParameterOctant, f a :=
+      integral_feynmanParameterOctant_comp_mul f (c := (1, 1, u⁻¹))
+        (mem_feynmanParameterOctant.mpr ⟨one_pos, one_pos, inv_pos.mpr hu⟩)
+    _ = u * masslessBoxFunction u v := by
+      rw [one_mul, one_mul, inv_inv, masslessBoxFunction_eq]
+
+/-- The massless box function at the conformal cross-ratios of the external points of the
+massless box integral with the third and fourth exchanged is the second cross-ratio `v` times
+its value at the original cross-ratios. -/
+lemma masslessBoxFunction_div_inv (u : ℝ) (hv : 0 < v) :
+    masslessBoxFunction (u / v) v⁻¹ = v * masslessBoxFunction u v := by
+  let f : ℝ × ℝ × ℝ → ℝ := fun a =>
+    ((a.1 + a.2.1 + a.1 * a.2.1 + a.1 * a.2.2 + v * a.2.2 + u * a.2.1 * a.2.2) ^ 2)⁻¹
+  calc masslessBoxFunction (u / v) v⁻¹
+    _ = ∫ t in feynmanParameterOctant, v ^ 2 * f (v * t.1, 1 * t.2.2, 1 * t.2.1) := by
+      rw [masslessBoxFunction_eq]
+      refine setIntegral_congr_fun measurableSet_feynmanParameterOctant fun t _ => ?_
+      simp only [f]
+      rw [show v * t.1 + 1 * t.2.2 + v * t.1 * (1 * t.2.2) + v * t.1 * (1 * t.2.1) +
+          v * (1 * t.2.1) + u * (1 * t.2.2) * (1 * t.2.1) =
+          v * (t.1 + t.2.1 + t.1 * t.2.1 + t.1 * t.2.2 + v⁻¹ * t.2.2 + u / v * t.2.1 * t.2.2) by
+        field_simp
+        ring, mul_pow, mul_inv, mul_inv_cancel_left₀ (pow_ne_zero 2 hv.ne')]
+    _ = v ^ 2 * ∫ t in feynmanParameterOctant, f (v * t.1, 1 * t.2.2, 1 * t.2.1) :=
+      integral_const_mul _ _
+    _ = v ^ 2 * ∫ t in feynmanParameterOctant, f (v * t.1, 1 * t.2.1, 1 * t.2.2) := by
+      rw [integral_feynmanParameterOctant_comp_swap_right
+        fun a => f (v * a.1, 1 * a.2.1, 1 * a.2.2)]
+    _ = v ^ 2 * ((v * 1 * 1)⁻¹ * ∫ a in feynmanParameterOctant, f a) := by
+      rw [integral_feynmanParameterOctant_comp_mul f (c := (v, 1, 1))
+        (mem_feynmanParameterOctant.mpr ⟨hv, one_pos, one_pos⟩)]
+    _ = v * masslessBoxFunction u v := by
+      rw [mul_one, mul_one, ← mul_assoc, pow_two, mul_inv_cancel_right₀ hv.ne',
+        masslessBoxFunction_eq]
+
+/-- The massless box function is symmetric under exchange of its two positive conformal
+cross-ratios. -/
+lemma masslessBoxFunction_comm (hu : 0 < u) (hv : 0 < v) :
+    masslessBoxFunction u v = masslessBoxFunction v u := by
+  have h := masslessBoxFunction_div_inv u⁻¹ (div_pos hv hu)
+  rw [masslessBoxFunction_inv_div hu v, inv_div, show u⁻¹ / (v / u) = v⁻¹ by field_simp,
+    masslessBoxFunction_inv_div hv u] at h
+  field_simp at h
+  exact h.symm
 
 end FeynmanParametrisation

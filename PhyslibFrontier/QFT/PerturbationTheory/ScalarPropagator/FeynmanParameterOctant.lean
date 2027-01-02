@@ -26,12 +26,16 @@ positive octant, which is the region of integration of this file.
   four propagators.
 - `FeynmanParametrisation.integral_feynmanParameterOctant_comp_mul` rescales the three free
   weights in an integral over the region.
+- `FeynmanParametrisation.integral_feynmanParameterOctant_comp_swap_left` and
+  `FeynmanParametrisation.integral_feynmanParameterOctant_comp_swap_right` exchange two of the
+  three free weights in an integral over the region.
 
 ## iii. Table of contents
 
 - A. The region of integration
 - B. Combining four propagators
 - C. Rescaling the Feynman parameters
+- D. Exchanging the Feynman parameters
 
 ## iv. References
 
@@ -170,5 +174,45 @@ lemma integral_feynmanParameterOctant_comp_mul (f : ℝ × ℝ × ℝ → ℝ) {
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (inv_pos.mpr h1).le,
     ENNReal.toReal_ofReal (inv_pos.mpr h2).le, ENNReal.toReal_ofReal (inv_pos.mpr h3).le,
     smul_eq_mul, mul_inv, mul_inv, mul_right_comm c.1⁻¹]
+
+/-!
+
+## D. Exchanging the Feynman parameters
+
+-/
+
+/-- Exchanging the first two of the three free Feynman parameters does not change an integral
+over positive Feynman parameters. -/
+lemma integral_feynmanParameterOctant_comp_swap_left (f : ℝ × ℝ × ℝ → ℝ) :
+    ∫ t in feynmanParameterOctant, f (t.2.1, t.1, t.2.2) =
+      ∫ a in feynmanParameterOctant, f a := by
+  let e : ℝ × ℝ × ℝ ≃ᵐ ℝ × ℝ × ℝ := MeasurableEquiv.prodAssoc.symm.trans
+    ((MeasurableEquiv.prodComm.prodCongr (MeasurableEquiv.refl ℝ)).trans MeasurableEquiv.prodAssoc)
+  have h : MeasurePreserving e :=
+    volume_preserving_prodAssoc.comp ((Measure.measurePreserving_swap.prod
+      (MeasurePreserving.id volume)).comp volume_preserving_prodAssoc.symm)
+  have hs : e ⁻¹' feynmanParameterOctant = feynmanParameterOctant := by
+    ext t
+    simp only [mem_preimage, mem_feynmanParameterOctant, e]
+    exact and_left_comm
+  have hi := h.setIntegral_preimage_emb e.measurableEmbedding f feynmanParameterOctant
+  rwa [hs] at hi
+
+/-- Exchanging the last two of the three free Feynman parameters does not change an integral
+over positive Feynman parameters. -/
+lemma integral_feynmanParameterOctant_comp_swap_right (f : ℝ × ℝ × ℝ → ℝ) :
+    ∫ t in feynmanParameterOctant, f (t.1, t.2.2, t.2.1) =
+      ∫ a in feynmanParameterOctant, f a := by
+  have h : MeasurePreserving (Prod.map id Prod.swap : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ) :=
+    (MeasurePreserving.id volume).prod Measure.measurePreserving_swap
+  have he : MeasurableEmbedding (Prod.map id Prod.swap : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ) :=
+    MeasurableEmbedding.id.prodMap MeasurableEquiv.prodComm.measurableEmbedding
+  have hs : (Prod.map id Prod.swap : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ) ⁻¹' feynmanParameterOctant =
+      feynmanParameterOctant := by
+    ext t
+    simp only [mem_preimage, mem_feynmanParameterOctant, Prod.map_fst, Prod.map_snd,
+      Prod.fst_swap, Prod.snd_swap, id_eq, and_comm]
+  have hi := h.setIntegral_preimage_emb he f feynmanParameterOctant
+  rwa [hs] at hi
 
 end FeynmanParametrisation

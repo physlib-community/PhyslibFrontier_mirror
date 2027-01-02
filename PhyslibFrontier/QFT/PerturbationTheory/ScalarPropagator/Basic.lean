@@ -9,6 +9,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 /-!
 
 # The Euclidean scalar propagator
@@ -19,16 +20,23 @@ At fixed momentum a scalar line contributes the reciprocal of its denominator.
 Keeping the momentum dependence implicit lets us combine lines with different masses
 and momentum shifts using the same Feynman parameter formula.
 
+In position space the denominator of a massless line is the squared distance between its two
+ends. The propagator then has a pole where the ends meet, and in more than two dimensions
+this pole is integrable.
+
 ## ii. Key results
 
 - `FeynmanParametrisation.scalarPropagator` gives the factor for a single line.
 - `FeynmanParametrisation.lintegral_Ioi_scalarPropagator_add_mul_pow` integrates, over one
   positive Feynman parameter, a power of a propagator whose denominator is linear in it.
+- `FeynmanParametrisation.integrableOn_scalarPropagator_norm_sub_sq_ball` is the integrability
+  of the pole of the massless propagator in position space.
 
 ## iii. Table of contents
 
 - A. Scalar propagator at fixed momentum
 - B. Integrating over one Feynman parameter
+- C. The pole of the massless propagator in position space
 
 ## iv. References
 
@@ -110,5 +118,28 @@ lemma lintegral_Ioi_scalarPropagator_add_mul_pow (hA : 0 < A) (hB : 0 < B) (n : 
   congr 1
   simp only [g, zero_mul, add_zero, zero_sub, neg_neg, inv_pow]
   field_simp
+
+/-!
+
+## C. The pole of the massless propagator in position space
+
+-/
+
+/-- In more than two dimensions, the massless scalar propagator in position space is
+integrable over any ball centred at its pole `c`. -/
+lemma integrableOn_scalarPropagator_norm_sub_sq_ball {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} [μ.IsAddHaarMeasure] (hE : 2 < Module.finrank ℝ E) (c : E) (δ : ℝ) :
+    IntegrableOn (fun X => scalarPropagator (‖X - c‖ ^ 2)) (Metric.ball c δ) μ := by
+  have h0 : IntegrableOn (fun X : E => scalarPropagator (‖X‖ ^ 2)) (Metric.ball 0 δ) μ :=
+    integrableOn_ball_of_norm_le_rpow (C := 1) (α := 2) (by omega) (by exact_mod_cast hE)
+      (ae_of_all _ fun X => by
+        rw [Real.norm_of_nonneg (scalarPropagator_nonneg (by positivity)), one_mul,
+          Real.rpow_neg (norm_nonneg X), Real.rpow_two, scalarPropagator_eq_inv])
+      (Measurable.aestronglyMeasurable (by fun_prop))
+  have h := ((measurePreserving_sub_right μ c).integrableOn_comp_preimage
+    (MeasurableEquiv.subRight c).measurableEmbedding).mpr h0
+  rwa [show (fun X : E => X - c) ⁻¹' Metric.ball 0 δ = Metric.ball c δ by
+    ext X; simp [Metric.mem_ball, dist_eq_norm]] at h
 
 end FeynmanParametrisation
