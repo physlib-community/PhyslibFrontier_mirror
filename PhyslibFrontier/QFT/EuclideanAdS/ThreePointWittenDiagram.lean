@@ -5,8 +5,7 @@ Authors: Physlib Frontier Contributors
 -/
 module
 
-public import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagator
-public import PhyslibFrontier.QFT.EuclideanAdS.VolumeMeasure
+public import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramAtInfinity
 /-!
 
 # The three-point Witten diagram
@@ -24,6 +23,11 @@ diagram depend only on the separations of the boundary points, invariant under t
 and homogeneous under their dilations. Under an inversion of the boundary points in a sphere, each
 operator contributes a factor fixed by its scaling dimension.
 
+Together these fix the dependence of the diagram on three distinct boundary points. For each pair
+of operators the diagram is divided by the separation of their boundary points, to the power of
+the sum of their scaling dimensions minus the third. The coefficient in front is the diagram with
+one operator at infinity and the other two at unit separation.
+
 ## ii. Key results
 
 - `EuclideanAdS.threePointWittenDiagram` : the diagram, as a function of the scaling dimensions
@@ -32,18 +36,24 @@ operator contributes a factor fixed by its scaling dimension.
 - `EuclideanAdS.threePointWittenDiagram_linearIsometryEquiv` : its invariance under rotations.
 - `EuclideanAdS.threePointWittenDiagram_smul` : its weight under dilations.
 - `EuclideanAdS.threePointWittenDiagram_inversion` : its covariance under inversions.
+- `EuclideanAdS.threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion` : the
+  inversion that sends the operator at the origin to infinity.
+- `EuclideanAdS.threePointWittenDiagram_eq_div_dist_rpow` : its dependence on the separations
+  of the boundary points.
 
 ## iii. Table of contents
 
 - A. The diagram
 - B. Exchange symmetry
 - C. Conformal covariance
+- D. The conformal three-point form
 
 ## iv. References
 
 * D. Z. Freedman, S. D. Mathur, A. Matusis and L. Rastelli, Correlation functions in the
-  CFT(d)/AdS(d+1) correspondence, section 2, equation (18), the three-point amplitude, and
-  equations (14) and (21), the inversion of the propagators in it.
+  CFT(d)/AdS(d+1) correspondence, section 2, equation (18), the three-point amplitude,
+  equations (14) and (21), the inversion of the propagators in it, and equations (20) and (24),
+  its dependence on the separations of the boundary points.
   <https://ar5iv.labs.arxiv.org/html/hep-th/9804058#S2>.
   [ref: freedman_mathur_matusis_rastelli_1999]
 
@@ -184,5 +194,63 @@ lemma threePointWittenDiagram_inversion (c : Space d) {R : ℝ} (hR : R ≠ 0)
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [Real.rpow_neg hR2.le, ← sub_eq_add_neg, ← Space.dist_eq_norm, div_pow,
     Real.div_rpow (by positivity) hR2.le, inv_mul_eq_div]
+
+/-!
+
+## D. The conformal three-point form
+
+-/
+
+/-- The three-point Witten diagram with its third operator at the origin is, up to powers of the
+distances of the other two boundary points from the origin, the diagram with that operator at
+infinity and the other two points inverted in the unit sphere. -/
+lemma threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion (h₂ : y 2 = 0)
+    (h₀ : y 0 ≠ 0) (h₁ : y 1 ≠ 0) :
+    A.threePointWittenDiagram Δ y = (‖y 0‖ ^ 2) ^ (-Δ 0) * (‖y 1‖ ^ 2) ^ (-Δ 1) *
+      A.threePointWittenDiagramAtInfinity Δ (EuclideanGeometry.inversion 0 1 (y 0))
+        (EuclideanGeometry.inversion 0 1 (y 1)) := by
+  rw [threePointWittenDiagram, threePointWittenDiagramAtInfinity, ← integral_const_mul,
+    ← A.integral_comp_inversion_volumeMeasure]
+  refine integral_congr_ae ?_
+  filter_upwards [A.ae_volumeMeasure_pos] with p hp
+  rw [Fin.prod_univ_three, h₂, scalarBulkToBoundaryPropagator_zero_inversion hp,
+    scalarBulkToBoundaryPropagator_apply_inversion hp h₀,
+    scalarBulkToBoundaryPropagator_apply_inversion hp h₁]
+  ring
+
+/-- The three-point Witten diagram of three distinct boundary points is a product of powers of
+their separations, fixed by the scaling dimensions, times the diagram with one operator at
+infinity and the other two at unit separation. -/
+lemma threePointWittenDiagram_eq_div_dist_rpow {u : Space d} (hu : ‖u‖ = 1) (h₀₁ : y 0 ≠ y 1)
+    (h₀₂ : y 0 ≠ y 2) (h₁₂ : y 1 ≠ y 2) :
+    A.threePointWittenDiagram Δ y = A.threePointWittenDiagramAtInfinity Δ u 0 /
+      (dist (y 0) (y 1) ^ (Δ 0 + Δ 1 - Δ 2) * dist (y 1) (y 2) ^ (Δ 1 + Δ 2 - Δ 0) *
+        dist (y 2) (y 0) ^ (Δ 2 + Δ 0 - Δ 1)) := by
+  have hr : 0 < dist (y 0) (y 1) := dist_pos.mpr h₀₁
+  have hs : 0 < dist (y 0) (y 2) := dist_pos.mpr h₀₂
+  have ht : 0 < dist (y 1) (y 2) := dist_pos.mpr h₁₂
+  have h₀ : y 0 - y 2 ≠ 0 := sub_ne_zero.mpr h₀₂
+  have h₁ : y 1 - y 2 ≠ 0 := sub_ne_zero.mpr h₁₂
+  have hd : dist (EuclideanGeometry.inversion 0 1 (y 0 - y 2))
+      (EuclideanGeometry.inversion 0 1 (y 1 - y 2)) =
+      dist (y 0) (y 1) / (dist (y 0) (y 2) * dist (y 1) (y 2)) := by
+    rw [EuclideanGeometry.dist_inversion_inversion h₀ h₁]
+    simp only [Space.dist_eq_norm, sub_zero, sub_sub_sub_cancel_right]
+    ring
+  rw [← A.threePointWittenDiagram_sub_apply 2,
+    A.threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion (sub_self (y 2))
+      h₀ h₁,
+    A.threePointWittenDiagramAtInfinity_eq_dist_rpow_mul hu fun h =>
+      h₀₁ (sub_left_injective ((EuclideanGeometry.inversion_injective 0 one_ne_zero) h)),
+    hd, ← Space.dist_eq_norm, ← Space.dist_eq_norm, dist_comm (y 2) (y 0)]
+  simp only [Real.rpow_def_of_pos (pow_pos hs 2), Real.rpow_def_of_pos (pow_pos ht 2),
+    Real.rpow_def_of_pos (div_pos hr (mul_pos hs ht)), Real.rpow_def_of_pos hr,
+    Real.rpow_def_of_pos hs, Real.rpow_def_of_pos ht, Real.log_pow,
+    Real.log_div hr.ne' (mul_pos hs ht).ne', Real.log_mul hs.ne' ht.ne']
+  rw [div_eq_mul_inv, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_neg,
+    mul_comm (A.threePointWittenDiagramAtInfinity Δ u 0), ← mul_assoc, ← Real.exp_add]
+  congr 2
+  push_cast
+  ring
 
 end EuclideanAdS

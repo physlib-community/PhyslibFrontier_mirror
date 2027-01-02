@@ -152,6 +152,20 @@ lemma scalarBulkToBoundaryPropagator_inversion {p : ℝ × Space d} (hz : 0 < p.
   rw [hb, inversion_apply, scalarBulkToBoundaryPropagator_eq, h, h', mul_rpow hq.le (by positivity),
     scalarBulkToBoundaryPropagator_eq]
 
+/-- The bulk-to-boundary propagator from a boundary point to the inversion of a bulk point is, up
+to a power of the distance of the boundary point from the origin, the propagator from the boundary
+point inverted in the unit sphere to the bulk point. -/
+lemma scalarBulkToBoundaryPropagator_apply_inversion {p : ℝ × Space d} (hz : 0 < p.1)
+    (hy : y ≠ 0) :
+    scalarBulkToBoundaryPropagator Δ y (inversion p) = (‖y‖ ^ 2) ^ (-Δ) *
+      scalarBulkToBoundaryPropagator Δ (EuclideanGeometry.inversion 0 1 y) p := by
+  have hn : ‖EuclideanGeometry.inversion 0 1 y‖ = ‖y‖⁻¹ := by
+    simpa using EuclideanGeometry.dist_inversion_center 0 y 1
+  have h := scalarBulkToBoundaryPropagator_inversion (Δ := Δ) hz
+    ((EuclideanGeometry.inversion_eq_center one_ne_zero).not.mpr hy)
+  rwa [EuclideanGeometry.inversion_inversion 0 one_ne_zero, hn, inv_pow,
+    Real.inv_rpow (by positivity), ← Real.rpow_neg (by positivity)] at h
+
 /-- The bulk-to-boundary propagator from the origin of the boundary, evaluated at the inversion of
 a bulk point, is the radial coordinate of that point to the power of the scaling dimension `Δ`. -/
 lemma scalarBulkToBoundaryPropagator_zero_inversion {p : ℝ × Space d} (hz : 0 < p.1) :

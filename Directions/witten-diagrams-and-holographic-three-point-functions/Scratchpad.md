@@ -29,6 +29,19 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   is invariant under boundary rotations and has weight `-∑ i, Δ i` under dilations. Under the
   inversion of the boundary points in the sphere of centre `c` and radius `R`, none of them at
   `c`, it picks up `∏ i, ((dist (y i) c / R) ^ 2) ^ Δ i` (`threePointWittenDiagram_inversion`).
+- `ThreePointWittenDiagramAtInfinity.lean`: `EuclideanAdS.threePointWittenDiagramAtInfinity A Δ y₀
+  y₁`, the integral of `K_(Δ 0)(y₀) K_(Δ 1)(y₁) z ^ Δ 2` against `A.volumeMeasure`: the diagram
+  with its third operator at infinity. It is symmetric under exchanging the two finite operators,
+  translation and rotation invariant, and has weight `Δ 2 − Δ 0 − Δ 1` under dilations. So for
+  `y₀ ≠ y₁` and any unit vector `u` it is `dist y₀ y₁ ^ (Δ 2 − Δ 0 − Δ 1)` times its value at
+  `(u, 0)` (`threePointWittenDiagramAtInfinity_eq_dist_rpow_mul`).
+- The conformal three-point form, equations (20), (21) and (24) of Freedman et al., in
+  `ThreePointWittenDiagram.lean` (which now imports the file above). For `y 2 = 0` the diagram is
+  `(‖y 0‖²) ^ (-Δ 0) (‖y 1‖²) ^ (-Δ 1)` times the diagram at infinity at the inverted points
+  (`threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion`, using the new
+  `scalarBulkToBoundaryPropagator_apply_inversion`). For three distinct points and a unit vector
+  `u`, `threePointWittenDiagram_eq_div_dist_rpow` gives the diagram as
+  `threePointWittenDiagramAtInfinity Δ u 0` divided by the three powers of the separations.
 
 ## Notes
 
@@ -49,21 +62,26 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 - The dilation covariance of the propagator needs `0 ≤ z`, and the inversion covariance `0 < z`,
   so proofs about the diagram use `ae_volumeMeasure_pos` with `integral_congr_ae`.
 - All diagram lemmas so far hold whether or not the integral converges (Lean's integral is zero
-  when it diverges).
+  when it diverges). This includes the conformal form.
+- `Submodule.reflection_sub` gives a linear isometry taking one vector to another of the same
+  norm; this is how the dependence on the unit vector `u` is removed, with no case on `d`.
+- Products of real powers of distances: rewrite every power with `Real.rpow_def_of_pos`, push
+  `Real.log` through, join the exponentials with `Real.exp_add` and finish with `ring`.
 
 ## Next
 
-1. The conformal three-point form in the boundary separations, equation (20) of Freedman et al.
-   Plan: a new definition (own file) for the diagram with the third operator at infinity,
-   `∫ K_Δ₀(a) K_Δ₁(b) z ^ Δ₂` against `volumeMeasure`. It is translation and rotation invariant
-   and has weight `Δ₂ − Δ₀ − Δ₁` under dilations (same proofs as for the diagram), so it equals
-   `‖a − b‖ ^ (Δ₂ − Δ₀ − Δ₁)` times its value at a unit separation (two unit vectors are related
-   by a reflection, Mathlib's `reflection_sub`). Then for `y 2 = 0` the diagram is
-   `‖y 0‖ ^ (-2Δ₀) ‖y 1‖ ^ (-2Δ₁)` times this at the inverted points, by
-   `integral_comp_inversion_volumeMeasure`, `scalarBulkToBoundaryPropagator_inversion` and
-   `scalarBulkToBoundaryPropagator_zero_inversion` (equation (21)). Finish with
-   `threePointWittenDiagram_sub_apply` and `EuclideanGeometry.dist_inversion_inversion`.
-2. Convergence of the three-point integral (the condition on `Δ₁, Δ₂, Δ₃`), using
-   `integral_volumeMeasure` to reduce to an integral over `z > 0`.
-3. The coefficient in Gamma functions, equation (25) of Freedman et al. (Feynman or Schwinger
-   parameters; see `QFT/PerturbationTheory/SchwingerKernel.lean`).
+1. Convergence of the three-point integral (the condition on `Δ 0, Δ 1, Δ 2`), using
+   `integral_volumeMeasure` to reduce to an integral over `z > 0`. The simplest integrand is
+   that of `threePointWittenDiagramAtInfinity Δ u 0` at a unit vector `u`
+   (`threePointWittenDiagramAtInfinity_eq_setIntegral` gives the flat integral, equation (22) of
+   Freedman et al. with `a = Δ 0 + Δ 1 + Δ 2 − d − 1`, `b = Δ 0`, `c = Δ 1`). Integrability is
+   not yet carried between the two diagrams: the lemmas here are about the values only, and
+   `MeasurePreserving.integrable_comp` with the same maps would carry it.
+2. The coefficient in Gamma functions, equation (25) of Freedman et al.: evaluate
+   `threePointWittenDiagramAtInfinity Δ u 0` (Feynman or Schwinger parameters; see
+   `QFT/PerturbationTheory/SchwingerKernel.lean`), equation (23). Then
+   `threePointWittenDiagram_eq_div_dist_rpow` gives the full three-point function. A definition
+   for the coefficient (for `d ≥ 1`, with a chosen unit vector such as `Space.basis 0`) could
+   come with this step.
+3. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as
+   `y 2` goes to infinity (needs convergence, dominated convergence).
