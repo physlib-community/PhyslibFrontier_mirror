@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
+public import PhyslibFrontier.Relativity.Poincare.PhotonPolarizationRepresentationEquiv
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.HelicityRep
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation
 /-!
@@ -38,6 +39,13 @@ axial rotation, a lifted rotation about the z axis. The gauge mode comes from th
 When the Wigner element is an axial rotation, it only turns the polarization. Then there is no
 gauge mode, and the momentum-space potential transforms exactly as a four-vector.
 
+The class of the momentum-space potential at `k`, in the complex polarizations at `k`, does not
+see gauge modes (`Lorentz.Vector.PolarizationSpace.complexMk`). It is the wave function times the
+circular polarization with sign `s` carried to `k` by `L k`. A photon with a wave function for each
+of the two helicities has the sum of the two momentum-space potentials. Its class at each momentum
+is the covariant polarization wave function `Lorentz.ISL2C.photonPolarizationRepresentationEquiv`.
+So, up to gauge modes, the momentum-space potential is the covariant wave function of the photon.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.momentumSpacePotential` : the momentum-space potential of a photon wave function.
@@ -58,12 +66,17 @@ gauge mode, and the momentum-space potential transforms exactly as a four-vector
   momentum-space field strength transforms as a tensor.
 - `Lorentz.ISL2C.momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq` : with
   an axial rotation as Wigner element, it transforms exactly as a four-vector.
+- `Lorentz.ISL2C.complexMk_momentumSpacePotential` : its class is the wave function times the
+  circular polarization carried by the standard Lorentz transformation.
+- `Lorentz.ISL2C.complexMk_momentumSpacePotential_add_momentumSpacePotential` : the classes of the
+  potentials of the two helicity amplitudes add up to the covariant polarization wave function.
 
 ## iii. Table of contents
 
 - A. The momentum-space potential
 - B. The Lorenz condition
 - C. Lorentz transformations
+- D. The covariant polarization wave function
 
 ## iv. References
 
@@ -364,5 +377,50 @@ lemma momentumSpacePotential_inducedRepresentation_ofSL2C_of_wignerElement_eq
     apply_smul]
   push_cast
   ring
+
+/-!
+
+## D. The covariant polarization wave function
+
+-/
+
+open Lorentz.Vector.PolarizationSpace (complexMk complexMk_congr complexMk_smul complexMk_add)
+
+/-- Up to gauge transformations, the momentum-space potential of a photon wave function with
+helicity sign `s`, at a momentum, is the wave function there times the circular polarization with
+sign `s` carried to that momentum by the standard Lorentz transformation. -/
+lemma complexMk_momentumSpacePotential
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))) :
+    complexMk (k : Vector 3) (momentumSpacePotential L s ψ k)
+        (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s ψ k) =
+      ψ k • standardCircularPolarization L s k.2 := by
+  have h1 : ∑ μ, ((minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) : ℂ) *
+      (((toLorentzGroup (L k) • basis (Sum.inr 0)) μ : ℂ) + (s : ℤ) * Complex.I *
+        ((toLorentzGroup (L k) • basis (Sum.inr 1)) μ : ℂ)) = 0 := by
+    simpa [momentumSpacePotential_def] using
+      sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L s (fun _ => 1) k
+  have h2 : ∑ μ, ((minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) : ℂ) *
+      (ψ k • fun ν => ((toLorentzGroup (L k) • basis (Sum.inr 0)) ν : ℂ) + (s : ℤ) * Complex.I *
+        ((toLorentzGroup (L k) • basis (Sum.inr 1)) ν : ℂ)) μ = 0 := by
+    simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm _ (ψ k), ← Finset.mul_sum, h1, mul_zero]
+  rw [standardCircularPolarization_eq_complexMk L s k.2 h1, ← complexMk_smul (ψ k) h1 h2]
+  exact complexMk_congr _ _ (funext fun μ => momentumSpacePotential_def L s ψ k μ)
+
+/-- At each momentum, the sum of the momentum-space potentials of the two helicity wave functions
+of a photon is, up to gauge transformations, its covariant polarization wave function. -/
+lemma complexMk_momentumSpacePotential_add_momentumSpacePotential (ℏ : ℝ) (hE : E ≠ 0)
+    (ψ : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)) → ℂ × ℂ)
+    (k : MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (h : ∑ μ, ((minkowskiMatrix μ μ * (k : Vector 3) μ : ℝ) : ℂ) *
+      (momentumSpacePotential L 1 (fun p => (ψ p).1) k +
+        momentumSpacePotential L (-1) (fun p => (ψ p).2) k) μ = 0) :
+    complexMk (k : Vector 3) (momentumSpacePotential L 1 (fun p => (ψ p).1) k +
+        momentumSpacePotential L (-1) (fun p => (ψ p).2) k) h =
+      photonPolarizationRepresentationEquiv ℏ L hE ψ k := by
+  rw [complexMk_add (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L 1 _ k)
+      (sum_minkowskiMatrix_mul_momentumSpacePotential_eq_zero L (-1) _ k),
+    complexMk_momentumSpacePotential, complexMk_momentumSpacePotential,
+    photonPolarizationRepresentationEquiv_apply]
 
 end Lorentz.ISL2C

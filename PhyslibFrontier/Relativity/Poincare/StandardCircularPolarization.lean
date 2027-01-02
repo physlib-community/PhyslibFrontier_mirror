@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.Relativity.Poincare.StandardLorentzTransformation
 public import PhyslibFrontier.Relativity.Poincare.PolarizationRepresentation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.CircularPolarization
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.ComplexMk
 /-!
 
 # Circular polarizations of a moving photon
@@ -43,6 +44,8 @@ Poincaré transformation. So the helicity of a photon does not depend on the fra
   orbit of the reference momentum.
 - `Lorentz.ISL2C.standardCircularPolarization_masslessMomentum` : at the reference momentum it is
   the circular polarization itself.
+- `Lorentz.ISL2C.standardCircularPolarization_eq_complexMk` : it is the class of the complex
+  polarization vector of the circular polarization carried by the standard Lorentz transformation.
 - `Lorentz.ISL2C.standardCircularPolarization_ne_zero` : it is not zero.
 - `Lorentz.ISL2C.linearIndependent_standardCircularPolarization` : the two circular polarizations
   at a momentum are linearly independent.
@@ -78,9 +81,11 @@ Poincaré transformation. So the helicity of a photon does not depend on the fra
 namespace Lorentz.ISL2C
 
 open MatrixGroups SL2C LorentzGroup TensorProduct
+open scoped Lorentz.Vector
 open Lorentz.Vector (masslessMomentum circularPolarization circularPolarization_eq helicityPhase
-  helicityRepresentation)
-open Lorentz.Vector.PolarizationSpace (transport)
+  helicityRepresentation sum_minkowskiMatrix_mul_sum_mul_ofReal)
+open Lorentz.Vector.PolarizationSpace (transport transport_mk complexMk complexMk_congr
+  complexMk_sum_mul_ofReal)
 
 variable {c : SpeedOfLight} {E : ℝ}
 
@@ -112,6 +117,33 @@ lemma standardCircularPolarization_masslessMomentum (hL : L (masslessMomentum c 
     LinearMap.baseChange_tmul, Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one
       (by rw [hL, map_one]), Lorentz.Vector.PolarizationSpace.transport_apply_of_eq_one
       (by rw [hL, map_one]), ← circularPolarization_eq]
+
+/-- The circular polarization with sign `s` at a four-momentum is the gauge equivalence class of
+the complex circular polarization vector carried to that four-momentum by the standard Lorentz
+transformation. -/
+lemma standardCircularPolarization_eq_complexMk {p : Vector 3}
+    (hp : p ∈ MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3)))
+    (h : ∑ μ, ((minkowskiMatrix μ μ * p μ : ℝ) : ℂ) *
+      (((toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr 0)) μ : ℂ) + (s : ℤ) * Complex.I *
+        ((toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr 1)) μ : ℂ)) = 0) :
+    standardCircularPolarization L s hp = complexMk p (fun μ =>
+      ((toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr 0)) μ : ℂ) + (s : ℤ) * Complex.I *
+        ((toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr 1)) μ : ℂ)) h := by
+  have hε (i : Fin 2) :
+      ⟪p, toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr i.castSucc)⟫ₘ = 0 := by
+    rw [L.minkowskiProduct_toLorentzGroup_smul hp]
+    exact Lorentz.Vector.minkowskiProduct_masslessMomentum_basis_inr_of_ne
+      (Fin.castSucc_lt_last i).ne
+  have h' : ∑ μ, ((minkowskiMatrix μ μ * p μ : ℝ) : ℂ) * ∑ i, ![(1 : ℂ), (s : ℤ) * Complex.I] i *
+      ((toLorentzGroup (L p) • Lorentz.Vector.basis (Sum.inr i.castSucc)) μ : ℂ) = 0 := by
+    rw [sum_minkowskiMatrix_mul_sum_mul_ofReal]
+    simp [hε]
+  rw [complexMk_congr h h' (funext fun μ => by simp [Fin.sum_univ_two]),
+    complexMk_sum_mul_ofReal _ _ hε, Fin.sum_univ_two, standardCircularPolarization,
+    circularPolarization_eq, map_add, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    Lorentz.Vector.linearPolarization_eq_mk, Lorentz.Vector.linearPolarization_eq_mk, transport_mk,
+    transport_mk]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- The circular polarization of a photon of nonzero energy moving along the z axis stays nonzero
 when carried to another momentum by the standard Lorentz transformation. -/

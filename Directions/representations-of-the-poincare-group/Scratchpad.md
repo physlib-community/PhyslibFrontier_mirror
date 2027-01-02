@@ -4046,12 +4046,46 @@ and `_apply_of_apply_eq_toLp` (`![1, s I, 0]` ↦ boosted circular polarization)
 `LinearIndependent.pair_iff.1 h`. For any further "independent of `L`" statement through
 `inducedRepresentationCongr`, use the general section B lemma. Docs: say which helicity each
 label goes with (label `-2 s` acts on the amplitude of helicity `s`).
-Next: the Proca potential `procaMomentumSpacePotential` as a representative of the covariant wave
-function of `spinOnePolarizationRepresentationEquiv` (needs a map from complex four-vectors with
-the Lorenz condition to `ℂ ⊗[ℝ] PolarizationSpace k`, e.g. `∑ μ` of real and imaginary parts, or
-`LinearMap.baseChange` of `PolarizationSpace.mk` on the Lorenz subspace); the same for the photon
-`momentumSpacePotential` (its classes are the photon covariant wave function);
-irreducibility of the covariant representations (needs irreducibility of induced representations);
-the `L²` version of `polarizationRepresentation` (needs a norm on the polarization classes, e.g.
-minus the Minkowski square of Lorenz-condition representatives: positive definite on the massive
-orbit, and on the massless one it is unchanged by gauge shifts, since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`).
+Done: the momentum-space potentials represent the covariant wave functions. New
+`Vector/PolarizationSpace/ComplexMk.lean` (any `d`): `PolarizationSpace.complexMk k v hv`, the
+class in `ℂ ⊗[ℝ] PolarizationSpace k` of a complex polarization vector `v : Fin 1 ⊕ Fin d → ℂ`
+with the Lorenz condition `hv : ∑ μ, ((η μμ * k μ : ℝ) : ℂ) * v μ = 0` (the same form as the
+Proca and photon Lorenz lemmas), `1 ⊗ mk (re v) + I ⊗ mk (im v)`; `complexMk_eq` (`rfl`),
+`_congr`, `complexMk_sum_mul_ofReal` (`∑ i, a i * ε i μ ↦ ∑ i, a i ⊗ₜ mk (ε i)`, the workhorse;
+`_mul_ofReal` is a corollary), `_zero`, `_add`, `_smul` (complex), `_sub`,
+`complexMk_eq_zero_iff` (`∃ a : ℂ, v = a k`), `complexMk_eq_complexMk_iff` (gauge),
+`_eq_zero_iff_of_minkowskiProduct_self_ne_zero` (massive: `v = 0`), `exists_complexMk_eq`
+(surjective), `baseChange_transport_complexMk`; helpers in frontier
+`Vector/MinkowskiProduct.lean` section F (they only involve the Minkowski product)
+`sum_minkowskiMatrix_mul_mul_ofReal` / `sum_minkowskiMatrix_mul_sum_mul_ofReal` (the Lorenz
+contraction of `∑ i, a i * ε i μ` is `∑ i, a i * ⟪k, ε i⟫ₘ`; use them to produce `hv` proofs)
+and `minkowskiProduct_re_eq_zero` / `_im_eq_zero` (real and imaginary parts of a vector with the
+Lorenz condition are orthogonal to `k`; reviewers rejected them in `ComplexMk.lean` before the
+definition, since they never mention `PolarizationSpace`). Docs: reviewers want "class" glossed in
+every docstring as the gauge equivalence class (adding a multiple of `k` ignored), and a vector
+carried by `L p` described as "carried by the standard Lorentz transformation", not "boosted".
+`Basic.lean` gained `mk_sum_smul`. `StandardCircularPolarization.lean`
+`standardCircularPolarization_eq_complexMk` (`= complexMk p (Λ e_x + s I Λ e_y)`).
+`MomentumSpacePotential/Basic.lean` (now imports `PhotonPolarizationRepresentationEquiv.lean`)
+section D `complexMk_momentumSpacePotential` (`= ψ k • standardCircularPolarization L s k.2`) and
+`complexMk_momentumSpacePotential_add_momentumSpacePotential` (helicity `+1` and `-1` potentials
+summed: `= photonPolarizationRepresentationEquiv ℏ L hE ψ k`). `ProcaMomentumSpacePotential/Basic.lean`
+(now imports `SpinOnePolarizationRepresentationEquiv.lean`) section G
+`complexMk_procaMomentumSpacePotential` (`= spinOnePolarizationRepresentationEquiv ℏ L hm ψ k`)
+and `complexMk_procaMomentumSpacePotential_inducedRepresentation` (classes transform by
+`polarizationRepresentation`). Tips: in `rw [mk_congr _ …]` the `_` unifies with the first `mk`
+in the goal, often the wrong one; give `(ε := …)` (and `(ε' := …)`) explicitly; `TensorProduct.lid`
+applied through `LinearMap.comp` needs `.toLinearMap`, better apply it pointwise in a `congrArg`
+and `simpa [complexMk_eq]`; `TensorProduct.induction_on` is deprecated, use `inductionOn` (no zero
+case); a complex linear combination after `match_scalars` closes with
+`linear_combination -(a.im : ℂ) * Complex.I_sq`.
+Next: irreducibility of the covariant representations (needs irreducibility of induced
+representations); the `L²` version of `polarizationRepresentation` (needs a norm on the
+polarization classes, e.g. minus the Minkowski square of Lorenz-condition representatives:
+positive definite on the massive orbit, and on the massless one it is unchanged by gauge shifts,
+since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`; `complexMk` gives representatives); the photon potential-level
+covariance in classes (`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` plus
+`complexMk_eq_complexMk_iff` shows the gauge term drops out of the class); the little-group
+action on classes, `complexLittleGroupRep k A (complexMk k v hv)` as the class of the transformed
+vector (same proof as `baseChange_transport_complexMk` with `littleGroupRep_mk`; left out to keep
+the change within 500 lines).
