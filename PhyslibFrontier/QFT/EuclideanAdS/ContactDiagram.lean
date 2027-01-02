@@ -22,7 +22,8 @@ and the method of images turns the diagram into half the flat-space massless box
 its external points on the boundary. Feynman parametrisation of the box integral then writes
 the diagram as an integral over three Feynman parameters. Rescaling these parameters shows
 that the diagram is a function of the two conformal cross-ratios of the boundary positions,
-the massless box function, divided by a product of two squared distances.
+the massless box function, divided by a product of two squared distances. For distinct
+boundary positions the diagram converges and is positive, like the box integral.
 
 ## ii. Key results
 
@@ -32,6 +33,9 @@ the massless box function, divided by a product of two squared distances.
   parameter representation of the diagram.
 - `EuclideanAdS.contactDiagram_one_eq_masslessBoxFunction_div` is its dependence on the two
   conformal cross-ratios.
+- `EuclideanAdS.integrableOn_contactDiagramIntegrand_one` and
+  `EuclideanAdS.contactDiagram_one_pos` are the convergence and the positivity of the diagram
+  for distinct boundary positions.
 
 ## iii. Table of contents
 
@@ -39,6 +43,7 @@ the massless box function, divided by a product of two squared distances.
 - B. The flat-space box integral
 - C. The Feynman parameter representation
 - D. The dependence on the two conformal cross-ratios
+- E. Convergence for distinct boundary positions
 
 ## iv. References
 
@@ -156,5 +161,29 @@ lemma contactDiagram_one_eq_masslessBoxFunction_div {y : Fin 4 → Space 3}
   simp only [Space.conformalCrossRatio_map_of_isometry isometry_boundaryPoint,
     norm_boundaryPoint_sub_boundaryPoint]
   ring
+
+/-!
+
+## E. Convergence for distinct boundary positions
+
+-/
+
+/-- The four-point contact Witten diagram of Euclidean AdS₄ with boundary scaling dimension
+one and distinct boundary positions converges. -/
+lemma integrableOn_contactDiagramIntegrand_one {y : Fin 4 → Space 3}
+    (hy : Function.Injective y) :
+    IntegrableOn (contactDiagramIntegrand 1 y) upperHalfSpace :=
+  (integrable_masslessBoxIntegrand (p := fun i => boundaryPoint (y i))
+    (boundaryPoint_injective.comp hy)).integrableOn.congr_fun
+      (fun _ hX => (contactDiagramIntegrand_one_eq_masslessBoxIntegrand hX y).symm)
+      measurableSet_upperHalfSpace
+
+/-- Without its coupling factor, the four-point contact Witten diagram of Euclidean AdS₄ with
+boundary scaling dimension one and distinct boundary positions is positive. -/
+lemma contactDiagram_one_pos {y : Fin 4 → Space 3} (hy : Function.Injective y) :
+    0 < contactDiagram 1 y := by
+  rw [contactDiagram_one_eq_masslessBoxIntegral_div_two]
+  exact half_pos (masslessBoxIntegral_pos (p := fun i => boundaryPoint (y i))
+    (boundaryPoint_injective.comp hy))
 
 end EuclideanAdS

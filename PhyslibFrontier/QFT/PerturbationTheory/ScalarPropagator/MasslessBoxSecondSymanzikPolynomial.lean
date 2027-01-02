@@ -33,6 +33,8 @@ their two conformal cross-ratios.
 - `FeynmanParametrisation.masslessBoxSecondSymanzikPolynomial` is the polynomial.
 - `FeynmanParametrisation.masslessBoxIntegral_eq_integral_feynmanParameterOctant` is the
   Feynman parameter representation of the box integral.
+- `FeynmanParametrisation.integrableOn_masslessBoxSecondSymanzikPolynomial_sq_inv` is the
+  convergence of the integral over the Feynman parameters for distinct external points.
 - `FeynmanParametrisation.masslessBoxSecondSymanzikPolynomial_div_mul` writes the polynomial,
   in rescaled Feynman parameters, through the two conformal cross-ratios of the external points.
 
@@ -207,6 +209,16 @@ lemma masslessBoxIntegral_eq_integral_feynmanParameterOctant (hp : Function.Inje
     ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofNat,
     ENNReal.toReal_ofReal (by positivity)]
   ring
+
+/-- For distinct external points, the integral over positive Feynman parameters of the inverse
+square of the second Symanzik polynomial of the massless box integral converges. -/
+lemma integrableOn_masslessBoxSecondSymanzikPolynomial_sq_inv (hp : Function.Injective p) :
+    IntegrableOn (fun a => (masslessBoxSecondSymanzikPolynomial p a ^ 2)⁻¹)
+      feynmanParameterOctant := by
+  by_contra h
+  have he := masslessBoxIntegral_eq_integral_feynmanParameterOctant hp
+  rw [integral_undef h, mul_zero] at he
+  exact (masslessBoxIntegral_pos hp).ne' he
 
 /-!
 

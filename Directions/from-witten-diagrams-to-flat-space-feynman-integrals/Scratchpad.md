@@ -52,6 +52,23 @@ Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
 - `contactDiagram_one_eq_masslessBoxFunction_div` in `ContactDiagram.lean`, the same for the
   contact diagram with a factor `π² / 2`, through `isometry_boundaryPoint` and
   `norm_boundaryPoint_sub_boundaryPoint` (`EuclideanAdS/Basic.lean`).
+- Convergence and positivity for distinct points. `ScalarPropagator/Basic.lean` has
+  `integrableOn_scalarPropagator_norm_sub_sq_ball`, the pole of the massless propagator is
+  integrable on a ball in any normed space of dimension above two. `MasslessBoxIntegral.lean`
+  has the bounds `masslessBoxIntegrand_le_of_mem_ball` (near an external point) and
+  `masslessBoxIntegrand_le_of_forall_le_norm_sub` (away from all four), then
+  `integrable_masslessBoxIntegrand` and `masslessBoxIntegral_pos` for injective `p`. From them:
+  `integrableOn_masslessBoxSecondSymanzikPolynomial_sq_inv`, `masslessBoxFunction_pos` (at the
+  cross-ratios of four distinct points of `Space 4` only), and in `ContactDiagram.lean`
+  `integrableOn_contactDiagramIntegrand_one` and `contactDiagram_one_pos`.
+- Symmetries of the box function, for all positive arguments, by a change of Feynman
+  parameters (no external points needed). `masslessBoxFunction_inv_div`: `F u⁻¹ (v / u) =
+  u * F u v` for `0 < u` (exchange `p 1` and `p 2`, substitution `(t₂, t₁, t₃ / u)`).
+  `masslessBoxFunction_div_inv`: `F (u / v) v⁻¹ = v * F u v` for `0 < v` (exchange `p 2` and
+  `p 3`, substitution `(v t₁, t₃, t₂)`). `masslessBoxFunction_comm`: `F u v = F v u` for
+  positive `u`, `v`, from the other two. They use `integral_feynmanParameterOctant_comp_swap_left`
+  and `..._comp_swap_right` (`FeynmanParameterOctant.lean`), which exchange two Feynman
+  parameters in a Bochner integral with no integrability hypothesis.
 
 What worked: keep everything in `∫⁻` with `ENNReal.ofReal` until the last line, so no
 integrability is needed; `lintegral_lintegral_swap` wants `Measurable (Function.uncurry F)`,
@@ -62,39 +79,28 @@ integrals match syntactically.
 
 ## Still to do
 
-Next step A (about 150 lines; it was proved once, and left out to keep the first change small),
-the convergence for distinct external points:
+Next steps for the box integral and the contact diagram:
 
-- Put `integrableOn_scalarPropagator_norm_sub_sq_ball` (`IntegrableOn (fun X => scalarPropagator
-  (‖X - c‖ ^ 2)) (ball c δ)`) in `ScalarPropagator/Basic.lean`: it is
-  `integrableOn_ball_of_norm_le_rpow` with `α = 2` on `Space 4`, moved to `c` by
-  `measurePreserving_sub_right`.
-- Near the points `j` the box integrand is at most `(δ ^ 6)⁻¹ * scalarPropagator (‖X - p j‖ ^ 2)`
-  for `2δ` at most the separation. Away from them it is at most `C ^ 8 * (1 + ‖X‖) ^ (-8)`, with
-  `C = 1 + (1 + ∑ ‖p i‖) / δ`, integrable by `integrable_one_add_norm`. Inline the choice of `δ`
-  from `Finset.exists_min_image` on `offDiag`.
-- Then `integrable_masslessBoxIntegrand`, and the corollary
-  `IntegrableOn (contactDiagramIntegrand 1 y) upperHalfSpace` from
-  `contactDiagramIntegrand_one_eq_masslessBoxIntegrand`, using `boundaryPoint_injective` and
-  `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
-  ‖(Space.slice 3 X).2 - y‖ ^ 2`, also needed for the Klein–Gordon step).
-- With it, `0 < masslessBoxIntegral p`, hence `0 < masslessBoxFunction u v` at the cross-ratios
-  of four distinct points (only `masslessBoxFunction_nonneg` is proved so far).
-
-Next step B (symmetries of the box function; not started):
-
-- `masslessBoxIntegral (p ∘ σ) = masslessBoxIntegral p` for a permutation `σ` of the external
-  points (`Equiv.prod_comp` on the integrand). With
-  `masslessBoxIntegral_eq_masslessBoxFunction_div` this gives, at the cross-ratios of four
-  distinct points, `masslessBoxFunction u v = masslessBoxFunction v u` (exchange `p 1` and
-  `p 3`) and `masslessBoxFunction u v = masslessBoxFunction (1/u) (v/u) / u` (exchange `p 1`
-  and `p 2`).
-- Which pairs `(u, v)` are cross-ratios of four points. The paper writes its cross-ratios
-  through a complex variable `ζ` (section 3.1.3), with the points in another order than ours.
+- `masslessBoxIntegral (p ∘ σ) = masslessBoxIntegral p` and `contactDiagram Δ (y ∘ σ) =
+  contactDiagram Δ y` for a permutation `σ` of the external points (`Equiv.prod_comp` on the
+  integrands). Not needed for the symmetries of `masslessBoxFunction`, which are proved
+  directly.
+- Convergence and positivity of `masslessBoxFunction u v` for all positive `u`, `v`. Only the
+  cross-ratios of four distinct points of `Space 4` are covered. Either show which pairs
+  `(u, v)` are such cross-ratios (the paper writes them through a complex variable `ζ`, section
+  3.1.3, with the points in another order than ours), or bound the integrand directly: the
+  integral over `t₁` is `1 / ((t₂ + v t₃ + u t₂t₃)(1 + t₂ + t₃))` by
+  `lintegral_Ioi_scalarPropagator_add_mul_pow` with `n = 0`.
+- `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
+  ‖(Space.slice 3 X).2 - y‖ ^ 2`) is still not stated. It was not needed for convergence.
 
 Later steps:
 
-- The AdS₄ Klein–Gordon equation for `bulkToBoundaryPropagator 1` with `m² L² = -2`.
+- The AdS₄ Klein–Gordon equation for `bulkToBoundaryPropagator 1` with `m² L² = -2`. The
+  equation is already proved for `scalarBulkToBoundaryPropagator` in any dimension
+  (`laplaceBeltrami_scalarBulkToBoundaryPropagator_sub_mul_eq_zero`), and
+  `bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator` relates the two, so this is the
+  case `Δ = 1`, `d = 3` stated for `bulkToBoundaryPropagator`.
 - The `Δ = 1` bulk-to-bulk propagator as a massless propagator and its image (paper section 2).
 - Exchange and one-loop diagrams as integrals over `ℝ⁴` (paper sections 3 and 4).
 - The closed form of `masslessBoxFunction` through the Bloch–Wigner dilogarithm (paper eq. 4.7).
