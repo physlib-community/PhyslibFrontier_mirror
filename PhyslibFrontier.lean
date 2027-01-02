@@ -274,6 +274,7 @@ import PhyslibFrontier.Mathematics.ForMathlib.Analysis.Normed.Algebra.MatrixExpo
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Complex.Circle
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Gamma.Beta
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
+import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Sqrt
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import PhyslibFrontier.Mathematics.ForMathlib.Analysis.VonNeumannAlgebra.Commutant
@@ -471,6 +472,7 @@ import PhyslibFrontier.QFT.EuclideanAdS.ThreePointFunction
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointSchwingerIntegrand
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagram
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramAtInfinity
+import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramAtInfinityConvergence
 import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramConvergence
 import PhyslibFrontier.QFT.EuclideanAdS.VolumeMeasure
 import PhyslibFrontier.QFT.FermionRepresentation.ActsTriviallyOn

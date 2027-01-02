@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 
 # The Beta integral over the half line
@@ -19,7 +20,8 @@ half line. This file evaluates that integral, which gives such a diagram its Gam
 
 The Beta function of two positive real numbers `u` and `v` is `Γ(u) Γ(v) / Γ(u + v)`. Mathlib
 gives it as an integral over the unit interval. Here it is the integral of
-`x ^ (u − 1) (1 + x) ^ (−(u + v))` over the positive half line.
+`x ^ (u − 1) (1 + x) ^ (−(u + v))` over the positive half line. That integral diverges when `u`
+or `v` is not positive.
 
 ## ii. Key results
 
@@ -27,10 +29,13 @@ gives it as an integral over the unit interval. Here it is the integral of
   Lebesgue integral.
 - `Real.integrableOn_rpow_mul_one_add_rpow_Ioi` : its integrand is integrable.
 - `Real.integral_rpow_mul_one_add_rpow_Ioi` : the Beta integral over the half line.
+- `Real.lintegral_rpow_mul_one_add_rpow_Ioi_eq_top` : the integral is infinite when one of its two
+  parameters is not positive.
 
 ## iii. Table of contents
 
 - A. The Beta integral over the half line
+- B. Divergence of the Beta integral
 
 ## iv. References
 
@@ -133,5 +138,48 @@ lemma integral_rpow_mul_one_add_rpow_Ioi (hu : 0 < u) (hv : 0 < v) :
     ← lintegral_rpow_mul_one_add_rpow_Ioi hu hv]
   exact ofReal_integral_eq_lintegral_ofReal (integrableOn_rpow_mul_one_add_rpow_Ioi hu hv)
     ((ae_restrict_mem measurableSet_Ioi).mono fun x (hx : 0 < x) => by positivity)
+
+/-!
+
+## B. Divergence of the Beta integral
+
+-/
+
+/-- The lower Lebesgue integral of `x ^ (u - 1) * (1 + x) ^ (-(u + v))` over the positive half
+line is infinite when `u ≤ 0` or `v ≤ 0`. -/
+lemma lintegral_rpow_mul_one_add_rpow_Ioi_eq_top (h : u ≤ 0 ∨ v ≤ 0) :
+    ∫⁻ x in Ioi 0, ENNReal.ofReal (x ^ (u - 1) * (1 + x) ^ (-(u + v))) = ⊤ := by
+  have hw (w : ℝ) (h₁ : 1 ≤ w) (h₂ : w ≤ 2) : (2 : ℝ) ^ (-|u + v|) ≤ w ^ (-(u + v)) :=
+    (rpow_le_rpow_of_nonpos (by linarith) h₂ (neg_nonpos.mpr (abs_nonneg _))).trans
+      (rpow_le_rpow_of_exponent_le h₁ (neg_le_neg (le_abs_self _)))
+  have hc : ENNReal.ofReal ((2 : ℝ) ^ (-|u + v|)) ≠ 0 :=
+    (ENNReal.ofReal_pos.mpr (by positivity)).ne'
+  refine top_unique ?_
+  rcases h with h | h
+  · calc (⊤ : ENNReal)
+        = ∫⁻ x in Ioo 0 1, ENNReal.ofReal (2 ^ (-|u + v|)) * ENNReal.ofReal (x ^ (u - 1)) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+            lintegral_ofReal_rpow_Ioo_eq_top one_pos (by linarith), ENNReal.mul_top hc]
+      _ ≤ ∫⁻ x in Ioo 0 1, ENNReal.ofReal (x ^ (u - 1) * (1 + x) ^ (-(u + v))) :=
+          setLIntegral_mono' measurableSet_Ioo fun x hx => by
+            rw [← ENNReal.ofReal_mul (by positivity), mul_comm]
+            exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+              (hw _ (by linarith [hx.1]) (by linarith [hx.2])) (rpow_nonneg hx.1.le _))
+      _ ≤ _ := lintegral_mono_set Ioo_subset_Ioi_self
+  · calc (⊤ : ENNReal)
+        = ∫⁻ x in Ioi 1, ENNReal.ofReal (2 ^ (-|u + v|)) * ENNReal.ofReal (x ^ (-v - 1)) := by
+          rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+            lintegral_ofReal_rpow_Ioi_eq_top one_pos (by linarith), ENNReal.mul_top hc]
+      _ ≤ ∫⁻ x in Ioi 1, ENNReal.ofReal (x ^ (u - 1) * (1 + x) ^ (-(u + v))) :=
+          setLIntegral_mono' measurableSet_Ioi fun x hx => by
+            have hx0 : 0 < x := one_pos.trans hx
+            have hx1 : 1 + x = x * (1 + x⁻¹) := by
+              rw [mul_add, mul_one, mul_inv_cancel₀ hx0.ne', add_comm]
+            rw [← ENNReal.ofReal_mul (by positivity), hx1, mul_rpow hx0.le (by positivity),
+              ← mul_assoc, ← rpow_add hx0, show u - 1 + -(u + v) = -v - 1 by ring, mul_comm]
+            exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
+              (hw _ (by linarith [inv_pos.mpr hx0]) (by linarith [inv_le_one_of_one_le₀ hx.le]))
+              (rpow_nonneg hx0.le _))
+      _ ≤ _ := lintegral_mono_set (Ioi_subset_Ioi zero_le_one)
 
 end Real

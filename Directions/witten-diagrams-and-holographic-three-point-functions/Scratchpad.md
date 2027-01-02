@@ -135,6 +135,29 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     `scalarBulkField_comp_smul` gives weight `Δ − d` under dilations. Near the boundary
     `z ^ (Δ − d)` times the field at `(z, x)` tends to `φ₀ x` (`tendsto_rpow_mul_scalarBulkField`
     and `…_of_bounded`, with the two classes of boundary value above).
+- The range of convergence of the diagram at infinity. Write `tri` for the three triangle
+  inequalities `h₀ ∧ h₁ ∧ h₂` above.
+  - `Mathematics/ForMathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean`: lower integrals
+    that are infinite, `Real.lintegral_ofReal_rpow_Ioo_eq_top` (`x ^ p` on `(0, t)`, `p ≤ -1`),
+    `Real.lintegral_ofReal_rpow_Ioi_eq_top` (`x ^ p` on `(t, ∞)`, `-1 ≤ p`) and
+    `Real.lintegral_rpow_mul_exp_neg_mul_Ioi_eq_top` (the Gamma integral for `a ≤ 0`, any `r`).
+    `Gamma/Beta.lean`, section B: `Real.lintegral_rpow_mul_one_add_rpow_Ioi_eq_top`, the Beta
+    integral over the half line is infinite when `u ≤ 0` or `v ≤ 0`.
+  - `ThreePointSchwingerIntegrand.lean`, section B, now split into
+    `lintegral_threePointSchwingerIntegrand_eq_lintegral_lintegral` (the substitution `t = s r`
+    and Tonelli, no hypothesis), `lintegral_mul_threePointSchwingerIntegrand_mul` (the integral
+    over `s` at fixed `r`, for `h₂`) and the same name with `_eq_top` (for `Δ 0 + Δ 1 ≤ Δ 2`).
+    From these, `lintegral_threePointSchwingerIntegrand_eq_top` (infinite when a triangle
+    inequality fails) and `integrableOn_threePointSchwingerIntegrand_iff` (integrable iff `tri`,
+    no other hypothesis).
+  - `ThreePointWittenDiagramAtInfinityConvergence.lean`: `threePointWittenDiagramAtInfinity_pos`
+    and `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow` (positive and convergent at
+    `y₀ ≠ y₁` under `h₀ h₁ h₂ hd`). Integrability of the integrand is unchanged under
+    translations, rotations and dilations of the two boundary points (the same name with
+    `_add_iff`, `_linearIsometryEquiv_iff`, `_smul_iff`), so at `y₀ ≠ y₁` it is equivalent to
+    integrability at `(u, 0)` with `‖u‖ = 1` (`_iff_of_norm_eq_one`). The result is
+    `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff`: for `0 < Δ 0`, `0 < Δ 1`, `hd`
+    and `y₀ ≠ y₁`, the integrand of the diagram at infinity is integrable iff `tri`.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -191,6 +214,17 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   `integral_add_left_eq_self` do the substitution `x = y + z • u` on the boundary.
 - `exists_norm_eq (Space d) zero_le_one` gives a unit vector once `Nontrivial (Space d)` is known,
   which two distinct boundary points provide.
+- Divergence: show a lower integral is `⊤` by bounding it below on `Ioo 0 1` or `Ioi 1` by a
+  constant times a power (`setLIntegral_mono'`, `lintegral_mono_set`, `top_unique`), or through
+  `lintegral_ofReal_ne_top_iff_integrable` and Mathlib's `integrableOn_Ioo_rpow_iff`,
+  `integrableOn_Ioi_rpow_iff`.
+- Integrability under a measure-preserving map of the bulk:
+  `(MeasurePreserving.integrable_comp_emb _ _).symm.trans (integrable_congr _)`, with
+  `integrable_const_mul_iff (IsUnit.mk0 _ _)` when the integrand picks up a constant factor.
+  The embeddings are the ones used for the real integrals in `ThreePointWittenDiagramAtInfinity`.
+- To turn integrability into a finite lower integral of `Γ(Δ 0) Γ(Δ 1)` times the integrand, apply
+  `lintegral_ofReal_ne_top_iff_integrable` to `h.const_mul _`; this matches the left side of
+  `lintegral_scalarBulkToBoundaryPropagator_mul_eq_lintegral_threePointSchwingerIntegrand`.
 
 ## What is left
 
@@ -198,7 +232,7 @@ The direction's targets (the propagator and its Klein–Gordon equation, the thr
 its conformal dependence on the separations, and the coefficient in Gamma functions where the
 integral converges) are all in the library, and so are the three-point function with the coupling,
 sign and normalised propagators, the delta-function limit of the normalised propagator and the
-field built from a boundary value. Smaller things that would round it off, none started:
+field built from a boundary value. Things that would round it off, none started:
 
 1. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`.
    It needs differentiation under the integral over the boundary points (twice in `z` and in
@@ -208,11 +242,19 @@ field built from a boundary value. Smaller things that would round it off, none 
 2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
    (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
    formula (a product over the three operators), or from the diagram where it converges.
-3. Integrability of the integrand of the diagram at infinity (at `y₀ ≠ y₁`, under
-   `h₀ h₁ h₂ hd`): not stated, but it follows as for the three-point diagram, from the nonzero
-   value in `threePointWittenDiagramAtInfinity_eq_dist_rpow_mul_threePointCoefficient`.
-4. Divergence outside the range: if one of `h₀ h₁ h₂ hd` fails the integral is expected to
-   diverge, so that Lean's diagram is zero. Not proved, and not checked on paper in every case.
+3. The range of convergence of the three-point diagram itself at three distinct points: for
+   positive `Δ i` and `hd`, `∏ i, scalarBulkToBoundaryPropagator (Δ i) (y i) p` should be
+   integrable iff the three triangle inequalities hold. The "if" is
+   `integrable_prod_scalarBulkToBoundaryPropagator`. For "only if", carry integrability through
+   the translation `y 2 ↦ 0` and the inversion (`measurePreserving_volumeMeasure_inversion`,
+   `measurableEmbedding_inversion`, `scalarBulkToBoundaryPropagator_apply_inversion` and
+   `scalarBulkToBoundaryPropagator_zero_inversion`, as in
+   `threePointWittenDiagram_eq_threePointWittenDiagramAtInfinity_inversion`), then use
+   `integrable_scalarBulkToBoundaryPropagator_mul_mul_rpow_iff`. It goes in
+   `ThreePointWittenDiagramConvergence.lean`.
+4. Divergence in the cases the Schwinger form does not reach: `Δ 0 + Δ 1 + Δ 2 ≤ d` (expected to
+   diverge at `z → 0`) and `Δ 0 ≤ 0` or `Δ 1 ≤ 0`. Not proved, and not checked on paper in every
+   case. They need a direct lower bound on the integrand, not the Schwinger parameters.
 5. Relating `scalarBulkToBoundaryPropagator` at `d = 3`, radius 1, to the AdS₄
    `bulkToBoundaryPropagator` of the other direction (see Notes).
 6. Optional: the diagram at infinity as the limit of `‖y 2‖ ^ (2 Δ 2)` times the diagram as

@@ -9,6 +9,7 @@ public import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundarySchwingerKern
 public import PhyslibFrontier.QFT.EuclideanAdS.ThreePointWittenDiagramAtInfinity
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import PhyslibFrontier.Mathematics.ForMathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Integral.Gamma
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 /-!
@@ -28,16 +29,19 @@ integrand `s ^ (Δ 0 − 1) t ^ (Δ 1 − 1) (s + t) ^ (−(Δ 0 + Δ 1 + Δ 2)/
 where `Δ 2` is the scaling dimension of the operator at infinity. The integrands are not negative,
 so the order of the integrations can be exchanged whether or not the diagram converges.
 
-The integral of the Schwinger integrand converges when each scaling dimension is less than the sum
-of the other two. Writing `t` as `s` times the ratio `r` of the two parameters turns the integral
-over `s` into a Gamma integral. The integral over `r` is then a Beta integral, so the result is a
-ratio of Gamma functions.
+The integral of the Schwinger integrand converges exactly when each scaling dimension is less than
+the sum of the other two. Writing `t` as `s` times the ratio `r` of the two parameters turns the
+integral over `s` into a Gamma integral. The integral over `r` is then a Beta integral, so the
+result is a ratio of Gamma functions. When one scaling dimension is at least the sum of the other
+two, the Gamma integral or the Beta integral diverges.
 
 ## ii. Key results
 
 - `EuclideanAdS.threePointSchwingerIntegrand` : the integrand over the two Schwinger parameters.
 - `EuclideanAdS.integral_threePointSchwingerIntegrand` : its integral over the two Schwinger
   parameters, in Gamma functions.
+- `EuclideanAdS.integrableOn_threePointSchwingerIntegrand_iff` : the scaling dimensions for which
+  that integral converges.
 - `EuclideanAdS.integral_scalarBulkToBoundarySchwingerKernel_mul_volumeMeasure` : the integral
   over the bulk point at fixed Schwinger parameters.
 - `EuclideanAdS.threePointWittenDiagramAtInfinity_eq_integral_threePointSchwingerIntegrand` : the
@@ -125,16 +129,12 @@ lemma mul_threePointSchwingerIntegrand_mul (Δ : Fin 3 → ℝ) {r : ℝ} (hs : 
   ring
 
 /-- As a lower Lebesgue integral, the integral of the three-point Schwinger integrand over the two
-Schwinger parameters is a ratio of Gamma functions of the scaling dimensions, when each scaling
-dimension is less than the sum of the other two. -/
-lemma lintegral_threePointSchwingerIntegrand (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ : Δ 1 < Δ 2 + Δ 0)
-    (h₂ : Δ 2 < Δ 0 + Δ 1) :
+Schwinger parameters is its integral over the first parameter and the ratio of the two
+parameters. -/
+lemma lintegral_threePointSchwingerIntegrand_eq_lintegral_lintegral (Δ : Fin 3 → ℝ) :
     ∫⁻ q in Ioi 0 ×ˢ Ioi 0, ENNReal.ofReal (threePointSchwingerIntegrand Δ q.1 q.2) =
-      ENNReal.ofReal (Gamma ((Δ 0 + Δ 1 - Δ 2) / 2) * Gamma ((Δ 1 + Δ 2 - Δ 0) / 2) *
-        Gamma ((Δ 2 + Δ 0 - Δ 1) / 2) / Gamma (Δ 2)) := by
-  have hg₂ : 0 < (Δ 0 + Δ 1 - Δ 2) / 2 := by linarith
-  have hg₀ : 0 < (Δ 1 + Δ 2 - Δ 0) / 2 := by linarith
-  have hg₁ : 0 < (Δ 2 + Δ 0 - Δ 1) / 2 := by linarith
+      ∫⁻ r in Ioi 0, ∫⁻ s in Ioi 0,
+        ENNReal.ofReal (s * threePointSchwingerIntegrand Δ s (s * r)) := by
   have hI : MeasurableSet (Ioi (0 : ℝ)) := measurableSet_Ioi
   have hsub : ∀ s ∈ Ioi (0 : ℝ),
       ∫⁻ t in Ioi 0, ENNReal.ofReal (threePointSchwingerIntegrand Δ s t) =
@@ -148,30 +148,6 @@ lemma lintegral_threePointSchwingerIntegrand (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ :
     rw [h]
     exact setLIntegral_congr_fun hI fun r _ => by
       rw [abs_of_pos hs0, ← ENNReal.ofReal_mul hs0.le]
-  have hs : ∀ r ∈ Ioi (0 : ℝ),
-      ∫⁻ s in Ioi 0, ENNReal.ofReal (s * threePointSchwingerIntegrand Δ s (s * r)) =
-      ENNReal.ofReal (Gamma ((Δ 0 + Δ 1 - Δ 2) / 2)) * ENNReal.ofReal
-        (r ^ ((Δ 1 + Δ 2 - Δ 0) / 2 - 1) *
-          (1 + r) ^ (-((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2))) := by
-    intro r hr
-    have hr0 : 0 < r := hr
-    have h1r : 0 < 1 + r := by positivity
-    have hint : ∫ s in Ioi 0, s * threePointSchwingerIntegrand Δ s (s * r) =
-        Gamma ((Δ 0 + Δ 1 - Δ 2) / 2) * (r ^ ((Δ 1 + Δ 2 - Δ 0) / 2 - 1) *
-          (1 + r) ^ (-((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2))) := by
-      rw [setIntegral_congr_fun hI fun s hs => mul_threePointSchwingerIntegrand_mul Δ hs hr0,
-        integral_const_mul, integral_rpow_mul_exp_neg_mul_Ioi hg₂ (div_pos hr0 h1r), one_div_div,
-        div_rpow h1r.le hr0.le,
-        show Δ 1 - 1 = (Δ 1 + Δ 2 - Δ 0) / 2 - 1 + (Δ 0 + Δ 1 - Δ 2) / 2 by ring,
-        show -(Δ 0 + Δ 1 + Δ 2) / 2 = -((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2) +
-          -((Δ 0 + Δ 1 - Δ 2) / 2) by ring,
-        rpow_add hr0, rpow_add h1r, rpow_neg h1r.le ((Δ 0 + Δ 1 - Δ 2) / 2)]
-      field_simp
-    rw [← ENNReal.ofReal_mul (Gamma_pos_of_pos hg₂).le, ← hint]
-    exact (ofReal_integral_eq_lintegral_ofReal
-      (.of_integral_ne_zero (hint.trans_ne (mul_pos (Gamma_pos_of_pos hg₂) (by positivity)).ne'))
-      ((ae_restrict_mem hI).mono fun s (hs : 0 < s) =>
-        mul_nonneg hs.le (threePointSchwingerIntegrand_pos Δ hs (mul_pos hs hr0)).le)).symm
   have hswap := lintegral_lintegral_swap (μ := volume.restrict (Ioi (0 : ℝ)))
     (ν := volume.restrict (Ioi (0 : ℝ)))
     (f := fun s r => ENNReal.ofReal (s * threePointSchwingerIntegrand Δ s (s * r)))
@@ -180,12 +156,89 @@ lemma lintegral_threePointSchwingerIntegrand (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ :
       simp only [Function.uncurry_def]
       fun_prop)
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict,
-    lintegral_prod _ (Measurable.aemeasurable (by fun_prop)), setLIntegral_congr_fun hI hsub,
-    hswap, setLIntegral_congr_fun hI hs, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-    lintegral_rpow_mul_one_add_rpow_Ioi hg₀ hg₁, ← ENNReal.ofReal_mul (Gamma_pos_of_pos hg₂).le,
+    lintegral_prod _ (Measurable.aemeasurable (by fun_prop)), setLIntegral_congr_fun hI hsub, hswap]
+
+/-- At a fixed ratio of the two Schwinger parameters, the integral of the three-point Schwinger
+integrand over the first parameter is a Gamma function times the integrand of a Beta integral over
+the ratio, when the scaling dimension of the operator at infinity is less than the sum of the
+other two. -/
+lemma lintegral_mul_threePointSchwingerIntegrand_mul {r : ℝ} (hr : 0 < r)
+    (h₂ : Δ 2 < Δ 0 + Δ 1) :
+    ∫⁻ s in Ioi 0, ENNReal.ofReal (s * threePointSchwingerIntegrand Δ s (s * r)) =
+      ENNReal.ofReal (Gamma ((Δ 0 + Δ 1 - Δ 2) / 2)) * ENNReal.ofReal
+        (r ^ ((Δ 1 + Δ 2 - Δ 0) / 2 - 1) *
+          (1 + r) ^ (-((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2))) := by
+  have hg₂ : 0 < (Δ 0 + Δ 1 - Δ 2) / 2 := by linarith
+  have h1r : 0 < 1 + r := by positivity
+  have hint : ∫ s in Ioi 0, s * threePointSchwingerIntegrand Δ s (s * r) =
+      Gamma ((Δ 0 + Δ 1 - Δ 2) / 2) * (r ^ ((Δ 1 + Δ 2 - Δ 0) / 2 - 1) *
+        (1 + r) ^ (-((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2))) := by
+    rw [setIntegral_congr_fun measurableSet_Ioi fun s hs =>
+        mul_threePointSchwingerIntegrand_mul Δ hs hr,
+      integral_const_mul, integral_rpow_mul_exp_neg_mul_Ioi hg₂ (div_pos hr h1r), one_div_div,
+      div_rpow h1r.le hr.le,
+      show Δ 1 - 1 = (Δ 1 + Δ 2 - Δ 0) / 2 - 1 + (Δ 0 + Δ 1 - Δ 2) / 2 by ring,
+      show -(Δ 0 + Δ 1 + Δ 2) / 2 = -((Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2) +
+        -((Δ 0 + Δ 1 - Δ 2) / 2) by ring,
+      rpow_add hr, rpow_add h1r, rpow_neg h1r.le ((Δ 0 + Δ 1 - Δ 2) / 2)]
+    field_simp
+  rw [← ENNReal.ofReal_mul (Gamma_pos_of_pos hg₂).le, ← hint]
+  exact (ofReal_integral_eq_lintegral_ofReal
+    (.of_integral_ne_zero (hint.trans_ne (mul_pos (Gamma_pos_of_pos hg₂) (by positivity)).ne'))
+    ((ae_restrict_mem measurableSet_Ioi).mono fun s (hs : 0 < s) =>
+      mul_nonneg hs.le (threePointSchwingerIntegrand_pos Δ hs (mul_pos hs hr)).le)).symm
+
+/-- At a fixed ratio of the two Schwinger parameters, the integral of the three-point Schwinger
+integrand over the first parameter is infinite, when the scaling dimension of the operator at
+infinity is at least the sum of the other two. -/
+lemma lintegral_mul_threePointSchwingerIntegrand_mul_eq_top {r : ℝ} (hr : 0 < r)
+    (h₂ : Δ 0 + Δ 1 ≤ Δ 2) :
+    ∫⁻ s in Ioi 0, ENNReal.ofReal (s * threePointSchwingerIntegrand Δ s (s * r)) = ⊤ := by
+  have h1r : 0 < 1 + r := by positivity
+  rw [setLIntegral_congr_fun measurableSet_Ioi fun s (hs : 0 < s) => by
+      rw [mul_threePointSchwingerIntegrand_mul Δ hs hr, ENNReal.ofReal_mul (by positivity)],
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    lintegral_rpow_mul_exp_neg_mul_Ioi_eq_top (by linarith),
+    ENNReal.mul_top (ENNReal.ofReal_pos.mpr (by positivity)).ne']
+
+/-- As a lower Lebesgue integral, the integral of the three-point Schwinger integrand over the two
+Schwinger parameters is a ratio of Gamma functions of the scaling dimensions, when each scaling
+dimension is less than the sum of the other two. -/
+lemma lintegral_threePointSchwingerIntegrand (h₀ : Δ 0 < Δ 1 + Δ 2) (h₁ : Δ 1 < Δ 2 + Δ 0)
+    (h₂ : Δ 2 < Δ 0 + Δ 1) :
+    ∫⁻ q in Ioi 0 ×ˢ Ioi 0, ENNReal.ofReal (threePointSchwingerIntegrand Δ q.1 q.2) =
+      ENNReal.ofReal (Gamma ((Δ 0 + Δ 1 - Δ 2) / 2) * Gamma ((Δ 1 + Δ 2 - Δ 0) / 2) *
+        Gamma ((Δ 2 + Δ 0 - Δ 1) / 2) / Gamma (Δ 2)) := by
+  rw [lintegral_threePointSchwingerIntegrand_eq_lintegral_lintegral,
+    setLIntegral_congr_fun measurableSet_Ioi fun r hr =>
+      lintegral_mul_threePointSchwingerIntegrand_mul hr h₂,
+    lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+    lintegral_rpow_mul_one_add_rpow_Ioi (by linarith) (by linarith),
+    ← ENNReal.ofReal_mul (Gamma_pos_of_pos (by linarith)).le,
     show (Δ 1 + Δ 2 - Δ 0) / 2 + (Δ 2 + Δ 0 - Δ 1) / 2 = Δ 2 by ring]
   congr 1
   ring
+
+/-- As a lower Lebesgue integral, the integral of the three-point Schwinger integrand over the two
+Schwinger parameters is infinite, when one scaling dimension is at least the sum of the other
+two. -/
+lemma lintegral_threePointSchwingerIntegrand_eq_top
+    (h : Δ 1 + Δ 2 ≤ Δ 0 ∨ Δ 2 + Δ 0 ≤ Δ 1 ∨ Δ 0 + Δ 1 ≤ Δ 2) :
+    ∫⁻ q in Ioi 0 ×ˢ Ioi 0, ENNReal.ofReal (threePointSchwingerIntegrand Δ q.1 q.2) = ⊤ := by
+  rw [lintegral_threePointSchwingerIntegrand_eq_lintegral_lintegral]
+  rcases lt_or_ge (Δ 2) (Δ 0 + Δ 1) with h₂ | h₂
+  · rw [setLIntegral_congr_fun measurableSet_Ioi fun r hr =>
+        lintegral_mul_threePointSchwingerIntegrand_mul hr h₂,
+      lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
+      lintegral_rpow_mul_one_add_rpow_Ioi_eq_top (by
+        rcases h with h | h | h
+        · exact Or.inl (by linarith)
+        · exact Or.inr (by linarith)
+        · exact absurd h₂ h.not_gt),
+      ENNReal.mul_top (ENNReal.ofReal_pos.mpr (Gamma_pos_of_pos (by linarith))).ne']
+  · rw [setLIntegral_congr_fun measurableSet_Ioi fun r hr =>
+        lintegral_mul_threePointSchwingerIntegrand_mul_eq_top hr h₂,
+      setLIntegral_const, volume_Ioi, ENNReal.top_mul_top]
 
 /-- The three-point Schwinger integrand is integrable over the two Schwinger parameters, when each
 scaling dimension is less than the sum of the other two. -/
@@ -197,6 +250,19 @@ lemma integrableOn_threePointSchwingerIntegrand (h₀ : Δ 0 < Δ 1 + Δ 2) (h�
       (threePointSchwingerIntegrand_pos Δ hq.1 hq.2).le)).mp ?_
   rw [lintegral_threePointSchwingerIntegrand h₀ h₁ h₂]
   exact ENNReal.ofReal_ne_top
+
+/-- The three-point Schwinger integrand is integrable over the two Schwinger parameters exactly
+when each scaling dimension is less than the sum of the other two. -/
+lemma integrableOn_threePointSchwingerIntegrand_iff :
+    IntegrableOn (fun q : ℝ × ℝ => threePointSchwingerIntegrand Δ q.1 q.2) (Ioi 0 ×ˢ Ioi 0) ↔
+      Δ 0 < Δ 1 + Δ 2 ∧ Δ 1 < Δ 2 + Δ 0 ∧ Δ 2 < Δ 0 + Δ 1 := by
+  refine ⟨fun h => ?_, fun h => integrableOn_threePointSchwingerIntegrand h.1 h.2.1 h.2.2⟩
+  by_contra hΔ
+  simp only [not_and_or, not_lt] at hΔ
+  exact (lintegral_ofReal_ne_top_iff_integrable (Measurable.aestronglyMeasurable (by fun_prop))
+    ((ae_restrict_mem (measurableSet_Ioi.prod measurableSet_Ioi)).mono fun q hq =>
+      (threePointSchwingerIntegrand_pos Δ hq.1 hq.2).le)).mpr h
+    (lintegral_threePointSchwingerIntegrand_eq_top hΔ)
 
 /-- The integral of the three-point Schwinger integrand over the two Schwinger parameters is a
 ratio of Gamma functions of the scaling dimensions, when each scaling dimension is less than the
