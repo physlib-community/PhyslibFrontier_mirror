@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.AxialRotation
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
+public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.MinkowskiForm
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Transport
 /-!
 
@@ -42,6 +43,10 @@ Over the complex numbers, the circular polarizations `e_x ± i e_y` therefore pi
 `exp(∓ i θ)`. These are the helicities `± 1` of the photon. The circular polarizations are
 `Lorentz.Vector.circularPolarization`, defined on the complex polarizations.
 
+The two linear polarizations are orthonormal for minus the Minkowski product of polarizations,
+`Lorentz.Vector.PolarizationSpace.minkowskiForm`. A Lorentz transformation preserves this product.
+So the linear polarizations carried to any other momentum are orthonormal too.
+
 ## ii. Key results
 
 - `Lorentz.Vector.linearPolarization` : the linear polarizations of a photon moving along the
@@ -56,12 +61,17 @@ Over the complex numbers, the circular polarizations `e_x ± i e_y` therefore pi
   `Lorentz.Vector.transport_linearPolarization_one` : two `SL(2, ℂ)` matrices that take the
   momentum of a photon moving along the z axis to the same momentum carry its linear
   polarizations to polarizations related by a rotation.
+- `Lorentz.Vector.minkowskiForm_linearPolarization` : the linear polarizations are orthonormal for
+  minus the Minkowski product.
+- `Lorentz.Vector.minkowskiForm_transport_linearPolarization` : so are the linear polarizations
+  carried to any other momentum.
 
 ## iii. Table of contents
 
 - A. The linear polarizations
 - B. The axial rotations rotate the polarizations
 - C. Transport by two matrices with the same final momentum
+- D. The linear polarizations are orthonormal
 
 ## iv. References
 
@@ -196,6 +206,30 @@ lemma transport_linearPolarization_one (hE : E ≠ 0) {A₁ A₂ : SL(2, ℂ)} {
   rw [transport_eq_comp_littleGroupRep B hB h h', LinearMap.comp_apply,
     littleGroupRep_apply_eq_littleGroupRep_axialRotation_helicityPhase hE B,
     littleGroupRep_axialRotation_linearPolarization_one, map_add, map_smul, map_smul]
+
+/-!
+
+## D. The linear polarizations are orthonormal
+
+-/
+
+/-- The two linear polarizations of a photon moving along the z axis are orthonormal for minus the
+Minkowski product of polarizations. -/
+lemma minkowskiForm_linearPolarization (i j : Fin 2) :
+    minkowskiForm _ (linearPolarization c E i) (linearPolarization c E j) =
+      -(if i = j then 1 else 0) := by
+  rw [linearPolarization_eq_mk, linearPolarization_eq_mk, minkowskiForm_mk,
+    minkowskiProduct_basis_inr_left, spatialPart_basis_inr, PiLp.ofLp_single, Pi.single_apply]
+  simp only [Fin.castSucc_inj]
+
+/-- The two linear polarizations of a photon moving along the z axis, carried to another momentum
+`p` by a Lorentz transformation `Λ`, are orthonormal for minus the Minkowski product of
+polarizations at `p`. -/
+lemma minkowskiForm_transport_linearPolarization {Λ : LorentzGroup 3} {p : Vector 3}
+    (h : Λ • masslessMomentum c E (2 : Fin 3) = p) (i j : Fin 2) :
+    minkowskiForm p (transport h (linearPolarization c E i))
+      (transport h (linearPolarization c E j)) = -(if i = j then 1 else 0) := by
+  rw [minkowskiForm_transport, minkowskiForm_linearPolarization]
 
 end Vector
 

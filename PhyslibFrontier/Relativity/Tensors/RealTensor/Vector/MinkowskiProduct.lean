@@ -21,6 +21,12 @@ timelike vector the Minkowski square of any other timelike vector, and likewise 
 vectors. A vector that is not spacelike and has zero
 time component is zero.
 
+A four-vector orthogonal to a nonzero four-vector `k` that is not spacelike is itself spacelike or
+lightlike. It is lightlike only when it is a multiple of `k`. This is why the polarizations of a
+massive or massless vector particle, which satisfy the Lorenz condition, have a Minkowski square
+of definite sign once the gauge modes are removed. A multiple of `k` is orthogonal to every
+four-vector orthogonal to `k`. So the gauge modes are orthogonal to all these polarizations.
+
 The Minkowski product is linear in each of its two vectors. For the second vector this is `map_add`,
 `map_sub` and `map_smul`. For the first it is Mathlib's `ContinuousLinearMap.map_add₂`,
 `ContinuousLinearMap.map_sub₂` and `ContinuousLinearMap.map_smul₂`.
@@ -58,6 +64,12 @@ four-momentum.
 - `Lorentz.Vector.exists_pos_minkowskiProduct_smul_self_eq` : if two vectors are both timelike or
   both spacelike, then rescaling the first by a positive factor gives it the Minkowski square of the
   second.
+- `Lorentz.Vector.minkowskiProduct_self_nonpos_of_minkowskiProduct_eq_zero` : a four-vector
+  orthogonal to a nonzero four-vector that is not spacelike is spacelike or lightlike.
+- `Lorentz.Vector.minkowskiProduct_self_eq_zero_iff_of_minkowskiProduct_eq_zero` : it is lightlike
+  exactly when it is a multiple of that four-vector.
+- `Lorentz.Vector.minkowskiProduct_eq_zero_of_mem_span_of_minkowskiProduct_eq_zero` : a multiple
+  of a four-momentum is orthogonal to every four-vector satisfying its Lorenz condition.
 - `Lorentz.Vector.minkowskiProduct_inv_smul` : a Lorentz transformation moves from one vector of the
   Minkowski product to the other as its inverse.
 - `Lorentz.Vector.exists_forall_eq_smul_of_minkowskiProduct_eq_mul` : a linear map which multiplies
@@ -180,6 +192,60 @@ lemma eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero {u : Vect
   rw [minkowskiProduct_self_eq_sq_sub, h0] at hu
   exact eq_zero_of_timeComponent_of_spatialPart h0
     (norm_eq_zero.mp (by nlinarith [norm_nonneg u.spatialPart]))
+
+/-- A nonzero Lorentz vector that is not spacelike has a nonzero time component. -/
+lemma timeComponent_ne_zero_of_minkowskiProduct_self_nonneg {u : Vector d} (hu0 : u ≠ 0)
+    (hu : 0 ≤ ⟪u, u⟫ₘ) : u.timeComponent ≠ 0 :=
+  fun h0 => hu0 (eq_zero_of_minkowskiProduct_self_nonneg_of_timeComponent_eq_zero hu h0)
+
+private lemma minkowskiProduct_self_eq_neg_sub_of_minkowskiProduct_eq_zero {k ε : Vector d}
+    (hk : k.timeComponent ≠ 0) (hε : ⟪k, ε⟫ₘ = 0) :
+    ⟪ε, ε⟫ₘ = -‖(ε - (ε.timeComponent / k.timeComponent) • k).spatialPart‖ ^ 2 -
+      (ε.timeComponent / k.timeComponent) ^ 2 * ⟪k, k⟫ₘ := by
+  set t := ε.timeComponent / k.timeComponent
+  have h0 : (ε - t • k).timeComponent = 0 := by
+    rw [timeComponent_sub, timeComponent_smul, div_mul_cancel₀ _ hk, sub_self]
+  have h1 := minkowskiProduct_self_eq_sq_sub (ε - t • k)
+  rw [h0, minkowskiProduct_sub_sub_self, minkowskiProduct_smul_self, map_smul, smul_eq_mul,
+    minkowskiProduct_symm ε k, hε] at h1
+  linear_combination h1
+
+/-- A four-vector orthogonal, in the Minkowski product, to a nonzero four-vector that is not
+spacelike is spacelike or lightlike. -/
+lemma minkowskiProduct_self_nonpos_of_minkowskiProduct_eq_zero {k ε : Vector d} (hk0 : k ≠ 0)
+    (hk : 0 ≤ ⟪k, k⟫ₘ) (hε : ⟪k, ε⟫ₘ = 0) : ⟪ε, ε⟫ₘ ≤ 0 := by
+  rw [minkowskiProduct_self_eq_neg_sub_of_minkowskiProduct_eq_zero
+    (timeComponent_ne_zero_of_minkowskiProduct_self_nonneg hk0 hk) hε]
+  nlinarith [sq_nonneg ‖(ε - (ε.timeComponent / k.timeComponent) • k).spatialPart‖,
+    sq_nonneg (ε.timeComponent / k.timeComponent)]
+
+/-- A four-vector orthogonal, in the Minkowski product, to a nonzero four-vector `k` that is not
+spacelike is lightlike exactly when it is a multiple of `k`. -/
+lemma minkowskiProduct_self_eq_zero_iff_of_minkowskiProduct_eq_zero {k ε : Vector d}
+    (hk0 : k ≠ 0) (hk : 0 ≤ ⟪k, k⟫ₘ) (hε : ⟪k, ε⟫ₘ = 0) :
+    ⟪ε, ε⟫ₘ = 0 ↔ ∃ a : ℝ, ε = a • k := by
+  have hk' := timeComponent_ne_zero_of_minkowskiProduct_self_nonneg hk0 hk
+  constructor
+  · intro h
+    set t := ε.timeComponent / k.timeComponent
+    have h' := minkowskiProduct_self_eq_neg_sub_of_minkowskiProduct_eq_zero hk' hε
+    rw [h] at h'
+    have hs : ‖(ε - t • k).spatialPart‖ ^ 2 = 0 := by
+      nlinarith [sq_nonneg ‖(ε - t • k).spatialPart‖, mul_nonneg (sq_nonneg t) hk]
+    have h0 : (ε - t • k).timeComponent = 0 := by
+      rw [timeComponent_sub, timeComponent_smul, div_mul_cancel₀ _ hk', sub_self]
+    exact ⟨t, sub_eq_zero.mp (eq_zero_of_timeComponent_of_spatialPart h0
+      (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp hs)))⟩
+  · rintro ⟨a, rfl⟩
+    rw [map_smul, smul_eq_mul] at hε
+    rw [minkowskiProduct_smul_self, sq, mul_assoc, hε, mul_zero]
+
+/-- A gauge mode, a multiple of the four-momentum `k`, is orthogonal in the Minkowski product to
+every four-vector satisfying the Lorenz condition. -/
+lemma minkowskiProduct_eq_zero_of_mem_span_of_minkowskiProduct_eq_zero {k ε η : Vector d}
+    (hε : ε ∈ ℝ ∙ k) (hη : ⟪k, η⟫ₘ = 0) : ⟪ε, η⟫ₘ = 0 := by
+  obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hε
+  rw [map_smul, _root_.smul_apply, hη, _root_.smul_zero]
 
 /-!
 

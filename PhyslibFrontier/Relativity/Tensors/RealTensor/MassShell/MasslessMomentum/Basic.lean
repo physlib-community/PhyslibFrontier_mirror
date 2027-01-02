@@ -196,6 +196,13 @@ lemma minkowskiProduct_masslessMomentum (i : Fin d) (p : Vector d) :
     minkowskiMatrix.inr_i_inr_i, smul_eq_mul]
   ring
 
+/-- For a nonzero energy, a four-vector satisfies the Lorenz condition of a massless particle moving
+along the axis `i` exactly when its time component equals its component along that axis. -/
+lemma minkowskiProduct_masslessMomentum_eq_zero_iff (hE : E ≠ 0) (i : Fin d) (p : Vector d) :
+    ⟪masslessMomentum c E i, p⟫ₘ = 0 ↔ p (Sum.inl 0) = p (Sum.inr i) := by
+  rw [minkowskiProduct_masslessMomentum, mul_eq_zero, sub_eq_zero,
+    or_iff_right (div_ne_zero hE c.val_ne_zero)]
+
 /-- The four-momentum along an axis is a null vector, for any energy. -/
 @[simp]
 lemma minkowskiProduct_masslessMomentum_self (i : Fin d) :

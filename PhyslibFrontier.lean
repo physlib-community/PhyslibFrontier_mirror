@@ -1106,6 +1106,7 @@ import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Co
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Irreducible
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.IrreducibleOnShell
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.LittleGroupRep
+import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.MinkowskiForm
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.Transport
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.PolarizationSpace.TransportEquiv
 import PhyslibFrontier.Relativity.Tensors.RealTensor.Vector.Representation

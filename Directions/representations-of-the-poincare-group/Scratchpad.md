@@ -4079,11 +4079,42 @@ applied through `LinearMap.comp` needs `.toLinearMap`, better apply it pointwise
 and `simpa [complexMk_eq]`; `TensorProduct.induction_on` is deprecated, use `inductionOn` (no zero
 case); a complex linear combination after `match_scalars` closes with
 `linear_combination -(a.im : ℂ) * Complex.I_sq`.
+Done: the Minkowski product of polarization classes. New
+`Vector/PolarizationSpace/MinkowskiForm.lean`: `PolarizationSpace.minkowskiForm k :
+LinearMap.BilinForm ℝ (PolarizationSpace k)` (any `d`, any `k`: well defined without hypotheses,
+since a gauge mode is orthogonal to every Lorenz-condition vector, the named
+`Vector/MinkowskiProduct.lean` section B
+`minkowskiProduct_eq_zero_of_mem_span_of_minkowskiProduct_eq_zero`; reviewers rejected proving it
+twice inside the definition, and rejected it in `PolarizationSpace/Basic.lean`, since it never
+mentions `PolarizationSpace`; built as
+`(liftQ (liftQ (LinearMap.mk₂ …)).flip).flip`, so `minkowskiForm_mk` is `by rfl`; term `rfl` and
+`@[simp]` with a term `rfl` fail, the module system does not unfold it at reducible transparency),
+`minkowskiForm_comm`, `isSymm_minkowskiForm`, `minkowskiForm_transport` (Lorentz invariance),
+`minkowskiForm_littleGroupRep` (isometries), and for `k ≠ 0`, `0 ≤ ⟪k, k⟫ₘ` (massive or massless):
+`minkowskiForm_self_nonpos`, `_self_eq_zero_iff` (only `0`), `_self_neg`,
+`eq_zero_of_forall_minkowskiForm_eq_zero`. So `-minkowskiForm` is positive definite. Vector helpers
+in frontier `Vector/MinkowskiProduct.lean` section B: `timeComponent_ne_zero_of_minkowskiProduct_self_nonneg`,
+`minkowskiProduct_self_nonpos_of_minkowskiProduct_eq_zero` and
+`minkowskiProduct_self_eq_zero_iff_of_minkowskiProduct_eq_zero` (via a private split
+`⟪ε, ε⟫ₘ = -‖(ε - t k)⃗‖² - t² ⟪k, k⟫ₘ`, `t = ε⁰ / k⁰`, no Cauchy–Schwarz). Photon:
+`LinearPolarization.lean` section D `minkowskiForm_linearPolarization` (`-δ_ij`) and
+`minkowskiForm_transport_linearPolarization`; `LinearBasis.lean` section C
+`minkowskiForm_eq_neg_sum_linearBasis_equivFun_mul` (minus the form is the dot product of the
+amplitudes; the Lorenz condition at `masslessMomentum c E i` as `p⁰ = p^i` is the named
+`MasslessMomentum/Basic.lean` `minkowskiProduct_masslessMomentum_eq_zero_iff` (`E ≠ 0`; reviewers
+rejected repeating the `mul_eq_zero`/`sub_eq_zero` chain, reuse it)). Massive:
+`RestMomentum/PolarizationEquiv.lean` section C
+`inner_polarizationEquiv_one_tmul` (spin-one inner product of real polarizations at rest is
+`-minkowskiForm`). Cites Wikipedia Gupta–Bleuler formalism `#Overview`
+(`wikipedia_gupta_bleuler`).
 Next: irreducibility of the covariant representations (needs irreducibility of induced
-representations); the `L²` version of `polarizationRepresentation` (needs a norm on the
-polarization classes, e.g. minus the Minkowski square of Lorenz-condition representatives:
-positive definite on the massive orbit, and on the massless one it is unchanged by gauge shifts,
-since `⟪k, k⟫ₘ = ⟪k, ε⟫ₘ = 0`; `complexMk` gives representatives); the photon potential-level
+representations); the `L²` version of `polarizationRepresentation`: next the Hermitian extension
+of `minkowskiForm` to `ℂ ⊗[ℝ] PolarizationSpace k` (e.g. `BilinForm.baseChange ℂ` applied to the
+conjugate `(Complex.conjAe.toLinearMap).rTensor _` of the first argument, bundled as a
+sesquilinear form; or on `complexMk` representatives `∑ η μμ conj (v μ) w μ`), its positivity,
+its invariance under `baseChange ℂ` of `transport` and under `complexLittleGroupRep`, that the
+two `standardCircularPolarization`s are orthogonal of norm `√2`, and then an inner product space
+on the classes at each momentum; the photon potential-level
 covariance in classes (`exists_momentumSpacePotential_inducedRepresentation_ofSL2C_add_mul` plus
 `complexMk_eq_complexMk_iff` shows the gauge term drops out of the class); the little-group
 action on classes, `complexLittleGroupRep k A (complexMk k v hv)` as the class of the transformed
