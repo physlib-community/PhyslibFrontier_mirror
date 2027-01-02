@@ -34,9 +34,16 @@ is integrable, or bounded and measurable. Where it converges the field is additi
 value and continuous in the bulk point. A boundary value bounded by a constant gives a field
 bounded by that constant times `z ^ (d − Δ)`.
 
-Where the integral converges the field is also differentiable in the bulk. Its radial derivative,
-its second radial derivative and its derivative along the boundary are the integrals over the
-boundary of the same derivatives of the normalised propagator, times the boundary value.
+Where the integral converges the field is also twice differentiable in the bulk. Its radial
+derivative, its second radial derivative, its first and second derivatives along the boundary and
+its flat Laplacian along the boundary are the integrals over the boundary of the same derivatives
+of the normalised propagator, times the boundary value.
+
+So the anti-de Sitter Laplacian of the field is the integral over the boundary of the anti-de
+Sitter Laplacian of the normalised propagator, times the boundary value. The field therefore
+solves the Klein–Gordon equation wherever the integral converges, because the normalised
+propagator does. The squared mass `massSq` is fixed by `massSq * radius² = Δ (Δ − d)`, where
+`radius` is the anti-de Sitter radius.
 
 ## ii. Key results
 
@@ -48,6 +55,12 @@ boundary of the same derivatives of the normalised propagator, times the boundar
 - `EuclideanAdS.hasDerivAt_scalarBulkField` : its radial derivative.
 - `EuclideanAdS.hasDerivAt_deriv_scalarBulkField` : its second radial derivative.
 - `EuclideanAdS.hasFDerivAt_scalarBulkField` : its derivative along the boundary.
+- `EuclideanAdS.hasFDerivAt_fderiv_scalarBulkField_apply` : its second derivative along the
+  boundary.
+- `EuclideanAdS.laplacian_scalarBulkField` : its flat Laplacian along the boundary.
+- `EuclideanAdS.laplaceBeltrami_scalarBulkField_eq_integral` : its anti-de Sitter Laplacian as an
+  integral over the boundary.
+- `EuclideanAdS.laplaceBeltrami_scalarBulkField_sub_mul_eq_zero` : its Klein–Gordon equation.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField` : its behaviour near the boundary, for an
   integrable boundary value.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField_of_bounded` : its behaviour near the boundary,
@@ -62,13 +75,14 @@ boundary of the same derivatives of the normalised propagator, times the boundar
 - D. Linearity and bounds in the boundary value
 - E. Continuity in the bulk
 - F. Derivatives in the bulk
+- G. The Klein–Gordon equation
 
 ## iv. References
 
 * D. Z. Freedman, S. D. Mathur, A. Matusis and L. Rastelli, Correlation functions in the
-  CFT(d)/AdS(d+1) correspondence, section 2, equations (10), the behaviour of the field near the
-  boundary, (12), the delta function on the boundary, (13), the field built from its boundary
-  value, and (15), the scaling dimension of the boundary value.
+  CFT(d)/AdS(d+1) correspondence, section 2, equations (9), the wave equation of the field, (10),
+  the behaviour of the field near the boundary, (12), the delta function on the boundary, (13),
+  the field built from its boundary value, and (15), the scaling dimension of the boundary value.
   <https://ar5iv.labs.arxiv.org/html/hep-th/9804058#S2>.
   [ref: freedman_mathur_matusis_rastelli_1999]
 
@@ -410,12 +424,9 @@ lemma hasFDerivAt_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
   have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
   have hm := aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
     (p := (z, x)) hz hφ
-  have hU : {v : Space d | ∀ y, normalizedScalarBulkToBoundaryPropagator Δ y (z, v) ≤
-      5 ^ Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x)} ∈ 𝓝 x :=
-    ((Continuous.prodMk_right z).tendsto x).eventually
-      (eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ (p := (z, x)) hz)
   simp only [scalarBulkField_eq]
-  refine hasFDerivAt_integral_of_dominated_of_fderiv_le hU
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (eventually_boundary_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ x hz)
     (F := fun v y => normalizedScalarBulkToBoundaryPropagator Δ y (z, v) * φ₀ y)
     (F' := fun v y =>
       φ₀ y • fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v)
@@ -432,5 +443,150 @@ lemma hasFDerivAt_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
       hz).trans (mul_le_mul_of_nonneg_left (hv y) (div_nonneg hΔ₀ hz.le))) (norm_nonneg _)
   · exact (hasFDerivAt_normalizedScalarBulkToBoundaryPropagator
       hz).differentiableAt.hasFDerivAt.mul_const (φ₀ y)
+
+/-- The second derivative of the scalar field in the bulk along the boundary is the integral over
+the boundary of the second derivative of the normalised bulk-to-boundary propagator times the
+boundary value. -/
+lemma hasFDerivAt_fderiv_scalarBulkField_apply (hΔ : d / 2 < Δ) (hz : 0 < z)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y)
+    (w : Space d) :
+    HasFDerivAt (fun v => fderiv ℝ (fun u => scalarBulkField Δ φ₀ (z, u)) v w)
+      (∫ y, φ₀ y • fderiv ℝ (fun v =>
+        fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v w) x) x := by
+  have hm := aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
+    (p := (z, x)) hz hφ
+  have hint (v : Space d) :
+      Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, v) * φ₀ y :=
+    (integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff hΔ (p := (z, x)) (q := (z, v))
+      hz hz).mp hφ
+  have hf : (fun v => fderiv ℝ (fun u => scalarBulkField Δ φ₀ (z, u)) v w) = fun v =>
+      ∫ y, fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v w * φ₀ y := by
+    funext v
+    rw [(hasFDerivAt_scalarBulkField hΔ hz (hint v)).fderiv, ContinuousLinearMap.integral_apply
+      (integrable_smul_fderiv_normalizedScalarBulkToBoundaryPropagator hΔ hz (hint v))]
+    simp only [smul_apply, smul_eq_mul, mul_comm]
+  rw [hf]
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le
+    (eventually_boundary_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ x hz)
+    (F := fun v y =>
+      fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v w * φ₀ y)
+    (F' := fun v y => φ₀ y • fderiv ℝ (fun v' =>
+      fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v' w) v)
+    (Eventually.of_forall fun v => ((ContinuousLinearMap.apply ℝ ℝ w).continuous.comp
+      (continuous_fderiv_normalizedScalarBulkToBoundaryPropagator_left Δ v
+        hz)).aestronglyMeasurable.mul hm) ?_
+    (hm.smul (continuous_fderiv_fderiv_normalizedScalarBulkToBoundaryPropagator_apply_left Δ x w
+      hz).aestronglyMeasurable)
+    (bound := fun y => (4 * Δ ^ 2 + 6 * Δ) / z ^ 2 * ‖w‖ * 5 ^ Δ *
+      ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    (ae_of_all _ fun y v hv => ?_) (hφ.norm.const_mul _) (ae_of_all _ fun y v hv => ?_)
+  · refine ((integrable_smul_fderiv_normalizedScalarBulkToBoundaryPropagator hΔ hz
+      hφ).apply_continuousLinearMap w).congr (ae_of_all _ fun y => ?_)
+    simp only [smul_apply, smul_eq_mul, mul_comm]
+  · have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+    rw [norm_smul, norm_mul, ← mul_assoc, mul_comm,
+      norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le,
+      mul_assoc ((4 * Δ ^ 2 + 6 * Δ) / z ^ 2 * ‖w‖)]
+    exact mul_le_mul_of_nonneg_right
+      ((norm_fderiv_fderiv_normalizedScalarBulkToBoundaryPropagator_apply_le hΔ hz w).trans
+        (mul_le_mul_of_nonneg_left (hv y) (by positivity))) (norm_nonneg _)
+  · exact (hasFDerivAt_fderiv_normalizedScalarBulkToBoundaryPropagator_apply hz
+      w).differentiableAt.hasFDerivAt.mul_const (φ₀ y)
+
+/-- The flat Laplacian along the boundary of the scalar field in the bulk is the integral over the
+boundary of the flat Laplacian of the normalised bulk-to-boundary propagator times the boundary
+value. -/
+lemma laplacian_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y) :
+    Space.laplacian (fun v => scalarBulkField Δ φ₀ (z, v)) x =
+      ∫ y, Space.laplacian (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x *
+        φ₀ y := by
+  have hi (i : Fin d) :=
+    integrable_smul_fderiv_fderiv_normalizedScalarBulkToBoundaryPropagator_apply hΔ hz hφ
+      (Space.basis i)
+  have he (i : Fin d) (y : Space d) : (φ₀ y • fderiv ℝ (fun v => fderiv ℝ (fun u =>
+      normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v (Space.basis i)) x) (Space.basis i) =
+      Space.deriv i (Space.deriv i fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x *
+        φ₀ y := by
+    rw [smul_apply, smul_eq_mul, mul_comm, Space.deriv_eq, Space.deriv_eq_fderiv_fun]
+  simp only [Space.laplacian_eq_sum_snd_deriv, Finset.sum_mul]
+  rw [integral_finsetSum _ fun i _ =>
+    ((hi i).apply_continuousLinearMap (Space.basis i)).congr (ae_of_all _ (he i))]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Space.deriv_eq, Space.deriv_eq_fderiv_fun,
+    (hasFDerivAt_fderiv_scalarBulkField_apply hΔ hz hφ (Space.basis i)).fderiv,
+    ContinuousLinearMap.integral_apply (hi i)]
+  exact integral_congr_ae (ae_of_all _ (he i))
+
+/-!
+
+## G. The Klein–Gordon equation
+
+-/
+
+variable (A : EuclideanAdS d)
+
+/-- The anti-de Sitter Laplacian of the scalar field in the bulk is the integral over the boundary
+of the anti-de Sitter Laplacian of the normalised bulk-to-boundary propagator times the boundary
+value. -/
+lemma laplaceBeltrami_scalarBulkField_eq_integral (hΔ : d / 2 < Δ) {p : ℝ × Space d}
+    (hz : 0 < p.1)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y) :
+    A.laplaceBeltrami (scalarBulkField Δ φ₀) p =
+      ∫ y, A.laplaceBeltrami (normalizedScalarBulkToBoundaryPropagator Δ y) p * φ₀ y := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have hint {s : ℝ} (hs : 0 < s) :
+      Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (s, x) * φ₀ y :=
+    (integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff hΔ (p := (z, x)) (q := (s, x))
+      hz hs).mp hφ
+  have hev : deriv (fun s => scalarBulkField Δ φ₀ (s, x)) =ᶠ[𝓝 z] fun s =>
+      ∫ y, deriv (fun t => normalizedScalarBulkToBoundaryPropagator Δ y (t, x)) s * φ₀ y := by
+    filter_upwards [eventually_gt_nhds hz] with s hs
+    exact (hasDerivAt_scalarBulkField hΔ hs (hint hs)).deriv
+  have h₁ := integrable_deriv_normalizedScalarBulkToBoundaryPropagator_mul hΔ hz hφ
+  have h₂ := integrable_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_mul hΔ hz hφ
+  have hL := integrable_laplacian_normalizedScalarBulkToBoundaryPropagator_mul hΔ hz hφ
+  have he (y : Space d) :
+      A.laplaceBeltrami (normalizedScalarBulkToBoundaryPropagator Δ y) (z, x) * φ₀ y =
+      (z ^ 2 *
+        (deriv (deriv fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z * φ₀ y +
+          Space.laplacian (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x * φ₀ y) +
+      (1 - d) * z *
+        (deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z * φ₀ y)) /
+        A.radius ^ 2 := by
+    rw [A.laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator_eq hz]
+    ring
+  rw [A.laplaceBeltrami_eq hz.ne'
+    (by filter_upwards [eventually_gt_nhds hz] with s hs
+        exact hasDerivAt_scalarBulkField hΔ hs (hint hs))
+    ((hasDerivAt_deriv_scalarBulkField hΔ hz hφ).congr_of_eventuallyEq hev.symm),
+    laplacian_scalarBulkField hΔ hz hφ, integral_congr_ae (ae_of_all _ he), integral_div]
+  congr 1
+  refine Eq.symm ((integral_add ((h₂.add hL).const_mul _) (h₁.const_mul _)).trans ?_)
+  rw [integral_const_mul, integral_const_mul, integral_add' h₂ hL]
+
+/-- The scalar field in the bulk built from a boundary value is an eigenfunction of the anti-de
+Sitter Laplacian with eigenvalue `Δ (Δ − d)` over the squared anti-de Sitter radius, where `Δ` is
+the scaling dimension and `d` the dimension of the boundary. -/
+lemma laplaceBeltrami_scalarBulkField (hΔ : d / 2 < Δ) {p : ℝ × Space d} (hz : 0 < p.1)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y) :
+    A.laplaceBeltrami (scalarBulkField Δ φ₀) p =
+      Δ * (Δ - d) / A.radius ^ 2 * scalarBulkField Δ φ₀ p := by
+  rw [A.laplaceBeltrami_scalarBulkField_eq_integral hΔ hz hφ, scalarBulkField_eq,
+    ← integral_const_mul]
+  refine integral_congr_ae (ae_of_all _ fun y => ?_)
+  dsimp only
+  rw [A.laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator hz, mul_assoc]
+
+/-- The scalar field in the bulk built from a boundary value solves the Klein–Gordon equation in
+anti-de Sitter space when the squared mass times the squared anti-de Sitter radius equals
+`Δ (Δ − d)`, where `Δ` is the scaling dimension and `d` the dimension of the boundary. -/
+lemma laplaceBeltrami_scalarBulkField_sub_mul_eq_zero (hΔ : d / 2 < Δ) {massSq : ℝ}
+    {p : ℝ × Space d} (hm : massSq * A.radius ^ 2 = Δ * (Δ - d)) (hz : 0 < p.1)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y) :
+    A.laplaceBeltrami (scalarBulkField Δ φ₀) p - massSq * scalarBulkField Δ φ₀ p = 0 := by
+  rw [A.laplaceBeltrami_scalarBulkField hΔ hz hφ, ← hm,
+    mul_div_cancel_right₀ _ (pow_ne_zero 2 A.radius_ne_zero), sub_self]
 
 end EuclideanAdS

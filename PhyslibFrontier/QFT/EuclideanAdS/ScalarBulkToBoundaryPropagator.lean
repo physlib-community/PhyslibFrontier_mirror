@@ -397,48 +397,57 @@ lemma hasFDerivAt_scalarBulkToBoundaryPropagator (hz : 0 < z) :
   field_simp
   ring
 
+/-- The derivative along the boundary of the bulk-to-boundary propagator in a fixed boundary
+direction `w` is itself differentiable along the boundary, at positive radial coordinate. -/
+lemma hasFDerivAt_fderiv_scalarBulkToBoundaryPropagator_apply (hz : 0 < z) (w : Space d) :
+    HasFDerivAt (fun v => fderiv ℝ (fun u => scalarBulkToBoundaryPropagator Δ y (z, u)) v w)
+      (scalarBulkToBoundaryPropagator Δ y (z, x) •
+        ((4 * Δ * (Δ + 1) * inner ℝ (x - y) w / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2) • innerSL ℝ (x - y) -
+          (2 * Δ / (z ^ 2 + ‖x - y‖ ^ 2)) • innerSL ℝ w)) x := by
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have hN : HasFDerivAt (fun v => z ^ 2 + ‖v - y‖ ^ 2) (2 • (innerSL ℝ) (x - y)) x := by
+    simpa using (((hasFDerivAt_id x).sub_const y).norm_sq).const_add (z ^ 2)
+  have hf : (fun v => fderiv ℝ (fun u => scalarBulkToBoundaryPropagator Δ y (z, u)) v w) =
+      fun v => -2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, v) * (z ^ 2 + ‖v - y‖ ^ 2)⁻¹) *
+        innerSL ℝ w (v - y) := by
+    funext v
+    rw [(hasFDerivAt_scalarBulkToBoundaryPropagator hz).fderiv, div_eq_mul_inv, smul_apply,
+      innerSL_apply_apply, innerSL_apply_apply, real_inner_comm, smul_eq_mul]
+  have h := (((hasFDerivAt_scalarBulkToBoundaryPropagator (Δ := Δ) (y := y) (x := x) hz).fun_mul
+    ((hasDerivAt_inv hD.ne').comp_hasFDerivAt x hN)).const_mul (-2 * Δ)).fun_mul
+    ((innerSL ℝ w).hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const y))
+  simp only [Function.comp_def, id_eq] at h
+  rw [hf]
+  refine h.congr_fderiv ?_
+  ext u
+  have hu : inner ℝ w u = inner ℝ u w := real_inner_comm _ _
+  have hxy : inner ℝ w (x - y) = inner ℝ (x - y) w := real_inner_comm _ _
+  simp only [add_apply, smul_apply, sub_apply, ContinuousLinearMap.comp_id,
+    innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, Nat.cast_ofNat, hu, hxy]
+  generalize z ^ 2 + ‖x - y‖ ^ 2 = q
+  ring
+
 /-- The flat Laplacian of the bulk-to-boundary propagator along the boundary directions. -/
 lemma laplacian_scalarBulkToBoundaryPropagator (hz : 0 < z) :
     Space.laplacian (fun v => scalarBulkToBoundaryPropagator Δ y (z, v)) x =
       scalarBulkToBoundaryPropagator Δ y (z, x) *
         (4 * Δ * (Δ + 1) * ‖x - y‖ ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2
           - 2 * d * Δ / (z ^ 2 + ‖x - y‖ ^ 2)) := by
-  have hD (w : Space d) : 0 < z ^ 2 + ‖w - y‖ ^ 2 := by positivity
-  have hK (w : Space d) :
-      HasFDerivAt (fun v => scalarBulkToBoundaryPropagator Δ y (z, v))
-      ((-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) / (z ^ 2 + ‖w - y‖ ^ 2))) •
-        innerSL ℝ (w - y)) w := hasFDerivAt_scalarBulkToBoundaryPropagator hz
-  have hN : HasFDerivAt (fun v => z ^ 2 + ‖v - y‖ ^ 2) (2 • (innerSL ℝ) (x - y)) x := by
-    simpa using (((hasFDerivAt_id x).sub_const y).norm_sq).const_add (z ^ 2)
-  have hc := ((hK x).fun_mul
-    ((hasDerivAt_inv (hD x).ne').comp_hasFDerivAt x hN)).const_mul (-2 * Δ)
-  have h₂ := hc.fun_smul ((innerSL ℝ).hasFDerivAt.comp x ((hasFDerivAt_id x).sub_const y))
-  have hf : fderiv ℝ (fun v => scalarBulkToBoundaryPropagator Δ y (z, v)) = fun w =>
-      (-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) * (z ^ 2 + ‖w - y‖ ^ 2)⁻¹)) •
-        innerSL ℝ (w - y) := by
-    funext w
-    rw [(hK w).fderiv, div_eq_mul_inv]
-  rw [Space.laplacian_eq_mathlib_laplacian _ _ (by rw [hf]; exact h₂.differentiableAt),
-    laplacian_eq_iteratedFDeriv_orthonormalBasis _ (Space.basis)]
-  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one, hf]
-  generalize hb : Space.basis = b
-  have hterm (i : Fin d) : fderiv ℝ (fun w =>
-      (-2 * Δ * (scalarBulkToBoundaryPropagator Δ y (z, w) * (z ^ 2 + ‖w - y‖ ^ 2)⁻¹)) •
-        innerSL ℝ (w - y)) x (b i) (b i) =
+  have hterm (i : Fin d) : Space.deriv i
+      (Space.deriv i fun v => scalarBulkToBoundaryPropagator Δ y (z, v)) x =
       scalarBulkToBoundaryPropagator Δ y (z, x) *
-        (4 * Δ * (Δ + 1) * inner ℝ (x - y) (b i) ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2
+        (4 * Δ * (Δ + 1) * inner ℝ (x - y) (Space.basis i) ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2
           - 2 * Δ / (z ^ 2 + ‖x - y‖ ^ 2)) := by
-    have hbi : inner ℝ (b i) (b i) = (1 : ℝ) := b.inner_eq_one i
-    refine (DFunLike.congr_fun (DFunLike.congr_fun h₂.fderiv (b i)) (b i)).trans ?_
-    have happly (v w : Space d) : innerSL ℝ v w = inner ℝ v w := rfl
-    simp only [Function.comp_apply, id_eq, ContinuousLinearMap.comp_id, add_apply, smul_apply,
-      ContinuousLinearMap.smulRight_apply, happly, hbi, smul_eq_mul, nsmul_eq_mul,
-      Nat.cast_ofNat]
-    generalize z ^ 2 + ‖x - y‖ ^ 2 = q
+    rw [Space.deriv_eq, Space.deriv_eq_fderiv_fun,
+      (hasFDerivAt_fderiv_scalarBulkToBoundaryPropagator_apply hz (Space.basis i)).fderiv]
+    simp only [smul_apply, sub_apply, innerSL_apply_apply, smul_eq_mul,
+      Space.basis.inner_eq_one i]
     ring
+  rw [Space.laplacian_eq_sum_snd_deriv]
+  dsimp only
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.mul_sum, Finset.sum_sub_distrib,
-    ← Finset.sum_div, ← Finset.mul_sum, b.sum_sq_inner_left, Finset.sum_const, Finset.card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
+    ← Finset.sum_div, ← Finset.mul_sum, Space.basis.sum_sq_inner_left, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
 /-!

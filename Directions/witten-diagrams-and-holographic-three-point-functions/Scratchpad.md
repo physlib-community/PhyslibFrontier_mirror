@@ -261,6 +261,35 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     the derivative is the integral of `deriv (deriv …) z * φ₀ y`) and `hasFDerivAt_scalarBulkField`
     (derivative `∫ y, φ₀ y • fderiv ℝ (fun v => K y (z, v)) x`). These are the `h₁`, `h₂` that
     `laplaceBeltrami_eq` asks for.
+- The Klein–Gordon equation of the field built from a boundary value, equations (9) and (13) of
+  Freedman et al. Everything here is for `d/2 < Δ` and `z > 0`.
+  - `ScalarBulkToBoundaryPropagator.lean`, section E:
+    `hasFDerivAt_fderiv_scalarBulkToBoundaryPropagator_apply`, the derivative along the boundary of
+    `fun v => fderiv ℝ (fun u => K (z, u)) v w` for a fixed direction `w`. The proof of
+    `laplacian_scalarBulkToBoundaryPropagator` now uses it (same statement, shorter proof).
+  - `NormalizedScalarBulkToBoundaryPropagator.lean`, section D: the same second derivative for the
+    normalised propagator (`hasFDerivAt_fderiv_…_apply`), its bound `norm_fderiv_fderiv_…_apply_le`
+    (`(4 * Δ ^ 2 + 6 * Δ) / z ^ 2 * ‖w‖` times the propagator), its continuity in the boundary
+    point (`continuous_fderiv_fderiv_…_apply_left`). With the propagator times `f` integrable
+    over the boundary point, so are the second radial derivative times `f`
+    (`integrable_deriv_deriv_…_mul`), `f y • fderiv …` for the first and second derivatives along
+    the boundary (`integrable_smul_fderiv_…`, `integrable_smul_fderiv_fderiv_…_apply`) and the flat
+    Laplacian times `f` (`integrable_laplacian_…_mul`). Section A:
+    `eventually_boundary_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul`, the `5 ^ Δ` bound
+    for `v` near `x` at fixed `z`, beside the radial one. Section E:
+    `laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator_eq` (`laplaceBeltrami_eq` for the
+    normalised propagator, with `deriv` and `Space.laplacian` left unevaluated) and
+    `laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator` (eigenvalue
+    `Δ (Δ − d) / radius²`), from which the `…_sub_mul_eq_zero` form is now proved.
+  - `ScalarBulkField.lean`, section F, with integrability of the field's integrand at `(z, x)` as
+    the only hypothesis on the boundary value: `hasFDerivAt_fderiv_scalarBulkField_apply` (the
+    second derivative along the boundary, one direction fixed) and `laplacian_scalarBulkField`
+    (the flat Laplacian of the field is the integral of the flat Laplacian of the normalised
+    propagator times `φ₀`). New section G: `laplaceBeltrami_scalarBulkField_eq_integral` (the
+    anti-de Sitter Laplacian of the field is the integral of the anti-de Sitter Laplacian of the
+    normalised propagator times `φ₀`), `laplaceBeltrami_scalarBulkField` (eigenvalue
+    `Δ (Δ − d) / radius²`) and `laplaceBeltrami_scalarBulkField_sub_mul_eq_zero`, the Klein–Gordon
+    equation for `massSq * radius² = Δ (Δ − d)`.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -354,10 +383,8 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
   `Mathlib.Analysis.Calculus.ParametricIntegral`) need `(F := …) (F' := …)` given explicitly. The
   radial neighbourhood is `{s | z / 2 < s ∧ ∀ y, K y (s, x) ≤ 5 ^ Δ * K y (z, x)}`, given directly
   by `eventually_radial_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul` (an `∀ᶠ` statement is
-  accepted where `_ ∈ 𝓝 z` is asked for). Along the boundary it is
-  `eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul` composed with
-  `Continuous.prodMk_right z`, used once so far; if the second boundary derivatives need it again,
-  make it a lemma beside the radial one. The bound is a
+  accepted where `_ ∈ 𝓝 z` is asked for). Along the boundary it is given by
+  `eventually_boundary_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul`. The bound is a
   constant times the norm of the field's integrand at `(z, x)`. State a second derivative as
   `HasDerivAt (deriv fun s => …)` and use `HasDerivAt.congr_of_eventuallyEq`, since `deriv` has
   its explicit form only at `s > 0`.
@@ -367,47 +394,26 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 - Inequalities with `(z ^ 2 + ‖x - y‖ ^ 2)⁻¹`: give `nlinarith` the facts
   `z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ ≤ z⁻¹` and `0 < z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹`, and keep powers of
   `z⁻¹` as `z⁻¹ ^ 2` (`inv_pow`), not `(z ^ 2)⁻¹`.
+- Applying a sum, difference or multiple of continuous linear maps to a vector: `simp only` with
+  the root lemmas `add_apply`, `sub_apply`, `smul_apply` (there is no `ContinuousLinearMap.add_apply`
+  in this Mathlib) and `innerSL_apply_apply`.
+- An integral of continuous linear maps applied to a vector: `ContinuousLinearMap.integral_apply`
+  needs integrability of the maps, here `integrable_smul_fderiv_…`; integrability of the values
+  then follows by `Integrable.apply_continuousLinearMap`. A second derivative in the basis
+  directions is turned into `Space.deriv i (Space.deriv i f) x` by
+  `rw [Space.deriv_eq, Space.deriv_eq_fderiv_fun]`.
+- `integral_add` with `(h₁.add h₂).const_mul _` as a hypothesis does not rewrite, because the
+  integrand is then a sum of functions. Use it as a term with `.trans`, then `integral_add'`.
+- The AdS₄ `bulkToBoundaryPropagator` belongs to the direction on Witten diagrams and flat-space
+  Feynman integrals. Its covariance under the conformal maps of the boundary is one rewrite away
+  through `bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator`, if that direction needs it.
 
 ## What is left
 
-The direction's targets (the propagator and its Klein–Gordon equation, the three-point diagram,
-its conformal dependence on the separations, and the coefficient in Gamma functions where the
-integral converges) are all in the library, and so are the three-point function with the coupling,
-sign and normalised propagators, the delta-function limit of the normalised propagator, the field
-built from a boundary value with the convergence of its integral, its linearity, its continuity
-and its first derivatives in the bulk with its second radial derivative, and the operator at
-infinity as a limit. One thing would round it off, the Klein–Gordon equation of the field built
-from a boundary value. Two steps remain, small enough for one change:
-
-1. The second derivatives of `scalarBulkField` along the boundary and its flat Laplacian.
-   `Space.deriv i f x` is `fderiv ℝ f x (Space.basis i)`, so work with one direction `w` at a time:
-   - In `ScalarBulkToBoundaryPropagator.lean`, `HasFDerivAt (fun v => fderiv ℝ (fun u => K (z, u))
-     v w) (K (z, x) • ((4 * Δ * (Δ + 1) * inner ℝ (x - y) w / q ^ 2) • innerSL ℝ (x - y) -
-     (2 * Δ / q) • innerSL ℝ w)) x` with `q = z ^ 2 + ‖x - y‖ ^ 2`. This statement was checked to
-     compile: rewrite the function as `-2 * Δ * (K (z, v) * q⁻¹) * innerSL ℝ w (v - y)` by `funext`,
-     take `fun_mul` of the derivatives used in `laplacian_scalarBulkToBoundaryPropagator`, then
-     `simp only [Function.comp_def, id_eq] at h`, `congr_fderiv`, `ext`, `simp only`, `ring`. The
-     Laplacian of the propagator then follows from `Space.laplacian_eq_sum_snd_deriv` (`dsimp only`
-     after it), `Space.deriv_eq`, `Space.deriv_eq_fderiv_fun` and `Space.basis.sum_sq_inner_left`,
-     and its proof can be shortened to use the new lemma. It was left out only to keep the change
-     within the size limit.
-   - The same for the normalised propagator (`const_mul`, `congr_fderiv`), its bound
-     `(4 * Δ ^ 2 + 6 * Δ) / z ^ 2 * ‖w‖` times the propagator (`norm_sub_le`, `innerSL_apply_norm`,
-     `abs_real_inner_le_norm`, `‖x - y‖² / q² ≤ 1 / z²`), its continuity in the boundary point, and
-     integrability of `f y • fderiv …` for the first and second derivatives (`Integrable.mono'`
-     as in `integrable_deriv_normalizedScalarBulkToBoundaryPropagator_mul`).
-   - In `ScalarBulkField.lean`: `fderiv` of the field at `v` applied to `w` is
-     `∫ y, φ₀ y • fderiv … v w` (`hasFDerivAt_scalarBulkField` and
-     `ContinuousLinearMap.integral_apply`), then `hasFDerivAt_integral_of_dominated_of_fderiv_le`
-     once more, and `Space.laplacian_eq_sum_snd_deriv` with `integral_finset_sum` gives
-     `Space.laplacian (fun v => scalarBulkField Δ φ₀ (z, v)) x =
-     ∫ y, Space.laplacian (fun v => K y (z, v)) x * φ₀ y`.
-2. The Klein–Gordon equation of `scalarBulkField` at `z > 0`, for `massSq * radius² = Δ (Δ − d)`:
-   `laplaceBeltrami_eq` for the field with the derivatives in Done and the Laplacian of step 1,
-   `laplaceBeltrami_eq` for the normalised propagator under the integral (`integral_add`,
-   `integral_const_mul`; this needs integrability of the second radial derivative times `φ₀`, as
-   in `integrable_deriv_…_mul`), then the equation of the normalised propagator.
-
-A smaller thing nobody has asked for yet, only if a later change needs it: covariance of the AdS₄
-`bulkToBoundaryPropagator` under the conformal maps of the boundary, now one rewrite away through
-`bulkToBoundaryPropagator_eq_scalarBulkToBoundaryPropagator`.
+Nothing. The direction is marked finished in `Status`. Its targets are all in the library: the
+propagator and its Klein–Gordon equation, the three-point diagram, its conformal dependence on the
+separations, and the coefficient in Gamma functions with the exact range of scaling dimensions
+where the integral converges. Beyond them the library has the three-point function with the
+coupling, sign and normalised propagators, the delta-function limit of the normalised propagator,
+the operator at infinity as a limit, and the field built from a boundary value with its
+convergence, linearity, continuity, derivatives and Klein–Gordon equation.
