@@ -8,6 +8,7 @@ module
 public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.FeynmanParameterOctant
 public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.MasslessBoxIntegral
 public import PhyslibFrontier.QFT.PerturbationTheory.ScalarPropagator.PowerIntegral
+public import PhyslibFrontier.SpaceAndTime.Space.ConformalCrossRatio
 /-!
 
 # The second Symanzik polynomial of the massless box integral
@@ -23,17 +24,24 @@ points of the product of their two Feynman parameters times their squared distan
 integral is then `π ^ 2` times the integral of the inverse square of this polynomial over the
 Feynman parameters. We fix the Feynman parameter of the first external point to one.
 
+Rescaling each Feynman parameter by a ratio of squared distances takes a ratio of squared
+distances out of the polynomial. What remains depends on the external points only through
+their two conformal cross-ratios.
+
 ## ii. Key results
 
 - `FeynmanParametrisation.masslessBoxSecondSymanzikPolynomial` is the polynomial.
 - `FeynmanParametrisation.masslessBoxIntegral_eq_integral_feynmanParameterOctant` is the
   Feynman parameter representation of the box integral.
+- `FeynmanParametrisation.masslessBoxSecondSymanzikPolynomial_div_mul` writes the polynomial,
+  in rescaled Feynman parameters, through the two conformal cross-ratios of the external points.
 
 ## iii. Table of contents
 
 - A. The second Symanzik polynomial
 - B. Completing the square in the integration point
 - C. The Feynman parameter representation
+- D. Feynman parameters rescaled to the conformal cross-ratios
 
 ## iv. References
 
@@ -198,6 +206,34 @@ lemma masslessBoxIntegral_eq_integral_feynmanParameterOctant (hp : Function.Inje
         (masslessBoxSecondSymanzikPolynomial p a ^ 2)⁻¹).aestronglyMeasurable,
     ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofNat,
     ENNReal.toReal_ofReal (by positivity)]
+  ring
+
+/-!
+
+## D. Feynman parameters rescaled to the conformal cross-ratios
+
+-/
+
+/-- With each Feynman parameter rescaled by a ratio of squared distances between the external
+points, the second Symanzik polynomial of the massless box integral is a ratio of squared
+distances times a polynomial in the new parameters, the components of `t`, whose coefficients
+are one or a conformal cross-ratio of the external points. -/
+lemma masslessBoxSecondSymanzikPolynomial_div_mul (hp : Function.Injective p) (t : ℝ × ℝ × ℝ) :
+    masslessBoxSecondSymanzikPolynomial p
+        (‖p 0 - p 2‖ ^ 2 / ‖p 1 - p 2‖ ^ 2 * t.1, ‖p 0 - p 1‖ ^ 2 / ‖p 1 - p 2‖ ^ 2 * t.2.1,
+          ‖p 0 - p 1‖ ^ 2 / ‖p 1 - p 3‖ ^ 2 * t.2.2) =
+      ‖p 0 - p 1‖ ^ 2 * ‖p 0 - p 2‖ ^ 2 / ‖p 1 - p 2‖ ^ 2 *
+        (t.1 + t.2.1 + t.1 * t.2.1 + t.1 * t.2.2 +
+          Space.conformalCrossRatio (p 0) (p 3) (p 2) (p 1) * t.2.2 +
+          Space.conformalCrossRatio (p 0) (p 1) (p 2) (p 3) * t.2.1 * t.2.2) := by
+  have h (i j : Fin 4) (hij : i ≠ j) : ‖p i - p j‖ ≠ 0 :=
+    norm_ne_zero_iff.mpr (sub_ne_zero.mpr (hp.ne hij))
+  have h02 := h 0 2 (by decide)
+  have h12 := h 1 2 (by decide)
+  have h13 := h 1 3 (by decide)
+  rw [masslessBoxSecondSymanzikPolynomial_eq, Space.conformalCrossRatio_eq,
+    Space.conformalCrossRatio_eq, norm_sub_rev (p 2) (p 1), norm_sub_rev (p 3) (p 1)]
+  field_simp
   ring
 
 end FeynmanParametrisation

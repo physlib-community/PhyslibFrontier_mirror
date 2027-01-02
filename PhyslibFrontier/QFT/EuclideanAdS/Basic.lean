@@ -104,6 +104,20 @@ AdS₄. -/
 lemma boundaryPoint_injective : Function.Injective boundaryPoint :=
   (Space.slice 3).symm.injective.comp (Prod.mk_right_injective 0)
 
+/-- The distance in four-dimensional Euclidean space between two points of the boundary
+hyperplane of Euclidean AdS₄ is the distance between their boundary positions. -/
+lemma norm_boundaryPoint_sub_boundaryPoint (y y' : Space 3) :
+    ‖boundaryPoint y - boundaryPoint y'‖ = ‖y - y'‖ := by
+  rw [boundaryPoint, boundaryPoint, ← map_sub, Prod.mk_sub_mk, sub_zero,
+    Space.norm_slice_symm_eq, norm_zero, zero_pow two_ne_zero, zero_add,
+    Real.sqrt_sq (norm_nonneg _)]
+
+/-- The embedding of the boundary of Euclidean AdS₄ into four-dimensional Euclidean space
+preserves distances. -/
+lemma isometry_boundaryPoint : Isometry boundaryPoint :=
+  Isometry.of_dist_eq fun y y' => by
+    rw [dist_eq_norm, dist_eq_norm, norm_boundaryPoint_sub_boundaryPoint]
+
 /-- The boundary of Euclidean AdS₄ in Poincaré coordinates is the hyperplane where the last
 coordinate vanishes. -/
 lemma mem_range_boundaryPoint_iff {X : Space 4} : X ∈ range boundaryPoint ↔ X 3 = 0 := by
