@@ -68,12 +68,21 @@ namespace FeynmanParametrisation
 the first propagator is fixed to one. The three remaining weights are positive. -/
 def feynmanParameterOctant : Set (ℝ × ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0 ×ˢ Ioi 0
 
+lemma feynmanParameterOctant_eq : feynmanParameterOctant = Ioi 0 ×ˢ Ioi 0 ×ˢ Ioi 0 := rfl
+
 lemma mem_feynmanParameterOctant {a : ℝ × ℝ × ℝ} :
     a ∈ feynmanParameterOctant ↔ 0 < a.1 ∧ 0 < a.2.1 ∧ 0 < a.2.2 := by
   simp only [feynmanParameterOctant, mem_prod, mem_Ioi]
 
 lemma measurableSet_feynmanParameterOctant : MeasurableSet feynmanParameterOctant :=
   measurableSet_Ioi.prod (measurableSet_Ioi.prod measurableSet_Ioi)
+
+lemma isOpen_feynmanParameterOctant : IsOpen feynmanParameterOctant :=
+  isOpen_Ioi.prod (isOpen_Ioi.prod isOpen_Ioi)
+
+lemma volume_feynmanParameterOctant_pos : 0 < volume feynmanParameterOctant :=
+  isOpen_feynmanParameterOctant.measure_pos volume
+    ⟨(1, 1, 1), mem_feynmanParameterOctant.mpr ⟨one_pos, one_pos, one_pos⟩⟩
 
 /-!
 

@@ -70,7 +70,24 @@ Euclidean AdS₄. Put further AdS objects (propagators, diagrams) there.
   and `..._comp_swap_right` (`FeynmanParameterOctant.lean`), which exchange two Feynman
   parameters in a Bochner integral with no integrability hypothesis.
 
-What worked: keep everything in `∫⁻` with `ENNReal.ofReal` until the last line, so no
+- The box function at all positive cross-ratios (`MasslessBoxFunction.lean`, sections D and
+  E). Its integrand now has a name, `masslessBoxFunctionIntegrand u v t`, with
+  `masslessBoxFunctionIntegrand_eq`, `_nonneg`, `_pos` and measurability (`fun_prop`);
+  `masslessBoxFunction_eq` now states the integral of this integrand. The bound
+  `masslessBoxFunctionIntegrand_le_mul` compares the integrand at `(u, v)` with `1 / c²` times
+  the integrand at `(u₀, v₀)` when `c u₀ ≤ u`, `c v₀ ≤ v`, `0 < c ≤ 1`. From it and
+  `masslessBoxFunction_pos` at the four basis vectors of `Space 4`:
+  `integrableOn_masslessBoxFunctionIntegrand`, `masslessBoxFunction_pos_of_pos`,
+  `masslessBoxFunction_le_of_le` (the function does not increase with `u` and `v`) and
+  `continuousOn_masslessBoxFunction` (on `Ioi 0 ×ˢ Ioi 0`, dominated convergence), all for
+  positive `u`, `v`. `masslessBoxFunction_eq_integral_Ioi_prod_Ioi`: for `0 ≤ u`, `0 ≤ v`,
+  `F u v = ∫ ((1 + s.1 + s.2)(s.1 + v s.2 + u s.1 s.2))⁻¹` over `s ∈ (0, ∞)²`, from
+  `lintegral_Ioi_masslessBoxFunctionIntegrand` (the integral over the first parameter).
+  `FeynmanParameterOctant.lean` has `isOpen_feynmanParameterOctant` and
+  `volume_feynmanParameterOctant_pos`.
+
+What worked: a Bochner integral that is not zero is integrable (`integral_undef`), which turns
+a positivity result into a convergence result. Keep everything in `∫⁻` with `ENNReal.ofReal` until the last line, so no
 integrability is needed; `lintegral_lintegral_swap` wants `Measurable (Function.uncurry F)`,
 which `fun_prop` proves once `measurable_scalarPropagator` is tagged. In docstrings call `X` the
 integration point, as `masslessBoxIntegrand` does. Writing the combined
@@ -85,12 +102,13 @@ Next steps for the box integral and the contact diagram:
   contactDiagram Δ y` for a permutation `σ` of the external points (`Equiv.prod_comp` on the
   integrands). Not needed for the symmetries of `masslessBoxFunction`, which are proved
   directly.
-- Convergence and positivity of `masslessBoxFunction u v` for all positive `u`, `v`. Only the
-  cross-ratios of four distinct points of `Space 4` are covered. Either show which pairs
-  `(u, v)` are such cross-ratios (the paper writes them through a complex variable `ζ`, section
-  3.1.3, with the points in another order than ours), or bound the integrand directly: the
-  integral over `t₁` is `1 / ((t₂ + v t₃ + u t₂t₃)(1 + t₂ + t₃))` by
-  `lintegral_Ioi_scalarPropagator_add_mul_pow` with `n = 0`.
+- Carry on from the two-parameter form of `masslessBoxFunction`: the integral over `s.1` of
+  `1 / ((1 + s.1 + s.2)(s.1 + v s.2 + u s.1 s.2))` is a logarithm divided by
+  `(1 + s.2)(1 + u s.2) - v s.2`, which can vanish, so treat that point with care. This is
+  the route to the closed form (paper appendix B.1).
+- Which pairs `(u, v)` are the cross-ratios of four distinct points (the paper writes them
+  through a complex variable `ζ`, section 3.1.3, with the points in another order than ours).
+  No longer needed for convergence, only to compare with the paper's closed form.
 - `norm_sub_boundaryPoint_sq` (`‖X - boundaryPoint y‖ ^ 2 = X 3 ^ 2 +
   ‖(Space.slice 3 X).2 - y‖ ^ 2`) is still not stated. It was not needed for convergence.
 
