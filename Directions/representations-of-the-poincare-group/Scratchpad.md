@@ -3732,9 +3732,9 @@ cited Peskin–Schroeder §3.6 with Parity (physics) `#Quantum_field_theory` and
 Next (not done): the Dirac equation for the parity and time-reversed fields of `L²` states follows
 from `diracOperator_gamma_inl_zero_parity_smul_eq_smul` / `diracOperator_timeReversal_eq_smul` applied to
 the dense smooth states (not stated); parity and time reversal for the massless Dirac (helicity)
-fields (parity exchanges the chiralities); parity and time reversal for the helicity spaces (both reverse the momentum; parity reverses the
-helicity, time reversal keeps it; `parityConjugation` of the light-front boost is not upper
-triangular, so the helicity case needs its own Wigner computation); parity and time reversal of
+fields (parity exchanges the chiralities); time reversal for the helicity spaces, and parity on
+their `L²` spaces (parity on helicity wave functions is done, see `InducedParity.lean` below);
+parity and time reversal of
 the light-front spin space and of the spin-one operators' helicity (no spin-one helicity operator
 yet).
 
@@ -4323,3 +4323,44 @@ resolve for CLMs here; close `… = 0 f` by `exact` (defeq); to use `IsUnit` of 
 and apply `congrArg (fun T => T g) u.inv_mul`; `(l'.rev : ℕ) + l' = n` by `rw [Fin.val_rev]; omega`.
 Next for helicity: the spectrum for other measures (with `0` added when zero spatial momentum
 carries weight), helicity under boosts along the momentum, light-front helicity.
+
+Done: parity on every induced representation (wave functions, no measure yet). New
+`SL2C/ParityLittleGroupEquiv.lean`: `Lorentz.SL2C.parityLittleGroupEquiv J hJ`, the automorphism
+`X ↦ parityConjugation (J * X * J⁻¹)` of the lifted little group of `q`, for any `J : SL(2, ℂ)` with
+`hJ : toLorentzGroup J • q = parity • q` (`coe_…_apply`, `coe_…_symm_apply` are `rfl`). Helpers
+in `SL2C/ParityConjugation.lean`: `parityConjugation_mem_comap_stabilizer` (little group of `p` to
+that of `parity • p`) and `parityConjugation_mul_mem_comap_stabilizer` (`parityConjugation J * J`
+fixes `q`). New `Poincare/ParityWignerElement.lean`: `ISL2C.parityWignerElement L J p =
+parityConjugation (J * (L p)⁻¹) * L (parity • p)` (any function `L`),
+`parityWignerElement_mem_comap_stabilizer` (`L` standard, `p` on the orbit),
+`wignerElement_parity_smul` (the Wigner element of `g` at `parity • p` is
+`N(g' p)⁻¹ * parityConjugation (J * W(g', p) * J⁻¹) * N(p)`, `g' = ⟨b, parityConjugation g.lorentz⟩`,
+any `b`; pure algebra, no orbit hypothesis), the square
+`parityConjugation_mul_mul_inv_mul_parityWignerElement_parity_smul` (`= parityConjugation J * J`).
+New
+`Poincare/InducedParity.lean`: `ISL2C.inducedParity L J hJ D` (linear map on `orbit q → V`,
+`ψ k ↦ D ⟨N k, _⟩ (ψ (momentumReversal q k))`; `_apply` is `rfl`), `norm_inducedParity_apply`
+(unitary `D`), `inducedParity_inducedParity` (twice: `D ⟨parityConjugation J * J, _⟩`; for `J` in
+`SU(2)` this is `D ⟨J * J, _⟩`, e.g. `D (-1)` for the rotation by `π` about y),
+`inducedParity_inducedRepresentation` (`P (U_D(g) ψ) = U_{D ∘ σ}(⟨parity • a, parityConjugation A⟩)
+(P ψ)`) and the helicity case `inducedParity_inducedRepresentation_helicityRepresentation`
+(label `n` to `-n`). `HelicityPhase.lean` section B `helicityPhase_parityLittleGroupEquiv`
+(inverse phase, any reversing `J`: only `J.1 1 1 = 0` and `det J = 1` are used, read off with
+`toLorentzGroup_smul_masslessMomentum_eq_iff`), `HelicityRep.lean` section H
+`helicityRepresentation_comp_parityLittleGroupEquiv`. Proof tips: after
+`congrArg₂ (fun A v => D A v) (Subtype.ext ?_) _`, `dsimp only` removes `↑⟨x, h⟩` before rewriting
+orbit points (else motive errors); `Lorentz.Vector.toLorentzGroup_smul_masslessMomentum_eq_iff`
+plus `parity_smul_apply` gives the entries of any reversing `J`; a reversing `J` exists by
+`exists_toLorentzGroup_smul_masslessMomentum_eq` (`0 < E`). Next (left out to stay within 500
+lines, written and checked, about 90 lines): the massive case, `parityWignerElement (standardBoost
+c hm) 1 p = 1` (`rw [parityWignerElement, one_mul, standardBoost_parity_smul_eq_parityConjugation,
+map_inv, inv_mul_cancel]`), `parityLittleGroupEquiv 1 hJ = MulEquiv.refl _` at `restMomentum`
+(`m ≠ 0`, via `parityConjugation_of_mem_specialUnitaryGroup` and
+`mem_comap_stabilizer_restMomentum_iff`; needs the import of `RestMomentum/Basic.lean`), so with the
+standard boosts `inducedParity` is `ψ ↦ ψ ∘ momentumReversal` and keeps `D` (the wave-function
+analogue of `paritySpin`). Then: the `L²` version on
+`inducedUnitaryRepresentationHelicity` (needs measurability of `k ↦ (parityWignerElement (lightFrontBoost c hE) J k).1`,
+from that of `lightFrontBoost`, and the measure kept by `momentumReversal` on the
+massless orbit, the analogue of `measurePreserving_momentumReversal`), possibly an explicit formula
+for `N` with `lightFrontBoost` and `J = rotationAxis 1 π`, and time reversal the same way
+(antilinear, `D` conjugated).

@@ -39,6 +39,11 @@ one-particle spaces.
 - `Lorentz.SL2C.parityConjugation_parityConjugation` : it is its own inverse.
 - `Lorentz.SL2C.parityConjugation_of_mem_specialUnitaryGroup` : it fixes the lifts of rotations.
 - `Lorentz.SL2C.parityConjugation_of_isHermitian` : it inverts the lifts of pure boosts.
+- `Lorentz.SL2C.parityConjugation_mem_comap_stabilizer` : it sends the lifted little group of a
+  four-momentum to that of its parity transform.
+- `Lorentz.SL2C.parityConjugation_mul_mem_comap_stabilizer` : for an `SL(2, ℂ)` matrix `J` taking a
+  four-momentum to its parity transform, the product of `J` with its parity conjugate leaves the
+  four-momentum unchanged.
 - `Lorentz.SL2C.momentumReversal_toRestrictedLorentzGroup_parityConjugation_smul` : momentum
   reversal turns the Lorentz transformation of `A` into that of its parity conjugate.
 
@@ -149,6 +154,27 @@ lemma toLorentzGroup_parityConjugation_smul_parity_smul (A : SL(2, ℂ)) (v : Lo
     toLorentzGroup (parityConjugation A) • (LorentzGroup.parity : LorentzGroup 3) • v =
       (LorentzGroup.parity : LorentzGroup 3) • toLorentzGroup A • v := by
   rw [toLorentzGroup_parityConjugation, mul_smul, mul_smul, LorentzGroup.parity_smul_parity_smul]
+
+/-- Parity conjugation sends the lifted little group of a four-momentum `p` to the lifted little
+group of its parity transform. -/
+lemma parityConjugation_mem_comap_stabilizer {A : SL(2, ℂ)} {p : Lorentz.Vector 3}
+    (hA : A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) p).comap
+      toRestrictedLorentzGroup) :
+    parityConjugation A ∈ (MulAction.stabilizer (LorentzGroup.restricted 3)
+      ((LorentzGroup.parity : LorentzGroup 3) • p)).comap toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Subgroup.smul_def,
+    coe_toRestrictedLorentzGroup] at hA ⊢
+  rw [toLorentzGroup_parityConjugation_smul_parity_smul, hA]
+
+/-- For an `SL(2, ℂ)` matrix `J` taking the four-momentum `q` to its parity transform, the product
+of `J` with its parity conjugate leaves `q` unchanged. -/
+lemma parityConjugation_mul_mem_comap_stabilizer {J : SL(2, ℂ)} {q : Lorentz.Vector 3}
+    (hJ : toLorentzGroup J • q = (LorentzGroup.parity : LorentzGroup 3) • q) :
+    parityConjugation J * J ∈ (MulAction.stabilizer (LorentzGroup.restricted 3) q).comap
+      toRestrictedLorentzGroup := by
+  rw [Subgroup.mem_comap, MulAction.mem_stabilizer_iff, Subgroup.smul_def,
+    coe_toRestrictedLorentzGroup, map_mul, mul_smul, hJ,
+    toLorentzGroup_parityConjugation_smul_parity_smul, hJ, LorentzGroup.parity_smul_parity_smul]
 
 /-- On an orbit of four-momenta, reversing the momentum after the Lorentz transformation of the
 parity conjugate of an `SL(2, ℂ)` matrix `A` is the same as reversing the momentum before the

@@ -62,6 +62,9 @@ Inducing a helicity representation to the Poincaré cover, with
 `Lorentz.ISL2C.inducedRepresentation`, gives the one-particle states of a massless particle of
 definite helicity.
 
+Parity acts on the little group through `Lorentz.SL2C.parityLittleGroupEquiv`. It turns the
+helicity representation for `n` into the one for `-n`, so parity reverses the helicity.
+
 ## ii. Key results
 
 - `Lorentz.Vector.helicityRepresentation` : the helicity representation of the lifted massless
@@ -115,6 +118,8 @@ definite helicity.
   representation, states of different helicity are orthogonal.
 - `Lorentz.Vector.isInternal_iInf_eigenspace_helicityRepresentation` : such a representation is
   the orthogonal direct sum of its spaces of states of definite helicity.
+- `Lorentz.Vector.helicityRepresentation_comp_parityLittleGroupEquiv` : parity on the little group
+  turns the helicity representation for `n` into the one for `-n`.
 
 ## iii. Table of contents
 
@@ -125,6 +130,7 @@ definite helicity.
 - E. Classification up to equivalence
 - F. Finite-dimensional unitary representations
 - G. Decomposition into states of definite helicity
+- H. Parity
 
 ## iv. References
 
@@ -144,6 +150,8 @@ definite helicity.
   isomorphic to the two-dimensional Euclidean group.
   <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
   [ref: wigner_1939]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, parity on massless one-particle
+  states, which reverses the helicity. [ref: weinberg1995_qft1]
 
 -/
 
@@ -733,6 +741,24 @@ lemma isInternal_iInf_eigenspace_helicityRepresentation
     refine Submodule.mem_iSup_of_mem (n i) ((Submodule.mem_iInf _).2 fun A => ?_)
     exact Module.End.mem_eigenspace_iff.2 (hn i A)
   rw [hO.isInternal_iff, htop, Submodule.top_orthogonal_eq_bot]
+
+/-!
+
+## H. Parity
+
+-/
+
+/-- Parity on the lifted little group of a massless particle moving along the z axis turns the
+helicity representation for the integer `n` into the one for `-n`. -/
+lemma helicityRepresentation_comp_parityLittleGroupEquiv (hE : E ≠ 0) (n : ℤ) {J : SL(2, ℂ)}
+    (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3)) :
+    (helicityRepresentation c hE n).comp (parityLittleGroupEquiv J hJ).toMonoidHom =
+      helicityRepresentation c hE (-n) := by
+  refine MonoidHom.ext fun X => LinearMap.ext fun v => ?_
+  rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, helicityRepresentation_apply,
+    helicityRepresentation_apply, helicityPhase_parityLittleGroupEquiv, Circle.coe_inv,
+    _root_.inv_zpow']
 
 end Vector
 

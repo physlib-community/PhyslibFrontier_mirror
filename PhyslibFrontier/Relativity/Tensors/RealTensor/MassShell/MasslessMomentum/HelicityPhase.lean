@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.MasslessMomentum.Basic
+public import PhyslibFrontier.Relativity.SL2C.ParityLittleGroupEquiv
 /-!
 
 # The helicity phase of the massless little group
@@ -36,6 +37,10 @@ helicity `-n / 2`, such as the photon with `n = ± 2`. A rotation by `2 π` give
 half-integer helicities need the double cover. The second case gives the continuous-spin
 particles, also called infinite-spin particles.
 
+Parity reverses the momentum. Followed by a Lorentz transformation that brings the momentum back
+to the z axis, it acts on the little group. It replaces the helicity phase by its inverse, so
+parity reverses the helicity.
+
 ## ii. Key results
 
 - `Lorentz.Vector.helicityPhase` : the phase of a little-group element, as a group homomorphism
@@ -46,10 +51,13 @@ particles, also called infinite-spin particles.
   direction of motion.
 - `Lorentz.Vector.continuous_helicityPhase` : the helicity phase depends continuously on the
   little-group element.
+- `Lorentz.Vector.helicityPhase_parityLittleGroupEquiv` : parity on the little group inverts the
+  helicity phase, so parity reverses the helicity.
 
 ## iii. Table of contents
 
 - A. The helicity phase
+- B. Parity
 
 ## iv. References
 
@@ -70,6 +78,8 @@ particles, also called infinite-spin particles.
   not.
   <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/197>.
   [ref: wigner_1939]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, parity on massless one-particle
+  states, which reverses the helicity. [ref: weinberg1995_qft1]
 
 -/
 
@@ -159,6 +169,39 @@ lemma helicityPhase_surjective (hE : E ≠ 0) : Function.Surjective (helicityPha
     (mem_comap_stabilizer_masslessMomentum_iff_exists_eq hE D).mpr
       ⟨w, 0, Circle.norm_coe w, rfl⟩
   exact ⟨⟨D, hD⟩, Circle.ext (by simp [D])⟩
+
+/-!
+
+## B. Parity
+
+-/
+
+/-- Parity on the lifted little group of a massless particle moving along the z axis replaces the
+helicity phase by its inverse. -/
+lemma helicityPhase_parityLittleGroupEquiv (hE : E ≠ 0) {J : SL(2, ℂ)}
+    (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3))
+    (X : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
+      toRestrictedLorentzGroup) :
+    helicityPhase c hE (parityLittleGroupEquiv J hJ X) = (helicityPhase c hE X)⁻¹ := by
+  have hJ11 : J.1 1 1 = 0 := by
+    have h := ((toLorentzGroup_smul_masslessMomentum_eq_iff J _).1 hJ).1
+    simp [parity_smul_apply, masslessMomentum_apply_inl, masslessMomentum_apply_inr,
+      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, hE, c.val_ne_zero] at h
+    exact h
+  have hX01 : (X : SL(2, ℂ)).1 0 1 = 0 := ((mem_comap_stabilizer_masslessMomentum_iff hE _).1 X.2).1
+  have hdet := J.2
+  rw [Matrix.det_fin_two, hJ11] at hdet
+  refine Circle.ext ?_
+  rw [helicityPhase_apply, Circle.coe_inv_eq_conj, helicityPhase_apply,
+    coe_parityLittleGroupEquiv_apply, coe_parityConjugation, mul_inv_rev, mul_inv_rev, inv_inv]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_inv,
+    Matrix.conjTranspose_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.adjugate_fin_two,
+    Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, hJ11, hX01, Complex.star_def,
+    map_add, map_mul, map_neg, map_zero]
+  have h := congrArg (starRingEnd ℂ) hdet
+  simp only [map_sub, map_mul, map_zero, map_one] at h
+  linear_combination (starRingEnd ℂ ((X : SL(2, ℂ)).1 1 1)) * h
 
 end Vector
 

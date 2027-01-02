@@ -983,6 +983,7 @@ import PhyslibFrontier.Relativity.Poincare.HelicitySpectrum
 import PhyslibFrontier.Relativity.Poincare.ISL2C
 import PhyslibFrontier.Relativity.Poincare.InducedHelicityDecomposition
 import PhyslibFrontier.Relativity.Poincare.InducedHelicityMode
+import PhyslibFrontier.Relativity.Poincare.InducedParity
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentation
 import PhyslibFrontier.Relativity.Poincare.InducedRepresentationCongr
 import PhyslibFrontier.Relativity.Poincare.InducedUnitaryRepresentation
@@ -1006,6 +1007,7 @@ import PhyslibFrontier.Relativity.Poincare.MomentumSpacePotential.HasFiniteMomen
 import PhyslibFrontier.Relativity.Poincare.ParitySpin
 import PhyslibFrontier.Relativity.Poincare.ParitySpinOne
 import PhyslibFrontier.Relativity.Poincare.ParitySpinZero
+import PhyslibFrontier.Relativity.Poincare.ParityWignerElement
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiMatrix
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Basic
 import PhyslibFrontier.Relativity.Poincare.PauliLubanskiOperator.Core
@@ -1040,6 +1042,7 @@ import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinF
 import PhyslibFrontier.Relativity.SL2C.HomogeneousPolynomialRepresentation.SpinStateBasis
 import PhyslibFrontier.Relativity.SL2C.LittleGroupConj
 import PhyslibFrontier.Relativity.SL2C.ParityConjugation
+import PhyslibFrontier.Relativity.SL2C.ParityLittleGroupEquiv
 import PhyslibFrontier.Relativity.SL2C.RotationAxis
 import PhyslibFrontier.Relativity.Special.TransverseMass
 import PhyslibFrontier.Relativity.Tensors.ComplexTensor.Vector.Basic
