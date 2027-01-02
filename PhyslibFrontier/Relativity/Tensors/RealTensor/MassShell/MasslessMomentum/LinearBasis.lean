@@ -19,7 +19,9 @@ are unchanged by this gauge freedom. They give the coordinates in the basis
 
 The lifted little group acts on these coordinates by plane rotations. The rotation angle
 is twice the argument of the helicity phase. In particular the sum of squares of the two
-amplitudes is independent of the little-group transformation.
+amplitudes is independent of the little-group transformation. It is minus the Minkowski product
+of the polarization with itself, `Lorentz.Vector.PolarizationSpace.minkowskiForm`. So minus the
+Minkowski product of two photon polarizations is the Euclidean dot product of their amplitudes.
 
 ## ii. Key results
 
@@ -28,11 +30,14 @@ amplitudes is independent of the little-group transformation.
 - `Lorentz.Vector.linearBasis_equivFun_littleGroupRep_axialRotation_circleExp` : amplitudes after
   a rotation through a given angle.
 - `Lorentz.Vector.sum_squares_linearBasis_equivFun_littleGroupRep` : conservation of squared length.
+- `Lorentz.Vector.minkowskiForm_eq_neg_sum_linearBasis_equivFun_mul` : minus the Minkowski
+  product of two polarizations is the dot product of their amplitudes.
 
 ## iii. Table of contents
 
 - A. Transverse coordinates
 - B. Rotations of the polarization plane
+- C. The Minkowski product in the amplitudes
 
 ## iv. References
 
@@ -170,6 +175,26 @@ lemma linearBasis_equivFun_littleGroupRep_axialRotation_pi_div_four
   rw [show π / 4 = π / 2 / 2 by ring, linearBasis_equivFun_littleGroupRep_axialRotation_circleExp]
   funext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
+/-!
+
+## C. The Minkowski product in the amplitudes
+
+-/
+
+/-- Minus the Minkowski product of two real polarizations of a photon travelling along z is the
+sum of the products of their linear polarization amplitudes. -/
+lemma minkowskiForm_eq_neg_sum_linearBasis_equivFun_mul
+    (x y : PolarizationSpace (masslessMomentum c E (2 : Fin 3))) :
+    minkowskiForm _ x y =
+      -∑ i, (linearBasis c hE).equivFun x i * (linearBasis c hE).equivFun y i := by
+  obtain ⟨ε, hε, rfl⟩ := exists_mk_eq x
+  obtain ⟨η, hη, rfl⟩ := exists_mk_eq y
+  have h1 := (minkowskiProduct_masslessMomentum_eq_zero_iff hE 2 ε).mp hε
+  have h2 := (minkowskiProduct_masslessMomentum_eq_zero_iff hE 2 η).mp hη
+  simp only [Module.Basis.equivFun_apply, linearBasis_repr_mk, minkowskiForm_mk,
+    minkowskiProduct_toCoord, Fin.sum_univ_two, Fin.sum_univ_three, h1, h2]
+  simp
 
 end Vector
 
