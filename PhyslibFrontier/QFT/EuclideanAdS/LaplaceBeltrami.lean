@@ -21,6 +21,7 @@ in the Poincaré metric is the operator that appears in the field equation of a 
 ## ii. Key results
 
 - `EuclideanAdS.laplaceBeltrami` : the Laplacian of a scalar field in the anti-de Sitter metric.
+- `EuclideanAdS.laplaceBeltrami_const_mul` : it commutes with multiplication by a constant.
 - `EuclideanAdS.laplaceBeltrami_eq` : its expansion into radial and boundary derivatives.
 
 ## iii. Table of contents
@@ -58,6 +59,26 @@ def laplaceBeltrami (φ : ℝ × Space d → ℝ)
     (p : ℝ × Space d) : ℝ :=
   (p.1 ^ (d + 1) * deriv (fun s => s ^ (1 - d : ℤ) * deriv (fun t => φ (t, p.2)) s) p.1
     + p.1 ^ 2 * Space.laplacian (fun v => φ (p.1, v)) p.2) / A.radius ^ 2
+
+/-- The anti-de Sitter Laplacian of a constant multiple of a scalar field is that multiple of the
+Laplacian of the field. -/
+lemma laplaceBeltrami_const_mul (c : ℝ) (φ : ℝ × Space d → ℝ) (p : ℝ × Space d) :
+    A.laplaceBeltrami (fun q => c * φ q) p = c * A.laplaceBeltrami φ p := by
+  have hd (i : Fin d) (f : Space d → ℝ) :
+      Space.deriv i (fun v => c * f v) = fun v => c * Space.deriv i f v := by
+    funext v
+    rw [Space.deriv_eq, Space.deriv_eq]
+    exact congrArg (fun L => L (Space.basis i))
+      (congrFun (fderiv_const_smul_field (𝕜 := ℝ) (f := f) c) v)
+  have hr (x : Space d) : (fun s : ℝ => s ^ (1 - d : ℤ) * deriv (fun t => c * φ (t, x)) s) =
+      fun s => c * (s ^ (1 - d : ℤ) * deriv (fun t => φ (t, x)) s) := by
+    funext s
+    rw [deriv_const_mul_field, mul_left_comm]
+  rw [laplaceBeltrami, laplaceBeltrami, Space.laplacian_eq_sum_snd_deriv,
+    Space.laplacian_eq_sum_snd_deriv]
+  simp only [hr, hd, ← Finset.mul_sum]
+  rw [deriv_const_mul_field]
+  ring
 
 /-- For a field twice differentiable in the radial coordinate, the anti-de Sitter Laplacian is
 the rescaled flat Laplacian in the radial and boundary coordinates plus a first radial derivative

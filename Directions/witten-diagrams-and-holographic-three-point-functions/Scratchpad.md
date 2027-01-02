@@ -92,6 +92,28 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
     value, `Integrable.of_integral_ne_zero`). Results about the diagram that need the coefficient
     go in this file or a new one, since `ThreePointWittenDiagram.lean` is imported by
     `ThreePointCoefficient.lean`.
+- The normalised propagator and three-point function, equations (11), (12) and (25) of Freedman
+  et al.
+  - `ScalarBulkToBoundaryPropagatorBoundaryIntegral.lean`: the integral of the unnormalised
+    propagator over the boundary position `x` of the bulk point, for `d/2 < Δ` and `z > 0`, is
+    `π ^ (d/2) Γ(Δ − d/2) / Γ(Δ) * z ^ (d − Δ)` (`integral_scalarBulkToBoundaryPropagator`, with
+    `integrable_…`), from the Gaussian integral of the kernel over `x`
+    (`integral_scalarBulkToBoundarySchwingerKernel_mk`, section D of the kernel's file) and
+    Tonelli. The lower-integral step keeps `Γ(Δ)` inside `ofReal` and is named after that
+    integrand, `lintegral_ofReal_Gamma_mul_scalarBulkToBoundaryPropagator`.
+  - `NormalizedScalarBulkToBoundaryPropagator.lean`:
+    `EuclideanAdS.normalizedScalarBulkToBoundaryPropagator Δ y p`, the propagator times
+    `Γ(Δ) / (π ^ (d/2) Γ(Δ − d/2))`. The constant is written out in the definition, there is no
+    separate definition for it. Its integral over `x` is `z ^ (d − Δ)`, it is positive for
+    `d/2 < Δ`, measurable, and solves the Klein–Gordon equation (through the new
+    `laplaceBeltrami_const_mul` in `LaplaceBeltrami.lean`, which needs no differentiability).
+  - `ThreePointFunction.lean`: `EuclideanAdS.threePointFunction A coupling Δ y`, minus the
+    coupling times the integral of three normalised propagators. It is
+    `-coupling * ∏ i, Γ(Δ i) / (π ^ (d/2) Γ(Δ i − d/2))` times `threePointWittenDiagram`
+    (always), symmetric under permuting the operators, and under `h₀ h₁ h₂ hd` at three distinct
+    points `threePointFunction_eq_div_dist_rpow` is equation (25), with `radius ^ (d + 1)` for
+    a general radius. That lemma does not need `d/2 < Δ i`: if some `Γ(Δ i − d/2)` is zero in
+    Lean both sides are zero.
 - Supporting API: `SFinite A.volumeMeasure`, `measurable_scalarBulkToBoundaryPropagator`,
   `threePointWittenDiagramAtInfinity_eq` and `threePointWittenDiagram_eq` (use them to rewrite
   the diagrams as their integrals, not `rw` with the definitions), and in
@@ -136,6 +158,13 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 - A real integral over a set with a known nonzero value gives integrability for free; the closed
   forms here are proved first as lower integrals, then `lintegral_ofReal_ne_top_iff_integrable`
   and `integral_eq_lintegral_of_nonneg_ae` give the `IntegrableOn` and `integral` versions.
+- `field_simp` rewrites the arguments of `Real.Gamma` (`Δ − d/2` becomes `(2 Δ − d)/2`) and then
+  fails to cancel them. Cancel Gamma factors by hand (`div_self`), or make sure both sides have the
+  same arguments before calling it.
+- Declaration and file names use American spelling (`normalized…`), as Mathlib's naming
+  conventions ask; docstrings here keep British spelling.
+- A lemma whose statement is only about the propagator goes in a file about the propagator, even
+  when its proof uses the Schwinger kernel (hence the separate boundary-integral file).
 - `exists_norm_eq (Space d) zero_le_one` gives a unit vector once `Nontrivial (Space d)` is known,
   which two distinct boundary points provide.
 
@@ -143,11 +172,13 @@ All files are in `QFT/EuclideanAdS/`, beside the AdS₄ files of another directi
 
 The direction's targets (the propagator and its Klein–Gordon equation, the three-point diagram,
 its conformal dependence on the separations, and the coefficient in Gamma functions where the
-integral converges) are all in the library. Smaller things that would round it off, none started:
+integral converges) are all in the library, and so is the three-point function with the coupling,
+sign and normalised propagators. Smaller things that would round it off, none started:
 
-1. The normalised three-point function of Freedman et al., equation (25): the diagram times minus
-   the coupling and the three normalisation constants `Γ(Δ) / (π ^ (d/2) Γ(Δ − d/2))` of the
-   propagators (their equation (11)). The normalised propagator is not defined yet.
+1. The delta-function limit of the normalised propagator, equation (12) of Freedman et al.:
+   for `d/2 < Δ` and a bounded continuous `f`, the integral over `x` of `z ^ (Δ − d)` times the
+   normalised propagator from `y` times `f x` tends to `f y` as `z` goes to zero. Only the total
+   weight (`integral_normalizedScalarBulkToBoundaryPropagator`) is proved.
 2. `threePointCoefficient` is symmetric under permuting the three scaling dimensions
    (`Δ ∘ σ`), matching `threePointWittenDiagram_comp_perm`. Not proved; it follows from the
    formula (a product over the three operators), or from the diagram where it converges.

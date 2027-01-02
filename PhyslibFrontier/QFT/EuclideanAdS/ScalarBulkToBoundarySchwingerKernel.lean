@@ -7,6 +7,7 @@ module
 
 public import PhyslibFrontier.QFT.EuclideanAdS.ScalarBulkToBoundaryPropagator
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-!
 
 # The Schwinger kernel of the scalar bulk-to-boundary propagator
@@ -25,6 +26,9 @@ integrals over the bulk point in Witten diagrams computable.
 A Witten diagram with two propagators has one Schwinger parameter for each. The integral over
 both parameters of the two kernels gives back the two propagators, each with its Gamma function.
 
+The integral of the kernel over the boundary position `x` is a Gaussian integral. It is the first
+step in integrating the propagator itself over the boundary.
+
 ## ii. Key results
 
 - `EuclideanAdS.scalarBulkToBoundarySchwingerKernel` : the Schwinger kernel of the propagator.
@@ -32,12 +36,15 @@ both parameters of the two kernels gives back the two propagators, each with its
   parameter is the propagator times a Gamma function.
 - `EuclideanAdS.integral_scalarBulkToBoundarySchwingerKernel_mul_prod_Ioi` : the integral of two
   kernels over their two Schwinger parameters.
+- `EuclideanAdS.integral_scalarBulkToBoundarySchwingerKernel_mk` : the integral of the kernel
+  over the boundary position of the bulk point.
 
 ## iii. Table of contents
 
 - A. The Schwinger kernel
 - B. The integral over the Schwinger parameter
 - C. The integral over two Schwinger parameters
+- D. The integral over the boundary
 
 ## iv. References
 
@@ -147,5 +154,28 @@ lemma integral_scalarBulkToBoundarySchwingerKernel_mul_prod_Ioi_pos (h₀ : 0 < 
   exact mul_pos (mul_pos (Gamma_pos_of_pos h₀) (Gamma_pos_of_pos h₁))
     (mul_pos (mul_pos (scalarBulkToBoundaryPropagator_pos (x := p.2) hz)
       (scalarBulkToBoundaryPropagator_pos (x := p.2) hz)) (rpow_pos_of_pos hz _))
+
+/-!
+
+## D. The integral over the boundary
+
+-/
+
+/-- The integral of the Schwinger kernel of the bulk-to-boundary propagator over the boundary
+position of the bulk point is, as a function of the positive Schwinger parameter, a power times a
+decaying exponential. -/
+lemma integral_scalarBulkToBoundarySchwingerKernel_mk (Δ : ℝ) (y : Space d) (hs : 0 < s)
+    (z : ℝ) :
+    ∫ x, scalarBulkToBoundarySchwingerKernel Δ y s (z, x) =
+      π ^ (d / 2 : ℝ) * z ^ Δ * (s ^ (Δ - d / 2 - 1) * exp (-(z ^ 2 * s))) := by
+  have h (x : Space d) : scalarBulkToBoundarySchwingerKernel Δ y s (z, x) =
+      z ^ Δ * s ^ (Δ - 1) * exp (-(z ^ 2 * s)) * exp (-s * ‖x - y‖ ^ 2) := by
+    rw [scalarBulkToBoundarySchwingerKernel_eq, mul_assoc _ (exp _), ← Real.exp_add]
+    ring_nf
+  simp_rw [h]
+  rw [integral_const_mul, integral_sub_right_eq_self (fun x : Space d => exp (-s * ‖x‖ ^ 2)),
+    GaussianFourier.integral_rexp_neg_mul_sq_norm hs, Space.finrank_eq_dim,
+    div_rpow pi_pos.le hs.le, show Δ - d / 2 - 1 = Δ - 1 - d / 2 by ring, rpow_sub hs (Δ - 1)]
+  ring
 
 end EuclideanAdS
