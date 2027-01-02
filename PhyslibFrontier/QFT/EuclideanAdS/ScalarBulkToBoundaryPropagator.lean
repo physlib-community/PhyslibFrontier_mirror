@@ -41,7 +41,8 @@ covariantly under the conformal maps of the boundary, extended into the bulk.
 ## iv. References
 
 * D. Z. Freedman, S. D. Mathur, A. Matusis and L. Rastelli, Correlation functions in the
-  CFT(d)/AdS(d+1) correspondence, section 2, equations (4), the inversion, and (11).
+  CFT(d)/AdS(d+1) correspondence, section 2, equations (4), the inversion, (11), the propagator,
+  and (14), the propagator under inversion.
   <https://ar5iv.labs.arxiv.org/html/hep-th/9804058#S2>. [ref: freedman_mathur_matusis_rastelli_1999]
 
 -/
@@ -150,6 +151,14 @@ lemma scalarBulkToBoundaryPropagator_inversion {p : ℝ × Space d} (hz : 0 < p.
     simpa [inversion_apply] using (congrArg Prod.snd (inversion_zero_mk y)).symm
   rw [hb, inversion_apply, scalarBulkToBoundaryPropagator_eq, h, h', mul_rpow hq.le (by positivity),
     scalarBulkToBoundaryPropagator_eq]
+
+/-- The bulk-to-boundary propagator from the origin of the boundary, evaluated at the inversion of
+a bulk point, is the radial coordinate of that point to the power of the scaling dimension `Δ`. -/
+lemma scalarBulkToBoundaryPropagator_zero_inversion {p : ℝ × Space d} (hz : 0 < p.1) :
+    scalarBulkToBoundaryPropagator Δ 0 (inversion p) = p.1 ^ Δ := by
+  have hq : p.1 ^ 2 + ‖p.2‖ ^ 2 ≠ 0 := by positivity
+  rw [← Prod.mk.eta (p := inversion p), scalarBulkToBoundaryPropagator_eq, sub_zero,
+    inversion_fst_sq_add_norm_snd_sq, inversion_fst, div_inv_eq_mul, div_mul_cancel₀ _ hq]
 
 /-!
 

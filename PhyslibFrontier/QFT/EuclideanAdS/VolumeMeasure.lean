@@ -6,6 +6,8 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.EuclideanAdS.Basic
+public import PhyslibFrontier.QFT.EuclideanAdS.Inversion
+public import Mathlib.MeasureTheory.Function.Jacobian
 /-!
 
 # The volume measure of Euclidean anti-de Sitter space
@@ -18,14 +20,16 @@ and a boundary position `x` in `d`-dimensional Euclidean space. Its metric
 `radius` is the anti-de Sitter radius. Interaction vertices of Witten diagrams are integrated
 over the bulk with this measure.
 
-The translations, rotations and reflections of the boundary, and the dilations that rescale `z`
-and `x` together, are isometries of anti-de Sitter space. They preserve the volume measure.
+The translations, rotations and reflections of the boundary, the dilations that rescale `z`
+and `x` together, and the inversion are isometries of anti-de Sitter space. They preserve the
+volume measure.
 
 ## ii. Key results
 
 - `EuclideanAdS.volumeMeasure` : the volume measure on points `(z, x)`.
 - `EuclideanAdS.integral_volumeMeasure` : integrals against it as weighted flat integrals.
 - `EuclideanAdS.measurePreserving_volumeMeasure_smul` : its invariance under dilations.
+- `EuclideanAdS.measurePreserving_volumeMeasure_inversion` : its invariance under the inversion.
 
 ## iii. Table of contents
 
@@ -144,5 +148,38 @@ lemma measurePreserving_volumeMeasure_smul {c : ℝ} (hc : 0 < c) :
       mul_inv_cancel₀ (pow_pos hc _).ne', ENNReal.ofReal_one, one_smul]
   · rw [← ENNReal.ofReal_mul (by positivity), ← mul_pow, MeasurableEquiv.coe_smul₀, Prod.smul_fst,
       smul_eq_mul, mul_div_assoc', mul_div_mul_left _ _ hc.ne']
+
+/-- The volume measure of anti-de Sitter space is invariant under the inversion in the unit
+hemisphere centred at the origin of the boundary. -/
+lemma measurePreserving_volumeMeasure_inversion :
+    MeasurePreserving inversion A.volumeMeasure A.volumeMeasure := by
+  have hS : MeasurableSet {p : ℝ × Space d | 0 < p.1} :=
+    measurableSet_lt measurable_const measurable_fst
+  refine ⟨measurable_inversion, Measure.ext fun s hs => ?_⟩
+  have hpre := (measurable_inversion hs).inter hS
+  have himage : inversion '' (inversion ⁻¹' s ∩ {p | 0 < p.1}) =
+      s ∩ {p : ℝ × Space d | 0 < p.1} := by
+    rw [inversion_involutive.image_eq_preimage_symm]
+    ext p
+    simp
+  rw [Measure.map_apply measurable_inversion hs, volumeMeasure,
+    withDensity_apply _ (measurable_inversion hs), withDensity_apply _ hs,
+    Measure.restrict_restrict (measurable_inversion hs), Measure.restrict_restrict hs, ← himage,
+    Measure.volume_eq_prod, lintegral_image_eq_lintegral_abs_det_fderiv_mul _ hpre
+      (fun p hp => (differentiableAt_inversion hp.2).hasFDerivAt.hasFDerivWithinAt)
+      inversion_involutive.injective.injOn]
+  refine setLIntegral_congr_fun hpre fun p hp => ?_
+  have hz : 0 < p.1 := hp.2
+  have hq : 0 < p.1 ^ 2 + ‖p.2‖ ^ 2 := by positivity
+  rw [det_fderiv_inversion hz, abs_neg, abs_of_nonneg (by positivity),
+    ← ENNReal.ofReal_mul (by positivity), ← mul_pow, inversion_fst, div_div_eq_mul_div,
+    ← mul_div_assoc, mul_comm A.radius, inv_mul_cancel_left₀ hq.ne']
+
+/-- The integral of a field over anti-de Sitter space is unchanged when the field is evaluated at
+the inverted point. -/
+lemma integral_comp_inversion_volumeMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : ℝ × Space d → E) :
+    ∫ p, f (inversion p) ∂A.volumeMeasure = ∫ p, f p ∂A.volumeMeasure :=
+  A.measurePreserving_volumeMeasure_inversion.integral_comp measurableEmbedding_inversion f
 
 end EuclideanAdS
