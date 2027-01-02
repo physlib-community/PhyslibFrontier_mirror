@@ -4392,15 +4392,40 @@ reject `rw [inducedUnitaryRepresentationHelicity]` outside its file: use the tec
 `inducedUnitaryRepresentationHelicity_eq` (it as `inducedUnitaryRepresentation` with
 `lightFrontBoost` and `μ₀`), and `rw [parityWignerElement]` outside `ParityWignerElement.lean`: use
 the technical `parityWignerElement_eq`.
-Next: the massive `L²` corollary `inducedUnitaryParity_standardBoost_inducedUnitaryRepresentation`
-(standard boosts, `J = 1`, keeps `D`; left out to stay within 500 lines: `rw
-[inducedUnitaryParity_inducedUnitaryRepresentation]`, `simp only
-[parityLittleGroupEquiv_one_restMomentum hm.ne']`, then the three `MulEquiv`/`comp_id` rewrites
-above, if `simp` leaves the composite); surjectivity (a `LinearIsometryEquiv`; from the twice formula, since `D (parityConjugation J
-* J)` is unitary); `inducedUnitaryParity (standardBoost c hm) … (spinRepresentation c m n)` equals
-`paritySpin c hm n` (both are `f ∘ momentumReversal` a.e.; a lemma in `ParitySpin.lean` importing
-`InducedUnitaryParity.lean`), likewise for spin zero and (up to the intrinsic sign) spin one; a
-named parity operator on `inducedUnitaryRepresentationHelicity` (one definition per file, so a new
-file; reviewers reject local notations for long terms); possibly an explicit formula for the parity
-Wigner element with `lightFrontBoost` and `J = rotationAxis 1 π`; and time reversal the same way
-(antilinear, `D` conjugated).
+Done: parity twice, surjectivity and the named parity operators on the `L²` spaces.
+`HelicityPhase.lean` section B `helicityPhase_parityConjugation_mul` (any reversing `J`: the
+element `parityConjugation J * J` has helicity phase `-1`, since `J.1 1 1 = 0` and
+`‖J.1 0 1‖ = 1` from `toLorentzGroup_smul_masslessMomentum_eq_iff`); `HelicityRep.lean` section H
+`helicityRepresentation_parityConjugation_mul_apply` (`(-1) ^ n`). `MasslessMomentum/Basic.lean`
+(now imports `SL2C/RotationAxis.lean`) section E
+`toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum` (the standard reversing `J`), and the
+entries of any reversing `J`: `apply_one_one_eq_zero_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul`
+(`J.1 1 1 = 0`) and `norm_apply_zero_one_eq_one_of_…` (`‖J.1 0 1‖ = 1`); reviewers rejected
+repeating these as `have`s, both helicity-phase parity proofs now use them.
+`InducedUnitaryParity.lean` section C (second `section MasslessParityTwice`, any measurable `L`,
+any reversing `J`, any `μ` kept by momentum reversal):
+`inducedUnitaryParity_inducedUnitaryParity_helicityRepresentation` (labels `n` then `-n`:
+`(-1) ^ n • f`) and `inducedUnitaryParity_helicityRepresentation_surjective`; new section D
+(standard boosts, `J = 1`, any `D`, any `μ`): `coeFn_inducedUnitaryParity_standardBoost`
+(`f (momentumReversal _ k)` a.e.), `_standardBoost_inducedUnitaryParity` (involution),
+`_standardBoost_surjective`, `_standardBoost_inducedUnitaryRepresentation` (keeps `D`).
+Comparisons (section F of each file; `ParitySpin.lean` now imports `InducedUnitaryParity.lean`):
+`inducedUnitaryParity_standardBoost_spinRepresentation` (`= paritySpin c hm n`),
+`inducedUnitaryParity_standardBoost_trivial` (`= paritySpinZero`; pass
+`(Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl)` explicitly) and
+`inducedUnitaryParity_standardBoost_spinOneRepresentation` (`= -paritySpinOne`, intrinsic parity).
+New `Poincare/ParityHelicity.lean`: `ISL2C.parityHelicity c hE n` (`lightFrontBoost`,
+`J = rotationAxis 1 π`, `μ₀`; technical `parityHelicity_eq` is `rfl`), `coeFn_parityHelicity`
+(phase `helicityPhase(parityWignerElement …) ^ n` times the reversed wave function), norm, inner,
+`parityHelicity_inducedUnitaryRepresentationHelicity` (label `n` to `-n`),
+`parityHelicity_neg_parityHelicity` (`(-1) ^ n • f`), `_of_even` (`= f`, e.g. the photon) and
+`parityHelicity_surjective`. Tip: in the helicity twice proof, `simp only
+[helicityRepresentation_comp_parityLittleGroupEquiv] at h` rewrites the composite with its
+dependent continuity proofs; for surjectivity apply the twice lemma at `-n` and `simp only
+[neg_neg] at h`.
+Next: surjectivity of `inducedUnitaryParity` for a general `D` and `J` (the twice formula gives
+`D ⟨parityConjugation J * J, _⟩` pointwise, whose inverse is not yet an `Lp` map; e.g. build it as
+the inducedUnitaryParity of `D ∘ σ⁻¹`); an explicit formula for the parity Wigner element with
+`lightFrontBoost` and `J = rotationAxis 1 π` (so `coeFn_parityHelicity` gets an explicit phase);
+parity of the photon field (the helicity `±1` potentials swap under `parityHelicity` with
+`n = ∓2`); time reversal the same way (antilinear, `D` conjugated).

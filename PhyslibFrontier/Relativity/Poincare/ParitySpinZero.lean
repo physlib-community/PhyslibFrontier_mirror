@@ -43,6 +43,10 @@ The same particle is described by the spin `0` states of
 `ℂ¹`. The equivalence `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZeroEquiv` of the two
 descriptions turns `paritySpinZero` into the parity `Lorentz.ISL2C.paritySpin` of spin `0`.
 
+Parity is also defined for every induced representation, as `Lorentz.ISL2C.inducedUnitaryParity`.
+For the trivial spin representation, built with the standard boosts and with the identity as the
+`SL(2, ℂ)` matrix taking the rest momentum to its parity transform, it is `paritySpinZero`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.paritySpinZero` : parity of massive spin-zero states, a unitary operator.
@@ -61,6 +65,8 @@ descriptions turns `paritySpinZero` into the parity `Lorentz.ISL2C.paritySpin` o
 - `Lorentz.ISL2C.planeWaveIntegral_paritySpinZero` : parity reflects the field of a state in space.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpinZeroEquiv_paritySpinZero` : on wave functions
   with values in `ℂ¹` it is the parity of spin `0`.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_trivial` : parity of Wigner's induced
+  representation of the trivial spin representation, with the standard boosts, is this parity.
 
 ## iii. Table of contents
 
@@ -69,6 +75,7 @@ descriptions turns `paritySpinZero` into the parity `Lorentz.ISL2C.paritySpin` o
 - C. Four-momentum and time reversal
 - D. The scalar field
 - E. Wave functions with values in `ℂ¹`
+- F. Parity of Wigner's induced representation
 
 ## iv. References
 
@@ -273,5 +280,25 @@ lemma inducedUnitaryRepresentationSpinZeroEquiv_paritySpinZero (ℏ : ℝ) (f : 
     (hRev).quasiMeasurePreserving.ae (coeFn_inducedUnitaryRepresentationSpinZeroEquiv ℏ c hm f)]
     with k h1 h2 h3 h4
   rw [h1, h2, h3, h4]
+
+/-!
+
+## F. Parity of Wigner's induced representation
+
+-/
+
+/-- Parity of massive spin-zero states is parity of Wigner's induced representation of the trivial
+spin representation, built with the standard boosts and with the identity as the `SL(2, ℂ)` matrix
+taking the rest momentum to its parity transform. -/
+lemma inducedUnitaryParity_standardBoost_trivial
+    (hJ : SL2C.toLorentzGroup 1 • (restMomentum c m : Lorentz.Vector 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • restMomentum c m) (f : Lp ℂ 2 μₘ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ
+        (Representation.trivial ℂ _ ℂ) continuous_snd (fun _ _ => rfl) μₘ hRev f =
+      paritySpinZero c hm f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryParity_standardBoost hm hJ (Representation.trivial ℂ _ ℂ)
+    continuous_snd (fun _ _ => rfl) μₘ hRev f, coeFn_paritySpinZero c hm f] with k h1 h2
+  rw [h1, h2]
 
 end Lorentz.ISL2C

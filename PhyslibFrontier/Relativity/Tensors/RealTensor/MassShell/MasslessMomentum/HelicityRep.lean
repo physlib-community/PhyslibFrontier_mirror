@@ -63,7 +63,8 @@ Inducing a helicity representation to the Poincaré cover, with
 definite helicity.
 
 Parity acts on the little group through `Lorentz.SL2C.parityLittleGroupEquiv`. It turns the
-helicity representation for `n` into the one for `-n`, so parity reverses the helicity.
+helicity representation for `n` into the one for `-n`, so parity reverses the helicity. The
+little-group element that parity applied twice gives acts by the sign `(-1) ^ n`.
 
 ## ii. Key results
 
@@ -120,6 +121,8 @@ helicity representation for `n` into the one for `-n`, so parity reverses the he
   the orthogonal direct sum of its spaces of states of definite helicity.
 - `Lorentz.Vector.helicityRepresentation_comp_parityLittleGroupEquiv` : parity on the little group
   turns the helicity representation for `n` into the one for `-n`.
+- `Lorentz.Vector.helicityRepresentation_parityConjugation_mul_apply` : the little-group element
+  that parity applied twice gives acts by `(-1) ^ n`.
 
 ## iii. Table of contents
 
@@ -759,6 +762,17 @@ lemma helicityRepresentation_comp_parityLittleGroupEquiv (hE : E ≠ 0) (n : ℤ
   rw [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, helicityRepresentation_apply,
     helicityRepresentation_apply, helicityPhase_parityLittleGroupEquiv, Circle.coe_inv,
     _root_.inv_zpow']
+
+/-- For a massless particle moving along the z axis, the little-group element that parity applied
+twice gives acts in the helicity representation for the integer `n` by the sign `(-1) ^ n`. -/
+lemma helicityRepresentation_parityConjugation_mul_apply (hE : E ≠ 0) (n : ℤ) {J : SL(2, ℂ)}
+    (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3)) (v : ℂ) :
+    helicityRepresentation c hE n
+        ⟨parityConjugation J * J, parityConjugation_mul_mem_comap_stabilizer hJ⟩ v =
+      (-1) ^ n * v := by
+  rw [helicityRepresentation_apply, helicityPhase_parityConjugation_mul hE hJ, Circle.coe_neg,
+    Circle.coe_one]
 
 end Vector
 

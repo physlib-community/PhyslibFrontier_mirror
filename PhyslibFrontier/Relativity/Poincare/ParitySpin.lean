@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.Relativity.Poincare.TimeReversalSpin
+public import PhyslibFrontier.Relativity.Poincare.InducedUnitaryParity
 /-!
 
 # Parity of massive one-particle states of spin `j`
@@ -59,6 +60,10 @@ event `LorentzGroup.parity • x` reflected in space. The charge conjugate of th
 antiparticle field, picks up `-γ⁰` instead. So a fermion and its antiparticle have opposite
 intrinsic parity.
 
+Parity is also defined for every induced representation, as `Lorentz.ISL2C.inducedUnitaryParity`.
+Built with the standard boosts and with the identity as the `SL(2, ℂ)` matrix taking the rest
+momentum to its parity transform, it is `paritySpin` on the states of spin `n / 2`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.paritySpin` : parity of massive states of spin `n / 2`, a unitary operator.
@@ -90,6 +95,8 @@ intrinsic parity.
   spin one-half state as `γ⁰` with the reflection of space.
 - `Lorentz.ISL2C.chargeConjugation_planeWaveIntegral_paritySpin_one` : the charge conjugate field
   picks up the opposite sign, so antiparticles have the opposite intrinsic parity.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_spinRepresentation` : parity of Wigner's
+  induced representation, with the standard boosts, is this parity.
 
 ## iii. Table of contents
 
@@ -98,6 +105,7 @@ intrinsic parity.
 - C. Spin, four-momentum and time reversal
 - D. Helicity and the Pauli–Lubanski vector
 - E. The Dirac field of a spin one-half state
+- F. Parity of Wigner's induced representation
 
 ## iv. References
 
@@ -419,5 +427,27 @@ lemma chargeConjugation_planeWaveIntegral_paritySpin_one (ℏ : ℝ)
             (Fermion.Dirac.spinOneHalfEquiv c hm.ne').symm ⇑f)
           ((LorentzGroup.parity : LorentzGroup 3) • x))) := by
   rw [planeWaveIntegral_paritySpin_one, Fermion.Dirac.chargeConjugation_gamma_apply]
+
+/-!
+
+## F. Parity of Wigner's induced representation
+
+-/
+
+/-- Parity of massive states of spin `n / 2` is parity of Wigner's induced representation, built
+with the standard boosts and with the identity as the `SL(2, ℂ)` matrix taking the rest momentum
+to its parity transform. -/
+lemma inducedUnitaryParity_standardBoost_spinRepresentation
+    (hJ : SL2C.toLorentzGroup 1 • (restMomentum c m : Lorentz.Vector 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • restMomentum c m)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μₘ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ
+        (spinRepresentation c m n) continuous_spinRepresentation_apply
+        (norm_spinRepresentation_apply hm.ne') μₘ hRev f =
+      paritySpin c hm n f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryParity_standardBoost hm hJ _ _ _ μₘ hRev f,
+    coeFn_paritySpin c hm n f] with k h1 h2
+  rw [h1, h2]
 
 end Lorentz.ISL2C

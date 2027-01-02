@@ -39,7 +39,8 @@ particles, also called infinite-spin particles.
 
 Parity reverses the momentum. Followed by a Lorentz transformation that brings the momentum back
 to the z axis, it acts on the little group. It replaces the helicity phase by its inverse, so
-parity reverses the helicity.
+parity reverses the helicity. Parity applied twice gives a little-group element of helicity phase
+`-1`.
 
 ## ii. Key results
 
@@ -53,6 +54,8 @@ parity reverses the helicity.
   little-group element.
 - `Lorentz.Vector.helicityPhase_parityLittleGroupEquiv` : parity on the little group inverts the
   helicity phase, so parity reverses the helicity.
+- `Lorentz.Vector.helicityPhase_parityConjugation_mul` : the little-group element that parity
+  applied twice gives has helicity phase `-1`.
 
 ## iii. Table of contents
 
@@ -184,11 +187,7 @@ lemma helicityPhase_parityLittleGroupEquiv (hE : E ≠ 0) {J : SL(2, ℂ)}
     (X : (MulAction.stabilizer (restricted 3) (masslessMomentum c E (2 : Fin 3))).comap
       toRestrictedLorentzGroup) :
     helicityPhase c hE (parityLittleGroupEquiv J hJ X) = (helicityPhase c hE X)⁻¹ := by
-  have hJ11 : J.1 1 1 = 0 := by
-    have h := ((toLorentzGroup_smul_masslessMomentum_eq_iff J _).1 hJ).1
-    simp [parity_smul_apply, masslessMomentum_apply_inl, masslessMomentum_apply_inr,
-      minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, hE, c.val_ne_zero] at h
-    exact h
+  have hJ11 := apply_one_one_eq_zero_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul hE hJ
   have hX01 : (X : SL(2, ℂ)).1 0 1 = 0 := ((mem_comap_stabilizer_masslessMomentum_iff hE _).1 X.2).1
   have hdet := J.2
   rw [Matrix.det_fin_two, hJ11] at hdet
@@ -202,6 +201,28 @@ lemma helicityPhase_parityLittleGroupEquiv (hE : E ≠ 0) {J : SL(2, ℂ)}
   have h := congrArg (starRingEnd ℂ) hdet
   simp only [map_sub, map_mul, map_zero, map_one] at h
   linear_combination (starRingEnd ℂ ((X : SL(2, ℂ)).1 1 1)) * h
+
+/-- For a massless particle moving along the z axis, parity applied twice gives a little-group
+element of helicity phase `-1`. -/
+lemma helicityPhase_parityConjugation_mul (hE : E ≠ 0) {J : SL(2, ℂ)}
+    (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3)) :
+    helicityPhase c hE ⟨parityConjugation J * J, parityConjugation_mul_mem_comap_stabilizer hJ⟩ =
+      -1 := by
+  have hJ11 := apply_one_one_eq_zero_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul hE hJ
+  have hJ01 : starRingEnd ℂ (J.1 0 1) * J.1 0 1 = 1 := by
+    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+      norm_apply_zero_one_eq_one_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul hE hJ,
+      one_pow, Complex.ofReal_one]
+  refine Circle.ext ?_
+  rw [helicityPhase_apply]
+  dsimp only
+  rw [Matrix.SpecialLinearGroup.coe_mul, coe_parityConjugation]
+  simp only [Matrix.SpecialLinearGroup.coe_inv, Matrix.conjTranspose_apply, Matrix.mul_apply,
+    Fin.sum_univ_two, Matrix.adjugate_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, hJ11, Complex.star_def, map_neg, mul_zero, add_zero,
+    Circle.coe_neg, Circle.coe_one]
+  linear_combination -hJ01
 
 end Vector
 

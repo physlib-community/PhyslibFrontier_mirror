@@ -35,6 +35,13 @@ parity transform. Then parity on the little group is the identity
 (`Lorentz.SL2C.parityLittleGroupEquiv_one_restMomentum`), so the spin is kept. Applying
 parity twice turns the spin at every momentum by one fixed element of the little group.
 
+For a massive particle with the standard boosts `Lorentz.ISL2C.standardBoost`, parity only
+reverses the momentum. Applying it twice gives back every state, so every state is the parity
+transform of a state. For a massless particle of helicity `-n / 2`, for an integer `n`, applying
+parity twice multiplies every state by the sign `(-1) ^ n`. This
+holds for every choice of the standard Lorentz transformations and of the `SL(2, ℂ)` matrix
+reversing the reference momentum. So here too every state is a parity transform.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.inducedUnitaryParity` : parity on the one-particle Hilbert space.
@@ -48,12 +55,25 @@ parity twice turns the spin at every momentum by one fixed element of the little
   spin at almost every momentum by one fixed element of the little group.
 - `Lorentz.ISL2C.inducedUnitaryParity_inducedUnitaryRepresentationHelicity` : it turns a massless
   particle of one helicity into a massless particle of the opposite helicity.
+- `Lorentz.ISL2C.inducedUnitaryParity_inducedUnitaryParity_helicityRepresentation` : applied twice
+  to a massless particle of helicity `-n / 2`, it multiplies every state by `(-1) ^ n`.
+- `Lorentz.ISL2C.inducedUnitaryParity_helicityRepresentation_surjective` : every massless state of
+  definite helicity is a parity transform.
+- `Lorentz.ISL2C.coeFn_inducedUnitaryParity_standardBoost` : with the standard boosts, parity on a
+  massive particle only reverses the momentum.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_inducedUnitaryParity` : with the standard
+  boosts, applying parity twice gives back every massive state.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_surjective` : with the standard boosts, every
+  massive state is a parity transform.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_inducedUnitaryRepresentation` : with the
+  standard boosts, parity keeps the spin representation of a massive particle.
 
 ## iii. Table of contents
 
 - A. Parity on square-integrable wave functions
 - B. Poincaré transformations
 - C. Massless particles
+- D. Massive particles
 
 ## iv. References
 
@@ -219,5 +239,123 @@ lemma inducedUnitaryParity_inducedUnitaryRepresentationHelicity {J : SL(2, ℂ)}
   simp only [Vector.helicityRepresentation_comp_parityLittleGroupEquiv]
 
 end Massless
+
+section MasslessParityTwice
+
+open Lorentz.Vector (masslessMomentum helicityRepresentation continuous_helicityRepresentation_apply
+  norm_helicityRepresentation_apply)
+
+variable (c : SpeedOfLight) (n : ℤ) {E : ℝ} (hE : E ≠ 0)
+  (L : StandardLorentzTransformation (masslessMomentum c E (2 : Fin 3)))
+  (hL : Measurable fun p => (L p).1) {J : SL(2, ℂ)}
+  (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+    (parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3))
+  (μ : Measure (MulAction.orbit (restricted 3) (masslessMomentum c E (2 : Fin 3))))
+  (hμ : MeasurePreserving (momentumReversal _) μ μ)
+
+/-- Applying parity twice to a state of a massless particle of helicity `-n / 2`, for an integer
+`n`, multiplies it by the sign `(-1) ^ n`. -/
+lemma inducedUnitaryParity_inducedUnitaryParity_helicityRepresentation (f : Lp ℂ 2 μ) :
+    inducedUnitaryParity L hL hJ (helicityRepresentation c hE (-n))
+        (continuous_helicityRepresentation_apply hE (-n))
+        (norm_helicityRepresentation_apply hE (-n)) μ hμ
+        (inducedUnitaryParity L hL hJ (helicityRepresentation c hE n)
+          (continuous_helicityRepresentation_apply hE n) (norm_helicityRepresentation_apply hE n)
+          μ hμ f) = ((-1 : ℂ) ^ n) • f := by
+  have h := coeFn_inducedUnitaryParity_inducedUnitaryParity L hL hJ
+    (helicityRepresentation c hE n) (continuous_helicityRepresentation_apply hE n)
+    (norm_helicityRepresentation_apply hE n) μ hμ f
+  simp only [Vector.helicityRepresentation_comp_parityLittleGroupEquiv] at h
+  refine Lp.ext (h.trans ?_)
+  filter_upwards [Lp.coeFn_smul ((-1 : ℂ) ^ n) f] with k hk
+  rw [hk, Vector.helicityRepresentation_parityConjugation_mul_apply hE n hJ, Pi.smul_apply,
+    smul_eq_mul]
+
+/-- Every state of a massless particle of helicity `n / 2`, for an integer `n`, is the parity
+transform of a state of helicity `-n / 2`. -/
+lemma inducedUnitaryParity_helicityRepresentation_surjective :
+    Function.Surjective (inducedUnitaryParity L hL hJ (helicityRepresentation c hE n)
+      (continuous_helicityRepresentation_apply hE n) (norm_helicityRepresentation_apply hE n)
+      μ hμ) := by
+  intro f
+  have h := inducedUnitaryParity_inducedUnitaryParity_helicityRepresentation c (-n) hE L hL hJ μ hμ
+    (((-1 : ℂ) ^ n) • f)
+  simp only [neg_neg] at h
+  refine ⟨_, h.trans ?_⟩
+  rw [smul_smul, ← zpow_add₀ (neg_ne_zero.2 one_ne_zero), neg_add_cancel, zpow_zero, one_smul]
+
+end MasslessParityTwice
+
+/-!
+
+## D. Massive particles
+
+-/
+
+section Massive
+
+open Lorentz.Vector (restMomentum)
+
+variable {c : SpeedOfLight} {m : ℝ} (hm : 0 < m) {E : Type*} [NormedAddCommGroup E]
+  [InnerProductSpace ℂ E]
+  (hJ : toLorentzGroup 1 • (restMomentum c m : Vector 3) =
+    (parity : LorentzGroup 3) • restMomentum c m)
+  (D : Representation ℂ ((MulAction.stabilizer (restricted 3)
+    (restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup) E)
+  (hD : Continuous fun x : (MulAction.stabilizer (restricted 3)
+    (restMomentum c m : Vector 3)).comap toRestrictedLorentzGroup × E => D x.1 x.2)
+  (hD' : ∀ W v, ‖D W v‖ = ‖v‖)
+  (μ : Measure (MulAction.orbit (restricted 3) (restMomentum c m : Vector 3)))
+  (hμ : MeasurePreserving (momentumReversal _) μ μ)
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, parity on a state of a massive particle reverses the momentum at almost every
+four-momentum and leaves the spin state unchanged. -/
+lemma coeFn_inducedUnitaryParity_standardBoost (f : Lp E 2 μ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD' μ hμ
+      f =ᵐ[μ] fun k => f (momentumReversal _ k) := by
+  filter_upwards [coeFn_inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm)
+    hJ D hD hD' μ hμ f] with k hk
+  rw [hk, inducedParity_standardBoost_apply]
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, applying parity twice gives back every state of a massive particle. -/
+lemma inducedUnitaryParity_standardBoost_inducedUnitaryParity (f : Lp E 2 μ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD' μ hμ
+      (inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD'
+        μ hμ f) = f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryParity_standardBoost hm hJ D hD hD' μ hμ
+      (inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD'
+        μ hμ f),
+    hμ.quasiMeasurePreserving.ae (coeFn_inducedUnitaryParity_standardBoost hm hJ D hD hD' μ hμ f)]
+    with k h1 h2
+  rw [h1, h2, Vector.momentumReversal_momentumReversal]
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, every state of a massive particle is the parity transform of a state. -/
+lemma inducedUnitaryParity_standardBoost_surjective :
+    Function.Surjective (inducedUnitaryParity (standardBoost c hm)
+      (measurable_coe_standardBoost hm) hJ D hD hD' μ hμ) :=
+  fun f => ⟨_, inducedUnitaryParity_standardBoost_inducedUnitaryParity hm hJ D hD hD' μ hμ f⟩
+
+/-- With the standard boosts, and the identity as the `SL(2, ℂ)` matrix taking the rest momentum to
+its parity transform, parity turns every Poincaré transformation of the one-particle Hilbert space
+of a massive particle into its parity reflection, with the same spin representation. -/
+lemma inducedUnitaryParity_standardBoost_inducedUnitaryRepresentation
+    [SMulInvariantMeasure (restricted 3) (MulAction.orbit (restricted 3)
+      (restMomentum c m : Vector 3)) μ] (ℏ : ℝ) (g : ISL2C) (f : Lp E 2 μ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD' μ hμ
+        (inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+          D hD hD' μ g f) =
+      inducedUnitaryRepresentation ℏ (standardBoost c hm) (measurable_coe_standardBoost hm)
+        D hD hD' μ ⟨(parity : LorentzGroup 3) • g.translation, parityConjugation g.lorentz⟩
+        (inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ D hD hD'
+          μ hμ f) := by
+  rw [inducedUnitaryParity_inducedUnitaryRepresentation]
+  simp only [parityLittleGroupEquiv_one_restMomentum hm.ne', MulEquiv.toMonoidHom_eq_coe,
+    MulEquiv.toMonoidHom_refl, MonoidHom.comp_id]
+
+end Massive
 
 end Lorentz.ISL2C

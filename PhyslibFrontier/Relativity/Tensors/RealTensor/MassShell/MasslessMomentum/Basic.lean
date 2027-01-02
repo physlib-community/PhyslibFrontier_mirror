@@ -11,6 +11,7 @@ public import Physlib.Relativity.SL2C.Cover
 public import PhyslibFrontier.Relativity.LorentzGroup.Rotations
 public import PhyslibFrontier.Relativity.LorentzGroup.Restricted.Basic
 public import PhyslibFrontier.Relativity.SL2C.Basic
+public import PhyslibFrontier.Relativity.SL2C.RotationAxis
 public import PhyslibFrontier.Relativity.Tensors.RealTensor.MassShell.Basic
 /-!
 
@@ -54,6 +55,10 @@ rotations, which play the role of the translations of the plane. The phase `w` m
 composition, which leads to helicity (`Lorentz.Vector.helicityPhase`). Representations in which
 the null rotations act nontrivially give the continuous-spin particles.
 
+Parity sends the momentum along the z axis to the momentum along the negative z axis. The lifted
+rotation by `π` about the y axis, `Lorentz.SL2C.rotationAxis 1 Real.pi`, does the same. It is used
+to bring the reversed momentum back when parity acts on massless particles.
+
 ## ii. Key results
 
 - `Lorentz.Vector.masslessMomentum` : the four-momentum of a massless particle of energy `E` moving
@@ -82,6 +87,8 @@ the null rotations act nontrivially give the continuous-spin particles.
   along the z axis to a given four-momentum.
 - `Lorentz.Vector.timeComponent_toLorentzGroup_smul_masslessMomentum` : the time component
   reached is `E / c` times the squared norm of the second column of the matrix.
+- `Lorentz.Vector.toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum` : the lifted rotation
+  by `π` about the y axis sends the momentum along the z axis to its parity transform.
 - `Lorentz.Vector.mem_comap_stabilizer_masslessMomentum_iff` : the lifted little group of the
   momentum along the z axis consists of the lower triangular matrices with a bottom-right entry
   of modulus one.
@@ -115,6 +122,9 @@ the null rotations act nontrivially give the continuous-spin particles.
   isomorphic to the two-dimensional Euclidean group.
   <https://archive.org/details/sim_annals-of-mathematics_1939-01_40_1/page/193>.
   [ref: wigner_1939]
+* Weinberg, The Quantum Theory of Fields, Volume 1, section 2.6, parity on massless one-particle
+  states, where the rotation by `π` about the y axis brings the reversed momentum back to the z
+  axis. [ref: weinberg1995_qft1]
 
 -/
 
@@ -514,6 +524,40 @@ lemma toLorentzGroup_smul_masslessMomentum_eq_of_add_nonpos (hE : 0 < E) {p : Ve
   simp only [norm_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs,
     Real.sq_sqrt (by positivity : 0 ≤ c.val * p (Sum.inl 0) / E), star_zero, mul_zero, hx, hy, hz]
   refine ⟨by ring, by field_simp; ring, by simp⟩
+
+/-- The lifted rotation by `π` about the y axis sends the four-momentum of a massless particle
+moving along the z axis to its parity transform, the particle moving the other way. -/
+lemma toLorentzGroup_rotationAxis_one_pi_smul_masslessMomentum :
+    toLorentzGroup (rotationAxis 1 Real.pi) • masslessMomentum c E (2 : Fin 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3) := by
+  rw [toLorentzGroup_smul_masslessMomentum_eq_iff, coe_rotationAxis_one]
+  simp [LorentzGroup.parity_smul_apply, masslessMomentum_apply_inl, masslessMomentum_apply_inr,
+    minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i]
+  ring
+
+/-- An `SL(2, ℂ)` matrix sending the four-momentum of a massless particle of nonzero energy moving
+along the z axis to its parity transform has bottom-right entry zero. -/
+lemma apply_one_one_eq_zero_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul (hE : E ≠ 0)
+    {J : SL(2, ℂ)} (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3)) :
+    J.1 1 1 = 0 := by
+  have h := ((toLorentzGroup_smul_masslessMomentum_eq_iff J _).1 hJ).1
+  simpa [LorentzGroup.parity_smul_apply, masslessMomentum_apply_inl, masslessMomentum_apply_inr,
+    minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i, hE, c.val_ne_zero] using h
+
+/-- An `SL(2, ℂ)` matrix sending the four-momentum of a massless particle of nonzero energy moving
+along the z axis to its parity transform has top-right entry of modulus one. -/
+lemma norm_apply_zero_one_eq_one_of_toLorentzGroup_smul_masslessMomentum_eq_parity_smul
+    (hE : E ≠ 0) {J : SL(2, ℂ)} (hJ : toLorentzGroup J • masslessMomentum c E (2 : Fin 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • masslessMomentum c E (2 : Fin 3)) :
+    ‖J.1 0 1‖ = 1 := by
+  have h := ((toLorentzGroup_smul_masslessMomentum_eq_iff J _).1 hJ).2.1
+  simp only [LorentzGroup.parity_smul_apply, masslessMomentum_apply_inl,
+    masslessMomentum_apply_inr, minkowskiMatrix.inl_0_inl_0, minkowskiMatrix.inr_i_inr_i,
+    ite_true] at h
+  have hc : E / c.val ≠ 0 := div_ne_zero hE c.val_ne_zero
+  refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 ?_
+  exact mul_left_cancel₀ (mul_ne_zero two_ne_zero hc) (by linear_combination h)
 
 /-- Take a massless particle of nonzero energy `E` moving along the z axis, with `c` the speed
 of light. An `SL(2, ℂ)` matrix `A` leaves its four-momentum unchanged exactly when it is lower

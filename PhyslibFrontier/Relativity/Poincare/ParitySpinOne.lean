@@ -52,6 +52,11 @@ components, those with one time index, change sign. Its magnetic components, tho
 spatial indices, are kept. This is how parity acts on the electric and magnetic fields in
 classical electromagnetism.
 
+Parity is also defined for every induced representation, as `Lorentz.ISL2C.inducedUnitaryParity`.
+Built with the standard boosts and with the identity as the `SL(2, ℂ)` matrix taking the rest
+momentum to its parity transform, it has intrinsic parity `1`. On polarization vectors it is minus
+`paritySpinOne`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.paritySpinOne` : parity of massive states of spin one on polarization vectors, a
@@ -76,6 +81,8 @@ classical electromagnetism.
   strength of the real Proca field of a state as a tensor field.
 - `Lorentz.ISL2C.toFieldStrength_eval_procaPlaneWaveIntegral_paritySpinOne` : parity reverses its
   electric components and keeps its magnetic components.
+- `Lorentz.ISL2C.inducedUnitaryParity_standardBoost_spinOneRepresentation` : parity of Wigner's
+  induced representation, with the standard boosts, is minus this parity.
 
 ## iii. Table of contents
 
@@ -84,6 +91,7 @@ classical electromagnetism.
 - C. Spin and four-momentum
 - D. Polarization vectors and spin states
 - E. The Proca field
+- F. Parity of Wigner's induced representation
 
 ## iv. References
 
@@ -369,5 +377,27 @@ lemma toFieldStrength_eval_procaPlaneWaveIntegral_paritySpinOne (ℏ : ℝ)
           ⇑f).toFieldStrength ((LorentzGroup.parity : LorentzGroup 3) • x) | [μ] [ν]}ᵀ := by
   rw [toFieldStrength_procaPlaneWaveIntegral_paritySpinOne c hm ℏ f hf₁ hf₂,
     ElectromagneticPotential.parity_smul_toFieldStrength_eval]
+
+/-!
+
+## F. Parity of Wigner's induced representation
+
+-/
+
+/-- Parity of massive states of spin one on polarization vectors is minus parity of Wigner's
+induced representation, built with the standard boosts and with the identity as the `SL(2, ℂ)`
+matrix taking the rest momentum to its parity transform. -/
+lemma inducedUnitaryParity_standardBoost_spinOneRepresentation
+    (hJ : SL2C.toLorentzGroup 1 • (restMomentum c m : Lorentz.Vector 3) =
+      (LorentzGroup.parity : LorentzGroup 3) • restMomentum c m)
+    (f : Lp (EuclideanSpace ℂ (Fin 3)) 2 μₘ) :
+    inducedUnitaryParity (standardBoost c hm) (measurable_coe_standardBoost hm) hJ
+        (spinOneRepresentation c hm.ne') (continuous_spinOneRepresentation_apply hm.ne')
+        (norm_spinOneRepresentation_apply hm.ne') μₘ hRev f =
+      -paritySpinOne c hm f := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_inducedUnitaryParity_standardBoost hm hJ _ _ _ μₘ hRev f,
+    Lp.coeFn_neg (paritySpinOne c hm f), coeFn_paritySpinOne c hm f] with k h1 h2 h3
+  rw [h1, h2, Pi.neg_apply, h3, neg_neg]
 
 end Lorentz.ISL2C
