@@ -7,6 +7,11 @@ module
 
 public import PhyslibFrontier.Relativity.LorentzAlgebra.HomogeneousPolynomialRepresentation.Basic
 public import PhyslibFrontier.Relativity.LorentzAlgebra.PauliLubanski.RestMomentum
+public import PhyslibFrontier.Relativity.SL2C.AxisAngleRotation
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 /-!
 
 # The spin matrices of a particle of spin `n / 2`
@@ -49,6 +54,13 @@ With the lifted rotations by `π / 2` about the y axis and by `-π / 2` about th
 that the spin matrix along every coordinate axis generates the rotations about it. The lifted
 rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) • spinMatrix n i)`.
 
+The spin component along any unit vector `u` is `∑ i, (u i : ℂ) • spinMatrix n i`. A rotation
+turning the z axis into `u` conjugates it into the spin matrix along the z axis. So it has the same
+characteristic polynomial, with roots `n / 2 - k` for `k = 0, 1, …, n`, and these are its possible
+values. For each
+value, the Lagrange basis polynomial of this value, applied to the spin component along `u`, is the
+projection onto this value. It is not zero, since the value occurs.
+
 ## ii. Key results
 
 - `lorentzAlgebra.spinMatrix` : the spin matrix along a coordinate axis.
@@ -75,6 +87,14 @@ rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) �
   under spin rotations.
 - `lorentzAlgebra.exp_neg_mul_I_smul_spinMatrix` : the spin matrix along each coordinate axis
   generates the rotations about this axis.
+- `lorentzAlgebra.injective_diag_spinMatrix_two` : the `n + 1` spin components along the z axis
+  are all different.
+- `lorentzAlgebra.charpoly_sum_smul_spinMatrix` : the characteristic polynomial of the spin
+  component along a unit vector.
+- `lorentzAlgebra.spectrum_sum_smul_spinMatrix` : the spin component along a unit vector takes the
+  values `n / 2 - k`, for `k = 0, 1, …, n`.
+- `lorentzAlgebra.aeval_sum_smul_spinMatrix_basis_ne_zero` : the projection onto each of these
+  values is not zero.
 
 ## iii. Table of contents
 
@@ -86,6 +106,7 @@ rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) �
 - F. Spin one-half
 - G. Rotations and the Pauli–Lubanski vector
 - H. Spin rotations of the spin matrices
+- I. The spin component along a unit vector
 
 ## iv. References
 
@@ -101,6 +122,13 @@ rotation by `θ` about the axis `i` acts on the spin states by `exp (-(θ * I) �
   <https://en.wikipedia.org/wiki/Angular_momentum_operator#Derivation_using_ladder_operators>,
   <https://en.wikipedia.org/wiki/Angular_momentum_operator#Angular_momentum_as_the_generator_of_rotations>.
   [ref: wikipedia_angular_momentum_operator]
+* Wikipedia contributors, Frobenius covariant, section Formal definition (the projections onto the
+  eigenspaces of a matrix as Lagrange polynomials with the matrix as argument).
+  <https://en.wikipedia.org/wiki/Frobenius_covariant#Formal_definition>.
+  [ref: wikipedia_frobenius_covariant]
+* Wikipedia contributors, Cayley–Hamilton theorem (every square matrix solves its characteristic
+  equation). <https://en.wikipedia.org/wiki/Cayley%E2%80%93Hamilton_theorem>.
+  [ref: wikipedia_cayley_hamilton_theorem]
 
 -/
 
@@ -450,5 +478,74 @@ lemma exp_neg_mul_I_smul_spinMatrix (n : ℕ) (i : Fin 3) (θ : ℝ) :
     simpa [Lorentz.SL2C.toLorentzGroup_rotationAxis_inr_inr, Fin.sum_univ_three,
       Lorentz.SL2C.rotationAxis_zero_mul_rotationAxis_two_mul_inv] using h
   | 2 => exact exp_neg_mul_I_smul_spinMatrix_two n θ
+
+/-!
+
+## I. The spin component along a unit vector
+
+-/
+
+/-- The diagonal entries of the spin matrix along the z axis for spin `n / 2` are the spin
+components `n / 2 - k`, for `k = 0, 1, …, n`, of the spin states along the z axis. -/
+lemma diag_spinMatrix_two (n : ℕ) :
+    (spinMatrix n 2).diag = fun k : Fin (n + 1) => (n / 2 : ℂ) - k := by
+  rw [spinMatrix_two, diag_diagonal]
+
+/-- The `n + 1` spin components along the z axis of the spin states of a particle of spin `n / 2`
+are all different. -/
+lemma injective_diag_spinMatrix_two (n : ℕ) : Function.Injective (spinMatrix n 2).diag := by
+  rw [diag_spinMatrix_two]
+  exact fun a b h => Fin.ext (by simpa using h)
+
+/-- The spin component of a particle of spin `n / 2` along any unit vector `u` has the same
+characteristic polynomial as the spin component along the z axis, with roots `n / 2 - k`, for
+`k = 0, 1, …, n`. -/
+lemma charpoly_sum_smul_spinMatrix (n : ℕ) {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1) :
+    (∑ i, (u i : ℂ) • spinMatrix n i).charpoly =
+      ∏ k : Fin (n + 1), (Polynomial.X - Polynomial.C ((n / 2 : ℂ) - k)) := by
+  obtain ⟨A, hA, hu', -⟩ := Lorentz.SL2C.exists_mul_rotationAxis_two_mul_inv_eq u hu 0
+  have h := sum_toLorentzGroup_smul_spinMatrix n hA 2
+  simp only [hu'] at h
+  rw [h, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
+    Lorentz.SL2C.toMatrix_homogeneousPolynomialRepresentation_inv_mul, Matrix.one_mul,
+    spinMatrix_two, Matrix.charpoly_diagonal]
+
+/-- The spin component of a particle of spin `n / 2` along a unit vector `u` solves its
+characteristic equation. -/
+lemma aeval_sum_smul_spinMatrix_prod_eq_zero (n : ℕ) {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1) :
+    Polynomial.aeval (∑ i, (u i : ℂ) • spinMatrix n i)
+      (∏ k : Fin (n + 1), (Polynomial.X - Polynomial.C ((n / 2 : ℂ) - k))) = 0 := by
+  rw [← charpoly_sum_smul_spinMatrix n hu]
+  exact Matrix.aeval_self_charpoly _
+
+/-- The possible values of the spin component of a particle of spin `n / 2` along any unit vector
+are `n / 2 - k`, for `k = 0, 1, …, n`, as along the z axis. -/
+lemma spectrum_sum_smul_spinMatrix (n : ℕ) {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1) :
+    spectrum ℂ (∑ i, (u i : ℂ) • spinMatrix n i) =
+      Set.range fun k : Fin (n + 1) => (n / 2 : ℂ) - k := by
+  ext a
+  rw [Matrix.mem_spectrum_iff_isRoot_charpoly, charpoly_sum_smul_spinMatrix n hu,
+    Polynomial.IsRoot, Polynomial.eval_prod, Finset.prod_eq_zero_iff]
+  simp only [Finset.mem_univ, true_and, Polynomial.eval_sub, Polynomial.eval_X,
+    Polynomial.eval_C, sub_eq_zero, Set.mem_range]
+  exact ⟨fun ⟨k, hk⟩ => ⟨k, hk.symm⟩, fun ⟨k, hk⟩ => ⟨k, hk.symm⟩⟩
+
+/-- For a particle of spin `n / 2`, the projection onto each spin component `n / 2 - l` along a unit
+vector `u`, for `l = 0, 1, …, n`, is not zero. -/
+lemma aeval_sum_smul_spinMatrix_basis_ne_zero (n : ℕ) {u : Fin 3 → ℝ} (hu : ∑ i, u i ^ 2 = 1)
+    (l : Fin (n + 1)) :
+    Polynomial.aeval (∑ i, (u i : ℂ) • spinMatrix n i)
+      (Lagrange.basis Finset.univ (fun k : Fin (n + 1) => (n / 2 : ℂ) - k) l) ≠ 0 := by
+  intro h
+  have hl : (n / 2 : ℂ) - l ∈ spectrum ℂ (∑ i, (u i : ℂ) • spinMatrix n i) := by
+    rw [spectrum_sum_smul_spinMatrix n hu]
+    exact ⟨l, rfl⟩
+  have h1 := spectrum.subset_polynomial_aeval _
+    (Lagrange.basis Finset.univ (fun k : Fin (n + 1) => (n / 2 : ℂ) - k) l) ⟨_, hl, rfl⟩
+  rw [h, spectrum.zero_eq, Set.mem_singleton_iff] at h1
+  beta_reduce at h1
+  rw [Lagrange.eval_basis_self (v := fun k : Fin (n + 1) => (n / 2 : ℂ) - k)
+    (diag_spinMatrix_two n ▸ injective_diag_spinMatrix_two n).injOn (Finset.mem_univ l)] at h1
+  exact one_ne_zero h1
 
 end lorentzAlgebra

@@ -34,6 +34,14 @@ the spatial momentum times the helicity operator. The states then transform by
 `Lorentz.ISL2C.inducedUnitaryRepresentationSpin`. Translations and rotations commute with the
 helicity operator, so the helicity of a massive particle does not change under them.
 
+The helicity of a particle of spin `n / 2` with nonzero spatial momentum takes only the values
+`n / 2 - l`, for `l = 0, 1, …, n`, as the spin component along a fixed axis does. The helicity
+operator solves the characteristic equation of the spin component along the z axis on these
+states. States of different helicities are orthogonal. A polynomial in the helicity operator
+applies the same polynomial in the spin component along the direction of motion at every
+four-momentum. The projections onto the helicities are such polynomials, in
+`Lorentz.ISL2C.helicityProjection`.
+
 ## ii. Key results
 
 - `Lorentz.ISL2C.helicityOperator` : the helicity operator of a particle of spin `n / 2`.
@@ -51,6 +59,10 @@ helicity operator, so the helicity of a massive particle does not change under t
   translations.
 - `Lorentz.ISL2C.inducedUnitaryRepresentationSpin_ofSL2C_helicityOperator` : it commutes with
   rotations.
+- `Lorentz.ISL2C.exists_eq_of_helicityOperator_eq_smul` : the helicity of a state with nonzero
+  spatial momentum is one of the values `n / 2 - l`, for `l = 0, 1, …, n`.
+- `Lorentz.ISL2C.inner_eq_zero_of_helicityOperator_eq_smul` : states of different helicities are
+  orthogonal.
 
 ## iii. Table of contents
 
@@ -58,6 +70,7 @@ helicity operator, so the helicity of a massive particle does not change under t
 - B. Helicity as an observable
 - C. Helicity and four-momentum
 - D. Poincaré transformations of the helicity
+- E. The possible helicities
 
 ## iv. References
 
@@ -72,7 +85,6 @@ helicity operator, so the helicity of a massive particle does not change under t
 * Polyzou, Glöckle and Witała, Spin in relativistic quantum theory, section 5.1, equation (111), the
   canonical spin, whose Wigner rotation of a rotation is the rotation itself.
   <https://ar5iv.labs.arxiv.org/html/1208.5840#S5.E111>. [ref: polyzou2012_spin]
-
 -/
 
 @[expose] public noncomputable section
@@ -217,13 +229,8 @@ lemma helicityOperator_one_helicityOperator_one (f : Lp (EuclideanSpace ℂ (Fin
     lorentzAlgebra.sum_smul_spinMatrix_one_mul_self]
   by_cases hk : (k : Vector 3).spatialPart = 0
   · rw [h4 hk, map_zero, _root_.smul_zero]
-  · have hsq : ∑ i, ((k : Vector 3) (Sum.inr i) / ‖(k : Vector 3).spatialPart‖) ^ 2 = 1 := by
-      have hn : ‖(k : Vector 3).spatialPart‖ ≠ 0 := norm_ne_zero_iff.2 hk
-      simp only [div_pow, ← Finset.sum_div]
-      rw [div_eq_one_iff_eq (pow_ne_zero 2 hn), EuclideanSpace.norm_eq,
-        Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
-      simp
-    rw [hsq, Complex.ofReal_one, map_smul, map_one, smul_apply, one_apply_eq_self]
+  · rw [sum_apply_inr_div_norm_spatialPart_sq _ hk, Complex.ofReal_one, map_smul, map_one,
+      smul_apply, one_apply_eq_self]
 
 /-!
 
@@ -341,5 +348,89 @@ lemma inducedUnitaryRepresentationSpin_ofSL2C_helicityOperator {R : SL(2, ℂ)}
   rw [hrot]
 
 end MassiveOrbit
+
+/-!
+
+## E. The possible helicities
+
+-/
+
+lemma coeFn_aeval_helicityOperator (p : Polynomial ℂ)
+    (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ) :
+    Polynomial.aeval (helicityOperator μ n) p f =ᵐ[μ] fun k =>
+      Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)
+        (Polynomial.aeval (∑ i, (((k : Vector 3) (Sum.inr i) / ‖(k : Vector 3).spatialPart‖ :
+          ℝ) : ℂ) • lorentzAlgebra.spinMatrix n i) p) (f k) := by
+  induction p using Polynomial.induction_on generalizing f with
+  | C a =>
+    filter_upwards [Lp.coeFn_smul a f] with k hk
+    simp only [Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one, smul_apply,
+      one_apply_eq_self, hk, Pi.smul_apply, map_smul, map_one]
+  | add p q hp hq =>
+    filter_upwards [Lp.coeFn_add (Polynomial.aeval (helicityOperator μ n) p f)
+      (Polynomial.aeval (helicityOperator μ n) q f), hp f, hq f] with k hk hpk hqk
+    rw [map_add, add_apply, hk, Pi.add_apply, hpk, hqk, map_add, map_add, add_apply]
+  | monomial m a h =>
+    filter_upwards [h (helicityOperator μ n f), coeFn_helicityOperator μ n f] with k hk hH
+    rw [pow_succ, ← mul_assoc,
+      map_mul (Polynomial.aeval _) (Polynomial.C a * Polynomial.X ^ m) Polynomial.X,
+      Polynomial.aeval_X, mul_apply_eq_comp, hk, hH,
+      map_mul (Polynomial.aeval _) (Polynomial.C a * Polynomial.X ^ m) Polynomial.X,
+      Polynomial.aeval_X, map_mul (Matrix.toEuclideanCLM (n := Fin (n + 1)) (𝕜 := ℂ)),
+      mul_apply_eq_comp]
+
+/-- On states with nonzero spatial momentum, the helicity operator of a particle of spin `n / 2`
+solves the characteristic equation of the spin component along the z axis. -/
+lemma aeval_helicityOperator_prod_apply_eq_zero (f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0) :
+    Polynomial.aeval (helicityOperator μ n)
+      (∏ k : Fin (n + 1), (Polynomial.X - Polynomial.C ((n / 2 : ℂ) - k))) f = 0 := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_aeval_helicityOperator μ n _ f, hf,
+    Lp.coeFn_zero (EuclideanSpace ℂ (Fin (n + 1))) 2 μ] with k hk hfk h0
+  rw [hk, h0, Pi.zero_apply]
+  by_cases hs : (k : Vector 3).spatialPart = 0
+  · rw [hfk hs, map_zero]
+  · rw [lorentzAlgebra.aeval_sum_smul_spinMatrix_prod_eq_zero n
+      (sum_apply_inr_div_norm_spatialPart_sq _ hs), map_zero]
+    rfl
+
+/-- Every helicity of a state of a particle of spin `n / 2` with nonzero spatial momentum is one of
+the values `n / 2 - l`, for `l = 0, 1, …, n`. -/
+lemma exists_eq_of_helicityOperator_eq_smul {f : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf0 : f ≠ 0)
+    (hf : ∀ᵐ (k : MulAction.orbit (restricted 3) q) ∂μ, (k : Vector 3).spatialPart = 0 → f k = 0)
+    {a : ℂ} (ha : helicityOperator μ n f = a • f) :
+    ∃ l : Fin (n + 1), a = n / 2 - l := by
+  have hdiv := Polynomial.modByMonic_add_div
+    (∏ k : Fin (n + 1), (Polynomial.X - Polynomial.C ((n / 2 : ℂ) - k)))
+    (Polynomial.X - Polynomial.C a)
+  rw [Polynomial.modByMonic_X_sub_C_eq_C_eval, mul_comm] at hdiv
+  have h := congrArg (fun p => Polynomial.aeval (helicityOperator μ n) p f) hdiv
+  beta_reduce at h
+  rw [aeval_helicityOperator_prod_apply_eq_zero μ n f hf] at h
+  simp only [map_add, map_mul, map_sub, Polynomial.aeval_C, Polynomial.aeval_X, add_apply,
+    mul_apply_eq_comp, sub_apply, ha, Algebra.algebraMap_eq_smul_one, smul_apply,
+    one_apply_eq_self, sub_self, map_zero, add_zero] at h
+  obtain ⟨l, -, hl⟩ := Finset.prod_eq_zero_iff.1
+    (((smul_eq_zero.1 h).resolve_right hf0).symm.trans (Polynomial.eval_prod _ _ _)).symm
+  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero] at hl
+  exact ⟨l, hl⟩
+
+/-- States of a particle of spin `n / 2` with different helicities are orthogonal. -/
+lemma inner_eq_zero_of_helicityOperator_eq_smul {l l' : Fin (n + 1)} (hl : l ≠ l')
+    {f g : Lp (EuclideanSpace ℂ (Fin (n + 1))) 2 μ}
+    (hf : helicityOperator μ n f = ((n / 2 : ℂ) - l) • f)
+    (hg : helicityOperator μ n g = ((n / 2 : ℂ) - l') • g) : inner ℂ f g = 0 := by
+  have h := inner_helicityOperator_left μ n f g
+  rw [hf, hg, inner_smul_left, inner_smul_right] at h
+  have hc : (starRingEnd ℂ) ((n / 2 : ℂ) - l) = (n / 2 : ℂ) - l := by
+    simp [map_sub, map_div₀, map_ofNat]
+  rw [hc] at h
+  have hne : (n / 2 : ℂ) - l - ((n / 2 : ℂ) - l') ≠ 0 :=
+    sub_ne_zero.2 fun h' => hl ((lorentzAlgebra.diag_spinMatrix_two n ▸
+      lorentzAlgebra.injective_diag_spinMatrix_two n) h')
+  exact (mul_eq_zero.1 (by rw [sub_mul, h, sub_self] :
+    ((n / 2 : ℂ) - l - ((n / 2 : ℂ) - l')) * inner ℂ f g = 0)).resolve_left hne
 
 end Lorentz.ISL2C

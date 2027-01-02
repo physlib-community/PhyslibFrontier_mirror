@@ -173,6 +173,11 @@ lemma measurableSet_timeComponent_le {q : Vector d} (r : ℝ) :
   measurableSet_le (((coordCLM (Sum.inl 0)).continuous.comp continuous_subtypeVal).measurable)
     measurable_const
 
+lemma measurableSet_spatialPart_ne_zero {q : Vector d} :
+    MeasurableSet {k : MulAction.orbit (restricted d) q | (k : Vector d).spatialPart ≠ 0} :=
+  (measurableSet_eq_fun ((PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ =>
+    (coordCLM _).continuous.comp continuous_subtypeVal)).measurable measurable_const).compl
+
 /-- A restricted Lorentz transformation keeps the Minkowski square of a vector, so all vectors of
 an orbit have the same Minkowski square. For a four-momentum this is the square of the product of
 its mass and the speed of light, so the mass is the same along the orbit. -/
@@ -305,6 +310,16 @@ lemma toLp_indicator_ae_eq_zero_of_lt_norm {E : Type*} [NormedAddCommGroup E] {r
     ∀ᵐ (k : MulAction.orbit (restricted d) q) ∂ν, r < ‖(k : Vector d)‖ → hf.toLp _ k = 0 := by
   filter_upwards [hf.coeFn_toLp] with k hk hlt
   rw [hk, Set.indicator_of_notMem (not_le.2 hlt)]
+
+/-- A state whose wave function is constant on a set of four-momenta with nonzero spatial part, and
+zero elsewhere, vanishes at zero spatial momentum. -/
+lemma indicatorConstLp_ae_eq_zero_of_spatialPart_eq_zero {E : Type*} [NormedAddCommGroup E]
+    {t : Set (MulAction.orbit (restricted d) q)} (ht : MeasurableSet t) (htt : ν t ≠ ⊤)
+    (hts : t ⊆ {k | (k : Vector d).spatialPart ≠ 0}) (c : E) :
+    ∀ᵐ (k : MulAction.orbit (restricted d) q) ∂ν,
+      (k : Vector d).spatialPart = 0 → indicatorConstLp 2 ht htt c k = 0 := by
+  filter_upwards [indicatorConstLp_coeFn (p := 2) (hs := ht) (hμs := htt) (c := c)] with k hk hk0
+  rw [hk, Set.indicator_of_notMem fun h => hts h hk0]
 
 variable (ν) in
 /-- The states whose wave functions vanish beyond some Euclidean norm of the four-momentum are dense

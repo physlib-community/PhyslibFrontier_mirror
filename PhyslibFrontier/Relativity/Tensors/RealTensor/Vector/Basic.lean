@@ -21,7 +21,8 @@ The time component of a Lorentz vector is at most its Euclidean norm. The square
 is the square of the time component plus the squared length of the spatial part.
 
 We then compute the spatial part of the unit vectors. It is zero for the unit vector in the time
-direction. For the unit vector along an axis of space, it is the unit vector along this axis. With
+direction. For the unit vector along an axis of space, it is the unit vector along this axis. A
+nonzero spatial part divided by its length is a unit vector, its direction. With
 at least one dimension of space, we also write the spatial part of any Lorentz vector as its length
 times a unit vector.
 
@@ -37,6 +38,8 @@ zero exactly when all its components are.
   norm in terms of the time component and the spatial part.
 - `Lorentz.Vector.spatialPart_basis_inr` : the spatial part of the unit vector along an axis of
   space.
+- `Lorentz.Vector.sum_apply_inr_div_norm_spatialPart_sq` : the direction of a nonzero spatial part
+  is a unit vector.
 - `Lorentz.Vector.exists_norm_eq_one_and_spatialPart_eq_smul` : with at least one dimension of
   space, the spatial part is its length times a unit vector.
 - `Lorentz.Vector.spatialPart_ofSpatialComponent` : the vector built from a spatial part has that
@@ -136,6 +139,15 @@ lemma spatialPart_basis_inr (i : Fin d) :
   ext j
   rw [spatialPart_basis_sum_inr]
   simp [Finsupp.single_apply, eq_comm]
+
+/-- The direction of a nonzero spatial part of a Lorentz vector is a unit vector. -/
+lemma sum_apply_inr_div_norm_spatialPart_sq (v : Vector d) (h : v.spatialPart ≠ 0) :
+    ∑ i, (v (Sum.inr i) / ‖v.spatialPart‖) ^ 2 = 1 := by
+  have hn : ‖v.spatialPart‖ ≠ 0 := norm_ne_zero_iff.2 h
+  simp only [div_pow, ← Finset.sum_div]
+  rw [div_eq_one_iff_eq (pow_ne_zero 2 hn), EuclideanSpace.norm_eq,
+    Real.sq_sqrt (Finset.sum_nonneg fun _ _ => sq_nonneg _)]
+  simp
 
 /-- The spatial part of a Lorentz vector is its length times a unit vector. This needs at least one
 dimension of space. -/

@@ -3738,6 +3738,52 @@ triangular, so the helicity case needs its own Wigner computation); parity and t
 the light-front spin space and of the spin-one operators' helicity (no spin-one helicity operator
 yet).
 
+Done: the possible helicities of a massive particle. `SpinMatrix.lean` section I (now imports
+frontier `SL2C/AxisAngleRotation.lean` and Mathlib's Lagrange, charpoly-eigenvalue and
+`IsAlgClosed/Spectrum` files): for a unit `u : Fin 3 → ℝ`, `charpoly_sum_smul_spinMatrix`
+(`∏ k, (X - C (n / 2 - k))`: conjugate to `spinMatrix n 2` by the `A` of
+`exists_mul_rotationAxis_two_mul_inv_eq`, via `Matrix.charpoly_mul_comm` and
+`toMatrix_homogeneousPolynomialRepresentation_inv_mul`), `aeval_sum_smul_spinMatrix_prod_eq_zero`
+(Cayley–Hamilton), `spectrum_sum_smul_spinMatrix` (`Set.range fun k => n / 2 - k`) and
+`aeval_sum_smul_spinMatrix_basis_ne_zero` (the Lagrange basis polynomial of each value at `u·S`
+is nonzero, via `spectrum.subset_polynomial_aeval`). `Vector/Basic.lean` section B
+`sum_apply_inr_div_norm_spatialPart_sq` (the direction of a nonzero spatial part is a unit
+vector; `helicityOperator_one_helicityOperator_one` now uses it, reuse it). `HelicityOperator.lean`
+section E (any orbit, any measure; hypothesis "nonzero spatial momentum" is
+`∀ᵐ k, (k : Vector 3).spatialPart = 0 → f k = 0`): technical `coeFn_aeval_helicityOperator`
+(a polynomial in `helicityOperator` acts pointwise by the polynomial in the matrix; induction
+with `Polynomial.induction_on`; reuse it for any functional calculus), `aeval_helicityOperator_prod_apply_eq_zero`,
+`exists_eq_of_helicityOperator_eq_smul` (eigenvalues are `n / 2 - l`; via
+`Polynomial.modByMonic_add_div` with `X - C a`, since `ContinuousLinearMap` has no
+`toLinearMapAlgHom` for Mathlib's `aeval_apply_of_hasEigenvector`) and
+`inner_eq_zero_of_helicityOperator_eq_smul`. New `Poincare/HelicityProjection.lean` (reviewers
+wanted a named projection instead of the raw `aeval … (Lagrange.basis …)` in statements):
+`ISL2C.helicityProjection μ n l` (`aeval (helicityOperator μ n) (Lagrange.basis univ (fun k =>
+n / 2 - k) l)`, technical `helicityProjection_eq` is `rfl`), `coeFn_helicityProjection`,
+`helicityProjection_ae_eq_zero_of_spatialPart_eq_zero`, `helicityOperator_helicityProjection_apply`
+(eigenstates), `sum_helicityProjection` (`= 1`),
+`sum_helicityProjection_apply_eq_self_and_helicityOperator_eq_smul` (decomposition),
+`inner_helicityProjection_helicityProjection_eq_zero`,
+`exists_helicityProjection_indicatorConstLp_ne_zero` (reviewers wanted it split out) and
+`exists_helicityProjection_ne_zero` (`[SigmaFinite μ]`, `μ {k⃗ ≠ 0} ≠ 0`: each value occurs).
+Reviewers want every lemma in this file to mention `helicityProjection` in its statement (they
+rejected an `∃ g, ∑ g = f ∧ …` decomposition and an `∃ f ≠ 0, H f = a f` lemma there, which only
+mention `helicityOperator`); state such facts through the projection. Technical lemmas such as
+`measurableSet_spatialPart_ne_zero` get no docstring. Helpers `Restricted/Basic.lean` `measurableSet_spatialPart_ne_zero` (section A) and
+`indicatorConstLp_ae_eq_zero_of_spatialPart_eq_zero` (section D; reuse them for any helicity or
+spin eigenstate). Cites Wikipedia Frobenius covariant `#Formal_definition`, Lagrange
+polynomial `#Barycentric_form`, Cayley–Hamilton theorem. Tips: `Lagrange.eval_basis_self` needs
+`(v := …)` given (higher-order pattern); in `rw` with `map_mul` on `aeval` give the factors
+explicitly (otherwise `C a * X ^ m` is split too); `simp` with `map_sub` splits
+`C (n / 2 - k)`, so rewrite with the product lemma before `simp only`. `SpinMatrix.lean`
+section I `diag_spinMatrix_two` (the diagonal of `S_z` is `k ↦ n / 2 - k`) and
+`injective_diag_spinMatrix_two` (the spin components along z are distinct; reviewers rejected
+three inline proofs of it, and then a bare-arithmetic `Function.Injective fun k => n / 2 - k`;
+pass `(diag_spinMatrix_two n ▸ injective_diag_spinMatrix_two n).injOn` to the `Lagrange`
+lemmas). Reviewers read "the projection keeps states with nonzero spatial momentum" as `P f = f`;
+write "sends such states to states with nonzero spatial momentum". Docs: reviewers want
+every index in `n / 2 - k` / `n / 2 - l` glossed ("for `l = 0, 1, …, n`") in each docstring.
+
 ## Next steps
 
 1. Tachyonic little group: the Lorentz side, the bundled isomorphism
@@ -3805,10 +3851,12 @@ yet).
    the core of bounded four-momentum without domain hypotheses (see Done). The matrix-level
    canonical-spin formulas `W⁰ = k⃗·S⃗`, `W⃗ = m c S⃗ + k⃗ W⁰ / (k⁰ + m c)` for `standardBoost`
    are done, and so is the helicity operator `helicityOperator` with `W⁰ = ‖k⃗‖ H` a.e. (see
-   Done), and so are helicity and `W^μ` under parity and time reversal (see Done). Next for
-   helicity: its spectrum `{-j, …, j}` (eigenstates need a measurable choice of
-   rotation taking `ẑ` to `k̂`, e.g. from `exists_rotation_smul_eq`), its behaviour under boosts
-   along the momentum, and light-front helicity. Next for `W`: a massless version
+   Done), and so are helicity and `W^μ` under parity and time reversal, and the helicity values
+   `n / 2 - l` with projections, decomposition and orthogonality (see Done). Next for
+   helicity: the spectrum of `helicityOperator` as a bounded operator (`spectrum ℂ` is
+   `{n / 2 - l}` plus `0` when momenta with zero spatial part carry weight), the `helicityProjection`s as
+   orthogonal projections (`P_l P_l' = δ P_l`, self-adjoint), its behaviour under boosts along
+   the momentum, and light-front helicity. Next for `W`: a massless version
    (`W^μ = λ P^μ` on the helicity spaces) and `[W^μ, W^ν]`. The massive light-front boost
    `massiveLightFrontBoost` (Polyzou et al. eq. (64)) with its Wigner elements and regularity is
    done (see Done), and so are the light-front spin `j` one-particle space
