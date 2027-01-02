@@ -32,6 +32,11 @@ integrable over `y` when the function is integrable, or bounded and measurable. 
 integrable at one bulk point it is integrable at all of them. These integrals build the field in
 the bulk from its boundary value.
 
+The radial derivative of the normalised propagator and its derivative along the boundary are at
+most `Δ / z` times the propagator, and its second radial derivative is at most
+`(Δ ^ 2 + 3 * Δ) / z ^ 2` times the propagator. So the field built from a boundary value can be
+differentiated under the integral over the boundary.
+
 ## ii. Key results
 
 - `EuclideanAdS.normalizedScalarBulkToBoundaryPropagator` : the normalised propagator.
@@ -45,6 +50,12 @@ the bulk from its boundary value.
   the boundary point against an integrable function.
 - `EuclideanAdS.integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff` : that integrability
   does not depend on the bulk point.
+- `EuclideanAdS.abs_deriv_normalizedScalarBulkToBoundaryPropagator_le` : the bound on its radial
+  derivative.
+- `EuclideanAdS.abs_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_le` : the bound on its
+  second radial derivative.
+- `EuclideanAdS.norm_fderiv_normalizedScalarBulkToBoundaryPropagator_le` : the bound on its
+  derivative along the boundary.
 - `EuclideanAdS.laplaceBeltrami_normalizedScalarBulkToBoundaryPropagator_sub_mul_eq_zero` : its
   Klein–Gordon equation.
 
@@ -53,7 +64,8 @@ the bulk from its boundary value.
 - A. The normalised propagator
 - B. The integral over the boundary
 - C. The delta function on the boundary
-- D. The Klein–Gordon equation
+- D. Derivatives in the bulk point
+- E. The Klein–Gordon equation
 
 ## iv. References
 
@@ -69,7 +81,7 @@ the bulk from its boundary value.
 
 noncomputable section
 
-open MeasureTheory Real Filter
+open MeasureTheory Real Filter InnerProductSpace
 open scoped Topology
 
 namespace EuclideanAdS
@@ -152,6 +164,12 @@ lemma measurable_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) (p : �
   simp only [normalizedScalarBulkToBoundaryPropagator_comm Δ _ z x]
   fun_prop
 
+/-- The normalised bulk-to-boundary propagator to a bulk point of positive radial coordinate is
+continuous in the boundary point. -/
+lemma continuous_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) {p : ℝ × Space d}
+    (hz : 0 < p.1) : Continuous fun y => normalizedScalarBulkToBoundaryPropagator Δ y p :=
+  continuous_const.mul (continuous_scalarBulkToBoundaryPropagator_left Δ hz)
+
 /-- The normalised bulk-to-boundary propagator is continuous in the bulk point, at positive
 radial coordinate. -/
 lemma continuousAt_normalizedScalarBulkToBoundaryPropagator (Δ : ℝ) (y : Space d)
@@ -190,6 +208,41 @@ lemma normalizedScalarBulkToBoundaryPropagator_le_rpow_mul {z' : ℝ} {x' : Spac
   exact mul_le_mul_of_nonneg_left (scalarBulkToBoundaryPropagator_le_rpow_mul hΔ₀.le hz hz')
     (div_nonneg (Gamma_pos_of_pos hΔ₀).le
       (mul_nonneg (by positivity) (Gamma_pos_of_pos (sub_pos.mpr hΔ)).le))
+
+/-- At every bulk point close enough to a given one of positive radial coordinate, the normalised
+bulk-to-boundary propagator is at most `5 ^ Δ` times the propagator from the same boundary point
+at the given bulk point, when the scaling dimension `Δ` exceeds half the dimension of the
+boundary. -/
+lemma eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul (hΔ : d / 2 < Δ)
+    {p : ℝ × Space d} (hz : 0 < p.1) :
+    ∀ᶠ q in 𝓝 p, ∀ y, normalizedScalarBulkToBoundaryPropagator Δ y q ≤
+      5 ^ Δ * normalizedScalarBulkToBoundaryPropagator Δ y p := by
+  obtain ⟨z, x⟩ := p
+  dsimp only at hz
+  have hpos : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x), 0 < q.1 :=
+    (continuous_fst.tendsto (z, x)).eventually (eventually_gt_nhds hz)
+  have hconst : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x),
+      2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1) < 5 := by
+    have hc : ContinuousAt (fun q : ℝ × Space d =>
+        2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1)) (z, x) :=
+      ContinuousAt.div (by fun_prop) (by fun_prop) (mul_pos hz hz).ne'
+    refine hc.eventually (eventually_lt_nhds ?_)
+    dsimp only
+    rw [sub_self, norm_zero, div_lt_iff₀ (mul_pos hz hz)]
+    nlinarith [mul_pos hz hz]
+  filter_upwards [hpos, hconst] with q hq hq5 y
+  refine (normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ hz hq).trans
+    (mul_le_mul_of_nonneg_right (rpow_le_rpow ?_ hq5.le ?_)
+      (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le)
+  · exact div_nonneg (by positivity) (mul_pos hz hq).le
+  · exact le_trans (by positivity) hΔ.le
+
+lemma eventually_radial_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul (hΔ : d / 2 < Δ)
+    (x : Space d) (hz : 0 < z) :
+    ∀ᶠ s in 𝓝 z, z / 2 < s ∧ ∀ y, normalizedScalarBulkToBoundaryPropagator Δ y (s, x) ≤
+      5 ^ Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
+  (eventually_gt_nhds (half_lt_self hz)).and (((Continuous.prodMk_left x).tendsto z).eventually
+    (eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ (p := (z, x)) hz))
 
 /-!
 
@@ -272,6 +325,14 @@ lemma integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff (hΔ : d / 2 <
     · dsimp only
       rw [← mul_assoc, div_mul_cancel₀ _ (hK y).ne']
   exact ⟨key hp hq, key hq hp⟩
+
+lemma aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul
+    (hΔ : d / 2 < Δ) {f : Space d → ℝ} {p : ℝ × Space d} (hz : 0 < p.1)
+    (hf : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * f y) :
+    AEStronglyMeasurable f := by
+  refine ((measurable_normalizedScalarBulkToBoundaryPropagator_left Δ
+    p).inv.aestronglyMeasurable.mul hf.aestronglyMeasurable).congr (ae_of_all _ fun y => ?_)
+  exact inv_mul_cancel_left₀ (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).ne' _
 
 /-!
 
@@ -386,7 +447,181 @@ lemma tendsto_integral_rpow_mul_normalizedScalarBulkToBoundaryPropagator_mul_of_
 
 /-!
 
-## D. The Klein–Gordon equation
+## D. Derivatives in the bulk point
+
+-/
+
+/-- The normalised bulk-to-boundary propagator is differentiable in the radial coordinate at
+positive radial coordinate, with derivative the scaling dimension times the propagator times a
+rational function of the radial coordinate and the boundary separation. -/
+lemma hasDerivAt_normalizedScalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasDerivAt (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x))
+      (Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) *
+        (z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2))) z := by
+  refine ((hasDerivAt_scalarBulkToBoundaryPropagator hz).const_mul
+    (Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)))).congr_deriv ?_
+  rw [normalizedScalarBulkToBoundaryPropagator_eq]
+  ring
+
+/-- The radial derivative of the normalised bulk-to-boundary propagator is at most, in absolute
+value, the propagator times the scaling dimension over the radial coordinate, when the scaling
+dimension exceeds half the dimension of the boundary. -/
+lemma abs_deriv_normalizedScalarBulkToBoundaryPropagator_le (hΔ : d / 2 < Δ) (hz : 0 < z) :
+    |deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z| ≤
+      Δ / z * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hK := (normalizedScalarBulkToBoundaryPropagator_pos (y := y) (x := x) hΔ hz).le
+  have ht : 0 < (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ := by positivity
+  have ht' : z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ ≤ z⁻¹ := by
+    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hz]
+    nlinarith [sq_nonneg ‖x - y‖]
+  have hw : |z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2)| ≤ z⁻¹ := by
+    rw [abs_le, div_eq_mul_inv]
+    constructor <;> nlinarith [mul_pos hz ht]
+  rw [(hasDerivAt_normalizedScalarBulkToBoundaryPropagator hz).deriv, abs_mul, abs_mul,
+    abs_of_nonneg hΔ₀, abs_of_nonneg hK]
+  refine (mul_le_mul_of_nonneg_left hw (mul_nonneg hΔ₀ hK)).trans_eq ?_
+  ring
+
+@[fun_prop]
+lemma measurable_deriv_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) (x : Space d)
+    (hz : 0 < z) :
+    Measurable fun y => deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z := by
+  simp only [(hasDerivAt_normalizedScalarBulkToBoundaryPropagator hz).deriv]
+  fun_prop
+
+/-- The radial derivative of the normalised bulk-to-boundary propagator times a function of the
+boundary point is integrable over the boundary point when the propagator times that function is,
+when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma integrable_deriv_normalizedScalarBulkToBoundaryPropagator_mul (hΔ : d / 2 < Δ)
+    {f : Space d → ℝ} (hz : 0 < z)
+    (hf : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * f y) :
+    Integrable fun y =>
+      deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z * f y := by
+  refine (hf.norm.const_mul (Δ / z)).mono'
+    ((measurable_deriv_normalizedScalarBulkToBoundaryPropagator_left Δ x
+      hz).aestronglyMeasurable.mul
+      (aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
+        (p := (z, x)) hz hf)) (ae_of_all _ fun y => ?_)
+  rw [norm_mul, norm_mul, ← mul_assoc, Real.norm_eq_abs,
+    norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le]
+  exact mul_le_mul_of_nonneg_right (abs_deriv_normalizedScalarBulkToBoundaryPropagator_le hΔ hz)
+    (norm_nonneg _)
+
+/-- The radial derivative of the normalised bulk-to-boundary propagator is itself differentiable in
+the radial coordinate at positive radial coordinate, with derivative the propagator times a
+rational function of the scaling dimension, the radial coordinate and the boundary separation. -/
+lemma hasDerivAt_deriv_normalizedScalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasDerivAt (deriv fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x))
+      (normalizedScalarBulkToBoundaryPropagator Δ y (z, x) *
+        (Δ ^ 2 * (z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2)) ^ 2 +
+          Δ * (-(z ^ 2)⁻¹ - 2 / (z ^ 2 + ‖x - y‖ ^ 2) +
+            4 * z ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2))) z := by
+  have h : deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) =ᶠ[𝓝 z] fun s =>
+      Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)) *
+        (Δ * scalarBulkToBoundaryPropagator Δ y (s, x) *
+          (s⁻¹ - 2 * s / (s ^ 2 + ‖x - y‖ ^ 2))) := by
+    filter_upwards [eventually_gt_nhds hz] with s hs
+    rw [(hasDerivAt_normalizedScalarBulkToBoundaryPropagator hs).deriv,
+      normalizedScalarBulkToBoundaryPropagator_eq]
+    ring
+  refine (((hasDerivAt_deriv_scalarBulkToBoundaryPropagator hz).const_mul
+    _).congr_of_eventuallyEq h).congr_deriv ?_
+  rw [normalizedScalarBulkToBoundaryPropagator_eq]
+  ring
+
+/-- The second radial derivative of the normalised bulk-to-boundary propagator is at most, in
+absolute value, the propagator times a constant fixed by the scaling dimension over the square of
+the radial coordinate, when the scaling dimension exceeds half the dimension of the boundary. -/
+lemma abs_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_le (hΔ : d / 2 < Δ) (hz : 0 < z) :
+    |deriv (deriv fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z| ≤
+      (Δ ^ 2 + 3 * Δ) / z ^ 2 * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hK := (normalizedScalarBulkToBoundaryPropagator_pos (y := y) (x := x) hΔ hz).le
+  have ht : 0 < (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ := by positivity
+  have ht' : z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ ≤ z⁻¹ := by
+    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity), inv_mul_eq_div, le_div_iff₀ hz]
+    nlinarith [sq_nonneg ‖x - y‖]
+  have hzt := mul_pos hz ht
+  have hw : (z⁻¹ - 2 * z / (z ^ 2 + ‖x - y‖ ^ 2)) ^ 2 ≤ z⁻¹ ^ 2 := by
+    rw [div_eq_mul_inv, mul_assoc]
+    exact sq_le_sq' (by linarith) (by linarith)
+  have hE : |-(z ^ 2)⁻¹ - 2 / (z ^ 2 + ‖x - y‖ ^ 2) + 4 * z ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2| ≤
+      3 * z⁻¹ ^ 2 := by
+    have hq : (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ ≤ z⁻¹ ^ 2 := by
+      rw [inv_pow]
+      exact inv_anti₀ (by positivity) (le_add_of_nonneg_right (sq_nonneg _))
+    have e : -(z ^ 2)⁻¹ - 2 / (z ^ 2 + ‖x - y‖ ^ 2) + 4 * z ^ 2 / (z ^ 2 + ‖x - y‖ ^ 2) ^ 2 =
+        -z⁻¹ ^ 2 - 2 * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹ + 4 * (z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹) ^ 2 := by
+      rw [mul_pow, inv_pow, inv_pow]
+      ring
+    rw [e, abs_le]
+    constructor <;> nlinarith [mul_self_le_mul_self hzt.le ht',
+      sq_nonneg (z * (z ^ 2 + ‖x - y‖ ^ 2)⁻¹)]
+  rw [(hasDerivAt_deriv_normalizedScalarBulkToBoundaryPropagator hz).deriv, abs_mul,
+    abs_of_nonneg hK, mul_comm]
+  refine mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans ?_) hK
+  rw [abs_mul, abs_mul, abs_of_nonneg hΔ₀, abs_of_nonneg (sq_nonneg Δ), abs_of_nonneg (sq_nonneg _)]
+  refine (add_le_add (mul_le_mul_of_nonneg_left hw (sq_nonneg Δ))
+    (mul_le_mul_of_nonneg_left hE hΔ₀)).trans_eq ?_
+  ring
+
+@[fun_prop]
+lemma measurable_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) (x : Space d)
+    (hz : 0 < z) : Measurable fun y =>
+      deriv (deriv fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z := by
+  simp only [(hasDerivAt_deriv_normalizedScalarBulkToBoundaryPropagator hz).deriv]
+  fun_prop
+
+/-- The normalised bulk-to-boundary propagator at positive radial coordinate is differentiable
+along the boundary, with gradient proportional to the separation of the bulk point's boundary
+position from the boundary point. -/
+lemma hasFDerivAt_normalizedScalarBulkToBoundaryPropagator (hz : 0 < z) :
+    HasFDerivAt (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v))
+      ((-2 * Δ * (normalizedScalarBulkToBoundaryPropagator Δ y (z, x) / (z ^ 2 + ‖x - y‖ ^ 2))) •
+        innerSL ℝ (x - y)) x := by
+  refine ((hasFDerivAt_scalarBulkToBoundaryPropagator hz).const_mul
+    (Gamma Δ / (π ^ (d / 2 : ℝ) * Gamma (Δ - d / 2)))).congr_fderiv ?_
+  rw [normalizedScalarBulkToBoundaryPropagator_eq, smul_smul]
+  congr 1
+  ring
+
+/-- The derivative of the normalised bulk-to-boundary propagator along the boundary is at most, in
+norm, the propagator times the scaling dimension over the radial coordinate, when the scaling
+dimension exceeds half the dimension of the boundary. -/
+lemma norm_fderiv_normalizedScalarBulkToBoundaryPropagator_le (hΔ : d / 2 < Δ) (hz : 0 < z) :
+    ‖fderiv ℝ (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x‖ ≤
+      Δ / z * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hK := (normalizedScalarBulkToBoundaryPropagator_pos (y := y) (x := x) hΔ hz).le
+  have hD : 0 < z ^ 2 + ‖x - y‖ ^ 2 := by positivity
+  have h : 2 * ‖x - y‖ / (z ^ 2 + ‖x - y‖ ^ 2) ≤ z⁻¹ := by
+    rw [div_le_iff₀ hD, inv_mul_eq_div, le_div_iff₀ hz]
+    nlinarith [sq_nonneg (z - ‖x - y‖)]
+  rw [(hasFDerivAt_normalizedScalarBulkToBoundaryPropagator hz).fderiv, norm_smul,
+    innerSL_apply_norm, norm_mul, norm_mul, norm_div, norm_neg, Real.norm_ofNat,
+    norm_of_nonneg hΔ₀, norm_of_nonneg hK, norm_of_nonneg hD.le]
+  calc 2 * Δ * (normalizedScalarBulkToBoundaryPropagator Δ y (z, x) / (z ^ 2 + ‖x - y‖ ^ 2)) *
+      ‖x - y‖ = Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) *
+        (2 * ‖x - y‖ / (z ^ 2 + ‖x - y‖ ^ 2)) := by ring
+    _ ≤ Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * z⁻¹ :=
+      mul_le_mul_of_nonneg_left h (mul_nonneg hΔ₀ hK)
+    _ = _ := by ring
+
+/-- The derivative of the normalised bulk-to-boundary propagator along the boundary, at positive
+radial coordinate, is continuous in the boundary point. -/
+lemma continuous_fderiv_normalizedScalarBulkToBoundaryPropagator_left (Δ : ℝ) (x : Space d)
+    (hz : 0 < z) : Continuous fun y =>
+      fderiv ℝ (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x := by
+  have hD (y : Space d) : z ^ 2 + ‖x - y‖ ^ 2 ≠ 0 := by positivity
+  simp only [(hasFDerivAt_normalizedScalarBulkToBoundaryPropagator hz).fderiv]
+  exact (continuous_const.mul ((continuous_normalizedScalarBulkToBoundaryPropagator_left Δ
+    (p := (z, x)) hz).div (by fun_prop) hD)).smul
+    ((innerSL ℝ).continuous.comp (continuous_const.sub continuous_id))
+
+/-!
+
+## E. The Klein–Gordon equation
 
 -/
 

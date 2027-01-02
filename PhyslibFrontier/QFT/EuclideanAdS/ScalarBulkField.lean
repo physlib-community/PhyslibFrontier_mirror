@@ -6,6 +6,7 @@ Authors: Physlib Frontier Contributors
 module
 
 public import PhyslibFrontier.QFT.EuclideanAdS.NormalizedScalarBulkToBoundaryPropagator
+public import Mathlib.Analysis.Calculus.ParametricIntegral
 /-!
 
 # The scalar field in the bulk built from its boundary value
@@ -33,6 +34,10 @@ is integrable, or bounded and measurable. Where it converges the field is additi
 value and continuous in the bulk point. A boundary value bounded by a constant gives a field
 bounded by that constant times `z ^ (d − Δ)`.
 
+Where the integral converges the field is also differentiable in the bulk. Its radial derivative,
+its second radial derivative and its derivative along the boundary are the integrals over the
+boundary of the same derivatives of the normalised propagator, times the boundary value.
+
 ## ii. Key results
 
 - `EuclideanAdS.scalarBulkField` : the field in the bulk built from a boundary value.
@@ -40,6 +45,9 @@ bounded by that constant times `z ^ (d − Δ)`.
 - `EuclideanAdS.abs_scalarBulkField_le` : the bound on the field built from a bounded boundary
   value.
 - `EuclideanAdS.continuousAt_scalarBulkField` : the field is continuous in the bulk.
+- `EuclideanAdS.hasDerivAt_scalarBulkField` : its radial derivative.
+- `EuclideanAdS.hasDerivAt_deriv_scalarBulkField` : its second radial derivative.
+- `EuclideanAdS.hasFDerivAt_scalarBulkField` : its derivative along the boundary.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField` : its behaviour near the boundary, for an
   integrable boundary value.
 - `EuclideanAdS.tendsto_rpow_mul_scalarBulkField_of_bounded` : its behaviour near the boundary,
@@ -53,6 +61,7 @@ bounded by that constant times `z ^ (d − Δ)`.
 - C. The field near the boundary
 - D. Linearity and bounds in the boundary value
 - E. Continuity in the bulk
+- F. Derivatives in the bulk
 
 ## iv. References
 
@@ -265,42 +274,28 @@ boundary. -/
 lemma continuousAt_scalarBulkField (hΔ : d / 2 < Δ) {p : ℝ × Space d} (hz : 0 < p.1)
     (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y) :
     ContinuousAt (scalarBulkField Δ φ₀) p := by
-  obtain ⟨z, x⟩ := p
-  dsimp only at hz
-  have hpos : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x), 0 < q.1 :=
-    (continuous_fst.tendsto (z, x)).eventually (eventually_gt_nhds hz)
-  have hconst : ∀ᶠ q : ℝ × Space d in 𝓝 (z, x),
-      2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1) < 5 := by
-    have hc : ContinuousAt (fun q : ℝ × Space d =>
-        2 * (z ^ 2 + q.1 ^ 2 + ‖x - q.2‖ ^ 2) / (z * q.1)) (z, x) :=
-      ContinuousAt.div (by fun_prop) (by fun_prop) (mul_pos hz hz).ne'
-    refine hc.eventually (eventually_lt_nhds ?_)
-    dsimp only
-    rw [sub_self, norm_zero, div_lt_iff₀ (mul_pos hz hz)]
-    nlinarith [mul_pos hz hz]
+  have hpos : ∀ᶠ q : ℝ × Space d in 𝓝 p, 0 < q.1 :=
+    (continuous_fst.tendsto p).eventually (eventually_gt_nhds hz)
   have h : scalarBulkField Δ φ₀ =
       fun q => ∫ y, normalizedScalarBulkToBoundaryPropagator Δ y q * φ₀ y :=
     funext (scalarBulkField_eq Δ φ₀)
   rw [h]
   refine continuousAt_of_dominated
-    (bound := fun y => 5 ^ Δ * ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    (bound := fun y => 5 ^ Δ * ‖normalizedScalarBulkToBoundaryPropagator Δ y p * φ₀ y‖)
     ?_ ?_ (hφ.norm.const_mul _) (ae_of_all _ fun y =>
       (continuousAt_normalizedScalarBulkToBoundaryPropagator Δ y hz).mul continuousAt_const)
   · filter_upwards [hpos] with q hq
     exact ((integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff hΔ hz hq).mp
       hφ).aestronglyMeasurable
-  · filter_upwards [hpos, hconst] with q hq hq5
+  · filter_upwards [hpos, eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ hz]
+      with q hq hq5
     refine ae_of_all _ fun y => ?_
-    have hK : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (z, x) :=
+    have hK : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (p.1, p.2) :=
       normalizedScalarBulkToBoundaryPropagator_pos hΔ hz
     have hK' : 0 < normalizedScalarBulkToBoundaryPropagator Δ y (q.1, q.2) :=
       normalizedScalarBulkToBoundaryPropagator_pos hΔ hq
     rw [norm_mul, norm_mul, ← mul_assoc, norm_of_nonneg hK'.le, norm_of_nonneg hK.le]
-    refine mul_le_mul_of_nonneg_right ((normalizedScalarBulkToBoundaryPropagator_le_rpow_mul
-      hΔ hz hq).trans (mul_le_mul_of_nonneg_right (rpow_le_rpow ?_ hq5.le ?_) hK.le))
-      (norm_nonneg _)
-    · exact div_nonneg (by positivity) (mul_pos hz hq).le
-    · exact le_trans (by positivity) hΔ.le
+    exact mul_le_mul_of_nonneg_right (hq5 y) (norm_nonneg _)
 
 /-- The scalar field in the bulk built from an integrable boundary value is continuous in the
 bulk, when the scaling dimension exceeds half the dimension of the boundary. -/
@@ -317,5 +312,125 @@ lemma continuousOn_scalarBulkField_of_bounded (hΔ : d / 2 < Δ) {C : ℝ}
   (continuousAt_scalarBulkField hΔ hp
     (integrable_normalizedScalarBulkToBoundaryPropagator_mul_of_bounded hΔ hφ hC p.2
       hp)).continuousWithinAt
+
+/-!
+
+## F. Derivatives in the bulk
+
+-/
+
+/-- The radial derivative of the scalar field in the bulk is the integral over the boundary of the
+radial derivative of the normalised bulk-to-boundary propagator times the boundary value, at a
+bulk point where the integral that defines the field converges, when the scaling dimension exceeds
+half the dimension of the boundary. -/
+lemma hasDerivAt_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y) :
+    HasDerivAt (fun s => scalarBulkField Δ φ₀ (s, x))
+      (∫ y, deriv (fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z * φ₀ y) z := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hm := aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
+    (p := (z, x)) hz hφ
+  simp only [scalarBulkField_eq]
+  refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (eventually_radial_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ x hz)
+    (F := fun s y => normalizedScalarBulkToBoundaryPropagator Δ y (s, x) * φ₀ y)
+    (F' := fun s y => deriv (fun t => normalizedScalarBulkToBoundaryPropagator Δ y (t, x)) s * φ₀ y)
+    (Eventually.of_forall fun s => (measurable_normalizedScalarBulkToBoundaryPropagator_left Δ
+      (s, x)).aestronglyMeasurable.mul hm) hφ
+    ((measurable_deriv_normalizedScalarBulkToBoundaryPropagator_left Δ x
+      hz).aestronglyMeasurable.mul hm)
+    (bound := fun y => 2 * Δ / z * 5 ^ Δ *
+      ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    (ae_of_all _ fun y s hs => ?_) (hφ.norm.const_mul _) (ae_of_all _ fun y s hs => ?_)).2
+  · have hs0 : 0 < s := (half_pos hz).trans hs.1
+    rw [norm_mul, norm_mul, ← mul_assoc, Real.norm_eq_abs,
+      norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le, mul_assoc (2 * Δ / z)]
+    refine mul_le_mul_of_nonneg_right ((abs_deriv_normalizedScalarBulkToBoundaryPropagator_le hΔ
+      hs0).trans (mul_le_mul ?_ (hs.2 y) (normalizedScalarBulkToBoundaryPropagator_pos hΔ hs0).le
+        (div_nonneg (mul_nonneg zero_le_two hΔ₀) hz.le))) (norm_nonneg _)
+    rw [div_le_div_iff₀ hs0 hz]
+    nlinarith [mul_nonneg hΔ₀ (by linarith [hs.1] : 0 ≤ 2 * s - z)]
+  · exact (hasDerivAt_normalizedScalarBulkToBoundaryPropagator
+      ((half_pos hz).trans hs.1)).differentiableAt.hasDerivAt.mul_const _
+
+/-- The second radial derivative of the scalar field in the bulk is the integral over the boundary
+of the second radial derivative of the normalised bulk-to-boundary propagator times the boundary
+value, at a bulk point where the integral that defines the field converges, when the scaling
+dimension exceeds half the dimension of the boundary. -/
+lemma hasDerivAt_deriv_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y) :
+    HasDerivAt (deriv fun s => scalarBulkField Δ φ₀ (s, x))
+      (∫ y, deriv (deriv fun s => normalizedScalarBulkToBoundaryPropagator Δ y (s, x)) z * φ₀ y)
+      z := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hm := aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
+    (p := (z, x)) hz hφ
+  have hev : deriv (fun s => scalarBulkField Δ φ₀ (s, x)) =ᶠ[𝓝 z] fun s =>
+      ∫ y, deriv (fun t => normalizedScalarBulkToBoundaryPropagator Δ y (t, x)) s * φ₀ y := by
+    filter_upwards [eventually_gt_nhds hz] with s hs
+    exact (hasDerivAt_scalarBulkField hΔ hs
+      ((integrable_normalizedScalarBulkToBoundaryPropagator_mul_iff hΔ (p := (z, x))
+        (q := (s, x)) hz hs).mp hφ)).deriv
+  refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (eventually_radial_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ x hz)
+    (F := fun s y => deriv (fun t => normalizedScalarBulkToBoundaryPropagator Δ y (t, x)) s * φ₀ y)
+    (F' := fun s y =>
+      deriv (deriv fun t => normalizedScalarBulkToBoundaryPropagator Δ y (t, x)) s * φ₀ y) ?_
+    (integrable_deriv_normalizedScalarBulkToBoundaryPropagator_mul hΔ hz hφ)
+    ((measurable_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_left Δ x
+      hz).aestronglyMeasurable.mul hm)
+    (bound := fun y => 4 * (Δ ^ 2 + 3 * Δ) / z ^ 2 * 5 ^ Δ *
+      ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    (ae_of_all _ fun y s hs => ?_) (hφ.norm.const_mul _) (ae_of_all _ fun y s hs => ?_)).2 hev
+  · filter_upwards [eventually_gt_nhds hz] with s hs
+    exact (measurable_deriv_normalizedScalarBulkToBoundaryPropagator_left Δ x
+      hs).aestronglyMeasurable.mul hm
+  · have hs0 : 0 < s := (half_pos hz).trans hs.1
+    have hC : 0 ≤ Δ ^ 2 + 3 * Δ := by positivity
+    rw [norm_mul, norm_mul, ← mul_assoc, Real.norm_eq_abs,
+      norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le,
+      mul_assoc (4 * (Δ ^ 2 + 3 * Δ) / z ^ 2)]
+    refine mul_le_mul_of_nonneg_right ((abs_deriv_deriv_normalizedScalarBulkToBoundaryPropagator_le
+      hΔ hs0).trans (mul_le_mul ?_ (hs.2 y) (normalizedScalarBulkToBoundaryPropagator_pos hΔ hs0).le
+        (div_nonneg (mul_nonneg zero_le_four hC) (sq_nonneg z)))) (norm_nonneg _)
+    rw [div_le_div_iff₀ (pow_pos hs0 2) (pow_pos hz 2)]
+    nlinarith [mul_nonneg hC (by nlinarith [hs.1] : 0 ≤ 4 * s ^ 2 - z ^ 2)]
+  · exact (hasDerivAt_deriv_normalizedScalarBulkToBoundaryPropagator
+      ((half_pos hz).trans hs.1)).differentiableAt.hasDerivAt.mul_const _
+
+/-- The derivative of the scalar field in the bulk along the boundary is the integral over the
+boundary of the derivative of the normalised bulk-to-boundary propagator along the boundary times
+the boundary value, at a bulk point where the integral that defines the field converges, when the
+scaling dimension exceeds half the dimension of the boundary. -/
+lemma hasFDerivAt_scalarBulkField (hΔ : d / 2 < Δ) (hz : 0 < z)
+    (hφ : Integrable fun y => normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y) :
+    HasFDerivAt (fun v => scalarBulkField Δ φ₀ (z, v))
+      (∫ y, φ₀ y • fderiv ℝ (fun v => normalizedScalarBulkToBoundaryPropagator Δ y (z, v)) x)
+      x := by
+  have hΔ₀ : 0 ≤ Δ := le_trans (by positivity) hΔ.le
+  have hm := aestronglyMeasurable_of_integrable_normalizedScalarBulkToBoundaryPropagator_mul hΔ
+    (p := (z, x)) hz hφ
+  have hU : {v : Space d | ∀ y, normalizedScalarBulkToBoundaryPropagator Δ y (z, v) ≤
+      5 ^ Δ * normalizedScalarBulkToBoundaryPropagator Δ y (z, x)} ∈ 𝓝 x :=
+    ((Continuous.prodMk_right z).tendsto x).eventually
+      (eventually_normalizedScalarBulkToBoundaryPropagator_le_rpow_mul hΔ (p := (z, x)) hz)
+  simp only [scalarBulkField_eq]
+  refine hasFDerivAt_integral_of_dominated_of_fderiv_le hU
+    (F := fun v y => normalizedScalarBulkToBoundaryPropagator Δ y (z, v) * φ₀ y)
+    (F' := fun v y =>
+      φ₀ y • fderiv ℝ (fun u => normalizedScalarBulkToBoundaryPropagator Δ y (z, u)) v)
+    (Eventually.of_forall fun v => (measurable_normalizedScalarBulkToBoundaryPropagator_left Δ
+      (z, v)).aestronglyMeasurable.mul hm) hφ
+    (hm.smul (continuous_fderiv_normalizedScalarBulkToBoundaryPropagator_left Δ x
+      hz).aestronglyMeasurable)
+    (bound := fun y => Δ / z * 5 ^ Δ *
+      ‖normalizedScalarBulkToBoundaryPropagator Δ y (z, x) * φ₀ y‖)
+    (ae_of_all _ fun y v hv => ?_) (hφ.norm.const_mul _) (ae_of_all _ fun y v hv => ?_)
+  · rw [norm_smul, norm_mul, ← mul_assoc, mul_comm,
+      norm_of_nonneg (normalizedScalarBulkToBoundaryPropagator_pos hΔ hz).le, mul_assoc (Δ / z)]
+    exact mul_le_mul_of_nonneg_right ((norm_fderiv_normalizedScalarBulkToBoundaryPropagator_le hΔ
+      hz).trans (mul_le_mul_of_nonneg_left (hv y) (div_nonneg hΔ₀ hz.le))) (norm_nonneg _)
+  · exact (hasFDerivAt_normalizedScalarBulkToBoundaryPropagator
+      hz).differentiableAt.hasFDerivAt.mul_const (φ₀ y)
 
 end EuclideanAdS
